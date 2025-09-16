@@ -24,17 +24,14 @@ MinMax SampleLight(int sensor_pin) {
   std::array<int, kSampleCnt> light;
   for (int i = 0; i < kSampleCnt; ++i) {
     light[i] = analogRead(sensor_pin);
-    Serial.print(light[i]);
-    Serial.print(" ");
+    Serial.print(String(" ") + light[i]);
     delay(1); // wait a little bit
   };
   Serial.println("");
   // Find and return min max, and some logging
   MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
                          *std::max_element(begin(light), end(light)));
-  Serial.print(minmax.min);
-  Serial.print("  ");
-  Serial.println(minmax.max);
+  Serial.println(String("Range: ") + minmax.min + String("  ") + minmax.max);
   return minmax;
 };
 
@@ -45,6 +42,7 @@ MinMax SampleChar(char to_type, int sensor_pin) {
   delay(kDelayToSee);
   MinMax minmax = SampleLight(sensor_pin);
   Keyboard.write(KEY_BACKSPACE);
+  delay(kDelayToSee);
   return minmax;
 }
 
