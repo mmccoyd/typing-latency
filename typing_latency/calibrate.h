@@ -11,29 +11,33 @@ struct MinMax {
   const int min;
   const int max;
   // Returns separation between ranges
-  const int separation(const MinMax &other) {
-    int a = other.min - this->max;
-    int b = this->min - other.max;
+  const int Separation(const MinMax &other) {
+    const int a = other.min - this->max;
+    const int b = this->min - other.max;
     return std::max({0, a, b});
   }
   // Returns whether value is within the range
-  const bool contains(int val) { return min <= val && val <= max; }
+  const bool Contains(int val) { return min <= val && val <= max; }
 };
 
-// The replacement character we should type and check brightness against.
+// A replacement character we should type and check brightness against.
+//
+// Use after creation: `if (our_char.min_max.Contains(seen)) ...`.
 struct ReplaceChar {
 public:
-  // Finds best char to use. Assumes sensor is positioned on the cursor.
+  // Creates with best char to use. Should start with sensor over cursor.
   static ReplaceChar Create(int sensor_pin);
 
+  // Char with best brightness separation from cursor
   const char our_char;
-  // Min max brightness range char should show as
-  const MinMax minmax;
+  // Min max brightness range char should appear as
+  const MinMax min_max;
 
 private:
-  ReplaceChar(char our_char, MinMax minmax)
-      : our_char(our_char), minmax(minmax) {}
+  ReplaceChar(char our_char, MinMax min_max)
+      : our_char(our_char), min_max(min_max) {}
 };
 
 } // namespace typing_latency_tester
-#endif // TYPING_LATENCY_TESTER_CALIBRATE_H_
+#endif // TYPING_LATENCY_TESTER_CALIBRATE_H_:w
+//

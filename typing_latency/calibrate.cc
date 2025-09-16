@@ -8,56 +8,58 @@
 
 namespace typing_latency_tester {
 
-// Keys: Fill characters and actions
+// Keys: To type or delete with
 const char kCharFull = '@';
 const char kCharEmpty = ' ';
 const int kBackspace = KEY_BACKSPACE;
-
-const int kMeasureCnt = 40;
+// Sampling parameters
+const int kSampleCnt = 40;
 const int kDelayToSee = 400;
 
-// Measure light range under sensor: cursor or some typed char.
-MinMax measure(int sensor_pin) {
-  std::array<int, kMeasureCnt> vals;
-  for (int i = 0; i < kMeasureCnt; ++i) {
-    vals[i] = analogRead(sensor_pin);
-    Serial.print(vals[i]);
+// Private Helpers
+
+// Returns light range sampled under sensor.
+MinMax SampleLight(int sensor_pin) {
+  // Sample many times, and some logging
+  std::array<int, kSampleCnt> light;
+  for (int i = 0; i < kSampleCnt; ++i) {
+    light[i] = analogRead(sensor_pin);
+    Serial.print(light[i]);
     Serial.print(" ");
-    delay(1);
+    delay(1); // wait a little bit
   };
   Serial.println("");
-
-  MinMax minmax = MinMax(*std::min_element(begin(vals), end(vals)),
-                         *std::max_element(begin(vals), end(vals)));
+  // Find and return min max, and some logging
+  MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
+                         *std::max_element(begin(light), end(light)));
   Serial.print(minmax.min);
   Serial.print("  ");
   Serial.println(minmax.max);
-
   return minmax;
 };
 
-// Returns min max light after typing char to screen and waiting a bit
-MinMax MeasureChar(char to_type, int sensor_pin) {
+// Returns min max light after typing char to screen, waiting, and sampling
+MinMax SampleChar(char to_type, int sensor_pin) {
+  // Type char, wait a bit, sample light, delete char
   Keyboard.write(to_type);
   delay(kDelayToSee);
-  MinMax minmax = measure(sensor_pin);
+  MinMax minmax = SampleLight(sensor_pin);
   Keyboard.write(KEY_BACKSPACE);
   return minmax;
 }
 
-ReplaceChar ReplaceChar::Create(int sensor_pin) {
-  //  Starting with sensor over cursor,
-  //  measure light of cursor, full, and empty characters
-  Serial.println("-- Calibrating replace char --");
+// Class creation
 
-  // Measure cursor, full and empty characters
-  MinMax light_cursor = measure(sensor_pin);
-  MinMax light_full = MeasureChar(kCharFull, sensor_pin);
-  MinMax light_empty = MeasureChar(kCharEmpty, sensor_pin);
+ReplaceChar ReplaceChar::Create(int sensor_pin) {
+  Serial.println("-- Calibrating replace char --");
+  // Sample light from cursor, full and empty characters
+  MinMax light_cursor = SampleLight(sensor_pin);
+  MinMax light_full = SampleChar(kCharFull, sensor_pin);
+  MinMax light_empty = SampleChar(kCharEmpty, sensor_pin);
 
   // Pick char with greatest separation from cursor
-  int sep_empty = light_cursor.separation(light_empty);
-  int sep_full = light_cursor.separation(light_full);
+  int sep_empty = light_cursor.Separation(light_empty);
+  int sep_full = light_cursor.Separation(light_full);
   if (sep_empty > sep_full) {
     return ReplaceChar(kCharEmpty, light_empty);
   } else {
