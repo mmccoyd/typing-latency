@@ -38,61 +38,32 @@ void setup() {
   Keyboard.begin();
 }
 
-// Samples light value several times, prints, averages and returns
-int sample(int cnt) {
-  Serial.println("--sample base--");
-  int sum = 0;
-  for (int i = 0; i < cnt; i++) {
-    int light = analogRead(kSensorPin);
-    sum += light;
-    Serial.println(String("") + millis() + String("  ") + light);
-  }
-  int avg = int(sum / cnt);
-  Serial.println(String("base ") + avg);
-  Serial.println("--sample base end--");
-  return avg;
+void log_msg(const String& msg) {
+  Serial.print(millis());
+  Serial.print(" ");
+  Serial.println(msg);
 }
 
-
-// // Types our char(s) over USB.
-// void typeIt() {
-//   if (kSendStr) {
-//     Keyboard.print(kMyStr);
-//   } else {
-//     Keyboard.write(kMyChar);
-//   }
-// }
-//
-// // Types backspace(s) to remove our char(s) over USB.
-// void removeIt() {
-//   if (kSendStr) {
-//     for (int i = 0; i < kMyStrLen; i++) {
-//       Keyboard.write(KEY_BACKSPACE);
-//     }
-//   } else {
-//     Keyboard.write(KEY_BACKSPACE);
-//   }
-// }
+void log_int(int val) {
+  Serial.print(millis());
+  Serial.print(" ");
+  Serial.println(val);
+}
 
 // Test an add plus remove
 void type() {
-  // Log
-  Serial.println(String() + millis() + String("--Start--"));
+  log_msg("--Start--");
 
   // Find best char
   const typing_latency_tester::ReplaceChar test_char = 
       typing_latency_tester::ReplaceChar::Create(kSensorPin);
-
-  // Log
-  Serial.println(String() + millis() + String("--Start send--"));
+  log_msg("--Start send--");
 
   // Send key
   int sent = millis();
   int seen = 0;
   Keyboard.write(test_char.the_char);
-
-  // Log
-  Serial.println(String() + millis() + String("--usb buffer loaded"));
+  log_msg("--usb buffer loaded");
 
   // Wait to see it
   typing_latency_tester::MinMax expect = test_char.min_max;
@@ -100,12 +71,11 @@ void type() {
   int rep = 0;
   for (; rep < kLimit; rep++) {
     int light = analogRead(kSensorPin);
-    Serial.println(String() + millis() + String("  ") + light);
+    log_int(light);
     if (expect.Contains(light)) {
       seen = millis();
       break;
     }
-
   }
   if (rep == kLimit) {
     Serial.println("<< hit limit>>");
@@ -118,7 +88,7 @@ void type() {
   Serial.println("--seen--");
   for (int i = 0; i < 20; i++) {
     int light = analogRead(kSensorPin);
-    Serial.println(String() + millis() + String("  ") + light);
+    log_int(light);
   }
 
   // Send backspace
@@ -129,16 +99,24 @@ void type() {
   // Show some trailing light values
   Serial.println("--trail after remove--");
   while (millis() < expectGone) {
-  // for (int i = 0; i < 450; i++) {
     int light = analogRead(kSensorPin);
-    Serial.println(String() + millis() + String("  ") + light);
+    log_int(light);
   }
 
   // Report: Serial
   Serial.println(String("delay ") + delay);
   // Report: Keyboard
   Keyboard.print(String("     ") + delay + String("  "));
+
+  // Report light ranges
+  Serial.print("Cursor: ");
+  test_char.cursor_min_max.SerialPrint();
+  Serial.print("\nTyped:  ");
+  test_char.min_max.SerialPrint();
+  Serial.println();
+
 }
+int cnt = 0;
 
 void loop() {
   // Read button and sensor
@@ -152,7 +130,21 @@ void loop() {
     // Serial.print("  ");
     // Serial.println(sensorValue);
 
-    type();
+    typing_latency_tester::Pattern pat = typing_latency_tester::Pattern::Create(kSensorPin);
+
+    if (cnt == 0) {
+      pat.PreClear();
+    }
+    if (cnt == 1) {
+      pat.Write();
+    }
+    if (cnt == 2) {
+      pat.Clear();
+    }
+    ++cnt;
+    cnt %= 3;
+
+    //type();
     
   }
 }
