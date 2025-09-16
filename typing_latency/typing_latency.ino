@@ -11,27 +11,26 @@ Circuit:
 
 */
 
-#define BOUNCE_LOCK_OUT // For Bounce2
+#include <string.h>
+
+#define BOUNCE_LOCK_OUT
 #include <Bounce2.h>   // Debounce library with Button
 #include "Keyboard.h"  // Arduino HID lib with Keyboard
 
+#include "calibrate.h"
+
 // Pins
-const int buttonPin = 12;
-const int sensorPin = A1; 
-const int ledPin = 13;
+const int kButtonPin = 12;
+const int kSensorPin = A1; 
 
 // State
 Bounce2::Button button = Bounce2::Button();
 int sensorValue = 0;
-int ledState = HIGH;
+
 
 void setup() {
-  // LED
-  pinMode(ledPin, OUTPUT);
-  digitalWrite(ledPin, ledState);
-
   // Button: pull up
-  button.attach(buttonPin, INPUT_PULLUP);
+  button.attach(kButtonPin, INPUT_PULLUP);
   button.setPressedState(LOW); 
   button.interval(30);
 
@@ -39,48 +38,121 @@ void setup() {
   Keyboard.begin();
 }
 
+// Samples light value several times, prints, averages and returns
+int sample(int cnt) {
+  Serial.println("--sample base--");
+  int sum = 0;
+  for (int i = 0; i < cnt; i++) {
+    int light = analogRead(kSensorPin);
+    sum += light;
+    Serial.println(String("") + millis() + String("  ") + light);
+  }
+  int avg = int(sum / cnt);
+  Serial.println(String("base ") + avg);
+  Serial.println("--sample base end--");
+  return avg;
+}
 
-/* 
-  On a ARM Cortex M0+ @ 48 MHz
-  this loop has the following timings:
 
-  .1 ms to 
-  - Read button and sensor
-  - If button down
-    - Spam millis and sensor to serial
+// // Types our char(s) over USB.
+// void typeIt() {
+//   if (kSendStr) {
+//     Keyboard.print(kMyStr);
+//   } else {
+//     Keyboard.write(kMyChar);
+//   }
+// }
+//
+// // Types backspace(s) to remove our char(s) over USB.
+// void removeIt() {
+//   if (kSendStr) {
+//     for (int i = 0; i < kMyStrLen; i++) {
+//       Keyboard.write(KEY_BACKSPACE);
+//     }
+//   } else {
+//     Keyboard.write(KEY_BACKSPACE);
+//   }
+// }
 
-  2 ms to
-  - Read button and sensor
-  - If button down
-    - Serial println millis()
-    - Keyboard press and release 'X'   (putting it in the out buffer)
-  With button down and OS x keyboard focus on 
-  - The Arduino serial monitor which is ignoring it.
-  - Or a OS X terminal window showing the x's.
-  That timing holds even if done for a minute,
-  and the serial log stops when the button is release.
-  Though the terminal runs on with output for around 10 seconds more.
+// Test an add plus remove
+void type() {
+  // Log
+  Serial.println(String() + millis() + String("--Start--"));
 
-*/
+  // Find best char
+  const typing_latency_tester::ReplaceChar test_char = 
+      typing_latency_tester::ReplaceChar::Create(kSensorPin);
+
+  // Log
+  Serial.println(String() + millis() + String("--Start send--"));
+
+  // Send key
+  int sent = millis();
+  int seen = 0;
+  Keyboard.write(test_char.the_char);
+
+  // Log
+  Serial.println(String() + millis() + String("--usb buffer loaded"));
+
+  // Wait to see it
+  typing_latency_tester::MinMax expect = test_char.min_max;
+  int kLimit = 8000;
+  int rep = 0;
+  for (; rep < kLimit; rep++) {
+    int light = analogRead(kSensorPin);
+    Serial.println(String() + millis() + String("  ") + light);
+    if (expect.Contains(light)) {
+      seen = millis();
+      break;
+    }
+
+  }
+  if (rep == kLimit) {
+    Serial.println("<< hit limit>>");
+    seen = millis();
+  }
+  // Get delay
+  int delay = seen - sent;
+
+  // Show some trailing light values
+  Serial.println("--seen--");
+  for (int i = 0; i < 20; i++) {
+    int light = analogRead(kSensorPin);
+    Serial.println(String() + millis() + String("  ") + light);
+  }
+
+  // Send backspace
+  Keyboard.write(KEY_BACKSPACE);
+  int backSent = millis();
+  int expectGone = backSent + int(delay * 1.3);
+
+  // Show some trailing light values
+  Serial.println("--trail after remove--");
+  while (millis() < expectGone) {
+  // for (int i = 0; i < 450; i++) {
+    int light = analogRead(kSensorPin);
+    Serial.println(String() + millis() + String("  ") + light);
+  }
+
+  // Report: Serial
+  Serial.println(String("delay ") + delay);
+  // Report: Keyboard
+  Keyboard.print(String("     ") + delay + String("  "));
+}
+
 void loop() {
   // Read button and sensor
   button.update();
-  sensorValue = analogRead(sensorPin);
   
-  if (button.isPressed()) {  // isPressed(): down now, pressed(): was pressed.
-    // Debug ms and sensor
-    Serial.print(millis());
-    Serial.print("  ");
-    Serial.println(sensorValue);
-    
-    // Type
-    Keyboard.press('X');  // into the buffer
-    Keyboard.release('X');  // into the buffer
-    //.press(KEY_BACKSPACE);
-    //.release(KEY_BACKSPACE);
+  if (button.pressed()) {  // isPressed(): down now, pressed(): was pressed.
 
-    // Swap LED state
-    // ledState = !ledState;
-    // digitalWrite(ledPin, ledState);
+    // Debug ms and sensor
+    // sensorValue = analogRead(kSensorPin);
+    // Serial.print(millis());
+    // Serial.print("  ");
+    // Serial.println(sensorValue);
+
+    type();
+    
   }
 }
