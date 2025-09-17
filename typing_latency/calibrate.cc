@@ -24,14 +24,16 @@ MinMax SampleLight(int sensor_pin) {
   std::array<int, kSampleCnt> light;
   for (int i = 0; i < kSampleCnt; ++i) {
     light[i] = analogRead(sensor_pin);
-    Serial.print(String(" ") + light[i]);
+    Serial.print(light[i]);
+    Serial.print(" ");
     delay(1); // wait a little bit
   };
   Serial.println("");
   // Find and return min max, and some logging
   MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
                          *std::max_element(begin(light), end(light)));
-  Serial.println(String("Range: ") + minmax.min + String("  ") + minmax.max);
+  minmax.SerialPrint();
+  Serial.println("");
   return minmax;
 };
 
@@ -46,7 +48,62 @@ MinMax SampleChar(char to_type, int sensor_pin) {
   return minmax;
 }
 
+// Returns min max light after typing pattern to screen, waiting, and sampling
+MinMax SamplePattern(Pattern pat, int sensor_pin) {
+  // Type pattern, wait a bit, sample light, clear pattern
+  pat.Write();
+  delay(kDelayToSee);
+  MinMax minmax = SampleLight(sensor_pin);
+  pat.Clear();
+  delay(kDelayToSee);
+  return minmax;
+}
+
 // Class creation
+// Currently hard coded to do:
+//
+// ```
+// afooXbarz              original with cursor and sensor on X or just before
+// a.      fooXbarz       post PreClear with cursor as . on a space character
+// a ##### .      fooXbar post Send and measure
+// a.      fooXbarz       post Clear and measure
+// ```
+Pattern Pattern::Create(int sensor_pin) {
+  Pattern pat = Pattern(MinMax(0, 0), MinMax(0, 0));
+  Serial.println("-- Calibrating replace char --");
+  // Sample light from window empty and with pattern
+  pat.PreClear(3, 7); // Fix
+  MinMax light_pattern = SamplePattern(pat, sensor_pin);
+  MinMax light_empty = SampleLight(sensor_pin);
+
+  pat.min_max = light_pattern;
+  pat.cursor_min_max = light_empty;
+  return pat;
+}
+
+void Pattern::PreClear(int left, int width) const {
+  // Move to pattern window's left edge, fill with spaces, return to left edge
+  for (int i = 0; i < left; ++i) {
+    Keyboard.write(KEY_LEFT_ARROW);
+  }
+  for (int i = 0; i < width; ++i) {
+    Keyboard.write(' ');
+  }
+  for (int i = 0; i < width; ++i) {
+    Keyboard.write(KEY_LEFT_ARROW);
+  }
+}
+
+void Pattern::Write() const {
+  // Fill pattern window with a bright pattern
+  Keyboard.print(" ##### ");
+}
+
+void Pattern::Clear() const {
+  for (int i = 0; i < 7; ++i) {
+    Keyboard.write(KEY_BACKSPACE);
+  }
+}
 
 ReplaceChar ReplaceChar::Create(int sensor_pin) {
   Serial.println("-- Calibrating replace char --");
@@ -59,9 +116,9 @@ ReplaceChar ReplaceChar::Create(int sensor_pin) {
   int sep_empty = light_cursor.Separation(light_empty);
   int sep_full = light_cursor.Separation(light_full);
   if (sep_empty > sep_full) {
-    return ReplaceChar(kCharEmpty, light_empty);
+    return ReplaceChar(kCharEmpty, light_empty, light_cursor);
   } else {
-    return ReplaceChar(kCharFull, light_full);
+    return ReplaceChar(kCharFull, light_full, light_cursor);
   }
 }
 
