@@ -15,13 +15,15 @@ Circuit:
 
 #define BOUNCE_LOCK_OUT
 #include <Bounce2.h>   // Debounce library with Button
-#include "Keyboard.h"  // Arduino HID lib with Keyboard
+#include <Keyboard.h>  // Arduino HID lib with Keyboard
 
-#include "calibrate.h"
+#include "pattern.h"
+#include "probe.h"
+#include "util.h"
 
 // Pins
 const int kButtonPin = 12;
-const int kSensorPin = A1; 
+const int kSensorPin = A1;
 
 // State
 Bounce2::Button button = Bounce2::Button();
@@ -31,7 +33,7 @@ int sensorValue = 0;
 void setup() {
   // Button: pull up
   button.attach(kButtonPin, INPUT_PULLUP);
-  button.setPressedState(LOW); 
+  button.setPressedState(LOW);
   button.interval(30);
 
   // Keyboard
@@ -55,21 +57,19 @@ void type() {
   log_msg("--Start--");
 
   // Find best char
-  typing_latency_tester::Pattern pat = 
-    typing_latency_tester::Pattern::Create(kSensorPin);
+  Probe probe = Probe::Create(kSensorPin);
+  const Pattern* pat = probe.pattern;
 
-  // const typing_latency_tester::ReplaceChar test_char = 
-  //     typing_latency_tester::ReplaceChar::Create(kSensorPin);
   log_msg("--Start send--");
 
-  // Send key
+  // Create pattern A
   int sent = millis();
   int seen = 0;
-  pat.Write();
+  pat->CreateA();
   log_msg("--usb buffer loaded");
 
-  // Wait to see it
-  typing_latency_tester::MinMax expect = pat.min_max;
+  // Wait to see A
+  MinMax expect = probe.min_max_a;
   int kLimit = 8000;
   int rep = 0;
   for (; rep < kLimit; rep++) {
@@ -94,8 +94,9 @@ void type() {
     log_int(light);
   }
 
-  // Send backspace
-  pat.Clear();
+  // Create pattern B
+  // TODO need an expect for B
+  pat->CreateB();
   int backSent = millis();
   int expectGone = backSent + int(delay * 1.3);
 
@@ -107,26 +108,25 @@ void type() {
   }
 
   // Report light ranges
-  Serial.print("Cursor: ");
-  pat.cursor_min_max.SerialPrint();
-  Serial.print("\nTyped:  ");
-  pat.min_max.SerialPrint();
+  Serial.print("Pattern A: ");
+  probe.min_max_a.SerialPrint();
+  Serial.print("\nPattern B: ");
+  probe.min_max_b.SerialPrint();
   Serial.println();
-  pat.min_max.KeyboardPrint();
-  pat.cursor_min_max.KeyboardPrint();
+  probe.min_max_a.KeyboardPrint();
+  probe.min_max_b.KeyboardPrint();
 
   // Report: Serial
   Serial.println(String("delay ") + delay);
   // Report: Keyboard
   Keyboard.print(String("   ") + delay + String("    "));
-
 }
 // int cnt = 0;
 
 void loop() {
   // Read button and sensor
   button.update();
-  
+
   if (button.pressed()) {  // isPressed(): down now, pressed(): was pressed.
 
     // Debug ms and sensor
@@ -149,6 +149,5 @@ void loop() {
     // cnt %= 3;
 
     type();
-    
   }
 }
