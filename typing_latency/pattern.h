@@ -1,6 +1,8 @@
 #ifndef TYPING_LATENCY_PATTERN_H_
 #define TYPING_LATENCY_PATTERN_H_
 
+#include <string>
+
 // Two screen patterns with a brightness difference, created by typing.
 //
 // Use: Main sample loop would call CreateA CreateB repeatedly
@@ -9,23 +11,71 @@ class Pattern {
 public:
   virtual ~Pattern() {};
   // Type to move cursor from under sensor to spot needed before CreateOne
-  virtual void PrePositionCursor() const = 0;
+  virtual void PrePosition() const = 0;
   // Type to create pattern one  (called after two or pre)
   virtual void CreateA() const = 0;
   // Type to create pattern two  (called after one)
   virtual void CreateB() const = 0;
   // Type to restore cursor to sensor (called after last two)
-  virtual void RestoreCursor() const = 0;
+  virtual void Restore() const = 0;
+  virtual const char *Name() {
+    return name_;
+  }
+
+private:
+  static constexpr auto name_ = "abst_base";
 };
 
-// Patterns: all hashes and all spaces.
+// Hash: Five hashes vs spaces.
 class PatternHash : public Pattern {
-  void PrePositionCursor() const;
+  void PrePosition() const;
   // Pattern " ##### "
   void CreateA() const;
   // Pattern "       "
   void CreateB() const;
-  void RestoreCursor() const;
+  void Restore() const;
+
+private:
+  static constexpr auto name_ = "hash";
 };
 
-#endif // TYPING_LATENCY_PATTERN_H_
+// Block: Block cursor vs spaces.
+class PatternBlock : public Pattern {
+  void PrePosition() const;
+  // Pattern "   █   "
+  void CreateA() const;
+  // Pattern "       "
+  void CreateB() const;
+  void Restore() const;
+
+private:
+  static constexpr auto name_ = "block";
+};
+
+// Under: Underline cursor vs hash.
+class PatternUnder : public Pattern {
+  void PrePosition() const;
+  // Pattern "_"
+  void CreateA() const;
+  // Pattern "#_"
+  void CreateB() const;
+  void Restore() const;
+
+private:
+  static constexpr auto name_ = "under";
+};
+
+// Hash3: Blanks vs three hashes.
+class PatternHash3 : public Pattern {
+  void PrePosition() const;
+  // Pattern " ###_"
+  void CreateA() const;
+  // Pattern "_    "
+  void CreateB() const;
+  void Restore() const;
+
+private:
+  static constexpr auto name_ = "hash3";
+};
+
+#endif  // TYPING_LATENCY_PATTERN_H_
