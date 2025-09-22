@@ -4,6 +4,7 @@
 #include <algorithm>
 
 // #include <Arduino.h>
+#include "logger.h"
 #include <Keyboard.h>
 
 // Brightness measurement with time
@@ -47,11 +48,7 @@ struct MinMax {
 
   // Prints to serial
   void SerialPrint() const {
-    Serial.print("MinMax[");
-    Serial.print(min);
-    Serial.print(" ");
-    Serial.print(max);
-    Serial.print("]");
+    Log.Log("MinMax[", min, " ", max, "]");
   }
   // Prints to keyboard
   void KeyboardPrint() const {

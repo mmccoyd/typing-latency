@@ -4,6 +4,8 @@
 #include <Arduino.h>
 #include <Keyboard.h>
 
+#include "logger.h"
+
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // If decreasing, swap the signs to simplify the logic
   const int tgt = increasing ? enter_final : -enter_final;
@@ -29,7 +31,7 @@ void Sampler::Run() {
     return;
   }
 
-  Serial.println("separation ok");
+  Log.Log("separation ok");
 
   // Setup for AB
   const Pattern *pattern = probe.pattern;
@@ -53,7 +55,7 @@ void Sampler::Run() {
   for (auto s : samples) {
     s.bright = analogRead(sensor_pin_);
     s.time = millis();
-    Serial.println(s.bright);
+    Log.Log(s.bright);
     if (tester.EnteredFinal(s.bright))
       break;
     delayMicroseconds(500);
