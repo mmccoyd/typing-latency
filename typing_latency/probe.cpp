@@ -8,9 +8,9 @@
 #include "pattern.h"
 #include "util.h"
 
-// Sampling parameters
+// Sampling parameters to find normal ranges
 const int kSampleCnt = 40;
-const int kDelayToSee = 400;
+const int kDelayToSee = 400;  // ms
 
 // == Private Helpers
 
@@ -18,11 +18,11 @@ const int kDelayToSee = 400;
 MinMax SampleLight(int sensor_pin) {
   // Sample many times, and some logging
   std::array<int, kSampleCnt> light;
-  for (int i = 0; i < kSampleCnt; ++i) {
-    light[i] = analogRead(sensor_pin);
-    Serial.print(light[i]);
-    Serial.print(" ");
-    delay(1); // wait a little bit
+  // for (int i = 0; i < kSampleCnt; ++i) {
+  for (auto &s : light) {  // int i = 0; i < kSampleCnt; ++i) {
+    s = analogRead(sensor_pin);
+    Serial.print(String(" ") + s);
+    delay(1);  // wait a little bit
   };
   Serial.println("");
   // Find and return min max, and some logging
@@ -31,13 +31,13 @@ MinMax SampleLight(int sensor_pin) {
   minmax.SerialPrint();
   Serial.println("");
   return minmax;
-};
+}
 
 // Returns probe after typing pattern to screen, waiting, and sampling
-Probe MeasurePattern(Pattern *pat, int sensor_pin) {
+Probe MeasurePattern(const Pattern *pat, int sensor_pin) {
   // Type pattern, wait a bit, sample light, clear pattern
-  pat->PrePositionCursor();
-  delay(kDelayToSee); // Not really needed here
+  pat->PrePosition();
+  delay(kDelayToSee);  // not really needed as we wait after next
   // Pattern A
   pat->CreateA();
   delay(kDelayToSee);
@@ -47,23 +47,17 @@ Probe MeasurePattern(Pattern *pat, int sensor_pin) {
   delay(kDelayToSee);
   MinMax minmax_b = SampleLight(sensor_pin);
   // Restore
-  pat->RestoreCursor();
-  delay(kDelayToSee); // Not really needed here
+  pat->Restore();
+  delay(kDelayToSee);  // Not really needed here, but good cleanup
 
   return Probe(minmax_a, minmax_b, pat);
 }
 
 // == Core class
 
-Probe Probe::Create(int sensor_pin) {
-  Serial.println("-- Calibrating replace char --");
-
-  // Measure brightness differences within various patterns
-  // For pat in patterns..., measure and create probe.
-  Pattern *pat = new PatternHash();
-  Probe probe1 = MeasurePattern(pat, sensor_pin);
-
-  // Pick best probe
+Probe Probe::Create(const Pattern *pattern, int sensor_pin) {
+  Serial.println("-- Sampling to find pattern A B normal ranges --");
+  Probe probe1 = MeasurePattern(pattern, sensor_pin);
 
   // Return
   return probe1;
