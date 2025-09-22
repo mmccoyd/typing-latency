@@ -19,6 +19,7 @@ Circuit:
 #include "sampler.h"
 #include "probe.h"
 #include "util.h"
+#include "logger.h"
 
 // Pins. Update these for your board and preferred wire routing
 const int kSensorPin = A3;  // Typically A0 to A4
@@ -35,38 +36,27 @@ void setup() {
   button.setPressedState(LOW);
   button.interval(30);
 
-  // Keyboard
+  // Serial and Keyboard
+  Log.begin(Serial);
   Keyboard.begin();
-}
-
-void log_msg(const String& msg) {
-  Serial.print(millis());
-  Serial.print(" ");
-  Serial.println(msg);
-}
-
-void log_int(int val) {
-  Serial.print(millis());
-  Serial.print(" ");
-  Serial.println(val);
 }
 
 // Test an add plus remove
 void type() {
-  log_msg("--Start--");
+  Log.Log("--Start--");
 
   // Find best char
   const Pattern* pat = new PatternHash();
   Probe probe = Probe::Create(pat, kSensorPin);
   pat->PrePosition();
 
-  log_msg("--Start send--");
+  Log.Log("--Start send--");
 
   // Create pattern A
   int sent = millis();
   int seen = 0;
   pat->CreateA();
-  log_msg("--usb buffer loaded");
+  Log.Log("--usb buffer loaded");
 
   // Wait to see A
   MinMax expect = probe.min_max_a;
@@ -74,24 +64,24 @@ void type() {
   int rep = 0;
   for (; rep < kLimit; rep++) {
     int light = analogRead(kSensorPin);
-    log_int(light);
+    Log.Log(light);
     if (expect.Contains(light)) {
       seen = millis();
       break;
     }
   }
   if (rep == kLimit) {
-    Serial.println("<< hit limit>>");
+    Log.Log("<< hit limit>>");
     seen = millis();
   }
   // Get delay
   int delay = seen - sent;
 
   // Show some trailing light values  // TODO remove as same as next
-  Serial.println("--seen--");
+  Log.Log("--seen--");
   for (int i = 0; i < 20; i++) {
     int light = analogRead(kSensorPin);
-    log_int(light);
+    Log.Log(light);
   }
 
   // Create pattern B
@@ -101,10 +91,10 @@ void type() {
   int expectGone = backSent + int(delay * 1.3);
 
   // Show some trailing light values
-  Serial.println("--trail after remove--");
+  Log.Log("--trail after remove--");
   while (millis() < expectGone) {
     int light = analogRead(kSensorPin);
-    log_int(light);
+    Log.Log(light);
   }
 
   pat->Restore();
@@ -130,8 +120,7 @@ void loop() {
   button.update();
 
   if (button.pressed()) {  // isPressed(): down now, pressed(): was pressed.
-    Serial.println("");
-    log_msg("in if pressed");
+    Log.Log("\nin if pressed");
 
     // Debug ms and sensor
     // sensorValue = analogRead(kSensorPin);
@@ -163,6 +152,6 @@ void loop() {
     }
 
     //type();
-    log_msg("   end of if pressed");
+    Log.Log("   end of if pressed");
   }
 }

@@ -5,6 +5,7 @@
 
 #include <Arduino.h>
 
+#include "logger.h"
 #include "pattern.h"
 #include "util.h"
 
@@ -24,12 +25,12 @@ MinMax SampleLight(int sensor_pin) {
     Serial.print(String(" ") + s);
     delay(1);  // wait a little bit
   };
-  Serial.println("");
+  Serial.println();
   // Find and return min max, and some logging
   MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
                          *std::max_element(begin(light), end(light)));
   minmax.SerialPrint();
-  Serial.println("");
+  Serial.println();
   return minmax;
 }
 
@@ -56,7 +57,7 @@ Probe MeasurePattern(const Pattern *pat, int sensor_pin) {
 // == Core class
 
 Probe Probe::Create(const Pattern *pattern, int sensor_pin) {
-  Serial.println("-- Sampling to find pattern A B normal ranges --");
+  Log.Log("-- Sampling to find pattern A B normal ranges --");
   Probe probe1 = MeasurePattern(pattern, sensor_pin);
 
   // Return
