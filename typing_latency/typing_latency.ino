@@ -11,19 +11,18 @@ Circuit:
 
 */
 
-#include <string.h>
-
 #define BOUNCE_LOCK_OUT
 #include <Bounce2.h>   // Debounce library with Button
 #include <Keyboard.h>  // Arduino HID lib with Keyboard
 
 #include "pattern.h"
+#include "sampler.h"
 #include "probe.h"
 #include "util.h"
 
-// Pins
-const int kButtonPin = 12;
-const int kSensorPin = A1;
+// Pins. Update these for your board and preferred wire routing
+const int kSensorPin = A3;  // Typically A0 to A4
+const int kButtonMainPin = 2;
 
 // State
 Bounce2::Button button = Bounce2::Button();
@@ -32,7 +31,7 @@ int sensorValue = 0;
 
 void setup() {
   // Button: pull up
-  button.attach(kButtonPin, INPUT_PULLUP);
+  button.attach(kButtonMainPin, INPUT_PULLUP);
   button.setPressedState(LOW);
   button.interval(30);
 
@@ -57,8 +56,9 @@ void type() {
   log_msg("--Start--");
 
   // Find best char
-  Probe probe = Probe::Create(kSensorPin);
-  const Pattern* pat = probe.pattern;
+  const Pattern* pat = new PatternHash();
+  Probe probe = Probe::Create(pat, kSensorPin);
+  pat->PrePosition();
 
   log_msg("--Start send--");
 
@@ -107,6 +107,8 @@ void type() {
     log_int(light);
   }
 
+  pat->Restore();
+
   // Report light ranges
   Serial.print("Pattern A: ");
   probe.min_max_a.SerialPrint();
@@ -128,6 +130,8 @@ void loop() {
   button.update();
 
   if (button.pressed()) {  // isPressed(): down now, pressed(): was pressed.
+    Serial.println("");
+    log_msg("in if pressed");
 
     // Debug ms and sensor
     // sensorValue = analogRead(kSensorPin);
@@ -148,6 +152,17 @@ void loop() {
     // ++cnt;
     // cnt %= 3;
 
-    type();
+    if (true) {
+      Sampler sampler = Sampler(
+        // new PatternHash(),
+        // new PatternHash3(),
+        new PatternBlock(),
+        kSensorPin);
+
+      sampler.Run();
+    }
+
+    //type();
+    log_msg("   end of if pressed");
   }
 }
