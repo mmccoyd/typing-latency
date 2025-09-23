@@ -22,8 +22,8 @@ Circuit:
 #include "logger.h"
 
 // Pins. Update these for your board and preferred wire routing
-const int kSensorPin = A3;  // Typically A0 to A4
-const int kButtonMainPin = 2;
+const auto kSensorPin = A3;  // Typically A0 to A4
+const auto kButtonMainPin = 2;
 
 // State
 Bounce2::Button button = Bounce2::Button();
