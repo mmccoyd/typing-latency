@@ -1,7 +1,7 @@
 #include "pattern.h"
 
 #include <Arduino.h>
-#include <Keyboard.h> // Arduino HID lib with Keyboard
+#include <Keyboard.h>  // Arduino HID lib with Keyboard
 
 // PatternHash
 //
@@ -14,24 +14,26 @@
 // ```
 void PatternHash::PrePosition() const {
   // Move to pattern window's left edge, fill with spaces, return to left edge
-  for (int i = 0; i < 3; ++i) {
+  for (auto i = 0; i < 3; ++i) {
     Keyboard.write(KEY_LEFT_ARROW);
   }
-  for (int i = 0; i < 7; ++i) {
+  for (auto i = 0; i < 7; ++i) {
     Keyboard.write(' ');
   }
-  for (int i = 0; i < 7; ++i) {
+  for (auto i = 0; i < 7; ++i) {
     Keyboard.write(KEY_LEFT_ARROW);
   }
 }
-void PatternHash::CreateA() const { Keyboard.print(" ##### "); }
+void PatternHash::CreateA() const {
+  Keyboard.print(" ##### ");
+}
 void PatternHash::CreateB() const {
-  for (int i = 0; i < 7; ++i) {
+  for (auto i = 0; i < 7; ++i) {
     Keyboard.write(KEY_BACKSPACE);
   }
 }
 void PatternHash::Restore() const {
-  for (int i = 0; i < 3; ++i) {
+  for (auto i = 0; i < 3; ++i) {
     Keyboard.write(KEY_RIGHT_ARROW);
   }
 }
@@ -45,28 +47,28 @@ void PatternHash::Restore() const {
 // a       .   fooXbarz       post B
 // a   .   fooXbarz       post Restore
 // ```
-void PatternBlock::PrePosition() const { // Clear window. Sit at right edge
-  for (int i = 0; i < 3; ++i) {          // Arrow to left window edge
+void PatternBlock::PrePosition() const {  // Clear window. Sit at right edge
+  for (int i = 0; i < 3; ++i) {           // Arrow to left window edge
     Keyboard.write(KEY_LEFT_ARROW);
   }
-  for (int i = 0; i < 10; ++i) { // Add window + 1/2 window spaces
+  for (int i = 0; i < 10; ++i) {  // Add window + 1/2 window spaces
     Keyboard.write(' ');
   }
-  for (int i = 0; i < 3; ++i) { // Move to right edge of window
+  for (int i = 0; i < 3; ++i) {  // Move to right edge of window
     Keyboard.write(KEY_LEFT_ARROW);
   }
 }
-void PatternBlock::CreateA() const { // Put block cursor in middle
-  for (int i = 0; i < 4; ++i) {      // Delete spaces to middle
+void PatternBlock::CreateA() const {  // Put block cursor in middle
+  for (int i = 0; i < 4; ++i) {       // Delete spaces to middle
     Keyboard.write(KEY_BACKSPACE);
   }
 }
-void PatternBlock::CreateB() const { // Put block cursor at end out of way
-  for (int i = 0; i < 4; ++i) {      // Add spaces to leave
+void PatternBlock::CreateB() const {  // Put block cursor at end out of way
+  for (int i = 0; i < 4; ++i) {       // Add spaces to leave
     Keyboard.write(' ');
   }
 }
-void PatternBlock::Restore() const { // Put cursor in middle
+void PatternBlock::Restore() const {  // Put cursor in middle
   for (int i = 0; i < 4; ++i) {
     Keyboard.write(KEY_BACKSPACE);
   }
@@ -81,15 +83,15 @@ void PatternBlock::Restore() const { // Put cursor in middle
 //   _       post B
 //   _       post Restore
 // ```
-void PatternUnder::PrePosition() const { // Do nothing
+void PatternUnder::PrePosition() const {  // Do nothing
 }
-void PatternUnder::CreateA() const { // Write big char
+void PatternUnder::CreateA() const {  // Write big char
   Keyboard.write('M');
 }
-void PatternUnder::CreateB() const { // Erase
+void PatternUnder::CreateB() const {  // Erase
   Keyboard.write(KEY_BACKSPACE);
 }
-void PatternUnder::Restore() const { // Do nothing
+void PatternUnder::Restore() const {  // Do nothing
 }
 
 // PatternHash3
@@ -101,20 +103,20 @@ void PatternUnder::Restore() const { // Do nothing
 // _         post B
 //   _       post Restore
 // ```
-void PatternHash3::PrePosition() const { // Delete left
+void PatternHash3::PrePosition() const {  // Delete left
   for (int i = 0; i < 2; ++i) {
     Keyboard.write(KEY_BACKSPACE);
   }
 }
-void PatternHash3::CreateA() const { // Write space and three big char
+void PatternHash3::CreateA() const {  // Write space and three big char
   Keyboard.print(" ###");
 }
-void PatternHash3::CreateB() const { // Erase
+void PatternHash3::CreateB() const {  // Erase
   for (int i = 0; i < 4; ++i) {
     Keyboard.write(KEY_BACKSPACE);
   }
 }
-void PatternHash3::Restore() const { // Space over two
+void PatternHash3::Restore() const {  // Space over two
   for (int i = 0; i < 2; ++i) {
     Keyboard.write(' ');
   }

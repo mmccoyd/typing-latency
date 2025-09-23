@@ -26,9 +26,9 @@ struct MinMax {
 
   // Returns separation between ranges
   int Separation(const MinMax &other) const {
-    int a = other.min - max;
-    int b = min - other.max;
-    return std::max({ 0, a, b });
+    auto ab = other.min - max;
+    auto ba = min - other.max;
+    return std::max({ 0, ab, ba });
   }
   // Returns whether value is within the range
   bool Contains(int val) const {

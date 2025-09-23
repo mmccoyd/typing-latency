@@ -8,8 +8,8 @@
 
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // If decreasing, swap the signs to simplify the logic
-  const int tgt = increasing ? enter_final : -enter_final;
-  const int val = sensor_val * (increasing ? 1 : -1);
+  const auto tgt = increasing ? enter_final : -enter_final;
+  const auto val = sensor_val * (increasing ? 1 : -1);
   // Update the count of times consecutively within the target range.
   if (sensor_val >= tgt) {
     ++prior_in_count;
@@ -23,7 +23,7 @@ bool ThreasholdTester::EnteredFinal(int sensor_val) {
 void Sampler::Run() {
   // Create probe with sample of patterns A and B brightness ranges.
 
-  const Probe probe = Probe::Create(pattern_, sensor_pin_);
+  const auto probe = Probe::Create(pattern_, sensor_pin_);
 
   // If brightness ranges overlap, bail.
   if (probe.min_max_a.Overlap(probe.min_max_b)) {
@@ -34,7 +34,7 @@ void Sampler::Run() {
   Log.Log("separation ok");
 
   // Setup for AB
-  const Pattern *pattern = probe.pattern;
+  const auto *pattern = probe.pattern;
   ThreasholdTester tester = ThreasholdTester(probe.min_max_b, probe.min_max_a);
   pattern->PrePosition();
   delay(1000);
@@ -50,7 +50,7 @@ void Sampler::Run() {
 
   // Sample AB
   std::array<Sample, 1000> samples;
-  const int start = millis();
+  const auto start = millis();
   pattern->CreateA();
   for (auto s : samples) {
     s.bright = analogRead(sensor_pin_);
@@ -60,10 +60,10 @@ void Sampler::Run() {
       break;
     delayMicroseconds(500);
   }
-  const int end = millis();
+  const auto end = millis();
 
   // Post process
-  const int latency = end - start;
+  const auto latency = end - start;
 
   delay(1000);
   pattern->CreateB();
