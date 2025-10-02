@@ -15,11 +15,11 @@ Circuit:
 #include <Bounce2.h>   // Debounce library with Button
 #include <Keyboard.h>  // Arduino HID lib with Keyboard
 
-#include "pattern.h"
-#include "sampler.h"
-#include "probe.h"
-#include "util.h"
-#include "logger.h"
+#include "src/pattern.h"
+#include "src/sampler.h"
+#include "src/probe.h"
+#include "src/util/util.h"
+#include "src/util/logger.h"
 
 // Pins. Update these for your board and preferred wire routing
 // QT Py M0

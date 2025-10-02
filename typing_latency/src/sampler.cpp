@@ -4,7 +4,7 @@
 #include <Arduino.h>
 #include <Keyboard.h>
 
-#include "logger.h"
+#include "util/logger.h"
 
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // If decreasing, swap the signs to simplify the logic

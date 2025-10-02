@@ -5,9 +5,9 @@
 
 #include <Arduino.h>
 
-#include "logger.h"
 #include "pattern.h"
-#include "util.h"
+#include "util/logger.h"
+#include "util/util.h"
 
 // Sampling parameters to find normal ranges
 const int kSampleCnt = 40;

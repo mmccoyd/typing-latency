@@ -4,7 +4,7 @@
 #include <array>
 
 #include "probe.h"
-#include "util.h"
+#include "util/util.h"
 
 // Reports if a sample has reached the final state, over a series of calls.
 //

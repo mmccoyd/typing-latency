@@ -2,7 +2,7 @@
 #define TYPING_LATENCY_PROBE_H_
 
 #include "pattern.h"
-#include "util.h"
+#include "util/util.h"
 
 // Take a fixed set of samples as a baseline or check.
 MinMax SampleLight(int sensor_pin);
@@ -21,4 +21,4 @@ struct Probe {
       : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
 };
 
-#endif // TYPING_LATENCY_PROBE_H_
+#endif  // TYPING_LATENCY_PROBE_H_
