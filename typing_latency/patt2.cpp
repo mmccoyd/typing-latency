@@ -4,14 +4,13 @@
 
 // KeyDeltas: Motion keys.
 const Keys KeyDeltas::move_left_one_ = {
-  // From Keyboard
-  KEY_BACKSPACE,
-  KEY_LEFT_ARROW,
+    // From Keyboard
+    KEY_BACKSPACE,
+    KEY_LEFT_ARROW,
 };
 const Keys KeyDeltas::move_right_one_ = {
-  // From Keyboard
-  KEY_DELETE, KEY_RIGHT_ARROW
-};
+    // From Keyboard
+    KEY_DELETE, KEY_RIGHT_ARROW};
 
 // KeyDelta: Lookup map and sentinel
 const int KeyDeltas::sentinel_ = -999;
@@ -20,7 +19,7 @@ const std::array<int, 256> KeyDeltas::map_ = [] {
   map.fill(sentinel_);
   // Set Keys we expect
   // Printable ASCII +1
-  for (auto k = Key{ ' ' }; k <= Key{ '~' }; ++k) {
+  for (auto k = Key{' '}; k <= Key{'~'}; ++k) {
     map[k] = 1;
   }
   // Right moving +1

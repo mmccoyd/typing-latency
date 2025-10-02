@@ -13,8 +13,8 @@ class ThreasholdTester {
 public:
   // Assumes blindly that initial and final don't overlap.
   ThreasholdTester(MinMax initial, MinMax final)
-    : final(final), increasing(initial < final),
-      enter_final(increasing ? final.min : final.max) {}
+      : final(final), increasing(initial < final),
+        enter_final(increasing ? final.min : final.max) {}
 
   // If sensor value, given recent history, has reliably entered final window
   bool EnteredFinal(int sensor_val);
@@ -44,7 +44,7 @@ class Sampler {
 public:
   //
   Sampler(const Pattern *pattern, int sensor_pin)
-    : pattern_(pattern), sensor_pin_(sensor_pin) {}
+      : pattern_(pattern), sensor_pin_(sensor_pin) {}
 
   // Find base ranges, run multiple AB BA transitions, report.
   void Run();
