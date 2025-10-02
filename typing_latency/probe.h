@@ -18,7 +18,7 @@ struct Probe {
 
   // private:
   Probe(MinMax min_max_a, MinMax min_max_b, const Pattern *pattern)
-    : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
+      : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
 };
 
-#endif  // TYPING_LATENCY_PROBE_H_
+#endif // TYPING_LATENCY_PROBE_H_

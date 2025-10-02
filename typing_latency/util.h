@@ -28,12 +28,10 @@ struct MinMax {
   int Separation(const MinMax &other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
-    return std::max({ 0, ab, ba });
+    return std::max({0, ab, ba});
   }
   // Returns whether value is within the range
-  bool Contains(int val) const {
-    return min <= val && val <= max;
-  }
+  bool Contains(int val) const { return min <= val && val <= max; }
 
   // If there is any overlap between this and other.
   bool Overlap(const MinMax &other) const {
@@ -47,9 +45,7 @@ struct MinMax {
   }
 
   // Prints to serial
-  void SerialPrint() const {
-    Log.Log("MinMax[", min, " ", max, "]");
-  }
+  void SerialPrint() const { Log.Log("MinMax[", min, " ", max, "]"); }
   // Prints to keyboard
   void KeyboardPrint() const {
     Keyboard.print(String("MinMax[") + min + String(" ") + max + String("]"));

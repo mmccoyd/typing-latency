@@ -24,9 +24,7 @@ void PatternHash::PrePosition() const {
     Keyboard.write(KEY_LEFT_ARROW);
   }
 }
-void PatternHash::CreateA() const {
-  Keyboard.print(" ##### ");
-}
+void PatternHash::CreateA() const { Keyboard.print(" ##### "); }
 void PatternHash::CreateB() const {
   for (auto i = 0; i < 7; ++i) {
     Keyboard.write(KEY_BACKSPACE);
