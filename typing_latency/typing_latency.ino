@@ -22,8 +22,12 @@ Circuit:
 #include "logger.h"
 
 // Pins. Update these for your board and preferred wire routing
-const auto kSensorPin = A3;  // Typically A0 to A4
-const auto kButtonMainPin = 2;
+// QT Py M0
+const auto kSensorPin = A3;  // A0 to A10, except 4 and 5, matching GPIO #'s
+const auto kButtonMainPin = 7;
+// Trinket M0
+// const auto kSensorPin = A3;  // A0 to A4, miss-matched with GPIO pin #'s
+// const auto kButtonMainPin = 2;
 
 // State
 Bounce2::Button button = Bounce2::Button();
