@@ -17,7 +17,7 @@ struct Sample {
   int bright;
   int time;
 
-  Sample(int bright = 0, int time = 0) : bright(bright), time(time) {}
+  explicit Sample(int bright = 0, int time = 0) : bright(bright), time(time) {}
 };
 
 // Range with min and max values.

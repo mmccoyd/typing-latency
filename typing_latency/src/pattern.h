@@ -13,8 +13,8 @@
 // Use: Main sample loop would call CreateA CreateB repeatedly
 // to sample latency for each to appear on screen.
 class Pattern {
-public:
-  virtual ~Pattern() {};
+ public:
+  virtual ~Pattern() {}
   // Type to move cursor from under sensor to spot needed before CreateOne
   virtual void PrePosition() const = 0;
   // Type to create pattern one  (called after two or pre)
@@ -25,7 +25,7 @@ public:
   virtual void Restore() const = 0;
   virtual const char *Name() { return name_; }
 
-private:
+ private:
   static constexpr auto name_ = "abst_base";
 };
 
@@ -38,7 +38,7 @@ class PatternHash : public Pattern {
   void CreateB() const;
   void Restore() const;
 
-private:
+ private:
   static constexpr auto name_ = "hash";
 };
 
@@ -51,7 +51,7 @@ class PatternBlock : public Pattern {
   void CreateB() const;
   void Restore() const;
 
-private:
+ private:
   static constexpr auto name_ = "block";
 };
 
@@ -64,7 +64,7 @@ class PatternUnder : public Pattern {
   void CreateB() const;
   void Restore() const;
 
-private:
+ private:
   static constexpr auto name_ = "under";
 };
 
@@ -77,7 +77,7 @@ class PatternHash3 : public Pattern {
   void CreateB() const;
   void Restore() const;
 
-private:
+ private:
   static constexpr auto name_ = "hash3";
 };
 
