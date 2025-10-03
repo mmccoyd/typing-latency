@@ -1,3 +1,8 @@
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
 #include "util.h"
 
 bool operator<(const MinMax &lhs, const MinMax &rhs) {

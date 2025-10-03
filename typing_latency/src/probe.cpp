@@ -1,3 +1,8 @@
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
 #include "probe.h"
 
 #include <algorithm>
@@ -24,7 +29,7 @@ MinMax SampleLight(int sensor_pin) {
     s = analogRead(sensor_pin);
     Serial.print(String(" ") + s);
     delay(1);  // wait a little bit
-  };
+  }
   Serial.println();
   // Find and return min max, and some logging
   MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),

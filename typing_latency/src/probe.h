@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_PROBE_H_
-#define TYPING_LATENCY_PROBE_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_PROBE_H_
+#define TYPING_LATENCY_SRC_PROBE_H_
 
 #include "pattern.h"
 #include "util/util.h"
@@ -21,4 +26,4 @@ struct Probe {
       : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
 };
 
-#endif  // TYPING_LATENCY_PROBE_H_
+#endif  // TYPING_LATENCY_SRC_PROBE_H_

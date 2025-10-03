@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_SAMPLER_H_
-#define TYPING_LATENCY_SAMPLER_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_SAMPLER_H_
+#define TYPING_LATENCY_SRC_SAMPLER_H_
 
 #include <array>
 
@@ -54,4 +59,4 @@ private:
   const int sensor_pin_;
 };
 
-#endif  // TYPING_LATENCY_SAMPLER_H_
+#endif  // TYPING_LATENCY_SRC_SAMPLER_H_

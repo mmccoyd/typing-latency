@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_UTIL_LOGGER_H_
-#define TYPING_LATENCY_UTIL_LOGGER_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_UTIL_LOGGER_H_
+#define TYPING_LATENCY_SRC_UTIL_LOGGER_H_
 
 #include <Arduino.h>
 
@@ -59,4 +64,4 @@ private:
 };
 
 extern Logger Log;
-#endif // TYPING_LATENCY_UTIL_LOGGER_H_
+#endif  // TYPING_LATENCY_SRC_UTIL_LOGGER_H_

@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_PATTERN_H_
-#define TYPING_LATENCY_PATTERN_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_PATTERN_H_
+#define TYPING_LATENCY_SRC_PATTERN_H_
 
 #include <string>
 
@@ -18,9 +23,7 @@ public:
   virtual void CreateB() const = 0;
   // Type to restore cursor to sensor (called after last two)
   virtual void Restore() const = 0;
-  virtual const char *Name() {
-    return name_;
-  }
+  virtual const char *Name() { return name_; }
 
 private:
   static constexpr auto name_ = "abst_base";
@@ -78,4 +81,4 @@ private:
   static constexpr auto name_ = "hash3";
 };
 
-#endif  // TYPING_LATENCY_PATTERN_H_
+#endif  // TYPING_LATENCY_SRC_PATTERN_H_
