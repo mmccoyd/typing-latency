@@ -1,3 +1,8 @@
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
 #include "patt2.h"
 
 #include <Keyboard.h>

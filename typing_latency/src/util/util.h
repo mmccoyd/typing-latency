@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_UTIL_H_
-#define TYPING_LATENCY_UTIL_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_UTIL_UTIL_H_
+#define TYPING_LATENCY_SRC_UTIL_UTIL_H_
 
 #include <algorithm>
 
@@ -55,4 +60,4 @@ struct MinMax {
 // Less than means has lower values. Only an easy meaning if non-overlapping.
 bool operator<(const MinMax &lhs, const MinMax &rhs);
 
-#endif  // TYPING_LATENCY_UTIL_H_
+#endif  // TYPING_LATENCY_SRC_UTIL_UTIL_H_

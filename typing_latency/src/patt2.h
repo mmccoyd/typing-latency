@@ -1,5 +1,10 @@
-#ifndef TYPING_LATENCY_PATTERN_TWO_H_
-#define TYPING_LATENCY_PATTERN_TWO_H_
+//
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_PATT2_H_
+#define TYPING_LATENCY_SRC_PATT2_H_
 
 #include <algorithm>
 #include <map>
@@ -46,9 +51,7 @@ private:
 //
 class PatternTwo {
 
-  static PatternTwo Create(Keys steps) {
-    return PatternTwo(Keys());
-  }
+  static PatternTwo Create(Keys steps) { return PatternTwo(Keys()); }
 
 private:
   const Keys pre_;
@@ -59,4 +62,4 @@ private:
   static int CursorDelta(Keys keys);
 };
 
-#endif  // TYPING_LATENCY_PATTERN_TWO_H_
+#endif  // TYPING_LATENCY_SRC_PATT2_H_
