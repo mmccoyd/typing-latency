@@ -50,13 +50,13 @@ private:
 //      an unsigned char.
 //
 class PatternTwo {
+  static PatternTwo Create(const& Keys steps) { return PatternTwo(Keys()); }
 
-  static PatternTwo Create(Keys steps) { return PatternTwo(Keys()); }
 
 private:
   const Keys pre_;
 
-  PatternTwo(Keys pre) : pre_(pre) {};
+  explicit PatternTwo(const& Keys pre) : pre_(pre) {}
 
   // Returns cursor's position change from Keys.
   static int CursorDelta(Keys keys);

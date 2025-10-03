@@ -12,7 +12,7 @@
 class Logger {
 public:
   // Save the output and begin Serial
-  void begin(Print &output, long baud_rate = 9600) {
+  void begin(Print &output, uint32_t baud_rate = 9600) {
     output_ = &output;
     Serial.begin(baud_rate);
     // Wait if native USB

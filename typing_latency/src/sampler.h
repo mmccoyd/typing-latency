@@ -15,7 +15,7 @@
 //
 // Use: While sampling an XY transition to know when to stop.
 class ThreasholdTester {
-public:
+ public:
   // Assumes blindly that initial and final don't overlap.
   ThreasholdTester(MinMax initial, MinMax final)
       : final(final), increasing(initial < final),
@@ -24,7 +24,7 @@ public:
   // If sensor value, given recent history, has reliably entered final window
   bool EnteredFinal(int sensor_val);
 
-private:
+ private:
   static const int prior_needed = 5;  // consecutive needed to reliably be in
   const MinMax final;
   const bool increasing;   // final is greater than initial
@@ -46,7 +46,7 @@ private:
 
 // Prepares for and measures latency (once or many) of AB and BA transitions.
 class Sampler {
-public:
+ public:
   //
   Sampler(const Pattern *pattern, int sensor_pin)
       : pattern_(pattern), sensor_pin_(sensor_pin) {}
@@ -54,7 +54,7 @@ public:
   // Find base ranges, run multiple AB BA transitions, report.
   void Run();
 
-private:
+ private:
   const Pattern *pattern_;
   const int sensor_pin_;
 };
