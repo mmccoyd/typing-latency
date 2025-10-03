@@ -15,14 +15,14 @@ MinMax SampleLight(int sensor_pin);
 // Pattern with measured A and B baseline brightness ranges.
 struct Probe {
   // Factory creates
-  static Probe Create(const Pattern *pattern, int sensor_pin);
+  static Probe Create(const Pattern* pattern, int sensor_pin);
 
-  const Pattern *pattern;
+  const Pattern* pattern;
   const MinMax min_max_a;
   const MinMax min_max_b;
 
   // private:
-  Probe(MinMax min_max_a, MinMax min_max_b, const Pattern *pattern)
+  Probe(MinMax min_max_a, MinMax min_max_b, const Pattern* pattern)
       : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
 };
 

@@ -5,10 +5,10 @@
 
 #include "probe.h"
 
+#include <Arduino.h>
+
 #include <algorithm>
 #include <array>
-
-#include <Arduino.h>
 
 #include "pattern.h"
 #include "util/logger.h"
@@ -25,7 +25,7 @@ MinMax SampleLight(int sensor_pin) {
   // Sample many times, and some logging
   std::array<int, kSampleCnt> light;
   // for (int i = 0; i < kSampleCnt; ++i) {
-  for (auto &s : light) {  // int i = 0; i < kSampleCnt; ++i) {
+  for (auto& s : light) {  // int i = 0; i < kSampleCnt; ++i) {
     s = analogRead(sensor_pin);
     Serial.print(String(" ") + s);
     delay(1);  // wait a little bit
@@ -40,7 +40,7 @@ MinMax SampleLight(int sensor_pin) {
 }
 
 // Returns probe after typing pattern to screen, waiting, and sampling
-Probe MeasurePattern(const Pattern *pat, int sensor_pin) {
+Probe MeasurePattern(const Pattern* pat, int sensor_pin) {
   // Type pattern, wait a bit, sample light, clear pattern
   pat->PrePosition();
   delay(kDelayToSee);  // not really needed as we wait after next
@@ -61,7 +61,7 @@ Probe MeasurePattern(const Pattern *pat, int sensor_pin) {
 
 // == Core class
 
-Probe Probe::Create(const Pattern *pattern, int sensor_pin) {
+Probe Probe::Create(const Pattern* pattern, int sensor_pin) {
   Log.Log("-- Sampling to find pattern A B normal ranges --");
   Probe probe1 = MeasurePattern(pattern, sensor_pin);
 
