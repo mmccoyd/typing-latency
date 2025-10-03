@@ -9,8 +9,9 @@
 #include <algorithm>
 
 // #include <Arduino.h>
-#include "logger.h"
 #include <Keyboard.h>
+
+#include "logger.h"
 
 // Brightness measurement with time
 struct Sample {
@@ -23,14 +24,14 @@ struct Sample {
 // Range with min and max values.
 struct MinMax {
   MinMax(int min, int max) : min(min), max(max) {}
-  MinMax(const MinMax &other) = default;
-  MinMax &operator=(const MinMax &other) = default;
+  MinMax(const MinMax& other) = default;
+  MinMax& operator=(const MinMax& other) = default;
 
   int min;
   int max;
 
   // Returns separation between ranges
-  int Separation(const MinMax &other) const {
+  int Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
     return std::max({0, ab, ba});
@@ -39,7 +40,7 @@ struct MinMax {
   bool Contains(int val) const { return min <= val && val <= max; }
 
   // If there is any overlap between this and other.
-  bool Overlap(const MinMax &other) const {
+  bool Overlap(const MinMax& other) const {
     if (min == other.min) {
       return true;
     }
@@ -58,6 +59,6 @@ struct MinMax {
 };
 
 // Less than means has lower values. Only an easy meaning if non-overlapping.
-bool operator<(const MinMax &lhs, const MinMax &rhs);
+bool operator<(const MinMax& lhs, const MinMax& rhs);
 
 #endif  // TYPING_LATENCY_SRC_UTIL_UTIL_H_

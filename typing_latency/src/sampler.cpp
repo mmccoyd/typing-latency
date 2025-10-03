@@ -5,10 +5,10 @@
 
 #include "sampler.h"
 
-#include "probe.h"
 #include <Arduino.h>
 #include <Keyboard.h>
 
+#include "probe.h"
 #include "util/logger.h"
 
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
@@ -39,7 +39,7 @@ void Sampler::Run() {
   Log.Log("separation ok");
 
   // Setup for AB
-  const auto *pattern = probe.pattern;
+  const auto* pattern = probe.pattern;
   ThreasholdTester tester = ThreasholdTester(probe.min_max_b, probe.min_max_a);
   pattern->PrePosition();
   delay(1000);
@@ -61,8 +61,7 @@ void Sampler::Run() {
     s.bright = analogRead(sensor_pin_);
     s.time = millis();
     Log.Log(s.bright);
-    if (tester.EnteredFinal(s.bright))
-      break;
+    if (tester.EnteredFinal(s.bright)) break;
     delayMicroseconds(500);
   }
   const auto end = millis();

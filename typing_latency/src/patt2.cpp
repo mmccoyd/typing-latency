@@ -45,7 +45,7 @@ int KeyDeltas::DeltaKey(Key key) {
     // return bail;  // TODO use expected wrapper
   }
   return delta;
-};
+}
 
 // int DeltaKeys(std::vector<Key> keys) {
 //   auto delta = 0;

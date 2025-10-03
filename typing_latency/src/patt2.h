@@ -27,7 +27,7 @@ class KeyDeltas {
   // Get cursor position delta for one Key
   static int DeltaKey(Key key);
 
-private:
+ private:
   static const std::array<int, 256> map_;
   static const int sentinel_;
   static const Keys move_left_one_;
@@ -52,8 +52,7 @@ private:
 class PatternTwo {
   static PatternTwo Create(const& Keys steps) { return PatternTwo(Keys()); }
 
-
-private:
+ private:
   const Keys pre_;
 
   explicit PatternTwo(const& Keys pre) : pre_(pre) {}

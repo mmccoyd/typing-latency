@@ -23,7 +23,7 @@ class Pattern {
   virtual void CreateB() const = 0;
   // Type to restore cursor to sensor (called after last two)
   virtual void Restore() const = 0;
-  virtual const char *Name() { return name_; }
+  virtual const char* Name() { return name_; }
 
  private:
   static constexpr auto name_ = "abst_base";

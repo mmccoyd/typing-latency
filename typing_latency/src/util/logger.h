@@ -10,9 +10,9 @@
 
 // Logs to any Arduino Print object, accepts argument list of mixed types
 class Logger {
-public:
+ public:
   // Save the output and begin Serial
-  void begin(Print &output, uint32_t baud_rate = 9600) {
+  void begin(Print& output, uint32_t baud_rate = 9600) {
     output_ = &output;
     Serial.begin(baud_rate);
     // Wait if native USB
@@ -21,27 +21,29 @@ public:
   }
 
   // Log with just one argument
-  template <typename T> void Log(T message) {
+  template <typename T>
+  void Log(T message) {
     output_->print(millis());
     output_->print(" ");
     output_->println(message);
   }
 
   // Log with one const char* string argument  (overload)
-  void Log(const char *message) {
+  void Log(const char* message) {
     output_->print(millis());
     output_->print(" ");
     output_->println(message);
   }
   // Log with one String argument  (overload)
-  void Log(const String &message) {
+  void Log(const String& message) {
     output_->print(millis());
     output_->print(" ");
     output_->println(message);
   }
 
   // Log with multiple arguments  (recurse internally)
-  template <typename T, typename... Args> void Log(T firstArg, Args... args) {
+  template <typename T, typename... Args>
+  void Log(T firstArg, Args... args) {
     output_->print(millis());
     output_->print(" ");
     output_->print(firstArg);
@@ -49,7 +51,7 @@ public:
     output_->println();
   }
 
-private:
+ private:
   // Log first of and recurse on rest of remaining
   template <typename T, typename... Args>
   void LogRemaining(T first_arg, Args... args) {
@@ -58,9 +60,12 @@ private:
   }
 
   // Log final remaining
-  template <typename T> void LogRemaining(T arg) { output_->print(arg); }
+  template <typename T>
+  void LogRemaining(T arg) {
+    output_->print(arg);
+  }
 
-  Print *output_;
+  Print* output_;
 };
 
 extern Logger Log;
