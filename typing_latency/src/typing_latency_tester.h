@@ -1,4 +1,4 @@
-// Top level class that sketch setup() and loop() interacts with
+// Top level latency tester class
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -6,17 +6,14 @@
 #ifndef TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 #define TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 
-// Interface that .ino uses
+// Top level latency tester class
 //
-// Initializes a static Log instance connected to Serial
+// Orchestrates the whole process when requested by the .ino file.
 class TypingLatencyTester {
  public:
-  // Create our tester
-  // Use: usually to create in global scope in .ino
+  // Create tester
+  // Use: usually as global scope in .ino
   explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
-
-  // Set our static access to the serial device
-  // void init();//Print& output);
 
   // Respond to button a
   void button_a_pressed();

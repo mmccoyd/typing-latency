@@ -25,6 +25,7 @@ using Keys = std::vector<Key>;
 // For a simple model of the screen and a simple subset of Keys.
 // Leave as not modeled: up/down, tab, shift, and other control keys.
 class KeyDeltas {
+ public:
   // Get cursor position delta for one Key
   static int DeltaKey(Key key);
 

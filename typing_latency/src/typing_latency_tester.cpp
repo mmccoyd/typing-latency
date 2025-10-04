@@ -8,8 +8,6 @@
 #include "pattern.h"
 #include "sampler.h"
 
-// TypingLatencyTester::TypingLatencyTester() {}
-
 void TypingLatencyTester::button_a_pressed() {
   Log.noticeln("-- Button A pressed start --");
 
