@@ -13,7 +13,7 @@ class TypingLatencyTester {
  public:
   // Create our tester
   // Use: usually to create in global scope in .ino
-  explicit TypingLatencyTester();
+  explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
 
   // Set our static access to the serial device
   // void init();//Print& output);
@@ -23,5 +23,8 @@ class TypingLatencyTester {
 
   // Respond to button b
   void button_b_pressed();
+
+ private:
+  const int sensor_pin_;
 };
 #endif  // TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
