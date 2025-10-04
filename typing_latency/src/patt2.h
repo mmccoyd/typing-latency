@@ -7,6 +7,7 @@
 #define TYPING_LATENCY_SRC_PATT2_H_
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <vector>
 
@@ -50,12 +51,12 @@ class KeyDeltas {
 //      an unsigned char.
 //
 class PatternTwo {
-  static PatternTwo Create(const& Keys steps) { return PatternTwo(Keys()); }
+  static PatternTwo Create(Keys const& steps) { return PatternTwo(Keys()); }
 
  private:
   const Keys pre_;
 
-  explicit PatternTwo(const& Keys pre) : pre_(pre) {}
+  explicit PatternTwo(Keys const& pre) : pre_(pre) {}
 
   // Returns cursor's position change from Keys.
   static int CursorDelta(Keys keys);
