@@ -33,6 +33,7 @@ void setup() {
   // Serial and Keyboard init
   Serial.begin(9600);  // Latency and debug logging. Over USB, typically.
   Keyboard.begin();  // Keyboard device for typing latency. Over USB
+  // Wait for serial to be up and have send us initial data.
   while(!Serial && !Serial.available()){}
 
   randomSeed(analogRead(0));

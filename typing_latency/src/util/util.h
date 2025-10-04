@@ -1,4 +1,4 @@
-//
+// Helper utility classes: MinMax, Sample.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-// Brightness measurement with time
+// Brightness and time of a sample
 struct Sample {
   int bright;
   int time;
@@ -19,7 +19,7 @@ struct Sample {
   explicit Sample(int bright = 0, int time = 0) : bright(bright), time(time) {}
 };
 
-// Range with min and max values.
+// Min and max values summarizing some data
 struct MinMax {
   MinMax(int min, int max) : min(min), max(max) {}
   MinMax(const MinMax& other) = default;
