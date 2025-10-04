@@ -5,9 +5,10 @@
 
 
 #define BOUNCE_LOCK_OUT
-#include <Bounce2.h>  // Debounce library with Button
+#include <Bounce2.h>  // Debounce library for button input
 #include <Keyboard.h>  // Arduino HID lib with Keyboard
 #include <ArduinoLog.h>  // Nicer logging to Serial
+#include <AUnit.h>  // Unit testing, particularly for typed patterns
 
 #include "src/typing_latency_tester.h"
 
@@ -46,6 +47,9 @@ void setup() {
 
 
 void loop() {
+  // Start unit tests, which remember they were started.
+  aunit::TestRunner::run();
+
   // Read button
   button.update();
 
