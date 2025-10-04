@@ -6,12 +6,12 @@
 #include "probe.h"
 
 #include <Arduino.h>
+#include <ArduinoLog.h>
 
 #include <algorithm>
 #include <array>
 
 #include "pattern.h"
-#include "util/logger.h"
 #include "util/util.h"
 
 // Sampling parameters to find normal ranges
@@ -62,7 +62,7 @@ Probe MeasurePattern(const Pattern* pat, int sensor_pin) {
 // == Core class
 
 Probe Probe::Create(const Pattern* pattern, int sensor_pin) {
-  Log.Log("-- Sampling to find pattern A B normal ranges --");
+  Log.noticeln("-- Sampling to find pattern A B normal ranges --");
   Probe probe1 = MeasurePattern(pattern, sensor_pin);
 
   // Return

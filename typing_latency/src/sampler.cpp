@@ -6,10 +6,10 @@
 #include "sampler.h"
 
 #include <Arduino.h>
+#include <ArduinoLog.h>
 #include <Keyboard.h>
 
 #include "probe.h"
-#include "util/logger.h"
 
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // If decreasing, swap the signs to simplify the logic
@@ -36,7 +36,7 @@ void Sampler::Run() {
     return;
   }
 
-  Log.Log("separation ok");
+  Log.noticeln("separation ok");
 
   // Setup for AB
   const auto* pattern = probe.pattern;
@@ -60,11 +60,12 @@ void Sampler::Run() {
   for (auto s : samples) {
     s.bright = analogRead(sensor_pin_);
     s.time = millis();
-    Log.Log(s.bright);
+    Serial.print(String(" ") + s.bright);
     if (tester.EnteredFinal(s.bright)) break;
     delayMicroseconds(500);
   }
   const auto end = millis();
+  Serial.println();
 
   // Post process
   const auto latency = end - start;

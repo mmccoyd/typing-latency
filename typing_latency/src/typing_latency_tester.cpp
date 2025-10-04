@@ -3,14 +3,15 @@
 
 #include "typing_latency_tester.h"
 
+#include <ArduinoLog.h>
+
 #include "pattern.h"
 #include "sampler.h"
-#include "util/logger.h"
 
 // TypingLatencyTester::TypingLatencyTester() {}
 
 void TypingLatencyTester::button_a_pressed() {
-  Log.Log("-- Button A pressed start --");
+  Log.noticeln("-- Button A pressed start --");
 
   // Debug ms and sensor
   // sensorValue = analogRead(kSensorPin);
@@ -38,11 +39,11 @@ void TypingLatencyTester::button_a_pressed() {
 
     sampler.Run();
   }
-  Log.Log("-- Button A pressed end --");
+  Log.noticeln("-- Button A pressed end --");
 }
 
 void TypingLatencyTester::button_b_pressed() {
-  Log.Log("-- Button B pressed --");
+  Log.noticeln("-- Button B pressed --");
 }
 
 // Static instance of Logger connected to the serial device

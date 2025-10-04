@@ -17,24 +17,19 @@ Circuit:
 */
 
 #define BOUNCE_LOCK_OUT
-#include <Bounce2.h>   // Debounce library with Button
-#include <Keyboard.h>  // Arduino HID lib with Keyboard
+#include <Bounce2.h>     // Debounce library with Button
+#include <Keyboard.h>    // Arduino HID lib with Keyboard
+#include <ArduinoLog.h>  // Nicer logging to Serial
+
 #include <memory>
 
 #include "src/typing_latency_tester.h"
-#include "src/util/logger.h"
 
-// === Begin: Adjust for new board ===
-
-// Pins. Update these for your board and how you wired the sensor and buttons
-// QT Py M0
+// === Begin: Adjust for your board ===
+// Board pins: QT Py M0
 const auto kSensorPin = A3;  // A0 to A10, except 4 and 5, matching GPIO #'s
 const auto kButtonMainPin = 7;
-// Trinket M0
-// const auto kSensorPin = A3;  // A0 to A4, miss-matched with GPIO pin #'s
-// const auto kButtonMainPin = 2;
-
-// === End: Adjust for new board ===
+// === End: Adjust for your board ===
 
 // State
 auto button = Bounce2::Button();
@@ -50,8 +45,16 @@ void setup() {
   button.interval(30);
 
   // Serial and Keyboard
-  Log.begin(Serial);
+  Serial.begin(9600);
   Keyboard.begin();
+  while(!Serial && !Serial.available()){}
+
+  randomSeed(analogRead(0));
+
+  // Init Logger
+  Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+  Log.noticeln("===================================");
+  Log.noticeln("=== Begin Typing Latency Tester ===");
 }
 
 
@@ -59,7 +62,7 @@ void loop() {
   // Read button
   button.update();
 
-  if (button.pressed()) {  // isPressed(): down now, pressed(): was pressed.
+  if (button.pressed()) {
     tester.button_a_pressed();
   }
 }

@@ -6,12 +6,10 @@
 #ifndef TYPING_LATENCY_SRC_UTIL_UTIL_H_
 #define TYPING_LATENCY_SRC_UTIL_UTIL_H_
 
-#include <algorithm>
-
-// #include <Arduino.h>
+#include <ArduinoLog.h>
 #include <Keyboard.h>
 
-#include "logger.h"
+#include <algorithm>
 
 // Brightness measurement with time
 struct Sample {
@@ -51,7 +49,7 @@ struct MinMax {
   }
 
   // Prints to serial
-  void SerialPrint() const { Log.Log("MinMax[", min, " ", max, "]"); }
+  void SerialPrint() const { Log.notice("MinMax[%d %d]", min, max); }
   // Prints to keyboard
   void KeyboardPrint() const {
     Keyboard.print(String("MinMax[") + min + String(" ") + max + String("]"));
