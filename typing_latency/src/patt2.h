@@ -11,8 +11,6 @@
 #include <map>
 #include <vector>
 
-// #include <Keyboard.h>
-
 // HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
 // An `unsigned int` is what Arduino Print, Serial, and Keyboard.write take,
 // so this seems natural.
@@ -23,17 +21,29 @@ using Keys = std::vector<Key>;
 // Return how much typing a key changes the cursor position: -n, 0, n.
 //
 // For a simple model of the screen and a simple subset of Keys.
-// Leave as not modeled: up/down, tab, shift, and other control keys.
+//
+// The goal is to know how the cursor position has changed,
+// for consistency checks of repeatable pattern application.
+// It is not to create a model of the new text on screen.
+//
+// We only model these keys and the cursor motions they cause.
+//  -   Left
+//      -   Backspace, Left arrow
+//  -   Stationary
+//      -   Delete
+//  -   Right
+//      -   All the printable ('_' to '~')
+//      -   Right arrow
+//
+// Keys not modeled include: up/down, tab, shift, esc, and other control keys.
 class KeyDeltas {
  public:
   // Get cursor position delta for one Key
   static int DeltaKey(Key key);
 
  private:
-  static const std::array<int, 256> map_;
+  static const std::array<int, 256> map_;  // cursor motion indexed by Key
   static const int sentinel_;
-  static const Keys move_left_one_;
-  static const Keys move_right_one_;
 };
 
 // Constructs instance from Keys vector of integers for HID keys.
