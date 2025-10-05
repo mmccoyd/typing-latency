@@ -1,14 +1,13 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../patt2.h"
-
 #include <AUnit.h>
 #include <Keyboard.h>  // for KEY_BACKSPACE, etc
 
 #include <vector>
 
 #include "../tl/expected.hpp"
+#include "../util/key_deltas.h"
 
 // === KeyDeltas: one key
 

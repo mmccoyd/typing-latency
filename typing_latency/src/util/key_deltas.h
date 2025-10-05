@@ -3,15 +3,13 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_PATT2_H_
-#define TYPING_LATENCY_SRC_PATT2_H_
+#ifndef TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
+#define TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
 
-#include <algorithm>
 #include <array>
-#include <map>
 #include <vector>
 
-#include "tl/expected.hpp"
+#include "../tl/expected.hpp"
 
 // HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
 // An `unsigned int` is what Arduino Print, Serial, and Keyboard.write take,
@@ -20,7 +18,7 @@
 using Key = unsigned int;
 using Keys = std::vector<Key>;
 
-// Return how much typing a key changes the cursor position: -n, 0, n.
+// Return the cursor position change from typing key(s): -n, 0, n.
 //
 // For a simple model of the screen and a simple subset of Keys.
 //
@@ -34,8 +32,8 @@ using Keys = std::vector<Key>;
 //  -   Stationary
 //      -   Delete
 //  -   Right
-//      -   All the printable ('_' to '~')
 //      -   Right arrow
+//      -   All the printable characters ('_' to '~')
 //
 // Keys not modeled include: up/down, tab, shift, esc, and other control keys.
 class KeyDeltas {
@@ -54,31 +52,4 @@ class KeyDeltas {
   static const int sentinel_;  // cppcheck-suppress unusedStructMember
 };
 
-// Constructs instance from Keys vector of integers for HID keys.
-//
-//
-// Input:
-//
-// For each action, input to constructor is a sequence of:
-//
-// -    printable chars: 'a'
-// -    keycode chars: KEY_BACKSPACE, KEY_RIGHT_ARROW
-//
-// Validator checks that the cursor gets the net change that it needs.
-//
-// When run, these are sent to Print.write which takes a uint_8_t,
-//      an unsigned char.
-//
-class PatternTwo {
-  static PatternTwo Create(Keys const& steps) { return PatternTwo(Keys()); }
-
- private:
-  const Keys pre_;
-
-  explicit PatternTwo(Keys const& pre) : pre_(pre) {}
-
-  // Returns cursor's position change from Keys.
-  static int CursorDelta(Keys keys);
-};
-
-#endif  // TYPING_LATENCY_SRC_PATT2_H_
+#endif  // TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
