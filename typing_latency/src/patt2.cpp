@@ -47,8 +47,8 @@ const std::array<int, 256> KeyDeltas::map_ = [] {
 }();
 
 // KeyDeltas: Functions
-int KeyDeltas::DeltaKey(Key key) {
-  auto delta = map_[key];
+int KeyDeltas::GetDelta(Key key) {
+  const auto delta = map_[key];
   if (delta == sentinel_) {
     // return bail;  // TODO use expected wrapper
   }

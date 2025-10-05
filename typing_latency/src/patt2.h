@@ -39,7 +39,7 @@ using Keys = std::vector<Key>;
 class KeyDeltas {
  public:
   // Get cursor position delta for one Key
-  static int DeltaKey(Key key);
+  static int GetDelta(Key key);
 
  private:
   static const std::array<int, 256> map_;  // cursor motion indexed by Key
