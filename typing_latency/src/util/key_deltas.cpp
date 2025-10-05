@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "patt2.h"
+#include "key_deltas.h"
 
 #include <Keyboard.h>  // for KEY_XXX
 
-#include "tl/expected.hpp"
+#include "../tl/expected.hpp"
 
 // === KeyDeltas
 
@@ -60,8 +60,7 @@ tl::expected<int, bool> KeyDeltas::GetDelta(Key key) {
 tl::expected<int, bool> KeyDeltas::GetDelta(const Keys& keys) {
   auto cursor = 0;
   for (auto k : keys) {
-    auto delta = KeyDeltas::GetDelta(k);
-    if (delta)
+    if (auto delta = KeyDeltas::GetDelta(k))
       cursor += *delta;
     else
       return tl::unexpected<bool>(false);
