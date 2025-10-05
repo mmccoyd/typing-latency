@@ -5,6 +5,8 @@
 
 #include <Keyboard.h>  // for KEY_XXX
 
+#include "tl/expected.hpp"
+
 // === KeyDeltas
 
 // Keys and the cursor motions they create
@@ -20,7 +22,7 @@ static const Keys move_not_ = {
 // Right motion
 static const Keys move_right_one_ = {KEY_RIGHT_ARROW};
 
-// KeyDelta: Lookup map and sentinel
+// KeyDelta: Init the lookup sentinel and map
 const int KeyDeltas::sentinel_ = -999;
 const std::array<int, 256> KeyDeltas::map_ = [] {
   std::array<int, 256> map;
@@ -47,21 +49,22 @@ const std::array<int, 256> KeyDeltas::map_ = [] {
 }();
 
 // KeyDeltas: Functions
-int KeyDeltas::GetDelta(Key key) {
+tl::expected<int, bool> KeyDeltas::GetDelta(Key key) {
   const auto delta = map_[key];
   if (delta == sentinel_) {
-    // return bail;  // TODO use expected wrapper
+    return tl::unexpected<bool>(false);
   }
   return delta;
 }
 
-// int DeltaKeys(std::vector<Key> keys) {
-//   auto delta = 0;
-//   for (Key key : keys) {
-//     auto move = map_[key];
-//     if (move == sentinel_) {
-//       return bail;
-//   }
-//   delta += move;
-//   return delta; // TODO use expected wrapper
-// }
+tl::expected<int, bool> KeyDeltas::GetDelta(const Keys& keys) {
+  auto cursor = 0;
+  for (auto k : keys) {
+    auto delta = KeyDeltas::GetDelta(k);
+    if (delta)
+      cursor += *delta;
+    else
+      return tl::unexpected<bool>(false);
+  }
+  return cursor;
+}
