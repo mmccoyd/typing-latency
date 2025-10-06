@@ -5,11 +5,10 @@
 
 #include <Keyboard.h>  // for KEY_XXX
 
-#include "../tl/expected.hpp"
-
-// === KeyDeltas
+namespace key_delta {
 
 // Keys and the cursor motions they create
+
 // Left motion
 static const Keys move_left_one_ = {
     KEY_BACKSPACE,
@@ -22,48 +21,54 @@ static const Keys move_not_ = {
 // Right motion
 static const Keys move_right_one_ = {KEY_RIGHT_ARROW};
 
-// KeyDelta: Init the lookup sentinel and map
-const int KeyDeltas::sentinel_ = -999;
-const std::array<int, 256> KeyDeltas::map_ = [] {
-  std::array<int, 256> map;
+// Static data to implement the lookup key_map
+
+// Sentinel for unmodeled keys
+static const int sentinel = -999;
+// Map of cursor motion indexed by Key
+static const std::array<int, 256> key_map = [] {
+  std::array<int, 256> key_map;
   // Fill with sentinel
-  map.fill(sentinel_);
+  key_map.fill(sentinel);
   // Set Keys we expect
   // Printable ASCII +1
   for (auto k = Key{' '}; k <= Key{'~'}; ++k) {
-    map[k] = 1;
+    key_map[k] = 1;
   }
   // Left moving -1
   for (const Key k : move_left_one_) {
-    map[k] = -1;
+    key_map[k] = -1;
   }
   // Not moving 0
   for (const Key k : move_not_) {
-    map[k] = 0;
+    key_map[k] = 0;
   }
   // Right moving +1
   for (const Key k : move_right_one_) {
-    map[k] = 1;
+    key_map[k] = 1;
   }
-  return map;
+  return key_map;
 }();
 
-// KeyDeltas: Functions
-tl::expected<int, bool> KeyDeltas::GetDelta(Key key) {
-  const auto delta = map_[key];
-  if (delta == sentinel_) {
+// Functions
+
+tl::expected<int, bool> GetDelta(Key key) {
+  const auto delta = key_map[key];
+  if (delta == sentinel) {
     return tl::unexpected<bool>(false);
   }
   return delta;
 }
 
-tl::expected<int, bool> KeyDeltas::GetDelta(const Keys& keys) {
+tl::expected<int, bool> GetDelta(const Keys& keys) {
   auto cursor = 0;
   for (auto k : keys) {
-    if (auto delta = KeyDeltas::GetDelta(k))
+    if (auto delta = GetDelta(k))
       cursor += *delta;
     else
       return tl::unexpected<bool>(false);
   }
   return cursor;
 }
+
+}  // namespace key_delta

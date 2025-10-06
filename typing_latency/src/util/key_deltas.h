@@ -6,7 +6,6 @@
 #ifndef TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
 #define TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
 
-#include <array>
 #include <vector>
 
 #include "../tl/expected.hpp"
@@ -16,6 +15,7 @@
 // so this seems natural.
 // Keyboards don't have capital letters, but Keyboard.write accepts them.
 using Key = unsigned int;
+// Sequence of keys
 using Keys = std::vector<Key>;
 
 // Return the cursor position change from typing key(s): -n, 0, n.
@@ -36,20 +36,13 @@ using Keys = std::vector<Key>;
 //      -   All the printable characters ('_' to '~')
 //
 // Keys not modeled include: up/down, tab, shift, esc, and other control keys.
-class KeyDeltas {
- public:
-  // Get one Key cursor position delta
-  static tl::expected<int, bool> GetDelta(Key key);
-  // Get sequence of Keys cursor position delta
-  static tl::expected<int, bool> GetDelta(const Keys& keys);
+namespace key_delta {
 
- private:
-  // Members to implement the lookup map
-  // cppcheck-suppress unusedStructMember
-  // Map of cursor motion indexed by Key
-  static const std::array<int, 256> map_;
-  // Sentinel for unmodeled keys
-  static const int sentinel_;  // cppcheck-suppress unusedStructMember
-};
+// Get one Key cursor position delta
+tl::expected<int, bool> GetDelta(Key key);
 
+// Get sequence of Keys cursor position delta
+tl::expected<int, bool> GetDelta(const Keys& keys);
+
+}  // namespace key_delta
 #endif  // TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_
