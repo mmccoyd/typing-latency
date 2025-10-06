@@ -8,6 +8,8 @@
 #include "pattern.h"
 #include "sampler.h"
 
+namespace typing_latency_tester {
+
 void TypingLatencyTester::button_a_pressed() {
   Log.noticeln("-- Button A pressed start --");
 
@@ -46,3 +48,4 @@ void TypingLatencyTester::button_b_pressed() {
 
 // Static instance of Logger connected to the serial device
 // Logger Log(Serial);
+}  // namespace typing_latency_tester

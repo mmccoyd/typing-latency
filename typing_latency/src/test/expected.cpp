@@ -5,6 +5,8 @@
 
 #include "../tl/expected.hpp"
 
+namespace typing_latency_tester {
+
 // test expected
 tl::expected<int, bool> foo(bool good) {
   if (good) {
@@ -13,3 +15,4 @@ tl::expected<int, bool> foo(bool good) {
     return tl::unexpected<bool>(false);
   }
 }
+}  // namespace typing_latency_tester

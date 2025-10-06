@@ -6,6 +6,8 @@
 #ifndef TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 #define TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 
+namespace typing_latency_tester {
+
 // Top level latency tester class
 //
 // Orchestrates the whole process when requested by the .ino file.
@@ -24,4 +26,6 @@ class TypingLatencyTester {
  private:
   const int sensor_pin_;
 };
+
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_

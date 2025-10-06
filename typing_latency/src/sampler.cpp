@@ -11,6 +11,8 @@
 
 #include "probe.h"
 
+namespace typing_latency_tester {
+
 bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // If decreasing, swap the signs to simplify the logic
   const auto tgt = increasing ? enter_final : -enter_final;
@@ -78,3 +80,4 @@ void Sampler::Run() {
   // Report
   Keyboard.print(String("Latency ") + latency);
 }
+}  // namespace typing_latency_tester

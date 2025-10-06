@@ -5,6 +5,7 @@
 
 #include <Keyboard.h>  // for KEY_XXX
 
+namespace typing_latency_tester {
 namespace key_delta {
 
 // Keys and the cursor motions they create
@@ -72,3 +73,4 @@ tl::expected<int, bool> GetDelta(const Keys& keys) {
 }
 
 }  // namespace key_delta
+}  // namespace typing_latency_tester

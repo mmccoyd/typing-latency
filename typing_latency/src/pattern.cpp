@@ -8,6 +8,8 @@
 #include <Arduino.h>
 #include <Keyboard.h>  // Arduino HID lib with Keyboard
 
+namespace typing_latency_tester {
+
 // PatternHash
 //
 // ```
@@ -124,3 +126,4 @@ void PatternHash3::Restore() const {  // Space over two
     Keyboard.write(' ');
   }
 }
+}  // namespace typing_latency_tester
