@@ -14,6 +14,8 @@
 #include "pattern.h"
 #include "util/util.h"
 
+namespace typing_latency_tester {
+
 // Sampling parameters to find normal ranges
 const int kSampleCnt = 40;
 const int kDelayToSee = 400;  // ms
@@ -68,3 +70,4 @@ Probe Probe::Create(const Pattern* pattern, int sensor_pin) {
   // Return
   return probe1;
 }
+}  // namespace typing_latency_tester

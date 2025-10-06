@@ -10,6 +10,8 @@
 
 #include "../tl/expected.hpp"
 
+namespace typing_latency_tester {
+
 // HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
 // An `unsigned int` is what Arduino Print, Serial, and Keyboard.write take,
 // so this seems natural.
@@ -45,4 +47,5 @@ tl::expected<int, bool> GetDelta(Key key);
 tl::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key_delta
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_KEY_DELTAS_H_

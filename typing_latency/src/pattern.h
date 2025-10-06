@@ -8,6 +8,8 @@
 
 #include <string>
 
+namespace typing_latency_tester {
+
 // Two screen patterns with a brightness difference, created by typing.
 //
 // Use: Main sample loop would call CreateA CreateB repeatedly
@@ -81,4 +83,5 @@ class PatternHash3 : public Pattern {
   static constexpr auto name_ = "hash3";
 };
 
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_PATTERN_H_

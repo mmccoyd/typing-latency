@@ -11,6 +11,8 @@
 
 #include <algorithm>
 
+namespace typing_latency_tester {
+
 // Brightness and time of a sample
 struct Sample {
   int bright;
@@ -59,4 +61,5 @@ struct MinMax {
 // Less than means has lower values. Only an easy meaning if non-overlapping.
 bool operator<(const MinMax& lhs, const MinMax& rhs);
 
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_UTIL_H_

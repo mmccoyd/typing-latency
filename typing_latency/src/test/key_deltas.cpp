@@ -6,6 +6,8 @@
 #include <AUnit.h>
 #include <Keyboard.h>  // for KEY_BACKSPACE, etc
 
+namespace typing_latency_tester {
+
 // === Test single keys
 
 test(keydeltas_not_modeled) {
@@ -66,3 +68,4 @@ test(keydeltas_sequence_bad) {
   auto delta = key_delta::GetDelta(keys);
   assertFalse(delta.has_value());
 }
+}  // namespace typing_latency_tester

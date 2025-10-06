@@ -11,6 +11,8 @@
 #include "probe.h"
 #include "util/util.h"
 
+namespace typing_latency_tester {
+
 // Reports if a sample has reached the final state, over a series of calls.
 //
 // Use: While sampling an XY transition to know when to stop.
@@ -60,4 +62,5 @@ class Sampler {
   const int sensor_pin_;
 };
 
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_SAMPLER_H_

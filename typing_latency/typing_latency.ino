@@ -22,7 +22,7 @@ const auto kButtonMainPin = 7;
 auto button = Bounce2::Button();
 
 // Worker code facade
-auto tester = TypingLatencyTester(kSensorPin);
+auto tester = typing_latency_tester::TypingLatencyTester(kSensorPin);
 
 
 void setup() {
