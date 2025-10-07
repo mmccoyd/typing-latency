@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../util/key_deltas.h"
+#include "../util/key_delta.h"
 
 #include <AUnit.h>
 #include <Keyboard.h>  // for KEY_BACKSPACE, etc
@@ -10,7 +10,7 @@ namespace typing_latency_tester {
 
 // === Test single keys
 
-test(keydeltas_not_modeled) {
+test(keydelta_not_modeled) {
   const auto keys = {KEY_ESC, KEY_UP_ARROW};
   for (auto c : keys) {
     auto delta = key_delta::GetDelta(c);
@@ -18,7 +18,7 @@ test(keydeltas_not_modeled) {
   }
 }
 
-test(keydeltas_printable) {
+test(keydelta_printable) {
   const auto keys = {'0', 'a', 'A', '%'};
   for (auto c : keys) {
     auto delta = key_delta::GetDelta(c);
@@ -27,7 +27,7 @@ test(keydeltas_printable) {
   }
 }
 
-test(keydeltas_left_moving) {
+test(keydelta_left_moving) {
   const auto keys = {KEY_BACKSPACE, KEY_LEFT_ARROW};
   for (auto c : keys) {
     auto delta = key_delta::GetDelta(c);
@@ -36,7 +36,7 @@ test(keydeltas_left_moving) {
   }
 }
 
-test(keydeltas_not_moving) {
+test(keydelta_not_moving) {
   const auto keys = {KEY_DELETE};
   for (auto c : keys) {
     auto delta = key_delta::GetDelta(c);
@@ -45,7 +45,7 @@ test(keydeltas_not_moving) {
   }
 }
 
-test(keydeltas_right_moving) {
+test(keydelta_right_moving) {
   const auto keys = {KEY_RIGHT_ARROW};
   for (auto c : keys) {
     auto delta = key_delta::GetDelta(c);
@@ -56,14 +56,14 @@ test(keydeltas_right_moving) {
 
 // === Test key sequences
 
-test(keydeltas_sequence_good) {
+test(keydelta_sequence_good) {
   const Keys keys = {'a', 'b', 'c', KEY_LEFT_ARROW};
   auto delta = key_delta::GetDelta(keys);
   assertTrue(delta.has_value());
   assertEqual(*delta, 2);
 }
 
-test(keydeltas_sequence_bad) {
+test(keydelta_sequence_bad) {
   const Keys keys = {'a', 'b', KEY_UP_ARROW, 'c'};
   auto delta = key_delta::GetDelta(keys);
   assertFalse(delta.has_value());
