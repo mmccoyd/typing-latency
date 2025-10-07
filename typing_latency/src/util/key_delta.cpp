@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "key_deltas.h"
+#include "key_delta.h"
 
 #include <Keyboard.h>  // for KEY_XXX
 
