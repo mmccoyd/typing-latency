@@ -1,4 +1,4 @@
-//
+// Pattern of keys that switch between some chars A and B on screen
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -6,81 +6,70 @@
 #ifndef TYPING_LATENCY_SRC_PATTERN_H_
 #define TYPING_LATENCY_SRC_PATTERN_H_
 
-#include <string>
+#include "tl/expected.hpp"
+#include "util/key_delta.h"
 
 namespace typing_latency_tester {
 
-// Two screen patterns with a brightness difference, created by typing.
+// Pattern error return codes when checking Pattern validity
+enum class PatternError {
+  // A Key used isn't modeled
+  UnmodeledKey,
+  // The initial ClearAndCenter didn't recenter at the sensor's assumed spot
+  MismatchClearAndCenter,
+  // BFromCenter plus CenterFromB doesn't return to the same spot
+  MismatchCenterToCenter,
+  // AFromB plus BFromA drifts instead of returning to its start
+  MismatchAB,
+};
+
+// Key sequences to type to shift between character sequences A and B on screen
 //
-// Use: Main sample loop would call CreateA CreateB repeatedly
-// to sample latency for each to appear on screen.
+// Keys might be
+//
+// -    Printable chars: 'a'
+// -    Keycode chars: KEY_BACKSPACE, KEY_RIGHT_ARROW
+//
+// Validator checks that the cursor gets the net change that it needs.
+//
+// When run, these are sent to Print.write which takes a uint_8_t,
+//      an unsigned char.
 class Pattern {
  public:
-  virtual ~Pattern() {}
-  // Type to move cursor from under sensor to spot needed before CreateOne
-  virtual void PrePosition() const = 0;
-  // Type to create pattern one  (called after two or pre)
-  virtual void CreateA() const = 0;
-  // Type to create pattern two  (called after one)
-  virtual void CreateB() const = 0;
-  // Type to restore cursor to sensor (called after last two)
-  virtual void Restore() const = 0;
-  virtual const char* Name() { return name_; }
+  // Construct from vectors of Keys.
+  Pattern(const char* name, const char* use, Keys const& clear_and_center,
+          Keys const& b_from_center, Keys const& a_from_b, Keys const& b_from_a,
+          Keys const& center_from_b)
+      : name_(name),
+        use_(use),
+        clear_and_center_(clear_and_center),
+        b_from_center_(b_from_center),
+        a_from_b_(a_from_b),
+        b_from_a_(b_from_a),
+        center_from_b_(center_from_b) {}
+
+  // Validate that pattern meets recenter expectations and are all keys modeled.
+  tl::expected<void, PatternError> Validate() const;
+
+  const char* Name() const { return name_; }
+  const char* Use() const { return use_; }
+  void ClearAndCenter() const { Type(clear_and_center_); }
+  void BFromCenter() const { Type(b_from_center_); }
+  void AFromB() const { Type(a_from_b_); }
+  void BFromA() const { Type(b_from_a_); }
+  void CenterFromB() const { Type(center_from_b_); }
 
  private:
-  static constexpr auto name_ = "abst_base";
-};
+  // Type each key in sequence to Keyboard
+  void Type(const Keys& keys) const;
 
-// Hash: Five hashes vs spaces.
-class PatternHash : public Pattern {
-  void PrePosition() const;
-  // Pattern " ##### "
-  void CreateA() const;
-  // Pattern "       "
-  void CreateB() const;
-  void Restore() const;
-
- private:
-  static constexpr auto name_ = "hash";
-};
-
-// Block: Block cursor vs spaces.
-class PatternBlock : public Pattern {
-  void PrePosition() const;
-  // Pattern "   █   "
-  void CreateA() const;
-  // Pattern "       "
-  void CreateB() const;
-  void Restore() const;
-
- private:
-  static constexpr auto name_ = "block";
-};
-
-// Under: Underline cursor vs hash.
-class PatternUnder : public Pattern {
-  void PrePosition() const;
-  // Pattern "_"
-  void CreateA() const;
-  // Pattern "#_"
-  void CreateB() const;
-  void Restore() const;
-
- private:
-  static constexpr auto name_ = "under";
-};
-
-// Hash3: Blanks vs three hashes.
-class PatternHash3 : public Pattern {
-  void PrePosition() const;
-  // Pattern " ###_"
-  void CreateA() const;
-  // Pattern "_    "
-  void CreateB() const;
-  void Restore() const;
-
- private:
-  static constexpr auto name_ = "hash3";
+  const char* name_;
+  const char* use_;
+  const Keys clear_and_center_;
+  const Keys b_from_center_;
+  const Keys a_from_b_;
+  const Keys b_from_a_;
+  const Keys center_from_b_;
 };
 
 }  // namespace typing_latency_tester
