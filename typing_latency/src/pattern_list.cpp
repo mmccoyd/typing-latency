@@ -59,20 +59,17 @@ const std::vector<Pattern> pattern_candidates = {
     // {'
 };
 
-PatternList::PatternList()
-    : patterns_([]() {
-        std::vector<Pattern> patterns = {};
-        for (auto p : pattern_candidates) {
-          if (p.Validate()) {
-            patterns.push_back(p);
-          } else {
-            Serial.print("Error: Pattern ");
-            Serial.print(p.Name());
-            Serial.println(" didn't validate.");
-          }
-        }
-        return patterns;
-      }()),
-      current_(!patterns_.empty() ? 0 : -1) {}
+void PatternList::setup() {
+  for (auto const& p : pattern_candidates) {
+    if (p.Validate()) {
+      patterns_.push_back(p);
+    } else {
+      Serial.print("Error: Pattern ");
+      Serial.print(p.Name());
+      Serial.println(" didn't validate.");
+    }
+  }
+  current_ = !patterns_.empty() ? 0 : -1;
+}
 
 }  // namespace typing_latency_tester
