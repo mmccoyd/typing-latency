@@ -6,6 +6,8 @@
 #ifndef TYPING_LATENCY_SRC_PATTERN_H_
 #define TYPING_LATENCY_SRC_PATTERN_H_
 
+#include <Print.h>
+
 #include "tl/expected.hpp"
 #include "util/key_delta.h"
 
@@ -48,8 +50,8 @@ class Pattern {
         b_from_a_(b_from_a),
         center_from_b_(center_from_b) {}
 
-  // Validate that pattern meets recenter expectations and are all keys modeled.
-  tl::expected<void, PatternError> Validate() const;
+  // Validate pattern, logging description of failure to Serial.
+  tl::expected<void, PatternError> Validate(bool log_serial = false) const;
 
   const char* Name() const { return name_; }
   const char* Use() const { return use_; }
