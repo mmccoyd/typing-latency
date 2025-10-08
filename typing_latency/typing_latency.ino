@@ -43,6 +43,8 @@ void setup() {
   Log.begin(LOG_LEVEL_VERBOSE, &Serial);
   Log.noticeln("===================================");
   Log.noticeln("=== Begin Typing Latency Tester ===");
+
+  tester.setup();
 }
 
 

@@ -16,8 +16,11 @@ namespace typing_latency_tester {
 // Use: Class member of TypingLatencyTester
 class PatternList {
  public:
-  // Create from patterns in .cpp, that validate.
-  PatternList();
+  // Construct with empty patterns list
+  PatternList() {}
+
+  // Load and validate patterns in .cpp, logging errors to Serial
+  void setup();
 
   // Return current pattern
   tl::expected<Pattern, bool> Current() const {
@@ -36,8 +39,8 @@ class PatternList {
   }
 
  private:
-  const std::vector<Pattern> patterns_;
-  int current_;
+  std::vector<Pattern> patterns_ = {};
+  int current_ = -1;
 };
 
 }  // namespace typing_latency_tester
