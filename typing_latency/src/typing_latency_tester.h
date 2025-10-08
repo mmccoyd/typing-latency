@@ -15,17 +15,18 @@ namespace typing_latency_tester {
 // Orchestrates the whole process when requested by the .ino file.
 class TypingLatencyTester {
  public:
-  // Create tester
-  // Use: usually as global scope in .ino
+  // Construct bare class
+  // Use: usually at global scope in .ino
   explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
 
+  // Setup, logging errors
   void setup() { pattern_list_.setup(); }
 
-  // Respond to button a
-  void button_a_pressed();
+  // Respond to main button by running test
+  void button_main_pressed();
 
-  // Respond to button b
-  void button_b_pressed();
+  // Respond to secondary button by selecting next pattern
+  void button_second_pressed() { pattern_list_.Next(); }
 
  private:
   const int sensor_pin_;

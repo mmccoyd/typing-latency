@@ -15,11 +15,13 @@
 // Board specifics: Begin
 // QT Py M0
 const auto kSensorPin = A3;  // A0 to A10, except 4 and 5, matching GPIO #'s
-const auto kButtonMainPin = 7;
+const auto kButtonMainPin = 7;  // by the corner
+const auto kButtonSecondPin = 9;  // more tucked in, so secondary
 // Board specifics: End
 
 // State
-auto button = Bounce2::Button();
+auto button_main = Bounce2::Button();
+auto button_second = Bounce2::Button();
 
 // Worker code facade
 auto tester = typing_latency_tester::TypingLatencyTester(kSensorPin);
@@ -27,9 +29,12 @@ auto tester = typing_latency_tester::TypingLatencyTester(kSensorPin);
 
 void setup() {
   // Button: pull up
-  button.attach(kButtonMainPin, INPUT_PULLUP);
-  button.setPressedState(LOW);
-  button.interval(30);
+  button_main.attach(kButtonMainPin, INPUT_PULLUP);
+  button_main.setPressedState(LOW);
+  button_main.interval(30);
+  button_second.attach(kButtonSecondPin, INPUT_PULLUP);
+  button_second.setPressedState(LOW);
+  button_second.interval(30);
 
   // Serial and Keyboard init
   Serial.begin(9600);  // Latency and debug logging. Over USB, typically.
@@ -52,10 +57,14 @@ void loop() {
   // Start unit tests, which remember they were started.
   aunit::TestRunner::run();
 
-  // Read button
-  button.update();
+  // Read buttons
+  button_main.update();
+  button_second.update();
 
-  if (button.pressed()) {
-    tester.button_a_pressed();
+  if (button_main.pressed()) {
+    tester.button_main_pressed();
+  }
+  if (button_second.pressed()) {
+    tester.button_second_pressed();
   }
 }

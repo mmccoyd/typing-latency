@@ -12,7 +12,7 @@
 
 namespace typing_latency_tester {
 
-// Pattern definitions, still to be validated.
+// Pattern definitions, unvalidated.
 const std::vector<Pattern> pattern_candidates = {
     // Perf: This could be an array, but vector is easier to update.
 
@@ -78,10 +78,26 @@ const std::vector<Pattern> pattern_candidates = {
 };
 
 void PatternList::setup() {
+  // Put valid patterns in our list
   std::copy_if(pattern_candidates.begin(), pattern_candidates.end(),
                std::back_inserter(patterns_),
                [](const Pattern& p) { return p.Validate(true); });
   current_ = !patterns_.empty() ? 0 : -1;
+}
+
+tl::expected<Pattern, bool> PatternList::Next() {
+  // Advance to next
+  if (!patterns_.empty()) {
+    current_ = (current_ + 1) % patterns_.size();
+  }
+  // Tell user what the new one is
+  auto new_pattern = Current();
+  if (new_pattern) {
+    Keyboard.print("Pattern '");
+    Keyboard.print((*new_pattern).Name());
+    Keyboard.println("' selected.");
+  }
+  return new_pattern;
 }
 
 }  // namespace typing_latency_tester
