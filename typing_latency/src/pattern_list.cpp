@@ -5,7 +5,10 @@
 
 #include <Keyboard.h>
 
+#include <algorithm>
 #include <vector>
+
+#include "pattern.h"
 
 namespace typing_latency_tester {
 
@@ -44,13 +47,28 @@ const std::vector<Pattern> pattern_candidates = {
             {' '},                           // B from A
             {KEY_BACKSPACE}},                // center from B
     // Test of Pattern List rejecting and logging to serial
-    Pattern{"bad_pattern_test",  //
-            "test pattern",      //
-            {KEY_UP_ARROW},      // clear and center
-            {' '},               // B from centered
-            {KEY_BACKSPACE},     // A from B
-            {' '},               // B from A
-            {KEY_BACKSPACE}},    // center from B
+    Pattern{"deliberately_bad_key",  //
+            "test pattern",          //
+            {KEY_UP_ARROW},          // clear and center
+            {' '},                   // B from centered
+            {KEY_BACKSPACE},         // A from B
+            {' '},                   // B from A
+            {KEY_BACKSPACE}},        // center from B
+    // Test of Pattern List rejecting and logging to serial
+    Pattern{"deliberately_bad_clear",   //
+            "test pattern",             //
+            {' ', ' '},                 // clear and center
+            {' '},                      // B from centered
+            {KEY_BACKSPACE},            // A from B
+            {' '},                      // B from A
+            {KEY_BACKSPACE}},           // center from B
+    Pattern{"deliberately_bad_center",  //
+            "test pattern",             //
+            {},                         // clear and center
+            {' ', ' '},                 // B from centered
+            {KEY_BACKSPACE},            // A from B
+            {' '},                      // B from A
+            {KEY_BACKSPACE}},           // center from B
 
     // hash3: A: " ###| " B: "| ### "
     // auto hash3 = PatternTwo(
@@ -60,15 +78,9 @@ const std::vector<Pattern> pattern_candidates = {
 };
 
 void PatternList::setup() {
-  for (auto const& p : pattern_candidates) {
-    if (p.Validate()) {
-      patterns_.push_back(p);
-    } else {
-      Serial.print("Error: Pattern ");
-      Serial.print(p.Name());
-      Serial.println(" didn't validate.");
-    }
-  }
+  std::copy_if(pattern_candidates.begin(), pattern_candidates.end(),
+               std::back_inserter(patterns_),
+               [](const Pattern& p) { return p.Validate(true); });
   current_ = !patterns_.empty() ? 0 : -1;
 }
 
