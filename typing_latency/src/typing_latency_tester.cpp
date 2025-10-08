@@ -10,8 +10,8 @@
 
 namespace typing_latency_tester {
 
-void TypingLatencyTester::button_a_pressed() {
-  Log.noticeln("-- Button A pressed start --");
+void TypingLatencyTester::button_main_pressed() {
+  Log.noticeln("-- Button main pressed start --");
 
   // Debug ms and sensor
   // sensorValue = analogRead(kSensorPin);
@@ -39,11 +39,7 @@ void TypingLatencyTester::button_a_pressed() {
 
     sampler.Run();
   }
-  Log.noticeln("-- Button A pressed end --");
-}
-
-void TypingLatencyTester::button_b_pressed() {
-  Log.noticeln("-- Button B pressed --");
+  Log.noticeln("-- Button main pressed end --");
 }
 
 // Static instance of Logger connected to the serial device
