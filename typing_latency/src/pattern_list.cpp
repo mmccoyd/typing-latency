@@ -14,16 +14,38 @@ namespace typing_latency_tester {
 
 // Pattern definitions, unvalidated.
 const std::vector<Pattern> pattern_candidates = {
-    // Perf: This could be an array, but vector is easier to update.
+    // Perf: This could be an array, but a vector is easier to maintain.
 
-    // hash1: simple, one char, nothing after it
+    // hash3: simple, a few chars, nothing after it
     // pre: assumes and adds nothing to right
-    // ' |<CR>'   -- Assumed cursor and sensor start, in line area used
-    // ' |<CR>'   Centered and clear (noop) - from initial
-    // ' #|<CR>'  B - from centered
-    // ' |<CR>'   A - from B  - the inner loop
-    // ' #|<CR>'  B - from A  - the inner loop
-    // ' |<CR>'   centered -  from B finishing
+    // '..|<CR>'    -- Assumed cursor and sensor start, in line area used
+    // '  |<CR>'    Centered and clear (noop) - from initial
+    // ' ###|<CR>'  B - from centered
+    // '|<CR>'      A - from B  - the inner loop
+    // ' ###|<CR>'  B - from A  - the inner loop
+    // '  |<CR>'    centered -  from B finishing
+    Pattern{
+        "hash3",                                   //
+        "good for bar or under cursor.",           //
+        {KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' '},  // clear and center
+        {KEY_BACKSPACE, '#', '#', '#'},            // B from centered
+        {
+            KEY_BACKSPACE,
+            KEY_BACKSPACE,
+            KEY_BACKSPACE,
+            KEY_BACKSPACE,
+        },                                                    // A from B
+        {' ', '#', '#', '#'},                                 // B from A
+        {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE, ' '}},  // center from B
+
+    // hash1: simplest, one char, nothing after it
+    // pre: assumes and adds nothing to right
+    // '|<CR>'   -- Assumed cursor and sensor start, in line area used
+    // '|<CR>'   Centered and clear (noop) - from initial
+    // '#|<CR>'  B - from centered
+    // '|<CR>'   A - from B  - the inner loop
+    // '#|<CR>'  B - from A  - the inner loop
+    // '|<CR>'   centered -  from B finishing
     Pattern{"hash1",                          //
             "good for bar or under cursor.",  //
             {},                               // clear and center
@@ -31,14 +53,15 @@ const std::vector<Pattern> pattern_candidates = {
             {KEY_BACKSPACE},                  // A from B
             {'#'},                            // B from A
             {KEY_BACKSPACE}},                 // center from B
-    // space1: simple, one char, nothing after it
+
+    // space1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
-    // ' █<CR>'   -- Assumed cursor and sensor start, in line area used
-    // ' █<CR>'   Centered and clear (noop) - from initial
-    // '  █<CR>'  B - from centered
-    // ' █<CR>'   A - from B  - the inner loop
-    // '  █<CR>'  B - from A  - the inner loop
-    // ' █<CR>'   centered -  from B finishing
+    // '█<CR>'   -- Assumed cursor and sensor start, in line area used
+    // '█<CR>'   Centered and clear (noop) - from initial
+    // ' █<CR>'  B - from centered
+    // '█<CR>'   A - from B  - the inner loop
+    // ' █<CR>'  B - from A  - the inner loop
+    // '█<CR>'   centered -  from B finishing
     Pattern{"space1",                        //
             "good for solid block cursor.",  //
             {},                              // clear and center
