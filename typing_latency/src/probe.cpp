@@ -42,20 +42,22 @@ MinMax SampleLight(int sensor_pin) {
 }
 
 // Returns probe after typing pattern to screen, waiting, and sampling
-Probe MeasurePattern(const Pattern* pat, int sensor_pin) {
+Probe MeasurePattern(const Pattern& pat, int sensor_pin) {
   // Type pattern, wait a bit, sample light, clear pattern
-  pat->PrePosition();
+  // Prep
+  pat.ClearAndCenter();
+  pat.BFromCenter();
   delay(kDelayToSee);  // not really needed as we wait after next
   // Pattern A
-  pat->CreateA();
+  pat.AFromB();
   delay(kDelayToSee);
   MinMax minmax_a = SampleLight(sensor_pin);
   // Pattern B
-  pat->CreateB();
+  pat.BFromA();
   delay(kDelayToSee);
   MinMax minmax_b = SampleLight(sensor_pin);
   // Restore
-  pat->Restore();
+  pat.CenterFromB();
   delay(kDelayToSee);  // Not really needed here, but good cleanup
 
   return Probe(minmax_a, minmax_b, pat);
@@ -63,11 +65,12 @@ Probe MeasurePattern(const Pattern* pat, int sensor_pin) {
 
 // == Core class
 
-Probe Probe::Create(const Pattern* pattern, int sensor_pin) {
+Probe Probe::Create(const Pattern& pattern, int sensor_pin) {
+  // Sample A and B light levels
   Log.noticeln("-- Sampling to find pattern A B normal ranges --");
-  Probe probe1 = MeasurePattern(pattern, sensor_pin);
+  Probe probe = MeasurePattern(pattern, sensor_pin);
 
-  // Return
-  return probe1;
+  // Return probe
+  return probe;
 }
 }  // namespace typing_latency_tester
