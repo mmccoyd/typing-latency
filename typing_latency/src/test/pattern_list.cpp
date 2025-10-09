@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../pattern_list.h"
+#include "../pattern/pattern_list.h"
 
 #include <AUnit.h>
 

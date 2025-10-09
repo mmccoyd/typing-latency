@@ -6,7 +6,7 @@
 #ifndef TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 #define TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 
-#include "pattern_list.h"
+#include "pattern/pattern_list.h"
 
 namespace typing_latency_tester {
 

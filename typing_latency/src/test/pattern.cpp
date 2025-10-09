@@ -10,7 +10,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../pattern.h"
+#include "../pattern/pattern.h"
 
 #include <AUnit.h>
 #include <Arduino.h>   // String

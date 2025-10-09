@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <array>
 
-#include "pattern.h"
+#include "pattern/pattern.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
