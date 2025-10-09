@@ -69,35 +69,6 @@ const std::vector<Pattern> pattern_candidates = {
             {KEY_BACKSPACE},                 // A from B
             {' '},                           // B from A
             {KEY_BACKSPACE}},                // center from B
-    // Test of Pattern List rejecting and logging to serial
-    Pattern{"deliberately_bad_key",  //
-            "test pattern",          //
-            {KEY_UP_ARROW},          // clear and center
-            {' '},                   // B from centered
-            {KEY_BACKSPACE},         // A from B
-            {' '},                   // B from A
-            {KEY_BACKSPACE}},        // center from B
-    // Test of Pattern List rejecting and logging to serial
-    Pattern{"deliberately_bad_clear",   //
-            "test pattern",             //
-            {' ', ' '},                 // clear and center
-            {' '},                      // B from centered
-            {KEY_BACKSPACE},            // A from B
-            {' '},                      // B from A
-            {KEY_BACKSPACE}},           // center from B
-    Pattern{"deliberately_bad_center",  //
-            "test pattern",             //
-            {},                         // clear and center
-            {' ', ' '},                 // B from centered
-            {KEY_BACKSPACE},            // A from B
-            {' '},                      // B from A
-            {KEY_BACKSPACE}},           // center from B
-
-    // hash3: A: " ###| " B: "| ### "
-    // auto hash3 = PatternTwo(
-    //     {' ', ' ', ' ', KEY_LEFT_ARROW, KEY_LEFT_ARROW, KEY_BACKSPACE,}, //
-    //     clear
-    // {'
 };
 
 void PatternList::setup() {
