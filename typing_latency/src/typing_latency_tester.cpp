@@ -5,7 +5,7 @@
 
 #include <ArduinoLog.h>
 
-#include "pattern.h"
+#include "pattern/pattern.h"
 #include "sampler.h"
 
 namespace typing_latency_tester {

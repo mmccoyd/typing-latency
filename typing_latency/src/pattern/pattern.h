@@ -8,8 +8,8 @@
 
 #include <Print.h>
 
-#include "tl/expected.hpp"
-#include "util/key_delta.h"
+#include "../tl/expected.hpp"
+#include "../util/key_delta.h"
 
 namespace typing_latency_tester {
 
