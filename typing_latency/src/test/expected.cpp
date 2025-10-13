@@ -1,64 +1,22 @@
-// Compile smoke tests of tl::expected
+// Testing/smoke test for our very thin std::expected clone
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../tl/expected.hpp"
+#include "../util/expected.h"
 
-#include <Arduino.h>  // String
-
-#include <cstring>  // strlen()
-
-namespace typing_latency_tester {
-
-// Fake input to avoid "always true" warnings
-auto fake_input = true;
-
-// Using bool as error "content"
-tl::expected<int, bool> InnerBool(bool good) {
-  if (good) {
-    return 3;
-  } else {
-    return tl::unexpected<bool>(false);
+our::expected<float, bool> divide(float a, float b) {
+  if (b == 0) {
+    return our::unexpected<bool>(false);
   }
+  return (a / b);
 }
 
-// Using const char*
-tl::expected<int, const char*> InnerCharStar(bool good) {
-  if (good) {
-    return 3;
-  } else {
-    return tl::unexpected<const char*>("bad this way");
-  }
-}
-int CallInnerCharStar() {
-  auto res = InnerCharStar(fake_input);
+bool use() {
+  auto res = divide(3, 5);
   if (res) {
-    return *res;
+    return true;
   } else {
-    // Do something about the error
-    auto bar = res.error();
-    return strlen(bar);
+    return false;
   }
 }
-
-// Using String
-tl::expected<int, String> InnerStr(bool good) {
-  if (good) {
-    return 3;
-  } else {
-    return tl::unexpected<String>(String("bad this way"));
-  }
-}
-int CallInnerStr() {
-  auto res = InnerStr(fake_input);
-  if (res) {
-    return *res;
-  } else {
-    // Do something about the error
-    auto bar = res.error();
-    return bar.length();
-  }
-}
-
-}  // namespace typing_latency_tester

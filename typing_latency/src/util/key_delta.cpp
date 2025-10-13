@@ -53,21 +53,21 @@ static const std::array<int, 256> key_map = [] {
 
 // Functions
 
-tl::expected<int, bool> GetDelta(Key key) {
+our::expected<int, bool> GetDelta(Key key) {
   const auto delta = key_map[key];
   if (delta == sentinel) {
-    return tl::unexpected<bool>(false);
+    return our::unexpected<bool>(false);
   }
   return delta;
 }
 
-tl::expected<int, bool> GetDelta(const Keys& keys) {
+our::expected<int, bool> GetDelta(const Keys& keys) {
   auto cursor = 0;
   for (auto k : keys) {
     if (auto delta = GetDelta(k))
       cursor += *delta;
     else
-      return tl::unexpected<bool>(false);
+      return our::unexpected<bool>(false);
   }
   return cursor;
 }

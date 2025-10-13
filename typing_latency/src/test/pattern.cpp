@@ -1,6 +1,6 @@
 // Test pattern checking code
 //
-// These test for the tl::expected return.
+// These test for the our::expected return.
 // They don't enable the normal accompanying Serial message to the
 // user, to reduce confusing clutter to the user in the normal
 // startup messages.
@@ -16,7 +16,7 @@
 #include <Arduino.h>   // String
 #include <Keyboard.h>  // KEY_XX
 
-#include "../tl/expected.hpp"
+#include "../util/expected.h"
 
 namespace typing_latency_tester {
 

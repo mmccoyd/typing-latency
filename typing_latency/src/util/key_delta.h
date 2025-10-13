@@ -6,9 +6,10 @@
 #ifndef TYPING_LATENCY_SRC_UTIL_KEY_DELTA_H_
 #define TYPING_LATENCY_SRC_UTIL_KEY_DELTA_H_
 
+#include <array>
 #include <vector>
 
-#include "../tl/expected.hpp"
+#include "expected.h"
 
 namespace typing_latency_tester {
 
@@ -41,10 +42,10 @@ using Keys = std::vector<Key>;
 namespace key_delta {
 
 // Get one Key cursor position delta
-tl::expected<int, bool> GetDelta(Key key);
+our::expected<int, bool> GetDelta(Key key);
 
 // Get sequence of Keys cursor position delta
-tl::expected<int, bool> GetDelta(const Keys& keys);
+our::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key_delta
 }  // namespace typing_latency_tester
