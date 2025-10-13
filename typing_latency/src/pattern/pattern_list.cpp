@@ -79,7 +79,7 @@ void PatternList::setup() {
   current_ = !patterns_.empty() ? 0 : -1;
 }
 
-tl::expected<Pattern, bool> PatternList::Next() {
+our::expected<Pattern, bool> PatternList::Next() {
   // Advance to next
   if (!patterns_.empty()) {
     current_ = (current_ + 1) % patterns_.size();

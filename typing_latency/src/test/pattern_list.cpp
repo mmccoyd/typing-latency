@@ -7,7 +7,7 @@
 
 #include <AUnit.h>
 
-#include "../tl/expected.hpp"
+#include "../util/expected.h"
 
 namespace typing_latency_tester {
 

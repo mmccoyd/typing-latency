@@ -8,7 +8,7 @@
 
 #include <Print.h>
 
-#include "../tl/expected.hpp"
+#include "../util/expected.h"
 #include "../util/key_delta.h"
 
 namespace typing_latency_tester {
@@ -51,7 +51,7 @@ class Pattern {
         center_from_b_(center_from_b) {}
 
   // Validate pattern, logging description of failure to Serial.
-  tl::expected<void, PatternError> Validate(bool log_serial = false) const;
+  our::expected<void, PatternError> Validate(bool log_serial = false) const;
 
   const char* Name() const { return name_; }
   const char* Use() const { return use_; }

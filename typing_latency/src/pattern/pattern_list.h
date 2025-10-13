@@ -23,16 +23,16 @@ class PatternList {
   void setup();
 
   // Return current pattern
-  tl::expected<Pattern, bool> Current() const {
+  our::expected<Pattern, bool> Current() const {
     if (!patterns_.empty()) {
       return patterns_[current_];
     } else {
-      return tl::unexpected<bool>(false);
+      return our::unexpected<bool>(false);
     }
   }
 
   // Cycle to, log to Keyboard, and return next pattern
-  tl::expected<Pattern, bool> Next();
+  our::expected<Pattern, bool> Next();
 
  private:
   std::vector<Pattern> patterns_ = {};

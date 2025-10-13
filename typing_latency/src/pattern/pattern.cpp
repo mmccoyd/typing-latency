@@ -16,7 +16,7 @@ void Pattern::Type(const Keys& keys) const {
   }
 }
 
-tl::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
+our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   // Get the sequence deltas
   auto clear_and_center = key_delta::GetDelta(clear_and_center_);
   auto b_from_center = key_delta::GetDelta(b_from_center_);
@@ -33,7 +33,7 @@ tl::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
       Serial.print(name_);
       Serial.println(" uses a key that isn't modeled.");
     }
-    return tl::unexpected<PatternError>(PatternError::UnmodeledKey);
+    return our::make_unexpected(PatternError::UnmodeledKey);
   }
 
   // Check cursor movement conditions
@@ -52,19 +52,19 @@ tl::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
       if (log_serial) {
         Serial.println("    The clear and center doesn't recenter");
       }
-      return tl::unexpected<PatternError>(PatternError::MismatchClearAndCenter);
+      return our::make_unexpected(PatternError::MismatchClearAndCenter);
     }
     if (center_fail) {
       if (log_serial) {
         Serial.println("    The BFromCenter plus CenterFromB drifts.");
       }
-      return tl::unexpected<PatternError>(PatternError::MismatchCenterToCenter);
+      return our::make_unexpected(PatternError::MismatchCenterToCenter);
     }
     if (ab_fail) {
       if (log_serial) {
         Serial.println("    The AFromB plus BFromA drifts.");
       }
-      return tl::unexpected<PatternError>(PatternError::MismatchAB);
+      return our::make_unexpected(PatternError::MismatchAB);
     }
   }
 
