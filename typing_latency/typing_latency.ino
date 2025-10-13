@@ -11,13 +11,7 @@
 #include <AUnit.h>  // Unit testing, particularly for typed patterns
 
 #include "src/typing_latency_tester.h"
-
-// Board specifics: Begin
-// QT Py M0
-const auto kSensorPin = A3;  // A0 to A10, except 4 and 5, matching GPIO #'s
-const auto kButtonMainPin = 7;  // by the corner
-const auto kButtonSecondPin = 9;  // more tucked in, so secondary
-// Board specifics: End
+#include "config.h"
 
 // State
 auto button_main = Bounce2::Button();
@@ -32,6 +26,7 @@ void setup() {
   button_main.attach(kButtonMainPin, INPUT_PULLUP);
   button_main.setPressedState(LOW);
   button_main.interval(30);
+
   button_second.attach(kButtonSecondPin, INPUT_PULLUP);
   button_second.setPressedState(LOW);
   button_second.interval(30);
