@@ -3,18 +3,16 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_PATTERN_H_
-#define TYPING_LATENCY_SRC_PATTERN_H_
+#ifndef TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
+#define TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
 
-#include <Print.h>
-
-#include "../util/expected.h"
-#include "../util/key_delta.h"
+#include "../util/expected.h"   // our::expected
+#include "../util/key_delta.h"  // Key
 
 namespace typing_latency_tester {
 
 // Pattern error return codes when checking Pattern validity
-enum class PatternError {
+enum class PatternError : uint8_t {
   // A Key used isn't modeled
   UnmodeledKey,
   // The initial ClearAndCenter didn't recenter at the sensor's assumed spot
@@ -75,4 +73,4 @@ class Pattern {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_PATTERN_H_
+#endif  // TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
