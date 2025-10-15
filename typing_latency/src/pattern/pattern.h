@@ -37,27 +37,27 @@ enum class PatternError : uint8_t {
 class Pattern {
  public:
   // Construct from vectors of Keys.
-  Pattern(const char* name, const char* use, Keys const& clear_and_center,
-          Keys const& b_from_center, Keys const& a_from_b, Keys const& b_from_a,
-          Keys const& center_from_b)
+  Pattern(const char* name, const char* use, Keys const& clear_and_at_sensor,
+          Keys const& a_from_sensor, Keys const& b_from_a, Keys const& a_from_b,
+          Keys const& sensor_from_a)
       : name_(name),
         use_(use),
-        clear_and_center_(clear_and_center),
-        b_from_center_(b_from_center),
-        a_from_b_(a_from_b),
+        clear_and_at_sensor_(clear_and_at_sensor),
+        a_from_sensor_(a_from_sensor),
         b_from_a_(b_from_a),
-        center_from_b_(center_from_b) {}
+        a_from_b_(a_from_b),
+        sensor_from_a_(sensor_from_a) {}
 
   // Validate pattern, logging description of failure to Serial.
   our::expected<void, PatternError> Validate(bool log_serial = false) const;
 
   const char* Name() const { return name_; }
   const char* Use() const { return use_; }
-  void ClearAndCenter() const { Type(clear_and_center_); }
-  void BFromCenter() const { Type(b_from_center_); }
-  void AFromB() const { Type(a_from_b_); }
+  void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
+  void AFromSensor() const { Type(a_from_sensor_); }
   void BFromA() const { Type(b_from_a_); }
-  void CenterFromB() const { Type(center_from_b_); }
+  void AFromB() const { Type(a_from_b_); }
+  void SensorFromA() const { Type(sensor_from_a_); }
 
  private:
   // Type each key in sequence to Keyboard
@@ -65,11 +65,11 @@ class Pattern {
 
   const char* name_;
   const char* use_;
-  const Keys clear_and_center_;
-  const Keys b_from_center_;
-  const Keys a_from_b_;
+  const Keys clear_and_at_sensor_;
+  const Keys a_from_sensor_;
   const Keys b_from_a_;
-  const Keys center_from_b_;
+  const Keys a_from_b_;
+  const Keys sensor_from_a_;
 };
 
 }  // namespace typing_latency_tester

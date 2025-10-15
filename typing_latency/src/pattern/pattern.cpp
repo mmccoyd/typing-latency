@@ -18,15 +18,15 @@ void Pattern::Type(const Keys& keys) const {
 
 our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   // Get the sequence deltas
-  auto clear_and_center = key_delta::GetDelta(clear_and_center_);
-  auto b_from_center = key_delta::GetDelta(b_from_center_);
-  auto a_from_b = key_delta::GetDelta(a_from_b_);
+  auto clear_and_at_sensor = key_delta::GetDelta(clear_and_at_sensor_);
+  auto a_from_sensor = key_delta::GetDelta(a_from_sensor_);
   auto b_from_a = key_delta::GetDelta(b_from_a_);
-  auto center_from_b = key_delta::GetDelta(center_from_b_);
+  auto a_from_b = key_delta::GetDelta(a_from_b_);
+  auto sensor_from_a = key_delta::GetDelta(sensor_from_a_);
 
   // Check that Keys are individually valid
-  const bool key_fail = !(clear_and_center && b_from_center && a_from_b &&
-                          b_from_a && center_from_b);
+  const bool key_fail = !(clear_and_at_sensor && a_from_sensor && b_from_a &&
+                          a_from_b && sensor_from_a);
   if (key_fail) {
     if (log_serial) {
       Serial.print("Error: Pattern ");
@@ -37,9 +37,9 @@ our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   }
 
   // Check cursor movement conditions
-  const bool clear_fail = *clear_and_center != 0;
-  const bool center_fail = *b_from_center + *center_from_b != 0;
-  const bool ab_fail = *a_from_b + *b_from_a != 0;
+  const bool clear_fail = *clear_and_at_sensor != 0;
+  const bool center_fail = *a_from_sensor + *sensor_from_a != 0;
+  const bool ab_fail = *b_from_a + *a_from_b != 0;
 
   // Nice error output and return
   if (clear_fail || center_fail || ab_fail) {
@@ -50,19 +50,19 @@ our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
     }
     if (clear_fail) {
       if (log_serial) {
-        Serial.println("    The clear and center doesn't recenter");
+        Serial.println("    The clear and at sensor doesn't realign");
       }
       return our::make_unexpected(PatternError::MismatchClearAndCenter);
     }
     if (center_fail) {
       if (log_serial) {
-        Serial.println("    The BFromCenter plus CenterFromB drifts.");
+        Serial.println("    The AFromSensor plus SensorFromA drifts.");
       }
       return our::make_unexpected(PatternError::MismatchCenterToCenter);
     }
     if (ab_fail) {
       if (log_serial) {
-        Serial.println("    The AFromB plus BFromA drifts.");
+        Serial.println("    The BFromA plus AFromB drifts.");
       }
       return our::make_unexpected(PatternError::MismatchAB);
     }
