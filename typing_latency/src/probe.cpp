@@ -1,5 +1,3 @@
-//
-//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
@@ -44,20 +42,24 @@ MinMax SampleLight(int sensor_pin) {
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe MeasurePattern(const Pattern& pat, int sensor_pin) {
   // Type pattern, wait a bit, sample light, clear pattern
-  // Prep
-  pat.ClearAndCenter();
-  pat.BFromCenter();
+  // Prep: Clear window needed
+  pat.ClearAndAtSensor();
   delay(kDelayToSee);  // not really needed as we wait after next
-  // Pattern A
+  // A - (should be A)
+  pat.AFromSensor();
+  // A - as it will be repeated in real tests (in case above was off)
+  pat.BFromA();
   pat.AFromB();
   delay(kDelayToSee);
   MinMax minmax_a = SampleLight(sensor_pin);
-  // Pattern B
+  // B
   pat.BFromA();
   delay(kDelayToSee);
   MinMax minmax_b = SampleLight(sensor_pin);
-  // Restore
-  pat.CenterFromB();
+  // A - so we can exit
+  pat.AFromB();
+  // Final cleanup: Return to Sensor
+  pat.SensorFromA();
   delay(kDelayToSee);  // Not really needed here, but good cleanup
 
   return Probe(minmax_a, minmax_b, pat);

@@ -18,57 +18,72 @@ const std::vector<Pattern> pattern_candidates = {
 
     // hash3: simple, a few chars, nothing after it
     // pre: assumes and adds nothing to right
-    // '..|<CR>'    -- Assumed cursor and sensor start, in line area used
-    // '  |<CR>'    Centered and clear (noop) - from initial
-    // ' ###|<CR>'  B - from centered
-    // '|<CR>'      A - from B  - the inner loop
-    // ' ###|<CR>'  B - from A  - the inner loop
-    // '  |<CR>'    centered -  from B finishing
-    Pattern{
-        "hash3",                                   //
-        "good for bar or under cursor.",           //
-        {KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' '},  // clear and center
-        {KEY_BACKSPACE, '#', '#', '#'},            // B from centered
-        {
-            KEY_BACKSPACE,
-            KEY_BACKSPACE,
-            KEY_BACKSPACE,
-            KEY_BACKSPACE,
-        },                                                    // A from B
-        {' ', '#', '#', '#'},                                 // B from A
-        {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE, ' '}},  // center from B
+    // '..|<CR>'    -- Assumed start of cursor and sensor, in line area used
+    // '  |<CR>'    Clear and at sensor - from initial
+    // '|<CR>'      A - from sensor
+    // ' ###|<CR>'  B - from A
+    // '|<CR>'      A - from B
+    // '  |<CR>'    sensor -  from A finishing
+    Pattern{"hash3",                                   //
+            "good for bar or under cursor.",           //
+            {KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' '},  // clear and at sensor
+            {KEY_BACKSPACE, KEY_BACKSPACE},            // A from sensor
+            {' ', '#', '#', '#'},                      // B from A
+            {
+                KEY_BACKSPACE,
+                KEY_BACKSPACE,
+                KEY_BACKSPACE,
+                KEY_BACKSPACE,
+            },            // A from B
+            {' ', ' '}},  // sensor from A
 
     // hash1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
-    // '|<CR>'   -- Assumed cursor and sensor start, in line area used
-    // '|<CR>'   Centered and clear (noop) - from initial
-    // '#|<CR>'  B - from centered
-    // '|<CR>'   A - from B  - the inner loop
-    // '#|<CR>'  B - from A  - the inner loop
-    // '|<CR>'   centered -  from B finishing
+    // '|<CR>'   -- Assumed start of cursor and sensor, in line area used
+    // '|<CR>'   Clear and at sensor (noop) - from initial
+    // '|<CR>'   A - from sensor
+    // '#|<CR>'  B - from A
+    // '|<CR>'   A - from B
+    // '|<CR>'   sensor - from A finishing
     Pattern{"hash1",                          //
             "good for bar or under cursor.",  //
-            {},                               // clear and center
-            {'#'},                            // B from centered
-            {KEY_BACKSPACE},                  // A from B
+            {},                               // clear and at sensor
+            {},                               // A from sensor
             {'#'},                            // B from A
-            {KEY_BACKSPACE}},                 // center from B
+            {KEY_BACKSPACE},                  // A from B
+            {}},                              // sensor from A
 
     // space1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
-    // '█<CR>'   -- Assumed cursor and sensor start, in line area used
-    // '█<CR>'   Centered and clear (noop) - from initial
-    // ' █<CR>'  B - from centered
-    // '█<CR>'   A - from B  - the inner loop
-    // ' █<CR>'  B - from A  - the inner loop
-    // '█<CR>'   centered -  from B finishing
+    // '█<CR>'   -- Assumed start of cursor and sensor, in line area used
+    // '█<CR>'   Clear and at sensor (noop) - from initial
+    // '█<CR>'   A - from sensor
+    // ' █<CR>'  B - from A
+    // '█<CR>'   A - from B
+    // '█<CR>'   sensor - from A finishing
     Pattern{"space1",                        //
             "good for solid block cursor.",  //
-            {},                              // clear and center
-            {' '},                           // B from centered
-            {KEY_BACKSPACE},                 // A from B
+            {},                              // clear and at sensor
+            {},                              // A from sensor
             {' '},                           // B from A
-            {KEY_BACKSPACE}},                // center from B
+            {KEY_BACKSPACE},                 // A from B
+            {}},                             // sensor from A
+
+    // space2: simple, nothing after it
+    // pre: assumes and adds nothing to right
+    // '█<CR>'   -- Assumed start of cursor and sensor, in line area used
+    // '█<CR>'   Clear and at sensor (noop) - from initial
+    // '█<CR>'   A - from sensor
+    // '  █<CR>' B - from A
+    // '█<CR>'   A - from B
+    // '█<CR>'   sensor - from A finishing
+    Pattern{"space2",                        //
+            "good for solid block cursor.",  //
+            {},                              // clear and at sensor
+            {},                              // A from sensor
+            {' ', ' '},                      // B from A
+            {KEY_BACKSPACE, KEY_BACKSPACE},  // A from B
+            {}},                             // sensor from A
 };
 
 void PatternList::setup() {
