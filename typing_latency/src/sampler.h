@@ -11,6 +11,7 @@
 
 #include "probe.h"
 #include "util/expected.h"
+#include "util/sample.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {

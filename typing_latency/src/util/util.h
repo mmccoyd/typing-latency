@@ -1,4 +1,4 @@
-// Helper utility classes: MinMax, Sample.
+// Helper utility classes: MinMax.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -10,16 +10,11 @@
 #include <Keyboard.h>
 
 #include <algorithm>
+#include <array>
+#include <cstdio>  // snprintf
+#include <cstring>
 
 namespace typing_latency_tester {
-
-// Brightness and time of a sample
-struct Sample {
-  int bright;
-  int time;
-
-  explicit Sample(int bright = 0, int time = 0) : bright(bright), time(time) {}
-};
 
 // Min and max values summarizing some data
 struct MinMax {
@@ -61,8 +56,31 @@ struct MinMax {
   }
 };
 
-// Less than means has lower values. Only an easy meaning if non-overlapping.
+/// Less-than means has lower values. Only an easy meaning if non-overlapping.
 bool operator<(const MinMax& lhs, const MinMax& rhs);
 
+namespace util {
+/// Serial print values line, space delimited: "label: xxx  yy zzz   w"
+template <typename C, typename F>
+static void print_line(C container,  // with Samples or SampleBursts
+                       F get_val,    /// returns value based on index
+                       const char* row_label = "") {  /// label for the row
+  const int kValueWidth = 3;
+  if (strlen(row_label)) {
+    Serial.print(row_label);
+    Serial.print(": ");
+  }
+  // Print all values
+  std::array<char, kValueWidth + 1> buff;
+  for (auto& s : container) {
+    // Format for width and leading spaces
+    const auto val = get_val(s);
+    std::snprintf(buff.data(), buff.size(), "%*d", kValueWidth, val);
+    Serial.print(buff.data());
+    Serial.print(" ");
+  }
+  Serial.println();
+}
+}  // namespace util
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_UTIL_H_

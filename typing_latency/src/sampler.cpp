@@ -103,50 +103,11 @@ void Sampler::Process() {
   }
 }
 
-// Serial print line of values: first ten plus last ten
-template <typename F>
-static void print_line_first_last(
-    F get_val,        /// returns value based on index
-    int index_end) {  /// one past last valid index
-  // First ten values
-  for (int i = 0; i < 10; ++i) {
-    Serial.print(get_val(i));
-    Serial.print(" ");
-  }
-  Serial.print("   <>   ");
-  // Last ten values
-  for (int i = index_end - 10; i < index_end; ++i) {
-    Serial.print(get_val(i));
-    Serial.print(" ");
-  }
-  Serial.println();
-}
-
-// Serial print line of values: all values
-template <typename F>
-static void print_line_all(F get_val,        /// returns value based on index
-                           int index_end) {  /// one past last valid index
-  char buff[4];
-  // Print all values
-  for (int i = 0; i < index_end; ++i) {
-    const int val = get_val(i);
-    snprintf(buff, sizeof(buff), "%3d", val);
-    Serial.print(buff);
-    Serial.print(" ");
-  }
-  Serial.println();
-}
-
 void Sampler::Report() {
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     auto samps = samples_ab_[cycle];
-
-    Serial.print("Light ");
-    print_line_all([&](int i) { return samples_ab_[cycle][i].bright; },
-                   samples_max_);
-    Serial.print("Time  ");
-    print_line_all([&](int i) { return samples_ab_[cycle][i].time; },
-                   samples_max_);
+    util::print_line(samps, [](const Sample& s) { return s.bright; }, "light");
+    util::print_line(samps, [](const Sample& s) { return s.time; }, "time ");
   }
   Serial.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
