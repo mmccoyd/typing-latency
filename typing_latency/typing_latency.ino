@@ -71,7 +71,7 @@ void setup() {
   Log.noticeln("===================================");
   Log.noticeln("=== Begin Typing Latency Tester ===");
 
-  tester.setup();
+  tester.Setup();
 
   // RGB LED as "Setup done"
   #ifdef ADAFRUIT_HAS_NEOPIXEL

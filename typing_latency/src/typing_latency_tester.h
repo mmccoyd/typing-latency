@@ -19,8 +19,8 @@ class TypingLatencyTester {
   // Use: usually at global scope in .ino
   explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
 
-  // Setup, logging errors
-  void setup() { pattern_list_.setup(); }
+  // Setup, hardware report, logging errors
+  void Setup();
 
   // Respond to main button by running test
   void button_main_pressed();
