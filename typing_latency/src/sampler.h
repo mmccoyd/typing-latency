@@ -7,8 +7,10 @@
 #define TYPING_LATENCY_SRC_SAMPLER_H_
 
 #include <array>
+#include <functional>
 
 #include "probe.h"
+#include "util/expected.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -35,7 +37,7 @@ class ThreasholdTester {
   int prior_in_count = 0;  // consecutive values in final
 };
 
-// Measures one XY transition, computes post run statistics.
+// Measures AB BA transitions, computes post run statistics.
 //
 // The main
 // class TransitionRun {
@@ -51,15 +53,26 @@ class ThreasholdTester {
 class Sampler {
  public:
   //
-  Sampler(const Pattern* pattern, int sensor_pin)
-      : pattern_(pattern), sensor_pin_(sensor_pin) {}
+  Sampler(const Pattern& pattern,  /// AB pattern to test with
+          int sensor_pin)          /// hardware sensor pin
+      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {}
+
+  static const int samples_max_ = 200;  /// samples per transition
+  static const int cycles_ = 5;         /// cycles of AB BA to sample
 
   // Find base ranges, run multiple AB BA transitions, report.
-  void Run();
+  our::expected<void, bool> Run();
+  void Process();
+  void Report();
 
  private:
-  const Pattern* pattern_;
+  const Pattern& pattern_;
   const int sensor_pin_;
+  Probe probe_;
+  std::array<int, cycles_> samples_ab_start_;
+  std::array<int, cycles_> left_ab_start_;
+  std::array<std::array<Sample, samples_max_>, cycles_> samples_ab_;
+  void print_line(int cycle, std::function<int(const Sample&)> get_val);
 };
 
 }  // namespace typing_latency_tester

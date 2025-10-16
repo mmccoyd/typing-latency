@@ -17,16 +17,16 @@ MinMax SampleLight(int sensor_pin);
 // Pattern with measured A and B baseline brightness ranges.
 struct Probe {
  public:
-  // Factory creates
-  static Probe Create(const Pattern& pattern, int sensor_pin);
+  explicit Probe() : valid(false) {}
+  explicit Probe(MinMax min_max_a, MinMax min_max_b)
+      : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
-  const Pattern& pattern;
-  const MinMax min_max_a;
-  const MinMax min_max_b;
+  // Measures min max and creates
+  explicit Probe(const Pattern& pattern, int sensor_pin);
 
-  // private:
-  Probe(MinMax min_max_a, MinMax min_max_b, const Pattern& pattern)
-      : min_max_a(min_max_a), min_max_b(min_max_b), pattern(pattern) {}
+  bool valid;
+  MinMax min_max_a = MinMax(0, 0);
+  MinMax min_max_b = MinMax(0, 0);
 };
 
 }  // namespace typing_latency_tester

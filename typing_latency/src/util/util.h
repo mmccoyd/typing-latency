@@ -56,6 +56,9 @@ struct MinMax {
   void KeyboardPrint() const {
     Keyboard.print(String("MinMax[") + min + String(" ") + max + String("]"));
   }
+  void KeyboardShort() const {
+    Keyboard.print(String("[") + min + String(" ") + max + String("]"));
+  }
 };
 
 // Less than means has lower values. Only an easy meaning if non-overlapping.
