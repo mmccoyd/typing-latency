@@ -7,11 +7,12 @@
 
 #include "pattern/pattern.h"
 #include "sampler.h"
+#include "util/expected.h"
 
 namespace typing_latency_tester {
 
 void TypingLatencyTester::button_main_pressed() {
-  Log.noticeln("-- Button main pressed start --");
+  // Log.noticeln("-- Button main pressed start --");
 
   // Debug ms and sensor
   // sensorValue = analogRead(kSensorPin);
@@ -32,14 +33,16 @@ void TypingLatencyTester::button_main_pressed() {
   // cnt %= 3;
 
   if (true) {
-    Sampler sampler = Sampler(
-        // new PatternHash(),
-        // new PatternHash3(),
-        new PatternBlock(), sensor_pin_);
-
-    sampler.Run();
+    auto pattern = pattern_list_.Current();
+    if (pattern) {
+      Sampler sampler = Sampler(*pattern, sensor_pin_);
+      if (sampler.Run()) {
+        sampler.Process();
+        sampler.Report();
+      }
+    }
   }
-  Log.noticeln("-- Button main pressed end --");
+  // Log.noticeln("-- Button main pressed end --");
 }
 
 // Static instance of Logger connected to the serial device
