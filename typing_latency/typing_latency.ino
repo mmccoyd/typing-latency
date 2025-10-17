@@ -91,9 +91,9 @@ void loop() {
   button_second.update();
 
   if (button_main.pressed()) {
-    tester.button_main_pressed();
+    tester.ButtonMainPressed();
   }
   if (button_second.pressed()) {
-    tester.button_second_pressed();
+    tester.ButtonSecondPressed();
   }
 }

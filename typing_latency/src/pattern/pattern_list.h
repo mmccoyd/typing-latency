@@ -20,7 +20,7 @@ class PatternList {
   PatternList() = default;
 
   // Load and validate patterns in .cpp, log errors to Serial
-  void setup();
+  void Setup();
 
   // Return current pattern
   our::expected<Pattern, bool> Current() const {

@@ -5,15 +5,15 @@
 
 #include "../util/expected.h"
 
-our::expected<float, bool> divide(float a, float b) {
+our::expected<float, bool> Divide(float a, float b) {
   if (b == 0) {
     return our::unexpected<bool>(false);
   }
   return (a / b);
 }
 
-bool use() {
-  auto res = divide(3, 5);
+bool Use() {
+  auto res = Divide(3, 5);
   if (res) {
     return true;
   } else {

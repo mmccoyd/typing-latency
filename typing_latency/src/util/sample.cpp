@@ -7,7 +7,7 @@
 
 namespace typing_latency_tester {
 
-Sample get_sample_micros(int sensor_pin) {
+Sample GetSampleMicros(int sensor_pin) {
   return Sample(analogRead(sensor_pin), micros());
 }
 

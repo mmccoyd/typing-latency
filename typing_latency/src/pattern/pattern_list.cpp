@@ -86,7 +86,7 @@ const std::vector<Pattern> pattern_candidates = {
             {}},                             // sensor from A
 };
 
-void PatternList::setup() {
+void PatternList::Setup() {
   // Put valid patterns in our list
   std::copy_if(pattern_candidates.begin(), pattern_candidates.end(),
                std::back_inserter(patterns_),

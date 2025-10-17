@@ -62,9 +62,9 @@ bool operator<(const MinMax& lhs, const MinMax& rhs);
 namespace util {
 /// Serial print values line, space delimited: "label: xxx  yy zzz   w"
 template <typename C, typename F>
-static void print_line(C container,  // with Samples or SampleBursts
-                       F get_val,    /// returns value based on index
-                       const char* row_label = "") {  /// label for the row
+static void PrintLine(C container,  // with Samples or SampleBursts
+                      F get_val,    /// returns value based on index
+                      const char* row_label = "") {  /// label for the row
   const int kValueWidth = 3;
   if (strlen(row_label)) {
     Serial.print(row_label);

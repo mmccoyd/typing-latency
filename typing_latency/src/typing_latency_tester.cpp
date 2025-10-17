@@ -68,7 +68,7 @@ void HardwareReport(int sensor_pin) {
     auto micros_pre = micros();
     // Query the sensor and store
     for (auto i = 0; i < kSampleCount; ++i) {
-      samples[i] = get_sample_micros(sensor_pin);
+      samples[i] = GetSampleMicros(sensor_pin);
     }
     auto micros_post = micros();
     // Total time
@@ -109,10 +109,10 @@ void HardwareReport(int sensor_pin) {
 
 void TypingLatencyTester::Setup() {
   HardwareReport(sensor_pin_);
-  pattern_list_.setup();
+  pattern_list_.Setup();
 }
 
-void TypingLatencyTester::button_main_pressed() {
+void TypingLatencyTester::ButtonMainPressed() {
   // Log.noticeln("-- Button main pressed start --");
 
   // Debug ms and sensor
