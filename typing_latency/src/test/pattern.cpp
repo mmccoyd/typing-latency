@@ -10,12 +10,14 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../pattern/pattern.h"
+#include "test.h"
 
+#ifdef AUNIT_CAN_USE
 #include <AUnit.h>
 #include <Arduino.h>   // String
 #include <Keyboard.h>  // KEY_XX
 
+#include "../pattern/pattern.h"
 #include "../util/expected.h"
 
 namespace typing_latency_tester {
@@ -54,3 +56,4 @@ test(pattern_bad_ab) {
 }
 
 }  // namespace typing_latency_tester
+#endif  // AUNIT_CAN_USE
