@@ -3,7 +3,7 @@
 
 #include "pattern.h"
 
-#include <Keyboard.h>  // write()
+#include <Keyboard.h>
 #include <Print.h>
 
 namespace typing_latency_tester {
