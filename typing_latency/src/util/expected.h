@@ -11,9 +11,9 @@
 
 #include <Keyboard.h>  // for debugging
 
-#include <new>          // placement new
-#include <type_traits>  // decay
-#include <utility>      // move()
+#include <new>
+#include <type_traits>
+#include <utility>
 
 namespace typing_latency_tester {
 namespace our {

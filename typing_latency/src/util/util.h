@@ -11,7 +11,7 @@
 
 #include <algorithm>
 #include <array>
-#include <cstdio>  // snprintf
+#include <cstdio>
 #include <cstring>
 
 namespace typing_latency_tester {
