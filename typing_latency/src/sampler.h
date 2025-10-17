@@ -73,7 +73,7 @@ class Sampler {
   std::array<int, cycles_> samples_ab_start_;
   std::array<int, cycles_> left_ab_start_;
   std::array<std::array<Sample, samples_max_>, cycles_> samples_ab_;
-  void print_line(int cycle, std::function<int(const Sample&)> get_val);
+  void PrintLine(int cycle, std::function<int(const Sample&)> get_val);
 };
 
 }  // namespace typing_latency_tester

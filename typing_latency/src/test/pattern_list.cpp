@@ -11,8 +11,8 @@
 
 namespace typing_latency_tester {
 
-void foo() {
+void Foo() {
   PatternList list = PatternList();
-  list.setup();
+  list.Setup();
 }
 }  // namespace typing_latency_tester

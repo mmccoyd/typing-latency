@@ -1,6 +1,7 @@
 // Imitations of C++23 std::expected and std::unexpected, though simpler
 //
 // They don't depend on <exception> for the don't-do-this cases.
+// Naming follows std::exception.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT

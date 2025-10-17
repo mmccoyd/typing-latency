@@ -1,4 +1,4 @@
-// Samples with brightness and time, and bursts of them.
+// Sample with brightness and time, SampleBurst, SampleBurstArray
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -24,21 +24,21 @@ struct Sample {
 };
 
 /// Get one sample from sensor, with its time stamp
-Sample get_sample_micros(int sensor_pin);
+Sample GetSampleMicros(int sensor_pin);
 
 /// N Samples close in time
 template <std::size_t N>
 class SampleBurst {
  public:
   /// Returns median brightness
-  int median() {
+  int Median() {
     if (!sorted) {
-      sort();
+      Sort();
     }
     return samples[N / 2].bright;
   }
   /// Sort by brightness increasing
-  void sort() {
+  void Sort() {
     std::sort(
         samples.begin(), samples.end(),
         [](const Sample& a, const Sample& b) { return a.bright < b.bright; });
@@ -76,7 +76,7 @@ class SampleBurst {
 
 /// Get array of CNT SampleBurst<N>. SampleBurst starts are separated by 1 ms.
 template <std::size_t N, std::size_t CNT>
-std::array<SampleBurst<N>, CNT> get_sample_bursts(
+std::array<SampleBurst<N>, CNT> GetSampleBursts(
     int sensor_pin,     /// pin with sensor
     int micro_delay) {  /// delays within a SampleBurst
   const auto start_millis = millis();
@@ -88,7 +88,7 @@ std::array<SampleBurst<N>, CNT> get_sample_bursts(
     bursts[i].start_micros = micros();
     // Get samples for burst
     for (auto j = 0; j < N; ++j) {
-      bursts[i].samples[j] = get_sample_micros(sensor_pin);
+      bursts[i].samples[j] = GetSampleMicros(sensor_pin);
       delayMicroseconds(micro_delay);
     }
     bursts[i].end_micros = micros();
@@ -104,7 +104,7 @@ class SampleBurstArray {
  public:
   /// Create by sampling sensor
   SampleBurstArray(int sensor_pin, int micro_delay)
-      : bursts_(get_sample_bursts<N, CNT>(sensor_pin, micro_delay)) {}
+      : bursts_(GetSampleBursts<N, CNT>(sensor_pin, micro_delay)) {}
 
   void RebaseBurstStartMillis(int base) {
     for (auto& burst : bursts_) {
@@ -113,20 +113,20 @@ class SampleBurstArray {
   }
   void SortWithinBursts() {
     for (auto& burst : bursts_) {
-      burst.sort();
+      burst.Sort();
     }
   }
   /// Print median, ms times, min, max on separate lines
   void SerialPrint() {
-    util::print_line(
-        bursts_, [](SampleBurst<N>& b) { return b.median(); }, "median ");
-    util::print_line(
+    util::PrintLine(
+        bursts_, [](SampleBurst<N>& b) { return b.Median(); }, "median ");
+    util::PrintLine(
         bursts_, [](const SampleBurst<N>& b) { return b.start_millis; },
         "time_ms");
-    util::print_line(
+    util::PrintLine(
         bursts_, [](const SampleBurst<N>& b) { return b.samples[0].bright; },
         "min    ");
-    util::print_line(
+    util::PrintLine(
         bursts_,
         [](const SampleBurst<N>& b) { return b.samples[N - 1].bright; },
         "max    ");
