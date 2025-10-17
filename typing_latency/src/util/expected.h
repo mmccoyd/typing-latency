@@ -15,6 +15,7 @@
 #include <type_traits>  // decay
 #include <utility>      // move()
 
+namespace typing_latency_tester {
 namespace our {
 
 // Our std::unexpected imitation, but simple
@@ -195,4 +196,5 @@ unexpected<typename std::decay<E>::type> make_unexpected(E&& e) {
   return unexpected<typename std::decay<E>::type>(std::forward<E>(e));
 }
 }  // namespace our
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_EXPECTED_H_

@@ -5,6 +5,7 @@
 
 #include "../util/expected.h"
 
+namespace typing_latency_tester {
 our::expected<float, bool> Divide(float a, float b) {
   if (b == 0) {
     return our::unexpected<bool>(false);
@@ -20,3 +21,5 @@ bool Use() {
     return false;
   }
 }
+
+}  // namespace typing_latency_tester
