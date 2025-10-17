@@ -10,6 +10,7 @@
 #include <functional>
 
 #include "probe.h"
+#include "util/chrono.h"
 #include "util/expected.h"
 #include "util/sample.h"
 #include "util/util.h"
@@ -70,8 +71,8 @@ class Sampler {
   const Pattern& pattern_;
   const int sensor_pin_;
   Probe probe_;
-  std::array<int, cycles_> samples_ab_start_;
-  std::array<int, cycles_> left_ab_start_;
+  std::array<impl::Milliseconds, cycles_> samples_ab_start_;
+  std::array<impl::Milliseconds, cycles_> enter_ab_final_;
   std::array<std::array<Sample, samples_max_>, cycles_> samples_ab_;
   void PrintLine(int cycle, std::function<int(const Sample&)> get_val);
 };

@@ -7,13 +7,15 @@
 
 #include <array>
 
+#include "chrono.h"
+
 namespace typing_latency_tester {
 
 // Sampling parameter to find normal ranges
 const int kSampleCnt = 40;
 
-Sample GetSampleMicros(int sensor_pin) {
-  return Sample(analogRead(sensor_pin), micros());
+Sample GetSampleMillis(int sensor_pin) {
+  return Sample(analogRead(sensor_pin), impl::Milliseconds(millis()));
 }
 
 MinMax SampleLight(int sensor_pin) {

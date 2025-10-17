@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 
+#include "chrono.h"
 #include "util.h"
 
 namespace typing_latency_tester {
@@ -20,16 +21,17 @@ MinMax SampleLight(int sensor_pin);
 
 // === Sample ===
 
-/// Brightness and time of a sample
+/// Brightness and millisecond time of a sample
 struct Sample {
   int bright;
-  uint32_t time;
+  impl::Milliseconds time;
 
-  explicit Sample(int bright = 0, int time = 0) : bright(bright), time(time) {}
+  explicit Sample(int bright = 0, impl::Milliseconds time = 0_ms)
+      : bright(bright), time(time) {}
 };
 
 /// Get one sample from sensor, with its time stamp
-Sample GetSampleMicros(int sensor_pin);
+Sample GetSampleMillis(int sensor_pin);
 
 // === SampleBurst ===
 
@@ -54,11 +56,11 @@ class SampleBurst {
   /// Print to Serial
   void SerialPrint() {
     Serial.print("SampleBurst: ");
-    Serial.print(start_millis);
+    Serial.print(start_millis.count());
     Serial.print(" ");
-    Serial.print(start_micros);
+    Serial.print(start_micros.count());
     Serial.print(" ");
-    Serial.print(end_micros);
+    Serial.print(end_micros.count());
     Serial.println();
     Serial.print("bright: ");
     for (const auto& s : samples) {
@@ -68,16 +70,16 @@ class SampleBurst {
     Serial.println();
     Serial.print("time  : ");
     for (const auto& s : samples) {
-      Serial.print(s.time);
+      Serial.print(s.time.count());
       Serial.print(" ");
     }
     Serial.println();
   }
 
-  uint32_t start_millis;
-  uint32_t start_micros;
+  impl::Milliseconds start_millis;
+  impl::Microseconds start_micros;
   std::array<Sample, N> samples;
-  uint32_t end_micros;
+  impl::Microseconds end_micros;
   bool sorted = false;
 };
 
@@ -88,21 +90,21 @@ template <std::size_t N, std::size_t CNT>
 std::array<SampleBurst<N>, CNT> GetSampleBursts(
     int sensor_pin,     /// pin with sensor
     int micro_delay) {  /// delays within a SampleBurst
-  const auto start_millis = millis();
-  const auto next_micros_2k =
-      (micros() % 1000) + 2000;  // to start next burst with 1 ms spacing
+  const auto start_millis = impl::Milliseconds(millis());
+  const auto next_micros_2k = impl::Microseconds(
+      (micros() % 1000) + 2000);  // to start next burst with 1 ms spacing
   std::array<SampleBurst<N>, CNT> bursts;
   for (auto i = 0; i < CNT; ++i) {
-    bursts[i].start_millis = millis();
-    bursts[i].start_micros = micros();
+    bursts[i].start_millis = impl::Milliseconds(millis());
+    bursts[i].start_micros = impl::Microseconds(micros());
     // Get samples for burst
     for (auto j = 0; j < N; ++j) {
-      bursts[i].samples[j] = GetSampleMicros(sensor_pin);
+      bursts[i].samples[j] = GetSampleMillis(sensor_pin);
       delayMicroseconds(micro_delay);
     }
-    bursts[i].end_micros = micros();
+    bursts[i].end_micros = impl::Microseconds(micros());
     // Delay until time to start the next burst
-    delayMicroseconds((next_micros_2k - (micros() % 1000)) % 1000);
+    delayMicroseconds((next_micros_2k.count() - (micros() % 1000)) % 1000);
   }
   return bursts;
 }
@@ -115,7 +117,7 @@ class SampleBurstArray {
   SampleBurstArray(int sensor_pin, int micro_delay)
       : bursts_(GetSampleBursts<N, CNT>(sensor_pin, micro_delay)) {}
 
-  void RebaseBurstStartMillis(int base) {
+  void RebaseBurstStartMillis(impl::Milliseconds base) {
     for (auto& burst : bursts_) {
       burst.start_millis -= base;
     }
@@ -130,7 +132,7 @@ class SampleBurstArray {
     our::PrintLine(
         bursts_, [](SampleBurst<N>& b) { return b.Median(); }, "median ");
     our::PrintLine(
-        bursts_, [](const SampleBurst<N>& b) { return b.start_millis; },
+        bursts_, [](const SampleBurst<N>& b) { return b.start_millis.count(); },
         "time_ms");
     our::PrintLine(
         bursts_, [](const SampleBurst<N>& b) { return b.samples[0].bright; },
