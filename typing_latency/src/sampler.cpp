@@ -12,6 +12,7 @@
 #include <new>
 
 #include "probe.h"
+#include "util/chrono.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {
@@ -63,11 +64,11 @@ our::expected<void, bool> Sampler::Run() {
 
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
-    samples_ab_start_[cycle] = millis();
+    samples_ab_start_[cycle] = impl::Milliseconds(millis());
     pattern.BFromA();
     for (auto& s : samples_ab_[cycle]) {
       s.bright = analogRead(sensor_pin_);
-      s.time = millis();
+      s.time = impl::Milliseconds(millis());
       delayMicroseconds(1000);
     }
     // Sample BA
@@ -97,7 +98,7 @@ void Sampler::Process() {
     auto tester = ThreasholdTester(probe_.min_max_a, probe_.min_max_b);
     for (auto i = 0; i < samples_max_; ++i) {
       if (tester.EnteredFinal(samps[i].bright)) {
-        left_ab_start_[cycle] = samps[i].time;
+        enter_ab_final_[cycle] = samps[i].time;
         break;
       }
     }
@@ -112,7 +113,7 @@ void Sampler::Report() {
   }
   Serial.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    Serial.print(left_ab_start_[i]);
+    Serial.print(enter_ab_final_[i].count());
     Serial.print(" ");
   }
   Serial.println();
@@ -121,7 +122,7 @@ void Sampler::Report() {
   // Latencies
   Keyboard.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    Keyboard.print(left_ab_start_[i]);
+    Keyboard.print(enter_ab_final_[i].count());
     Keyboard.print(" ");
   }
   // Brightness ranges A B from pretest

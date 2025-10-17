@@ -6,7 +6,9 @@
 #include <Arduino.h>
 
 #include <array>
+#include <chrono>
 
+#include "chrono.h"
 #include "sample.h"
 
 namespace typing_latency_tester {
@@ -19,46 +21,47 @@ const auto kMetricsSampleDelayMicros = 50;
 void RunHardwareMetrics(int sensor_pin) {
   Serial.println("== Hardware metrics begin ==");
 
+  Serial.println("Clock access:");
+
   // Milliseconds now
   Serial.print("Millis: ");
   Serial.println(millis());
 
-  Serial.println("Clock access:");
-  // Print line time
-  for (auto i = 0; i < 2; ++i) {
-    auto micros_pre = micros();
-    Serial.print("Micros: ");
-    Serial.println(micros());
-    auto micros_post = micros();
-    Serial.print("Time to get micros and print above line (μs): ");
-    Serial.println(micros_post - micros_pre);
+  // Microsecond calls
+  {
+    const auto kMicroSampleCount = 10;
+    std::array<impl::Microseconds, kMicroSampleCount> micro_samples;
+    // Query the time and store
+    auto micros_pre = impl::Microseconds(micros());
+    for (auto i = 0; i < kMicroSampleCount; ++i) {
+      micro_samples[i] = Microseconds(micros());
+    }
+    auto micros_post = impl::Microseconds(micros());
+    // Total time
+    auto total_time = micros_post - micros_pre;
+    Serial.print("Takes ");
+    Serial.print(total_time.count() / kMicroSampleCount);
+    Serial.print(" μs to call micros() and store as Microseconds in an array.");
+    Serial.print(" Based on ");
+    Serial.print(kMicroSampleCount);
+    Serial.println(" repeats.");
   }
 
+  // Print line time
   {
-    // Microsecond call gaps
-    const auto kMicroSampleCount = 10;
-    std::array<uint32_t, kMicroSampleCount> micro_samples;
-    // Query the time and store
-    auto micros_pre = micros();
-    for (auto i = 0; i < kMicroSampleCount; ++i) {
-      micro_samples[i] = micros();
+    auto kRepeatCount = 3;
+    auto micros_pre = impl::Microseconds(micros());
+    for (auto i = 0; i < kRepeatCount; ++i) {
+      Serial.print("Micros: ");
+      Serial.println(micros());
     }
-    auto micros_post = micros();
-    // Total time
-    Serial.print("Do ");
-    Serial.print(kMicroSampleCount);
-    Serial.print(" micros() readings into array: ");
-    Serial.print(micros_post - micros_pre);
-    Serial.println(" μs");
-    // Gap times
-    Serial.print("Gaps between micros() (μs): ");
-    auto prior = micro_samples[0];
-    for (auto i = 1; i < kMicroSampleCount; ++i) {
-      Serial.print(micro_samples[i] - prior);
-      Serial.print(" ");
-      prior = micro_samples[i];
-    }
-    Serial.println();
+    auto micros_post = impl::Microseconds(micros());
+    Serial.print("Takes ");
+    Serial.print((micros_post - micros_pre).count() / kRepeatCount);
+    Serial.print(
+        " μs to print each line with a call to micros() above. Based on ");
+    Serial.print(kRepeatCount);
+    Serial.println(" repeats.");
   }
 
   // Sensor raw data
@@ -66,27 +69,20 @@ void RunHardwareMetrics(int sensor_pin) {
     Serial.println("Sensor access:");
     const auto kSampleCount = 100;
     std::array<Sample, kSampleCount> samples;
-    auto micros_pre = micros();
+    auto micros_pre = impl::Microseconds(micros());
     // Query the sensor and store
     for (auto i = 0; i < kSampleCount; ++i) {
-      samples[i] = GetSampleMicros(sensor_pin);
+      samples[i] = GetSampleMillis(sensor_pin);
     }
-    auto micros_post = micros();
+    auto micros_post = impl::Microseconds(micros());
     // Total time
-    Serial.print("Time for ");
+    auto total_time = micros_post - micros_pre;
+    Serial.print("Takes ");
+    Serial.print(total_time.count() / 100);
+    Serial.print(" μs for a sensor reading and store into array. Based on ");
     Serial.print(kSampleCount);
-    Serial.print(" sensor readings into array: ");
-    Serial.print(micros_post - micros_pre);
-    Serial.println(" μs");
-    // Gap times
-    Serial.print("Time to read sensor into array (μs): ");
-    auto prior = samples[0].time;
-    for (auto i = 1; i < kSampleCount; ++i) {
-      Serial.print(samples[i].time - prior);
-      Serial.print(" ");
-      prior = samples[i].time;
-    }
-    Serial.println();
+    Serial.println(" repeats.");
+
     // Readings
     Serial.print("Sensor readings: ");
     for (auto i = 0; i < kSampleCount; ++i) {
@@ -97,8 +93,8 @@ void RunHardwareMetrics(int sensor_pin) {
   }
 
   {  // Sample bursts
-    Serial.println("Sensor Bursts:");
-    auto start_millis = millis();
+    Serial.println("Sensor Bursts timed 1 ms apart.");
+    auto start_millis = impl::Milliseconds(millis());
     auto bursts_array =
         SampleBurstArray<kMetricsSamplesPerBurst, kMetricsBurstsInArray>(
             sensor_pin, kMetricsSampleDelayMicros);
