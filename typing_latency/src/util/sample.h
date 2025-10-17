@@ -15,7 +15,7 @@
 
 namespace typing_latency_tester {
 
-// Brightness and time of a sample
+/// Brightness and time of a sample
 struct Sample {
   int bright;
   uint32_t time;
@@ -25,6 +25,9 @@ struct Sample {
 
 /// Get one sample from sensor, with its time stamp
 Sample GetSampleMicros(int sensor_pin);
+
+/// Returns MinMax of a fixed set of samples as a baseline or check.
+MinMax SampleLight(int sensor_pin);
 
 /// N Samples close in time
 template <std::size_t N>

@@ -6,38 +6,12 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 
-#include <algorithm>
-#include <array>
-
-#include "pattern/pattern.h"
-#include "util/util.h"
+#include "util/sample.h"
 
 namespace typing_latency_tester {
 
-// Sampling parameters to find normal ranges
-const int kSampleCnt = 40;
+// Sampling delay to find normal ranges
 const int kDelayToSee = 400;  // ms
-
-// == Private Helpers
-
-// Returns light range sampled under sensor.
-MinMax SampleLight(int sensor_pin) {
-  // Sample many times, and some logging
-  std::array<int, kSampleCnt> light;
-  // for (int i = 0; i < kSampleCnt; ++i) {
-  for (auto& s : light) {  // int i = 0; i < kSampleCnt; ++i) {
-    s = analogRead(sensor_pin);
-    Serial.print(String(" ") + s);
-    delay(1);  // wait a little bit
-  }
-  Serial.println();
-  // Find and return min max, and some logging
-  MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
-                         *std::max_element(begin(light), end(light)));
-  minmax.SerialPrint();
-  Serial.println();
-  return minmax;
-}
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
