@@ -23,13 +23,14 @@ void RunHardwareMetrics(int sensor_pin) {
   Serial.print("Millis: ");
   Serial.println(millis());
 
+  Serial.println("Clock access:");
   // Print line time
   for (auto i = 0; i < 2; ++i) {
     auto micros_pre = micros();
     Serial.print("Micros: ");
     Serial.println(micros());
     auto micros_post = micros();
-    Serial.print("Get micros and print above line (μs): ");
+    Serial.print("Time to get micros and print above line (μs): ");
     Serial.println(micros_post - micros_pre);
   }
 
@@ -46,8 +47,9 @@ void RunHardwareMetrics(int sensor_pin) {
     // Total time
     Serial.print("Do ");
     Serial.print(kMicroSampleCount);
-    Serial.print(" micros() readings into array (μs): ");
-    Serial.println(micros_post - micros_pre);
+    Serial.print(" micros() readings into array: ");
+    Serial.print(micros_post - micros_pre);
+    Serial.println(" μs");
     // Gap times
     Serial.print("Gaps between micros() (μs): ");
     auto prior = micro_samples[0];
@@ -61,6 +63,7 @@ void RunHardwareMetrics(int sensor_pin) {
 
   // Sensor raw data
   {
+    Serial.println("Sensor access:");
     const auto kSampleCount = 100;
     std::array<Sample, kSampleCount> samples;
     auto micros_pre = micros();
@@ -70,12 +73,13 @@ void RunHardwareMetrics(int sensor_pin) {
     }
     auto micros_post = micros();
     // Total time
-    Serial.print("Do ");
+    Serial.print("Time for ");
     Serial.print(kSampleCount);
-    Serial.print(" sensor readings into array (μs): ");
-    Serial.println(micros_post - micros_pre);
+    Serial.print(" sensor readings into array: ");
+    Serial.print(micros_post - micros_pre);
+    Serial.println(" μs");
     // Gap times
-    Serial.print("Gaps between sensor readings (μs): ");
+    Serial.print("Time to read sensor into array (μs): ");
     auto prior = samples[0].time;
     for (auto i = 1; i < kSampleCount; ++i) {
       Serial.print(samples[i].time - prior);
@@ -93,6 +97,7 @@ void RunHardwareMetrics(int sensor_pin) {
   }
 
   {  // Sample bursts
+    Serial.println("Sensor Bursts:");
     auto start_millis = millis();
     auto bursts_array =
         SampleBurstArray<kMetricsSamplesPerBurst, kMetricsBurstsInArray>(
