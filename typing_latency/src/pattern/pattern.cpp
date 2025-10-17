@@ -3,7 +3,6 @@
 
 #include "pattern.h"
 
-#include <AUnit.h>
 #include <Keyboard.h>  // write()
 #include <Print.h>
 

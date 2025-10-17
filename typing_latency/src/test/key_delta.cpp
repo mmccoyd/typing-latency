@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../util/key_delta.h"
+#include "test.h"
 
+#ifdef AUNIT_CAN_USE
 #include <AUnit.h>
 #include <Keyboard.h>  // for KEY_BACKSPACE, etc
+
+#include "../util/key_delta.h"
 
 namespace typing_latency_tester {
 
@@ -69,3 +72,4 @@ test(keydelta_sequence_bad) {
   assertFalse(delta.has_value());
 }
 }  // namespace typing_latency_tester
+#endif  // AUNIT_CAN_USE

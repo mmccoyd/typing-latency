@@ -7,7 +7,11 @@
 #include <Bounce2.h>  // Debounce library for button input
 #include <Keyboard.h>  // Arduino HID lib with Keyboard
 #include <ArduinoLog.h>  // Nicer logging to Serial
+
+#if  defined(ADAFRUIT_QTPY_M0)
 #include <AUnit.h>  // Unit testing, particularly for typed patterns
+#define AUNIT_CAN_USE
+#endif
 
 // Include NeoPixel on AdaFruit board cores that provide it
 #if  defined(ADAFRUIT_QTPY_M0)
@@ -83,8 +87,10 @@ void setup() {
 
 
 void loop() {
+  #ifdef  AUNIT_CAN_USE
   // Start unit tests, which remember they were started.
   aunit::TestRunner::run();
+  #endif
 
   // Read buttons
   button_main.update();
