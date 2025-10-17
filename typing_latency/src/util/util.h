@@ -11,12 +11,13 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 
 namespace typing_latency_tester {
 
-// Min and max values summarizing some data
+/// Min and max light values summarizing some data
 struct MinMax {
   MinMax(int min, int max) : min(min), max(max) {}
   MinMax(const MinMax& other) = default;
@@ -61,7 +62,7 @@ bool operator<(const MinMax& lhs, const MinMax& rhs);
 
 namespace our {
 
-/// Serial print values line, space delimited: "label: xxx  yy zzz   w"
+/// Serial print a line of values, space delimited: "label: xxx  yy zzz   w\n"
 template <typename C, typename F>
 static void PrintLine(C container,  // with Samples or SampleBursts
                       F get_val,    /// returns value based on index
