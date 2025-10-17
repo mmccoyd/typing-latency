@@ -59,7 +59,8 @@ struct MinMax {
 /// Less-than means has lower values. Only an easy meaning if non-overlapping.
 bool operator<(const MinMax& lhs, const MinMax& rhs);
 
-namespace util {
+namespace our {
+
 /// Serial print values line, space delimited: "label: xxx  yy zzz   w"
 template <typename C, typename F>
 static void PrintLine(C container,  // with Samples or SampleBursts
@@ -81,6 +82,6 @@ static void PrintLine(C container,  // with Samples or SampleBursts
   }
   Serial.println();
 }
-}  // namespace util
+}  // namespace our
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_UTIL_H_
