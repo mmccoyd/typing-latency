@@ -1,4 +1,4 @@
-// Top level latency tester class
+// Top level latency tester class. Accessed by the Arduino .ino file.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT

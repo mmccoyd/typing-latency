@@ -1,0 +1,17 @@
+// Reports system characteristics for use at startup
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_UTIL_HARDWARE_METRICS_H_
+#define TYPING_LATENCY_SRC_UTIL_HARDWARE_METRICS_H_
+
+namespace typing_latency_tester {
+namespace impl {
+
+/// Serial prints various timing and sensor results.
+void RunHardwareMetrics(int sensor_pin);
+
+}  // namespace impl
+}  // namespace typing_latency_tester
+#endif  // TYPING_LATENCY_SRC_UTIL_HARDWARE_METRICS_H_
