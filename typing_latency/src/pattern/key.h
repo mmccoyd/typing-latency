@@ -6,45 +6,43 @@
 #ifndef TYPING_LATENCY_SRC_PATTERN_KEY_H_
 #define TYPING_LATENCY_SRC_PATTERN_KEY_H_
 
-#include <array>
 #include <vector>
 
 #include "../system/expected.h"
 
 namespace typing_latency_tester {
 
-// HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
+/// HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
 // An `unsigned int` is what Arduino Print, Serial, and Keyboard.write take,
 // so this seems natural.
 // Keyboards don't have capital letters, but Keyboard.write accepts them.
 using Key = unsigned int;
-// Sequence of keys
+/// Sequence of keys. (Vector for ease of creation. Likely const static anyway.)
 using Keys = std::vector<Key>;
 
-// Return the cursor position change from typing key(s): -n, 0, n.
+/// Return the cursor position change from typing key(s): -n, 0, n.
 //
 // For a simple model of the screen and a simple subset of Keys.
 //
 // The goal is to know how the cursor position has changed,
 // for consistency checks of repeatable pattern application.
-// It is not to create a model of the new text on screen.
+// The goal doesn't include modeling the new text on screen.
 //
-// We only model these keys and the cursor motions they cause.
-//  -   Left
-//      -   Backspace, Left arrow
-//  -   Stationary
-//      -   Delete
-//  -   Right
-//      -   Right arrow
-//      -   All the printable characters ('_' to '~')
+// We only model these keys and the cursor motions they create.
+//  -   All printable characters ('_' to '~'), +1
+//  -   Left arrow, -1
+//  -   Backspace, -1
+//  -   Delete, 0
+//  -   Right arrow, +1
 //
-// Keys not modeled include: up/down, tab, shift, esc, and other control keys.
+// No other keys are modeled, including up/down, tab, shift, and escape.
+// Shifted letters get handled by Arduino by giving it a capital character.
 namespace key {
 
-// Get one Key cursor position delta
+/// Get one Key's cursor position delta.
 our::expected<int, bool> GetDelta(Key key);
 
-// Get sequence of Keys cursor position delta
+/// Get sequence of Keys' cursor position delta.
 our::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key
