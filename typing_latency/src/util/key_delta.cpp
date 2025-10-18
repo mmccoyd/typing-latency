@@ -9,25 +9,26 @@ namespace typing_latency_tester {
 namespace key_delta {
 
 // Keys and the cursor motions they create
+namespace {
 
 // Left motion
-static const Keys move_left_one_ = {
+const Keys move_left_one_ = {
     KEY_BACKSPACE,
     KEY_LEFT_ARROW,
 };
 // No motion
-static const Keys move_not_ = {
+const Keys move_not_ = {
     KEY_DELETE,
 };
 // Right motion
-static const Keys move_right_one_ = {KEY_RIGHT_ARROW};
+const Keys move_right_one_ = {KEY_RIGHT_ARROW};
 
-// Static data to implement the lookup key_map
+// Data to implement the lookup key_map
 
 // Sentinel for unmodeled keys
-static const int sentinel = -999;
+const int sentinel = -999;
 // Map of cursor motion indexed by Key
-static const std::array<int, 256> key_map = [] {
+const std::array<int, 256> key_map = [] {
   std::array<int, 256> key_map;
   // Fill with sentinel
   key_map.fill(sentinel);
@@ -50,6 +51,8 @@ static const std::array<int, 256> key_map = [] {
   }
   return key_map;
 }();
+
+}  // namespace
 
 // Functions
 

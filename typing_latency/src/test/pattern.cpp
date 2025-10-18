@@ -22,7 +22,10 @@
 
 namespace typing_latency_tester {
 
-static const bool use_serial = false;
+namespace {
+// whether Validate should send error messages to serial port
+const bool use_serial = false;
+}  // namespace
 
 test(pattern_bad_key) {
   Pattern patt{"bad_key", "tests", {KEY_UP_ARROW}, {}, {}, {}, {}};
