@@ -18,7 +18,7 @@
 #include <Keyboard.h>  // KEY_XX
 
 #include "../pattern/pattern.h"
-#include "../util/expected.h"
+#include "../system/expected.h"
 
 namespace typing_latency_tester {
 

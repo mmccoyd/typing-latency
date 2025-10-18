@@ -9,7 +9,7 @@
 #include <array>
 #include <vector>
 
-#include "expected.h"
+#include "../system/expected.h"
 
 namespace typing_latency_tester {
 

@@ -9,7 +9,7 @@
 #include <AUnit.h>
 
 #include "../pattern/pattern_list.h"
-#include "../util/expected.h"
+#include "../system/expected.h"
 
 namespace typing_latency_tester {
 

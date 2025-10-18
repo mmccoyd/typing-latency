@@ -6,7 +6,7 @@
 #ifndef TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
 #define TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
 
-#include "../util/expected.h"
+#include "../system/expected.h"
 #include "../util/key_delta.h"
 
 namespace typing_latency_tester {
