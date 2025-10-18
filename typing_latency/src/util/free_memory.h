@@ -1,0 +1,21 @@
+// memoryFree header
+//
+// From http://www.arduino.cc/cgi-bin/yabb2/YaBB.pl?num=1213583720/15
+// ...written by user "mem".
+//
+// Copyright authors at https://github.com/mpflaga/Arduino-MemoryFree
+// hash 0083982s3 Jun 2, 2023
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_UTIL_FREE_MEMORY_H_
+#define TYPING_LATENCY_SRC_UTIL_FREE_MEMORY_H_
+
+namespace typing_latency_tester {
+namespace impl {
+
+/// Return number of bytes free between stack and heap
+int freeMemory();
+
+}  // namespace impl
+}  // namespace typing_latency_tester
+#endif  // TYPING_LATENCY_SRC_UTIL_FREE_MEMORY_H_

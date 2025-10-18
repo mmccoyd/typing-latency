@@ -9,6 +9,7 @@
 #include <chrono>
 
 #include "chrono.h"
+#include "free_memory.h"
 #include "sample.h"
 
 namespace typing_latency_tester {
@@ -20,6 +21,9 @@ const auto kMetricsSampleDelayMicros = 50;
 
 void RunHardwareMetrics(int sensor_pin) {
   Serial.println("== Hardware metrics begin ==");
+
+  Serial.print("Free memory: ");
+  Serial.println(impl::freeMemory());
 
   Serial.println("Clock access:");
 
