@@ -7,8 +7,6 @@
 
 #include <array>
 
-#include "chrono.h"
-
 namespace typing_latency_tester {
 
 // Sampling parameter to find normal ranges

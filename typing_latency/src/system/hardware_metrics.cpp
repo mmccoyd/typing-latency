@@ -6,11 +6,10 @@
 #include <Arduino.h>
 
 #include <array>
-#include <chrono>
 
+#include "../util/sample.h"
 #include "chrono.h"
 #include "free_memory.h"
-#include "sample.h"
 
 namespace typing_latency_tester {
 namespace impl {
@@ -23,7 +22,7 @@ void RunHardwareMetrics(int sensor_pin) {
   Serial.println("== Hardware metrics begin ==");
 
   Serial.print("Free memory: ");
-  Serial.println(impl::freeMemory());
+  Serial.println(impl::FreeMemory());
 
   Serial.println("Clock access:");
 

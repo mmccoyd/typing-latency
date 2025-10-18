@@ -9,8 +9,8 @@
 
 #include "pattern/pattern.h"
 #include "sampler.h"
-#include "util/expected.h"
-#include "util/hardware_metrics.h"
+#include "system/expected.h"
+#include "system/hardware_metrics.h"
 
 namespace typing_latency_tester {
 

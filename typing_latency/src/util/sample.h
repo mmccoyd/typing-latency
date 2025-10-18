@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <array>
 
-#include "chrono.h"
+#include "../system/chrono.h"
 #include "util.h"
 
 namespace typing_latency_tester {

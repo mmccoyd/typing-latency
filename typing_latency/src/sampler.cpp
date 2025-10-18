@@ -12,7 +12,6 @@
 #include <new>
 
 #include "probe.h"
-#include "util/chrono.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {

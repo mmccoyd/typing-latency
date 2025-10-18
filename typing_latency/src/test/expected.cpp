@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "../util/expected.h"
+#include "../system/expected.h"
 
 namespace typing_latency_tester {
 our::expected<float, bool> Divide(float a, float b) {
