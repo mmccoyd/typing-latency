@@ -1,3 +1,5 @@
+Sequences of Key Patterns to go between A and B on screen. And lists of them.
+
 A Pattern types keys through the Arduino Keyboard
 to cause a line on the computer screen to alternate between
 two different character sequences
