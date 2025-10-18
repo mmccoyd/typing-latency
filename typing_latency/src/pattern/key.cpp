@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "key_delta.h"
+#include "key.h"
 
 #include <Keyboard.h>  // for KEY_XXX
 
-namespace typing_latency_tester {
-namespace key_delta {
+namespace typing_latency_tester::key {
 
 // Keys and the cursor motions they create
 namespace {
@@ -75,5 +74,4 @@ our::expected<int, bool> GetDelta(const Keys& keys) {
   return cursor;
 }
 
-}  // namespace key_delta
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::key

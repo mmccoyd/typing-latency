@@ -17,11 +17,11 @@ void Pattern::Type(const Keys& keys) const {
 
 our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   // Get the sequence deltas
-  auto clear_and_at_sensor = key_delta::GetDelta(clear_and_at_sensor_);
-  auto a_from_sensor = key_delta::GetDelta(a_from_sensor_);
-  auto b_from_a = key_delta::GetDelta(b_from_a_);
-  auto a_from_b = key_delta::GetDelta(a_from_b_);
-  auto sensor_from_a = key_delta::GetDelta(sensor_from_a_);
+  auto clear_and_at_sensor = key::GetDelta(clear_and_at_sensor_);
+  auto a_from_sensor = key::GetDelta(a_from_sensor_);
+  auto b_from_a = key::GetDelta(b_from_a_);
+  auto a_from_b = key::GetDelta(a_from_b_);
+  auto sensor_from_a = key::GetDelta(sensor_from_a_);
 
   // Check that Keys are individually valid
   const bool key_fail = !(clear_and_at_sensor && a_from_sensor && b_from_a &&

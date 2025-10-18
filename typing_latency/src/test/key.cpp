@@ -7,7 +7,7 @@
 #include <AUnit.h>
 #include <Keyboard.h>  // for KEY_BACKSPACE, etc
 
-#include "../util/key_delta.h"
+#include "../pattern/key.h"
 
 namespace typing_latency_tester {
 
@@ -16,7 +16,7 @@ namespace typing_latency_tester {
 test(keydelta_not_modeled) {
   const auto keys = {KEY_ESC, KEY_UP_ARROW};
   for (auto c : keys) {
-    auto delta = key_delta::GetDelta(c);
+    auto delta = key::GetDelta(c);
     assertFalse(delta.has_value());
   }
 }
@@ -24,7 +24,7 @@ test(keydelta_not_modeled) {
 test(keydelta_printable) {
   const auto keys = {'0', 'a', 'A', '%'};
   for (auto c : keys) {
-    auto delta = key_delta::GetDelta(c);
+    auto delta = key::GetDelta(c);
     assertTrue(delta.has_value());
     assertEqual(*delta, 1);
   }
@@ -33,7 +33,7 @@ test(keydelta_printable) {
 test(keydelta_left_moving) {
   const auto keys = {KEY_BACKSPACE, KEY_LEFT_ARROW};
   for (auto c : keys) {
-    auto delta = key_delta::GetDelta(c);
+    auto delta = key::GetDelta(c);
     assertTrue(delta.has_value());
     assertEqual(*delta, -1);
   }
@@ -42,7 +42,7 @@ test(keydelta_left_moving) {
 test(keydelta_not_moving) {
   const auto keys = {KEY_DELETE};
   for (auto c : keys) {
-    auto delta = key_delta::GetDelta(c);
+    auto delta = key::GetDelta(c);
     assertTrue(delta.has_value());
     assertEqual(*delta, 0);
   }
@@ -51,7 +51,7 @@ test(keydelta_not_moving) {
 test(keydelta_right_moving) {
   const auto keys = {KEY_RIGHT_ARROW};
   for (auto c : keys) {
-    auto delta = key_delta::GetDelta(c);
+    auto delta = key::GetDelta(c);
     assertTrue(delta.has_value());
     assertEqual(*delta, 1);
   }
@@ -61,14 +61,14 @@ test(keydelta_right_moving) {
 
 test(keydelta_sequence_good) {
   const Keys keys = {'a', 'b', 'c', KEY_LEFT_ARROW};
-  auto delta = key_delta::GetDelta(keys);
+  auto delta = key::GetDelta(keys);
   assertTrue(delta.has_value());
   assertEqual(*delta, 2);
 }
 
 test(keydelta_sequence_bad) {
   const Keys keys = {'a', 'b', KEY_UP_ARROW, 'c'};
-  auto delta = key_delta::GetDelta(keys);
+  auto delta = key::GetDelta(keys);
   assertFalse(delta.has_value());
 }
 }  // namespace typing_latency_tester
