@@ -107,8 +107,8 @@ void Sampler::Process() {
 void Sampler::Report() {
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     auto samps = samples_ab_[cycle];
-    our::PrintLine(samps, [](const Sample& s) { return s.bright; }, "light");
-    our::PrintLine(samps, [](const Sample& s) { return s.time; }, "time ");
+    impl::PrintLine(samps, [](const Sample& s) { return s.bright; }, "light");
+    impl::PrintLine(samps, [](const Sample& s) { return s.time; }, "time ");
   }
   Serial.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
