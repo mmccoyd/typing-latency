@@ -129,15 +129,15 @@ class SampleBurstArray {
   }
   /// Print median, ms times, min, max on separate lines
   void SerialPrint() {
-    our::PrintLine(
+    impl::PrintLine(
         bursts_, [](SampleBurst<N>& b) { return b.Median(); }, "median ");
-    our::PrintLine(
+    impl::PrintLine(
         bursts_, [](const SampleBurst<N>& b) { return b.start_millis.count(); },
         "time_ms");
-    our::PrintLine(
+    impl::PrintLine(
         bursts_, [](const SampleBurst<N>& b) { return b.samples[0].bright; },
         "min    ");
-    our::PrintLine(
+    impl::PrintLine(
         bursts_,
         [](const SampleBurst<N>& b) { return b.samples[N - 1].bright; },
         "max    ");
