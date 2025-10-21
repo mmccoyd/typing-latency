@@ -3,15 +3,14 @@
 
 #include "sampler.h"
 
-#include <Arduino.h>
 #include <ArduinoLog.h>
-#include <Keyboard.h>
 
 #include <cstdio>
 #include <functional>
 #include <new>
 
 #include "probe.h"
+#include "system/board.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {
@@ -36,7 +35,7 @@ our::expected<void, bool> Sampler::Run() {
 
   // If brightness ranges overlap, bail.
   if (probe_.min_max_a.Overlap(probe_.min_max_b)) {
-    Keyboard.print("Not enough separation in pattern brightness.");
+    board.print("Not enough separation in pattern brightness.");
     return our::make_unexpected(false);
   }
 
@@ -47,15 +46,15 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromSensor();
   pattern.BFromA();
   pattern.AFromB();
-  delay(1000);
+  board.delay(1000);
 
   // Sanity check that we are set properly for start.
   if (true) {
-    Serial.print("PreA sanity check sample");
+    board.print("PreA sanity check sample");
     MinMax pre_sample = SampleLight(sensor_pin_);
-    Serial.print("PreA sample results: ");
+    board.print("PreA sample results: ");
     pre_sample.SerialPrint();
-    Serial.println();
+    board.println();
   }
 
   // probe.min_max_a.KeyboardPrint();
@@ -63,21 +62,21 @@ our::expected<void, bool> Sampler::Run() {
 
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
-    samples_ab_start_[cycle] = impl::Milliseconds(millis());
+    samples_ab_start_[cycle] = impl::Milliseconds(board.millis());
     pattern.BFromA();
     for (auto& s : samples_ab_[cycle]) {
-      s.bright = analogRead(sensor_pin_);
-      s.time = impl::Milliseconds(millis());
-      delayMicroseconds(1000);
+      s.bright = board.analogRead(sensor_pin_);
+      s.time = impl::Milliseconds(board.millis());
+      board.delayMicroseconds(1000);
     }
     // Sample BA
     pattern.AFromB();
-    delay(1000);
+    board.delay(1000);
   }
 
   // Return to center
   pattern.SensorFromA();
-  delay(1000);
+  board.delay(1000);
 
   return {};
 }
@@ -110,25 +109,25 @@ void Sampler::Report() {
     impl::PrintLine(samps, [](const Sample& s) { return s.bright; }, "light");
     impl::PrintLine(samps, [](const Sample& s) { return s.time; }, "time ");
   }
-  Serial.print("Latencies: ");
+  board.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    Serial.print(enter_ab_final_[i].count());
-    Serial.print(" ");
+    board.print(enter_ab_final_[i].count());
+    board.print(" ");
   }
-  Serial.println();
+  board.println();
 
   // To Keyboard
   // Latencies
-  Keyboard.print("Latencies: ");
+  board.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    Keyboard.print(enter_ab_final_[i].count());
-    Keyboard.print(" ");
+    board.print(enter_ab_final_[i].count());
+    board.print(" ");
   }
   // Brightness ranges A B from pretest
-  Keyboard.print(" ");
-  Keyboard.print("A:");
+  board.print(" ");
+  board.print("A:");
   probe_.min_max_a.KeyboardShort();
-  Keyboard.print(" B:");
+  board.print(" B:");
   probe_.min_max_b.KeyboardShort();
 }
 }  // namespace typing_latency_tester

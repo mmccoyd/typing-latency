@@ -3,7 +3,7 @@
 
 #include "typing_latency_tester.h"
 
-#include <ArduinoLog.h>
+// #include <ArduinoLog.h>
 
 #include <array>
 
@@ -23,10 +23,10 @@ void TypingLatencyTester::ButtonMainPressed() {
   // Log.noticeln("-- Button main pressed start --");
 
   // Debug ms and sensor
-  // sensorValue = analogRead(kSensorPin);
-  // Serial.print(millis());
-  // Serial.print("  ");
-  // Serial.println(sensorValue);
+  // sensorValue = board.analogRead(kSensorPin);
+  // board.print(millis());
+  // board.print("  ");
+  // board.println(sensorValue);
 
   // if (cnt == 0) {
   //   pat.PreClear();

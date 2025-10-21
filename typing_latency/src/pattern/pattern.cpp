@@ -3,15 +3,14 @@
 
 #include "pattern.h"
 
-#include <Keyboard.h>
-#include <Print.h>
+#include "../system/board.h"
 
 namespace typing_latency_tester {
 
 void Pattern::Type(const Keys& keys) const {
   // Type each key to the keyboard
   for (auto k : keys) {
-    Keyboard.write(k);
+    board.typechar(k);
   }
 }
 
@@ -28,9 +27,9 @@ our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
                           a_from_b && sensor_from_a);
   if (key_fail) {
     if (log_serial) {
-      Serial.print("Error: Pattern ");
-      Serial.print(name_);
-      Serial.println(" uses a key that isn't modeled.");
+      board.print("Error: Pattern ");
+      board.print(name_);
+      board.println(" uses a key that isn't modeled.");
     }
     return our::make_unexpected(PatternError::UnmodeledKey);
   }
@@ -43,25 +42,25 @@ our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   // Nice error output and return
   if (clear_fail || center_fail || ab_fail) {
     if (log_serial) {
-      Serial.print("Error: Pattern '");
-      Serial.print(name_);
-      Serial.println("' cursor changes aren't balanced.");
+      board.print("Error: Pattern '");
+      board.print(name_);
+      board.println("' cursor changes aren't balanced.");
     }
     if (clear_fail) {
       if (log_serial) {
-        Serial.println("    The clear and at sensor doesn't realign");
+        board.println("    The clear and at sensor doesn't realign");
       }
       return our::make_unexpected(PatternError::MismatchClearAndCenter);
     }
     if (center_fail) {
       if (log_serial) {
-        Serial.println("    The AFromSensor plus SensorFromA drifts.");
+        board.println("    The AFromSensor plus SensorFromA drifts.");
       }
       return our::make_unexpected(PatternError::MismatchCenterToCenter);
     }
     if (ab_fail) {
       if (log_serial) {
-        Serial.println("    The BFromA plus AFromB drifts.");
+        board.println("    The BFromA plus AFromB drifts.");
       }
       return our::make_unexpected(PatternError::MismatchAB);
     }

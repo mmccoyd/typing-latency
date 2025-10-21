@@ -1,6 +1,6 @@
 // Imitations of C++23 std::expected and std::unexpected, though simpler
 //
-// They don't depend on <exception> for the don't-do-this cases.
+// They don't depend on <exception>.
 // Naming follows std::exception.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
@@ -9,11 +9,11 @@
 #ifndef TYPING_LATENCY_SRC_SYSTEM_EXPECTED_H_
 #define TYPING_LATENCY_SRC_SYSTEM_EXPECTED_H_
 
-#include <Keyboard.h>  // for debugging
-
 #include <new>
 #include <type_traits>
 #include <utility>
+
+#include "board.h"
 
 namespace typing_latency_tester {
 namespace our {
@@ -110,7 +110,7 @@ class expected {
     if (has_value_) {
       return store_.value_;
     }
-    Keyboard.print("Program internal error in operator*(). Hanging.\n");
+    board.println("Program internal error in operator*(). Hanging.");
     while (true) {
     }
   }
@@ -119,7 +119,7 @@ class expected {
     if (has_value_) {
       return store_.value_;
     }
-    Keyboard.print("Program internal error in value(). Hanging.\n");
+    board.println("Program internal error in value(). Hanging.");
     while (true) {
     }
   }
@@ -128,7 +128,7 @@ class expected {
     if (!has_value_) {
       return store_.error_;
     }
-    Keyboard.print("Program internal error in error(). Hanging.\n");
+    board.println("Program internal error in error(). Hanging.");
     while (true) {
     }
   }
@@ -162,7 +162,7 @@ class expected<void, E> {
 
   void operator*() const {
     if (has_error_) {
-      Keyboard.print("Program internal error in operator*(). Hanging.\n");
+      board.println("Program internal error in operator*(). Hanging.");
       while (true) {
       }
     }
@@ -170,7 +170,7 @@ class expected<void, E> {
 
   void value() const {
     if (has_error_) {
-      Keyboard.print("Program internal error in value(). Hanging.\n");
+      board.println("Program internal error in value(). Hanging.");
       while (true) {
       }
     }
@@ -180,7 +180,7 @@ class expected<void, E> {
     if (has_error_) {
       return error_;
     }
-    Keyboard.print("Program internal error in error(). Hanging.\n");
+    board.println("Program internal error in error(). Hanging.");
     while (true) {
     }
   }

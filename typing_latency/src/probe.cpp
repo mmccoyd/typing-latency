@@ -3,7 +3,6 @@
 
 #include "probe.h"
 
-#include <Arduino.h>
 #include <ArduinoLog.h>
 
 #include "util/sample.h"
@@ -19,23 +18,23 @@ Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
-  delay(kDelayToSee);  // not really needed as we wait after next
+  board.delay(kDelayToSee);  // not really needed as we wait after next
   // A - (should be A)
   pat.AFromSensor();
   // A - as it will be repeated in real tests (in case above was off)
   pat.BFromA();
   pat.AFromB();
-  delay(kDelayToSee);
+  board.delay(kDelayToSee);
   min_max_a = SampleLight(sensor_pin);
   // B
   pat.BFromA();
-  delay(kDelayToSee);
+  board.delay(kDelayToSee);
   min_max_b = SampleLight(sensor_pin);
   // A - so we can exit
   pat.AFromB();
   // Final cleanup: Return to Sensor
   pat.SensorFromA();
-  delay(kDelayToSee);  // Not really needed here, but good cleanup
+  board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 }
 
 }  // namespace typing_latency_tester

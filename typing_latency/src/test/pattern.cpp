@@ -14,7 +14,6 @@
 
 #ifdef AUNIT_CAN_USE
 #include <AUnit.h>
-#include <Arduino.h>   // String
 #include <Keyboard.h>  // KEY_XX
 
 #include "../pattern/pattern.h"

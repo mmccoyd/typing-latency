@@ -3,9 +3,10 @@
 
 #include "sample.h"
 
-#include <Arduino.h>
-
+#include <algorithm>
 #include <array>
+
+#include "../system/board.h"
 
 namespace typing_latency_tester {
 
@@ -13,23 +14,25 @@ namespace typing_latency_tester {
 const int kSampleCnt = 40;
 
 Sample GetSampleMillis(int sensor_pin) {
-  return Sample(analogRead(sensor_pin), impl::Milliseconds(millis()));
+  return Sample(board.analogRead(sensor_pin),
+                impl::Milliseconds(board.millis()));
 }
 
 MinMax SampleLight(int sensor_pin) {
   // Sample many times, and some logging
   std::array<int, kSampleCnt> light;
   for (auto& s : light) {
-    s = analogRead(sensor_pin);
-    Serial.print(String(" ") + s);
-    delay(1);  // wait a little bit
+    s = board.analogRead(sensor_pin);
+    board.print(" ");
+    board.print(s);
+    board.delay(1);  // wait a little bit
   }
-  Serial.println();
+  board.println();
   // Find and return min max, and some logging
   MinMax minmax = MinMax(*std::min_element(begin(light), end(light)),
                          *std::max_element(begin(light), end(light)));
   minmax.SerialPrint();
-  Serial.println();
+  board.println();
   return minmax;
 }
 
