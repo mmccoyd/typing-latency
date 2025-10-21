@@ -5,10 +5,6 @@
 
 #include <ArduinoLog.h>
 
-#include <cstdio>
-#include <functional>
-#include <new>
-
 #include "probe.h"
 #include "system/board.h"
 #include "util/sample.h"

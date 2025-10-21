@@ -7,7 +7,8 @@
 
 #include <array>
 
-namespace typing_latency_tester::key {
+namespace typing_latency_tester {
+namespace key {
 
 // Data for the Key to cursor motion mappings
 namespace {
@@ -62,4 +63,5 @@ our::expected<int, bool> GetDelta(const Keys& keys) {
   return cursor;
 }
 
-}  // namespace typing_latency_tester::key
+}  // namespace key
+}  // namespace typing_latency_tester

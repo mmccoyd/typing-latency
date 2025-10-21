@@ -7,6 +7,7 @@
 #define TYPING_LATENCY_SRC_PATTERN_PATTERN_H_
 
 #include <cstdint>
+#include <utility>
 
 #include "../system/expected.h"
 #include "key.h"
@@ -39,16 +40,15 @@ enum class PatternError : uint8_t {
 class Pattern {
  public:
   // Construct from vectors of Keys.
-  Pattern(const char* name, const char* use, Keys const& clear_and_at_sensor,
-          Keys const& a_from_sensor, Keys const& b_from_a, Keys const& a_from_b,
-          Keys const& sensor_from_a)
+  Pattern(const char* name, const char* use, Keys clear_and_at_sensor,
+          Keys a_from_sensor, Keys b_from_a, Keys a_from_b, Keys sensor_from_a)
       : name_(name),
         use_(use),
-        clear_and_at_sensor_(clear_and_at_sensor),
-        a_from_sensor_(a_from_sensor),
-        b_from_a_(b_from_a),
-        a_from_b_(a_from_b),
-        sensor_from_a_(sensor_from_a) {}
+        clear_and_at_sensor_(std::move(clear_and_at_sensor)),
+        a_from_sensor_(std::move(a_from_sensor)),
+        b_from_a_(std::move(b_from_a)),
+        a_from_b_(std::move(a_from_b)),
+        sensor_from_a_(std::move(sensor_from_a)) {}
 
   // Validate pattern, logging description of failure to Serial.
   our::expected<void, PatternError> Validate(bool log_serial = false) const;
