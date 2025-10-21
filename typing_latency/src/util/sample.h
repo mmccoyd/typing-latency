@@ -6,11 +6,9 @@
 #ifndef TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
 #define TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
 
-#include <Arduino.h>
-
-#include <algorithm>
 #include <array>
 
+#include "../system/board.h"
 #include "../system/chrono.h"
 #include "util.h"
 
@@ -55,25 +53,25 @@ class SampleBurst {
   }
   /// Print to Serial
   void SerialPrint() {
-    Serial.print("SampleBurst: ");
-    Serial.print(start_millis.count());
-    Serial.print(" ");
-    Serial.print(start_micros.count());
-    Serial.print(" ");
-    Serial.print(end_micros.count());
-    Serial.println();
-    Serial.print("bright: ");
+    board.print("SampleBurst: ");
+    board.print(start_millis.count());
+    board.print(" ");
+    board.print(start_micros.count());
+    board.print(" ");
+    board.print(end_micros.count());
+    board.println();
+    board.print("bright: ");
     for (const auto& s : samples) {
-      Serial.print(s.bright);
-      Serial.print(" ");
+      board.print(s.bright);
+      board.print(" ");
     }
-    Serial.println();
-    Serial.print("time  : ");
+    board.println();
+    board.print("time  : ");
     for (const auto& s : samples) {
-      Serial.print(s.time.count());
-      Serial.print(" ");
+      board.print(s.time.count());
+      board.print(" ");
     }
-    Serial.println();
+    board.println();
   }
 
   impl::Milliseconds start_millis;
@@ -90,21 +88,22 @@ template <std::size_t N, std::size_t CNT>
 std::array<SampleBurst<N>, CNT> GetSampleBursts(
     int sensor_pin,     /// pin with sensor
     int micro_delay) {  /// delays within a SampleBurst
-  const auto start_millis = impl::Milliseconds(millis());
+  const auto start_millis = impl::Milliseconds(board.millis());
   const auto next_micros_2k = impl::Microseconds(
-      (micros() % 1000) + 2000);  // to start next burst with 1 ms spacing
+      (board.micros() % 1000) + 2000);  // to start next burst with 1 ms spacing
   std::array<SampleBurst<N>, CNT> bursts;
   for (auto i = 0; i < CNT; ++i) {
-    bursts[i].start_millis = impl::Milliseconds(millis());
-    bursts[i].start_micros = impl::Microseconds(micros());
+    bursts[i].start_millis = impl::Milliseconds(board.millis());
+    bursts[i].start_micros = impl::Microseconds(board.micros());
     // Get samples for burst
     for (auto j = 0; j < N; ++j) {
       bursts[i].samples[j] = GetSampleMillis(sensor_pin);
-      delayMicroseconds(micro_delay);
+      board.delayMicroseconds(micro_delay);
     }
-    bursts[i].end_micros = impl::Microseconds(micros());
+    bursts[i].end_micros = impl::Microseconds(board.micros());
     // Delay until time to start the next burst
-    delayMicroseconds((next_micros_2k.count() - (micros() % 1000)) % 1000);
+    board.delayMicroseconds((next_micros_2k.count() - (board.micros() % 1000)) %
+                            1000);
   }
   return bursts;
 }

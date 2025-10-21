@@ -7,12 +7,13 @@
 #define TYPING_LATENCY_SRC_UTIL_UTIL_H_
 
 #include <ArduinoLog.h>
-#include <Keyboard.h>
 
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstring>
+
+#include "../system/board.h"
 
 namespace typing_latency_tester {
 
@@ -49,10 +50,18 @@ struct MinMax {
   void SerialPrint() const { Log.notice("MinMax[%d %d]", min, max); }
   // Prints to keyboard
   void KeyboardPrint() const {
-    Keyboard.print(String("MinMax[") + min + String(" ") + max + String("]"));
+    board.print("MinMax[");
+    board.print(min);
+    board.print(" ");
+    board.print(max);
+    board.println("]");
   }
   void KeyboardShort() const {
-    Keyboard.print(String("[") + min + String(" ") + max + String("]"));
+    board.print("[");
+    board.print(min);
+    board.print(" ");
+    board.print(max);
+    board.print("]");
   }
 };
 
@@ -68,8 +77,8 @@ static void PrintLine(C container,  // with Samples or SampleBursts
                       const char* row_label = "") {  /// label for the row
   const int kValueWidth = 3;
   if (strlen(row_label)) {
-    Serial.print(row_label);
-    Serial.print(": ");
+    board.print(row_label);
+    board.print(": ");
   }
   // Print all values
   std::array<char, kValueWidth + 1> buff;
@@ -77,10 +86,10 @@ static void PrintLine(C container,  // with Samples or SampleBursts
     // Format for width and leading spaces
     const auto val = get_val(s);
     std::snprintf(buff.data(), buff.size(), "%*d", kValueWidth, val);
-    Serial.print(buff.data());
-    Serial.print(" ");
+    board.print(buff.data());
+    board.print(" ");
   }
-  Serial.println();
+  board.println();
 }
 }  // namespace impl
 }  // namespace typing_latency_tester

@@ -102,9 +102,10 @@ our::expected<Pattern, bool> PatternList::Next() {
   // Tell user what the new one is
   auto new_pattern = Current();
   if (new_pattern) {
-    Keyboard.print("Pattern '");
-    Keyboard.print((*new_pattern).Name());
-    Keyboard.println("' selected.");
+    board.print("Pattern '");
+    board.print((*new_pattern).Name());
+
+    board.println("' selected.");
   }
   return new_pattern;
 }
