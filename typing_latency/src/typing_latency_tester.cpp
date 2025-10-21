@@ -5,9 +5,6 @@
 
 // #include <ArduinoLog.h>
 
-#include <array>
-
-#include "pattern/pattern.h"
 #include "sampler.h"
 #include "system/expected.h"
 #include "system/hardware_metrics.h"
