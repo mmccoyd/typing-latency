@@ -8,23 +8,10 @@
 #include <Bounce2.h>     // Debounce library for button input
 #include <Keyboard.h>    // Arduino HID lib with Keyboard
 
-#if defined(ADAFRUIT_QTPY_M0)
-#include <AUnit.h>  // Unit testing, particularly for typed patterns
-#define AUNIT_CAN_USE
-#endif
-
-// Include <Adafruit_NeoPixel.h> on AdaFruit cores that provide it
-#if defined(ADAFRUIT_QTPY_M0)
-#include <Adafruit_NeoPixel.h>
-#define ADAFRUIT_HAS_NEOPIXEL
-#endif  // has include Adafruit_NeoPixel.h
-
 #include "config.h"
+#include "src/system/led.h"
 #include "src/typing_latency_tester.h"
-
-// RGB colors (as hex white, red, green, blue)
-const auto RGB_START = 0x00100800U;  // Orange as "running but not ready yet"
-const auto RGB_SETUP_DONE = 0x00000300U;  // Green
+#include "src/unit_test/unit_test.h"
 
 // Button states
 auto button_main = Bounce2::Button();
@@ -32,25 +19,18 @@ auto button_second = Bounce2::Button();
 
 // Worker code facade
 auto tester = typing_latency_tester::TypingLatencyTester(kSensorPin);
-
-// RGB LED (strand with 1 pixel)
-#ifdef ADAFRUIT_HAS_NEOPIXEL
-Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+// LED for init status
+auto led = typing_latency_tester::led;
+// Unit tests to check pattern definitions
+auto unit_tests = typing_latency_tester::UnitTests();
 
 void setup() {
-// RGB LED lit at start, as "on but working at startup"
-#ifdef ADAFRUIT_HAS_NEOPIXEL
-  pixels.begin();  // initialize the pixel
-  pixels.setPixelColor(0, RGB_START);
-  pixels.show();
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+  led.color_starting();
 
-  // Button: pull up
+  // Buttons pull up
   button_main.attach(kButtonMainPin, INPUT_PULLUP);
   button_main.setPressedState(LOW);
   button_main.interval(30);
-
   button_second.attach(kButtonSecondPin, INPUT_PULLUP);
   button_second.setPressedState(LOW);
   button_second.interval(30);
@@ -77,19 +57,12 @@ void setup() {
 
   tester.Setup();
 
-// RGB LED as "Setup done"
-#ifdef ADAFRUIT_HAS_NEOPIXEL
   delay(500);
-  pixels.setPixelColor(0, RGB_SETUP_DONE);
-  pixels.show();
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+  led.color_ready();
 }
 
 void loop() {
-#ifdef AUNIT_CAN_USE
-  // Start unit tests, which remember they were started.
-  aunit::TestRunner::run();
-#endif
+  unit_tests.Run();
 
   // Read buttons
   button_main.update();

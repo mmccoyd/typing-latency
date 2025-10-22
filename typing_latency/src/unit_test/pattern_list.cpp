@@ -3,13 +3,13 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "test.h"
+#include "unit_test.h"
 
 #ifdef AUNIT_CAN_USE
 #include <AUnit.h>
 
 #include "../pattern/pattern_list.h"
-#include "../system/expected.h"
+// #include "../system/expected.h"
 
 namespace typing_latency_tester {
 
