@@ -3,10 +3,9 @@
 
 #include "sampler.h"
 
-#include <ArduinoLog.h>
-
 #include "probe.h"
 #include "system/board.h"
+#include "system/log.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {
@@ -35,7 +34,7 @@ our::expected<void, bool> Sampler::Run() {
     return our::make_unexpected(false);
   }
 
-  Log.noticeln("separation ok");
+  log.noticeln("separation ok");
 
   // Setup for AB
   const auto& pattern = pattern_;

@@ -3,8 +3,7 @@
 
 #include "probe.h"
 
-#include <ArduinoLog.h>
-
+#include "system/log.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {
@@ -14,7 +13,7 @@ const int kDelayToSee = 400;  // ms
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
-  Log.noticeln("-- Sampling to find pattern A B normal ranges --");
+  log.noticeln("-- Sampling to find pattern A B normal ranges --");
   // Type pattern, wait a bit, sample light, clear pattern
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
