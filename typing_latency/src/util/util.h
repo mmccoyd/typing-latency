@@ -6,14 +6,13 @@
 #ifndef TYPING_LATENCY_SRC_UTIL_UTIL_H_
 #define TYPING_LATENCY_SRC_UTIL_UTIL_H_
 
-#include <ArduinoLog.h>
-
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstring>
 
 #include "../system/board.h"
+#include "../system/log.h"
 
 namespace typing_latency_tester {
 
@@ -47,7 +46,7 @@ struct MinMax {
   }
 
   // Prints to serial
-  void SerialPrint() const { Log.notice("MinMax[%d %d]", min, max); }
+  void SerialPrint() const { log.notice("MinMax[%d %d]", min, max); }
   // Prints to keyboard
   void KeyboardPrint() const {
     board.print("MinMax[");

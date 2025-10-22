@@ -3,11 +3,10 @@
 
 #include "typing_latency_tester.h"
 
-// #include <ArduinoLog.h>
-
 #include "sampler.h"
 #include "system/expected.h"
 #include "system/hardware_metrics.h"
+// #include "system/log.h"
 
 namespace typing_latency_tester {
 
@@ -17,7 +16,7 @@ void TypingLatencyTester::Setup() {
 }
 
 void TypingLatencyTester::ButtonMainPressed() {
-  // Log.noticeln("-- Button main pressed start --");
+  // log.noticeln("-- Button main pressed start --");
 
   // Debug ms and sensor
   // sensorValue = board.analogRead(kSensorPin);
