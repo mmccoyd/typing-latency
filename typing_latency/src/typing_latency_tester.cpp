@@ -18,24 +18,6 @@ void TypingLatencyTester::Setup() {
 void TypingLatencyTester::ButtonMainPressed() {
   // log.noticeln("-- Button main pressed start --");
 
-  // Debug ms and sensor
-  // sensorValue = board.analogRead(kSensorPin);
-  // board.print(millis());
-  // board.print("  ");
-  // board.println(sensorValue);
-
-  // if (cnt == 0) {
-  //   pat.PreClear();
-  // }
-  // if (cnt == 1) {
-  //   pat.Write();
-  // }
-  // if (cnt == 2) {
-  //   pat.Clear();
-  // }
-  // ++cnt;
-  // cnt %= 3;
-
   if (true) {
     auto pattern = pattern_list_.Current();
     if (pattern) {
