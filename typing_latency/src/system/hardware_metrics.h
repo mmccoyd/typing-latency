@@ -1,4 +1,4 @@
-// Reports system characteristics for use at startup
+// Report of system characteristics for use at startup
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT

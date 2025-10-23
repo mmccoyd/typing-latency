@@ -14,9 +14,6 @@
 
 namespace typing_latency_tester {
 
-/// Returns MinMax of a fixed set of samples as a baseline or check.
-MinMax SampleLight(int sensor_pin);
-
 // === Sample ===
 
 /// Brightness and millisecond time of a sample
@@ -30,6 +27,9 @@ struct Sample {
 
 /// Get one sample from sensor, with its time stamp
 Sample GetSampleMillis(int sensor_pin);
+
+/// Returns MinMax of a fixed set of samples as a baseline or check.
+MinMax SampleLight(int sensor_pin);
 
 // === SampleBurst ===
 
@@ -86,24 +86,25 @@ class SampleBurst {
 /// Get array of CNT SampleBurst<N>. SampleBurst starts are separated by 1 ms.
 template <std::size_t N, std::size_t CNT>
 std::array<SampleBurst<N>, CNT> GetSampleBursts(
-    int sensor_pin,     /// pin with sensor
-    int micro_delay) {  /// delays within a SampleBurst
-  const auto start_millis = impl::Milliseconds(board.millis());
-  const auto next_micros_2k = impl::Microseconds(
-      (board.micros() % 1000) + 2000);  // to start next burst with 1 ms spacing
+    int sensor_pin,                    /// pin with sensor
+    impl::Microseconds micro_delay) {  /// delays within a SampleBurst
+  const auto start_millis = board.millis();
+  const auto next_micros_2k = (board.micros().count() % 1000) +
+                              2000;  // to start next burst with 1 ms spacing
   std::array<SampleBurst<N>, CNT> bursts;
   for (auto i = 0; i < CNT; ++i) {
-    bursts[i].start_millis = impl::Milliseconds(board.millis());
-    bursts[i].start_micros = impl::Microseconds(board.micros());
+    bursts[i].start_millis = board.millis();
+    bursts[i].start_micros = board.micros();
     // Get samples for burst
     for (auto j = 0; j < N; ++j) {
       bursts[i].samples[j] = GetSampleMillis(sensor_pin);
       board.delayMicroseconds(micro_delay);
     }
-    bursts[i].end_micros = impl::Microseconds(board.micros());
+    bursts[i].end_micros = board.micros();
     // Delay until time to start the next burst
-    board.delayMicroseconds((next_micros_2k.count() - (board.micros() % 1000)) %
-                            1000);
+    board.delayMicroseconds(
+        impl::Microseconds(next_micros_2k - (board.micros().count() % 1000)) %
+        1000);
   }
   return bursts;
 }
@@ -113,7 +114,7 @@ template <std::size_t N, std::size_t CNT>
 class SampleBurstArray {
  public:
   /// Create by sampling sensor
-  SampleBurstArray(int sensor_pin, int micro_delay)
+  SampleBurstArray(int sensor_pin, impl::Microseconds micro_delay)
       : bursts_(GetSampleBursts<N, CNT>(sensor_pin, micro_delay)) {}
 
   void RebaseBurstStartMillis(impl::Milliseconds base) {

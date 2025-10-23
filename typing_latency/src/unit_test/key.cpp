@@ -21,7 +21,7 @@ test(keydelta_not_modeled) {
   }
 }
 
-test(keydelta_printable) {
+test(keydelta_printable) {  // cppcheck-suppress syntaxError
   const auto keys = {'0', 'a', 'A', '%'};
   for (auto c : keys) {
     auto delta = key::GetDelta(c);

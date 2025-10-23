@@ -3,11 +3,13 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_SYSTEM_BOARD_H_
-#define TYPING_LATENCY_SRC_SYSTEM_BOARD_H_
+#ifndef TYPING_LATENCY_SRC_BOARD_BOARD_H_
+#define TYPING_LATENCY_SRC_BOARD_BOARD_H_
 
 #include <cstddef>
 #include <cstdint>
+
+#include "../system/chrono.h"
 
 namespace typing_latency_tester {
 namespace impl {
@@ -25,10 +27,10 @@ class Board {
 
   // Timing
 
-  uint32_t micros();
-  uint32_t millis();
-  void delayMicroseconds(uint32_t us);
-  void delay(uint32_t ms);
+  Microseconds micros();
+  Milliseconds millis();
+  void delayMicroseconds(Microseconds us);
+  void delay(Milliseconds ms);
 
   // Serial
 
@@ -56,10 +58,11 @@ class Board {
 
   static size_t typechar(char character);
 };
-
 }  // namespace impl
+
+// Instance
 
 extern impl::Board board;
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_SYSTEM_BOARD_H_
+#endif  // TYPING_LATENCY_SRC_BOARD_BOARD_H_
