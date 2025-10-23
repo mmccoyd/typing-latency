@@ -1,4 +1,4 @@
-// memoryFree header
+// Free memory remaining between stack and heap
 //
 // From http://www.arduino.cc/cgi-bin/yabb2/YaBB.pl?num=1213583720/15
 // ...written by user "mem".

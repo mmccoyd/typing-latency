@@ -35,5 +35,8 @@ void Led::color_ready() {
 }
 
 }  // namespace impl
+
+// Instance
 impl::Led led;
+
 }  // namespace typing_latency_tester

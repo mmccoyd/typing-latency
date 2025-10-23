@@ -14,8 +14,7 @@ namespace typing_latency_tester {
 const int kSampleCnt = 40;
 
 Sample GetSampleMillis(int sensor_pin) {
-  return Sample(board.analogRead(sensor_pin),
-                impl::Milliseconds(board.millis()));
+  return Sample(board.analogRead(sensor_pin), board.millis());
 }
 
 MinMax SampleLight(int sensor_pin) {
@@ -25,7 +24,7 @@ MinMax SampleLight(int sensor_pin) {
     s = board.analogRead(sensor_pin);
     board.print(" ");
     board.print(s);
-    board.delay(1);  // wait a little bit
+    board.delay(impl::Milliseconds(1));  // wait a little bit
   }
   board.println();
   // Find and return min max, and some logging
@@ -35,5 +34,7 @@ MinMax SampleLight(int sensor_pin) {
   board.println();
   return minmax;
 }
+
+// Sample Burst
 
 }  // namespace typing_latency_tester

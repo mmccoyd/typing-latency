@@ -9,7 +9,7 @@
 namespace typing_latency_tester {
 
 // Sampling delay to find normal ranges
-const int kDelayToSee = 400;  // ms
+const auto kDelayToSee = impl::Milliseconds(400);  // ms
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {

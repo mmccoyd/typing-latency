@@ -1,4 +1,4 @@
-// Lookup map of cursor motion for each key we expect
+// Map from key to cursor motion for each key we expect
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT

@@ -1,4 +1,4 @@
-// Imitations of C++23 std::expected and std::unexpected, though simpler
+// Imitations of std::expected and std::unexpected, though simpler
 //
 // They don't depend on <exception>.
 // Naming follows std::exception.

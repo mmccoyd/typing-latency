@@ -41,7 +41,7 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromSensor();
   pattern.BFromA();
   pattern.AFromB();
-  board.delay(1000);
+  board.delay(impl::Milliseconds(1000));
 
   // Sanity check that we are set properly for start.
   if (true) {
@@ -57,21 +57,21 @@ our::expected<void, bool> Sampler::Run() {
 
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
-    samples_ab_start_[cycle] = impl::Milliseconds(board.millis());
+    samples_ab_start_[cycle] = board.millis();
     pattern.BFromA();
     for (auto& s : samples_ab_[cycle]) {
       s.bright = board.analogRead(sensor_pin_);
-      s.time = impl::Milliseconds(board.millis());
-      board.delayMicroseconds(1000);
+      s.time = board.millis();
+      board.delayMicroseconds(impl::Microseconds(1000));
     }
     // Sample BA
     pattern.AFromB();
-    board.delay(1000);
+    board.delay(impl::Milliseconds(1000));
   }
 
   // Return to center
   pattern.SensorFromA();
-  board.delay(1000);
+  board.delay(impl::Milliseconds(1000));
 
   return {};
 }

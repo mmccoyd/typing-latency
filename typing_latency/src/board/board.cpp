@@ -7,7 +7,6 @@
 #include <Keyboard.h>
 
 namespace typing_latency_tester {
-
 namespace impl {
 
 // Pins
@@ -16,10 +15,12 @@ int Board::analogRead(uint8_t pin) { return ::analogRead(pin); }
 
 // Timing
 
-uint32_t Board::micros() { return ::micros(); }
-uint32_t Board::millis() { return ::millis(); }
-void Board::delayMicroseconds(uint32_t us) { ::delayMicroseconds(us); }
-void Board::delay(uint32_t ms) { ::delay(ms); }
+Microseconds Board::micros() { return Microseconds(::micros()); }
+Milliseconds Board::millis() { return Milliseconds(::millis()); }
+void Board::delayMicroseconds(Microseconds us) {
+  ::delayMicroseconds(us.count());
+}
+void Board::delay(Milliseconds ms) { ::delay(ms.count()); }
 
 // Serial
 
@@ -54,7 +55,6 @@ size_t Board::typechar(char character) { return ::Keyboard.write(character); }
 }  // namespace impl
 
 // Instance
-
 impl::Board board;
 
 }  // namespace typing_latency_tester

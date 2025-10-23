@@ -15,30 +15,31 @@ namespace impl {
 
 const auto kMetricsBurstsInArray = 30;
 const auto kMetricsSamplesPerBurst = 7;
-const auto kMetricsSampleDelayMicros = 50;
+const auto kMetricsSampleDelayMicros = Microseconds(50);
 
 void RunHardwareMetrics(int sensor_pin) {
   board.println("== Hardware metrics begin ==");
 
   board.print("Free memory: ");
-  board.println(impl::FreeMemory());
+  board.print(impl::FreeMemory());
+  board.println(" bytes");
 
   board.println("Clock access:");
 
   // Milliseconds now
   board.print("Millis: ");
-  board.println(board.millis());
+  board.println(board.millis().count());
 
   // Microsecond calls
   {
     const auto kMicroSampleCount = 100;
     std::array<impl::Microseconds, kMicroSampleCount> micro_samples;
     // Query the time and store
-    auto micros_pre = impl::Microseconds(board.micros());
+    auto micros_pre = board.micros();
     for (auto i = 0; i < kMicroSampleCount; ++i) {
-      micro_samples[i] = Microseconds(board.micros());
+      micro_samples[i] = board.micros();
     }
-    auto micros_post = impl::Microseconds(board.micros());
+    auto micros_post = board.micros();
     (void)micro_samples;
     // Total time
     auto total_time = micros_post - micros_pre;
@@ -55,12 +56,12 @@ void RunHardwareMetrics(int sensor_pin) {
   // Print line time
   {
     auto kRepeatCount = 3;
-    auto micros_pre = impl::Microseconds(board.micros());
+    auto micros_pre = board.micros();
     for (auto i = 0; i < kRepeatCount; ++i) {
       board.print("Micros: ");
-      board.println(board.micros());
+      board.println(board.micros().count());
     }
-    auto micros_post = impl::Microseconds(board.micros());
+    auto micros_post = board.micros();
     board.print("Takes ");
     board.print((micros_post - micros_pre).count() / kRepeatCount);
     board.print(
@@ -74,12 +75,12 @@ void RunHardwareMetrics(int sensor_pin) {
     board.println("Sensor access:");
     const auto kSampleCount = 100;
     std::array<Sample, kSampleCount> samples;
-    auto micros_pre = impl::Microseconds(board.micros());
+    auto micros_pre = board.micros();
     // Query the sensor and store
     for (auto i = 0; i < kSampleCount; ++i) {
       samples[i] = GetSampleMillis(sensor_pin);
     }
-    auto micros_post = impl::Microseconds(board.micros());
+    auto micros_post = board.micros();
     // Total time
     auto total_time = micros_post - micros_pre;
     board.print("Takes ");
@@ -99,7 +100,7 @@ void RunHardwareMetrics(int sensor_pin) {
 
   {  // Sample bursts
     board.println("Sensor Bursts timed 1 ms apart.");
-    auto start_millis = impl::Milliseconds(board.millis());
+    auto start_millis = board.millis();
     auto bursts_array =
         SampleBurstArray<kMetricsSamplesPerBurst, kMetricsBurstsInArray>(
             sensor_pin, kMetricsSampleDelayMicros);

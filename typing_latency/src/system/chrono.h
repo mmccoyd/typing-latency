@@ -1,4 +1,4 @@
-/// uint32 std::chrono::duration specializations for milli and micro seconds
+/// Specializations of _ms and _us suffixes for uint32
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
