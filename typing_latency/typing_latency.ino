@@ -9,7 +9,7 @@
 #include <Keyboard.h>    // Arduino HID lib with Keyboard
 
 #include "config.h"
-#include "src/system/led.h"
+#include "src/board/led.h"
 #include "src/typing_latency_tester.h"
 #include "src/unit_test/unit_test.h"
 

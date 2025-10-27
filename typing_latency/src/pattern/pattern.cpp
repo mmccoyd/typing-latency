@@ -3,7 +3,7 @@
 
 #include "pattern.h"
 
-#include "../system/board.h"
+#include "../board/board.h"
 
 namespace typing_latency_tester {
 

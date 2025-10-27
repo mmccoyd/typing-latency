@@ -5,8 +5,8 @@
 
 #include <array>
 
+#include "../board/board.h"
 #include "../util/sample.h"
-#include "board.h"
 #include "chrono.h"
 #include "free_memory.h"
 

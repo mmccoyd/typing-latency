@@ -3,7 +3,7 @@
 
 #include "probe.h"
 
-#include "system/log.h"
+#include "board/log.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {
