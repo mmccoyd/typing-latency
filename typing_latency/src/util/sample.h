@@ -8,7 +8,7 @@
 
 #include <array>
 
-#include "../system/board.h"
+#include "../board/board.h"
 #include "../system/chrono.h"
 #include "util.h"
 

@@ -3,9 +3,9 @@
 
 #include "sampler.h"
 
+#include "board/board.h"
+#include "board/log.h"
 #include "probe.h"
-#include "system/board.h"
-#include "system/log.h"
 #include "util/sample.h"
 
 namespace typing_latency_tester {

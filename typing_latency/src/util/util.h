@@ -11,8 +11,8 @@
 #include <cstdio>
 #include <cstring>
 
-#include "../system/board.h"
-#include "../system/log.h"
+#include "../board/board.h"
+#include "../board/log.h"
 
 namespace typing_latency_tester {
 

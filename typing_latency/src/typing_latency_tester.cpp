@@ -6,7 +6,7 @@
 #include "sampler.h"
 #include "system/expected.h"
 #include "system/hardware_metrics.h"
-// #include "system/log.h"
+// #include "board/log.h"
 
 namespace typing_latency_tester {
 
