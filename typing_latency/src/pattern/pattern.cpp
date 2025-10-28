@@ -13,7 +13,6 @@ void Pattern::Type(const Keys& keys) const {
     board.typechar(k);
   }
 }
-
 our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   // Get the sequence deltas
   auto clear_and_at_sensor = key::GetDelta(clear_and_at_sensor_);
@@ -39,31 +38,31 @@ our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {
   const bool center_fail = *a_from_sensor + *sensor_from_a != 0;
   const bool ab_fail = *b_from_a + *a_from_b != 0;
 
-  // Nice error output and return
+  // If failed, give nice serial error output and return
   if (clear_fail || center_fail || ab_fail) {
     if (log_serial) {
       board.print("Error: Pattern '");
       board.print(name_);
       board.println("' cursor changes aren't balanced.");
     }
-    if (clear_fail) {
-      if (log_serial) {
-        board.println("    The clear and at sensor doesn't realign");
-      }
-      return our::make_unexpected(PatternError::MismatchClearAndCenter);
+  }
+  if (clear_fail) {
+    if (log_serial) {
+      board.println("    The clear and at sensor doesn't realign");
     }
-    if (center_fail) {
-      if (log_serial) {
-        board.println("    The AFromSensor plus SensorFromA drifts.");
-      }
-      return our::make_unexpected(PatternError::MismatchCenterToCenter);
+    return our::make_unexpected(PatternError::MismatchClearAndCenter);
+  }
+  if (center_fail) {
+    if (log_serial) {
+      board.println("    The AFromSensor plus SensorFromA drifts.");
     }
-    if (ab_fail) {
-      if (log_serial) {
-        board.println("    The BFromA plus AFromB drifts.");
-      }
-      return our::make_unexpected(PatternError::MismatchAB);
+    return our::make_unexpected(PatternError::MismatchCenterToCenter);
+  }
+  if (ab_fail) {
+    if (log_serial) {
+      board.println("    The BFromA plus AFromB drifts.");
     }
+    return our::make_unexpected(PatternError::MismatchAB);
   }
 
   // Otherwise, it is valid
