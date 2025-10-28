@@ -7,6 +7,7 @@
 
 #include "../board/board.h"
 #include "../util/sample.h"
+#include "../util/sample_burst.h"
 #include "chrono.h"
 #include "free_memory.h"
 
@@ -100,13 +101,9 @@ void RunHardwareMetrics(int sensor_pin) {
 
   {  // Sample bursts
     board.println("Sensor Bursts timed 1 ms apart.");
-    auto start_millis = board.millis();
-    auto bursts_array =
-        SampleBurstArray<kMetricsSamplesPerBurst, kMetricsBurstsInArray>(
-            sensor_pin, kMetricsSampleDelayMicros);
-    bursts_array.RebaseBurstStartMillis(start_millis);
-    bursts_array.SortWithinBursts();
-    bursts_array.SerialPrint();
+    auto start_micros = board.micros();
+    auto bursts_array = SampleBurstArray(sensor_pin, start_micros);
+    bursts_array.Print();
   }
 
   board.println("== Hardware metrics end ==");
