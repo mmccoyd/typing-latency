@@ -48,19 +48,19 @@ struct MinMax {
   // Prints to serial
   void SerialPrint() const { log.notice("MinMax[%d %d]", min, max); }
   // Prints to keyboard
-  void KeyboardPrint() const {
-    board.print("MinMax[");
-    board.print(min);
-    board.print(" ");
-    board.print(max);
-    board.println("]");
+  void KeyboardType() const {
+    board.type("MinMax[");
+    board.type(min);
+    board.type(" ");
+    board.type(max);
+    board.typeln("]");
   }
   void KeyboardShort() const {
-    board.print("[");
-    board.print(min);
-    board.print(" ");
-    board.print(max);
-    board.print("]");
+    board.type("[");
+    board.type(min);
+    board.type(" ");
+    board.type(max);
+    board.type("]");
   }
 };
 
