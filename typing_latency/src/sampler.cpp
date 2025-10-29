@@ -27,6 +27,8 @@ bool ThreasholdTester::EnteredFinal(int sensor_val) {
 }
 
 our::expected<void, bool> Sampler::Run() {
+  log.noticeln("--- Run start ---");
+
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(pattern_, sensor_pin_);
 
