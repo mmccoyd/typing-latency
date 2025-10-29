@@ -22,7 +22,9 @@ void TypingLatencyTester::ButtonMainPressed() {
     auto pattern = pattern_list_.Current();
     if (pattern) {
       Sampler sampler = Sampler(*pattern, sensor_pin_);
-      if (sampler.Run()) {
+      log.noticeln("-- got sampler --");
+      auto run_result = sampler.Run();
+      if (run_result) {
         sampler.Process();
         sampler.Report();
       }
