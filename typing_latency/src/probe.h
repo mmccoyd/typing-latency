@@ -22,8 +22,8 @@ struct Probe {
   explicit Probe(const Pattern& pattern, int sensor_pin);
 
   bool valid;
-  MinMax min_max_a = MinMax(0, 0);  /// Milliseconds
-  MinMax min_max_b = MinMax(0, 0);  /// Milliseconds
+  MinMax min_max_a = MinMax(0, 0);  /// brightness
+  MinMax min_max_b = MinMax(0, 0);  /// brightness
 };
 
 }  // namespace typing_latency_tester

@@ -13,10 +13,10 @@ namespace typing_latency_tester {
 // Top level latency tester class
 //
 // Orchestrates the whole process when requested by the .ino file.
+// Use: At global scope in sketch .ino
 class TypingLatencyTester {
  public:
   // Construct bare class
-  // Use: usually at global scope in .ino
   explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
 
   // Setup, hardware report, logging errors

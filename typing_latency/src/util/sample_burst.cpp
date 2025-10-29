@@ -44,30 +44,37 @@ SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
 
 // SampleBurstArray
 
-SampleBurstArray::SampleBurstArray(int sensor_pin,
-                                   impl::Microseconds reference) {
+SampleBurstArray::SampleBurstArray(int sensor_pin, impl::Microseconds reference,
+                                   const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
   const auto start_delay = (target - start_low) % 1000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
-  for (auto& burst : bursts_) {
+  auto i = 0;
+  for (; i < kArrayBursts; ++i) {
     // Get burst, then delay till start of next burst
-    burst = SampleBurst(sensor_pin, reference);
+    bursts_[i] = SampleBurst(sensor_pin, reference);
     const auto now_low = board.micros().count() % 1000;
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
+    if (finished(bursts_[i].Median())) {
+      break;
+    }
   }
+  samples_ = i + 1;
 }
 
 void SampleBurstArray::Print() const {
   impl::PrintLine(
-      bursts_, [](const SampleBurst& b) { return b.Median(); }, "median ");
+      bursts_, [](const SampleBurst& b) { return b.Median(); }, samples_,
+      "median ");
   impl::PrintLine(
-      bursts_, [](const SampleBurst& b) { return b.Mad(); }, "MAD    ");
+      bursts_, [](const SampleBurst& b) { return b.Mad(); }, samples_,
+      "MAD    ");
   impl::PrintLine(
       bursts_, [](const SampleBurst& b) { return b.Start_us().count() / 1000; },
-      "time_ms");
+      samples_, "time_ms");
 }
 
 }  // namespace typing_latency_tester
