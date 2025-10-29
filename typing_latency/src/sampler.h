@@ -13,6 +13,7 @@
 #include "system/chrono.h"
 #include "system/expected.h"
 #include "util/sample.h"
+#include "util/sample_burst.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -54,17 +55,21 @@ class ThreasholdTester {
 // Prepares for and measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
-  //
+  /// Save arguments
   Sampler(const Pattern& pattern,  /// AB pattern to test with
           int sensor_pin)          /// hardware sensor pin
-      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {}
+      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {
+    log.noticeln("-- Sampler constructor --");
+  }
 
   static const int samples_max_ = 200;  /// samples per transition
   static const int cycles_ = 5;         /// cycles of AB BA to sample
 
-  // Find base ranges, run multiple AB BA transitions, report.
+  // Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();
+  /// Find latencies
   void Process();
+  /// Print to Serial and Keyboard
   void Report();
 
  private:
