@@ -38,7 +38,9 @@ our::expected<void, bool> Sampler::Run() {
     return our::make_unexpected(false);
   }
 
-  log.noticeln("separation ok");
+  log.notice("Separation ok ");
+  probe_.SerialShort();
+  board.println();
 
   // Setup for AB
   const auto& pattern = pattern_;

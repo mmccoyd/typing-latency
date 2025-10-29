@@ -11,4 +11,13 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
   }
   return lhs.max < rhs.max;
 }
+
+void MinMax::SerialShort() const {
+  board.print("[");
+  board.print(min);
+  board.print(" ");
+  board.print(max);
+  board.print("]");
+}
+
 }  // namespace typing_latency_tester

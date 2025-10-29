@@ -45,4 +45,10 @@ Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 }
 
+void Probe::SerialShort() const {
+  min_max_a.SerialShort();
+  board.print(" ");
+  min_max_b.SerialShort();
+}
+
 }  // namespace typing_latency_tester
