@@ -7,6 +7,7 @@
 #define TYPING_LATENCY_SRC_UTIL_SAMPLE_BURST_H_
 
 #include <array>
+#include <functional>
 
 #include "../board/board.h"
 #include "../system/chrono.h"
@@ -49,14 +50,17 @@ class SampleBurstArray {
   /// Start first burst at an even millisecond delay from the
   /// reference microseconds.
   SampleBurstArray(
-      int sensor_pin,                 /// pin with sensor
-      impl::Microseconds reference);  /// reference start microseconds
+      int sensor_pin,                /// pin with sensor
+      impl::Microseconds reference,  /// reference start microseconds
+      const std::function<bool(int brigtness)>&
+          finished);  /// tells when to stop sampling
   /// Print median, MAD, time in ms on separate lines
   void Print() const;
   /// Number of milliseconds to sample for
   static const int kArrayBursts = 200;
 
   std::array<SampleBurst, kArrayBursts> bursts_;
+  uint samples_ = 0;
 };
 
 }  // namespace typing_latency_tester
