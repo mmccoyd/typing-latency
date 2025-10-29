@@ -3,8 +3,10 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_SYSTEM_LED_H_
-#define TYPING_LATENCY_SRC_SYSTEM_LED_H_
+#ifndef TYPING_LATENCY_SRC_BOARD_LED_H_
+#define TYPING_LATENCY_SRC_BOARD_LED_H_
+
+#include <cstdint>
 
 namespace typing_latency_tester {
 namespace impl {
@@ -12,13 +14,19 @@ namespace impl {
 /// Wrapper around a RGB LED
 class Led {
  public:
-  /// Color as "Working at startup"
-  void color_starting();
+  /// Configure NeoPixel pin for output
+  bool begin();
 
-  // void color_no_serial();
+  /// Color as WGRB color. Such as with 0x00ff0099U
+  void Color(uint32_t color);
+
+  /// Color as "Working at startup"
+  void color_starting() { Color(RGB_START); }
 
   /// Color as "Setup done"
-  void color_ready();
+  void color_ready() { Color(RGB_SETUP_DONE); }
+
+  // void color_no_serial();
 
   // RGB colors (as hex white, red, green, blue)
 
@@ -34,4 +42,4 @@ extern impl::Led led;
 
 }  // namespace typing_latency_tester
 
-#endif  // TYPING_LATENCY_SRC_SYSTEM_LED_H_
+#endif  // TYPING_LATENCY_SRC_BOARD_LED_H_
