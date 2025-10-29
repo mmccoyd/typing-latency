@@ -5,22 +5,20 @@
 
 #include <algorithm>
 #include <climits>
-
-#include "../board/board.h"
+#include <cstdio>
 
 namespace typing_latency_tester {
 
 namespace {
-/// Sensor readings taken for one SampleBurst
+/// Sensor readings SampleBurst takes
 const auto kBurstSamples = 9;
 /// Delay between SampleBurst readings (at minimum)
 const auto kMicroDelay = impl::Microseconds(50);
-/// Samples to take to find A and B MinMax ranges
+/// Samples GetMinMax takes to find A and B ranges
 const uint kSamplesToTake{50};
-
 }  // namespace
 
-// SampleBurst
+// === SampleBurst ===
 
 SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
     : start_us_(board.micros() - reference) {
@@ -48,7 +46,7 @@ SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
   mad_ = devi[4];
 }
 
-// SampleBurstArray
+// === SampleBurstArray ===
 
 SampleBurstArray::SampleBurstArray(int sensor_pin, impl::Microseconds reference,
                                    const std::function<bool(int)>& finished) {
@@ -71,33 +69,78 @@ SampleBurstArray::SampleBurstArray(int sensor_pin, impl::Microseconds reference,
   samples_ = i + 1;
 }
 
+namespace {
+/// Width of data used within each column, printing out SampleBurstArray
+const auto kDataWidth = 3;
+
+/// Print a line of some info from each burst in the array
+template <typename T>
+void PrintLine(const std::array<SampleBurst, SampleBurstArray::kArrayBursts>&
+                   burst_array,     //
+               const char* format,  /// format string, matched to T
+               const std::function<T(const SampleBurst& burst)>& val_fn,  ///
+               uint count,                 /// max to print
+               const char* row_label = ""  // line label
+) {
+  // Print label
+  if (strlen(row_label)) {
+    board.print(row_label);
+    board.print(": ");
+  }
+  // Print all values
+  auto cnt_printed = 0u;
+  std::array<char, kDataWidth + 1> buff;
+  for (const auto& s : burst_array) {
+    // Format for width and leading spaces
+    const auto val = val_fn(s);
+    std::snprintf(buff.data(), buff.size(), format, kDataWidth, val);
+    board.print(buff.data());
+    board.print(" ");
+    // Break out if printed all we should
+    ++cnt_printed;
+    if (cnt_printed == count) {
+      break;
+    }
+  }
+  board.println();
+}
+}  // namespace
+
 void SampleBurstArray::Print() const {
-  impl::PrintLine(
-      bursts_, [](const SampleBurst& b) { return b.Median(); }, samples_,
+  PrintLine<int>(
+      bursts_, "%*d", [](const SampleBurst& b) { return b.Median(); }, samples_,
       "median ");
-  impl::PrintLine(
-      bursts_, [](const SampleBurst& b) { return b.Mad(); }, samples_,
+  PrintLine<int>(
+      bursts_, "%*d", [](const SampleBurst& b) { return b.Mad(); }, samples_,
       "MAD    ");
-  impl::PrintLine(
-      bursts_, [](const SampleBurst& b) { return b.Start_us().count() / 1000; },
+  PrintLine<uint>(
+      bursts_, "%*u",
+      [](const SampleBurst& b) { return b.Start_us().count() / 1000; },
       samples_, "time_ms");
 }
+
+// === GetMinMax ===
 
 MinMax GetMinMax(int sensor_pin) {
   int min = INT_MAX;
   int max = INT_MIN;
+  // Sample, updating min/max
   uint samples_need = kSamplesToTake;
-  auto scanner = [&](int sample) -> bool {
-    if (sample < min) {
-      min = sample;
-    }
-    if (sample > max) {
-      max = sample;
-    }
-    --samples_need;
-    return samples_need == 0;
-  };
-  (void)SampleBurstArray(sensor_pin, board.micros(), scanner);
+  auto array =
+      SampleBurstArray(sensor_pin, board.micros(), [&](int sample) -> bool {
+        if (sample < min) {
+          min = sample;
+        }
+        if (sample > max) {
+          max = sample;
+        }
+        --samples_need;
+        return samples_need == 0;
+      });
+  // Debug/info print of array
+  array.Print();
+  (void)array;
+
   return {min, max};
 }
 
