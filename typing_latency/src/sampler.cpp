@@ -4,9 +4,11 @@
 #include "sampler.h"
 
 #include "board/board.h"
+#include "board/led.h"
 #include "board/log.h"
 #include "probe.h"
 #include "util/sample.h"
+#include "util/sample_burst.h"
 
 namespace typing_latency_tester {
 
@@ -99,11 +101,14 @@ void Sampler::Process() {
 }
 
 void Sampler::Report() {
+  // Serial print
+  // Raw data
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     auto samps = samples_ab_[cycle];
     impl::PrintLine(samps, [](const Sample& s) { return s.bright; }, "light");
     impl::PrintLine(samps, [](const Sample& s) { return s.time; }, "time ");
   }
+  // Latencies
   board.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
     board.print(enter_ab_final_[i].count());
@@ -111,7 +116,7 @@ void Sampler::Report() {
   }
   board.println();
 
-  // To Keyboard
+  // Keyboard type
   // Latencies
   board.type("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
