@@ -113,16 +113,16 @@ void Sampler::Report() {
 
   // To Keyboard
   // Latencies
-  board.print("Latencies: ");
+  board.type("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    board.print(enter_ab_final_[i].count());
-    board.print(" ");
+    board.type(enter_ab_final_[i].count());
+    board.type(" ");
   }
   // Brightness ranges A B from pretest
-  board.print(" ");
-  board.print("A:");
+  board.type(" ");
+  board.type("A:");
   probe_.min_max_a.KeyboardShort();
-  board.print(" B:");
+  board.type(" B:");
   probe_.min_max_b.KeyboardShort();
 }
 }  // namespace typing_latency_tester
