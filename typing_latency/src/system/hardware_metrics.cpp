@@ -21,9 +21,7 @@ const auto kMetricsSampleDelayMicros = Microseconds(50);
 void RunHardwareMetrics(int sensor_pin) {
   board.println("== Hardware metrics begin ==");
 
-  board.print("Free memory: ");
-  board.print(impl::FreeMemory());
-  board.println(" bytes");
+  FreeMemorySerialPrint();
 
   board.println("Clock access:");
 
