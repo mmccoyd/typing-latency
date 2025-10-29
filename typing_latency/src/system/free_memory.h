@@ -16,6 +16,9 @@ namespace impl {
 /// Return number of bytes free between stack and heap
 int FreeMemory();
 
+/// Print free memory to serial
+void FreeMemorySerialPrint();
+
 }  // namespace impl
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_SYSTEM_FREE_MEMORY_H_

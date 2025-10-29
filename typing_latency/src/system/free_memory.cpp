@@ -3,6 +3,8 @@
 
 #include "free_memory.h"
 
+#include "../board/board.h"
+
 namespace typing_latency_tester {
 namespace impl {
 
@@ -22,6 +24,12 @@ int FreeMemory() {
 #else   // __arm__
   return __brkval ? &top - __brkval : &top - __malloc_heap_start;
 #endif  // __arm__
+}
+
+void FreeMemorySerialPrint() {
+  board.print("Free memory ");
+  board.print(FreeMemory());
+  board.println(" bytes");
 }
 
 }  // namespace impl
