@@ -25,6 +25,7 @@ auto led = typing_latency_tester::led;
 auto unit_tests = typing_latency_tester::UnitTests();
 
 void setup() {
+  led.begin();
   led.color_starting();
 
   // Buttons pull up

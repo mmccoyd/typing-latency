@@ -12,26 +12,23 @@
 namespace typing_latency_tester {
 namespace impl {
 
-// RGB LED (strand with 1 pixel)
+// Our RGB LED (strand with 1 pixel)
 #ifdef ADAFRUIT_HAS_NEOPIXEL
 Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+#endif
 
-//
-
-void Led::color_starting() {
+bool Led::begin() {
 #ifdef ADAFRUIT_HAS_NEOPIXEL
-  pixels.begin();  // initialize the pixel
-  pixels.setPixelColor(0, RGB_START);
-  pixels.show();
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+  return pixels.begin();  // initialize the pixel
+#endif
+  return true;
 }
 
-void Led::color_ready() {
+void Led::Color(uint32_t color) {
 #ifdef ADAFRUIT_HAS_NEOPIXEL
-  pixels.setPixelColor(0, RGB_SETUP_DONE);
+  pixels.setPixelColor(0, color);
   pixels.show();
-#endif  // ADAFRUIT_HAS_NEOPIXEL
+#endif
 }
 
 }  // namespace impl
