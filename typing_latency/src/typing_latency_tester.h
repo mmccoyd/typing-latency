@@ -26,7 +26,7 @@ class TypingLatencyTester {
   void ButtonMainPressed();
 
   // Respond to secondary button by selecting next pattern
-  void ButtonSecondPressed() { pattern_list_.Next(); }
+  void ButtonSecondPressed();
 
  private:
   const int sensor_pin_;

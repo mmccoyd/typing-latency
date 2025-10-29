@@ -5,6 +5,7 @@
 
 #include "sampler.h"
 #include "system/expected.h"
+// #include "system/free_memory.h"
 #include "system/hardware_metrics.h"
 // #include "board/log.h"
 
@@ -13,6 +14,11 @@ namespace typing_latency_tester {
 void TypingLatencyTester::Setup() {
   impl::RunHardwareMetrics(sensor_pin_);
   pattern_list_.Setup();
+}
+
+void TypingLatencyTester::ButtonSecondPressed() {
+  // impl::FreeMemorySerialPrint();
+  pattern_list_.Next();
 }
 
 void TypingLatencyTester::ButtonMainPressed() {
