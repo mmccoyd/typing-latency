@@ -4,14 +4,20 @@
 #include "sample_burst.h"
 
 #include <algorithm>
+#include <climits>
 
 #include "../board/board.h"
 
 namespace typing_latency_tester {
 
 namespace {
+/// Sensor readings taken for one SampleBurst
 const auto kBurstSamples = 9;
+/// Delay between SampleBurst readings (at minimum)
 const auto kMicroDelay = impl::Microseconds(50);
+/// Samples to take to find A and B MinMax ranges
+const uint kSamplesToTake{50};
+
 }  // namespace
 
 // SampleBurst
@@ -75,6 +81,24 @@ void SampleBurstArray::Print() const {
   impl::PrintLine(
       bursts_, [](const SampleBurst& b) { return b.Start_us().count() / 1000; },
       samples_, "time_ms");
+}
+
+MinMax GetMinMax(int sensor_pin) {
+  int min = INT_MAX;
+  int max = INT_MIN;
+  uint samples_need = kSamplesToTake;
+  auto scanner = [&](int sample) -> bool {
+    if (sample < min) {
+      min = sample;
+    }
+    if (sample > max) {
+      max = sample;
+    }
+    --samples_need;
+    return samples_need == 0;
+  };
+  (void)SampleBurstArray(sensor_pin, board.micros(), scanner);
+  return {min, max};
 }
 
 }  // namespace typing_latency_tester
