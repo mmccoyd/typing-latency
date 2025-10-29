@@ -51,10 +51,10 @@ our::expected<void, bool> Sampler::Run() {
 
   // Sanity check that we are set properly for start.
   if (true) {
-    board.print("PreA sanity check sample");
-    MinMax pre_sample = SampleLight(sensor_pin_);
+    board.println("PreA sanity check sample");
+    MinMax pre_sample = GetMinMax(sensor_pin_);
     board.print("PreA sample results: ");
-    pre_sample.SerialPrint();
+    pre_sample.SerialShort();
     board.println();
   }
 
