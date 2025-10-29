@@ -45,6 +45,7 @@ class SampleBurst {
 /// Sequence of SampleBursts, started 1 ms apart
 class SampleBurstArray {
  public:
+  SampleBurstArray() = default;
   /// Create by sampling sensor. SampleBurst starts are separated by 1 ms.
   ///
   /// Start first burst at an even millisecond delay from the
@@ -62,6 +63,9 @@ class SampleBurstArray {
   std::array<SampleBurst, kArrayBursts> bursts_;
   uint samples_ = 0;
 };
+
+/// Sample to get MinMax range, using a SampleBurstArray
+MinMax GetMinMax(int sensor_pin);
 
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_SAMPLE_BURST_H_
