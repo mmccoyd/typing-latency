@@ -4,10 +4,9 @@
 #include "sampler.h"
 
 #include "board/board.h"
-#include "board/led.h"
 #include "board/log.h"
 #include "probe.h"
-#include "util/sample.h"
+#include "system/free_memory.h"
 #include "util/sample_burst.h"
 
 namespace typing_latency_tester {
@@ -25,6 +24,8 @@ bool ThreasholdTester::EnteredFinal(int sensor_val) {
   // Return if reliably in it
   return prior_in_count > prior_needed;
 }
+
+// === Sampler ===
 
 our::expected<void, bool> Sampler::Run() {
   log.noticeln("--- Run start ---");
@@ -49,7 +50,7 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromB();
   board.delay(impl::Milliseconds(1000));
 
-  // Sanity check that we are set properly for start.
+  // Sanity check brightness is as expected (well, log brightness)
   if (true) {
     board.println("PreA sanity check sample");
     MinMax pre_sample = GetMinMax(sensor_pin_);
@@ -61,16 +62,16 @@ our::expected<void, bool> Sampler::Run() {
   // probe.min_max_a.KeyboardPrint();
   // probe.min_max_b.KeyboardPrint();
 
+  // Sample the AB transitions
+  auto finished_fn = [](int /*brightness*/) { return false; };
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
-    samples_ab_start_[cycle] = board.millis();
+    auto start_us = board.micros();
     pattern.BFromA();
-    for (auto& s : samples_ab_[cycle]) {
-      s.bright = board.analogRead(sensor_pin_);
-      s.time = board.millis();
-      board.delayMicroseconds(impl::Microseconds(1000));
-    }
-    // Sample BA
+    auto burst = SampleBurstArray(sensor_pin_, start_us, finished_fn);
+    samples_ab_two_[cycle] = burst;
+
+    // Reset with a BA transition
     pattern.AFromB();
     board.delay(impl::Milliseconds(1000));
   }
@@ -83,21 +84,15 @@ our::expected<void, bool> Sampler::Run() {
 }
 
 void Sampler::Process() {
-  // For each run
+  // For each cycle, use tester to find when entered final state
   for (auto cycle = 0; cycle < cycles_; ++cycle) {
-    const auto start = samples_ab_start_[cycle];
-    auto& samps = samples_ab_[cycle];
-
-    // Convert times to time deltas
-    for (auto& s : samps) {
-      s.time -= start;
-    }
-
-    // Find when enter final brightness
+    const auto& samps = samples_ab_two_[cycle];
     auto tester = ThreasholdTester(probe_.min_max_a, probe_.min_max_b);
     for (auto i = 0; i < samples_max_; ++i) {
-      if (tester.EnteredFinal(samps[i].bright)) {
-        enter_ab_final_[cycle] = samps[i].time;
+      const auto& burst = samps.bursts_[i];
+      if (tester.EnteredFinal(burst.Median())) {
+        samples_enter_ab_final_[cycle] =
+            impl::Milliseconds(burst.Start_us().count() / 1000);
         break;
       }
     }
@@ -105,26 +100,24 @@ void Sampler::Process() {
 }
 
 void Sampler::Report() {
-  // Serial print
-  // Raw data
+  // Serial: Print the data and the latencies
+  // Data
   for (int cycle = 0; cycle < cycles_; ++cycle) {
-    auto samps = samples_ab_[cycle];
-    impl::PrintLine(samps, [](const Sample& s) { return s.bright; }, "light");
-    impl::PrintLine(samps, [](const Sample& s) { return s.time; }, "time ");
+    samples_ab_two_[cycle].Print();
   }
   // Latencies
   board.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    board.print(enter_ab_final_[i].count());
+    board.print(samples_enter_ab_final_[i].count());
     board.print(" ");
   }
   board.println();
 
-  // Keyboard type
+  // Keyboard: Type out a short summary
   // Latencies
   board.type("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    board.type(enter_ab_final_[i].count());
+    board.type(samples_enter_ab_final_[i].count());
     board.type(" ");
   }
   // Brightness ranges A B from pretest
@@ -133,5 +126,7 @@ void Sampler::Report() {
   probe_.min_max_a.KeyboardShort();
   board.type(" B:");
   probe_.min_max_b.KeyboardShort();
+
+  impl::FreeMemorySerialPrint();
 }
 }  // namespace typing_latency_tester
