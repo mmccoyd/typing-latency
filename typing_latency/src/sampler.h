@@ -58,12 +58,10 @@ class Sampler {
   /// Save arguments
   Sampler(const Pattern& pattern,  /// AB pattern to test with
           int sensor_pin)          /// hardware sensor pin
-      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {
-    log.noticeln("-- Sampler constructor --");
-  }
+      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {}
 
   static const int samples_max_ = 200;  /// samples per transition
-  static const int cycles_ = 5;         /// cycles of AB BA to sample
+  static const int cycles_ = 8;         /// cycles of AB BA to sample
 
   // Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();
@@ -76,10 +74,9 @@ class Sampler {
   const Pattern& pattern_;
   const int sensor_pin_;
   Probe probe_;
-  std::array<impl::Milliseconds, cycles_> samples_ab_start_;
-  std::array<impl::Milliseconds, cycles_> enter_ab_final_;
-  std::array<std::array<Sample, samples_max_>, cycles_> samples_ab_;
-  void PrintLine(int cycle, std::function<int(const Sample&)> get_val);
+
+  std::array<SampleBurstArray, cycles_> samples_ab_two_;
+  std::array<impl::Milliseconds, cycles_> samples_enter_ab_final_;
 };
 
 }  // namespace typing_latency_tester
