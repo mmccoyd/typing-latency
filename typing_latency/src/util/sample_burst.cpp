@@ -11,17 +11,18 @@ namespace typing_latency_tester {
 
 namespace {
 /// Sensor readings SampleBurst takes
-const auto kBurstSamples = 9;
+constexpr auto kBurstSamples = 9;
 /// Delay between SampleBurst readings (at minimum)
-const auto kMicroDelay = impl::Microseconds(50);
+constexpr auto kMicroDelay = impl::Microseconds(50);
 /// Samples GetMinMax takes to find A and B ranges
-const uint kSamplesToTake{50};
+constexpr uint kSamplesToTake{50};
 }  // namespace
 
 // === SampleBurst ===
 
 SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
     : start_us_(board.micros() - reference) {
+  constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
   std::array<int, kBurstSamples> samps;
   for (auto& samp : samps) {
@@ -29,21 +30,17 @@ SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
     board.delayMicroseconds(kMicroDelay);
   }
 
-  // Record end sampling time
-  end_us_ = board.micros() - reference;
-
-  // Sort and store quartiles
+  // Store median, by sorting samples
   std::sort(samps.begin(), samps.end());
-  q_brightness_ = {samps[0], samps[2], samps[4], samps[6], samps[8]};
+  median_ = samps[mid_idx];
 
-  // Compute median absolute deviation
-  const auto median = samps[4];
+  // Store median absolute deviation (MAD), by sorting deviations
   std::array<int, kBurstSamples> devi;
   for (auto i = 0; i < kBurstSamples; ++i) {
-    devi[i] = abs(samps[i] - median);
+    devi[i] = abs(samps[i] - median_);
   }
   std::sort(devi.begin(), devi.end());
-  mad_ = devi[4];
+  mad_ = devi[mid_idx];
 }
 
 // === SampleBurstArray ===
