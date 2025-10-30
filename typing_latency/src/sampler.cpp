@@ -7,7 +7,7 @@
 #include "board/log.h"
 #include "probe.h"
 #include "system/free_memory.h"
-#include "util/sample_burst.h"
+#include "util/sample.h"
 
 namespace typing_latency_tester {
 
@@ -70,7 +70,7 @@ our::expected<void, bool> Sampler::Run() {
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
-    auto burst = SampleBurstArray(sensor_pin_, start_us, finished_fn);
+    auto burst = SampleArray(sensor_pin_, start_us, finished_fn);
     samples_ab_two_[cycle] = burst;
 
     // Reset with a BA transition

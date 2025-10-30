@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#include "sample_burst.h"
+#include "sample.h"
 
 #include <algorithm>
 #include <climits>
@@ -18,9 +18,9 @@ constexpr auto kMicroDelay = impl::Microseconds(50);
 constexpr uint kSamplesToTake{50};
 }  // namespace
 
-// === SampleBurst ===
+// === Sample ===
 
-SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
+Sample::Sample(int sensor_pin, impl::Microseconds reference)
     : start_us_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
@@ -43,10 +43,10 @@ SampleBurst::SampleBurst(int sensor_pin, impl::Microseconds reference)
   mad_ = devi[mid_idx];
 }
 
-// === SampleBurstArray ===
+// === SampleArray ===
 
-SampleBurstArray::SampleBurstArray(int sensor_pin, impl::Microseconds reference,
-                                   const std::function<bool(int)>& finished) {
+SampleArray::SampleArray(int sensor_pin, impl::Microseconds reference,
+                         const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
@@ -55,7 +55,7 @@ SampleBurstArray::SampleBurstArray(int sensor_pin, impl::Microseconds reference,
   auto i = 0;
   for (; i < kArrayBursts; ++i) {
     // Get burst, then delay till start of next burst
-    bursts_[i] = SampleBurst(sensor_pin, reference);
+    bursts_[i] = Sample(sensor_pin, reference);
     const auto now_low = board.micros().count() % 1000;
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
@@ -72,12 +72,12 @@ const auto kDataWidth = 3;
 
 /// Print a line of some info from each burst in the array
 template <typename T>
-void PrintLine(const std::array<SampleBurst, SampleBurstArray::kArrayBursts>&
-                   burst_array,     //
-               const char* format,  /// format string, matched to T
-               const std::function<T(const SampleBurst& burst)>& val_fn,  ///
-               uint count,                 /// max to print
-               const char* row_label = ""  // line label
+void PrintLine(
+    const std::array<Sample, SampleArray::kArrayBursts>& burst_array,  //
+    const char* format,  /// format string, matched to T
+    const std::function<T(const Sample& burst)>& val_fn,  ///
+    uint count,                                           /// max to print
+    const char* row_label = ""                            // line label
 ) {
   // Print label
   if (strlen(row_label)) {
@@ -103,17 +103,17 @@ void PrintLine(const std::array<SampleBurst, SampleBurstArray::kArrayBursts>&
 }
 }  // namespace
 
-void SampleBurstArray::Print() const {
+void SampleArray::Print() const {
   PrintLine<int>(
-      bursts_, "%*d", [](const SampleBurst& b) { return b.Median(); }, samples_,
+      bursts_, "%*d", [](const Sample& b) { return b.Median(); }, samples_,
       "median ");
   PrintLine<int>(
-      bursts_, "%*d", [](const SampleBurst& b) { return b.Mad(); }, samples_,
+      bursts_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_,
       "MAD    ");
   PrintLine<uint>(
       bursts_, "%*u",
-      [](const SampleBurst& b) { return b.Start_us().count() / 1000; },
-      samples_, "time_ms");
+      [](const Sample& b) { return b.Start_us().count() / 1000; }, samples_,
+      "time_ms");
 }
 
 // === GetMinMax ===
@@ -123,17 +123,16 @@ MinMax GetMinMax(int sensor_pin) {
   int max = INT_MIN;
   // Sample, updating min/max
   uint samples_need = kSamplesToTake;
-  auto array =
-      SampleBurstArray(sensor_pin, board.micros(), [&](int sample) -> bool {
-        if (sample < min) {
-          min = sample;
-        }
-        if (sample > max) {
-          max = sample;
-        }
-        --samples_need;
-        return samples_need == 0;
-      });
+  auto array = SampleArray(sensor_pin, board.micros(), [&](int sample) -> bool {
+    if (sample < min) {
+      min = sample;
+    }
+    if (sample > max) {
+      max = sample;
+    }
+    --samples_need;
+    return samples_need == 0;
+  });
   // Debug/info print of array
   array.Print();
   (void)array;

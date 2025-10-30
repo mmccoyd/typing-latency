@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_UTIL_SAMPLE_BURST_H_
-#define TYPING_LATENCY_SRC_UTIL_SAMPLE_BURST_H_
+#ifndef TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
+#define TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
 
 #include <array>
 #include <functional>
@@ -15,15 +15,15 @@
 
 namespace typing_latency_tester {
 
-/// Sample burst summary statistics of nine samples 50 us apart
+/// Sample summary statistics of nine readings 50 us apart
 ///
 /// With start Microseconds from some external reference.
-class SampleBurst {
+class Sample {
  public:
   /// Create as all zeros
-  SampleBurst() = default;
+  Sample() = default;
   /// Create by reading sensor
-  SampleBurst(int sensor_pin, impl::Microseconds reference);
+  Sample(int sensor_pin, impl::Microseconds reference);
 
   int Median() const { return median_; }
   /// Median Absolute  Deviation from the median
@@ -36,32 +36,37 @@ class SampleBurst {
   int mad_ = 0;  /// Median Absolute Deviation from median
 };
 
-/// Array of SampleBursts, started 1 ms apart
-class SampleBurstArray {
+/// Array of Samples, started 1 ms apart
+class SampleArray {
  public:
-  SampleBurstArray() = default;
-  /// Create by sampling sensor. SampleBurst starts are separated by 1 ms.
+  SampleArray() = default;
+  /// Create by sampling sensor. Sample starts are separated by 1 ms.
   ///
-  /// Start first burst at an even millisecond delay from the
+  /// Start first sample at an even millisecond delay from the
   /// reference microseconds.
-  SampleBurstArray(
-      int sensor_pin,                /// pin with sensor
-      impl::Microseconds reference,  /// reference start microseconds
-      const std::function<bool(int brigtness)>&
-          finished);  /// tells when to stop sampling
+  SampleArray(int sensor_pin,                /// pin with sensor
+              impl::Microseconds reference,  /// reference start microseconds
+              const std::function<bool(int brigtness)>&
+                  finished);  /// tells when to stop sampling
+                              // tgt bright
+  // over under
+  //
+  // config
+  // tgt samples
+  // extra tail samples
 
   /// Print median, MAD, time in ms on separate lines to Serial
   void Print() const;
 
   /// Number of milliseconds to sample for
-  static const int kArrayBursts = 200;
+  static constexpr int kArrayBursts = 200;
 
-  std::array<SampleBurst, kArrayBursts> bursts_;
+  std::array<Sample, kArrayBursts> bursts_;
   uint samples_ = 0;
 };
 
-/// Sample to get MinMax range, using a SampleBurstArray
+/// Sample to get MinMax range, using a SampleArray
 MinMax GetMinMax(int sensor_pin);
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_UTIL_SAMPLE_BURST_H_
+#endif  // TYPING_LATENCY_SRC_UTIL_SAMPLE_H_

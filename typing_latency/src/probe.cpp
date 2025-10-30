@@ -4,7 +4,7 @@
 #include "probe.h"
 
 #include "board/log.h"
-#include "util/sample_burst.h"
+#include "util/sample.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
