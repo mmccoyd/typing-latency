@@ -6,7 +6,6 @@
 #include <array>
 
 #include "../board/board.h"
-#include "../util/sample.h"
 #include "../util/sample_burst.h"
 #include "chrono.h"
 #include "free_memory.h"
@@ -17,6 +16,17 @@ namespace impl {
 const auto kMetricsBurstsInArray = 30;
 const auto kMetricsSamplesPerBurst = 7;
 const auto kMetricsSampleDelayMicros = Microseconds(50);
+
+namespace {
+/// Brightness and microsecond time of a sensor reading, just for benchmarking
+struct Reading {
+  Reading() = default;
+  explicit Reading(int sensor_pin)
+      : bright(board.analogRead(sensor_pin)), time(board.millis()) {}
+  int bright{0};
+  impl::Microseconds time{0};
+};
+}  // namespace
 
 void RunHardwareMetrics(int sensor_pin) {
   board.println("== Hardware metrics begin ==");
@@ -72,26 +82,25 @@ void RunHardwareMetrics(int sensor_pin) {
   // Sensor raw data
   {
     board.println("Sensor access:");
-    const auto kSampleCount = 100;
-    std::array<Sample, kSampleCount> samples;
+    constexpr auto kReadingCount = 100;
+    std::array<Reading, kReadingCount> readings;
     auto micros_pre = board.micros();
     // Query the sensor and store
-    for (auto i = 0; i < kSampleCount; ++i) {
-      samples[i] = GetSampleMillis(sensor_pin);
-    }
+    std::generate(readings.begin(), readings.end(),
+                  [&sensor_pin]() { return Reading(sensor_pin); });
     auto micros_post = board.micros();
     // Total time
     auto total_time = micros_post - micros_pre;
     board.print("Takes ");
     board.print(total_time.count() / 100);
-    board.print(" μs for a sensor reading and store into array. Based on ");
-    board.print(kSampleCount);
+    board.print(" μs to read a sensor and store in an array. Based on ");
+    board.print(kReadingCount);
     board.println(" repeats.");
 
     // Readings
     board.print("Sensor readings: ");
-    for (auto i = 0; i < kSampleCount; ++i) {
-      board.print(samples[i].bright);
+    for (const auto& read : readings) {
+      board.print(read.bright);
       board.print(" ");
     }
     board.println();

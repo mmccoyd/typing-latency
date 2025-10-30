@@ -12,7 +12,6 @@
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
-#include "util/sample.h"
 #include "util/sample_burst.h"
 #include "util/util.h"
 
