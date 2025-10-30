@@ -50,14 +50,14 @@ struct MinMax {
   /// Prints to serial as "[min max]"
   void SerialShort() const;
   // Prints to keyboard
-  void KeyboardType() const {
+  void Type() const {
     board.type("MinMax[");
     board.type(min);
     board.type(" ");
     board.type(max);
     board.typeln("]");
   }
-  void KeyboardShort() const {
+  void TypeShort() const {
     board.type("[");
     board.type(min);
     board.type(" ");

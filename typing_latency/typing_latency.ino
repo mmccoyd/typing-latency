@@ -52,7 +52,7 @@ void setup() {
   randomSeed(analogRead(0));
 
   // Logger init
-  Log.begin(LOG_LEVEL_VERBOSE, &Serial);
+  Log.begin(LOG_LEVEL_NOTICE, &Serial);
   Log.noticeln("===================================");
   Log.noticeln("=== Begin Typing Latency Tester ===");
 

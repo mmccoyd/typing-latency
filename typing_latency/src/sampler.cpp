@@ -28,14 +28,16 @@ bool ThreasholdTester::EnteredFinal(int sensor_val) {
 // === Sampler ===
 
 our::expected<void, bool> Sampler::Run() {
-  log.noticeln("--- Run start ---");
+  log.traceln("--- Run start ---");
 
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(pattern_, sensor_pin_);
 
-  // If brightness ranges overlap, bail.
+  // If not enough brightness separation, tell user, return failure.
   if (probe_.min_max_a.Overlap(probe_.min_max_b)) {
-    board.print("Not enough separation in pattern brightness.");
+    board.type("Not enough brightness separation between A and B: ");
+    probe_.TypeShort();
+    board.typeln();
     return our::make_unexpected(false);
   }
 
@@ -123,9 +125,9 @@ void Sampler::Report() {
   // Brightness ranges A B from pretest
   board.type(" ");
   board.type("A:");
-  probe_.min_max_a.KeyboardShort();
+  probe_.min_max_a.TypeShort();
   board.type(" B:");
-  probe_.min_max_b.KeyboardShort();
+  probe_.min_max_b.TypeShort();
 
   impl::FreeMemorySerialPrint();
 }

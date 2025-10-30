@@ -23,6 +23,7 @@ struct Probe {
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
   void SerialShort() const;
+  void TypeShort() const;
 
   bool valid = false;
   MinMax min_max_a = MinMax(0, 0);  /// brightness
