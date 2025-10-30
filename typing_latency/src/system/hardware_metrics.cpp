@@ -6,7 +6,7 @@
 #include <array>
 
 #include "../board/board.h"
-#include "../util/sample_burst.h"
+#include "../util/sample.h"
 #include "chrono.h"
 #include "free_memory.h"
 
@@ -110,11 +110,11 @@ void RunHardwareMetrics(int sensor_pin) {
     board.println("Sensor Bursts timed 1 ms apart.");
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
-    auto bursts_array = SampleBurstArray(
-        sensor_pin, start_micros, [&samples_to_take](int /*brightness*/) {
-          --samples_to_take;
-          return samples_to_take == 0;
-        });
+    auto bursts_array = SampleArray(sensor_pin, start_micros,
+                                    [&samples_to_take](int /*brightness*/) {
+                                      --samples_to_take;
+                                      return samples_to_take == 0;
+                                    });
     bursts_array.Print();
   }
 

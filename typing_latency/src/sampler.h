@@ -12,7 +12,7 @@
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
-#include "util/sample_burst.h"
+#include "util/sample.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -74,7 +74,7 @@ class Sampler {
   const int sensor_pin_;
   Probe probe_;
 
-  std::array<SampleBurstArray, cycles_> samples_ab_two_;
+  std::array<SampleArray, cycles_> samples_ab_two_;
   std::array<impl::Milliseconds, cycles_> samples_enter_ab_final_;
 };
 
