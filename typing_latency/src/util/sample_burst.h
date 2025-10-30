@@ -18,7 +18,7 @@ namespace typing_latency_tester {
 
 /// Sample burst summary statistics of nine samples 50 us apart
 ///
-/// With start and end Microseconds from some external reference.
+/// With start Microseconds from some external reference.
 class SampleBurst {
  public:
   /// Create as all zeros
@@ -26,21 +26,15 @@ class SampleBurst {
   /// Create by reading sensor
   SampleBurst(int sensor_pin, impl::Microseconds reference);
 
-  int Min() const { return q_brightness_[0]; }
-  int Q1() const { return q_brightness_[1]; }
-  int Median() const { return q_brightness_[2]; }
-  int Q3() const { return q_brightness_[3]; }
-  int Max() const { return q_brightness_[4]; }
+  int Median() const { return median_; }
   /// Median Absolute  Deviation from the median
   int Mad() const { return mad_; }
   impl::Microseconds Start_us() const { return start_us_; }
-  impl::Microseconds End_us() const { return end_us_; }
 
  private:
   impl::Microseconds start_us_ = impl::Microseconds(0);
-  std::array<int, 5> q_brightness_ = {0, 0, 0, 0, 0};  /// Quartiles
+  int median_ = 0;
   int mad_ = 0;  /// Median Absolute Deviation from median
-  impl::Microseconds end_us_ = impl::Microseconds(0);
 };
 
 /// Array of SampleBursts, started 1 ms apart
