@@ -20,13 +20,13 @@ constexpr uint kSamplesToTake{50};
 
 // === Sample ===
 
-Sample::Sample(int sensor_pin, impl::Microseconds reference)
+Sample::Sample(impl::Microseconds reference)
     : start_us_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
   std::array<int, kBurstSamples> samps;
   for (auto& samp : samps) {
-    samp = board.analogRead(sensor_pin);
+    samp = board.analogRead();
     board.delayMicroseconds(kMicroDelay);
   }
 
@@ -45,7 +45,7 @@ Sample::Sample(int sensor_pin, impl::Microseconds reference)
 
 // === SampleArray ===
 
-SampleArray::SampleArray(int sensor_pin, impl::Microseconds reference,
+SampleArray::SampleArray(impl::Microseconds reference,
                          const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
@@ -55,7 +55,7 @@ SampleArray::SampleArray(int sensor_pin, impl::Microseconds reference,
   auto i = 0;
   for (; i < kArrayBursts; ++i) {
     // Get burst, then delay till start of next burst
-    bursts_[i] = Sample(sensor_pin, reference);
+    bursts_[i] = Sample(reference);
     const auto now_low = board.micros().count() % 1000;
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
@@ -118,12 +118,12 @@ void SampleArray::Print() const {
 
 // === GetMinMax ===
 
-MinMax GetMinMax(int sensor_pin) {
+MinMax GetMinMax() {
   int min = INT_MAX;
   int max = INT_MIN;
   // Sample, updating min/max
   uint samples_need = kSamplesToTake;
-  auto array = SampleArray(sensor_pin, board.micros(), [&](int sample) -> bool {
+  auto array = SampleArray(board.micros(), [&](int sample) -> bool {
     if (sample < min) {
       min = sample;
     }

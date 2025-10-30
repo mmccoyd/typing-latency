@@ -10,7 +10,7 @@ namespace typing_latency_tester {
 namespace impl {
 
 /// Serial prints various timing and sensor results.
-void RunHardwareMetrics(int sensor_pin);
+void RunHardwareMetrics();
 
 }  // namespace impl
 }  // namespace typing_latency_tester

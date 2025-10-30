@@ -19,9 +19,9 @@
 // guide](https://learn.adafruit.com/adafruit-qt-py/using-with-arduino-ide)
 //
 // Compiles with C++11.
-const auto kSensorPin = 3;        // A0 to A10, except 4 and 5, matching GPIO
-const auto kButtonMainPin = 7;    // by the corner
-const auto kButtonSecondPin = 9;  // more tucked in, so secondary
+constexpr auto kSensorPin = 3;      // A0 to A10, except 4 and 5, matching GPIO
+constexpr auto kButtonMainPin = 7;  // by the corner
+constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
 
 // ===
 // Adafruit Trinket M0
@@ -32,9 +32,9 @@ const auto kButtonSecondPin = 9;  // more tucked in, so secondary
 // pinout](https://learn.adafruit.com/adafruit-trinket-m0-circuitpython-arduino/pinouts)
 //
 // Compiles with C++11.
-// const auto kSensorPin = 3;        // second from end by reset
-// const auto kButtonMainPin = 2;    // second from end by 3v
-// const auto kButtonSecondPin = 0;  // third from end by 3v
+// constexpr auto kSensorPin = 3;        // second from end by reset
+// constexpr auto kButtonMainPin = 2;    // second from end by 3v
+// constexpr auto kButtonSecondPin = 0;  // third from end by 3v
 
 // ===
 // Sparkfun Pro Micro RP2040
@@ -52,8 +52,8 @@ const auto kButtonSecondPin = 9;  // more tucked in, so secondary
 // Compiles with C++17 as the 2040 core's default setting,
 //   which will warn of some deprecated usage within the ArduinoLog library,
 //   which can be ignored.
-// const auto kSensorPin = 26;       // "A0"
-// const auto kButtonMainPin = 9;    // by the corner
-// const auto kButtonSecondPin = 7;  // more tucked in, so secondary
+// constexpr auto kSensorPin = 26;       // "A0"
+// constexpr auto kButtonMainPin = 9;    // by the corner
+// constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
 
 #endif  // TYPING_LATENCY_CONFIG_H_

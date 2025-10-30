@@ -11,7 +11,7 @@ namespace impl {
 
 // Pins
 
-int Board::analogRead(uint8_t pin) { return ::analogRead(pin); }
+int Board::analogRead() { return ::analogRead(sensor_pin_); }
 
 // Timing
 

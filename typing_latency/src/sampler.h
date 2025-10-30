@@ -55,9 +55,8 @@ class ThreasholdTester {
 class Sampler {
  public:
   /// Save arguments
-  Sampler(const Pattern& pattern,  /// AB pattern to test with
-          int sensor_pin)          /// hardware sensor pin
-      : pattern_(pattern), sensor_pin_(sensor_pin), probe_() {}
+  explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
+      : pattern_(pattern), probe_() {}
 
   static const int samples_max_ = 200;  /// samples per transition
   static const int cycles_ = 8;         /// cycles of AB BA to sample
@@ -71,7 +70,6 @@ class Sampler {
 
  private:
   const Pattern& pattern_;
-  const int sensor_pin_;
   Probe probe_;
 
   std::array<SampleArray, cycles_> samples_ab_two_;

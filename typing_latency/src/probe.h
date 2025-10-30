@@ -17,7 +17,7 @@ struct Probe {
   /// All zeros and marked not valid
   explicit Probe() = default;
   /// Measure and store A and B MinMax ranges
-  explicit Probe(const Pattern& pattern, int sensor_pin);
+  explicit Probe(const Pattern& pattern);
   /// From MinMax values
   explicit Probe(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}

@@ -18,7 +18,7 @@ auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
 
 // Worker code facade
-auto tester = typing_latency_tester::TypingLatencyTester(kSensorPin);
+auto tester = typing_latency_tester::TypingLatencyTester();
 // LED for init status
 auto led = typing_latency_tester::led;
 // Unit tests to check pattern definitions
