@@ -9,7 +9,7 @@
 #include <Keyboard.h>    // Arduino HID lib with Keyboard
 
 #include "config.h"
-#include "src/board/led.h"
+#include "src/board/board.h"
 #include "src/typing_latency_tester.h"
 #include "src/unit_test/unit_test.h"
 
@@ -17,16 +17,16 @@
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
 
-// Worker code facade
+// Board for RGB LED
+auto& board = typing_latency_tester::board;
+// Core latency tester
 auto tester = typing_latency_tester::TypingLatencyTester();
-// LED for init status
-auto led = typing_latency_tester::led;
 // Unit tests to check pattern definitions
 auto unit_tests = typing_latency_tester::UnitTests();
 
 void setup() {
-  led.begin();
-  led.color_starting();
+  board.setup();
+  board.color_starting();
 
   // Buttons pull up
   button_main.attach(kButtonMainPin, INPUT_PULLUP);
@@ -59,7 +59,7 @@ void setup() {
   tester.Setup();
 
   delay(500);
-  led.color_ready();
+  board.color_ready();
 }
 
 void loop() {
