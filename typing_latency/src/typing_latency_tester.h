@@ -16,9 +16,6 @@ namespace typing_latency_tester {
 // Use: At global scope in sketch .ino
 class TypingLatencyTester {
  public:
-  // Construct bare class
-  explicit TypingLatencyTester(int sensor_pin) : sensor_pin_(sensor_pin) {}
-
   // Setup, hardware report, logging errors
   void Setup();
 
@@ -29,7 +26,6 @@ class TypingLatencyTester {
   void ButtonSecondPressed();
 
  private:
-  const int sensor_pin_;
   PatternList pattern_list_ = PatternList();
 };
 

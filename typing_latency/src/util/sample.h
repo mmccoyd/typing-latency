@@ -23,7 +23,7 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create by reading sensor
-  Sample(int sensor_pin, impl::Microseconds reference);
+  explicit Sample(impl::Microseconds reference);
 
   int Median() const { return median_; }
   /// Median Absolute  Deviation from the median
@@ -44,11 +44,11 @@ class SampleArray {
   ///
   /// Start first sample at an even millisecond delay from the
   /// reference microseconds.
-  SampleArray(int sensor_pin,                /// pin with sensor
-              impl::Microseconds reference,  /// reference start microseconds
+  SampleArray(impl::Microseconds reference,  /// reference start microseconds
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
-                              // tgt bright
+
+  // tgt bright
   // over under
   //
   // config
@@ -66,7 +66,7 @@ class SampleArray {
 };
 
 /// Sample to get MinMax range, using a SampleArray
-MinMax GetMinMax(int sensor_pin);
+MinMax GetMinMax();
 
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_UTIL_SAMPLE_H_

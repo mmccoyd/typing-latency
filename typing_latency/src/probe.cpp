@@ -15,7 +15,7 @@ constexpr impl::Milliseconds kDelayToSee{400};
 }  // namespace
 
 // Returns probe after typing pattern to screen, waiting, and sampling
-Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
+Probe::Probe(const Pattern& pat) : valid(true) {
   log.noticeln("-- Sampling to find pattern A B normal ranges --");
   // Type pattern, wait a bit, sample light, clear pattern
 
@@ -30,12 +30,12 @@ Probe::Probe(const Pattern& pat, int sensor_pin) : valid(true) {
   pat.BFromA();
   pat.AFromB();
   board.delay(kDelayToSee);
-  min_max_a = GetMinMax(sensor_pin);
+  min_max_a = GetMinMax();
 
   // B
   pat.BFromA();
   board.delay(kDelayToSee);
-  min_max_b = GetMinMax(sensor_pin);
+  min_max_b = GetMinMax();
 
   // A - so we can exit
   pat.AFromB();

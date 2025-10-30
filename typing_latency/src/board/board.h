@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "../../config.h"
 #include "../system/chrono.h"
 
 namespace typing_latency_tester {
@@ -22,8 +23,8 @@ namespace impl {
 // As we ultimately care about milliseconds, that seems fine.
 class Board {
  public:
-  // Pins
-  int analogRead(uint8_t pin);
+  /// Pins: Read the pin with the analog light sensor
+  int analogRead();
 
   // Timing
 
@@ -57,6 +58,9 @@ class Board {
   static size_t typeln(const char* characters);
 
   static size_t typechar(char character);
+
+ private:
+  uint8_t sensor_pin_ = kSensorPin;
 };
 }  // namespace impl
 

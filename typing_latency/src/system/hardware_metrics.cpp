@@ -21,14 +21,17 @@ namespace {
 /// Brightness and microsecond time of a sensor reading, just for benchmarking
 struct Reading {
   Reading() = default;
-  explicit Reading(int sensor_pin)
-      : bright(board.analogRead(sensor_pin)), time(board.millis()) {}
+  static Reading Create() { return {board.analogRead(), board.millis()}; }
   int bright{0};
   impl::Microseconds time{0};
+
+ private:
+  Reading(int brightness, impl::Microseconds time)
+      : bright(brightness), time(time) {}
 };
 }  // namespace
 
-void RunHardwareMetrics(int sensor_pin) {
+void RunHardwareMetrics() {
   board.println("== Hardware metrics begin ==");
 
   FreeMemorySerialPrint();
@@ -87,7 +90,7 @@ void RunHardwareMetrics(int sensor_pin) {
     auto micros_pre = board.micros();
     // Query the sensor and store
     std::generate(readings.begin(), readings.end(),
-                  [&sensor_pin]() { return Reading(sensor_pin); });
+                  []() { return Reading::Create(); });
     auto micros_post = board.micros();
     // Total time
     auto total_time = micros_post - micros_pre;
@@ -110,11 +113,11 @@ void RunHardwareMetrics(int sensor_pin) {
     board.println("Sensor Bursts timed 1 ms apart.");
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
-    auto bursts_array = SampleArray(sensor_pin, start_micros,
-                                    [&samples_to_take](int /*brightness*/) {
-                                      --samples_to_take;
-                                      return samples_to_take == 0;
-                                    });
+    auto bursts_array =
+        SampleArray(start_micros, [&samples_to_take](int /*brightness*/) {
+          --samples_to_take;
+          return samples_to_take == 0;
+        });
     bursts_array.Print();
   }
 

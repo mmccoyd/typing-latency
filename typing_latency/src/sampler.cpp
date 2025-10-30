@@ -31,7 +31,7 @@ our::expected<void, bool> Sampler::Run() {
   log.traceln("--- Run start ---");
 
   // Create probe with sample of patterns A and B brightness ranges.
-  probe_ = Probe(pattern_, sensor_pin_);
+  probe_ = Probe(pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (probe_.min_max_a.Overlap(probe_.min_max_b)) {
@@ -55,7 +55,7 @@ our::expected<void, bool> Sampler::Run() {
   // Sanity check brightness is as expected (well, log brightness)
   if (true) {
     board.println("PreA sanity check sample");
-    MinMax pre_sample = GetMinMax(sensor_pin_);
+    MinMax pre_sample = GetMinMax();
     board.print("PreA sample results: ");
     pre_sample.SerialShort();
     board.println();
@@ -70,7 +70,7 @@ our::expected<void, bool> Sampler::Run() {
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
-    auto burst = SampleArray(sensor_pin_, start_us, finished_fn);
+    auto burst = SampleArray(start_us, finished_fn);
     samples_ab_two_[cycle] = burst;
 
     // Reset with a BA transition
