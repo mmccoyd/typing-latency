@@ -22,21 +22,17 @@ void TypingLatencyTester::ButtonSecondPressed() {
 }
 
 void TypingLatencyTester::ButtonMainPressed() {
-  // log.noticeln("-- Button main pressed start --");
-
-  if (true) {
-    auto pattern = pattern_list_.Current();
-    if (pattern) {
-      Sampler sampler = Sampler(*pattern, sensor_pin_);
-      log.noticeln("-- got sampler --");
-      auto run_result = sampler.Run();
-      if (run_result) {
-        sampler.Process();
-        sampler.Report();
-      }
+  log.traceln("-- Button main pressed start --");
+  auto pattern = pattern_list_.Current();
+  if (pattern) {
+    Sampler sampler = Sampler(*pattern, sensor_pin_);
+    auto run_result = sampler.Run();
+    if (run_result) {
+      sampler.Process();
+      sampler.Report();
     }
   }
-  // Log.noticeln("-- Button main pressed end --");
+  log.traceln("-- Button main pressed end --");
 }
 
 // Static instance of Logger connected to the serial device

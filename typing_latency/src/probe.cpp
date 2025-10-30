@@ -51,4 +51,10 @@ void Probe::SerialShort() const {
   min_max_b.SerialShort();
 }
 
+void Probe::TypeShort() const {
+  min_max_a.TypeShort();
+  board.type(" ");
+  min_max_b.TypeShort();
+}
+
 }  // namespace typing_latency_tester
