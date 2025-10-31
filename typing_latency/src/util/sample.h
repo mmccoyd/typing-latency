@@ -61,12 +61,11 @@ class SampleArray {
   /// Print median, MAD, time in ms on separate lines to Serial
   void Print() const;
 
-  /// Number of milliseconds to sample for
-  static constexpr int kArrayBursts = 200;
+  /// Number of samples to take, maximum
+  static constexpr int kSamplesMax = 200;
 
-  std::array<Sample, kArrayBursts> samples_;
-  uint samples_cnt_ =
-      0;  /// how many samples are in first part of sample array.
+  std::array<Sample, kSamplesMax> samples_;
+  uint samples_cnt_ = 0;      /// How many samples are in sample array
   bool has_latency_ = false;  /// A latency index has been computed
   uint latency_idx_ = 0;      /// Index when target transition range is reached
 };

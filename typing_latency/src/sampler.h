@@ -24,11 +24,11 @@ class Sampler {
   explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
       : pattern_(pattern), probe_() {}
 
-  static constexpr int cycles_ = 8;         /// cycles of AB BA to sample
-  static constexpr int samples_max_ = 200;  /// samples per transition
+  static constexpr int cycles_ = 8;  /// Cycles of AB BA to sample
 
-  // Run multiple AB BA transitions, after finding base ranges
+  /// Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();
+
   /// Print to Serial and Keyboard
   void Report();
 
