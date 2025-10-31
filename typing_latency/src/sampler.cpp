@@ -7,7 +7,7 @@
 #include "board/log.h"
 #include "probe.h"
 #include "system/free_memory.h"
-#include "util/sample.h"
+#include "util/sample_array.h"
 
 namespace typing_latency_tester {
 
@@ -19,6 +19,7 @@ constexpr int kSeparationNeeded = 3;
 
 our::expected<void, bool> Sampler::Run() {
   log.traceln("--- Run start ---");
+  board.println("\nLatency measure start");
 
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(pattern_);
@@ -31,11 +32,10 @@ our::expected<void, bool> Sampler::Run() {
     return our::make_unexpected(false);
   }
 
-  log.notice("Separation ok ");
+  board.print("Separation ok ");
   probe_.SerialShort();
   board.println();
 
-  board.println();
   board.println("Measure latency");
 
   // Setup for AB
@@ -85,12 +85,12 @@ our::expected<void, bool> Sampler::Run() {
   pattern.SensorFromA();
   board.delay(impl::Milliseconds(400));
 
-  board.println();
-  board.println();
   return {};
 }
 
 void Sampler::Report() {
+  board.println("Report");
+  board.println("Raw data");
   // Serial: Print the data and the latencies
   board.println();
   // Data
