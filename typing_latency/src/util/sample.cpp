@@ -50,7 +50,7 @@ SampleArray::SampleArray(impl::Microseconds reference,
   const auto start_delay = (target - start_low) % 1000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0;
-  for (; i < kArrayBursts; ++i) {
+  for (; i < kSamplesMax; ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(reference);
     const auto now_low = board.micros().count() % 1000;
@@ -73,7 +73,7 @@ SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
   auto i = 0;
-  for (; i < kArrayBursts; ++i) {
+  for (; i < kSamplesMax; ++i) {
     // Get sample
     samples_[i] = Sample(reference);
     ++samples_cnt_;
@@ -115,7 +115,7 @@ const auto kDataWidth = 3;
 /// Print a line of some info from each burst in the array
 template <typename T>
 void PrintLine(
-    const std::array<Sample, SampleArray::kArrayBursts>& burst_array,  //
+    const std::array<Sample, SampleArray::kSamplesMax>& burst_array,  //
     const char* format,  /// format string, matched to T
     const std::function<T(const Sample& burst)>& val_fn,  ///
     uint count,                                           /// max to print

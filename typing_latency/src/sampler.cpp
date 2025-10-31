@@ -47,9 +47,6 @@ our::expected<void, bool> Sampler::Run() {
     board.println();
   }
 
-  // probe.min_max_a.KeyboardPrint();
-  // probe.min_max_b.KeyboardPrint();
-
   // Sample the AB transitions
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
@@ -65,7 +62,8 @@ our::expected<void, bool> Sampler::Run() {
     samples_enter_ab_final_[cycle] = impl::Milliseconds(
         samp_array.has_latency_
             ? samp_array.samples_[samp_array.latency_idx_].Time().count() / 1000
-            : samp_array.samples_[0].Time().count() / 1000 + samples_max_ - 1);
+            : samp_array.samples_[0].Time().count() / 1000 +
+                  SampleArray::kSamplesMax - 1);
     samples_ab_[cycle] = samp_array;
 
     // Reset with a BA transition
