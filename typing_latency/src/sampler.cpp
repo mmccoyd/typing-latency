@@ -31,6 +31,9 @@ our::expected<void, bool> Sampler::Run() {
   probe_.SerialShort();
   board.println();
 
+  board.println();
+  board.println("Measure latency");
+
   // Setup for AB
   const auto& pattern = pattern_;
   pattern.AFromSensor();
@@ -45,6 +48,7 @@ our::expected<void, bool> Sampler::Run() {
     board.print("PreA sample results: ");
     pre_sample.SerialShort();
     board.println();
+    board.delay(impl::Milliseconds(1000));
   }
 
   // Sample the AB transitions
@@ -75,11 +79,14 @@ our::expected<void, bool> Sampler::Run() {
   pattern.SensorFromA();
   board.delay(impl::Milliseconds(1000));
 
+  board.println();
+  board.println();
   return {};
 }
 
 void Sampler::Report() {
   // Serial: Print the data and the latencies
+  board.println();
   // Data
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     samples_ab_[cycle].Print();
