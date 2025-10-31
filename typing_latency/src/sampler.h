@@ -17,49 +17,15 @@
 
 namespace typing_latency_tester {
 
-// Reports if a sample has reached the final state, over a series of calls.
-//
-// Use: While sampling an XY transition to know when to stop.
-class ThreasholdTester {
- public:
-  // Assumes blindly that initial and final don't overlap.
-  ThreasholdTester(MinMax initial, MinMax final)
-      : final(final),
-        increasing(initial < final),
-        enter_final(increasing ? final.min : final.max) {}
-
-  // If sensor value, given recent history, has reliably entered final window
-  bool EnteredFinal(int sensor_val);
-
- private:
-  static const int prior_needed = 5;  // consecutive needed to reliably be in
-  const MinMax final;
-  const bool increasing;   // final is greater than initial
-  const int enter_final;   // value when we enter final
-  int prior_in_count = 0;  // consecutive values in final
-};
-
-// Measures AB BA transitions, computes post run statistics.
-//
-// The main
-// class TransitionRun {
-// public:
-//   TransitionRun(const Probe &probe) {}
-//
-// private:
-//   static const int array_max = 5000;
-//   std::array<Sample, array_max> samples;
-// };
-
-// Prepares for and measures latency (once or many) of AB and BA transitions.
+// Measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
   /// Save arguments
   explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
       : pattern_(pattern), probe_() {}
 
-  static const int samples_max_ = 200;  /// samples per transition
-  static const int cycles_ = 8;         /// cycles of AB BA to sample
+  static constexpr int cycles_ = 8;         /// cycles of AB BA to sample
+  static constexpr int samples_max_ = 200;  /// samples per transition
 
   // Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();

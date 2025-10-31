@@ -63,7 +63,8 @@ SampleArray::SampleArray(impl::Microseconds reference,
   samples_cnt_ = i + 1;
 }
 
-SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt) {
+SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
+                         Direction direction) {
   // Wait until even ms difference, then record samples
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
@@ -87,7 +88,8 @@ SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt) {
     }
     // Check if satisfied target range (or past) long enough
     if (!satisfied_tgt) {
-      if (brightness < brightness_tgt) {
+      if (direction == Direction::kIncrease ? brightness < brightness_tgt
+                                            : brightness > brightness_tgt) {
         in_tgt_cnt = 0;
       } else {
         ++in_tgt_cnt;

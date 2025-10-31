@@ -43,6 +43,11 @@ Probe::Probe(const Pattern& pat) : valid(true) {
   // Final cleanup: Return to Sensor
   pat.SensorFromA();
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
+
+  overlap_ = min_max_a.Overlap(min_max_b);
+  separation_ = min_max_a.Separation(min_max_b);
+  direction_ =
+      min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
 }
 
 void Probe::SerialShort() const {
