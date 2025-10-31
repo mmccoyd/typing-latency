@@ -56,4 +56,20 @@ constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
 // constexpr auto kButtonMainPin = 9;    // by the corner
 // constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
 
+// ====================================
+// === System parameters below here ===
+// ====================================
+// Usually these don't need to be changed to adapt to a new board.
+
+/// Samples that need to be in final brightness range (or past it)
+/// to consider that the AB transition was complete
+/// at the start of that sequence.
+/// So if this is 4, and the samples are AAAAAxxBBxxBBBBxx,
+/// then the transition is complete at the third B.
+/// Samples are 1 ms apart.
+constexpr auto kSamplesNeedToSatisfy = 10;
+/// Extra Samples to take past those needed to check for final.
+/// This gives a bit longer view of whether the brightness has settled.
+constexpr auto kSamplesExtra = 10;
+
 #endif  // TYPING_LATENCY_CONFIG_H_

@@ -23,7 +23,6 @@ void TypingLatencyTester::ButtonMainPressed() {
     Sampler sampler = Sampler(*pattern);
     auto run_result = sampler.Run();
     if (run_result) {
-      sampler.Process();
       sampler.Report();
     }
   }
