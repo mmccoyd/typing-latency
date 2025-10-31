@@ -38,9 +38,10 @@ class SampleArray {
   static constexpr int kSamplesMax = 200;
 
   std::array<Sample, kSamplesMax> samples_;
-  uint samples_cnt_ = 0;      /// How many samples are in sample array
-  bool has_latency_ = false;  /// A latency index has been computed
-  uint latency_idx_ = 0;      /// Index when target transition range is reached
+  uint samples_cnt_{0};      /// How many samples are in sample array
+  bool has_latency_{false};  /// A latency index has been computed
+  uint latency_idx_{0};      /// Index when target transition range is reached
+  impl::Milliseconds latency_{0};
 };
 
 /// Sample to get MinMax range, using a SampleArray

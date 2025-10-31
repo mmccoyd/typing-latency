@@ -3,6 +3,8 @@
 
 #include "sampler.h"
 
+#include <algorithm>
+
 #include "board/board.h"
 #include "board/log.h"
 #include "probe.h"
@@ -68,18 +70,15 @@ our::expected<void, bool> Sampler::Run() {
                           Direction::kIncrease)
             : SampleArray(start_us, probe_.min_max_b.max + target_padding,
                           Direction::kDecrease);
-    // Store latency in latencies array, or set to max could have measured
-    samples_enter_ab_final_[cycle] = impl::Milliseconds(
-        samp_array.has_latency_
-            ? samp_array.samples_[samp_array.latency_idx_].Time().count() / 1000
-            : samp_array.samples_[0].Time().count() / 1000 +
-                  SampleArray::kSamplesMax - 1);
-    samples_ab_[cycle] = samp_array;
+    // Store latency in latencies array
+    sample_last_ = samp_array;
+    sample_latencies_[cycle] = samp_array.latency_;
 
     // Reset with a BA transition
     pattern.AFromB();
     board.delay(impl::Milliseconds(400));
   }
+  std::sort(sample_latencies_.begin(), sample_latencies_.end());
 
   // Return to center
   pattern.SensorFromA();
@@ -94,13 +93,11 @@ void Sampler::Report() {
   // Serial: Print the data and the latencies
   board.println();
   // Data
-  for (int cycle = 0; cycle < cycles_; ++cycle) {
-    samples_ab_[cycle].Print();
-  }
+  sample_last_.Print();
   // Latencies
   board.print("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    board.print(samples_enter_ab_final_[i].count());
+    board.print(sample_latencies_[i].count());
     board.print(" ");
   }
   board.println();
@@ -109,7 +106,7 @@ void Sampler::Report() {
   // Latencies
   board.type("Latencies: ");
   for (int i = 0; i < cycles_; ++i) {
-    board.type(samples_enter_ab_final_[i].count());
+    board.type(sample_latencies_[i].count());
     board.type(" ");
   }
   // Brightness ranges A B from pretest
