@@ -21,7 +21,7 @@ constexpr uint kSamplesToTake{50};
 // === Sample ===
 
 Sample::Sample(impl::Microseconds reference)
-    : start_us_(board.micros() - reference) {
+    : time_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
   std::array<int, kBurstSamples> samps;
@@ -29,18 +29,15 @@ Sample::Sample(impl::Microseconds reference)
     samp = board.analogRead();
     board.delayMicroseconds(kMicroDelay);
   }
-
-  // Store median, by sorting samples
+  // Save median
   std::sort(samps.begin(), samps.end());
-  median_ = samps[mid_idx];
-
-  // Store median absolute deviation (MAD), by sorting deviations
-  std::array<int, kBurstSamples> devi;
-  for (auto i = 0; i < kBurstSamples; ++i) {
-    devi[i] = abs(samps[i] - median_);
-  }
-  std::sort(devi.begin(), devi.end());
-  mad_ = devi[mid_idx];
+  brightness_ = samps[mid_idx];
+  // Convert to absolute deviations from median
+  std::transform(samps.begin(), samps.end(), samps.begin(),
+                 [&](int samp) { return abs(samp - brightness_); });
+  // Save median absolute deviation
+  std::sort(samps.begin(), samps.end());
+  mad_ = samps[mid_idx];
 }
 
 // === SampleArray ===
@@ -55,15 +52,58 @@ SampleArray::SampleArray(impl::Microseconds reference,
   auto i = 0;
   for (; i < kArrayBursts; ++i) {
     // Get burst, then delay till start of next burst
-    bursts_[i] = Sample(reference);
+    samples_[i] = Sample(reference);
     const auto now_low = board.micros().count() % 1000;
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
-    if (finished(bursts_[i].Median())) {
+    if (finished(samples_[i].Brightness())) {
       break;
     }
   }
-  samples_ = i + 1;
+  samples_cnt_ = i + 1;
+}
+
+SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt) {
+  // Wait until even ms difference, then record samples
+  const auto target = (reference.count() % 1000) + 1000;
+  const auto start_low = board.micros().count() % 1000;
+  const auto start_delay = (target - start_low) % 1000;
+  board.delayMicroseconds(impl::Microseconds(start_delay));
+  auto satisfied_tgt = false;
+  auto in_tgt_cnt = 0;
+  auto i = 0;
+  for (; i < kArrayBursts; ++i) {
+    // Get sample
+    samples_[i] = Sample(reference);
+    ++samples_cnt_;
+    const auto brightness = samples_[i].Brightness();
+
+    // Stop sampling if satisfied target and have all the extra we need
+    if (satisfied_tgt) {
+      if (samples_cnt_ - (latency_idx_ + 1) ==
+          kSamplesNeedToSatisfy + kSamplesExtra) {
+        break;
+      }
+    }
+    // Check if satisfied target range (or past) long enough
+    if (!satisfied_tgt) {
+      if (brightness < brightness_tgt) {
+        in_tgt_cnt = 0;
+      } else {
+        ++in_tgt_cnt;
+        if (in_tgt_cnt == kSamplesNeedToSatisfy) {
+          satisfied_tgt = true;
+          latency_idx_ = i - (in_tgt_cnt - 1);
+          has_latency_ = true;
+        }
+      }
+    }
+
+    // Wait till next sample
+    const auto now_low = board.micros().count() % 1000;
+    const auto delay = (target - now_low) % 1000;
+    board.delayMicroseconds(impl::Microseconds(delay));
+  }
 }
 
 namespace {
@@ -105,15 +145,18 @@ void PrintLine(
 
 void SampleArray::Print() const {
   PrintLine<int>(
-      bursts_, "%*d", [](const Sample& b) { return b.Median(); }, samples_,
-      "median ");
+      samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
+      samples_cnt_, "median ");
   PrintLine<int>(
-      bursts_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_,
+      samples_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_cnt_,
       "MAD    ");
   PrintLine<uint>(
-      bursts_, "%*u",
-      [](const Sample& b) { return b.Start_us().count() / 1000; }, samples_,
-      "time_ms");
+      samples_, "%*u", [](const Sample& b) { return b.Time().count() / 1000; },
+      samples_cnt_, "time_ms");
+  if (has_latency_) {
+    board.print("Latency ");
+    board.println(samples_[latency_idx_].Time().count() / 1000);
+  }
 }
 
 // === GetMinMax ===

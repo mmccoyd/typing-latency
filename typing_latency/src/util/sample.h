@@ -15,9 +15,11 @@
 
 namespace typing_latency_tester {
 
-/// Sample summary statistics of nine readings 50 us apart
+/// Median brightness from nine sensor readings 50 us apart
 ///
-/// With start Microseconds from some external reference.
+/// With starting Microseconds from some external reference
+/// and median absolute deviation (MAD) of those readings from
+/// the median.
 class Sample {
  public:
   /// Create as all zeros
@@ -25,21 +27,26 @@ class Sample {
   /// Create by reading sensor
   explicit Sample(impl::Microseconds reference);
 
-  int Median() const { return median_; }
-  /// Median Absolute  Deviation from the median
+  /// Median brightness
+  int Brightness() const { return brightness_; }
+  /// Median Absolute  Deviation (MAD) from the median brightness
   int Mad() const { return mad_; }
-  impl::Microseconds Start_us() const { return start_us_; }
+  /// Time when taking the sample began
+  impl::Microseconds Time() const { return time_; }
 
  private:
-  impl::Microseconds start_us_ = impl::Microseconds(0);
-  int median_ = 0;
-  int mad_ = 0;  /// Median Absolute Deviation from median
+  // The public methods are const,
+  // but the data isn't, to make creation simpler.
+  impl::Microseconds time_ = impl::Microseconds(0);
+  int brightness_ = 0;
+  int mad_ = 0;
 };
 
 /// Array of Samples, started 1 ms apart
 class SampleArray {
  public:
   SampleArray() = default;
+
   /// Create by sampling sensor. Sample starts are separated by 1 ms.
   ///
   /// Start first sample at an even millisecond delay from the
@@ -48,12 +55,8 @@ class SampleArray {
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
-  // tgt bright
-  // over under
-  //
-  // config
-  // tgt samples
-  // extra tail samples
+  SampleArray(impl::Microseconds reference,  /// reference start microseconds
+              int brightness_tgt);
 
   /// Print median, MAD, time in ms on separate lines to Serial
   void Print() const;
@@ -61,8 +64,11 @@ class SampleArray {
   /// Number of milliseconds to sample for
   static constexpr int kArrayBursts = 200;
 
-  std::array<Sample, kArrayBursts> bursts_;
-  uint samples_ = 0;
+  std::array<Sample, kArrayBursts> samples_;
+  uint samples_cnt_ =
+      0;  /// how many samples are in first part of sample array.
+  bool has_latency_ = false;  /// A latency index has been computed
+  uint latency_idx_ = 0;      /// Index when target transition range is reached
 };
 
 /// Sample to get MinMax range, using a SampleArray

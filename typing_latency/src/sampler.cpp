@@ -52,7 +52,7 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromB();
   board.delay(impl::Milliseconds(1000));
 
-  // Sanity check brightness is as expected (well, log brightness)
+  // Sanity check brightness is as expected (well, log it so it can be checked)
   if (true) {
     board.println("PreA sanity check sample");
     MinMax pre_sample = GetMinMax();
@@ -65,13 +65,18 @@ our::expected<void, bool> Sampler::Run() {
   // probe.min_max_b.KeyboardPrint();
 
   // Sample the AB transitions
-  auto finished_fn = [](int /*brightness*/) { return false; };
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
-    auto burst = SampleArray(start_us, finished_fn);
-    samples_ab_two_[cycle] = burst;
+    // Collect samples, stopping if transition completion detected
+    auto samp_array = SampleArray(start_us, probe_.min_max_b.min - 1);
+    // Store latency in latencies array, or set to max could have measured
+    samples_enter_ab_final_[cycle] = impl::Milliseconds(
+        samp_array.has_latency_
+            ? samp_array.samples_[samp_array.latency_idx_].Time().count() / 1000
+            : samp_array.samples_[0].Time().count() / 1000 + samples_max_ - 1);
+    samples_ab_[cycle] = samp_array;
 
     // Reset with a BA transition
     pattern.AFromB();
@@ -85,27 +90,11 @@ our::expected<void, bool> Sampler::Run() {
   return {};
 }
 
-void Sampler::Process() {
-  // For each cycle, use tester to find when entered final state
-  for (auto cycle = 0; cycle < cycles_; ++cycle) {
-    const auto& samps = samples_ab_two_[cycle];
-    auto tester = ThreasholdTester(probe_.min_max_a, probe_.min_max_b);
-    for (auto i = 0; i < samples_max_; ++i) {
-      const auto& burst = samps.bursts_[i];
-      if (tester.EnteredFinal(burst.Median())) {
-        samples_enter_ab_final_[cycle] =
-            impl::Milliseconds(burst.Start_us().count() / 1000);
-        break;
-      }
-    }
-  }
-}
-
 void Sampler::Report() {
   // Serial: Print the data and the latencies
   // Data
   for (int cycle = 0; cycle < cycles_; ++cycle) {
-    samples_ab_two_[cycle].Print();
+    samples_ab_[cycle].Print();
   }
   // Latencies
   board.print("Latencies: ");

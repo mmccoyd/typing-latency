@@ -63,8 +63,6 @@ class Sampler {
 
   // Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();
-  /// Find latencies
-  void Process();
   /// Print to Serial and Keyboard
   void Report();
 
@@ -72,7 +70,7 @@ class Sampler {
   const Pattern& pattern_;
   Probe probe_;
 
-  std::array<SampleArray, cycles_> samples_ab_two_;
+  std::array<SampleArray, cycles_> samples_ab_;
   std::array<impl::Milliseconds, cycles_> samples_enter_ab_final_;
 };
 
