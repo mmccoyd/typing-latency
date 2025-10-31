@@ -11,20 +11,6 @@
 
 namespace typing_latency_tester {
 
-bool ThreasholdTester::EnteredFinal(int sensor_val) {
-  // If decreasing, swap the signs to simplify the logic
-  const auto tgt = increasing ? enter_final : -enter_final;
-  const auto val = sensor_val * (increasing ? 1 : -1);
-  // Update the count of times consecutively within the target range.
-  if (sensor_val >= tgt) {
-    ++prior_in_count;
-  } else {
-    prior_in_count = 0;
-  }
-  // Return if reliably in it
-  return prior_in_count > prior_needed;
-}
-
 // === Sampler ===
 
 our::expected<void, bool> Sampler::Run() {
@@ -34,7 +20,7 @@ our::expected<void, bool> Sampler::Run() {
   probe_ = Probe(pattern_);
 
   // If not enough brightness separation, tell user, return failure.
-  if (probe_.min_max_a.Overlap(probe_.min_max_b)) {
+  if (probe_.overlap_) {
     board.type("Not enough brightness separation between A and B: ");
     probe_.TypeShort();
     board.typeln();
@@ -70,7 +56,11 @@ our::expected<void, bool> Sampler::Run() {
     auto start_us = board.micros();
     pattern.BFromA();
     // Collect samples, stopping if transition completion detected
-    auto samp_array = SampleArray(start_us, probe_.min_max_b.min - 1);
+    auto samp_array = (probe_.direction_ == Direction::kIncrease)
+                          ? SampleArray(start_us, probe_.min_max_b.min - 1,
+                                        Direction::kIncrease)
+                          : SampleArray(start_us, probe_.min_max_b.max + 1,
+                                        Direction::kDecrease);
     // Store latency in latencies array, or set to max could have measured
     samples_enter_ab_final_[cycle] = impl::Milliseconds(
         samp_array.has_latency_

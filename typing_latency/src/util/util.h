@@ -16,6 +16,9 @@
 
 namespace typing_latency_tester {
 
+/// For whether brightness is expected to increase or decrease.
+enum class Direction : uint8_t { kIncrease, kDecrease };
+
 /// Min and max light values summarizing some data
 struct MinMax {
   MinMax(int min, int max) : min(min), max(max) {}
@@ -34,16 +37,7 @@ struct MinMax {
   // Returns whether value is within the range
   bool Contains(int val) const { return min <= val && val <= max; }
 
-  // If there is any overlap between this and other.
-  bool Overlap(const MinMax& other) const {
-    if (min == other.min) {
-      return true;
-    }
-    if (min < other.min) {
-      return max >= other.min;
-    }
-    return min <= other.max;
-  }
+  bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
   // Prints to serial
   void SerialPrint() const { log.notice("MinMax[%d %d]", min, max); }

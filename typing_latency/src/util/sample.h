@@ -56,7 +56,7 @@ class SampleArray {
                   finished);  /// tells when to stop sampling
 
   SampleArray(impl::Microseconds reference,  /// reference start microseconds
-              int brightness_tgt);
+              int brightness_tgt, Direction direction);
 
   /// Print median, MAD, time in ms on separate lines to Serial
   void Print() const;
