@@ -9,7 +9,10 @@
 #include "../../config.h"
 
 namespace typing_latency_tester {
+
 namespace {
+/// Print width of data used within each column, printing out SampleArray
+const auto kPrintDataWidth = 3;
 /// Samples GetMinMax takes to find A and B ranges
 constexpr uint kSamplesToTake{50};
 }  // namespace
@@ -67,8 +70,9 @@ SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
         ++in_tgt_cnt;
         if (in_tgt_cnt == kSamplesNeedToSatisfy) {
           satisfied_tgt = true;
-          latency_idx_ = i - (in_tgt_cnt - 1);
+          // Set attributes
           has_latency_ = true;
+          latency_idx_ = i - (in_tgt_cnt - 1);
         }
       }
     }
@@ -78,12 +82,16 @@ SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
   }
+
+  //  Set latency, to worst case if needed
+  if (!has_latency_) {
+    has_latency_ = true;
+    latency_idx_ = kSamplesMax - 1;
+  }
+  latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1000);
 }
 
 namespace {
-/// Width of data used within each column, printing out SampleBurstArray
-const auto kDataWidth = 3;
-
 /// Print a line of some info from each burst in the array
 template <typename T>
 void PrintLine(
@@ -100,11 +108,11 @@ void PrintLine(
   }
   // Print all values
   auto cnt_printed = 0u;
-  std::array<char, kDataWidth + 1> buff;
+  std::array<char, kPrintDataWidth + 1> buff;
   for (const auto& s : burst_array) {
     // Format for width and leading spaces
     const auto val = val_fn(s);
-    std::snprintf(buff.data(), buff.size(), format, kDataWidth, val);
+    std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
     board.print(buff.data());
     board.print(" ");
     // Break out if printed all we should
@@ -129,7 +137,7 @@ void SampleArray::Print() const {
       samples_cnt_, "time_ms");
   if (has_latency_) {
     board.print("Latency ");
-    board.println(samples_[latency_idx_].Time().count() / 1000);
+    board.println(latency_.count());
   }
 }
 
