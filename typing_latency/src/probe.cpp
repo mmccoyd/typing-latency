@@ -3,8 +3,7 @@
 
 #include "probe.h"
 
-#include "board/log.h"
-#include "util/sample.h"
+#include "util/sample_array.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -16,7 +15,6 @@ constexpr impl::Milliseconds kDelayToSee{400};
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(const Pattern& pat) : valid(true) {
-  log.noticeln("-- Sampling to find pattern A B normal ranges --");
   // Type pattern, wait a bit, sample light, clear pattern
 
   // Prep: Clear window needed
@@ -44,6 +42,7 @@ Probe::Probe(const Pattern& pat) : valid(true) {
   pat.SensorFromA();
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 
+  // Set attributes based on ranges
   overlap_ = min_max_a.Overlap(min_max_b);
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =

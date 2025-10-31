@@ -12,7 +12,7 @@
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
-#include "util/sample.h"
+#include "util/sample_array.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -24,7 +24,7 @@ class Sampler {
   explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
       : pattern_(pattern), probe_() {}
 
-  static constexpr int cycles_ = 8;  /// Cycles of AB BA to sample
+  static constexpr int cycles_ = 4;  /// Cycles of AB BA to sample
 
   /// Run multiple AB BA transitions, after finding base ranges
   our::expected<void, bool> Run();
