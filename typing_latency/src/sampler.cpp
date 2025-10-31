@@ -13,6 +13,10 @@ namespace typing_latency_tester {
 
 // === Sampler ===
 
+namespace {
+constexpr int kSeparationNeeded = 3;
+}
+
 our::expected<void, bool> Sampler::Run() {
   log.traceln("--- Run start ---");
 
@@ -20,7 +24,7 @@ our::expected<void, bool> Sampler::Run() {
   probe_ = Probe(pattern_);
 
   // If not enough brightness separation, tell user, return failure.
-  if (probe_.overlap_) {
+  if (probe_.separation_ < kSeparationNeeded) {
     board.type("Not enough brightness separation between A and B: ");
     probe_.TypeShort();
     board.typeln();
@@ -52,16 +56,18 @@ our::expected<void, bool> Sampler::Run() {
   }
 
   // Sample the AB transitions
+  const auto target_padding = probe_.separation_ / 3;
   for (int cycle = 0; cycle < cycles_; ++cycle) {
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
     // Collect samples, stopping if transition completion detected
-    auto samp_array = (probe_.direction_ == Direction::kIncrease)
-                          ? SampleArray(start_us, probe_.min_max_b.min - 1,
-                                        Direction::kIncrease)
-                          : SampleArray(start_us, probe_.min_max_b.max + 1,
-                                        Direction::kDecrease);
+    auto samp_array =
+        (probe_.direction_ == Direction::kIncrease)
+            ? SampleArray(start_us, probe_.min_max_b.min - target_padding,
+                          Direction::kIncrease)
+            : SampleArray(start_us, probe_.min_max_b.max + target_padding,
+                          Direction::kDecrease);
     // Store latency in latencies array, or set to max could have measured
     samples_enter_ab_final_[cycle] = impl::Milliseconds(
         samp_array.has_latency_
