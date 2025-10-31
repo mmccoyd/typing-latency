@@ -43,7 +43,7 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromSensor();
   pattern.BFromA();
   pattern.AFromB();
-  board.delay(impl::Milliseconds(1000));
+  board.delay(impl::Milliseconds(400));
 
   // Sanity check brightness is as expected (well, log it so it can be checked)
   if (true) {
@@ -52,7 +52,7 @@ our::expected<void, bool> Sampler::Run() {
     board.print("PreA sample results: ");
     pre_sample.SerialShort();
     board.println();
-    board.delay(impl::Milliseconds(1000));
+    board.delay(impl::Milliseconds(400));
   }
 
   // Sample the AB transitions
@@ -78,12 +78,12 @@ our::expected<void, bool> Sampler::Run() {
 
     // Reset with a BA transition
     pattern.AFromB();
-    board.delay(impl::Milliseconds(1000));
+    board.delay(impl::Milliseconds(400));
   }
 
   // Return to center
   pattern.SensorFromA();
-  board.delay(impl::Milliseconds(1000));
+  board.delay(impl::Milliseconds(400));
 
   board.println();
   board.println();
