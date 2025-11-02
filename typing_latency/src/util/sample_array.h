@@ -35,7 +35,7 @@ class SampleArray {
   void Print() const;
 
   /// Number of samples to take, maximum
-  static constexpr int kSamplesMax = 200;
+  static constexpr int kSamplesMax = 600;
 
   std::array<Sample, kSamplesMax> samples_;
   uint samples_cnt_{0};      /// How many samples are in sample array

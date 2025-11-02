@@ -24,20 +24,25 @@ class Sampler {
   explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
       : pattern_(pattern), probe_() {}
 
-  static constexpr int cycles_ = 20;  /// Cycles of AB BA to sample
-
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run();
 
-  /// Print to Serial and Keyboard
-  void Report();
+  static constexpr int cycles_ = 20;  /// Cycles of AB BA to sample
+
+  // Getters
+
+  const Pattern& GetPattern() const { return pattern_; }
+  const Probe& GetProbe() const { return probe_; }
+  const SampleArray& GetArrayLast() const { return sample_last_; }
+  const std::array<impl::Milliseconds, Sampler::cycles_>& GetLatencies() const {
+    return latencies_;
+  }
 
  private:
-  const Pattern& pattern_;
-  Probe probe_;
-
+  const class Pattern& pattern_;
+  struct Probe probe_;
   SampleArray sample_last_;
-  std::array<impl::Milliseconds, cycles_> sample_latencies_;
+  std::array<impl::Milliseconds, cycles_> latencies_;
 };
 
 }  // namespace typing_latency_tester

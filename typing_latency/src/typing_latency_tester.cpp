@@ -4,6 +4,7 @@
 #include "typing_latency_tester.h"
 
 #include "board/log.h"
+#include "report/report.h"
 #include "sampler.h"
 #include "system/hardware_metrics.h"
 
@@ -23,7 +24,9 @@ void TypingLatencyTester::ButtonMainPressed() {
     Sampler sampler = Sampler(*pattern);
     auto run_result = sampler.Run();
     if (run_result) {
-      sampler.Report();
+      report::UpdateCommon(sampler);
+      report::SendTypedReport(sampler);
+      report::SendSerialReport(sampler);
     }
   }
   log.traceln("-- Button main pressed end --");
