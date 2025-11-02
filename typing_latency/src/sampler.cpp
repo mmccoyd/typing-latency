@@ -3,8 +3,6 @@
 
 #include "sampler.h"
 
-#include <algorithm>
-
 #include "board/board.h"
 #include "board/log.h"
 #include "probe.h"
@@ -47,7 +45,8 @@ our::expected<void, bool> Sampler::Run() {
   pattern.AFromB();
   board.delay(impl::Milliseconds(400));
 
-  // Sanity check brightness is as expected (well, log it so it can be checked)
+  // Sanity check brightness is as expected (well, log it so it can be
+  // checked)
   if (true) {
     board.println("PreA sanity check sample");
     MinMax pre_sample = GetMinMax();
@@ -72,50 +71,20 @@ our::expected<void, bool> Sampler::Run() {
                           Direction::kDecrease);
     // Store latency in latencies array
     sample_last_ = samp_array;
-    sample_latencies_[cycle] = samp_array.latency_;
+    latencies_[cycle] = samp_array.latency_;
 
     // Reset with a BA transition
     pattern.AFromB();
     board.delay(impl::Milliseconds(400));
   }
-  std::sort(sample_latencies_.begin(), sample_latencies_.end());
 
   // Return to center
   pattern.SensorFromA();
   board.delay(impl::Milliseconds(400));
 
+  impl::FreeMemorySerialPrint();
+
   return {};
 }
 
-void Sampler::Report() {
-  board.println("Report");
-  board.println("Raw data");
-  // Serial: Print the data and the latencies
-  board.println();
-  // Data
-  sample_last_.Print();
-  // Latencies
-  board.print("Latencies: ");
-  for (int i = 0; i < cycles_; ++i) {
-    board.print(sample_latencies_[i].count());
-    board.print(" ");
-  }
-  board.println();
-
-  // Keyboard: Type out a short summary
-  // Latencies
-  board.type("Latencies: ");
-  for (int i = 0; i < cycles_; ++i) {
-    board.type(sample_latencies_[i].count());
-    board.type(" ");
-  }
-  // Brightness ranges A B from pretest
-  board.type(" ");
-  board.type("A:");
-  probe_.min_max_a.TypeShort();
-  board.type(" B:");
-  probe_.min_max_b.TypeShort();
-
-  impl::FreeMemorySerialPrint();
-}
 }  // namespace typing_latency_tester
