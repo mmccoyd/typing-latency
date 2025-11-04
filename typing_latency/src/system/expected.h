@@ -35,17 +35,25 @@ class unexpected {
   E error_;
 };
 
-// Our std::expected imitation, but simple
+/// Our std::expected imitation, but simple
+///
+/// The std::expected class supports explicit construction, so we do as well.
 template <typename T, typename E>
 class expected {
  public:
   // Construct from expected value
+  // cppcheck-suppress noExplicitConstructor
+  // NOLINTNEXTLINE(runtime/explicit)
   expected(const T& value) : has_value_(true) { new (&store_.value_) T(value); }
+  // cppcheck-suppress noExplicitConstructor
+  // NOLINTNEXTLINE(runtime/explicit)
   expected(T&& value) : has_value_(true) {
     new (&store_.value_) T(std::move(value));
   }
 
   // Construct from unexpected
+  // cppcheck-suppress noExplicitConstructor
+  // NOLINTNEXTLINE(runtime/explicit)
   expected(const unexpected<E>& unexpected) : has_value_(false) {
     new (&store_.error_) E(unexpected.error());
   }
@@ -68,7 +76,7 @@ class expected {
   }
 
   // Move constructor
-  expected(expected&& other) : has_value_(other.has_value_) {
+  expected(expected&& other) noexcept : has_value_(other.has_value_) {
     if (other.has_value_) {
       new (&store_.value_) T(other.store_.value_);
     } else {
@@ -152,6 +160,8 @@ class expected<void, E> {
   expected() : has_error_(false) {}
 
   // Construct from unexpected
+  // cppcheck-suppress noExplicitConstructor
+  // NOLINTNEXTLINE(runtime/explicit)
   expected(const unexpected<E>& unexpected)
       : has_error_(true), error_(unexpected.error()) {}
 
