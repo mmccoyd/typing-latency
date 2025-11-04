@@ -67,11 +67,11 @@ class Pattern {
 
   const char* name_;
   const char* use_;
-  const Keys clear_and_at_sensor_;
-  const Keys a_from_sensor_;
-  const Keys b_from_a_;
-  const Keys a_from_b_;
-  const Keys sensor_from_a_;
+  Keys clear_and_at_sensor_;
+  Keys a_from_sensor_;
+  Keys b_from_a_;
+  Keys a_from_b_;
+  Keys sensor_from_a_;
 };
 
 }  // namespace typing_latency_tester
