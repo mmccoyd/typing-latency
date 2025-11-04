@@ -71,7 +71,6 @@ const char* GetRange() { return range_out.data(); }
 const char* GetHistogram() { return hist_out.data(); }
 
 void SendTypedReport(const Sampler& sampler) {
-  board.type("lat ");
   board.type(GetRange());
   board.type(" |");
   board.type(GetHistogram());

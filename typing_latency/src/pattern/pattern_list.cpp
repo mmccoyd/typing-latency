@@ -69,21 +69,38 @@ const std::vector<Pattern> pattern_candidates = {
             {KEY_BACKSPACE},                 // A from B
             {}},                             // sensor from A
 
-    // space2: simple, nothing after it
+    // space3: simple, nothing after it
     // pre: assumes and adds nothing to right
-    // '█<CR>'   -- Assumed start of cursor and sensor, in line area used
-    // '█<CR>'   Clear and at sensor (noop) - from initial
-    // '█<CR>'   A - from sensor
-    // '  █<CR>' B - from A
-    // '█<CR>'   A - from B
-    // '█<CR>'   sensor - from A finishing
-    Pattern{"space2",                        //
+    // 'x█<CR>'   -- Assumed start of cursor and sensor, in line area used
+    // ' █<CR>'   Clear and at sensor  - from initial
+    // ' █<CR>'   A - from sensor  (noop)
+    // '   █<CR>' B - from A
+    // ' █<CR>'   A - from B
+    // ' █<CR>'   sensor - from A finishing
+    Pattern{"space3",                        //
             "good for solid block cursor.",  //
-            {},                              // clear and at sensor
+            {KEY_BACKSPACE, ' '},            // clear and at sensor
             {},                              // A from sensor
             {' ', ' '},                      // B from A
             {KEY_BACKSPACE, KEY_BACKSPACE},  // A from B
             {}},                             // sensor from A
+
+    // drag3: Drag block characters in front of sensor by deleting
+    // pre: assumes we manually added some block chars past the cursor
+    // 'xxx_ ███<CR>'   -- Assumed start of cursor and sensor, in line area used
+    // '   _ ███<CR>'   Clear and at sensor  - from initial
+    // '   _ ███<CR>'   A - from sensor (noop)
+    // '_ ███<CR>'      B - from A
+    // '   _ ███<CR>'   A - from B
+    // '   _ ███<CR>'   sensor - from A finishing (noop)
+    Pattern{"drag3",                                      //
+            "hightest contrast for pipe or bar cursor.",  //
+            {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' ',
+             ' '},  // clear and at sensor
+            {},     // A from sensor
+            {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE},  // B from A
+            {' ', ' ', ' '},                                // A from B
+            {}},                                            // sensor from A
 };
 
 void PatternList::Setup() {
