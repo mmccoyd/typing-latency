@@ -29,7 +29,7 @@ void SendSerialReport(const Sampler& sampler);
 /// latencies. Using 40 or 50 may give more insight into really bad
 /// latencies, but eats up the handy unwrapped comment space at the end
 /// of the line.
-constexpr auto kHistLen = 35lu;
+constexpr auto kHistLen = 30lu;
 
 }  // namespace report
 }  // namespace typing_latency_tester

@@ -14,7 +14,7 @@ namespace typing_latency_tester {
 
 // Pattern definitions, unvalidated.
 const std::vector<Pattern> pattern_candidates = {
-    // Perf: This could be an array, but a vector is easier to maintain.
+    // Performance: Could use an array, but a vector is easier to maintain.
 
     // hash3: simple, a few chars, nothing after it
     // pre: assumes and adds nothing to right
