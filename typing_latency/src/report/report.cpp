@@ -14,8 +14,9 @@ namespace {
 
 constexpr auto kHistBinSize = 10lu;  /// Latency span of each bin
 /// Characters to represent heights
-constexpr std::array<char, 10> kHistLevelChars{' ', '1', '2', '3', '4',
-                                               '5', '6', '7', '8', '9'};
+constexpr std::array<char, 10> kHistLevelChars{
+    ' ', '1', '2', '3', '4',
+    '5', '6', '7', '8', '9'};  // NOLINT(whitespace/indent_namespace)
 
 // Processing and output
 
