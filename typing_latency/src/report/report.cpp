@@ -12,8 +12,9 @@ namespace report {
 namespace {
 // Parameters
 
-constexpr auto kHistBinSize = 10lu;  /// Latency span of each bin
-/// Characters to represent heights
+/// Latency span in ms of each bin
+constexpr auto kHistBinSize = 10lu;
+/// Characters to represent heights of histogram within each bin
 constexpr std::array<char, 10> kHistLevelChars{
     ' ', '1', '2', '3', '4',
     '5', '6', '7', '8', '9'};  // NOLINT(whitespace/indent_namespace)
