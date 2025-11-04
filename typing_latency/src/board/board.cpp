@@ -83,6 +83,13 @@ size_t Board::typeln(const char* characters) {
 
 size_t Board::typechar(char character) { return ::Keyboard.write(character); }
 
+// Keyboard timing tests
+
+size_t Board::pressEsc() { return ::Keyboard.press(KEY_ESC); }
+size_t Board::releaseEsc() { return ::Keyboard.release(KEY_ESC); }
+size_t Board::printEsc() { return ::Keyboard.print(KEY_ESC); }
+size_t Board::writeEsc() { return ::Keyboard.write(KEY_ESC); }
+
 }  // namespace impl
 
 // Instance

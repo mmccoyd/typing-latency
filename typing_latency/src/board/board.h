@@ -63,6 +63,13 @@ class Board {
 
   static size_t typechar(char character);
 
+  // Keyboard timing tests
+
+  static size_t pressEsc();
+  static size_t releaseEsc();
+  static size_t printEsc();
+  static size_t writeEsc();
+
   // LED
 
   /// Color as WGRB color. Such as with 0x00ff0099U
