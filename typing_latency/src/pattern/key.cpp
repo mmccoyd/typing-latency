@@ -13,14 +13,14 @@ namespace key {
 // Data for the Key to cursor motion mappings
 namespace {
 // Sentinel for unmodeled keys
-const int sentinel = -999;
+constexpr int sentinel = -999;
 // Helper to create array
 struct KeyMove {
   const uint8_t key;
   const int move;
 };
 // The non-printable ASCII keys that we model
-const auto key_moves = {
+constexpr auto key_moves = {
     KeyMove{KEY_BACKSPACE, -1},
     KeyMove{KEY_LEFT_ARROW, -1},
     KeyMove{KEY_DELETE, 0},
@@ -53,14 +53,14 @@ our::expected<int, bool> GetDelta(Key key) {
 }
 
 our::expected<int, bool> GetDelta(const Keys& keys) {
-  auto cursor = 0;
+  auto cursor_delta = 0;
   for (auto k : keys) {
     if (auto delta = GetDelta(k))
-      cursor += *delta;
+      cursor_delta += *delta;
     else
       return our::unexpected<bool>(false);
   }
-  return cursor;
+  return cursor_delta;
 }
 
 }  // namespace key
