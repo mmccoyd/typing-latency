@@ -19,22 +19,9 @@
 // guide](https://learn.adafruit.com/adafruit-qt-py/using-with-arduino-ide)
 //
 // Compiles with C++11.
-constexpr auto kSensorPin = 3;      // A0 to A10, except 4 and 5, matching GPIO
-constexpr auto kButtonMainPin = 7;  // by the corner
+constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
+constexpr auto kButtonMainPin = 7;    // by the corner
 constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
-
-// ===
-// Adafruit Trinket M0
-// 48 MHz 32 bit ATSAMD21E18, 256KB Flash, 32 KB RAM  (same as QT Pi M0)
-//
-// [Board info](https://www.adafruit.com/product/3500)
-// [Board
-// pinout](https://learn.adafruit.com/adafruit-trinket-m0-circuitpython-arduino/pinouts)
-//
-// Compiles with C++11.
-// constexpr auto kSensorPin = 3;        // second from end by reset
-// constexpr auto kButtonMainPin = 2;    // second from end by 3v
-// constexpr auto kButtonSecondPin = 0;  // third from end by 3v
 
 // ===
 // Sparkfun Pro Micro RP2040
