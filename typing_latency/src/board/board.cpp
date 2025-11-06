@@ -3,41 +3,35 @@
 
 #include "board.h"
 
-#include <Arduino.h>  // The Arduino, that we wrap
+#include <Arduino.h>     // The Arduino, that we wrap
+#include <ArduinoLog.h>  // Nicer logging to Serial
 #include <Keyboard.h>
 
-// Include <Adafruit_NeoPixel.h> on AdaFruit cores that provide it
-#if defined(ADAFRUIT_QTPY_M0)
-#include <Adafruit_NeoPixel.h>
-#define ADAFRUIT_HAS_NEOPIXEL
-#endif  // has include Adafruit_NeoPixel.h
+#include "rgb_led.h"
 
 namespace typing_latency_tester {
 namespace impl {
 
-namespace {
-// Our RGB LED (strand with 1 pixel)
-#ifdef ADAFRUIT_HAS_NEOPIXEL
-Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
-#endif
-}  // namespace
-
 // Setup
+bool Board::Setup() {
+  rgb_led::Setup();
+  randomSeed(::analogRead(0));
+  // Serial and Keyboard init
+  ::Serial.begin(9600);  // Latency and debug logging. Over USB, typically.
+  ::Keyboard.begin();    // Keyboard device for typing latency. Over USB
+  // Wait for serial to be up and have send us initial data.
+  auto start = ::millis();
+  while (!::Serial && !::Serial.available()) {
+    auto now = ::millis();
+    if (now - start > 1000) {
+      break;
+    }
+    ::delay(100);
+  }
 
-bool Board::setup() {
-#ifdef ADAFRUIT_HAS_NEOPIXEL
-  return pixels.begin();  // initialize the pixel
-#endif
+  ::Log.begin(LOG_LEVEL_NOTICE, &Serial);
+
   return true;
-}
-
-// LED
-
-void Board::Color(uint32_t color) {
-#ifdef ADAFRUIT_HAS_NEOPIXEL
-  pixels.setPixelColor(0, color);
-  pixels.show();
-#endif
 }
 
 // Pins
@@ -89,6 +83,10 @@ size_t Board::pressEsc() { return ::Keyboard.press(KEY_ESC); }
 size_t Board::releaseEsc() { return ::Keyboard.release(KEY_ESC); }
 size_t Board::printEsc() { return ::Keyboard.print(KEY_ESC); }
 size_t Board::writeEsc() { return ::Keyboard.write(KEY_ESC); }
+
+// LED
+
+void Board::Color(uint32_t color) { rgb_led::Color(color); }
 
 }  // namespace impl
 

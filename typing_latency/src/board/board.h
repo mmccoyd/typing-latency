@@ -16,14 +16,10 @@ namespace typing_latency_tester {
 namespace impl {
 
 /// Wrapper around Arduino core board methods
-//
-// There is a modest performance cost.
-// Board::micros() is 10% slower than calling ::micros(),
-// on a 48 MHz SAMD21.
-// As we ultimately care about milliseconds, that seems fine.
 class Board {
  public:
-  bool setup();
+  /// Init Serial, Keyboard, random, NeoPixels, log
+  bool Setup();
 
   // Pins
 
@@ -31,6 +27,10 @@ class Board {
   int analogRead();
 
   // Timing
+  // There is a modest performance cost.
+  // Board::micros() is 10% slower than calling ::micros(),
+  // on a 48 MHz SAMD21.
+  // As we ultimately care about milliseconds, that seems fine.
 
   Microseconds micros();
   Milliseconds millis();

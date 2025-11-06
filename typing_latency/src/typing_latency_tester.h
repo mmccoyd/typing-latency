@@ -1,4 +1,4 @@
-// Top level latency tester class. Accessed by the Arduino .ino file.
+// Top level latency tester functions. Accessed by the Arduino .ino file.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -6,28 +6,18 @@
 #ifndef TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 #define TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
 
-#include "pattern/pattern_list.h"
-
-namespace typing_latency_tester {
-
-// Top level latency tester class
-//
 // Orchestrates the whole process when requested by the .ino file.
 // Use: At global scope in sketch .ino
-class TypingLatencyTester {
- public:
-  // Setup, hardware report, logging errors
-  void Setup();
+namespace typing_latency_tester {
 
-  // Respond to main button by running test
-  void ButtonMainPressed();
+// Setup, hardware report, logging errors
+void Setup();
 
-  // Respond to secondary button by selecting next pattern
-  void ButtonSecondPressed();
+// Run test
+void ButtonMainPressed();
 
- private:
-  PatternList pattern_list_ = PatternList();
-};
+// Select next pattern
+void ButtonSecondPressed();
 
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
