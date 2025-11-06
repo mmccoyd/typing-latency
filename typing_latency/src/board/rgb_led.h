@@ -1,0 +1,29 @@
+/// Wrap optional RGB LED NeoPixel and its conditional includes
+//
+// In separate files just to remove the conditional
+// compilation clutter from the main board file.
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-identifier: MIT
+
+#ifndef TYPING_LATENCY_SRC_BOARD_RGB_LED_H_
+#define TYPING_LATENCY_SRC_BOARD_RGB_LED_H_
+
+#include <cstdint>
+
+namespace typing_latency_tester {
+
+/// Wrap optional RGB LED. Use is intended just by board.cpp
+// Maybe it should be in there as an isolated namespace,
+// but for now it reduces clutter in board.cpp.
+namespace rgb_led {
+
+/// Init the pixel
+void Setup();
+
+/// Color as WGRB color. Such as with 0x00ff0099U
+void Color(uint32_t color);
+
+}  // namespace rgb_led
+}  // namespace typing_latency_tester
+#endif  // TYPING_LATENCY_SRC_BOARD_RGB_LED_H_
