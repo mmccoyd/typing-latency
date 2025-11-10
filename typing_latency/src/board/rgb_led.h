@@ -19,9 +19,9 @@ namespace typing_latency_tester {
 namespace rgb_led {
 
 /// Init the pixel
-void Setup();
+void Setup(uint32_t color = 0x00000000u);
 
-/// Color as WGRB color. Such as with 0x00ff0099U
+/// Color as WGRB color. Such as with 0x00ff0099u
 void Color(uint32_t color);
 
 }  // namespace rgb_led
