@@ -3,7 +3,7 @@
 
 #include "key.h"
 
-#include <Keyboard.h>
+// #include <Keyboard.h>
 
 #include <array>
 
@@ -20,12 +20,12 @@ struct KeyMove {
   const int move;
 };
 // The non-printable ASCII keys that we model
-constexpr auto key_moves = {
-    KeyMove{KEY_BACKSPACE, -1},
-    KeyMove{KEY_LEFT_ARROW, -1},
-    KeyMove{KEY_DELETE, 0},
-    KeyMove{KEY_RIGHT_ARROW, 1},
-};
+// constexpr auto key_moves = {
+// KeyMove{KEY_BACKSPACE, -1},
+// KeyMove{KEY_LEFT_ARROW, -1},
+// KeyMove{KEY_DELETE, 0},
+// KeyMove{KEY_RIGHT_ARROW, 1},
+// };
 // Map from Key to cursor move, implemented as array.
 const std::array<int, 256> key_map = [] {
   std::array<int, 256> key_map;
@@ -36,9 +36,9 @@ const std::array<int, 256> key_map = [] {
     key_map[k] = 1;
   }
   // Other modeled keys, as above
-  for (auto key : key_moves) {
-    key_map[key.key] = key.move;
-  }
+  // for (auto key : key_moves) {
+  //   key_map[key.key] = key.move;
+  // }
   return key_map;
 }();
 }  // namespace
