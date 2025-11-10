@@ -31,6 +31,12 @@ void setup() {
 void loop() {
   unit_tests.Run();
 
+  // Serial: Not all cores have built in support
+  #ifdef TINYUSB_NEED_POLLING_TASK
+  // Manual call tud_task since it isn't called by Core's background
+  TinyUSBDevice.task();
+  #endif
+
   // Read buttons
   button_main.update();
   button_second.update();
