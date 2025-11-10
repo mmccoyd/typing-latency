@@ -6,6 +6,7 @@
 #include <Arduino.h>     // The Arduino, that we wrap
 #include <ArduinoLog.h>  // Nicer logging to Serial
 // #include <Keyboard.h>
+#include <Adafruit_TinyUSB.h>
 
 #include "rgb_led.h"
 
@@ -14,21 +15,28 @@ namespace impl {
 
 // Setup
 bool Board::Setup() {
-  rgb_led::Setup();
-  randomSeed(::analogRead(0));
-  // Serial and Keyboard init
-  ::Serial.begin(9600);  // Latency and debug logging. Over USB, typically.
-  // ::Keyboard.begin();    // Keyboard device for typing latency. Over USB
-  // Wait for serial to be up and have send us initial data.
-  auto start = ::millis();
-  while (!::Serial && !::Serial.available()) {
-    auto now = ::millis();
-    if (now - start > 1000) {
+  rgb_led::Setup(0x00200000u);  // Red
+
+  // Serial: wait for it to come up and show result
+  const auto start = ::millis();
+  while (true) {
+    if (SerialTinyUSB) {
+      rgb_led::Color(0x00002000u);  // Green
+      // Serial: report up
+      SerialTinyUSB.printf("TinyUSB up at%6lu ms", millis());
+      SerialTinyUSB.println();
       break;
     }
-    ::delay(100);
+    if (::millis() - start > 3000) {
+      rgb_led::Color(0x00000020u);  // Blue
+      break;
+    }
+    ::delay(1);
   }
 
+  // ::Keyboard.begin();    // Keyboard device for typing latency. Over USB
+
+  randomSeed(::analogRead(0));
   ::Log.begin(LOG_LEVEL_NOTICE, &Serial);
 
   return true;

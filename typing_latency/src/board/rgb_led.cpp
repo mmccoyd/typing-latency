@@ -19,9 +19,10 @@ Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
 #endif
 }  // namespace
 
-void Setup() {
+void Setup(uint32_t color) {
 #ifdef ADAFRUIT_HAS_NEOPIXEL
   pixels.begin();  // initialize the pixel
+  Color(color);
 #endif
 }
 
