@@ -3,18 +3,17 @@
 
 #include "pattern_list.h"
 
-// #include <Keyboard.h>
+#include <class/hid/hid.h>
 
 #include <algorithm>
 #include <vector>
 
-#include "pattern.h"
+#include "key.h"
 
 namespace typing_latency_tester {
 
 // Pattern definitions, unvalidated.
 const std::vector<Pattern> pattern_candidates = {
-    /*
     // Performance: Could use an array, but a vector is easier to maintain.
 
     // hash3: simple, a few chars, nothing after it
@@ -25,19 +24,23 @@ const std::vector<Pattern> pattern_candidates = {
     // ' ###|<CR>'  B - from A
     // '|<CR>'      A - from B
     // '  |<CR>'    sensor -  from A finishing
-    Pattern{"hash3",                                   //
-            "good for bar or under cursor.",           //
-            {KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' '},  // clear and at sensor
-            {KEY_BACKSPACE, KEY_BACKSPACE},            // A from sensor
-            {' ', '#', '#', '#'},                      // B from A
-            {
-                KEY_BACKSPACE,
-                KEY_BACKSPACE,
-                KEY_BACKSPACE,
-                KEY_BACKSPACE,
-            },            // A from B
-            {' ', ' '}},  // sensor from A
+    Pattern{
+        "hash3",                          //
+        "good for bar or under cursor.",  //
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE), Base(HID_KEY_SPACE),
+         Base(HID_KEY_SPACE)},  // clear and at sensor
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE)},  // A from sensor
+        {Base(HID_KEY_SPACE), Shift(HID_KEY_3), Shift(HID_KEY_3),
+         Shift(HID_KEY_3)},  // B from A
+        {
+            Base(HID_KEY_BACKSPACE),
+            Base(HID_KEY_BACKSPACE),
+            Base(HID_KEY_BACKSPACE),
+            Base(HID_KEY_BACKSPACE),
+        },                                            // A from B
+        {Base(HID_KEY_SPACE), Base(HID_KEY_SPACE)}},  // sensor from A
 
+    /*
     // hash1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
     // '|<CR>'   -- Assumed start of cursor and sensor, in line area used
