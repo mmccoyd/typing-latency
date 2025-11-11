@@ -1,4 +1,4 @@
-// Map from key to cursor motion for each key we expect
+// Keys we type and how much they move the cursor
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -12,15 +12,25 @@
 
 namespace typing_latency_tester {
 
-/// HID keys to be typed, such as 'c', KEY_BACKSPACE, or KEY_LEFT_ARROW.
-// An `unsigned int` is what Arduino Print, Serial, and Keyboard.write take,
-// so this seems natural.
-// Keyboards don't have capital letters, but Keyboard.write accepts them.
-using Key = unsigned int;
+/// Key we type with modifiers. Such a 'a', shifted 'a', or left arrow.
+///
+/// Uses uint8 for the active modifiers and for each keycode,
+/// matching TinyUSB use in <class/hid/hid.h>, and USB use.
+struct Key {
+  Key(uint8_t modifier, uint8_t keycode)
+      : modifier(modifier), keycode(keycode) {}
+  uint8_t modifier = 0;  /// Bit mask of R/L GUI/Alt/Shift/Ctrl
+  uint8_t keycode = 0;   /// HID_KEY_XXX code
+};
 /// Sequence of keys. (Vector for ease of creation. Likely const static anyway.)
 using Keys = std::vector<Key>;
 
-/// Return the cursor position change from typing key(s): -n, 0, n.
+/// Return unmodified press of keycode
+Key Base(uint8_t keycode);
+/// Return left shifted press of keycode
+Key Shift(uint8_t keycode);
+
+/// Return the cursor position change from typing Key(s): -n, 0, n.
 //
 // For a simple model of the screen and a simple subset of Keys.
 //
@@ -29,14 +39,14 @@ using Keys = std::vector<Key>;
 // The goal doesn't include modeling the new text on screen.
 //
 // We only model these keys and the cursor motions they create.
-//  -   All printable characters ('_' to '~'), +1
+//  -   Printable keys a .. z, 1 .. 0, ' ' .. '/': +1
+//  -   Their shifted versions.
 //  -   Left arrow, -1
 //  -   Backspace, -1
 //  -   Delete, 0
 //  -   Right arrow, +1
 //
 // No other keys are modeled, including up/down, tab, shift, and escape.
-// Shifted letters get handled by Arduino by giving it a capital character.
 namespace key {
 
 /// Get one Key's cursor position delta.
