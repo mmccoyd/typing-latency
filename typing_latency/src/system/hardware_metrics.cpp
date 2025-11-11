@@ -126,41 +126,45 @@ void RunHardwareMetrics() {
      // It doesn't work to avoid syncing with the USB polling.
     board.println("Keyboard HID rough timing tests");
 
-    board.delay(impl::Milliseconds(5));
-    auto start = board.micros();
-    board.pressEsc();
-    board.print("  Pressing one key: ");
-    board.print(board.micros().count() - start.count());
-    board.println(" us.");
+    board.type_metrics_report();
+    board.type_metrics_report();
+    board.type_metrics_report();
 
-    board.delay(impl::Milliseconds(5));
-    start = board.micros();
-    board.releaseEsc();
-    board.print("  Releasing one key: ");
-    board.print(board.micros().count() - start.count());
-    board.println(" us.");
-
-    board.delay(impl::Milliseconds(5));
-    start = board.micros();
-    board.pressEsc();
-    board.releaseEsc();
-    board.print("  Pressing and releasing one key: ");
-    board.print(board.micros().count() - start.count());
-    board.println(" us.");
-
-    board.delay(impl::Milliseconds(5));
-    start = board.micros();
-    board.writeEsc();
-    board.print("  Writing one key: ");
-    board.print(board.micros().count() - start.count());
-    board.println(" us.");
-
-    board.delay(impl::Milliseconds(5));
-    start = board.micros();
-    board.printEsc();
-    board.print("  Printing one key: ");
-    board.print(board.micros().count() - start.count());
-    board.println(" us.");
+    // board.delay(impl::Milliseconds(5));
+    // auto start = board.micros();
+    // board.pressEsc();
+    // board.print("  Pressing one key: ");
+    // board.print(board.micros().count() - start.count());
+    // board.println(" us.");
+    //
+    // board.delay(impl::Milliseconds(5));
+    // start = board.micros();
+    // board.releaseEsc();
+    // board.print("  Releasing one key: ");
+    // board.print(board.micros().count() - start.count());
+    // board.println(" us.");
+    //
+    // board.delay(impl::Milliseconds(5));
+    // start = board.micros();
+    // board.pressEsc();
+    // board.releaseEsc();
+    // board.print("  Pressing and releasing one key: ");
+    // board.print(board.micros().count() - start.count());
+    // board.println(" us.");
+    //
+    // board.delay(impl::Milliseconds(5));
+    // start = board.micros();
+    // board.writeEsc();
+    // board.print("  Writing one key: ");
+    // board.print(board.micros().count() - start.count());
+    // board.println(" us.");
+    //
+    // board.delay(impl::Milliseconds(5));
+    // start = board.micros();
+    // board.printEsc();
+    // board.print("  Printing one key: ");
+    // board.print(board.micros().count() - start.count());
+    // board.println(" us.");
   }
 
   board.println("== Hardware metrics end ==");

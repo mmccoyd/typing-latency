@@ -28,7 +28,7 @@ our::expected<void, bool> Sampler::Run() {
   if (probe_.separation_ < kSeparationNeeded) {
     board.type("Not enough brightness separation between A and B: ");
     probe_.TypeShort();
-    board.typeln();
+    board.type("\n");
     return our::make_unexpected(false);
   }
 

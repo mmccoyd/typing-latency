@@ -6,6 +6,10 @@
 #include <Adafruit_TinyUSB.h>
 #include <Arduino.h>     // The Arduino, that we wrap
 #include <ArduinoLog.h>  // Nicer logging to Serial
+#include <class/hid/hid.h>
+
+#include <array>
+#include <cstdio>
 
 #include "rgb_led.h"
 
@@ -94,21 +98,77 @@ size_t Board::write(char character) { return ::Serial.write(character); }
 
 // Keyboard
 
-size_t Board::type(int32_t val) { return 0; }
-size_t Board::type(const char* characters) { return 0; }
+namespace {
+uint8_t constexpr conv_table[128][2] = {HID_ASCII_TO_KEYCODE};
+uint8_t constexpr report_id = 0;
 
-size_t Board::typeln() { return 0; }
-size_t Board::typeln(int32_t val) { return 0; }
-size_t Board::typeln(const char* characters) { return 0; }
+/// Send keycode to HID. Press and release.
+void TypeKeycode(uint8_t keycode) {
+  uint8_t modifier = 0;
+  uint8_t keycode_[6] = {0};
+  keycode_[0] = keycode;
+  // Press
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardReport(report_id, modifier, keycode_);
+  // Release
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardRelease(0);
+}
 
-size_t Board::typechar(char character) { return 0; }
+/// Set keycode[0] to key_code for ascii input and send to HID
+///
+/// '\n' becomes HID_KEY_ENTER
+void TypeFromAscii(char ascii) {
+  auto idx = uint8_t{ascii};
+  uint8_t modifier = 0;
+  uint8_t keycode[6] = {0};
+  // Find modifier and key_code
+  if (conv_table[idx][0]) {
+    modifier = KEYBOARD_MODIFIER_LEFTSHIFT;
+  }
+  keycode[0] = conv_table[idx][1];
+  // Press
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardReport(report_id, modifier, keycode);
+  // Release
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardRelease(0);
+}
+}  // namespace
+
+size_t Board::typechar(char character) {
+  TypeFromAscii(character);
+  return 1;
+}
+
+size_t Board::type(int32_t val) {
+  std::array<char, 14> buf;
+  snprintf(buf.data(), buf.size(), "%ld", val);
+  return type(buf.data());
+}
+
+size_t Board::type(const char* characters) {
+  const char* ptr = characters;
+  for (; *ptr != '\0'; ++ptr) {
+    TypeFromAscii(*ptr);
+  }
+  return ptr - characters;
+}
 
 // Keyboard timing tests
 
-size_t Board::pressEsc() { return 0; }
-size_t Board::releaseEsc() { return 0; }
-size_t Board::printEsc() { return 0; }
-size_t Board::writeEsc() { return 0; }
+// size_t Board::pressEsc() { return 0; }
+// size_t Board::releaseEsc() { return 0; }
+// size_t Board::printEsc() { return 0; }
+// size_t Board::writeEsc() { return 0; }
 
 size_t Board::type_metrics_report() {
   uint8_t keycode[6] = {0};
