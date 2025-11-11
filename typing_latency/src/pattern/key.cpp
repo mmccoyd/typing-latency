@@ -3,53 +3,44 @@
 
 #include "key.h"
 
-// #include <Keyboard.h>
-
-#include <array>
+#include <class/hid/hid.h>
 
 namespace typing_latency_tester {
+
+Key Base(uint8_t keycode) { return {0, keycode}; }
+Key Shift(uint8_t keycode) { return {KEYBOARD_MODIFIER_LEFTSHIFT, keycode}; }
+
 namespace key {
 
-// Data for the Key to cursor motion mappings
-namespace {
-// Sentinel for unmodeled keys
-constexpr int sentinel = -999;
-// Helper to create array
-struct KeyMove {
-  const uint8_t key;
-  const int move;
-};
-// The non-printable ASCII keys that we model
-// constexpr auto key_moves = {
-// KeyMove{KEY_BACKSPACE, -1},
-// KeyMove{KEY_LEFT_ARROW, -1},
-// KeyMove{KEY_DELETE, 0},
-// KeyMove{KEY_RIGHT_ARROW, 1},
-// };
-// Map from Key to cursor move, implemented as array.
-const std::array<int, 256> key_map = [] {
-  std::array<int, 256> key_map;
-  // Sentinel for keys not modeled
-  key_map.fill(sentinel);
-  // Printable ASCII move +1
-  for (auto k = Key{' '}; k <= Key{'~'}; ++k) {
-    key_map[k] = 1;
-  }
-  // Other modeled keys, as above
-  // for (auto key : key_moves) {
-  //   key_map[key.key] = key.move;
-  // }
-  return key_map;
-}();
-}  // namespace
-
-// Access to above key to cursor move lookup array.
 our::expected<int, bool> GetDelta(Key key) {
-  const auto delta = key_map[key];
-  if (delta == sentinel) {
+  // Left shift is the only supported modifier
+  if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
     return our::unexpected<bool>(false);
   }
-  return delta;
+  // Normal keys move +1
+  auto keycode = key.keycode;
+  if ((HID_KEY_A <= keycode && keycode <= HID_KEY_0) ||
+      (HID_KEY_SPACE <= keycode && keycode <= HID_KEY_SLASH)) {
+    return 1;
+  }
+  // The remaining keys must not be shifted
+  if (key.modifier) {
+    return our::unexpected<bool>(false);
+  }
+  // Editing and movement keys
+  if (keycode == HID_KEY_ARROW_LEFT) {
+    return -1;
+  }
+  if (keycode == HID_KEY_BACKSPACE) {
+    return -1;
+  }
+  if (keycode == HID_KEY_DELETE) {
+    return 0;
+  }
+  if (keycode == HID_KEY_ARROW_RIGHT) {
+    return 1;
+  }
+  return our::unexpected<bool>(false);
 }
 
 our::expected<int, bool> GetDelta(const Keys& keys) {
