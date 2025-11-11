@@ -123,8 +123,7 @@ our::expected<Pattern, bool> PatternList::Next() {
   if (new_pattern) {
     board.type("Pattern '");
     board.type((*new_pattern).Name());
-
-    board.typeln("' selected.");
+    board.type("' selected.\n");
   }
   return new_pattern;
 }

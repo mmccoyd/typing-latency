@@ -66,22 +66,16 @@ class Board {
   // Keyboard
 
   // Keyboard
+  static size_t typechar(char character);
   static size_t type(int32_t val);
   static size_t type(const char* characters);
 
-  // Keyboard with line ending
-  static size_t typeln();
-  static size_t typeln(int32_t val);
-  static size_t typeln(const char* characters);
-
-  static size_t typechar(char character);
-
   // Keyboard timing tests
 
-  static size_t pressEsc();
-  static size_t releaseEsc();
-  static size_t printEsc();
-  static size_t writeEsc();
+  // static size_t pressEsc();
+  // static size_t releaseEsc();
+  // static size_t printEsc();
+  // static size_t writeEsc();
 
   static size_t type_metrics_report();
 

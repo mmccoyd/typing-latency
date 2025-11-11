@@ -21,10 +21,6 @@ void Setup() {
   board.Setup();
   board.color_starting();
 
-  // Logger init
-  log.noticeln("===================================");
-  log.noticeln("=== Begin Typing Latency Tester ===");
-
   impl::RunHardwareMetrics();
   pattern_list.Setup();
 
