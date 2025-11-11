@@ -11,7 +11,7 @@
 #include "pattern.h"
 
 namespace typing_latency_tester {
-// Holds available test patterns, provides current, advances to next
+// Holds the available test patterns, provides current, advances to next
 //
 // Use: By TypingLatencyTester
 class PatternList {
