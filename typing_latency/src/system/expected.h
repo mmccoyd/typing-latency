@@ -13,7 +13,7 @@
 #include <type_traits>
 #include <utility>
 
-#include "../board/board.h"
+#include "../board/error_out.h"
 
 namespace typing_latency_tester {
 namespace our {
@@ -118,27 +118,21 @@ class expected {
     if (has_value_) {
       return store_.value_;
     }
-    board.println("Program internal error in operator*(). Hanging.");
-    while (true) {
-    }
+    error_fatal("Program internal error in expected::operator*().");
   }
 
   T& value() const {
     if (has_value_) {
       return store_.value_;
     }
-    board.println("Program internal error in value(). Hanging.");
-    while (true) {
-    }
+    error_fatal("Program internal error in expected::value().");
   }
 
   E& error() const {
     if (!has_value_) {
       return store_.error_;
     }
-    board.println("Program internal error in error(). Hanging.");
-    while (true) {
-    }
+    error_fatal("Program internal error in expected::error().");
   }
 
  private:
@@ -172,17 +166,13 @@ class expected<void, E> {
 
   void operator*() const {
     if (has_error_) {
-      board.println("Program internal error in operator*(). Hanging.");
-      while (true) {
-      }
+      error_fatal("Program internal error in expected::operator*().");
     }
   }
 
   void value() const {
     if (has_error_) {
-      board.println("Program internal error in value(). Hanging.");
-      while (true) {
-      }
+      error_fatal("Program internal error in expected::value().");
     }
   }
 
@@ -190,9 +180,7 @@ class expected<void, E> {
     if (has_error_) {
       return error_;
     }
-    board.println("Program internal error in error(). Hanging.");
-    while (true) {
-    }
+    error_fatal("Program internal error in expected::error().");
   }
 
  private:
