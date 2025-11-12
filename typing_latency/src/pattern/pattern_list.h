@@ -1,4 +1,4 @@
-// Available test patterns
+// Available latency testing patterns
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -11,18 +11,18 @@
 #include "pattern.h"
 
 namespace typing_latency_tester {
-// Holds the available test patterns, provides current, advances to next
+/// The available latency testing patterns, provides current, advances to next
 //
 // Use: By TypingLatencyTester
 class PatternList {
  public:
-  // Construct with empty patterns list
+  /// Construct with empty patterns list
   PatternList() = default;
 
-  // Load and validate patterns in .cpp, log errors to Serial
+  /// Load and validate patterns in .cpp, log errors to Serial
   void Setup();
 
-  // Return current pattern
+  /// Return current pattern
   our::expected<Pattern, bool> Current() const {
     if (!patterns_.empty()) {
       return patterns_[current_];
@@ -31,7 +31,7 @@ class PatternList {
     }
   }
 
-  // Cycle to, log to Keyboard, and return next pattern
+  /// Cycle to, log to Keyboard, and return next pattern
   our::expected<Pattern, bool> Next();
 
  private:
