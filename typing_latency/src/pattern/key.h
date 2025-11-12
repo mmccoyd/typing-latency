@@ -6,6 +6,7 @@
 #ifndef TYPING_LATENCY_SRC_PATTERN_KEY_H_
 #define TYPING_LATENCY_SRC_PATTERN_KEY_H_
 
+#include <cstdint>
 #include <vector>
 
 #include "../system/expected.h"
