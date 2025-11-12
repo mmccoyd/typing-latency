@@ -41,7 +41,6 @@ const std::vector<Pattern> pattern_candidates = {
         },                                            // A from B
         {Base(HID_KEY_SPACE), Base(HID_KEY_SPACE)}},  // sensor from A
 
-    /*
     // hash1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
     // '|<CR>'   -- Assumed start of cursor and sensor, in line area used
@@ -54,8 +53,8 @@ const std::vector<Pattern> pattern_candidates = {
             "good for bar or under cursor.",  //
             {},                               // clear and at sensor
             {},                               // A from sensor
-            {'#'},                            // B from A
-            {KEY_BACKSPACE},                  // A from B
+            {Shift(HID_KEY_3)},               // B from A
+            {Base(HID_KEY_BACKSPACE)},        // A from B
             {}},                              // sensor from A
 
     // space1: simplest, one char, nothing after it
@@ -70,8 +69,8 @@ const std::vector<Pattern> pattern_candidates = {
             "good for solid block cursor.",  //
             {},                              // clear and at sensor
             {},                              // A from sensor
-            {' '},                           // B from A
-            {KEY_BACKSPACE},                 // A from B
+            {Base(HID_KEY_SPACE)},           // B from A
+            {Base(HID_KEY_BACKSPACE)},       // A from B
             {}},                             // sensor from A
 
     // space3: simple, nothing after it
@@ -82,13 +81,14 @@ const std::vector<Pattern> pattern_candidates = {
     // '   █<CR>' B - from A
     // ' █<CR>'   A - from B
     // ' █<CR>'   sensor - from A finishing
-    Pattern{"space3",                        //
-            "good for solid block cursor.",  //
-            {KEY_BACKSPACE, ' '},            // clear and at sensor
-            {},                              // A from sensor
-            {' ', ' '},                      // B from A
-            {KEY_BACKSPACE, KEY_BACKSPACE},  // A from B
-            {}},                             // sensor from A
+    Pattern{
+        "space3",                                        //
+        "good for solid block cursor.",                  //
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_SPACE)},  // clear and at sensor
+        {},                                              // A from sensor
+        {Base(HID_KEY_SPACE), Base(HID_KEY_SPACE)},      // B from A
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE)},  // A from B
+        {}},                                                 // sensor from A
 
     // drag3: Drag block characters in front of sensor by deleting
     // pre: assumes we manually added some block chars past the cursor
@@ -100,13 +100,15 @@ const std::vector<Pattern> pattern_candidates = {
     // '   _ ███<CR>'   sensor - from A finishing (noop)
     Pattern{"drag3",                                      //
             "hightest contrast for pipe or bar cursor.",  //
-            {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE, ' ', ' ',
-             ' '},  // clear and at sensor
-            {},     // A from sensor
-            {KEY_BACKSPACE, KEY_BACKSPACE, KEY_BACKSPACE},  // B from A
-            {' ', ' ', ' '},                                // A from B
-            {}},                                            // sensor from A
-    */
+            {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
+             Base(HID_KEY_BACKSPACE), Base(HID_KEY_SPACE), Base(HID_KEY_SPACE),
+             Base(HID_KEY_SPACE)},  // clear and at sensor
+            {},                     // A from sensor
+            {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
+             Base(HID_KEY_BACKSPACE)},  // B from A
+            {Base(HID_KEY_SPACE), Base(HID_KEY_SPACE),
+             Base(HID_KEY_SPACE)},  // A from B
+            {}},                    // sensor from A
 };
 
 void PatternList::Setup() {
