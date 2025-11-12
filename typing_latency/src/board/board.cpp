@@ -102,23 +102,6 @@ namespace {
 uint8_t constexpr conv_table[128][2] = {HID_ASCII_TO_KEYCODE};
 uint8_t constexpr report_id = 0;
 
-/// Send keycode to HID. Press and release.
-void TypeKeycode(uint8_t keycode) {
-  uint8_t modifier = 0;
-  uint8_t keycode_[6] = {0};
-  keycode_[0] = keycode;
-  // Press
-  while (!usb_hid.ready()) {
-    TinyUSBDevice.task();
-  }
-  usb_hid.keyboardReport(report_id, modifier, keycode_);
-  // Release
-  while (!usb_hid.ready()) {
-    TinyUSBDevice.task();
-  }
-  usb_hid.keyboardRelease(0);
-}
-
 /// Set keycode[0] to key_code for ascii input and send to HID
 ///
 /// '\n' becomes HID_KEY_ENTER
@@ -161,6 +144,22 @@ size_t Board::type(const char* characters) {
     TypeFromAscii(*ptr);
   }
   return ptr - characters;
+}
+
+size_t Board::TypeKey(const Key& key) {
+  uint8_t keycode[6] = {0};
+  keycode[0] = key.keycode;
+  // Press
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardReport(report_id, key.modifier, keycode);
+  // Release
+  while (!usb_hid.ready()) {
+    TinyUSBDevice.task();
+  }
+  usb_hid.keyboardRelease(0);
+  return 1;
 }
 
 // Keyboard timing tests
