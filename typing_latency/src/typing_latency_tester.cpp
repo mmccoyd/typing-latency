@@ -19,19 +19,15 @@ PatternList pattern_list = PatternList();
 
 void Setup() {
   board.Setup();
-  board.color_starting();
 
   impl::RunHardwareMetrics();
   pattern_list.Setup();
 
   board.delay(impl::Milliseconds(500));
-  board.color_ready();
 }
 
-void ButtonSecondPressed() { pattern_list.Next(); }
-
 void ButtonMainPressed() {
-  log.traceln("-- Button main pressed start --");
+  log.traceln("-- Button main: start --");
   auto pattern = pattern_list.Current();
   if (pattern) {
     Sampler sampler = Sampler(*pattern);
@@ -42,9 +38,14 @@ void ButtonMainPressed() {
       report::SendSerialReport(sampler);
     }
   }
-  log.traceln("-- Button main pressed end --");
+  log.traceln("-- Button main: end --");
 }
 
-// Static instance of Logger connected to the serial device
-// Logger Log(Serial);
+void ButtonSecondPressed() {
+  log.traceln("-- Button second: start --");
+  pattern_list.Next();
+  // board.type_metrics_report();
+  log.traceln("-- Button second: end --");
+}
+
 }  // namespace typing_latency_tester

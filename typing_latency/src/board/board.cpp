@@ -23,7 +23,7 @@ Adafruit_USBD_HID usb_hid;
 
 // Setup
 bool Board::Setup() {
-  rgb_led::Setup(0x00200000u);  // Red
+  rgb_led::Setup(0x00101000u);  // Yellow
 
   // HID: Keyboard setup
   usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);  // for say grub
