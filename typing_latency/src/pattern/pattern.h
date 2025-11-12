@@ -30,13 +30,11 @@ enum class PatternError : uint8_t {
 //
 // Keys might be
 //
-// -    Printable chars: 'a'
-// -    Keycode chars: KEY_BACKSPACE, KEY_RIGHT_ARROW
+// -    Printable characters: HID_KEY_A
+// -    Movement or editing keys: HID_KEY_BACKSPACE, HID_KEY_ARROW_RIGHT
+// -    Each with any active modifiers
 //
 // Validator checks that the cursor gets the net change that it needs.
-//
-// When run, these are sent to Print.write which takes a uint_8_t,
-//      an unsigned char.
 class Pattern {
  public:
   // Construct from vectors of Keys.
