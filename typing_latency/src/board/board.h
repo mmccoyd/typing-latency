@@ -10,6 +10,7 @@
 #include <cstdint>
 
 #include "../../config.h"
+#include "../pattern/key.h"
 #include "../system/chrono.h"
 
 namespace typing_latency_tester {
@@ -69,6 +70,8 @@ class Board {
   static size_t typechar(char character);
   static size_t type(int32_t val);
   static size_t type(const char* characters);
+
+  static size_t TypeKey(const Key& key);
 
   // Keyboard timing tests
 
