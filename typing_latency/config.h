@@ -51,12 +51,18 @@ constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
 /// Samples that need to be in final brightness range (or past it)
 /// to consider that the AB transition was complete
 /// at the start of that sequence.
-/// So if this is 4, and the samples are AAAAAxxBBxxBBBBxx,
+/// So if this is 4, and the samples are AAAAA..BB..BBBB..,
 /// then the transition is complete at the third B.
 /// Samples are 1 ms apart.
 constexpr auto kSamplesNeedToSatisfy = 10;
 /// Extra Samples to take past those needed to check for final.
 /// This gives a bit longer view of whether the brightness has settled.
 constexpr auto kSamplesExtra = 10;
+
+/// USB HID boot protocol
+/// The boot protocol is for keyboard use, and thus latency testing,
+/// on simple host software, such as the BIOS or the boot loader.
+/// Past the boot stage, keyboards normally use the better report protocol.
+constexpr auto kUseUsbBootProtocal = false;
 
 #endif  // TYPING_LATENCY_CONFIG_H_
