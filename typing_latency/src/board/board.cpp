@@ -11,6 +11,7 @@
 #include <array>
 #include <cstdio>
 
+#include "../../config.h"
 #include "rgb_led.h"
 
 namespace typing_latency_tester {
@@ -26,8 +27,10 @@ bool Board::Setup() {
   rgb_led::Setup(0x00101000u);  // Yellow
 
   // HID: Keyboard setup
-  usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);  // for say grub
-  usb_hid.setPollInterval(1);
+  if (kUseUsbBootProtocal) {  // to test on bios or grub
+    usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
+  }
+  usb_hid.setPollInterval(1);  // 1 KHz polling interval
   usb_hid.setReportDescriptor(desc_hid_report, sizeof(desc_hid_report));
   usb_hid.setStringDescriptor("Typing latency tester");
   usb_hid.begin();
