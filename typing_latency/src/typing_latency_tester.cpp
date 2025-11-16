@@ -9,6 +9,7 @@
 #include "report/report.h"
 #include "sampler.h"
 #include "system/chrono.h"
+// #include "system/free_memory.h"
 #include "system/hardware_metrics.h"
 
 namespace typing_latency_tester {
@@ -43,8 +44,21 @@ void ButtonMainPressed() {
 
 void ButtonSecondPressed() {
   log.traceln("-- Button second: start --");
+
+  // Benchmark the USB HID queuing times, as we are typing anyway.
+  // Should move to internal to Type string, with an argument flag
+  // impl::FreeMemorySerialPrint();  // Shows 25k free
+  board.print("HID queuing times: ");
+  board.type_metrics_report();  // BUG: Runs fine here, but ...
+
+  // Switch pattern
+  // impl::FreeMemorySerialPrint();
   pattern_list.Next();
-  // board.type_metrics_report();
+
+  // impl::FreeMemorySerialPrint();
+  // board.type_metrics_report();  // BUG: SAMD21 hangs, RP2040 fine
+
+  // impl::FreeMemorySerialPrint();  // Shows 25k free
   log.traceln("-- Button second: end --");
 }
 
