@@ -167,17 +167,12 @@ size_t Board::TypeKey(const Key& key) {
 
 // Keyboard timing tests
 
-// size_t Board::pressEsc() { return 0; }
-// size_t Board::releaseEsc() { return 0; }
-// size_t Board::printEsc() { return 0; }
-// size_t Board::writeEsc() { return 0; }
-
 size_t Board::type_metrics_report() {
   uint8_t keycode[6] = {0};
   keycode[0] = HID_KEY_A;
   keycode[1] = HID_KEY_B;
   keycode[2] = HID_KEY_C;
-  keycode[3] = HID_KEY_D;
+  keycode[3] = HID_KEY_SPACE;  // To be nice to anything typed after this
 
   const auto wait_pre{::micros()};
   while (!usb_hid.ready()) {
