@@ -3,10 +3,13 @@
 
 #include "rgb_led.h"
 
+#include "../../config.h"
+
 // Cores beyond Adafruit support a NeoPixel or compatible,
 // so enable it generally.
+#ifdef HAVE_NEOPIXEL
 #include <Adafruit_NeoPixel.h>
-#define HAVE_NEOPIXEL
+#endif
 
 namespace typing_latency_tester {
 namespace rgb_led {
@@ -22,6 +25,8 @@ void Setup(uint32_t color) {
 #ifdef HAVE_NEOPIXEL
   pixels.begin();  // initialize the pixel
   Color(color);
+#else
+  (void)color;
 #endif
 }
 
@@ -29,6 +34,8 @@ void Color(uint32_t color) {
 #ifdef HAVE_NEOPIXEL
   pixels.setPixelColor(0, color);
   pixels.show();
+#else
+  (void)color;
 #endif
 }
 }  // namespace rgb_led
