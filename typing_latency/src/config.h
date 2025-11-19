@@ -6,36 +6,44 @@
 #ifndef TYPING_LATENCY_SRC_CONFIG_H_
 #define TYPING_LATENCY_SRC_CONFIG_H_
 
-// Only one board configurations should be uncommented below.
+// ================================
+// === Board pin configuration  ===
+// ================================
+
 // Adjust the pin definitions for the board you use and how you wired it.
+//
+// If you add a new board, add a new ARDUINO_XXX section
+// with the appropriate board pins and specifics.
+//
+// For Arduino IDE builds, selecting a board under Tools | Board will set
+// the appropriate ARDUINO_XXX and thus the proper pin assignments.
+//
+// For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
-// RGB LED: PIN_NEOPIXEL is defined by both the
-// Adafruit QT Py and Sparkfun ProMicro RP2040 cores,
-// so colored LED status should work on both.
-
-// ===
-// Adafruit QT Py M0
+#ifdef ARDUINO_QTPY_M0
 constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
 constexpr auto kButtonMainPin = 7;    // by the corner
 constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
 #define HAVE_NEOPIXEL
+#endif
 
-// ===
-// Sparkfun Pro Micro RP2040
-// constexpr auto kSensorPin = 26;       // "A0"
-// constexpr auto kButtonMainPin = 9;    // by the corner
-// constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
-// #define HAVE_NEOPIXEL
+#ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
+constexpr auto kSensorPin = 26;       // "A0"
+constexpr auto kButtonMainPin = 9;    // by the corner
+constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
+#define HAVE_NEOPIXEL
+#endif
 
-// ===
-// Pico 2W RP2350
-// constexpr auto kSensorPin = 27;        // "A1"
-// constexpr auto kButtonMainPin = 14;    // by the corner
-// constexpr auto kButtonSecondPin = 12;  // more tucked in, so secondary
+#ifdef ARDUINO_RASPBERRY_PI_PICO_2W
+constexpr auto kSensorPin = 27;        // "A1"
+constexpr auto kButtonMainPin = 14;    // by the corner
+constexpr auto kButtonSecondPin = 12;  // more tucked in, so secondary
+#endif                                 // ARDUINO_RASPBERRY_PI_PICO_2W
 
 // ====================================
 // === System parameters below here ===
 // ====================================
+
 // Usually these don't need to be changed to adapt to a new board.
 
 /// Samples that need to be in final brightness range (or past it)
