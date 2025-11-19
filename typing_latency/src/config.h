@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_CONFIG_H_
-#define TYPING_LATENCY_CONFIG_H_
+#ifndef TYPING_LATENCY_SRC_CONFIG_H_
+#define TYPING_LATENCY_SRC_CONFIG_H_
 
 // Only one board configurations should be uncommented below.
 // Adjust the pin definitions for the board you use and how you wired it.
@@ -55,4 +55,4 @@ constexpr auto kSamplesExtra = 10;
 /// Past the boot stage, keyboards normally use the better report protocol.
 constexpr auto kUseUsbBootProtocal = false;
 
-#endif  // TYPING_LATENCY_CONFIG_H_
+#endif  // TYPING_LATENCY_SRC_CONFIG_H_

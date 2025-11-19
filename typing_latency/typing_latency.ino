@@ -6,7 +6,7 @@
 #define BOUNCE_LOCK_OUT
 #include <Bounce2.h>     // Debounce library for button input
 
-#include "config.h"
+#include "src/config.h"
 #include "src/typing_latency_tester.h"
 
 // Button states

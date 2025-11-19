@@ -11,7 +11,7 @@
 #include <array>
 #include <cstdio>
 
-#include "../../config.h"
+#include "../config.h"
 #include "rgb_led.h"
 
 namespace typing_latency_tester {
