@@ -1,9 +1,15 @@
 // Report typing latency between queuing USB and screen brightness changing
 //
+// This is the main file when using Arduino IDE.
+// For PlatformIO, the main file is src/main.cpp.
+// They should be nearly identical.
+//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
+#ifndef PLATFORMIO
 #define BOUNCE_LOCK_OUT
+#include <Arduino.h>
 #include <Bounce2.h>     // Debounce library for button input
 
 #include "src/config.h"
@@ -43,3 +49,4 @@ void loop() {
     typing_latency_tester::ButtonSecondPressed();
   }
 }
+#endif  // Not PLATFORMIO
