@@ -9,7 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "../../config.h"
+#include "../config.h"
 #include "../pattern/key.h"
 #include "../system/chrono.h"
 
