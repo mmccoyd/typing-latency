@@ -1,0 +1,60 @@
+# Build firmware with current settings
+---
+name: PlatformIO CI
+
+on: [push]
+
+env:
+  pio_root: ./typing_latency
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Checkout utils/uf2conv.py from uf2 repo
+        uses: actions/checkout@v6
+        with:
+          repository: microsoft/uf2
+          sparse-checkout: |
+            utils
+          path: ms_uf2
+
+      - name: Debug - list root tree
+        run: tree -L 3
+
+      - name: Install PlatformIO Core
+        run: pip install --upgrade platformio
+
+      - name: Build PlatformIO Project
+        run: pio run --project-dir ${{ env.pio_root }}
+
+      - name: Debug - list build tree
+        run: tree -L 2 ${{ env.pio_root }}/.pio/build/
+
+      - name: Convert QT PY .bin to .uf2
+        run: |
+          QT_FILE=${{ env.pio_root }}/.pio/build/adafruit_qt_py_m0/firmware
+          CONV="python ./ms_uf2/utils/uf2conv.py"
+          # QT Py M0 (SAMD21) has base address 0x2000 (8k bootloader offset)
+          # and family ID 0xADA52840 (for Adafruit SAMD boards)
+          ${CONV} ${QT_FILE}.bin -c -b 0x2000 -f 0xADA52840 -o ${QT_FILE}.uf2
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-artifacts
+          path: |
+            ${{ env.pio_root }}/.pio/build/*/*.bin
+            ${{ env.pio_root }}/.pio/build/*/*.uf2
