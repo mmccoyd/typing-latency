@@ -1,20 +1,23 @@
 // Report typing latency between queuing USB and screen brightness changing
 //
+// This is the main file when using Arduino IDE.
+// For PlatformIO, the main file is src/main.cpp.
+// They should be nearly identical.
+//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
+#ifndef PLATFORMIO
 #define BOUNCE_LOCK_OUT
+#include <Arduino.h>
 #include <Bounce2.h>     // Debounce library for button input
 
-#include "config.h"
+#include "src/config.h"
 #include "src/typing_latency_tester.h"
-#include "src/unit_test/unit_test.h"
 
 // Button states
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
-// Unit tests to check pattern definitions
-auto unit_tests = typing_latency_tester::UnitTests();
 
 void setup() {
   typing_latency_tester::Setup();
@@ -29,8 +32,6 @@ void setup() {
 }
 
 void loop() {
-  unit_tests.Run();
-
   // Serial: Not all cores have built in support
   #ifdef TINYUSB_NEED_POLLING_TASK
   // Manual call tud_task since it isn't called by Core's background
@@ -48,3 +49,4 @@ void loop() {
     typing_latency_tester::ButtonSecondPressed();
   }
 }
+#endif  // Not PLATFORMIO

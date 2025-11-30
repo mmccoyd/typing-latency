@@ -3,7 +3,7 @@
 
 #include "rgb_led.h"
 
-#include "../../config.h"
+#include "../config.h"
 
 // Cores beyond Adafruit support a NeoPixel or compatible,
 // so enable it generally.
