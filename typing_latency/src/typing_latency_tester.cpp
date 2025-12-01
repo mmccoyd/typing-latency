@@ -28,7 +28,7 @@ void Setup() {
 }
 
 void ButtonMainPressed() {
-  log.traceln("-- Button main: start --");
+  log::traceln("-- Button main: start --");
   auto pattern = pattern_list.Current();
   if (pattern) {
     Sampler sampler = Sampler(*pattern);
@@ -39,11 +39,11 @@ void ButtonMainPressed() {
       report::SendSerialReport(sampler);
     }
   }
-  log.traceln("-- Button main: end --");
+  log::traceln("-- Button main: end --");
 }
 
 void ButtonSecondPressed() {
-  log.traceln("-- Button second: start --");
+  log::traceln("-- Button second: start --");
 
   // Benchmark the USB HID queuing times, as we are typing anyway.
   // Should move to internal to Type string, with an argument flag
@@ -59,7 +59,7 @@ void ButtonSecondPressed() {
   // board.type_metrics_report();  // BUG: SAMD21 hangs, RP2040 fine
 
   // impl::FreeMemorySerialPrint();  // Shows 25k free
-  log.traceln("-- Button second: end --");
+  log::traceln("-- Button second: end --");
 }
 
 }  // namespace typing_latency_tester

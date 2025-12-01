@@ -18,7 +18,7 @@ constexpr int kSeparationNeeded = 3;
 }
 
 our::expected<void, bool> Sampler::Run() {
-  log.traceln("--- Run start ---");
+  log::traceln("--- Run start ---");
   board.println("\nLatency measure start");
 
   // Create probe with sample of patterns A and B brightness ranges.
