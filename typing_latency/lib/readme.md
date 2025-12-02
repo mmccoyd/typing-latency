@@ -1,22 +1,31 @@
 # Readme: Library code
 
-`lib/` splits code based on its machine dependences,
-    to make host and device based testing easier.
-The below compile as separate libraries, to be used by `src/`.
+`lib/` holds the core of the firmware.
 
--   tlt_common
-    -   Can run on either arduino or host,
-        or has simple include guards to achieve that.
-    -   Includes from it can pull from the other two,
-        controlled by `platforio.ini`.
+`tlt_common` is most of the code and is complied for both
+    Arduino microcontrollers and for the host development/test machine.
+Includes from it can pull from the below two, controlled by `platforio.ini`.
 
--   tlt_arduino
-    -   Arduino specific code
-    -   That would be messy to split with `#ifdef`'s if in tlt_common.
--   tlt_host
-    -   A version of tlt_arduino that can build on the host development machine,
-        often just a fake.
+`tlt_arduino` and `tlt_host` are compiled just for the Arduino or host
+    machines.
 
-For files included from either of tlt_arduino or tlt_host,
-which of the two the file comes form is determined by the`platformio.ini`,
-not the including source file.
+For files included from either of `tlt_arduino` or `tlt_host`,
+where the file comes from is determined by current environment set in 
+`platformio.ini`, not the including source file.
+
+## Dual Arduino and Native implementations
+
+The microcontroller vs test-host machine differences are limited to a few files
+    with two implementations, one for Arduino and one for the
+    testing host machine.
+
+-   Fully split between `tlt_arduino` and `tlt_host`
+    -   `board/board` for mostly the Serial and Keyboard outputs.
+-   In `tlt_common` but with `#ifdef`s within the `.cpp`
+    -   For different back ends
+        -   `board/log`
+        -   `board/rgb_led`
+        -   `system/free_memory`
+    -   For different locations of the TinyUSB key code defining include file
+        -   `pattern/key`
+        -   `pattern/pattern_list`
