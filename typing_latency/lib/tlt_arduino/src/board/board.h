@@ -9,9 +9,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "../config.h"
-#include "../pattern/key.h"
-#include "../system/chrono.h"
+#include "config.h"
+#include "pattern/key.h"
+#include "system/chrono.h"
 
 namespace typing_latency_tester {
 namespace impl {

@@ -17,6 +17,8 @@ namespace typing_latency_tester {
 /// -   Red blinking (or solid) led
 ///
 /// Structurally separate from board/board.h to stop dependency loops.
+///
+/// On native platform, hangs right away.
 [[noreturn]] void error_fatal(const char* msg);
 
 }  // namespace typing_latency_tester

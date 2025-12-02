@@ -8,8 +8,8 @@
 
 #include <array>
 
-#include "../sampler.h"
-#include "../system/chrono.h"
+#include "sampler.h"
+#include "system/chrono.h"
 
 namespace typing_latency_tester {
 namespace report {

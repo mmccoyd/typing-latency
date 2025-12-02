@@ -6,7 +6,7 @@
 #include <climits>
 #include <cstdio>
 
-#include "../config.h"
+#include "config.h"
 
 namespace typing_latency_tester {
 

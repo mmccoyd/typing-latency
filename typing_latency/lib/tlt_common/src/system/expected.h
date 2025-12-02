@@ -13,7 +13,7 @@
 #include <type_traits>
 #include <utility>
 
-#include "../board/error_out.h"
+#include "board/error_out.h"
 
 namespace typing_latency_tester {
 namespace our {

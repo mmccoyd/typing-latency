@@ -3,7 +3,7 @@
 
 #include "free_memory.h"
 
-#include "../board/board.h"
+#include "board/board.h"
 
 namespace typing_latency_tester {
 namespace impl {

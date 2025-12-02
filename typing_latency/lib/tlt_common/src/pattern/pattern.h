@@ -9,8 +9,8 @@
 #include <cstdint>
 #include <utility>
 
-#include "../system/expected.h"
 #include "key.h"
+#include "system/expected.h"
 
 namespace typing_latency_tester {
 

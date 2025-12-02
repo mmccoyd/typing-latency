@@ -3,6 +3,8 @@
 // In separate files just to remove the conditional
 // compilation clutter from the main board file.
 //
+// On native platform does nothing.
+//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 

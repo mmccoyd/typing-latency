@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "../system/expected.h"
+#include "system/expected.h"
 
 namespace typing_latency_tester {
 

@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "../board/board.h"
+#include "board/board.h"
 #include "key.h"
 
 namespace typing_latency_tester {

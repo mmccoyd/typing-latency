@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <array>
 
-#include "../board/board.h"
+#include "board/board.h"
 
 namespace typing_latency_tester {
 
