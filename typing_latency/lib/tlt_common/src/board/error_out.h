@@ -18,7 +18,7 @@ namespace typing_latency_tester {
 ///
 /// Structurally separate from board/board.h to stop dependency loops.
 ///
-/// On native platform, hangs right away.
+/// On native platform, prints "Fatal: " plus message and exits.
 [[noreturn]] void error_fatal(const char* msg);
 
 }  // namespace typing_latency_tester
