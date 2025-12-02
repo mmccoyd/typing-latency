@@ -61,13 +61,14 @@ auto entered_second_death = false;
 
 #else  // Native platform
 
+#include <cstdio>
+#include <cstdlib>
+
 namespace typing_latency_tester {
 
 [[noreturn]] void error_fatal(const char* msg) {
-  // Just hang
-  while (true) {
-    // hang
-  }
+  printf("Fatal: %s\n", msg);
+  exit(1);
 }
 
 }  // namespace typing_latency_tester
