@@ -7,8 +7,8 @@
 // hash 0083982s3 Jun 2, 2023
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_SYSTEM_FREE_MEMORY_H_
-#define TYPING_LATENCY_SRC_SYSTEM_FREE_MEMORY_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
 
 namespace typing_latency_tester {
 namespace impl {
@@ -21,4 +21,4 @@ void FreeMemorySerialPrint();
 
 }  // namespace impl
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_SYSTEM_FREE_MEMORY_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_

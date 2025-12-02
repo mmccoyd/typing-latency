@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_PATTERN_KEY_H_
-#define TYPING_LATENCY_SRC_PATTERN_KEY_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 
 #include <cstdint>
 #include <vector>
@@ -58,4 +58,4 @@ our::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_PATTERN_KEY_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_

@@ -6,8 +6,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_SYSTEM_EXPECTED_H_
-#define TYPING_LATENCY_SRC_SYSTEM_EXPECTED_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_
 
 #include <new>
 #include <type_traits>
@@ -195,4 +195,4 @@ unexpected<typename std::decay<E>::type> make_unexpected(E&& e) {
 }
 }  // namespace our
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_SYSTEM_EXPECTED_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_

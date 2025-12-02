@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
-#define TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_TYPING_LATENCY_TESTER_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_TYPING_LATENCY_TESTER_H_
 
 // Orchestrates the whole process when requested by the .ino file.
 // Use: At global scope in sketch .ino
@@ -20,4 +20,4 @@ void ButtonMainPressed();
 void ButtonSecondPressed();
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_TYPING_LATENCY_TESTER_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_TYPING_LATENCY_TESTER_H_
