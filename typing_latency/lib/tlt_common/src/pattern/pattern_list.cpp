@@ -3,7 +3,11 @@
 
 #include "pattern_list.h"
 
+#ifdef ARDUINO
 #include <class/hid/hid.h>
+#else
+#include "extern/hid.h"
+#endif
 
 #include <algorithm>
 #include <vector>

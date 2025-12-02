@@ -3,7 +3,11 @@
 
 #include "key.h"
 
+#ifdef ARDUINO
 #include <class/hid/hid.h>
+#else
+#include "extern/hid.h"
+#endif
 
 namespace typing_latency_tester {
 

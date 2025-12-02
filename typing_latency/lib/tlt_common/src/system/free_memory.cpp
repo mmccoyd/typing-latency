@@ -16,6 +16,8 @@ extern char* __brkval;
 #endif  // __arm__
 
 int FreeMemory() {
+#ifdef ARDUINO
+
   char top;
 #ifdef __arm__
   return &top - reinterpret_cast<char*>(sbrk(0));
@@ -24,6 +26,10 @@ int FreeMemory() {
 #else   // __arm__
   return __brkval ? &top - __brkval : &top - __malloc_heap_start;
 #endif  // __arm__
+
+#else
+  return 32000;  // Dummy value for native builds
+#endif
 }
 
 void FreeMemorySerialPrint() {
