@@ -11,12 +11,14 @@
 namespace typing_latency_tester {
 namespace impl {
 
-/// Milliseconds uint32_t std::chrono::duration specialization
-// To match the storage Arduino returns and expects for milliseconds
+/// Milliseconds duration specialization of std::chrono::duration as int32
+///
+/// Matching Arduino milliseconds int32 instead of normal C++ int45
 using Milliseconds = std::chrono::duration<uint32_t, std::milli>;
 
-/// Microseconds uint32_t std::chrono::duration specialization
-// To match the storage Arduino returns and expects for microseconds
+/// Microseconds duration specialization of std::chrono::duration as int32
+///
+/// Matching Arduino microseconds int32 instead of normal C++ int55
 using Microseconds = std::chrono::duration<uint32_t, std::micro>;
 
 }  // namespace impl

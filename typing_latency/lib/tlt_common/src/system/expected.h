@@ -9,7 +9,6 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_
 
-#include <new>
 #include <type_traits>
 #include <utility>
 

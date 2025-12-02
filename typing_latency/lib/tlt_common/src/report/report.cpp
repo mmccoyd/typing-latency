@@ -4,6 +4,7 @@
 #include "report.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 
 namespace typing_latency_tester {
