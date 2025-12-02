@@ -7,8 +7,6 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 
 #include <algorithm>
-#include <array>
-#include <cstdio>
 #include <cstring>
 
 #include "board/board.h"

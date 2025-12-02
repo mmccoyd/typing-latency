@@ -7,13 +7,11 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SAMPLER_H_
 
 #include <array>
-#include <functional>
 
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
 #include "util/sample_array.h"
-#include "util/util.h"
 
 namespace typing_latency_tester {
 
