@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_SYSTEM_CHRONO_H_
-#define TYPING_LATENCY_SRC_SYSTEM_CHRONO_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_
 
 #include <chrono>
 
@@ -30,4 +30,4 @@ impl::Microseconds operator"" _us(
     unsigned long long value);  // NOLINT(runtime/int), has to be long long
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_SYSTEM_CHRONO_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_

@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_REPORT_REPORT_H_
-#define TYPING_LATENCY_SRC_REPORT_REPORT_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 
 #include <array>
 
@@ -33,4 +33,4 @@ constexpr auto kHistLen = 30lu;
 
 }  // namespace report
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_REPORT_REPORT_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_

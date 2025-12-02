@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_BOARD_BOARD_H_
-#define TYPING_LATENCY_SRC_BOARD_BOARD_H_
+#ifndef TYPING_LATENCY_LIB_TLT_ARDUINO_SRC_BOARD_BOARD_H_
+#define TYPING_LATENCY_LIB_TLT_ARDUINO_SRC_BOARD_BOARD_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -76,4 +76,4 @@ class Board {
 extern impl::Board board;
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_BOARD_BOARD_H_
+#endif  // TYPING_LATENCY_LIB_TLT_ARDUINO_SRC_BOARD_BOARD_H_

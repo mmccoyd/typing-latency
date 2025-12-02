@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_PATTERN_PATTERN_LIST_H_
-#define TYPING_LATENCY_SRC_PATTERN_PATTERN_LIST_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 
 #include <vector>
 
@@ -40,4 +40,4 @@ class PatternList {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_PATTERN_PATTERN_LIST_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_

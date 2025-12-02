@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
-#define TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
 #include "../system/chrono.h"
 
@@ -37,4 +37,4 @@ class Sample {
   int mad_{0};
 };
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_SRC_UTIL_SAMPLE_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_

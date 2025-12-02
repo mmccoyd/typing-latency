@@ -27,8 +27,8 @@
 // Below snippets are from tinyusb stack hid.h version 0.20.0.
 // For the native testing build, we only need the HID keycodes and modifiers.
 
-#ifndef TUSB_HID_H_
-#define TUSB_HID_H_
+#ifndef TYPING_LATENCY_LIB_TLT_HOST_SRC_EXTERN_HID_H_
+#define TYPING_LATENCY_LIB_TLT_HOST_SRC_EXTERN_HID_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -219,7 +219,7 @@ typedef enum
 #define HID_KEY_CLEAR_AGAIN                 0xA2
 #define HID_KEY_CRSEL_PROPS                 0xA3
 #define HID_KEY_EXSEL                       0xA4
-// RESERVED					                        0xA5-AF
+// RESERVED                                         0xA5-AF
 #define HID_KEY_KEYPAD_00                   0xB0
 #define HID_KEY_KEYPAD_000                  0xB1
 #define HID_KEY_THOUSANDS_SEPARATOR         0xB2
@@ -266,7 +266,7 @@ typedef enum
 #define HID_KEY_KEYPAD_OCTAL                0xDB
 #define HID_KEY_KEYPAD_DECIMAL_2            0xDC
 #define HID_KEY_KEYPAD_HEXADECIMAL          0xDD
-// RESERVED					                        0xDE-DF
+// RESERVED                                         0xDE-DF
 #define HID_KEY_CONTROL_LEFT                0xE0
 #define HID_KEY_SHIFT_LEFT                  0xE1
 #define HID_KEY_ALT_LEFT                    0xE2
@@ -282,4 +282,4 @@ typedef enum
 }
 #endif
 
-#endif /* TUSB_HID_H_ */
+#endif  // TYPING_LATENCY_LIB_TLT_HOST_SRC_EXTERN_HID_H_
