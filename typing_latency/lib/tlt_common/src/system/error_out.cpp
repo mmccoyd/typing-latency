@@ -3,8 +3,6 @@
 
 #include "error_out.h"
 
-#ifdef ARDUINO
-
 #include "board/board.h"
 #include "board/rgb_led.h"
 
@@ -58,19 +56,3 @@ auto entered_second_death = false;
 }
 
 }  // namespace typing_latency_tester
-
-#else  // Native platform
-
-#include <cstdio>
-#include <cstdlib>
-
-namespace typing_latency_tester {
-
-[[noreturn]] void error_fatal(const char* msg) {
-  printf("Fatal: %s\n", msg);
-  exit(1);
-}
-
-}  // namespace typing_latency_tester
-
-#endif

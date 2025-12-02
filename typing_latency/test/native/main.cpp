@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "board/error_out.h"
 #include "board/log.h"
+#include "system/error_out.h"
 
 int main(int argc, char** argv) {
   (void)argc;

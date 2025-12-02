@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
 
-#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_ERROR_OUT_H_
-#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_ERROR_OUT_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
 
 namespace typing_latency_tester {
 
@@ -17,9 +17,7 @@ namespace typing_latency_tester {
 /// -   Red blinking (or solid) led
 ///
 /// Structurally separate from board/board.h to stop dependency loops.
-///
-/// On native platform, prints "Fatal: " plus message and exits.
 [[noreturn]] void error_fatal(const char* msg);
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_ERROR_OUT_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
