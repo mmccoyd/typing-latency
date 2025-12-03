@@ -17,7 +17,7 @@ const auto kPrintDataWidth = 3;
 constexpr uint kSamplesToTake{50};
 }  // namespace
 
-SampleArray::SampleArray(impl::Microseconds reference,
+SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
                          const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
@@ -27,7 +27,7 @@ SampleArray::SampleArray(impl::Microseconds reference,
   auto i = 0;
   for (; i < kSamplesMax; ++i) {
     // Get burst, then delay till start of next burst
-    samples_[i] = Sample(reference);
+    samples_[i] = Sample(sensor, reference);
     const auto now_low = board.micros().count() % 1000;
     const auto delay = (target - now_low) % 1000;
     board.delayMicroseconds(impl::Microseconds(delay));
@@ -38,8 +38,8 @@ SampleArray::SampleArray(impl::Microseconds reference,
   samples_cnt_ = i + 1;
 }
 
-SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
-                         Direction direction) {
+SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
+                         int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
@@ -50,7 +50,7 @@ SampleArray::SampleArray(impl::Microseconds reference, int brightness_tgt,
   auto i = 0;
   for (; i < kSamplesMax; ++i) {
     // Get sample
-    samples_[i] = Sample(reference);
+    samples_[i] = Sample(sensor, reference);
     ++samples_cnt_;
     const auto brightness = samples_[i].Brightness();
 
@@ -143,12 +143,12 @@ void SampleArray::Print() const {
 
 // === GetMinMax ===
 
-MinMax GetMinMax() {
+MinMax GetMinMax(Sensor& sensor) {
   int min = INT_MAX;
   int max = INT_MIN;
   // Sample, updating min/max
   uint samples_need = kSamplesToTake;
-  auto array = SampleArray(board.micros(), [&](int sample) -> bool {
+  auto array = SampleArray(sensor, board.micros(), [&](int sample) -> bool {
     if (sample < min) {
       min = sample;
     }

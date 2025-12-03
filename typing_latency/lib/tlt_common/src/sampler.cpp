@@ -22,7 +22,7 @@ our::expected<void, bool> Sampler::Run() {
   board.println("\nLatency measure start");
 
   // Create probe with sample of patterns A and B brightness ranges.
-  probe_ = Probe(pattern_);
+  probe_ = Probe(sensor_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (probe_.separation_ < kSeparationNeeded) {
@@ -49,7 +49,7 @@ our::expected<void, bool> Sampler::Run() {
   // checked)
   if (true) {
     board.println("PreA sanity check sample");
-    MinMax pre_sample = GetMinMax();
+    MinMax pre_sample = GetMinMax(sensor_);
     board.print("PreA sample results: ");
     pre_sample.SerialShort();
     board.println();
@@ -63,12 +63,13 @@ our::expected<void, bool> Sampler::Run() {
     auto start_us = board.micros();
     pattern.BFromA();
     // Collect samples, stopping if transition completion detected
-    auto samp_array =
-        (probe_.direction_ == Direction::kIncrease)
-            ? SampleArray(start_us, probe_.min_max_b.min - target_padding,
-                          Direction::kIncrease)
-            : SampleArray(start_us, probe_.min_max_b.max + target_padding,
-                          Direction::kDecrease);
+    auto samp_array = (probe_.direction_ == Direction::kIncrease)
+                          ? SampleArray(sensor_, start_us,
+                                        probe_.min_max_b.min - target_padding,
+                                        Direction::kIncrease)
+                          : SampleArray(sensor_, start_us,
+                                        probe_.min_max_b.max + target_padding,
+                                        Direction::kDecrease);
     // Store latency in latencies array
     sample_last_ = samp_array;
     latencies_[cycle] = samp_array.latency_;

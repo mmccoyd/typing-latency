@@ -17,13 +17,13 @@ constexpr auto kBurstSamples = 9;
 constexpr auto kMicroDelay = impl::Microseconds(50);
 }  // namespace
 
-Sample::Sample(impl::Microseconds reference)
+Sample::Sample(Sensor& sensor, impl::Microseconds reference)
     : time_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
   std::array<int, kBurstSamples> samps;
   for (auto& samp : samps) {
-    samp = board.analogRead();
+    samp = sensor.Read();
     board.delayMicroseconds(kMicroDelay);
   }
   // Save median

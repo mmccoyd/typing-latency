@@ -7,6 +7,7 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
 #include "../system/chrono.h"
+#include "board/sensor.h"
 
 namespace typing_latency_tester {
 
@@ -20,7 +21,7 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create by reading sensor
-  explicit Sample(impl::Microseconds reference);
+  explicit Sample(Sensor& sensor, impl::Microseconds reference);
 
   /// Median brightness
   int Brightness() const { return brightness_; }
