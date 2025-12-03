@@ -1,0 +1,21 @@
+{
+    "name": "FakeArduinoLibs",
+    "version": "0.1.0",
+    "description": "A fake Arduino library to allow testing on the native platform.",
+    "keywords": [
+        "arduino",
+        "fake",
+        "native",
+        "test"
+    ],
+    "authors": [
+        {
+            "name": "Michael McCoyd",
+            "email": "4062658+mmccoyd@users.noreply.github.com"
+        }
+    ],
+    "license": "MIT",
+    "platforms": [
+        "native"
+    ]
+}

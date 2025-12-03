@@ -15,9 +15,14 @@
 
 namespace typing_latency_tester {
 
-/// Wrap optional RGB LED. Use is intended just by board.cpp
-// Maybe it should be in there as an isolated namespace,
-// but for now it reduces clutter in board.cpp.
+/// Wrap optional RGB LED. Used to show startup state and any fatal error.
+//
+// It isn't injected as a dependency as doing that with system/error_out
+// would be awkward, and it isn't an involved component nor needed to
+// provide feedback in other tests.
+//
+// Instead, for testing it is backed by real and fake versions of
+// `Adafruit_NeoPixel.h`. With the fake one doing some mock tests.
 namespace rgb_led {
 
 /// Init the pixel
