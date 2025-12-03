@@ -7,7 +7,7 @@
 
 // Cores beyond Adafruit support a NeoPixel or compatible,
 // so enable it generally.
-#if defined(HAVE_NEOPIXEL) && defined(ARDUINO)
+#if defined(HAVE_NEOPIXEL)
 #include <Adafruit_NeoPixel.h>
 #endif
 
@@ -16,13 +16,13 @@ namespace rgb_led {
 
 namespace {
 // RGB LED (a strand with 1 pixel)
-#if defined(HAVE_NEOPIXEL) && defined(ARDUINO)
+#if defined(HAVE_NEOPIXEL)
 Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
 #endif
 }  // namespace
 
 void Setup(uint32_t color) {
-#if defined(HAVE_NEOPIXEL) && defined(ARDUINO)
+#if defined(HAVE_NEOPIXEL)
   pixels.begin();  // initialize the pixel
   Color(color);
 #else
@@ -31,7 +31,7 @@ void Setup(uint32_t color) {
 }
 
 void Color(uint32_t color) {
-#if defined(HAVE_NEOPIXEL) && defined(ARDUINO)
+#if defined(HAVE_NEOPIXEL)
   pixels.setPixelColor(0, color);
   pixels.show();
 #else
