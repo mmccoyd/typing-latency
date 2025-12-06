@@ -6,6 +6,7 @@
 #include <climits>
 #include <cstdio>
 
+#include "board/log.h"
 #include "config.h"
 
 namespace typing_latency_tester {
@@ -25,7 +26,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
   const auto start_low = board.micros().count() % 1000;
   const auto start_delay = (target - start_low) % 1000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
-  auto i = 0;
+  auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(sensor, reference);
@@ -40,6 +41,31 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
 }
 
 template <std::size_t N>
+SampleArray<N>::SampleArray(Sensor& sensor, uint n) {
+  log::traceln("-- SampleArray(sensor, n): start --");
+  // Sample n times
+  auto reference = board.micros();
+  // Wait until even ms difference, then record bursts
+  const auto target = (reference.count() % 1000) + 1000;
+  const auto start_low = board.micros().count() % 1000;
+  const auto start_delay = (target - start_low) % 1000;
+  board.delayMicroseconds(impl::Microseconds(start_delay));
+  auto i = 0u;
+  for (; i < samples_.max_size(); ++i) {
+    // Get burst, then delay till start of next burst
+    samples_[i] = Sample(sensor, reference);
+    const auto now_low = board.micros().count() % 1000;
+    const auto delay = (target - now_low) % 1000;
+    board.delayMicroseconds(impl::Microseconds(delay));
+    if (i == n) {
+      break;
+    }
+  }
+  samples_cnt_ = i + 1;
+  log::traceln("-- SampleArray(sensor, n): end --");
+}
+
+template <std::size_t N>
 SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
                             int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
@@ -49,7 +75,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
-  auto i = 0;
+  auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get sample
     samples_[i] = Sample(sensor, reference);

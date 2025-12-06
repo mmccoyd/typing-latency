@@ -36,6 +36,9 @@ class SampleArray {
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
+  /// Sample n times
+  SampleArray(Sensor& sensor, uint n);
+
   SampleArray(Sensor& sensor,
               impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
