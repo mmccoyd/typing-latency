@@ -16,6 +16,7 @@ constexpr impl::Milliseconds kDelayToSee{400};
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
+  log::traceln("-- Probe(sensor, pattern): start --");
 
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
@@ -47,6 +48,7 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
+  log::traceln("-- Probe(sensor, pattern): end --");
 }
 
 void Probe::SerialShort() const {
