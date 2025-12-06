@@ -1,4 +1,4 @@
-// Median from a burst of brightness readings
+// Median, time, and MAD brightness from doing a short burst of readings
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -11,7 +11,7 @@
 
 namespace typing_latency_tester {
 
-/// Median brightness from nine sensor readings 50 us apart
+/// Median, time, and MAD brightness from doing nine readings 50 us apart
 ///
 /// With starting Microseconds from some external reference
 /// and median absolute deviation (MAD) of those readings from

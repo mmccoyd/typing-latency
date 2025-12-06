@@ -34,14 +34,23 @@ class SampleArray {
               impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
 
-  /// Print median, MAD, time in ms on separate lines to Serial
+  // Prints
+
+  /// Print all to serial, readable within YAML: median, MAD, time_ms
   void Print() const;
+
+  // Statics
 
   /// Number of samples to take, maximum
   static constexpr int kSamplesMax = 600;
 
+  // Data raw
+
   std::array<Sample, kSamplesMax> samples_;
-  uint samples_cnt_{0};      /// How many samples are in sample array
+  uint samples_cnt_{0};  /// How many samples are in sample array
+
+  // Data derived
+
   bool has_latency_{false};  /// A latency index has been computed
   uint latency_idx_{0};      /// Index when target transition range is reached
   impl::Milliseconds latency_{0};
