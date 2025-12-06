@@ -128,10 +128,10 @@ void PrintLine(
 void SampleArray::Print() const {
   PrintLine<int>(
       samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
-      samples_cnt_, "median ");
+      samples_cnt_, "bright ");
   PrintLine<int>(
       samples_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_cnt_,
-      "MAD    ");
+      "mad    ");
   PrintLine<uint>(
       samples_, "%*u", [](const Sample& b) { return b.Time().count() / 1000; },
       samples_cnt_, "time_ms");
@@ -139,6 +139,12 @@ void SampleArray::Print() const {
     board.print("Latency ");
     board.println(latency_.count());
   }
+}
+
+void SampleArray::PrintBright(const char* key) const {
+  PrintLine<int>(
+      samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
+      samples_cnt_, key);
 }
 
 // === GetMinMax ===
