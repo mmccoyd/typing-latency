@@ -38,6 +38,9 @@ class SampleArray {
 
   /// Print all to serial, readable within YAML: median, MAD, time_ms
   void Print() const;
+  /// Print brightness only, readable within YAML, prefixed by "<key>: " string
+  void PrintBright(const char* key) const;
+
 
   // Statics
 
