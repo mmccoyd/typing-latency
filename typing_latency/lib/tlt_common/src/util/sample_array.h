@@ -16,7 +16,13 @@
 
 namespace typing_latency_tester {
 
+/// Size of SampleArraySmall
+constexpr std::size_t kSamplesSmall = 20;
+/// Size of SampleArrayLarge
+constexpr std::size_t kSamplesLarge = 600;
+
 /// Array of Samples, started 1 ms apart
+template <std::size_t N>
 class SampleArray {
  public:
   SampleArray() = default;
@@ -41,15 +47,9 @@ class SampleArray {
   /// Print brightness only, readable within YAML, prefixed by "<key>: " string
   void PrintBright(const char* key) const;
 
-
-  // Statics
-
-  /// Number of samples to take, maximum
-  static constexpr int kSamplesMax = 600;
-
   // Data raw
 
-  std::array<Sample, kSamplesMax> samples_;
+  std::array<Sample, N> samples_;
   uint samples_cnt_{0};  /// How many samples are in sample array
 
   // Data derived
@@ -58,6 +58,14 @@ class SampleArray {
   uint latency_idx_{0};      /// Index when target transition range is reached
   impl::Milliseconds latency_{0};
 };
+
+extern template class SampleArray<kSamplesSmall>;
+extern template class SampleArray<kSamplesLarge>;
+
+/// Small SampleArray for short baseline measurements
+using SampleArraySmall = SampleArray<kSamplesSmall>;
+/// Large SampleArray for longer change over time traces
+using SampleArrayLarge = SampleArray<kSamplesLarge>;
 
 /// Sample to get MinMax range, using a SampleArray
 MinMax GetMinMax(Sensor& sensor);
