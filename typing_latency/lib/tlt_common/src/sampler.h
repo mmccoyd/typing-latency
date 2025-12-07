@@ -33,7 +33,7 @@ class Sampler {
 
   const Pattern& GetPattern() const { return pattern_; }
   const Probe& GetProbe() const { return probe_; }
-  const SampleArray& GetArrayLast() const { return sample_last_; }
+  const SampleArrayLarge& GetArrayLast() const { return sample_last_; }
   const std::array<impl::Milliseconds, Sampler::cycles_>& GetLatencies() const {
     return latencies_;
   }
@@ -42,7 +42,7 @@ class Sampler {
   Sensor& sensor_;
   const class Pattern& pattern_;
   struct Probe probe_;
-  SampleArray sample_last_;
+  SampleArrayLarge sample_last_;
   std::array<impl::Milliseconds, cycles_> latencies_;
 };
 

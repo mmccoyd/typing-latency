@@ -63,13 +63,14 @@ our::expected<void, bool> Sampler::Run() {
     auto start_us = board.micros();
     pattern.BFromA();
     // Collect samples, stopping if transition completion detected
-    auto samp_array = (probe_.direction_ == Direction::kIncrease)
-                          ? SampleArray(sensor_, start_us,
-                                        probe_.min_max_b.min - target_padding,
-                                        Direction::kIncrease)
-                          : SampleArray(sensor_, start_us,
-                                        probe_.min_max_b.max + target_padding,
-                                        Direction::kDecrease);
+    auto samp_array =
+        (probe_.direction_ == Direction::kIncrease)
+            ? SampleArrayLarge(sensor_, start_us,
+                               probe_.min_max_b.min - target_padding,
+                               Direction::kIncrease)
+            : SampleArrayLarge(sensor_, start_us,
+                               probe_.min_max_b.max + target_padding,
+                               Direction::kDecrease);
     // Store latency in latencies array
     sample_last_ = samp_array;
     latencies_[cycle] = samp_array.latency_;

@@ -115,11 +115,11 @@ void RunHardwareMetrics(Sensor& sensor) {
     board.println("Sensor Bursts timed 1 ms apart.");
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
-    auto bursts_array = SampleArray(sensor, start_micros,
-                                    [&samples_to_take](int /*brightness*/) {
-                                      --samples_to_take;
-                                      return samples_to_take == 0;
-                                    });
+    auto bursts_array = SampleArraySmall(
+        sensor, start_micros, [&samples_to_take](int /*brightness*/) {
+          --samples_to_take;
+          return samples_to_take == 0;
+        });
     bursts_array.Print();
   }
 
