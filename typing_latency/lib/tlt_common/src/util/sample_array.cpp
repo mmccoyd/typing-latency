@@ -17,15 +17,16 @@ const auto kPrintDataWidth = 3;
 constexpr uint kSamplesToTake{50};
 }  // namespace
 
-SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
-                         const std::function<bool(int)>& finished) {
+template <std::size_t N>
+SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
+                            const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
   const auto start_delay = (target - start_low) % 1000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0;
-  for (; i < kSamplesMax; ++i) {
+  for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(sensor, reference);
     const auto now_low = board.micros().count() % 1000;
@@ -38,8 +39,9 @@ SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
   samples_cnt_ = i + 1;
 }
 
-SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
-                         int brightness_tgt, Direction direction) {
+template <std::size_t N>
+SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
+                            int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
   const auto target = (reference.count() % 1000) + 1000;
   const auto start_low = board.micros().count() % 1000;
@@ -48,7 +50,7 @@ SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
   auto i = 0;
-  for (; i < kSamplesMax; ++i) {
+  for (; i < samples_.max_size(); ++i) {
     // Get sample
     samples_[i] = Sample(sensor, reference);
     ++samples_cnt_;
@@ -86,20 +88,19 @@ SampleArray::SampleArray(Sensor& sensor, impl::Microseconds reference,
   //  Set latency, to worst case if needed
   if (!has_latency_) {
     has_latency_ = true;
-    latency_idx_ = kSamplesMax - 1;
+    latency_idx_ = samples_.max_size() - 1;
   }
   latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1000);
 }
 
 namespace {
 /// Print a line of some info from each burst in the array
-template <typename T>
-void PrintLine(
-    const std::array<Sample, SampleArray::kSamplesMax>& burst_array,  //
-    const char* format,  /// format string, matched to T
-    const std::function<T(const Sample& burst)>& val_fn,  ///
-    uint count,                                           /// max to print
-    const char* row_label = ""                            // line label
+template <typename T, std::size_t N>
+void PrintLine(const std::array<Sample, N>& burst_array,  //
+               const char* format,  /// format string, matched to T
+               const std::function<T(const Sample& burst)>& val_fn,  ///
+               uint count,                 /// max to print
+               const char* row_label = ""  // line label
 ) {
   // Print label
   if (strlen(row_label)) {
@@ -125,7 +126,8 @@ void PrintLine(
 }
 }  // namespace
 
-void SampleArray::Print() const {
+template <std::size_t N>
+void SampleArray<N>::Print() const {
   PrintLine<int>(
       samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
       samples_cnt_, "bright ");
@@ -141,7 +143,8 @@ void SampleArray::Print() const {
   }
 }
 
-void SampleArray::PrintBright(const char* key) const {
+template <std::size_t N>
+void SampleArray<N>::PrintBright(const char* key) const {
   PrintLine<int>(
       samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
       samples_cnt_, key);
@@ -154,21 +157,30 @@ MinMax GetMinMax(Sensor& sensor) {
   int max = INT_MIN;
   // Sample, updating min/max
   uint samples_need = kSamplesToTake;
-  auto array = SampleArray(sensor, board.micros(), [&](int sample) -> bool {
-    if (sample < min) {
-      min = sample;
-    }
-    if (sample > max) {
-      max = sample;
-    }
-    --samples_need;
-    return samples_need == 0;
-  });
+  auto array = SampleArraySmall(
+      //
+      sensor, board.micros(),
+      // Update min, max as go
+      [&](int sample) -> bool {
+        if (sample < min) {
+          min = sample;
+        }
+        if (sample > max) {
+          max = sample;
+        }
+        --samples_need;
+        return samples_need == 0;
+      });
   // Debug/info print of array
   // array.Print();
   (void)array;
 
   return {min, max};
 }
+
+// Instantiate the array sizes we use
+
+template class SampleArray<kSamplesSmall>;
+template class SampleArray<kSamplesLarge>;
 
 }  // namespace typing_latency_tester
