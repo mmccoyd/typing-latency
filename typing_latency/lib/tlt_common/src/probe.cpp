@@ -10,7 +10,8 @@ namespace typing_latency_tester {
 namespace {
 /// Delay after typing and before measuring to find normal brightness range
 constexpr impl::Milliseconds kDelayToSee{400};
-
+/// Samples to take for each of A and B baselines
+constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns probe after typing pattern to screen, waiting, and sampling
@@ -29,11 +30,13 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   pat.BFromA();
   pat.AFromB();
   board.delay(kDelayToSee);
+  auto base_a = SampleArraySmall(sensor, kSamplesToTake);
   min_max_a = GetMinMax(sensor);
 
   // B
   pat.BFromA();
   board.delay(kDelayToSee);
+  auto base_b = SampleArraySmall(sensor, kSamplesToTake);
   min_max_b = GetMinMax(sensor);
 
   // A - so we can exit
