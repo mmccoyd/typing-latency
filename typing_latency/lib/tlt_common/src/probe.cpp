@@ -14,6 +14,16 @@ constexpr impl::Milliseconds kDelayToSee{400};
 constexpr auto kSamplesToTake{30};
 }  // namespace
 
+// Send start message to host, with base A and B samples
+void send_start_yaml(const SampleArraySmall& base_a,
+                     const SampleArraySmall& base_b) {
+  board.println("---");
+  board.println("type: start");
+  base_a.PrintBright("base-a-bright: ");
+  base_b.PrintBright("base-b-bright: ");
+  board.println("...");
+}
+
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
@@ -38,6 +48,9 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   board.delay(kDelayToSee);
   auto base_b = SampleArraySmall(sensor, kSamplesToTake);
   min_max_b = GetMinMax(sensor);
+
+  // Send base brightness details to host so the storage can be reclaimed
+  send_start_yaml(base_a, base_b);
 
   // A - so we can exit
   pat.AFromB();
