@@ -27,11 +27,6 @@ class Board {
   /// Color as WGRB color. Such as with 0x00ff0099U
   void Color(uint32_t color);
 
-  // Pins
-
-  /// Read the pin with the analog light sensor
-  int analogRead();
-
   // Timing
   // There is a modest performance cost.
   // Board::micros() is 10% slower than calling ::micros(),

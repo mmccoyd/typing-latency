@@ -8,6 +8,7 @@
 
 #include <array>
 
+#include "board/sensor.h"
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
@@ -19,8 +20,9 @@ namespace typing_latency_tester {
 class Sampler {
  public:
   /// Save arguments
-  explicit Sampler(const Pattern& pattern)  /// AB pattern to test with
-      : pattern_(pattern), probe_() {}
+  explicit Sampler(Sensor& sensor,
+                   const Pattern& pattern)  /// AB pattern to test with
+      : sensor_(sensor), pattern_(pattern), probe_() {}
 
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run();
@@ -37,6 +39,7 @@ class Sampler {
   }
 
  private:
+  Sensor& sensor_;
   const class Pattern& pattern_;
   struct Probe probe_;
   SampleArray sample_last_;

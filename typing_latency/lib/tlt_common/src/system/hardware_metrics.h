@@ -6,11 +6,13 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 
+#include "board/sensor.h"
+
 namespace typing_latency_tester {
 namespace impl {
 
 /// Serial prints various timing and sensor results.
-void RunHardwareMetrics();
+void RunHardwareMetrics(Sensor& sensor);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

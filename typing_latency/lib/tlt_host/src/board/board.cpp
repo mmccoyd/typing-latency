@@ -28,10 +28,6 @@ bool Board::Setup() {
 
 void Board::Color(uint32_t color) { rgb_led::Color(color); }
 
-// Pins: Fake lame
-
-int Board::analogRead() { return 5; }
-
 // Timing: Real
 
 Microseconds Board::micros() {
