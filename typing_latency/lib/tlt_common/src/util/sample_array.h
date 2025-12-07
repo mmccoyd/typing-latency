@@ -10,6 +10,7 @@
 #include <functional>
 
 #include "../system/chrono.h"
+#include "board/sensor.h"
 #include "sample.h"
 #include "util.h"
 
@@ -24,11 +25,13 @@ class SampleArray {
   ///
   /// Start first sample at an even millisecond delay from the
   /// reference microseconds.
-  SampleArray(impl::Microseconds reference,  /// reference start microseconds
+  SampleArray(Sensor& sensor,
+              impl::Microseconds reference,  /// reference start microseconds
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
-  SampleArray(impl::Microseconds reference,  /// reference start microseconds
+  SampleArray(Sensor& sensor,
+              impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
 
   /// Print median, MAD, time in ms on separate lines to Serial
@@ -45,7 +48,7 @@ class SampleArray {
 };
 
 /// Sample to get MinMax range, using a SampleArray
-MinMax GetMinMax();
+MinMax GetMinMax(Sensor& sensor);
 
 }  // namespace typing_latency_tester
 

@@ -71,10 +71,6 @@ bool Board::Setup() {
 
 void Board::Color(uint32_t color) { rgb_led::Color(color); }
 
-// Pins
-
-int Board::analogRead() { return ::analogRead(sensor_pin_); }
-
 // Timing
 
 Microseconds Board::micros() { return Microseconds(::micros()); }

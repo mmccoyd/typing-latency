@@ -6,6 +6,7 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
 
+#include "board/sensor.h"
 #include "pattern/pattern.h"
 #include "util/util.h"
 
@@ -17,7 +18,7 @@ struct Probe {
   /// All zeros and marked not valid
   explicit Probe() = default;
   /// Measure and store A and B MinMax ranges
-  explicit Probe(const Pattern& pattern);
+  explicit Probe(Sensor& sensor, const Pattern& pattern);
   /// From MinMax values
   explicit Probe(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}

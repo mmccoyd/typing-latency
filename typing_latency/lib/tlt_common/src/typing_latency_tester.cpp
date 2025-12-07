@@ -10,18 +10,20 @@
 #include "sampler.h"
 #include "system/chrono.h"
 // #include "system/free_memory.h"
+#include "board/sensor.h"
 #include "system/hardware_metrics.h"
 
 namespace typing_latency_tester {
 
 namespace {
+SensorArduino light_sensor = SensorArduino(kSensorPin);
 PatternList pattern_list = PatternList();
-}
+}  // namespace
 
 void Setup() {
   board.Setup();
 
-  impl::RunHardwareMetrics();
+  impl::RunHardwareMetrics(light_sensor);
   pattern_list.Setup();
 
   board.delay(impl::Milliseconds(500));
@@ -31,7 +33,7 @@ void ButtonMainPressed() {
   log::traceln("-- Button main: start --");
   auto pattern = pattern_list.Current();
   if (pattern) {
-    Sampler sampler = Sampler(*pattern);
+    Sampler sampler = Sampler(light_sensor, *pattern);
     auto run_result = sampler.Run();
     if (run_result) {
       report::UpdateCommon(sampler);
