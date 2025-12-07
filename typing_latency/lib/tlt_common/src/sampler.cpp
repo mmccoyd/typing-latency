@@ -49,7 +49,8 @@ our::expected<void, bool> Sampler::Run() {
   // checked)
   if (true) {
     board.println("PreA sanity check sample");
-    MinMax pre_sample = GetMinMax(sensor_);
+    auto sample_array = SampleArraySmall(sensor_, 10);
+    MinMax pre_sample = sample_array.ToMinMax();
     board.print("PreA sample results: ");
     pre_sample.SerialShort();
     board.println();

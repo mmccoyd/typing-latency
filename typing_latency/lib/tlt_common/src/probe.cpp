@@ -41,13 +41,13 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   pat.AFromB();
   board.delay(kDelayToSee);
   auto base_a = SampleArraySmall(sensor, kSamplesToTake);
-  min_max_a = GetMinMax(sensor);
+  min_max_a = base_a.ToMinMax();
 
   // B
   pat.BFromA();
   board.delay(kDelayToSee);
   auto base_b = SampleArraySmall(sensor, kSamplesToTake);
-  min_max_b = GetMinMax(sensor);
+  min_max_b = base_b.ToMinMax();
 
   // Send base brightness details to host so the storage can be reclaimed
   send_start_yaml(base_a, base_b);

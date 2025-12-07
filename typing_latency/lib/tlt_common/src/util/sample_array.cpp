@@ -3,6 +3,7 @@
 
 #include "sample_array.h"
 
+#include <algorithm>
 #include <climits>
 #include <cstdio>
 
@@ -14,8 +15,6 @@ namespace typing_latency_tester {
 namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 3;
-/// Samples GetMinMax takes to find A and B ranges
-constexpr uint kSamplesToTake{50};
 }  // namespace
 
 template <std::size_t N>
@@ -176,32 +175,17 @@ void SampleArray<N>::PrintBright(const char* key) const {
       samples_cnt_, key);
 }
 
-// === GetMinMax ===
-
-MinMax GetMinMax(Sensor& sensor) {
-  int min = INT_MAX;
-  int max = INT_MIN;
-  // Sample, updating min/max
-  uint samples_need = kSamplesToTake;
-  auto array = SampleArraySmall(
-      //
-      sensor, board.micros(),
-      // Update min, max as go
-      [&](int sample) -> bool {
-        if (sample < min) {
-          min = sample;
-        }
-        if (sample > max) {
-          max = sample;
-        }
-        --samples_need;
-        return samples_need == 0;
-      });
-  // Debug/info print of array
-  // array.Print();
-  (void)array;
-
-  return {min, max};
+template <std::size_t N>
+MinMax SampleArray<N>::ToMinMax() const {
+  if (samples_cnt_ == 0) {
+    return {0, 0};
+  }
+  auto minmax = std::minmax_element(samples_.cbegin(),
+                                    samples_.cbegin() + samples_cnt_ - 1,
+                                    [](const Sample& a, const Sample& b) {
+                                      return a.Brightness() < b.Brightness();
+                                    });
+  return {(*minmax.first).Brightness(), (*minmax.second).Brightness()};
 }
 
 // Instantiate the array sizes we use
