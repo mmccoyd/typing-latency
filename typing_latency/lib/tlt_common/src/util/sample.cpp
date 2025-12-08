@@ -17,7 +17,7 @@ constexpr auto kBurstSamples = 9;
 constexpr auto kMicroDelay = impl::Microseconds(50);
 }  // namespace
 
-Sample::Sample(Sensor& sensor, impl::Microseconds reference)
+Sample::Sample(const Sensor& sensor, impl::Microseconds reference)
     : time_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples

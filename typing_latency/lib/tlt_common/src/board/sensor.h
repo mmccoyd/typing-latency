@@ -14,15 +14,17 @@ class Sensor {
   virtual ~Sensor() = default;
   /// Read sensor
   ///
-  /// Non-const as reading could affect future behavior or test class state.
-  virtual uint32_t Read() = 0;
+  /// Logically, reading doesn't change the sensor.
+  /// But a mock might use reads as a proxy for a mutable clock changing, and
+  /// the sensor can change with time.
+  virtual uint32_t Read() const = 0;
 };
 
 /// Read light sensor on a pin
 class SensorArduino : public Sensor {
  public:
   explicit SensorArduino(uint32_t pin) : pin_(pin) {}
-  uint32_t Read() override;
+  uint32_t Read() const override;
 
  private:
   uint32_t pin_;

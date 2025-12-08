@@ -31,15 +31,15 @@ class SampleArray {
   ///
   /// Start first sample at an even millisecond delay from the
   /// reference microseconds.
-  SampleArray(Sensor& sensor,
+  SampleArray(const Sensor& sensor,
               impl::Microseconds reference,  /// reference start microseconds
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
   /// Sample n times
-  SampleArray(Sensor& sensor, uint n);
+  SampleArray(const Sensor& sensor, uint n);
 
-  SampleArray(Sensor& sensor,
+  SampleArray(const Sensor& sensor,
               impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
 

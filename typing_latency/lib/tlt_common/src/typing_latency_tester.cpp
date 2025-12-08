@@ -16,7 +16,7 @@
 namespace typing_latency_tester {
 
 namespace {
-SensorArduino light_sensor = SensorArduino(kSensorPin);
+const SensorArduino light_sensor = SensorArduino(kSensorPin);
 PatternList pattern_list = PatternList();
 }  // namespace
 
