@@ -36,6 +36,9 @@ class SampleArray {
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
+  /// Sample n times
+  SampleArray(Sensor& sensor, uint n);
+
   SampleArray(Sensor& sensor,
               impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
@@ -46,6 +49,11 @@ class SampleArray {
   void Print() const;
   /// Print brightness only, readable within YAML, prefixed by "<key>: " string
   void PrintBright(const char* key) const;
+
+  // Convert
+
+  /// Sample to get MinMax range, using a SampleArray
+  MinMax ToMinMax() const;
 
   // Data raw
 
