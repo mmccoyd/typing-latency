@@ -4,7 +4,6 @@
 #include "sample_array.h"
 
 #include <algorithm>
-#include <climits>
 #include <cstdio>
 
 #include "board/log.h"
@@ -18,7 +17,7 @@ const auto kPrintDataWidth = 3;
 }  // namespace
 
 template <std::size_t N>
-SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
+SampleArray<N>::SampleArray(const Sensor& sensor, impl::Microseconds reference,
                             const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1000) + 1000;
@@ -40,7 +39,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
 }
 
 template <std::size_t N>
-SampleArray<N>::SampleArray(Sensor& sensor, uint n) {
+SampleArray<N>::SampleArray(const Sensor& sensor, uint n) {
   log::traceln("-- SampleArray(sensor, n): start --");
   // Sample n times
   auto reference = board.micros();
@@ -65,7 +64,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, uint n) {
 }
 
 template <std::size_t N>
-SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
+SampleArray<N>::SampleArray(const Sensor& sensor, impl::Microseconds reference,
                             int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
   const auto target = (reference.count() % 1000) + 1000;

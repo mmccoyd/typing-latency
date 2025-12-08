@@ -19,7 +19,7 @@ struct Probe {
   explicit Probe() = default;
 
   /// Measure A and B baseline brightness and start test by logging to host
-  explicit Probe(Sensor& sensor, const Pattern& pattern);
+  explicit Probe(const Sensor& sensor, const Pattern& pattern);
 
   /// From values
   explicit Probe(MinMax min_max_a, MinMax min_max_b)

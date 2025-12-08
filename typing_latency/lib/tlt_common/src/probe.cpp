@@ -25,7 +25,7 @@ void send_start_yaml(const SampleArraySmall& base_a,
 }
 
 // Returns probe after typing pattern to screen, waiting, and sampling
-Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
+Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   log::traceln("-- Probe(sensor, pattern): start --");
 

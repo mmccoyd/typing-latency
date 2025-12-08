@@ -21,7 +21,7 @@ namespace {
 /// Brightness and microsecond time of a sensor reading, just for benchmarking
 struct Reading {
   Reading() = default;
-  static Reading Create(Sensor& sensor) {
+  static Reading Create(const Sensor& sensor) {
     return {sensor.Read(), board.millis()};
   }
   uint32_t bright{0};
@@ -33,7 +33,7 @@ struct Reading {
 };
 }  // namespace
 
-void RunHardwareMetrics(Sensor& sensor) {
+void RunHardwareMetrics(const Sensor& sensor) {
   board.println("== Hardware metrics begin ==");
 
   FreeMemorySerialPrint();

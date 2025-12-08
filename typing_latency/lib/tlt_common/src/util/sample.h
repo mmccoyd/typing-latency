@@ -21,7 +21,7 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create by reading sensor
-  explicit Sample(Sensor& sensor, impl::Microseconds reference);
+  explicit Sample(const Sensor& sensor, impl::Microseconds reference);
 
   /// Median brightness
   int Brightness() const { return brightness_; }
