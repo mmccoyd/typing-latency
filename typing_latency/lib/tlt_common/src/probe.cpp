@@ -10,12 +10,24 @@ namespace typing_latency_tester {
 namespace {
 /// Delay after typing and before measuring to find normal brightness range
 constexpr impl::Milliseconds kDelayToSee{400};
-
+/// Samples to take for each of A and B baselines
+constexpr auto kSamplesToTake{30};
 }  // namespace
+
+// Send start message to host, with base A and B samples
+void send_start_yaml(const SampleArraySmall& base_a,
+                     const SampleArraySmall& base_b) {
+  board.println("---");
+  board.println("type: start");
+  base_a.PrintBright("base-a-bright: ");
+  base_b.PrintBright("base-b-bright: ");
+  board.println("...");
+}
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
+  log::traceln("-- Probe(sensor, pattern): start --");
 
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
@@ -28,12 +40,17 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   pat.BFromA();
   pat.AFromB();
   board.delay(kDelayToSee);
-  min_max_a = GetMinMax(sensor);
+  auto base_a = SampleArraySmall(sensor, kSamplesToTake);
+  min_max_a = base_a.ToMinMax();
 
   // B
   pat.BFromA();
   board.delay(kDelayToSee);
-  min_max_b = GetMinMax(sensor);
+  auto base_b = SampleArraySmall(sensor, kSamplesToTake);
+  min_max_b = base_b.ToMinMax();
+
+  // Send base brightness details to host so the storage can be reclaimed
+  send_start_yaml(base_a, base_b);
 
   // A - so we can exit
   pat.AFromB();
@@ -47,6 +64,7 @@ Probe::Probe(Sensor& sensor, const Pattern& pat) : valid(true) {
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
+  log::traceln("-- Probe(sensor, pattern): end --");
 }
 
 void Probe::SerialShort() const {

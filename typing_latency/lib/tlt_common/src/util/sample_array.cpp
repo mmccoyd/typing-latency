@@ -3,9 +3,11 @@
 
 #include "sample_array.h"
 
+#include <algorithm>
 #include <climits>
 #include <cstdio>
 
+#include "board/log.h"
 #include "config.h"
 
 namespace typing_latency_tester {
@@ -13,8 +15,6 @@ namespace typing_latency_tester {
 namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 3;
-/// Samples GetMinMax takes to find A and B ranges
-constexpr uint kSamplesToTake{50};
 }  // namespace
 
 template <std::size_t N>
@@ -25,7 +25,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
   const auto start_low = board.micros().count() % 1000;
   const auto start_delay = (target - start_low) % 1000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
-  auto i = 0;
+  auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(sensor, reference);
@@ -40,6 +40,31 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
 }
 
 template <std::size_t N>
+SampleArray<N>::SampleArray(Sensor& sensor, uint n) {
+  log::traceln("-- SampleArray(sensor, n): start --");
+  // Sample n times
+  auto reference = board.micros();
+  // Wait until even ms difference, then record bursts
+  const auto target = (reference.count() % 1000) + 1000;
+  const auto start_low = board.micros().count() % 1000;
+  const auto start_delay = (target - start_low) % 1000;
+  board.delayMicroseconds(impl::Microseconds(start_delay));
+  auto i = 0u;
+  for (; i < samples_.max_size(); ++i) {
+    // Get burst, then delay till start of next burst
+    samples_[i] = Sample(sensor, reference);
+    const auto now_low = board.micros().count() % 1000;
+    const auto delay = (target - now_low) % 1000;
+    board.delayMicroseconds(impl::Microseconds(delay));
+    if (i == n) {
+      break;
+    }
+  }
+  samples_cnt_ = i + 1;
+  log::traceln("-- SampleArray(sensor, n): end --");
+}
+
+template <std::size_t N>
 SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
                             int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
@@ -49,7 +74,7 @@ SampleArray<N>::SampleArray(Sensor& sensor, impl::Microseconds reference,
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
-  auto i = 0;
+  auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get sample
     samples_[i] = Sample(sensor, reference);
@@ -150,32 +175,17 @@ void SampleArray<N>::PrintBright(const char* key) const {
       samples_cnt_, key);
 }
 
-// === GetMinMax ===
-
-MinMax GetMinMax(Sensor& sensor) {
-  int min = INT_MAX;
-  int max = INT_MIN;
-  // Sample, updating min/max
-  uint samples_need = kSamplesToTake;
-  auto array = SampleArraySmall(
-      //
-      sensor, board.micros(),
-      // Update min, max as go
-      [&](int sample) -> bool {
-        if (sample < min) {
-          min = sample;
-        }
-        if (sample > max) {
-          max = sample;
-        }
-        --samples_need;
-        return samples_need == 0;
-      });
-  // Debug/info print of array
-  // array.Print();
-  (void)array;
-
-  return {min, max};
+template <std::size_t N>
+MinMax SampleArray<N>::ToMinMax() const {
+  if (samples_cnt_ == 0) {
+    return {0, 0};
+  }
+  auto minmax = std::minmax_element(samples_.cbegin(),
+                                    samples_.cbegin() + samples_cnt_ - 1,
+                                    [](const Sample& a, const Sample& b) {
+                                      return a.Brightness() < b.Brightness();
+                                    });
+  return {(*minmax.first).Brightness(), (*minmax.second).Brightness()};
 }
 
 // Instantiate the array sizes we use

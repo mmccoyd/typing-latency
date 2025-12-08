@@ -1,4 +1,4 @@
-// Measured A and B baseline brightness ranges from a Pattern.
+// Measured A and B baseline brightness ranges from a Pattern, possibly logged
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-identifier: MIT
@@ -12,23 +12,31 @@
 
 namespace typing_latency_tester {
 
-/// Measured A and B baseline brightness ranges from a Pattern.
+/// A test's baseline A and B brightness MinMax ranges from a Pattern.
 struct Probe {
  public:
-  /// All zeros and marked not valid
+  /// Zeros and flagged not valid
   explicit Probe() = default;
-  /// Measure and store A and B MinMax ranges
+
+  /// Measure A and B baseline brightness and start test by logging to host
   explicit Probe(Sensor& sensor, const Pattern& pattern);
-  /// From MinMax values
+
+  /// From values
   explicit Probe(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
+  /// Print to serial
   void SerialShort() const;
+  /// Print to keyboard
   void TypeShort() const;
+
+  // Data
 
   bool valid = false;
   MinMax min_max_a = MinMax(0, 0);  /// Brightness
   MinMax min_max_b = MinMax(0, 0);  /// Brightness
+
+  // Data relation
 
   bool overlap_ = true;  /// Ranges overlap
   Direction direction_ =
