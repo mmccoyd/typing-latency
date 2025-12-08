@@ -15,11 +15,18 @@ namespace typing_latency_tester {
 
 namespace {
 constexpr int kSeparationNeeded = 3;
+
+void SendABYaml(const SampleArrayLarge& samp) {
+  board.println("\n---");
+  board.println("type: ab");
+  samp.Print();
+  board.println("...");
 }
+
+}  // namespace
 
 our::expected<void, bool> Sampler::Run() {
   log::traceln("--- Run start ---");
-  board.println("\nLatency measure start");
 
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(sensor_, pattern_);
@@ -32,30 +39,12 @@ our::expected<void, bool> Sampler::Run() {
     return our::make_unexpected(false);
   }
 
-  board.print("Separation ok ");
-  probe_.SerialShort();
-  board.println();
-
-  board.println("Measure latency");
-
   // Setup for AB
   const auto& pattern = pattern_;
   pattern.AFromSensor();
   pattern.BFromA();
   pattern.AFromB();
   board.delay(impl::Milliseconds(400));
-
-  // Sanity check brightness is as expected (well, log it so it can be
-  // checked)
-  if (true) {
-    board.println("PreA sanity check sample");
-    auto sample_array = SampleArraySmall(sensor_, 10);
-    MinMax pre_sample = sample_array.ToMinMax();
-    board.print("PreA sample results: ");
-    pre_sample.SerialShort();
-    board.println();
-    board.delay(impl::Milliseconds(400));
-  }
 
   // Sample the AB transitions
   const auto target_padding = probe_.separation_ / 3;
@@ -72,6 +61,10 @@ our::expected<void, bool> Sampler::Run() {
             : SampleArrayLarge(sensor_, start_us,
                                probe_.min_max_b.max + target_padding,
                                Direction::kDecrease);
+
+    // Send log of Sample vs time to host
+    SendABYaml(samp_array);
+
     // Store latency in latencies array
     sample_last_ = samp_array;
     latencies_[cycle] = samp_array.latency_;
@@ -85,7 +78,7 @@ our::expected<void, bool> Sampler::Run() {
   pattern.SensorFromA();
   board.delay(impl::Milliseconds(400));
 
-  impl::FreeMemorySerialPrint();
+  // impl::FreeMemorySerialPrint();
 
   return {};
 }
