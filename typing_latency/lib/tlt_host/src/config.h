@@ -31,7 +31,7 @@ constexpr auto kButtonSecondPin = 9;
 constexpr auto kSamplesNeedToSatisfy = 10;
 /// Extra Samples to take past those needed to check for final.
 /// This gives a bit longer view of whether the brightness has settled.
-constexpr auto kSamplesExtra = 10;
+constexpr auto kSamplesExtra = 40;
 
 /// USB HID boot protocol
 /// The boot protocol is for keyboard use, and thus latency testing,
