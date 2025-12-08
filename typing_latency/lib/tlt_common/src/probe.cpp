@@ -19,8 +19,8 @@ void send_start_yaml(const SampleArraySmall& base_a,
                      const SampleArraySmall& base_b) {
   board.println("---");
   board.println("type: start");
-  base_a.PrintBright("base-a-bright: ");
-  base_b.PrintBright("base-b-bright: ");
+  base_a.PrintBright("base-a-bright");
+  base_b.PrintBright("base-b-bright");
   board.println("...");
 }
 
