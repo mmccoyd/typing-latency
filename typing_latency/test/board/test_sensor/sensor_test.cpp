@@ -11,17 +11,17 @@
 // User of sensor
 class TakesASensor {
  public:
-  explicit TakesASensor(Sensor& sensor) : sensor_(sensor) {}
+  explicit TakesASensor(const Sensor& sensor) : sensor_(sensor) {}
 
-  uint32_t UseSensor() { return sensor_.Read(); }
+  uint32_t UseSensor() const { return sensor_.Read(); }
 
  private:
-  Sensor& sensor_;
+  const Sensor& sensor_;
 };
 
 TEST(Sensor, PassAsBaseAndReturnAValue) {
   // Concrete class
-  SensorArduino sensor = SensorArduino(2);
+  const SensorArduino sensor = SensorArduino(2);
 
   // Ensure it compiles, runs, and returns a value.
   auto fred = TakesASensor(sensor);

@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 class Sampler {
  public:
   /// Save arguments
-  explicit Sampler(Sensor& sensor,
+  explicit Sampler(const Sensor& sensor,
                    const Pattern& pattern)  /// AB pattern to test with
       : sensor_(sensor), pattern_(pattern), probe_() {}
 
@@ -39,7 +39,7 @@ class Sampler {
   }
 
  private:
-  Sensor& sensor_;
+  const Sensor& sensor_;
   const class Pattern& pattern_;
   struct Probe probe_;
   SampleArrayLarge sample_last_;
