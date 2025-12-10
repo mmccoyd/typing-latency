@@ -14,13 +14,19 @@ constexpr impl::Milliseconds kDelayToSee{400};
 constexpr auto kSamplesToTake{30};
 }  // namespace
 
-// Send start message to host, with base A and B samples
+// Send start message to host, with base A and B samples and separation
 void send_start_yaml(const SampleArraySmall& base_a,
-                     const SampleArraySmall& base_b) {
-  board.println("---");
+                     const SampleArraySmall& base_b, const Probe& probe,
+                     const Pattern& pattern) {
+  board.println("\n---");
   board.println("type: start");
+  board.print("pattern: ");
+  board.println(pattern.Name());
   base_a.PrintBright("base-a-bright");
   base_b.PrintBright("base-b-bright");
+  board.print("Separation: ");
+  probe.SerialShort();
+  board.println();
   board.println("...");
 }
 
@@ -49,8 +55,8 @@ Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
   auto base_b = SampleArraySmall(sensor, kSamplesToTake);
   min_max_b = base_b.ToMinMax();
 
-  // Send base brightness details to host so the storage can be reclaimed
-  send_start_yaml(base_a, base_b);
+  // Send base A B brightness and separation to host
+  send_start_yaml(base_a, base_b, *this, pat);
 
   // A - so we can exit
   pat.AFromB();
@@ -68,9 +74,11 @@ Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
 }
 
 void Probe::SerialShort() const {
+  board.print("[");
   min_max_a.SerialShort();
-  board.print(" ");
+  board.print(", ");
   min_max_b.SerialShort();
+  board.print("]");
 }
 
 void Probe::TypeShort() const {

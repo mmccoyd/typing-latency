@@ -15,7 +15,7 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
 void MinMax::SerialShort() const {
   board.print("[");
   board.print(min);
-  board.print(" ");
+  board.print(", ");
   board.print(max);
   board.print("]");
 }
