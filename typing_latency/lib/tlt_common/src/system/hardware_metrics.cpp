@@ -34,11 +34,13 @@ struct Reading {
 }  // namespace
 
 void RunHardwareMetrics(const Sensor& sensor) {
-  board.println("== Hardware metrics begin ==");
+  // With all Serial prints not breaking a YAML parser
+  board.println("\n---");
+  board.println("type: Hardware metrics begin");
 
   FreeMemorySerialPrint();
 
-  board.println("Clock access:");
+  board.println("Clock access: ");
 
   // Milliseconds now
   board.print("Millis: ");
@@ -57,9 +59,9 @@ void RunHardwareMetrics(const Sensor& sensor) {
     (void)micro_samples;
     // Total time
     auto total_time = micros_post - micros_pre;
-    board.print("Takes ");
+    board.print("Call micros() and store: Takes ");
     board.print(total_time.count() / kMicroSampleCount);
-    board.print(" μs to call micros() and store as Microseconds in an array.");
+    board.print(" μs to call and store as Microseconds in an array.");
     board.print(" Total time ");
     board.print(total_time.count());
     board.print(" μs, for ");
@@ -76,7 +78,7 @@ void RunHardwareMetrics(const Sensor& sensor) {
       board.println(board.micros().count());
     }
     auto micros_post = board.micros();
-    board.print("Takes ");
+    board.print("Print line: Takes ");
     board.print((micros_post - micros_pre).count() / kRepeatCount);
     board.print(
         " μs to print each line with a call to micros() above. Based on ");
@@ -86,7 +88,7 @@ void RunHardwareMetrics(const Sensor& sensor) {
 
   // Sensor raw data
   {
-    board.println("Sensor access:");
+    board.println("Sensor access: ");
     constexpr auto kReadingCount = 100;
     std::array<Reading, kReadingCount> readings;
     auto micros_pre = board.micros();
@@ -96,7 +98,7 @@ void RunHardwareMetrics(const Sensor& sensor) {
     auto micros_post = board.micros();
     // Total time
     auto total_time = micros_post - micros_pre;
-    board.print("Takes ");
+    board.print("Sensor read: Takes ");
     board.print(total_time.count() / 100);
     board.print(" μs to read a sensor and store in an array. Based on ");
     board.print(kReadingCount);
@@ -112,7 +114,7 @@ void RunHardwareMetrics(const Sensor& sensor) {
   }
 
   {  // Sample bursts
-    board.println("Sensor Bursts timed 1 ms apart.");
+    board.println("Sensor Bursts: timed 1 ms apart.");
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
     auto bursts_array = SampleArraySmall(
@@ -123,7 +125,8 @@ void RunHardwareMetrics(const Sensor& sensor) {
     bursts_array.Print();
   }
 
-  board.println("== Hardware metrics end ==");
+  board.println("Hardware metrics end: ");
+  board.println("...");
 }
 
 }  // namespace impl
