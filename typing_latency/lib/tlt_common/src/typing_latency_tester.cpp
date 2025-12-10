@@ -50,8 +50,11 @@ void ButtonSecondPressed() {
   // Benchmark the USB HID queuing times, as we are typing anyway.
   // Should move to internal to Type string, with an argument flag
   // impl::FreeMemorySerialPrint();  // Shows 25k free
-  board.print("HID queuing times: ");
+  board.println("\n---");
+  board.println("type: queing test");
+  board.println("HID queuing times: ");
   board.type_metrics_report();  // BUG: Runs fine here, but ...
+  board.println("...");
 
   // Switch pattern
   // impl::FreeMemorySerialPrint();
