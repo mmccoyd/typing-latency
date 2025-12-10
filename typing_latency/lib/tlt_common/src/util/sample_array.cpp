@@ -162,7 +162,7 @@ void SampleArray<N>::Print() const {
       samples_, "%*u", [](const Sample& b) { return b.Time().count() / 1000; },
       samples_cnt_, "time_ms");
   if (has_latency_) {
-    board.print("Latency ");
+    board.print("latency: ");
     board.println(latency_.count());
   }
 }

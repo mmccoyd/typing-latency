@@ -45,13 +45,6 @@ void UpdateCommon(const Sampler& sampler) {
     auto bin = std::min(latency.count() / kHistBinSize, kHistLen - 1);
     ++hist_counts[bin];
   }
-  // Debug
-  board.print("counts:");
-  for (auto c : hist_counts) {
-    board.print(c);
-    board.print(" ");
-  }
-  board.println();
 
   // Histogram: max bin
   auto max = *std::max_element(hist_counts.begin(), hist_counts.end());
@@ -88,11 +81,9 @@ void SendTypedReport(const Sampler& sampler) {
 }
 
 void SendSerialReport(const Sampler& sampler) {
-  board.println("Report");
-  // Serial: Print the data and the latencies
-  board.println("Last AB transition");
-  // Data
-  sampler.GetArrayLast().Print();
+  board.println("\n---");
+
+  board.println("type: end");
   // Latencies
   board.print("Latencies as collected: ");
   for (int i = 0; i < Sampler::cycles_; ++i) {
@@ -100,22 +91,22 @@ void SendSerialReport(const Sampler& sampler) {
     board.print(" ");
   }
   board.println();
-
+  // Bin counts
+  board.print("bin counts: ");
+  for (auto c : hist_counts) {
+    board.print(c);
+    board.print(" ");
+  }
+  board.println();
+  // Summary
   board.print("Min Median Max: ");
   board.println(GetRange());
-  board.print("Histogram: |");
+  // Histogram
+  board.print("Histogram: \"");
   board.print(GetHistogram());
-  board.print("| ");
+  board.println("\"");
 
-  // Brightness ranges A B from pretest
-  if (false) {
-    board.type("A:");
-    sampler.GetProbe().min_max_a.TypeShort();
-    board.type(" B:");
-    sampler.GetProbe().min_max_b.TypeShort();
-  }
-
-  board.println();
+  board.println("...");
 }
 }  // namespace report
 }  // namespace typing_latency_tester

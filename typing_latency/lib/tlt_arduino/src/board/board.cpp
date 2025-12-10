@@ -199,12 +199,13 @@ size_t Board::type_metrics_report() {
   ::delay(3);
 
   // Report
-  SerialTinyUSB.printf("w:%3lu,    pr:%3lu,  w:%5lu,    re:%3lu,  w:%5lu  us.",
-                       press_pre - wait_pre,        // wait till ready to start
-                       press_post - press_pre,      // press
-                       release_pre - press_post,    // wait till ready
-                       release_post - release_pre,  // release
-                       wait_post - release_post);   // wait til ready
+  SerialTinyUSB.printf(
+      "times: {w:%3lu,    pr:%3lu,  w:%5lu,    re:%3lu,  w:%5lu  us.}",
+      press_pre - wait_pre,        // wait till ready to start
+      press_post - press_pre,      // press
+      release_pre - press_post,    // wait till ready
+      release_post - release_pre,  // release
+      wait_post - release_post);   // wait til ready
   SerialTinyUSB.println();
   return 0;
 }
