@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #include "probe.h"
 

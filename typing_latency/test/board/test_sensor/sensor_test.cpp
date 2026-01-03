@@ -2,7 +2,7 @@
 // Test Sensor and SensorArduino
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #include "board/sensor.h"
 

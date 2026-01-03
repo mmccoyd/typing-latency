@@ -5,7 +5,7 @@
 // They should be nearly identical.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef PLATFORMIO
 #define BOUNCE_LOCK_OUT

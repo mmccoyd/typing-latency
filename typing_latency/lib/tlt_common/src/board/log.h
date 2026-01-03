@@ -1,7 +1,7 @@
 // Wrap Log library
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_LOG_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_LOG_H_

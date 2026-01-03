@@ -1,7 +1,7 @@
 // Fake Arduino.h
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_FAKE_ARDUINO_LIBS_SRC_ARDUINO_H_
 #define TYPING_LATENCY_LIB_FAKE_ARDUINO_LIBS_SRC_ARDUINO_H_

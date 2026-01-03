@@ -1,7 +1,7 @@
 /// Specializations of _ms and _us suffixes for uint32
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_

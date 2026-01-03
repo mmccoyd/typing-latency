@@ -1,7 +1,7 @@
 // Keys we type and how much they move the cursor
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
