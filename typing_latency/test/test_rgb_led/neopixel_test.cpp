@@ -1,7 +1,7 @@
 // Test our fake Adafruit_NeoPixel
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #include <Adafruit_NeoPixel.h>
 #include <gtest/gtest.h>

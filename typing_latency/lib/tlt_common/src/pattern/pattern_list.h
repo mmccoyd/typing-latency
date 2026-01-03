@@ -1,7 +1,7 @@
 // Available latency testing patterns
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_

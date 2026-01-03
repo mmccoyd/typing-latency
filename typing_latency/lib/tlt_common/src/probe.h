@@ -1,7 +1,7 @@
 // Measured A and B baseline brightness ranges from a Pattern, possibly logged
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_

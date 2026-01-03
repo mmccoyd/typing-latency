@@ -4,7 +4,7 @@
 // [GitHub](https://github.com/adafruit/Adafruit_NeoPixel)
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_FAKE_ARDUINO_LIBS_SRC_ADAFRUIT_NEOPIXEL_H_
 #define TYPING_LATENCY_LIB_FAKE_ARDUINO_LIBS_SRC_ADAFRUIT_NEOPIXEL_H_

@@ -1,7 +1,7 @@
 // Series of Samples
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_

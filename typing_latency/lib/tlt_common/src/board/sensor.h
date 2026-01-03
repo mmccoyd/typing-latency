@@ -1,7 +1,7 @@
 /// Interface and class to read light sensor.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_SENSOR_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_SENSOR_H_

@@ -1,7 +1,7 @@
 // Report of system characteristics for use at startup
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_

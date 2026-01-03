@@ -1,7 +1,7 @@
 // Pattern of keys that switch between some chars A and B on screen
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_H_

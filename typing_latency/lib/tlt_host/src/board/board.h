@@ -1,7 +1,7 @@
 // Wrap Arduino board functions
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
 #define TYPING_LATENCY_LIB_TLT_HOST_SRC_BOARD_BOARD_H_

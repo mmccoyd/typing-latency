@@ -1,7 +1,7 @@
 // Top level latency tester functions. Accessed by the Arduino .ino file.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_TYPING_LATENCY_TESTER_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_TYPING_LATENCY_TESTER_H_

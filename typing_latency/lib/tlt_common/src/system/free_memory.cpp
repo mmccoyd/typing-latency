@@ -1,5 +1,5 @@
 // Copyright authors at https://github.com/mpflaga/Arduino-MemoryFree
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #include "free_memory.h"
 

@@ -1,7 +1,7 @@
 // Median, time, and MAD brightness from doing a short burst of readings
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
-// SPDX-License-identifier: MIT
+// SPDX-License-Identifier: MIT
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
