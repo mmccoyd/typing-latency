@@ -1,4 +1,4 @@
-/// Textual reports of latencies, capable of being typed over USB
+/// Text reports of latencies. One typed, one 'end' serial YAML doc.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
