@@ -7,6 +7,7 @@
 #include "board/log.h"
 #include "probe.h"
 #include "system/free_memory.h"
+#include "util/message.h"
 #include "util/sample_array.h"
 
 namespace typing_latency_tester {
@@ -27,6 +28,9 @@ void SendABYaml(const SampleArrayLarge& samp) {
 
 our::expected<void, bool> Sampler::Run() {
   log::traceln("--- Run start ---");
+
+  // Tell host, over serial channel, that we are starting
+  SendMsgPreStart();
 
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(sensor_, pattern_);
