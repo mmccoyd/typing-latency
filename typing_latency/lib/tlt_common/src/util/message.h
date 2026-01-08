@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: MIT
 
 #include "probe.h"
+#include "report/report.h"
 #include "sample_array.h"
+#include "sampler.h"
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
@@ -21,6 +23,12 @@ void SendMsgStart(const SampleArraySmall& base_a,
 
 /// Send 'ab' message, with bright, MAD, time, and latency.
 void SendMsgAB(const SampleArrayLarge& samp);
+
+/// Send 'end' message, with latencies, bins counts, and histogram
+void SendMsgEnd(const Sampler& sampler,
+
+                const std::array<unsigned, report::kHistLen>& hist_counts,
+                const char* range, const char* histogram);
 
 }  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_

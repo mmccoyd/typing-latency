@@ -47,4 +47,48 @@ void SendMsgAB(const SampleArrayLarge& samp) {
   board.println("}");
 }
 
+void SendMsgEnd(const Sampler& sampler,
+                const std::array<unsigned, report::kHistLen>& hist_counts,
+                const char* range, const char* histogram) {
+  board.println("{");
+
+  board.println(R"(    "type": "end",)");
+
+  // Latencies
+  board.print(R"(    "latencies": [)");
+  const auto last = Sampler::cycles_ - 1;
+  for (int i = 0; i < Sampler::cycles_; ++i) {
+    board.print(sampler.GetLatencies()[i].count());
+    if (i < last) {
+      board.print(", ");
+    }
+  }
+  board.println("],");
+
+  // Bin counts
+  board.print(R"(    "bin_counts": [ )");
+  const auto last_bin = report::kHistLen - 1;
+  auto index = 0;
+  for (auto c : hist_counts) {
+    board.print(c);
+    if (index < last_bin) {
+      board.print(", ");
+    }
+    ++index;
+  }
+  board.println("],");
+
+  // Range
+  board.print(R"(    "min_median_max": ")");
+  board.print(range);
+  board.println(R"(",)");
+
+  // Histogram
+  board.print(R"(    "histogram": ")");
+  board.print(histogram);
+  board.println(R"(")");
+
+  board.println("}");
+}
+
 }  // namespace typing_latency_tester
