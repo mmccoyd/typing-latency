@@ -14,18 +14,18 @@
 namespace typing_latency_tester {
 
 /// Send 'pre_start' message, which is empty.
-void SendMsgPreStart();
+void SendPreStartMsg();
 
 /// Send 'start' message, with pattern, base A and B samples and separation.
-void SendMsgStart(const SampleArraySmall& base_a,
+void SendStartMsg(const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe,
                   const Pattern& pattern);
 
 /// Send 'ab' message, with bright, MAD, time, and latency.
-void SendMsgAB(const SampleArrayLarge& samp);
+void SendAbMsg(const SampleArrayLarge& samp);
 
 /// Send 'end' message, with latencies, bins counts, and histogram
-void SendMsgEnd(const Sampler& sampler,
+void SendEndMsg(const Sampler& sampler,
 
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* range, const char* histogram);

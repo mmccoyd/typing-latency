@@ -23,7 +23,7 @@ our::expected<void, bool> Sampler::Run() {
   log::traceln("--- Run start ---");
 
   // Tell host, over serial channel, that we are starting
-  SendMsgPreStart();
+  SendPreStartMsg();
 
   // Create probe with sample of patterns A and B brightness ranges.
   probe_ = Probe(sensor_, pattern_);
@@ -60,7 +60,7 @@ our::expected<void, bool> Sampler::Run() {
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host
-    SendMsgAB(samp_array);
+    SendAbMsg(samp_array);
 
     // Store latency in latencies array
     sample_last_ = samp_array;

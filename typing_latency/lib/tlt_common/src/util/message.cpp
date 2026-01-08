@@ -7,13 +7,13 @@
 
 namespace typing_latency_tester {
 
-void SendMsgPreStart() {
+void SendPreStartMsg() {
   board.println("{");
   board.println(R"(    "type": "pre_start")");
   board.println("}");
 }
 
-void SendMsgStart(const SampleArraySmall& base_a,
+void SendStartMsg(const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe,
                   const Pattern& pattern) {
   board.println("{");
@@ -37,7 +37,7 @@ void SendMsgStart(const SampleArraySmall& base_a,
   board.println("}");
 }
 
-void SendMsgAB(const SampleArrayLarge& samp) {
+void SendAbMsg(const SampleArrayLarge& samp) {
   board.println("{");
 
   board.println(R"(    "type": "ab",)");
@@ -47,7 +47,7 @@ void SendMsgAB(const SampleArrayLarge& samp) {
   board.println("}");
 }
 
-void SendMsgEnd(const Sampler& sampler,
+void SendEndMsg(const Sampler& sampler,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* range, const char* histogram) {
   board.println("{");
