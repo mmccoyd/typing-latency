@@ -37,4 +37,14 @@ void SendMsgStart(const SampleArraySmall& base_a,
   board.println("}");
 }
 
+void SendMsgAB(const SampleArrayLarge& samp) {
+  board.println("{");
+
+  board.println(R"(    "type": "ab",)");
+
+  samp.Print();
+
+  board.println("}");
+}
+
 }  // namespace typing_latency_tester

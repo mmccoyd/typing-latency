@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "sample_array.h"
 #include "probe.h"
+#include "sample_array.h"
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
@@ -19,5 +19,8 @@ void SendMsgStart(const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe,
                   const Pattern& pattern);
 
-} // namespace typing_latency_tester
+/// Send 'ab' message, with bright, MAD, time, and latency.
+void SendMsgAB(const SampleArrayLarge& samp);
+
+}  // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_

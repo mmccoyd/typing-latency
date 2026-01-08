@@ -17,13 +17,6 @@ namespace typing_latency_tester {
 namespace {
 constexpr int kSeparationNeeded = 3;
 
-void SendABYaml(const SampleArrayLarge& samp) {
-  board.println("\n---");
-  board.println("type: ab");
-  samp.Print();
-  board.println("...");
-}
-
 }  // namespace
 
 our::expected<void, bool> Sampler::Run() {
@@ -67,7 +60,7 @@ our::expected<void, bool> Sampler::Run() {
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host
-    SendABYaml(samp_array);
+    SendMsgAB(samp_array);
 
     // Store latency in latencies array
     sample_last_ = samp_array;

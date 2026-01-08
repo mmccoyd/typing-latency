@@ -13,7 +13,7 @@ namespace typing_latency_tester {
 
 namespace {
 /// Print width of data used within each column, printing out SampleArray
-const auto kPrintDataWidth = 3;
+const auto kPrintDataWidth = 4;
 }  // namespace
 
 template <std::size_t N>
