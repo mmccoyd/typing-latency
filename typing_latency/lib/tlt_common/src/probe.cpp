@@ -3,7 +3,7 @@
 
 #include "probe.h"
 
-#include "util/sample_array.h"
+#include "util/message.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {
@@ -13,22 +13,6 @@ constexpr impl::Milliseconds kDelayToSee{400};
 /// Samples to take for each of A and B baselines
 constexpr auto kSamplesToTake{30};
 }  // namespace
-
-// Send start message to host, with base A and B samples and separation
-void send_start_yaml(const SampleArraySmall& base_a,
-                     const SampleArraySmall& base_b, const Probe& probe,
-                     const Pattern& pattern) {
-  board.println("\n---");
-  board.println("type: start");
-  board.print("pattern: ");
-  board.println(pattern.Name());
-  base_a.PrintBright("base-a-bright");
-  base_b.PrintBright("base-b-bright");
-  board.print("Separation: ");
-  probe.SerialShort();
-  board.println();
-  board.println("...");
-}
 
 // Returns probe after typing pattern to screen, waiting, and sampling
 Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
@@ -56,7 +40,7 @@ Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
   min_max_b = base_b.ToMinMax();
 
   // Send base A B brightness and separation to host
-  send_start_yaml(base_a, base_b, *this, pat);
+  SendMsgStart(base_a, base_b, *this, pat);
 
   // A - so we can exit
   pat.AFromB();

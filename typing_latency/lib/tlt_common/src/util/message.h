@@ -1,15 +1,23 @@
-// Helper to send YAML document messages to host
+// Functions to send JSON document messages to host
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+#include "sample_array.h"
+#include "probe.h"
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 
 namespace typing_latency_tester {
 
-/// Send 'pre_start' YAML message to host over serial
+/// Send 'pre_start' message, which is empty.
 void SendMsgPreStart();
 
-}  // namespace typing_latency_tester
+/// Send 'start' message, with pattern, base A and B samples and separation.
+void SendMsgStart(const SampleArraySmall& base_a,
+                  const SampleArraySmall& base_b, const Probe& probe,
+                  const Pattern& pattern);
+
+} // namespace typing_latency_tester
 #endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_

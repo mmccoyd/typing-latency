@@ -118,60 +118,75 @@ SampleArray<N>::SampleArray(const Sensor& sensor, impl::Microseconds reference,
 }
 
 namespace {
-/// Print a line of some info from each burst in the array
+/// Print array as column aligned
 template <typename T, std::size_t N>
-void PrintLine(const std::array<Sample, N>& burst_array,  //
-               const char* format,  /// format string, matched to T
-               const std::function<T(const Sample& burst)>& val_fn,  ///
-               uint count,                 /// max to print
-               const char* row_label = ""  // line label
+void PrintArray(const std::array<Sample, N>& burst_array,  //
+                const char* format,  /// format string, matched to T
+                const std::function<T(const Sample& burst)>& val_fn,  ///
+                uint count  /// max to print
 ) {
-  // Print label
-  if (strlen(row_label)) {
-    board.print(row_label);
-    board.print(": ");
-  }
   // Print all values
   auto cnt_printed = 0u;
   std::array<char, kPrintDataWidth + 1> buff;
-  for (const auto& s : burst_array) {
-    // Format for width and leading spaces
-    const auto val = val_fn(s);
+  // Opening [
+  board.print("[");
+  // For each value
+  auto index = 0u;
+  for (const auto& v : burst_array) {
+    // Format for width and leading spaces -> "  3" or "122"
+    const auto val = val_fn(v);
     std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
     board.print(buff.data());
-    board.print(" ");
     // Break out if printed all we should
     ++cnt_printed;
     if (cnt_printed == count) {
       break;
     }
+    // Comma separate
+    if (index < N - 1) {
+      board.print(",");
+    }
+    ++index;
   }
-  board.println();
+  // Ending ]
+  board.print("]");
 }
 }  // namespace
 
 template <std::size_t N>
 void SampleArray<N>::Print() const {
-  PrintLine<int>(
+  board.print(R"(    "bright" : )");
+  PrintArray<int>(
       samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
-      samples_cnt_, "bright ");
-  PrintLine<int>(
-      samples_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_cnt_,
-      "mad    ");
-  PrintLine<uint>(
+      samples_cnt_);
+  board.println(",");
+
+  board.print(R"(    "mad"    : )");
+  PrintArray<int>(
+      samples_, "%*d", [](const Sample& b) { return b.Mad(); }, samples_cnt_);
+  board.println(",");
+
+  board.print(R"(    "time_ms": )");
+  PrintArray<uint>(
       samples_, "%*u", [](const Sample& b) { return b.Time().count() / 1000; },
-      samples_cnt_, "time_ms");
+      samples_cnt_);
+
   if (has_latency_) {
-    board.print("latency: ");
-    board.println(latency_.count());
+    board.println(",");
+    board.print(R"(    "latency": )");
+    board.print(latency_.count());
+    board.println();
   }
 }
 
 template <std::size_t N>
 void SampleArray<N>::PrintBright(const char* key) const {
-  PrintLine<int>(
+  board.print("    \"");
+  board.print(key);
+  board.print("\": ");
+  PrintArray<int>(
       samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
-      samples_cnt_, key);
+      samples_cnt_);
 }
 
 template <std::size_t N>
