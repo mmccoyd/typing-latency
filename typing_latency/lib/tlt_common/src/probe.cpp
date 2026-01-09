@@ -40,7 +40,7 @@ Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
   min_max_b = base_b.ToMinMax();
 
   // Send base A B brightness and separation to host
-  SendStartMsg(base_a, base_b, *this, pat);
+  SendStartMsg(pat, base_a, base_b, *this);
 
   // A - so we can exit
   pat.AFromB();

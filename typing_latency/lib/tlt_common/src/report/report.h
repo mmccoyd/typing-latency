@@ -1,4 +1,4 @@
-/// Text reports of latencies. One typed, one 'end' serial YAML doc.
+/// Text reports of latencies. One typed, one 'end' serial JSON doc.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

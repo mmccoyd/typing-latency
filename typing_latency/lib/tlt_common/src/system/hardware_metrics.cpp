@@ -123,6 +123,7 @@ void RunHardwareMetrics(const Sensor& sensor) {
           return samples_to_take == 0;
         });
     bursts_array.Print();
+    board.println();
   }
 
   board.println("Hardware metrics end: ");

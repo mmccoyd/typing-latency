@@ -13,9 +13,8 @@ void SendPreStartMsg() {
   board.println("}");
 }
 
-void SendStartMsg(const SampleArraySmall& base_a,
-                  const SampleArraySmall& base_b, const Probe& probe,
-                  const Pattern& pattern) {
+void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
+                  const SampleArraySmall& base_b, const Probe& probe) {
   board.println("{");
 
   board.println(R"(    "type": "start",)");
@@ -47,9 +46,9 @@ void SendAbMsg(const SampleArrayLarge& samp) {
   board.println("}");
 }
 
-void SendEndMsg(const Sampler& sampler,
+void SendEndMsg(const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
-                const char* range, const char* histogram) {
+                const char* histogram) {
   board.println("{");
 
   board.println(R"(    "type": "end",)");
@@ -65,7 +64,12 @@ void SendEndMsg(const Sampler& sampler,
   }
   board.println("],");
 
-  // Bin counts
+  // Range string as typed to user
+  board.print(R"(    "min_median_max": ")");
+  board.print(range);
+  board.println(R"(",)");
+
+  // Histogram bins
   board.print(R"(    "bin_counts": [ )");
   const auto last_bin = report::kHistLen - 1;
   auto index = 0;
@@ -78,12 +82,7 @@ void SendEndMsg(const Sampler& sampler,
   }
   board.println("],");
 
-  // Range
-  board.print(R"(    "min_median_max": ")");
-  board.print(range);
-  board.println(R"(",)");
-
-  // Histogram
+  // Histogram string
   board.print(R"(    "histogram": ")");
   board.print(histogram);
   board.println(R"(")");
