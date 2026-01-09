@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
 #include "message.h"
