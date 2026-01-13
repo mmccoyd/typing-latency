@@ -59,8 +59,6 @@ class Board {
 
   static size_t TypeKey(const Key& key);
 
-  static size_t type_metrics_report();
-
  private:
   uint8_t sensor_pin_ = kSensorPin;
 };

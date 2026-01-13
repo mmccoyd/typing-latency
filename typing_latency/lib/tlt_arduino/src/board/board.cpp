@@ -161,55 +161,6 @@ size_t Board::TypeKey(const Key& key) {
   return 1;
 }
 
-// Keyboard timing tests
-
-size_t Board::type_metrics_report() {
-  uint8_t keycode[6] = {0};
-  keycode[0] = HID_KEY_A;
-  keycode[1] = HID_KEY_B;
-  keycode[2] = HID_KEY_C;
-  keycode[3] = HID_KEY_SPACE;  // To be nice to anything typed after this
-
-  const auto wait_pre{::micros()};
-  while (!usb_hid.ready()) {
-    // wait
-  }
-
-  uint8_t constexpr report_id = 0;
-  uint8_t constexpr modifier = 0;
-
-  // Type
-  const auto press_pre{::micros()};
-  usb_hid.keyboardReport(report_id, modifier, keycode);
-  const auto press_post{::micros()};
-
-  while (!usb_hid.ready()) {
-    TinyUSBDevice.task();
-  }
-
-  // Release
-  const auto release_pre{::micros()};
-  usb_hid.keyboardRelease(0);
-  const auto release_post{::micros()};
-
-  while (!usb_hid.ready()) {
-    TinyUSBDevice.task();
-  }
-  const auto wait_post{::micros()};
-  ::delay(3);
-
-  // Report
-  SerialTinyUSB.printf(
-      "times: {w:%3lu,    pr:%3lu,  w:%5lu,    re:%3lu,  w:%5lu  us.}",
-      press_pre - wait_pre,        // wait till ready to start
-      press_post - press_pre,      // press
-      release_pre - press_post,    // wait till ready
-      release_post - release_pre,  // release
-      wait_post - release_post);   // wait til ready
-  SerialTinyUSB.println();
-  return 0;
-}
-
 }  // namespace impl
 
 // Instance
