@@ -47,10 +47,16 @@ bool Board::Setup() {
   while (true) {
     if (SerialTinyUSB) {
       rgb_led::Color(0x00002000u);  // Green
-      // Serial: report up
+      // Serial: report up, JSON compatible
+      ::delay(10);  // Give any listener a chance to be ready
+      // Send a one-line board up message
       auto now = ::millis();
-      SerialTinyUSB.println("===========================");
-      SerialTinyUSB.printf("Typing latency tester up at%6lu ms", now);
+      SerialTinyUSB.printf(
+        R"({ )"
+        R"("type": "board boot", )"
+        R"("board": "Typing latency tester", )"
+        R"("millis": %6lu )"
+        R"(})", now);
       SerialTinyUSB.println();
       break;
     }
