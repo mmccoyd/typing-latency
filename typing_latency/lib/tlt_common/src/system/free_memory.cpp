@@ -33,9 +33,8 @@ int FreeMemory() {
 }
 
 void FreeMemorySerialPrint() {
-  board.print("Free memory ");
+  board.print("    \"Free memory bytes\": ");
   board.print(FreeMemory());
-  board.println(" bytes");
 }
 
 }  // namespace impl

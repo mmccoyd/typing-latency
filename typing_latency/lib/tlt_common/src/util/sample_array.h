@@ -45,9 +45,13 @@ class SampleArray {
 
   // Prints
 
-  /// Print all to serial, readable within YAML: median, MAD, time_ms
+  /// Print all to serial, readable within JSON: median, MAD, time_ms
+  ///
+  /// As indented lines, but no enclosing braces nor final comma newline
   void Print() const;
-  /// Print brightness only, readable within YAML, prefixed by "<key>: " string
+  /// Print brightness only, readable within JSON, prefixed by "    <key>: "
+  ///
+  /// As indented line, but no enclosing braces nor comma newline
   void PrintBright(const char* key) const;
 
   // Convert

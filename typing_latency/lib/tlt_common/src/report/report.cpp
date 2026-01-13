@@ -7,6 +7,8 @@
 #include <array>
 #include <cstdio>
 
+#include "util/message.h"
+
 namespace typing_latency_tester {
 namespace report {
 
@@ -81,32 +83,7 @@ void SendTypedReport(const Sampler& sampler) {
 }
 
 void SendSerialReport(const Sampler& sampler) {
-  board.println("\n---");
-
-  board.println("type: end");
-  // Latencies
-  board.print("Latencies as collected: ");
-  for (int i = 0; i < Sampler::cycles_; ++i) {
-    board.print(sampler.GetLatencies()[i].count());
-    board.print(" ");
-  }
-  board.println();
-  // Bin counts
-  board.print("bin counts: ");
-  for (auto c : hist_counts) {
-    board.print(c);
-    board.print(" ");
-  }
-  board.println();
-  // Summary
-  board.print("Min Median Max: ");
-  board.println(GetRange());
-  // Histogram
-  board.print("Histogram: \"");
-  board.print(GetHistogram());
-  board.println("\"");
-
-  board.println("...");
+  SendEndMsg(sampler, GetRange(), hist_counts,  GetHistogram());
 }
 }  // namespace report
 }  // namespace typing_latency_tester
