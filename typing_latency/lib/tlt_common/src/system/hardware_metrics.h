@@ -11,7 +11,7 @@
 namespace typing_latency_tester {
 namespace impl {
 
-/// Serial prints various timing and sensor results.
+/// Serial print various timing and sensor results, as a JSON document.
 void RunHardwareMetrics(const Sensor& sensor);
 
 }  // namespace impl

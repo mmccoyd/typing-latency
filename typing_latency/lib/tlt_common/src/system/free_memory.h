@@ -16,7 +16,7 @@ namespace impl {
 /// Return number of bytes free between stack and heap
 int FreeMemory();
 
-/// Print free memory to serial
+/// Print free memory to serial as JSON key/value pair
 void FreeMemorySerialPrint();
 
 }  // namespace impl
