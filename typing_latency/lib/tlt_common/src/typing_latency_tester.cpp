@@ -23,7 +23,9 @@ PatternList pattern_list = PatternList();
 void Setup() {
   board.Setup();
 
-  impl::RunHardwareMetrics(light_sensor);
+  // Disabled as Serial listener can catch just the last lines
+  // impl::RunHardwareMetrics(light_sensor);
+
   pattern_list.Setup();
 
   board.delay(impl::Milliseconds(500));
