@@ -2,10 +2,10 @@
 ---
 name: PlatformIO CI
 
-on: [push]
+on: [push, workflow_dispatch]
 
 env:
-  pio_root: ./typing_latency
+  pio_root: ./firmware
 
 jobs:
   build:
@@ -48,8 +48,8 @@ jobs:
           QT_FILE=${{ env.pio_root }}/.pio/build/adafruit_qt_py_m0/firmware
           CONV="python ./ms_uf2/utils/uf2conv.py"
           # QT Py M0 (SAMD21) has base address 0x2000 (8k bootloader offset)
-          # and family ID 0xADA52840 (for Adafruit SAMD boards)
-          ${CONV} ${QT_FILE}.bin -c -b 0x2000 -f 0xADA52840 -o ${QT_FILE}.uf2
+          ${CONV} ${QT_FILE}.bin --convert \
+              --base 0x2000 --family SAMD21 --output ${QT_FILE}.uf2
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
