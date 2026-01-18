@@ -36,8 +36,8 @@ constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
 
 #ifdef ARDUINO_RASPBERRY_PI_PICO_2W
 constexpr auto kSensorPin = 27;        // "A1"
-constexpr auto kButtonMainPin = 14;    // by the corner
-constexpr auto kButtonSecondPin = 12;  // more tucked in, so secondary
+constexpr auto kButtonMainPin = 13;    // above ground pin
+constexpr auto kButtonSecondPin = 14;  // below ground pin, by the corner 
 #endif                                 // ARDUINO_RASPBERRY_PI_PICO_2W
 
 // ====================================
