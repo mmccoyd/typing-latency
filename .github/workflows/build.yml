@@ -56,5 +56,4 @@ jobs:
         with:
           name: latency-firmware
           path: |
-            ${{ env.pio_root }}/.pio/build/*/*.bin
             ${{ env.pio_root }}/.pio/build/*/*.uf2
