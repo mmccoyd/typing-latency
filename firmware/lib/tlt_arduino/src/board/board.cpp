@@ -17,10 +17,44 @@
 namespace typing_latency_tester {
 namespace impl {
 
+namespace {
 // HID report descriptor
 uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 // HID object
 Adafruit_USBD_HID usb_hid;
+
+/// Start USB serial, send start message, and return ms time got it or -1
+int StartUsbSerial() {
+  const auto looking_for_serial_ms = ::millis();
+  while (true) {
+    if (SerialTinyUSB) {
+      // Serial up
+      rgb_led::Color(0x00002000u);  // Green
+      // Report that as JSON compatible
+      ::delay(10);  // A little more time for the listener
+      // Send a one-line message that the board is up
+      // Use timestamp after delay as a time sync message.
+      auto got_serial_ms = ::millis();
+      Serial.printf(R"({ )"
+                    R"("type": "board boot", )"
+                    R"("board": "Typing latency tester", )"
+                    R"("USB serial up ms": %6lu )"
+                    "}\r\n",
+                    got_serial_ms);
+      return got_serial_ms;
+    }
+    if (::millis() - looking_for_serial_ms > 3000) {
+      // Give up on serial.
+      rgb_led::Color(0x00000020u);  // Blue
+      return -1;
+    }
+  }
+}
+/// Suffix for ArduinoLog xxxln() to prepend CR \r before its ending LF \n
+void endLoglnWithCrLf(Print* _logOutput, int logLevel) {
+  _logOutput->print("\r");
+}
+}  // namespace
 
 // Setup
 bool Board::Setup() {
@@ -40,7 +74,7 @@ bool Board::Setup() {
   // LED
   rgb_led::Setup(0x00101000u);  // Yellow
 
-  // HID: Keyboard setup
+  // Keyboard HID: setup
   if (kUseUsbBootProtocal) {  // to test on bios or grub
     usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
   }
@@ -49,37 +83,16 @@ bool Board::Setup() {
   usb_hid.setStringDescriptor("Typing latency tester");
   usb_hid.begin();
 
-  // USB: If already enumerated, re-enumerate so HID is added
+  // USB re-enumerate: If already enumerated, re-enumerate so HID is added
   if (TinyUSBDevice.mounted()) {
     TinyUSBDevice.detach();
     ::delay(10);
     TinyUSBDevice.attach();
   }
 
-  // Serial: wait for it to come up and show result
-  const auto start = ::millis();
-  while (true) {
-    if (SerialTinyUSB) {
-      rgb_led::Color(0x00002000u);  // Green
-      // Serial: report up, JSON compatible
-      ::delay(10);  // Give any listener a chance to be ready
-      // Send a one-line board up message
-      auto now = ::millis();
-      SerialTinyUSB.printf(
-        R"({ )"
-        R"("type": "board boot", )"
-        R"("board": "Typing latency tester", )"
-        R"("millis": %6lu )"
-        R"(})", now);
-      SerialTinyUSB.println();
-      break;
-    }
-    if (::millis() - start > 3000) {
-      rgb_led::Color(0x00000020u);  // Blue
-      break;
-    }
-    ::delay(1);
-  }
+  // USB serial: To send application data to host in JSON
+  // Wait for it to come up, and send boot message, or time out
+  const auto got_serial_ms = StartUsbSerial();
 
   randomSeed(::analogRead(0));
 
