@@ -5,6 +5,7 @@
 
 #include <ArduinoLog.h>
 
+#include "board/board.h"
 #include "util/message.h"
 #include "util/util.h"
 

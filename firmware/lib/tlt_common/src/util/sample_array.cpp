@@ -9,6 +9,7 @@
 #include <cstdio>
 
 #include "config.h"
+#include "board/board.h"
 
 namespace typing_latency_tester {
 

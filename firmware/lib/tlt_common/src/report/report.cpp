@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdio>
 
+#include "board/board.h"
 #include "util/message.h"
 
 namespace typing_latency_tester {
