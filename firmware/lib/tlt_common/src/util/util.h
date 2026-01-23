@@ -6,12 +6,9 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 
-#include <Arduino.h>
-
 #include <algorithm>
-#include <cstring>
+#include <cstdint>
 
-#include "board/board.h"
 
 namespace typing_latency_tester {
 
@@ -38,18 +35,12 @@ struct MinMax {
 
   bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
-  // Prints to serial
-  void SerialPrint() const { Serial.printf("MinMax[%d %d]", min, max); }
+  // Prints to serial as "MinMax[min, max]"
+  void SerialPrint() const;
   /// Prints to serial as "[min max]"
   void SerialShort() const;
   // Prints to keyboard
-  void TypeShort() const {
-    board.type("[");
-    board.type(min);
-    board.type(" ");
-    board.type(max);
-    board.type("]");
-  }
+  void TypeShort() const;
 };
 
 /// Less-than means has lower values. Only an easy meaning if non-overlapping.

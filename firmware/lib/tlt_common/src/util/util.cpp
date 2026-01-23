@@ -3,6 +3,8 @@
 
 #include "util.h"
 
+#include "board/board.h"
+
 namespace typing_latency_tester {
 
 bool operator<(const MinMax& lhs, const MinMax& rhs) {
@@ -12,6 +14,14 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
   return lhs.max < rhs.max;
 }
 
+void MinMax::SerialPrint() const {
+  board.print("MinMax[");
+  board.print(min);
+  board.print(", ");
+  board.print(max);
+  board.print("]");
+}
+
 void MinMax::SerialShort() const {
   board.print("[");
   board.print(min);
@@ -19,5 +29,14 @@ void MinMax::SerialShort() const {
   board.print(max);
   board.print("]");
 }
+
+void MinMax::TypeShort() const {
+    board.type("[");
+    board.type(min);
+    board.type(" ");
+    board.type(max);
+    board.type("]");
+}
+
 
 }  // namespace typing_latency_tester
