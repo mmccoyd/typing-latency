@@ -3,10 +3,11 @@
 
 #include "sample_array.h"
 
+#include <ArduinoLog.h>
+
 #include <algorithm>
 #include <cstdio>
 
-#include "board/log.h"
 #include "config.h"
 
 namespace typing_latency_tester {
@@ -40,7 +41,7 @@ SampleArray<N>::SampleArray(const Sensor& sensor, impl::Microseconds reference,
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(const Sensor& sensor, uint n) {
-  log::traceln("-- SampleArray(sensor, n): start --");
+  Log.traceln("-- SampleArray(sensor, n): start --");
   // Sample n times
   auto reference = board.micros();
   // Wait until even ms difference, then record bursts
@@ -60,7 +61,7 @@ SampleArray<N>::SampleArray(const Sensor& sensor, uint n) {
     }
   }
   samples_cnt_ = i + 1;
-  log::traceln("-- SampleArray(sensor, n): end --");
+  Log.traceln("-- SampleArray(sensor, n): end --");
 }
 
 template <std::size_t N>

@@ -3,8 +3,9 @@
 
 #include "sampler.h"
 
+#include <ArduinoLog.h>
+
 #include "board/board.h"
-#include "board/log.h"
 #include "probe.h"
 #include "system/free_memory.h"
 #include "util/message.h"
@@ -20,7 +21,7 @@ constexpr int kSeparationNeeded = 3;
 }  // namespace
 
 our::expected<void, bool> Sampler::Run() {
-  log::traceln("--- Run start ---");
+  Log.traceln("--- Run start ---");
 
   // Tell host, over serial channel, that we are starting
   SendPreStartMsg();

@@ -24,6 +24,20 @@ Adafruit_USBD_HID usb_hid;
 
 // Setup
 bool Board::Setup() {
+  const auto setup_start_ms = ::millis();
+
+  // Debug: Hardware serial UART0 as logging target
+  Serial1.begin(115200);
+  // Init ArduinoLog on Serial1, with custom suffix of CR
+  // So Log.xxxln() end with CR LF,
+  // but Log.xxx() prep the next line to overwrite what they wrote.
+  Log.begin(LOG_LEVEL_NOTICE, &Serial1);
+  Log.setSuffix(endLoglnWithCrLf);
+  Log.noticeln("");
+  Log.noticeln("Begin: Typing Latency Tester UART0 debug.");
+  Log.noticeln("Setup started at %l ms.", setup_start_ms);
+
+  // LED
   rgb_led::Setup(0x00101000u);  // Yellow
 
   // HID: Keyboard setup
@@ -68,7 +82,9 @@ bool Board::Setup() {
   }
 
   randomSeed(::analogRead(0));
-  ::Log.begin(LOG_LEVEL_NOTICE, &Serial);
+
+  // Debug: Log if and when got the USB serial
+  Log.noticeln("USB serial at %d ms.", got_serial_ms);
 
   return true;
 }

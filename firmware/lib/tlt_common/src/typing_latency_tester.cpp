@@ -3,8 +3,9 @@
 
 #include "typing_latency_tester.h"
 
+#include <ArduinoLog.h>
+
 #include "board/board.h"
-#include "board/log.h"
 #include "pattern/pattern_list.h"
 #include "report/report.h"
 #include "sampler.h"
@@ -32,7 +33,7 @@ void Setup() {
 }
 
 void ButtonMainPressed() {
-  log::traceln("-- Button main: start --");
+  Log.traceln("--Button main: start --");
   auto pattern = pattern_list.Current();
   if (pattern) {
     Sampler sampler = Sampler(light_sensor, *pattern);
@@ -43,16 +44,15 @@ void ButtonMainPressed() {
       report::SendSerialReport(sampler);
     }
   }
-  log::traceln("-- Button main: end --");
+  Log.traceln("-- Button main: end --");
 }
 
 void ButtonSecondPressed() {
-  log::traceln("-- Button second: start --");
-
+  Log.traceln("-- Button second: start --");
   // Switch pattern
   pattern_list.Next();
 
-  log::traceln("-- Button second: end --");
+  Log.traceln("-- Button second: end --");
 }
 
 }  // namespace typing_latency_tester

@@ -6,11 +6,12 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 
+#include <Arduino.h>
+
 #include <algorithm>
 #include <cstring>
 
 #include "board/board.h"
-#include "board/log.h"
 
 namespace typing_latency_tester {
 
@@ -38,7 +39,7 @@ struct MinMax {
   bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
   // Prints to serial
-  void SerialPrint() const { log::notice("MinMax[%d %d]", min, max); }
+  void SerialPrint() const { Serial.printf("MinMax[%d %d]", min, max); }
   /// Prints to serial as "[min max]"
   void SerialShort() const;
   // Prints to keyboard
