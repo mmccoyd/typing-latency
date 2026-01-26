@@ -1,0 +1,15 @@
+{
+    "clangd.arguments": [
+        "--query-driver=${env:HOME}/.platformio/packages/toolchain-rp2040-earlephilhower/bin/arm-none-eabi-g++",
+        "--background-index",
+        "--clang-tidy",
+        "--header-insertion=iwyu",
+        "--header-insertion-decorators",
+        "--enable-config"
+    ],
+    "clangd.enable": true,
+    "clangd.enableCodeCompletion": false,
+    "clangd.checkUpdates": true,
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+}

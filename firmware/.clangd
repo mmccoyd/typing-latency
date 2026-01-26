@@ -1,0 +1,18 @@
+---
+CompileFlags:
+  Add:
+    # Controller and arch we mainly test
+    # - "-D__arm__"
+    - "-DPLATFORMIO"
+    - "-DARDUINO=60118"
+    - "-DARDUINO_PIMORONI_TINY2350"
+    #
+    - "-std=c++11"
+    # Warnings
+    - "-Wall"
+    - "-Wextra"
+---
+Diagnostics:
+  ClangTidy:
+    Add: [performance*, modernize*]
+    Remove: [modernize-use-trailing-return-type]
