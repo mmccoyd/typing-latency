@@ -20,6 +20,12 @@
 //
 // For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
+#ifdef ARDUINO_PIMORONI_TINY2350
+constexpr auto kSensorPin = 28;       // Analog input A2 is GPIO pin 28
+constexpr auto kButtonMainPin = 4;
+constexpr auto kButtonSecondPin = 6;
+#endif
+
 #ifdef ARDUINO_QTPY_M0
 constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
 constexpr auto kButtonMainPin = 7;    // by the corner
