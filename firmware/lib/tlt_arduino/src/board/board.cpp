@@ -18,7 +18,8 @@ namespace typing_latency_tester {
 namespace impl {
 
 namespace {
-// HID report descriptor
+// HID report descriptor, which might vary in length
+// NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 // HID object
 Adafruit_USBD_HID usb_hid;
@@ -50,10 +51,8 @@ int StartUsbSerial() {
     }
   }
 }
-/// Suffix for ArduinoLog xxxln() to prepend CR \r before its ending LF \n
-void endLoglnWithCrLf(Print* _logOutput, int logLevel) {
-  _logOutput->print("\r");
-}
+/// ArduinoLog xxxln() suffix function: Prepend CR \r before ending LF \n
+void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
 }  // namespace
 
 // Setup

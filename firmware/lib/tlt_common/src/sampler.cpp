@@ -7,7 +7,6 @@
 
 #include "board/board.h"
 #include "probe.h"
-#include "system/free_memory.h"
 #include "util/message.h"
 #include "util/sample_array.h"
 

@@ -13,10 +13,6 @@
 namespace typing_latency_tester {
 namespace impl {
 
-const auto kMetricsBurstsInArray = 30;
-const auto kMetricsSamplesPerBurst = 7;
-const auto kMetricsSampleDelayMicros = Microseconds(50);
-
 namespace {
 /// Brightness and microsecond time of a sensor reading, just for benchmarking
 struct Reading {
@@ -46,7 +42,6 @@ void RunHardwareMetrics(const Sensor& sensor) {
   board.print(board.millis().count());
   board.println(",");
 
-
   // Microsecond calls
   {
     const auto kMicroSampleCount = 100;
@@ -74,13 +69,12 @@ void RunHardwareMetrics(const Sensor& sensor) {
   // Print line time
   {
     const auto kRepeatCount = 3;
-    const char* keys[kRepeatCount] = {
-      R"(    "Micros1": )",
-      R"(    "Micros2": )",
-      R"(    "Micros3": )"};
+    // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
+    const char* headers[kRepeatCount] = {
+        R"(    "Micros1": )", R"(    "Micros2": )", R"(    "Micros3": )"};
     auto micros_pre = board.micros();
-    for (auto i = 0; i < kRepeatCount; ++i) {
-      board.print(keys[i]);
+    for (auto& header : headers) {
+      board.print(header);
       board.print(board.micros().count());
       board.println(",");
     }

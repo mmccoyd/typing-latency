@@ -6,7 +6,6 @@
 #include "probe.h"
 #include "report/report.h"
 #include "sample_array.h"
-#include "sampler.h"
 
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
@@ -17,16 +16,14 @@ namespace typing_latency_tester {
 void SendPreStartMsg();
 
 /// Send 'start' message, with pattern, base A and B samples and separation.
-void SendStartMsg(const Pattern& pattern,
-                  const SampleArraySmall& base_a,
+void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe);
 
 /// Send 'ab' message, with bright, MAD, time, and latency.
 void SendAbMsg(const SampleArrayLarge& samp);
 
 /// Send 'end' message, with latencies, bins counts, and histogram
-void SendEndMsg(const Sampler& sampler,
-                const char* range,
+void SendEndMsg(const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 

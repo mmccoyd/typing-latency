@@ -10,7 +10,7 @@ Includes from it can pull from the below two, controlled by `platforio.ini`.
     machines.
 
 For files included from either of `tlt_arduino` or `tlt_host`,
-where the file comes from is determined by current environment set in 
+where the file comes from is determined by current environment set in
 `platformio.ini`, not the including source file.
 
 ## Dual Arduino and Native implementations

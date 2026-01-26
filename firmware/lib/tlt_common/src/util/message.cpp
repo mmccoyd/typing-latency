@@ -72,7 +72,7 @@ void SendEndMsg(const Sampler& sampler, const char* range,
   // Histogram bins
   board.print(R"(    "bin_counts": [ )");
   const auto last_bin = report::kHistLen - 1;
-  auto index = 0;
+  auto index = 0u;
   for (auto c : hist_counts) {
     board.print(c);
     if (index < last_bin) {

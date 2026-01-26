@@ -6,13 +6,11 @@
 #include <ArduinoLog.h>
 
 #include "board/board.h"
+#include "board/sensor.h"
 #include "pattern/pattern_list.h"
 #include "report/report.h"
 #include "sampler.h"
 #include "system/chrono.h"
-// #include "system/free_memory.h"
-#include "board/sensor.h"
-#include "system/hardware_metrics.h"
 
 namespace typing_latency_tester {
 
