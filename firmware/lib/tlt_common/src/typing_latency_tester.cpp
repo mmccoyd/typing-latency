@@ -11,6 +11,7 @@
 #include "report/report.h"
 #include "sampler.h"
 #include "system/chrono.h"
+#include "system/hardware_metrics.h"
 
 namespace typing_latency_tester {
 
@@ -22,8 +23,8 @@ PatternList pattern_list = PatternList();
 void Setup() {
   board.Setup();
 
-  // Disabled as Serial listener can catch just the last lines
-  // impl::RunHardwareMetrics(light_sensor);
+  // Report hardware metrics over hardware serial port
+  impl::RunHardwareMetrics(light_sensor);
 
   pattern_list.Setup();
 

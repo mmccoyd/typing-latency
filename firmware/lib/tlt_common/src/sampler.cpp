@@ -75,8 +75,6 @@ our::expected<void, bool> Sampler::Run() {
   pattern.SensorFromA();
   board.delay(impl::Milliseconds(400));
 
-  // impl::FreeMemorySerialPrint();
-
   return {};
 }
 
