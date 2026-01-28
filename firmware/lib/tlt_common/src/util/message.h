@@ -1,4 +1,4 @@
-// Functions to send JSON document messages to host
+// Send document messages to host over USB Serial in JSON
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -12,17 +12,17 @@
 
 namespace typing_latency_tester {
 
-/// Send 'pre_start' message, which is empty.
+/// Send 'pre_start' to host, which is empty.
 void SendPreStartMsg();
 
-/// Send 'start' message, with pattern, base A and B samples and separation.
+/// Send 'start' to host, with pattern, base A and B samples and separation.
 void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe);
 
-/// Send 'ab' message, with bright, MAD, time, and latency.
+/// Send 'ab' to host, with bright, MAD, time, and latency.
 void SendAbMsg(const SampleArrayLarge& samp);
 
-/// Send 'end' message, with latencies, bins counts, and histogram
+/// Send 'end' to host, with latencies, bins counts, and histogram
 void SendEndMsg(const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
