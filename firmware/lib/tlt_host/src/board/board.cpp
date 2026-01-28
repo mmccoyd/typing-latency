@@ -43,7 +43,7 @@ void Board::delayMicroseconds(Microseconds us) {
 }
 void Board::delay(Milliseconds ms) { std::this_thread::sleep_for(ms); }
 
-// Serial: Real to stdio
+// Serial USB: Real to stdio
 
 size_t Board::print(int32_t val) { return printf("%d", val); }
 size_t Board::print(const char* characters) {

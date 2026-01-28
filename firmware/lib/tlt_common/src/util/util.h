@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <cstdint>
 
-
 namespace typing_latency_tester {
 
 /// For whether brightness is expected to increase or decrease.
@@ -35,9 +34,9 @@ struct MinMax {
 
   bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
-  // Prints to serial as "MinMax[min, max]"
+  // Prints to USB serial as "MinMax[min, max]"
   void SerialPrint() const;
-  /// Prints to serial as "[min max]"
+  /// Prints to USB serial as "[min max]"
   void SerialShort() const;
   // Prints to keyboard
   void TypeShort() const;

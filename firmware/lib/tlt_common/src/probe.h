@@ -25,7 +25,7 @@ struct Probe {
   explicit Probe(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
-  /// Print to serial
+  /// Print to USB serial
   void SerialShort() const;
   /// Print to keyboard
   void TypeShort() const;

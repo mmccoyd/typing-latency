@@ -40,11 +40,11 @@ class Board {
 
   // Serial
 
-  // Serial print
+  // Serial print, using USB virtual Serial
   static size_t print(int32_t val);
   static size_t print(const char* characters);
 
-  // Serial print with line ending
+  // Serial print with line ending using USB virtual Serial
   static size_t println();
   static size_t println(int32_t val);
   static size_t println(const char* characters);

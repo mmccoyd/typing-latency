@@ -8,7 +8,7 @@
 
 #include <cstdint>
 
-/// Read light sensor interface
+/// Interface to read light sensor
 class Sensor {
  public:
   virtual ~Sensor() = default;
