@@ -10,14 +10,17 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
 
+#include <Print.h>
+#include <SerialUART.h>
+
 namespace typing_latency_tester {
 namespace impl {
 
 /// Return number of bytes free between stack and heap
 int FreeMemory();
 
-/// Print free memory to serial as JSON key/value pair
-void FreeMemorySerialPrint();
+/// Print free memory as JSON key/value pair to out argument
+void FreeMemoryPrint(Print& out = Serial1);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

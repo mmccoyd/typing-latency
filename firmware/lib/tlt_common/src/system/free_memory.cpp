@@ -3,8 +3,6 @@
 
 #include "free_memory.h"
 
-#include "board/board.h"
-
 namespace typing_latency_tester {
 namespace impl {
 
@@ -32,9 +30,9 @@ int FreeMemory() {
 #endif
 }
 
-void FreeMemorySerialPrint() {
-  board.print("    \"Free memory bytes\": ");
-  board.print(FreeMemory());
+void FreeMemoryPrint(Print& out) {
+  out.print("    \"Free memory bytes\": ");
+  out.print(FreeMemory());
 }
 
 }  // namespace impl
