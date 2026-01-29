@@ -60,7 +60,7 @@ our::expected<void, bool> Sampler::Run() {
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host
-    SendAbMsg(samp_array);
+    SendAbMsg(cycle, samp_array);  // Takes about 10 ms
 
     // Store latency in latencies array
     sample_last_ = samp_array;

@@ -157,7 +157,7 @@ void PrintArray(arduino::Print& out,                       //
 }  // namespace
 
 template <std::size_t N>
-void SampleArray<N>::Print(arduino::Print& out) const {
+void SampleArray<N>::Print(arduino::Print& out, bool trailing_comma) const {
   out.print(R"(    "bright" : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
@@ -174,12 +174,20 @@ void SampleArray<N>::Print(arduino::Print& out) const {
   PrintArray<uint>(
       out, samples_, "%*u",
       [](const Sample& b) { return b.Time().count() / 1000; }, samples_cnt_);
+  if (has_latency_ || trailing_comma) {
+    out.println(",");
+  } else {
+    out.println();
+  }
 
   if (has_latency_) {
-    out.println(",");
     out.print(R"(    "latency": )");
     out.print(latency_.count());
-    out.println();
+    if (trailing_comma) {
+      out.println(",");
+    } else {
+      out.println();
+    }
   }
 }
 

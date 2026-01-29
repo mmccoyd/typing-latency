@@ -20,7 +20,7 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(const SampleArrayLarge& samp);
+void SendAbMsg(unsigned int id, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
 void SendEndMsg(const Sampler& sampler, const char* range,

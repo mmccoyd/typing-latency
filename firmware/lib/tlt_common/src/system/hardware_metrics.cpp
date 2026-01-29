@@ -129,8 +129,7 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
           --samples_to_take;
           return samples_to_take == 0;
         });
-    bursts_array.Print(out);
-    out.println();
+    bursts_array.Print(out, false);
   }
 
   out.println("}");

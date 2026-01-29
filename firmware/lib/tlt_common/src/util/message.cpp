@@ -9,17 +9,37 @@
 
 namespace typing_latency_tester {
 
-void SendPreStartMsg() {
+namespace {
+/// Send message opening '{' and type field
+void SendHeader(const char* type) {
+  // type
   board.println("{");
-  board.println(R"(    "type": "pre_start")");
+  board.print(R"(    "type": ")");
+  board.print(type);
+  board.println(R"(",)");
+}
+
+/// Send message timestamp field and closing '}'
+///
+/// Timestamp is the last field as host parses full JSON before giving it
+/// to the application core. So timestamp last makes its difference from
+/// host time more predictable.
+void SendFooter() {
+  board.print(R"(    "device_message_μs": )");
+  board.print(board.micros().count());
+  board.println();
   board.println("}");
+}
+}  // namespace
+
+void SendPreStartMsg() {
+  SendHeader("pre_start");
+  SendFooter();
 }
 
 void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Probe& probe) {
-  board.println("{");
-
-  board.println(R"(    "type": "start",)");
+  SendHeader("start");
 
   board.print(R"(    "pattern": ")");
   board.print(pattern.Name());
@@ -33,27 +53,27 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
 
   board.print(R"(    "separation": )");
   probe.SerialShort();
-  board.println();
+  board.println(",");
 
-  board.println("}");
+  SendFooter();
 }
 
-void SendAbMsg(const SampleArrayLarge& samp) {
-  board.println("{");
+void SendAbMsg(unsigned int id, const SampleArrayLarge& samp) {
+  SendHeader("ab");
 
-  board.println(R"(    "type": "ab",)");
+  board.print(R"(    "id": )");
+  board.print(id);
+  board.println(",");
 
   samp.Print();
 
-  board.println("}");
+  SendFooter();
 }
 
 void SendEndMsg(const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram) {
-  board.println("{");
-
-  board.println(R"(    "type": "end",)");
+  SendHeader("end");
 
   // Latencies
   board.print(R"(    "latencies": [)");
@@ -87,9 +107,9 @@ void SendEndMsg(const Sampler& sampler, const char* range,
   // Histogram string
   board.print(R"(    "histogram": ")");
   board.print(histogram);
-  board.println(R"(")");
+  board.println(R"(",)");
 
-  board.println("}");
+  SendFooter();
 }
 
 }  // namespace typing_latency_tester
