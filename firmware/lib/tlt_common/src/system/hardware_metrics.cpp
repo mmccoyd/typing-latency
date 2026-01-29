@@ -32,78 +32,84 @@ struct Reading {
 void RunHardwareMetrics(const Sensor& sensor, Print& out) {
   // With all Serial prints not breaking a JSON parser
   out.println("{");
-  out.println(R"(    "type": "Hardware metrics",)");
+  out.println(R"(    "type": "hardware metrics",)");
 
   FreeMemoryPrint();
   out.println(",");
 
   // Milliseconds now
-  out.print(R"(    "Millis now": )");
+  out.print(R"(    "Clock now, ms": )");
   out.print(board.millis().count());
   out.println(",");
 
   // Microsecond calls
   {
-    const auto kMicroSampleCount = 100;
+    // Array to store several timer samples in
+    const auto kMicroSampleCount = 101u;
     std::array<impl::Microseconds, kMicroSampleCount> micro_samples;
-    // Query the time and store
-    auto micros_pre = board.micros();
-    for (auto i = 0; i < kMicroSampleCount; ++i) {
-      micro_samples[i] = board.micros();
+    // Get the time and store
+    for (auto& sample : micro_samples) {
+      sample = board.micros();
     }
-    auto micros_post = board.micros();
-    (void)micro_samples;
     // Total time
-    auto total_time = micros_post - micros_pre;
-    out.print(R"(    "Microseconds call timing": ")");
-    out.print("Call micros() and store: Takes ");
-    out.print(total_time.count() / kMicroSampleCount);
-    out.print(" μs to call and store as Microseconds in an array.");
-    out.print(" Total time ");
-    out.print(total_time.count());
-    out.print(" μs, for ");
-    out.print(kMicroSampleCount);
-    out.println(" repeats.\",");
+    auto total_micros = (micro_samples.back() - micro_samples.front()).count();
+    // Average micros per call
+    out.printf(R"(    "Microseconds call and store, μs": %.2f,)",
+               total_micros / (static_cast<double>(kMicroSampleCount) - 1.0));
+    out.println();
+    // First, last, and diff micros
+    out.printf(R"(    "Based on micros() x %u": [%u, %u, %u],)",
+               kMicroSampleCount, micro_samples.front().count(),
+               micro_samples.back().count(), total_micros);
+    out.println();
+  }
+
+  // Print static line time
+  {
+    const auto kRepeatCount = 3;
+    // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
+    const char* lines[kRepeatCount] = {R"(    "skip static 1": 1,)",
+                                       R"(    "skip static 2": 2,)",
+                                       R"(    "skip static 3": 3,)"};
+    auto start_micros = board.micros();
+    for (auto& line : lines) {
+      out.println(line);
+    }
+    auto end_micros = board.micros();
+    out.printf(R"(    "Static print line, μs": %u,)",
+               (end_micros - start_micros).count() / kRepeatCount);
+    out.println();
   }
 
   // Print line time
   {
     const auto kRepeatCount = 3;
     // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-    const char* headers[kRepeatCount] = {
-        R"(    "Micros1": )", R"(    "Micros2": )", R"(    "Micros3": )"};
-    auto micros_pre = board.micros();
+    const char* headers[kRepeatCount] = {"    \"skip dynamic 1\": %d,\r\n",
+                                         "    \"skip dynamic 2\": %d,\r\n",
+                                         "    \"skip dynamic 3\": %d,\r\n"};
+    auto start_micros = board.micros();
     for (auto& header : headers) {
-      out.print(header);
-      out.print(board.micros().count());
-      out.println(",");
+      out.printf(header, board.micros().count());
     }
-    auto micros_post = board.micros();
-    out.print(R"(    "Print line call timing": "Takes )");
-    out.print((micros_post - micros_pre).count() / kRepeatCount);
-    out.print(
-        " μs to print each line with a call to micros() above. Based on ");
-    out.print(kRepeatCount);
-    out.println(" repeats.\",");
+    auto end_micros = board.micros();
+    auto average = (end_micros - start_micros).count() / kRepeatCount;
+    out.printf("    \"Dynamic print line, μs\": %d,\r\n", average);
   }
 
   // Sensor raw data
   {
-    out.print(R"(    "Sensor access": ")");
     constexpr auto kReadingCount = 100;
     std::array<Reading, kReadingCount> readings;
-    auto micros_pre = board.micros();
+    auto start_micros = board.micros();
     // Query the sensor and store
     std::generate(readings.begin(), readings.end(),
                   [&sensor]() { return Reading::Create(sensor); });
-    auto micros_post = board.micros();
+    auto end_micros = board.micros();
     // Total time
-    auto total_time = micros_post - micros_pre;
-    out.print("Sensor read: Takes ");
-    out.print(total_time.count() / 100);
-    out.print(" μs to read a sensor and store in an array. Based on ");
-    out.print(kReadingCount);
-    out.println(" repeats.\",");
+    auto total_time = end_micros - start_micros;
+    const auto average = total_time.count() / kReadingCount;
+    out.printf("    \"Sensor read and store, μs\": %u,\r\n", average);
 
     // Readings
     out.print(R"(    "Sensor readings": ")");
