@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "probe.h"
+#include "baseline.h"
 #include "report/report.h"
 #include "sample_array.h"
 
@@ -17,7 +17,7 @@ void SendPreStartMsg();
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
 void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
-                  const SampleArraySmall& base_b, const Probe& probe);
+                  const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
 void SendAbMsg(unsigned int id, const SampleArrayLarge& samp);

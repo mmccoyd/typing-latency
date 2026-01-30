@@ -5,8 +5,8 @@
 
 #include <ArduinoLog.h>
 
+#include "baseline.h"
 #include "board/board.h"
-#include "probe.h"
 #include "util/message.h"
 #include "util/sample_array.h"
 
@@ -26,13 +26,13 @@ our::expected<void, bool> Sampler::Run() {
   // Tell host, over serial USB, that we are starting
   SendPreStartMsg();
 
-  // Create probe with sample of patterns A and B brightness ranges.
-  probe_ = Probe(sensor_, pattern_);
+  // Create baseline brightness ranges for A and B parts of pattern.
+  baseline_ = Baseline(sensor_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
-  if (probe_.separation_ < kSeparationNeeded) {
+  if (baseline_.separation_ < kSeparationNeeded) {
     board.type("Not enough brightness separation between A and B: ");
-    probe_.TypeShort();
+    baseline_.TypeShort();
     board.type("\n");
     return our::make_unexpected(false);
   }
@@ -45,7 +45,7 @@ our::expected<void, bool> Sampler::Run() {
   board.delay(impl::Milliseconds(400));
 
   // Sample the AB transitions
-  const auto target_padding = probe_.separation_ / 3;
+  const auto target_padding = baseline_.separation_ / 3;
   for (auto cycle = 0u; cycle < cycles_; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 
@@ -55,12 +55,12 @@ our::expected<void, bool> Sampler::Run() {
 
     // Collect brightness, stopping if transition completion detected
     auto samp_array =
-        (probe_.direction_ == Direction::kIncrease)
+        (baseline_.direction_ == Direction::kIncrease)
             ? SampleArrayLarge(sensor_, start_us,
-                               probe_.min_max_b.min - target_padding,
+                               baseline_.min_max_b.min - target_padding,
                                Direction::kIncrease)
             : SampleArrayLarge(sensor_, start_us,
-                               probe_.min_max_b.max + target_padding,
+                               baseline_.min_max_b.max + target_padding,
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host

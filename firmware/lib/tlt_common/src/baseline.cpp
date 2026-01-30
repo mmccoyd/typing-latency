@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "probe.h"
+#include "baseline.h"
 
 #include <ArduinoLog.h>
 
@@ -17,10 +17,10 @@ constexpr impl::Milliseconds kDelayToSee{400};
 constexpr auto kSamplesToTake{30};
 }  // namespace
 
-// Returns probe after typing pattern to screen, waiting, and sampling
-Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
+// Returns baseline after typing pattern to screen, waiting, and sampling
+Baseline::Baseline(const Sensor& sensor, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
-  Log.traceln("-- Probe(sensor, pattern): start --");
+  Log.traceln("-- Baseline(sensor, pattern): start --");
 
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
@@ -57,10 +57,10 @@ Probe::Probe(const Sensor& sensor, const Pattern& pat) : valid(true) {
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
-  Log.traceln("-- Probe(sensor, pattern): end --");
+  Log.traceln("-- Baseline(sensor, pattern): end --");
 }
 
-void Probe::SerialShort() const {
+void Baseline::SerialShort() const {
   board.print("[");
   min_max_a.SerialShort();
   board.print(", ");
@@ -68,7 +68,7 @@ void Probe::SerialShort() const {
   board.print("]");
 }
 
-void Probe::TypeShort() const {
+void Baseline::TypeShort() const {
   min_max_a.TypeShort();
   board.type(" ");
   min_max_b.TypeShort();

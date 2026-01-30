@@ -38,7 +38,7 @@ void SendPreStartMsg() {
 }
 
 void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
-                  const SampleArraySmall& base_b, const Probe& probe) {
+                  const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader("start");
 
   board.print(R"(    "pattern": ")");
@@ -52,7 +52,7 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
   board.println(",");
 
   board.print(R"(    "separation": )");
-  probe.SerialShort();
+  baseline.SerialShort();
   board.println(",");
 
   SendFooter();

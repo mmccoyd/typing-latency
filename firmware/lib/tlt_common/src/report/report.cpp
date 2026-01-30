@@ -77,9 +77,9 @@ void SendTypedReport(const Sampler& sampler) {
   // Brightness ranges A B from pretest
   if (false) {
     board.type("A:");
-    sampler.GetProbe().min_max_a.TypeShort();
+    sampler.GetBaseline().min_max_a.TypeShort();
     board.type(" B:");
-    sampler.GetProbe().min_max_b.TypeShort();
+    sampler.GetBaseline().min_max_b.TypeShort();
   }
 }
 

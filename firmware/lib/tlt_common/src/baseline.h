@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
-#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BASELINE_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BASELINE_H_
 
 #include "board/sensor.h"
 #include "pattern/pattern.h"
@@ -13,16 +13,16 @@
 namespace typing_latency_tester {
 
 /// A test's baseline A and B brightness MinMax ranges from a Pattern.
-struct Probe {
+struct Baseline {
  public:
   /// Zeros and flagged not valid
-  explicit Probe() = default;
+  explicit Baseline() = default;
 
   /// Measure A and B baseline brightness and start test by logging to host
-  explicit Probe(const Sensor& sensor, const Pattern& pattern);
+  explicit Baseline(const Sensor& sensor, const Pattern& pattern);
 
   /// From values
-  explicit Probe(MinMax min_max_a, MinMax min_max_b)
+  explicit Baseline(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
   /// Print to USB serial
@@ -45,4 +45,4 @@ struct Probe {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_PROBE_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_BASELINE_H_

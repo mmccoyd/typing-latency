@@ -8,8 +8,8 @@
 
 #include <array>
 
+#include "baseline.h"
 #include "board/sensor.h"
-#include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
 
@@ -21,7 +21,7 @@ class Sampler {
   /// Save arguments
   explicit Sampler(const Sensor& sensor,
                    const Pattern& pattern)  /// AB pattern to test with
-      : sensor_(sensor), pattern_(pattern), probe_() {}
+      : sensor_(sensor), pattern_(pattern), baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run();
@@ -31,7 +31,7 @@ class Sampler {
   // Getters
 
   const Pattern& GetPattern() const { return pattern_; }
-  const Probe& GetProbe() const { return probe_; }
+  const Baseline& GetBaseline() const { return baseline_; }
   const std::array<impl::Milliseconds, Sampler::cycles_>& GetLatencies() const {
     return latencies_;
   }
@@ -39,7 +39,7 @@ class Sampler {
  private:
   const Sensor& sensor_;
   const class Pattern& pattern_;
-  struct Probe probe_;
+  struct Baseline baseline_;
   std::array<impl::Milliseconds, cycles_> latencies_;
 };
 
