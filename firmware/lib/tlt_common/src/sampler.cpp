@@ -15,6 +15,7 @@ namespace typing_latency_tester {
 // === Sampler ===
 
 namespace {
+/// Minimum brightness separation needed between A and B
 constexpr int kSeparationNeeded = 3;
 
 }  // namespace
@@ -22,7 +23,7 @@ constexpr int kSeparationNeeded = 3;
 our::expected<void, bool> Sampler::Run() {
   Log.traceln("--- Run start ---");
 
-  // Tell host, over serial channel, that we are starting
+  // Tell host, over serial USB, that we are starting
   SendPreStartMsg();
 
   // Create probe with sample of patterns A and B brightness ranges.
@@ -51,7 +52,8 @@ our::expected<void, bool> Sampler::Run() {
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
-    // Collect samples, stopping if transition completion detected
+
+    // Collect brightness, stopping if transition completion detected
     auto samp_array =
         (probe_.direction_ == Direction::kIncrease)
             ? SampleArrayLarge(sensor_, start_us,

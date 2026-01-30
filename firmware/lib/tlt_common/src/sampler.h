@@ -1,4 +1,4 @@
-//
+// The core logic for measuring typing latency.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
