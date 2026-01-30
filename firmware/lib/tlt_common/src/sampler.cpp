@@ -63,6 +63,10 @@ our::expected<void, bool> Sampler::Run() {
 
     // Send log of Sample vs time to host
     SendAbMsg(cycle, samp_array);  // Takes about 10 ms
+    // Allow message to finish and give TinyUSB a chance to catch up
+    // Running just TinyUSBDevice.task() is not enought.
+    Serial.flush();
+    board.delay(impl::Milliseconds(1));
 
     // Store latency in latencies array
     latencies_[cycle] = samp_array.latency_;
