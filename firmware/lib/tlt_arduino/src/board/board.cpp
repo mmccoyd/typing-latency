@@ -23,6 +23,8 @@ namespace {
 uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 // HID object
 Adafruit_USBD_HID usb_hid;
+/// Hardware debug UART baudrate: 921600 works well, or even twice that.
+constexpr auto kDebugUartBaudrate = 921600u;
 
 /// Start USB serial, send start message, and return ms time got it or -1
 int StartUsbSerial() {
@@ -59,8 +61,8 @@ void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
 bool Board::Setup() {
   const auto setup_start_ms = ::millis();
 
-  // Debug: Hardware serial UART0 as logging target
-  Serial1.begin(115200);
+  // Debug: Hardware serial UART0
+  Serial1.begin(kDebugUartBaudrate);
   // Init ArduinoLog on Serial1, with custom suffix of CR
   // So Log.xxxln() end with CR LF,
   // but Log.xxx() prep the next line to overwrite what they wrote.
@@ -68,7 +70,7 @@ bool Board::Setup() {
   Log.setSuffix(endLoglnWithCrLf);
   Log.noticeln("");
   Log.noticeln("Begin: Typing Latency Tester UART0 debug.");
-  Log.noticeln("Setup started at %l ms.", setup_start_ms);
+  Log.noticeln("Setup started at %u ms.", setup_start_ms);
 
   // LED
   rgb_led::Setup(0x00101000u);  // Yellow
