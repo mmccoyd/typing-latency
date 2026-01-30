@@ -45,7 +45,9 @@ our::expected<void, bool> Sampler::Run() {
 
   // Sample the AB transitions
   const auto target_padding = probe_.separation_ / 3;
-  for (int cycle = 0; cycle < cycles_; ++cycle) {
+  for (auto cycle = 0u; cycle < cycles_; ++cycle) {
+    Log.traceln("AB cycle start %u ===", cycle);
+
     // Sample AB
     auto start_us = board.micros();
     pattern.BFromA();
