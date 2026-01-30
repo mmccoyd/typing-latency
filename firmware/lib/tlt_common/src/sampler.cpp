@@ -63,7 +63,6 @@ our::expected<void, bool> Sampler::Run() {
     SendAbMsg(cycle, samp_array);  // Takes about 10 ms
 
     // Store latency in latencies array
-    sample_last_ = samp_array;
     latencies_[cycle] = samp_array.latency_;
 
     // Reset with a BA transition

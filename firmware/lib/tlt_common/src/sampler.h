@@ -12,7 +12,6 @@
 #include "probe.h"
 #include "system/chrono.h"
 #include "system/expected.h"
-#include "util/sample_array.h"
 
 namespace typing_latency_tester {
 
@@ -33,7 +32,6 @@ class Sampler {
 
   const Pattern& GetPattern() const { return pattern_; }
   const Probe& GetProbe() const { return probe_; }
-  const SampleArrayLarge& GetArrayLast() const { return sample_last_; }
   const std::array<impl::Milliseconds, Sampler::cycles_>& GetLatencies() const {
     return latencies_;
   }
@@ -42,7 +40,6 @@ class Sampler {
   const Sensor& sensor_;
   const class Pattern& pattern_;
   struct Probe probe_;
-  SampleArrayLarge sample_last_;
   std::array<impl::Milliseconds, cycles_> latencies_;
 };
 
