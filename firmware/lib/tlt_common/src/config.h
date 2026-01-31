@@ -69,4 +69,7 @@ constexpr auto kSamplesExtra = 40;
 /// Past the boot stage, keyboards normally use the better report protocol.
 constexpr auto kUseUsbBootProtocal = false;
 
+/// Monitor's assumed refresh rate, in Hz
+constexpr auto kMonitorRefreshHz = 60;
+
 #endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_CONFIG_H_

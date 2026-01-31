@@ -7,6 +7,7 @@
 
 #include "baseline.h"
 #include "board/board.h"
+#include "util/delay.h"
 #include "util/message.h"
 #include "util/sample_array.h"
 
@@ -46,10 +47,17 @@ our::expected<void, bool> Sampler::Run() {
 
   // Sample the AB transitions
   const auto target_padding = baseline_.separation_ / 3;
+
+  // Helper to sync within monitor refresh interval
+  auto sync_delay = SyncDelay(cycles_);
+
   for (auto cycle = 0u; cycle < cycles_; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 
-    // Sample AB
+    // Delay until desired monitor refresh sub interval
+    sync_delay.DelayUntil(cycle);
+
+    // Send A to B keys
     auto start_us = board.micros();
     pattern.BFromA();
 
