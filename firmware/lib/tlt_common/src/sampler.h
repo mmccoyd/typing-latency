@@ -9,7 +9,7 @@
 #include <array>
 
 #include "baseline.h"
-#include "board/sensor.h"
+#include "pal/sensor.h"
 #include "system/chrono.h"
 #include "system/expected.h"
 

@@ -8,8 +8,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_RGB_LED_H_
-#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_RGB_LED_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_RGB_LED_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_RGB_LED_H_
 
 #include <cstdint>
 
@@ -33,4 +33,4 @@ void Color(uint32_t color);
 
 }  // namespace rgb_led
 }  // namespace typing_latency_tester
-#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_RGB_LED_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_RGB_LED_H_

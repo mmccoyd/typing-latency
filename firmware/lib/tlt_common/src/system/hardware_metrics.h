@@ -9,7 +9,7 @@
 #include <Print.h>
 #include <SerialUART.h>
 
-#include "board/sensor.h"
+#include "pal/sensor.h"
 
 namespace typing_latency_tester {
 namespace impl {

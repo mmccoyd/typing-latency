@@ -6,7 +6,7 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BASELINE_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BASELINE_H_
 
-#include "board/sensor.h"
+#include "pal/sensor.h"
 #include "pattern/pattern.h"
 #include "util/util.h"
 

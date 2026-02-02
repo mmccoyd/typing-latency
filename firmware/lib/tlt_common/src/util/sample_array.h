@@ -13,7 +13,7 @@
 #include <functional>
 
 #include "../system/chrono.h"
-#include "board/sensor.h"
+#include "pal/sensor.h"
 #include "sample.h"
 #include "util.h"
 

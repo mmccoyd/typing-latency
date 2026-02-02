@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <thread>
 
-#include "board/rgb_led.h"
+#include "pal/rgb_led.h"
 
 namespace typing_latency_tester {
 namespace impl {

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "board/sensor.h"
+#include "pal/sensor.h"
 
 // For the concrete class SensorArduino, the ultimate back end might be
 // the real Arduino library or our generic fake one.

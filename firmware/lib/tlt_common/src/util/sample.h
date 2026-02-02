@@ -7,7 +7,7 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
 #include "../system/chrono.h"
-#include "board/sensor.h"
+#include "pal/sensor.h"
 
 namespace typing_latency_tester {
 

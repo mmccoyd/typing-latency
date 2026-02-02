@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_SENSOR_H_
-#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_SENSOR_H_
+#ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_SENSOR_H_
+#define TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_SENSOR_H_
 
 #include <cstdint>
 
@@ -30,4 +30,4 @@ class SensorArduino : public Sensor {
   uint32_t pin_;
 };
 
-#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_BOARD_SENSOR_H_
+#endif  // TYPING_LATENCY_LIB_TLT_COMMON_SRC_PAL_SENSOR_H_

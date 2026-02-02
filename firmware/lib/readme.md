@@ -24,7 +24,7 @@ The microcontroller vs test-host machine differences are limited to a few files
 -   In `tlt_common` but with `#ifdef`s within the `.cpp`
     -   For different back ends
         -   `board/log`
-        -   `board/rgb_led`
+        -   `hal/rgb_led`
         -   `system/free_memory`
     -   For different locations of the TinyUSB key code defining include file
         -   `pattern/key`

@@ -6,7 +6,7 @@
 #include <ArduinoLog.h>
 
 #include "board/board.h"
-#include "board/sensor.h"
+#include "pal/sensor.h"
 #include "pattern/pattern_list.h"
 #include "report/report.h"
 #include "sampler.h"

@@ -4,7 +4,7 @@
 #include "error_out.h"
 
 #include "board/board.h"
-#include "board/rgb_led.h"
+#include "pal/rgb_led.h"
 
 namespace typing_latency_tester {
 
