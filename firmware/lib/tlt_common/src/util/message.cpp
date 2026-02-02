@@ -6,6 +6,7 @@
 #include <Adafruit_USBD_CDC.h>
 
 #include "board/board.h"
+#include "config.h"
 
 namespace typing_latency_tester {
 
@@ -54,6 +55,10 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
   board.print(R"(    "separation": )");
   baseline.SerialShort();
   board.println(",");
+
+  board.print(R"(    "tester_board": ")");
+  board.print(kBoardName);
+  board.println(R"(",)");
 
   SendFooter();
 }

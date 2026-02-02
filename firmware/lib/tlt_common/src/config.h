@@ -21,12 +21,14 @@
 // For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
 #ifdef ARDUINO_PIMORONI_TINY2350
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
 constexpr auto kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr auto kButtonMainPin = 4;
 constexpr auto kButtonSecondPin = 6;
 #endif
 
 #ifdef ARDUINO_QTPY_M0
+constexpr auto kBoardName = "Adafruit QT Pi";
 constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
 constexpr auto kButtonMainPin = 7;    // by the corner
 constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
@@ -34,6 +36,7 @@ constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
 #endif
 
 #ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
+constexpr auto kBoardName = "SparkFun Pro Micro RP2040";
 constexpr auto kSensorPin = 26;       // "A0"
 constexpr auto kButtonMainPin = 9;    // by the corner
 constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
@@ -41,6 +44,7 @@ constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
 #endif
 
 #ifdef ARDUINO_RASPBERRY_PI_PICO_2W
+constexpr auto kBoardName = "Raspberry Pi Pico 2W";
 constexpr auto kSensorPin = 27;        // "A1"
 constexpr auto kButtonMainPin = 13;    // above ground pin
 constexpr auto kButtonSecondPin = 14;  // below ground pin, by the corner

@@ -8,6 +8,7 @@
 #include "../util/sample_array.h"
 #include "board/board.h"
 #include "chrono.h"
+#include "config.h"
 #include "free_memory.h"
 
 namespace typing_latency_tester {
@@ -33,6 +34,8 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
   // With all Serial prints not breaking a JSON parser
   out.println("{");
   out.println(R"(    "type": "hardware metrics",)");
+
+  out.println(R"(    "board_name": ")" + String(kBoardName) + R"(",)");
 
   FreeMemoryPrint();
   out.println(",");
