@@ -50,6 +50,20 @@ constexpr auto kButtonMainPin = 13;    // above ground pin
 constexpr auto kButtonSecondPin = 14;  // below ground pin, by the corner
 #endif                                 // ARDUINO_RASPBERRY_PI_PICO_2W
 
+#ifdef ARDUINO_SEEED_XIAO_RP2040
+constexpr auto kBoardName = "Seeed Studio XIAO RP2040";
+constexpr auto kSensorPin = 28;       // A2 is chip pin 28
+constexpr auto kButtonMainPin = 3;    // D10 is chip pin 3
+constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
+#endif                                // ARDUINO_SEED_XIAO_RP2040
+
+#ifdef ARDUINO_SEEED_XIAO_RP2350
+constexpr auto kBoardName = "Seeed Studio XIAO RP2350";
+constexpr auto kSensorPin = 28;       // A2 is chip pin 28
+constexpr auto kButtonMainPin = 3;    // D10 is chip pin 3
+constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
+#endif                                // ARDUINO_SEED_XIAO_RP2350
+
 // ====================================
 // === System parameters below here ===
 // ====================================
