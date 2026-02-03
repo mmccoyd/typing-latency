@@ -24,7 +24,7 @@ void Setup() {
   board.Setup();
 
   // Report hardware metrics over hardware serial port
-  impl::RunHardwareMetrics(light_sensor);
+  impl::RunHardwareMetrics(light_sensor, Serial1);
 
   pattern_list.Setup();
 

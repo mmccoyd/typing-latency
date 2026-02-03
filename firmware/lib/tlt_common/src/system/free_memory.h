@@ -11,7 +11,6 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
 
 #include <Print.h>
-#include <SerialUART.h>
 
 namespace typing_latency_tester {
 namespace impl {
@@ -20,7 +19,7 @@ namespace impl {
 int FreeMemory();
 
 /// Print free memory as JSON key/value pair to out argument
-void FreeMemoryPrint(Print& out = Serial1);
+void FreeMemoryPrint(Print& out);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

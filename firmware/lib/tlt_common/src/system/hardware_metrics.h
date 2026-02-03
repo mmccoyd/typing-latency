@@ -7,7 +7,6 @@
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 
 #include <Print.h>
-#include <SerialUART.h>
 
 #include "pal/sensor.h"
 
@@ -15,7 +14,7 @@ namespace typing_latency_tester {
 namespace impl {
 
 /// Print various time and sensor results, as a JSON document to out argument.
-void RunHardwareMetrics(const Sensor& sensor, Print& out = Serial1);
+void RunHardwareMetrics(const Sensor& sensor, Print& out);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

@@ -37,7 +37,7 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
 
   out.println(R"(    "board_name": ")" + String(kBoardName) + R"(",)");
 
-  FreeMemoryPrint();
+  FreeMemoryPrint(out);
   out.println(",");
 
   // Milliseconds now
