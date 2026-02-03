@@ -6,7 +6,6 @@
 #ifndef TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
 #define TYPING_LATENCY_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
 
-#include <Adafruit_USBD_CDC.h>
 #include <Print.h>
 
 #include <array>
@@ -51,7 +50,7 @@ class SampleArray {
   /// Print all, readable within JSON: median, MAD, time_ms
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
-  void Print(arduino::Print& out = Serial, bool trailing_comma = true) const;
+  void Print(arduino::Print& out, bool trailing_comma = true) const;
   /// Print brightness only, readable within JSON, prefixed by "    <key>: "
   ///
   /// As indented line, but no enclosing braces nor comma newline

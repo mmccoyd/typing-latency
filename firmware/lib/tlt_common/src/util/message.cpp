@@ -70,7 +70,7 @@ void SendAbMsg(unsigned int id, const SampleArrayLarge& samp) {
   board.print(id);
   board.println(",");
 
-  samp.Print();
+  samp.Print(Serial);
 
   SendFooter();
 }
