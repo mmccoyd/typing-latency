@@ -1,0 +1,23 @@
+/// Send try sending fatal error messages and then hang
+///
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
+
+namespace typing_latency_tester {
+
+/// Tell user about a fatal error and then hang.
+///
+/// Falling back to simpler messages if some fail.
+///
+/// -   Typed message, and
+/// -   Serial message, and
+/// -   Red blinking (or solid) led
+///
+/// Structurally separate from board/board.h to stop dependency loops.
+[[noreturn]] void error_fatal(const char* msg);
+
+}  // namespace typing_latency_tester
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_

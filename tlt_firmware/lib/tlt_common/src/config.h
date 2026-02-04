@@ -1,0 +1,100 @@
+// Define the pins used for sensor and buttons
+//
+// SPDX-FileCopyrightText: 2025 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
+
+// ================================
+// === Board pin configuration  ===
+// ================================
+
+// Adjust the pin definitions for the board you use and how you wired it.
+//
+// If you add a new board, add a new ARDUINO_XXX section
+// with the appropriate board pins and specifics.
+//
+// For Arduino IDE builds, selecting a board under Tools | Board will set
+// the appropriate ARDUINO_XXX and thus the proper pin assignments.
+//
+// For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
+
+#ifdef ARDUINO_PIMORONI_TINY2040
+constexpr auto kBoardName = "Pimoroni Tiny 2040";
+constexpr auto kSensorPin = 28;  // Analog input A2 is GPIO pin 28
+constexpr auto kButtonMainPin = 4;
+constexpr auto kButtonSecondPin = 6;
+#endif
+
+#ifdef ARDUINO_PIMORONI_TINY2350
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
+constexpr auto kSensorPin = 28;  // Analog input A2 is GPIO pin 28
+constexpr auto kButtonMainPin = 4;
+constexpr auto kButtonSecondPin = 6;
+#endif
+
+#ifdef ARDUINO_QTPY_M0
+constexpr auto kBoardName = "Adafruit QT Pi";
+constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
+constexpr auto kButtonMainPin = 7;    // by the corner
+constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
+#define HAVE_NEOPIXEL
+#endif
+
+#ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
+constexpr auto kBoardName = "SparkFun Pro Micro RP2040";
+constexpr auto kSensorPin = 26;       // "A0"
+constexpr auto kButtonMainPin = 9;    // by the corner
+constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
+#define HAVE_NEOPIXEL
+#endif
+
+#ifdef ARDUINO_RASPBERRY_PI_PICO_2W
+constexpr auto kBoardName = "Raspberry Pi Pico 2W";
+constexpr auto kSensorPin = 27;        // "A1"
+constexpr auto kButtonMainPin = 13;    // above ground pin
+constexpr auto kButtonSecondPin = 14;  // below ground pin, by the corner
+#endif                                 // ARDUINO_RASPBERRY_PI_PICO_2W
+
+#ifdef ARDUINO_SEEED_XIAO_RP2040
+constexpr auto kBoardName = "Seeed Studio XIAO RP2040";
+constexpr auto kSensorPin = 28;       // A2 is chip pin 28
+constexpr auto kButtonMainPin = 3;    // D10 is chip pin 3
+constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
+#endif                                // ARDUINO_SEED_XIAO_RP2040
+
+#ifdef ARDUINO_SEEED_XIAO_RP2350
+constexpr auto kBoardName = "Seeed Studio XIAO RP2350";
+constexpr auto kSensorPin = 28;       // A2 is chip pin 28
+constexpr auto kButtonMainPin = 3;    // D10 is chip pin 3
+constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
+#endif                                // ARDUINO_SEED_XIAO_RP2350
+
+// ====================================
+// === System parameters below here ===
+// ====================================
+
+// Usually these don't need to be changed to adapt to a new board.
+
+/// Samples that need to be in final brightness range (or past it)
+/// to consider that the AB transition was complete
+/// at the start of that sequence.
+/// So if this is 4, and the samples are AAAAA..BB..BBBB..,
+/// then the transition is complete at the third B.
+/// Samples are 1 ms apart.
+constexpr auto kSamplesNeedToSatisfy = 10;
+/// Extra Samples to take past those needed to check for final.
+/// This gives a bit longer view of whether the brightness has settled.
+constexpr auto kSamplesExtra = 40;
+
+/// USB HID boot protocol
+/// The boot protocol is for keyboard use, and thus latency testing,
+/// on simple host software, such as the BIOS or the boot loader.
+/// Past the boot stage, keyboards normally use the better report protocol.
+constexpr auto kUseUsbBootProtocal = false;
+
+/// Monitor's assumed refresh rate, in Hz
+constexpr auto kMonitorRefreshHz = 60;
+
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
