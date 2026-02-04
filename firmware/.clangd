@@ -5,7 +5,7 @@ CompileFlags:
     # - "-D__arm__"
     - "-DPLATFORMIO"
     - "-DARDUINO=60118"
-    - "-DARDUINO_PIMORONI_TINY2350"
+    - "-DARDUINO_PIMORONI_TINY2040"
     #
     - "-std=c++11"
     # Warnings
