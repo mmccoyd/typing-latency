@@ -10,6 +10,8 @@
 // === Board pin configuration  ===
 // ================================
 
+constexpr auto kBoardName = "Development host native environment";
+
 // Fake pin values for Native testing build.
 
 constexpr auto kSensorPin = 3;
