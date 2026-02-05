@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <utility>
 
+#include "board/keyboard.h"
 #include "key.h"
 #include "system/expected.h"
 
@@ -38,9 +39,11 @@ enum class PatternError : uint8_t {
 class Pattern {
  public:
   // Construct from vectors of Keys.
-  Pattern(const char* name, const char* use, Keys clear_and_at_sensor,
-          Keys a_from_sensor, Keys b_from_a, Keys a_from_b, Keys sensor_from_a)
-      : name_(name),
+  Pattern(IKeyboard& keyboard, const char* name, const char* use,
+          Keys clear_and_at_sensor, Keys a_from_sensor, Keys b_from_a,
+          Keys a_from_b, Keys sensor_from_a)
+      : keyboard_(&keyboard),
+        name_(name),
         use_(use),
         clear_and_at_sensor_(std::move(clear_and_at_sensor)),
         a_from_sensor_(std::move(a_from_sensor)),
@@ -63,6 +66,7 @@ class Pattern {
   // Type each key in sequence to Keyboard
   void Type(const Keys& keys) const;
 
+  IKeyboard* keyboard_;  // pointer so we can reassign pattern_list.current_
   const char* name_;
   const char* use_;
   Keys clear_and_at_sensor_;

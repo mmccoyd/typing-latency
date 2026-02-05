@@ -4,14 +4,13 @@
 #include "pattern.h"
 
 #include "board/board.h"
-#include "board/keyboard.h"
 
 namespace typing_latency_tester {
 
 void Pattern::Type(const Keys& keys) const {
   // Type each key to the keyboard
   for (auto k : keys) {
-    keyboard.Type(k);
+    keyboard_->Type(k);
   }
 }
 our::expected<void, PatternError> Pattern::Validate(bool log_serial) const {

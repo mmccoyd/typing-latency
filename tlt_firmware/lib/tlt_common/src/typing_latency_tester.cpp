@@ -6,6 +6,7 @@
 #include <ArduinoLog.h>
 
 #include "board/board.h"
+#include "board/keyboard.h"
 #include "pal/sensor.h"
 #include "pattern/pattern_list.h"
 #include "report/report.h"
@@ -17,7 +18,7 @@ namespace typing_latency_tester {
 
 namespace {
 const SensorArduino light_sensor = SensorArduino(kSensorPin);
-PatternList pattern_list = PatternList();
+PatternList pattern_list = PatternList(keyboard);
 }  // namespace
 
 void Setup() {
@@ -25,8 +26,6 @@ void Setup() {
 
   // Report hardware metrics over hardware serial port
   impl::RunHardwareMetrics(light_sensor, Serial1);
-
-  pattern_list.Setup();
 
   board.delay(impl::Milliseconds(500));
 }
