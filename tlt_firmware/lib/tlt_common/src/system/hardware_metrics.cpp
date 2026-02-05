@@ -35,7 +35,8 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
   out.println("{");
   out.println(R"(    "type": "hardware metrics",)");
 
-  out.println(R"(    "board_name": ")" + String(kBoardName) + R"(",)");
+  out.printf(R"(    "board_name": "%s")", kBoardName);
+  out.println(",");
 
   FreeMemoryPrint(out);
   out.println(",");
