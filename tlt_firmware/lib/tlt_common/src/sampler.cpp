@@ -7,6 +7,7 @@
 
 #include "baseline.h"
 #include "board/board.h"
+#include "board/keyboard.h"
 #include "util/delay.h"
 #include "util/message.h"
 #include "util/sample_array.h"
@@ -32,9 +33,9 @@ our::expected<void, bool> Sampler::Run() {
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
-    board.type("Not enough brightness separation between A and B: ");
+    keyboard.Type("Not enough brightness separation between A and B: ");
     baseline_.TypeShort();
-    board.type("\n");
+    keyboard.Type("\n");
     return our::make_unexpected(false);
   }
 

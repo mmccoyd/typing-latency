@@ -4,6 +4,7 @@
 #include "error_out.h"
 
 #include "board/board.h"
+#include "board/keyboard.h"
 #include "pal/rgb_led.h"
 
 namespace typing_latency_tester {
@@ -36,9 +37,9 @@ auto entered_second_death = false;
     board.print(msg);
     board.println(" Hanging.");
     // Try keyboard message
-    board.type("\nFATAL ERROR: ");
-    board.type(msg);
-    board.type(" Hanging.");
+    keyboard.Type("\nFATAL ERROR: ");
+    keyboard.Type(msg);
+    keyboard.Type(" Hanging.");
     // Hang
     BlinkRed();
   }

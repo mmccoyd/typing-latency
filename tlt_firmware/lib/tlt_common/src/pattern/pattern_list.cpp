@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "board/board.h"
+#include "board/keyboard.h"
 #include "key.h"
 
 namespace typing_latency_tester {
@@ -131,9 +131,9 @@ our::expected<Pattern, bool> PatternList::Next() {
   // Tell user what the new one is
   auto new_pattern = Current();
   if (new_pattern) {
-    board.type("Pattern '");
-    board.type((*new_pattern).Name());
-    board.type("' selected.\n");
+    keyboard.Type("Pattern '");
+    keyboard.Type((*new_pattern).Name());
+    keyboard.Type("' selected.\n");
   }
   return new_pattern;
 }

@@ -4,6 +4,7 @@
 #include "util.h"
 
 #include "board/board.h"
+#include "board/keyboard.h"
 
 namespace typing_latency_tester {
 
@@ -31,12 +32,11 @@ void MinMax::SerialShort() const {
 }
 
 void MinMax::TypeShort() const {
-    board.type("[");
-    board.type(min);
-    board.type(" ");
-    board.type(max);
-    board.type("]");
+  keyboard.Type("[");
+  keyboard.FormatAndType(min);
+  keyboard.Type(" ");
+  keyboard.FormatAndType(max);
+  keyboard.Type("]");
 }
-
 
 }  // namespace typing_latency_tester

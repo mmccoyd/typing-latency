@@ -6,6 +6,7 @@
 #include <ArduinoLog.h>
 
 #include "board/board.h"
+#include "board/keyboard.h"
 #include "util/message.h"
 #include "util/util.h"
 
@@ -70,7 +71,7 @@ void Baseline::SerialShort() const {
 
 void Baseline::TypeShort() const {
   min_max_a.TypeShort();
-  board.type(" ");
+  keyboard.Type(" ");
   min_max_b.TypeShort();
 }
 
