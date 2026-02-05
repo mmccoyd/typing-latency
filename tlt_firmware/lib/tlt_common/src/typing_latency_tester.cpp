@@ -4,6 +4,7 @@
 #include "typing_latency_tester.h"
 
 #include <ArduinoLog.h>
+#include <SerialUART.h>
 
 #include "board/board.h"
 #include "board/keyboard.h"

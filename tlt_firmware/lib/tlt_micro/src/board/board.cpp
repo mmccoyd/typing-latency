@@ -6,6 +6,7 @@
 #include <Adafruit_TinyUSB.h>
 #include <Arduino.h>     // The Arduino, that we wrap
 #include <ArduinoLog.h>  // Nicer logging to Serial
+#include <SerialUART.h>
 
 #include <cstdio>
 
