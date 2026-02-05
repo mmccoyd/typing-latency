@@ -50,11 +50,11 @@ class SampleArray {
   /// Print all, readable within JSON: median, MAD, time_ms
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
-  void Print(arduino::Print& out, bool trailing_comma = true) const;
+  void Print(::Print& out, bool trailing_comma = true) const;
   /// Print brightness only, readable within JSON, prefixed by "    <key>: "
   ///
   /// As indented line, but no enclosing braces nor comma newline
-  void PrintBright(arduino::Print& out, const char* key) const;
+  void PrintBright(::Print& out, const char* key) const;
 
   // Convert
 
