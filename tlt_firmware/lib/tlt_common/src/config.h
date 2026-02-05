@@ -71,6 +71,13 @@ constexpr auto kButtonMainPin = 3;    // D10 is chip pin 3
 constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
 #endif                                // ARDUINO_SEED_XIAO_RP2350
 
+#ifdef NATIVE_BUILD
+constexpr auto kBoardName = "Native build";
+constexpr auto kSensorPin = 0;        // Not used
+constexpr auto kButtonMainPin = 1;    // Not used
+constexpr auto kButtonSecondPin = 2;  // Not used
+#endif                                // NATIVE_BUILD
+
 // ====================================
 // === System parameters below here ===
 // ====================================
