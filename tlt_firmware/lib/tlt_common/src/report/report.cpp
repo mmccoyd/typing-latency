@@ -36,7 +36,7 @@ void UpdateCommon(const Sampler& sampler) {
   sorted_lat = sampler.GetLatencies();
   std::sort(sorted_lat.begin(), sorted_lat.end());
   std::snprintf(range_out.data(), range_out.size(),
-                "%3lu %3lu %3lu",  // size 14 = 3*3 + 2 + 1
+                "%3u %3u %3u",  // size 14 = 3*3 + 2 + 1
                 sorted_lat[0].count(),
                 sorted_lat[sorted_lat.size() / 2].count(),
                 sorted_lat[sorted_lat.size() - 1].count());
@@ -84,7 +84,7 @@ void SendTypedReport(const Sampler& sampler) {
 }
 
 void SendSerialReport(const Sampler& sampler) {
-  SendEndMsg(sampler, GetRange(), hist_counts,  GetHistogram());
+  SendEndMsg(sampler, GetRange(), hist_counts, GetHistogram());
 }
 }  // namespace report
 }  // namespace typing_latency_tester
