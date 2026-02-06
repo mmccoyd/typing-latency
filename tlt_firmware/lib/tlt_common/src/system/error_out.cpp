@@ -3,6 +3,8 @@
 
 #include "error_out.h"
 
+#include <Adafruit_USBD_CDC.h>
+
 #include "board/board.h"
 #include "board/keyboard.h"
 #include "pal/rgb_led.h"
@@ -33,9 +35,9 @@ auto entered_second_death = false;
     // Set LED to red
     rgb_led::Color(0x00500000u);
     // Try serial message
-    board.print("\nFATAL ERROR: ");
-    board.print(msg);
-    board.println(" Hanging.");
+    SerialTinyUSB.print("\nFATAL ERROR: ");
+    SerialTinyUSB.print(msg);
+    SerialTinyUSB.println(" Hanging.");
     // Try keyboard message
     keyboard.Type("\nFATAL ERROR: ");
     keyboard.Type(msg);

@@ -3,6 +3,7 @@
 
 #include "sampler.h"
 
+#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
 #include "baseline.h"
@@ -76,7 +77,7 @@ our::expected<void, bool> Sampler::Run() {
     SendAbMsg(cycle, samp_array);  // Takes about 10 ms
     // Allow message to finish and give TinyUSB a chance to catch up
     // Running just TinyUSBDevice.task() is not enought.
-    Serial.flush();
+    SerialTinyUSB.flush();
     board.delay(impl::Milliseconds(1));
 
     // Store latency in latencies array

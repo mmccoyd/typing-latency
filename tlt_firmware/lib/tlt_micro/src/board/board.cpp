@@ -3,8 +3,7 @@
 
 #include "board.h"
 
-#include <Adafruit_TinyUSB.h>
-#include <Arduino.h>     // The Arduino, that we wrap
+#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>  // Nicer logging to Serial
 #include <SerialUART.h>
 
@@ -32,12 +31,12 @@ int StartUsbSerial() {
       // Send a one-line message that the board is up
       // Use timestamp after delay as a time sync message.
       auto got_serial_ms = ::millis();
-      Serial.printf(R"({ )"
-                    R"("type": "board boot", )"
-                    R"("board": "Typing latency tester", )"
-                    R"("USB serial up ms": %6lu )"
-                    "}\r\n",
-                    got_serial_ms);
+      SerialTinyUSB.printf(R"({ )"
+                           R"("type": "board boot", )"
+                           R"("board": "Typing latency tester", )"
+                           R"("USB serial up ms": %6lu )"
+                           "}\r\n",
+                           got_serial_ms);
       return got_serial_ms;
     }
     if (::millis() - looking_for_serial_ms > 3000) {
@@ -96,21 +95,6 @@ void Board::delayMicroseconds(Microseconds us) {
   ::delayMicroseconds(us.count());
 }
 void Board::delay(Milliseconds ms) { ::delay(ms.count()); }
-
-// Serial
-
-size_t Board::print(int32_t val) { return ::Serial.print(val); }
-size_t Board::print(const char* characters) {
-  return ::Serial.print(characters);
-}
-
-size_t Board::println() { return ::Serial.println(); }
-size_t Board::println(int32_t val) { return ::Serial.println(val); }
-size_t Board::println(const char* characters) {
-  return ::Serial.println(characters);
-}
-
-size_t Board::write(char character) { return ::Serial.write(character); }
 
 }  // namespace impl
 

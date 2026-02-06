@@ -6,7 +6,6 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_ARDUINO_SRC_BOARD_BOARD_H_
 #define TLT_FIRMWARE_LIB_TLT_ARDUINO_SRC_BOARD_BOARD_H_
 
-#include <cstddef>
 #include <cstdint>
 
 #include "config.h"
@@ -36,19 +35,6 @@ class Board {
   Milliseconds millis();
   void delayMicroseconds(Microseconds us);
   void delay(Milliseconds ms);
-
-  // Serial
-
-  // Serial print, using USB virtual Serial
-  static size_t print(int32_t val);
-  static size_t print(const char* characters);
-
-  // Serial print with line ending using USB virtual Serial
-  static size_t println();
-  static size_t println(int32_t val);
-  static size_t println(const char* characters);
-
-  static size_t write(char character);
 
  private:
   uint8_t sensor_pin_ = kSensorPin;

@@ -3,6 +3,7 @@
 
 #include "baseline.h"
 
+#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
 #include "board/board.h"
@@ -62,11 +63,11 @@ Baseline::Baseline(const Sensor& sensor, const Pattern& pat) : valid(true) {
 }
 
 void Baseline::SerialShort() const {
-  board.print("[");
+  SerialTinyUSB.print("[");
   min_max_a.SerialShort();
-  board.print(", ");
+  SerialTinyUSB.print(", ");
   min_max_b.SerialShort();
-  board.print("]");
+  SerialTinyUSB.print("]");
 }
 
 void Baseline::TypeShort() const {

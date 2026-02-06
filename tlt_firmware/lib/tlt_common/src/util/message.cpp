@@ -14,10 +14,10 @@ namespace {
 /// Send message opening '{' and type field
 void SendHeader(const char* type) {
   // type
-  board.println("{");
-  board.print(R"(    "type": ")");
-  board.print(type);
-  board.println(R"(",)");
+  SerialTinyUSB.println("{");
+  SerialTinyUSB.print(R"(    "type": ")");
+  SerialTinyUSB.print(type);
+  SerialTinyUSB.println(R"(",)");
 }
 
 /// Send message timestamp field and closing '}'
@@ -26,10 +26,10 @@ void SendHeader(const char* type) {
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
 void SendFooter() {
-  board.print(R"(    "device_message_μs": )");
-  board.print(board.micros().count());
-  board.println();
-  board.println("}");
+  SerialTinyUSB.print(R"(    "device_message_μs": )");
+  SerialTinyUSB.print(board.micros().count());
+  SerialTinyUSB.println();
+  SerialTinyUSB.println("}");
 }
 }  // namespace
 
@@ -42,23 +42,23 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader("start");
 
-  board.print(R"(    "pattern": ")");
-  board.print(pattern.Name());
-  board.println(R"(",)");
+  SerialTinyUSB.print(R"(    "pattern": ")");
+  SerialTinyUSB.print(pattern.Name());
+  SerialTinyUSB.println(R"(",)");
 
-  base_a.PrintBright(Serial, "base_a_bright");
-  board.println(",");
+  base_a.PrintBright(SerialTinyUSB, "base_a_bright");
+  SerialTinyUSB.println(",");
 
-  base_b.PrintBright(Serial, "base_b_bright");
-  board.println(",");
+  base_b.PrintBright(SerialTinyUSB, "base_b_bright");
+  SerialTinyUSB.println(",");
 
-  board.print(R"(    "separation": )");
+  SerialTinyUSB.print(R"(    "separation": )");
   baseline.SerialShort();
-  board.println(",");
+  SerialTinyUSB.println(",");
 
-  board.print(R"(    "tester_board": ")");
-  board.print(kBoardName);
-  board.println(R"(",)");
+  SerialTinyUSB.print(R"(    "tester_board": ")");
+  SerialTinyUSB.print(kBoardName);
+  SerialTinyUSB.println(R"(",)");
 
   SendFooter();
 }
@@ -66,11 +66,11 @@ void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
 void SendAbMsg(unsigned int id, const SampleArrayLarge& samp) {
   SendHeader("ab");
 
-  board.print(R"(    "id": )");
-  board.print(id);
-  board.println(",");
+  SerialTinyUSB.print(R"(    "id": )");
+  SerialTinyUSB.print(id);
+  SerialTinyUSB.println(",");
 
-  samp.Print(Serial);
+  samp.Print(SerialTinyUSB);
 
   SendFooter();
 }
@@ -81,38 +81,38 @@ void SendEndMsg(const Sampler& sampler, const char* range,
   SendHeader("end");
 
   // Latencies
-  board.print(R"(    "latencies": [)");
+  SerialTinyUSB.print(R"(    "latencies": [)");
   const auto last = Sampler::cycles_ - 1;
   for (int i = 0; i < Sampler::cycles_; ++i) {
-    board.print(sampler.GetLatencies()[i].count());
+    SerialTinyUSB.print(sampler.GetLatencies()[i].count());
     if (i < last) {
-      board.print(", ");
+      SerialTinyUSB.print(", ");
     }
   }
-  board.println("],");
+  SerialTinyUSB.println("],");
 
   // Range string as typed to user
-  board.print(R"(    "min_median_max": ")");
-  board.print(range);
-  board.println(R"(",)");
+  SerialTinyUSB.print(R"(    "min_median_max": ")");
+  SerialTinyUSB.print(range);
+  SerialTinyUSB.println(R"(",)");
 
   // Histogram bins
-  board.print(R"(    "bin_counts": [ )");
+  SerialTinyUSB.print(R"(    "bin_counts": [ )");
   const auto last_bin = report::kHistLen - 1;
   auto index = 0u;
   for (auto c : hist_counts) {
-    board.print(c);
+    SerialTinyUSB.print(c);
     if (index < last_bin) {
-      board.print(", ");
+      SerialTinyUSB.print(", ");
     }
     ++index;
   }
-  board.println("],");
+  SerialTinyUSB.println("],");
 
   // Histogram string
-  board.print(R"(    "histogram": ")");
-  board.print(histogram);
-  board.println(R"(",)");
+  SerialTinyUSB.print(R"(    "histogram": ")");
+  SerialTinyUSB.print(histogram);
+  SerialTinyUSB.println(R"(",)");
 
   SendFooter();
 }

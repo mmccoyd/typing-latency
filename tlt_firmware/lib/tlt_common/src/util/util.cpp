@@ -3,7 +3,8 @@
 
 #include "util.h"
 
-#include "board/board.h"
+#include <Adafruit_USBD_CDC.h>
+
 #include "board/keyboard.h"
 
 namespace typing_latency_tester {
@@ -16,19 +17,19 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
 }
 
 void MinMax::SerialPrint() const {
-  board.print("MinMax[");
-  board.print(min);
-  board.print(", ");
-  board.print(max);
-  board.print("]");
+  SerialTinyUSB.print("MinMax[");
+  SerialTinyUSB.print(min);
+  SerialTinyUSB.print(", ");
+  SerialTinyUSB.print(max);
+  SerialTinyUSB.print("]");
 }
 
 void MinMax::SerialShort() const {
-  board.print("[");
-  board.print(min);
-  board.print(", ");
-  board.print(max);
-  board.print("]");
+  SerialTinyUSB.print("[");
+  SerialTinyUSB.print(min);
+  SerialTinyUSB.print(", ");
+  SerialTinyUSB.print(max);
+  SerialTinyUSB.print("]");
 }
 
 void MinMax::TypeShort() const {
