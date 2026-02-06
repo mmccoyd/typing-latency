@@ -61,9 +61,9 @@ bool Board::Setup() {
   // but Log.xxx() prep the next line to overwrite what they wrote.
   Log.begin(LOG_LEVEL_NOTICE, &Serial1);
   Log.setSuffix(endLoglnWithCrLf);
-  Log.noticeln("");
-  Log.noticeln("Begin: Typing Latency Tester UART0 debug.");
-  Log.noticeln("Setup started at %u ms.", setup_start_ms);
+  Log.infoln("");
+  Log.infoln("Begin: Typing Latency Tester UART0 debug.");
+  Log.infoln("Setup started at %u ms.", setup_start_ms);
 
   // LED
   rgb_led::Setup(0x00101000u);  // Yellow
@@ -78,7 +78,7 @@ bool Board::Setup() {
   randomSeed(::analogRead(0));
 
   // Debug: Log if and when got the USB serial
-  Log.noticeln("USB serial at %d ms.", got_serial_ms);
+  Log.infoln("USB serial at %d ms.", got_serial_ms);
 
   return true;
 }

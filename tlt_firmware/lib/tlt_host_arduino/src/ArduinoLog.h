@@ -20,11 +20,11 @@ class Logging {
   }
 
   template <class T, typename... Args>
-  void notice(T msg, Args...) {
+  void info(T msg, Args...) {
     (void)msg;
   };
   template <class T, typename... Args>
-  void noticeln(T msg, Args...) {
+  void infoln(T msg, Args...) {
     (void)msg;
   };
 
