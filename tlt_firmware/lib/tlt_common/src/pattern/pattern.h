@@ -6,26 +6,12 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_H_
 
-#include <cstdint>
 #include <utility>
 
 #include "board/keyboard.h"
 #include "key.h"
-#include "system/expected.h"
 
 namespace typing_latency_tester {
-
-// Pattern error return codes when checking Pattern validity
-enum class PatternError : uint8_t {
-  // A Key used isn't modeled
-  UnmodeledKey,
-  // The initial ClearAndCenter didn't recenter at the sensor's assumed spot
-  MismatchClearAndCenter,
-  // BFromCenter plus CenterFromB doesn't return to the same spot
-  MismatchCenterToCenter,
-  // AFromB plus BFromA drifts instead of returning to its start
-  MismatchAB,
-};
 
 // Key sequences to type to shift between character sequences A and B on screen
 //
@@ -34,8 +20,6 @@ enum class PatternError : uint8_t {
 // -    Printable characters: HID_KEY_A
 // -    Movement or editing keys: HID_KEY_BACKSPACE, HID_KEY_ARROW_RIGHT
 // -    Each with any active modifiers
-//
-// Validator checks that the cursor gets the net change that it needs.
 class Pattern {
  public:
   // Construct from vectors of Keys.
@@ -50,9 +34,6 @@ class Pattern {
         b_from_a_(std::move(b_from_a)),
         a_from_b_(std::move(a_from_b)),
         sensor_from_a_(std::move(sensor_from_a)) {}
-
-  // Validate pattern, logging description of failure to Serial.
-  our::expected<void, PatternError> Validate(bool log_serial = false) const;
 
   const char* Name() const { return name_; }
   const char* Use() const { return use_; }
