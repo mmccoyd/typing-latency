@@ -20,7 +20,8 @@ constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(const Sensor& sensor, const Pattern& pat) : valid(true) {
+Baseline::Baseline(Print& cdc, const Sensor& sensor, const Pattern& pat)
+    : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   Log.traceln("-- Baseline(sensor, pattern): start --");
 
@@ -45,7 +46,7 @@ Baseline::Baseline(const Sensor& sensor, const Pattern& pat) : valid(true) {
   min_max_b = base_b.ToMinMax();
 
   // Send base A B brightness and separation to host
-  SendStartMsg(pat, base_a, base_b, *this);
+  SendStartMsg(cdc, pat, base_a, base_b, *this);
 
   // A - so we can exit
   pat.AFromB();
@@ -62,12 +63,12 @@ Baseline::Baseline(const Sensor& sensor, const Pattern& pat) : valid(true) {
   Log.traceln("-- Baseline(sensor, pattern): end --");
 }
 
-void Baseline::SerialShort() const {
-  SerialTinyUSB.print("[");
-  min_max_a.SerialShort();
-  SerialTinyUSB.print(", ");
-  min_max_b.SerialShort();
-  SerialTinyUSB.print("]");
+void Baseline::SerialShort(Print& cdc) const {
+  cdc.print("[");
+  min_max_a.SerialShort(cdc);
+  cdc.print(", ");
+  min_max_b.SerialShort(cdc);
+  cdc.print("]");
 }
 
 void Baseline::TypeShort() const {

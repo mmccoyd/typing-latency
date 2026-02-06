@@ -6,6 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 
+#include <Print.h>
+
 #include <algorithm>
 #include <cstdint>
 
@@ -34,10 +36,10 @@ struct MinMax {
 
   bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
-  // Prints to USB serial as "MinMax[min, max]"
-  void SerialPrint() const;
-  /// Prints to USB serial as "[min max]"
-  void SerialShort() const;
+  // Prints to a serial as "MinMax[min, max]"
+  void SerialPrint(Print& output) const;
+  /// Prints to a serial as "[min max]"
+  void SerialShort(Print& output) const;
   // Prints to keyboard
   void TypeShort() const;
 };

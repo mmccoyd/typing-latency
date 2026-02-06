@@ -1,7 +1,9 @@
-// Send document messages to host over USB Serial in JSON
+// Send document messages to host over USB CDC serial port in JSON
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+#include <Print.h>
 
 #include "baseline.h"
 #include "report/report.h"
@@ -12,18 +14,19 @@
 
 namespace typing_latency_tester {
 
-/// Send 'pre_start' to host, which is empty.
-void SendPreStartMsg();
+/// Send 'pre_start' to host. The message is mostly empty.
+void SendPreStartMsg(Print& cdc);
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
-void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
+void SendStartMsg(Print& cdc, const Pattern& pattern,
+                  const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(unsigned int id, const SampleArrayLarge& samp);
+void SendAbMsg(Print& cdc, unsigned int id, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
-void SendEndMsg(const Sampler& sampler, const char* range,
+void SendEndMsg(Print& cdc, const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 

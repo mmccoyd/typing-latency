@@ -23,14 +23,14 @@ constexpr int kSeparationNeeded = 3;
 
 }  // namespace
 
-our::expected<void, bool> Sampler::Run() {
+our::expected<void, bool> Sampler::Run(Print& cdc) {
   Log.traceln("--- Run start ---");
 
   // Tell host, over serial USB, that we are starting
-  SendPreStartMsg();
+  SendPreStartMsg(cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(sensor_, pattern_);
+  baseline_ = Baseline(cdc, sensor_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -74,10 +74,10 @@ our::expected<void, bool> Sampler::Run() {
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host
-    SendAbMsg(cycle, samp_array);  // Takes about 10 ms
+    SendAbMsg(cdc, cycle, samp_array);  // Takes about 10 ms
     // Allow message to finish and give TinyUSB a chance to catch up
     // Running just TinyUSBDevice.task() is not enought.
-    SerialTinyUSB.flush();
+    cdc.flush();
     board.delay(impl::Milliseconds(1));
 
     // Store latency in latencies array

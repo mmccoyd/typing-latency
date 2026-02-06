@@ -6,6 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 
+#include <Print.h>
+
 #include "sampler.h"
 
 namespace typing_latency_tester {
@@ -14,11 +16,11 @@ namespace report {
 /// Reset output strings for new latencies
 void UpdateCommon(const Sampler& sampler);
 
-/// Keyboard report
+/// Type report into user's window
 void SendTypedReport(const Sampler& sampler);
 
-/// Serial report
-void SendSerialReport(const Sampler& sampler);
+/// Send detailed report to serial port
+void SendSerialReport(Print& cdc, const Sampler& sampler);
 
 /// Number of characters in histogram (at 10ms each), not counting final zero
 ///

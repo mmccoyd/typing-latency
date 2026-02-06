@@ -3,8 +3,6 @@
 
 #include "message.h"
 
-#include <Adafruit_USBD_CDC.h>
-
 #include "board/board.h"
 #include "config.h"
 
@@ -12,12 +10,12 @@ namespace typing_latency_tester {
 
 namespace {
 /// Send message opening '{' and type field
-void SendHeader(const char* type) {
+void SendHeader(Print& cdc, const char* type) {
   // type
-  SerialTinyUSB.println("{");
-  SerialTinyUSB.print(R"(    "type": ")");
-  SerialTinyUSB.print(type);
-  SerialTinyUSB.println(R"(",)");
+  cdc.println("{");
+  cdc.print(R"(    "type": ")");
+  cdc.print(type);
+  cdc.println(R"(",)");
 }
 
 /// Send message timestamp field and closing '}'
@@ -25,96 +23,97 @@ void SendHeader(const char* type) {
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
-void SendFooter() {
-  SerialTinyUSB.print(R"(    "device_message_μs": )");
-  SerialTinyUSB.print(board.micros().count());
-  SerialTinyUSB.println();
-  SerialTinyUSB.println("}");
+void SendFooter(Print& cdc) {
+  cdc.print(R"(    "device_message_μs": )");
+  cdc.print(board.micros().count());
+  cdc.println();
+  cdc.println("}");
 }
 }  // namespace
 
-void SendPreStartMsg() {
-  SendHeader("pre_start");
-  SendFooter();
+void SendPreStartMsg(Print& cdc) {
+  SendHeader(cdc, "pre_start");
+  SendFooter(cdc);
 }
 
-void SendStartMsg(const Pattern& pattern, const SampleArraySmall& base_a,
+void SendStartMsg(Print& cdc, const Pattern& pattern,
+                  const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
-  SendHeader("start");
+  SendHeader(cdc, "start");
 
-  SerialTinyUSB.print(R"(    "pattern": ")");
-  SerialTinyUSB.print(pattern.Name());
-  SerialTinyUSB.println(R"(",)");
+  cdc.print(R"(    "pattern": ")");
+  cdc.print(pattern.Name());
+  cdc.println(R"(",)");
 
-  base_a.PrintBright(SerialTinyUSB, "base_a_bright");
-  SerialTinyUSB.println(",");
+  base_a.PrintBright(cdc, "base_a_bright");
+  cdc.println(",");
 
-  base_b.PrintBright(SerialTinyUSB, "base_b_bright");
-  SerialTinyUSB.println(",");
+  base_b.PrintBright(cdc, "base_b_bright");
+  cdc.println(",");
 
-  SerialTinyUSB.print(R"(    "separation": )");
-  baseline.SerialShort();
-  SerialTinyUSB.println(",");
+  cdc.print(R"(    "separation": )");
+  baseline.SerialShort(cdc);
+  cdc.println(",");
 
-  SerialTinyUSB.print(R"(    "tester_board": ")");
-  SerialTinyUSB.print(kBoardName);
-  SerialTinyUSB.println(R"(",)");
+  cdc.print(R"(    "tester_board": ")");
+  cdc.print(kBoardName);
+  cdc.println(R"(",)");
 
-  SendFooter();
+  SendFooter(cdc);
 }
 
-void SendAbMsg(unsigned int id, const SampleArrayLarge& samp) {
-  SendHeader("ab");
+void SendAbMsg(Print& cdc, unsigned int id, const SampleArrayLarge& samp) {
+  SendHeader(cdc, "ab");
 
-  SerialTinyUSB.print(R"(    "id": )");
-  SerialTinyUSB.print(id);
-  SerialTinyUSB.println(",");
+  cdc.print(R"(    "id": )");
+  cdc.print(id);
+  cdc.println(",");
 
-  samp.Print(SerialTinyUSB);
+  samp.Print(cdc);
 
-  SendFooter();
+  SendFooter(cdc);
 }
 
-void SendEndMsg(const Sampler& sampler, const char* range,
+void SendEndMsg(Print& cdc, const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram) {
-  SendHeader("end");
+  SendHeader(cdc, "end");
 
   // Latencies
-  SerialTinyUSB.print(R"(    "latencies": [)");
+  cdc.print(R"(    "latencies": [)");
   const auto last = Sampler::cycles_ - 1;
   for (int i = 0; i < Sampler::cycles_; ++i) {
-    SerialTinyUSB.print(sampler.GetLatencies()[i].count());
+    cdc.print(sampler.GetLatencies()[i].count());
     if (i < last) {
-      SerialTinyUSB.print(", ");
+      cdc.print(", ");
     }
   }
-  SerialTinyUSB.println("],");
+  cdc.println("],");
 
   // Range string as typed to user
-  SerialTinyUSB.print(R"(    "min_median_max": ")");
-  SerialTinyUSB.print(range);
-  SerialTinyUSB.println(R"(",)");
+  cdc.print(R"(    "min_median_max": ")");
+  cdc.print(range);
+  cdc.println(R"(",)");
 
   // Histogram bins
-  SerialTinyUSB.print(R"(    "bin_counts": [ )");
+  cdc.print(R"(    "bin_counts": [ )");
   const auto last_bin = report::kHistLen - 1;
   auto index = 0u;
   for (auto c : hist_counts) {
-    SerialTinyUSB.print(c);
+    cdc.print(c);
     if (index < last_bin) {
-      SerialTinyUSB.print(", ");
+      cdc.print(", ");
     }
     ++index;
   }
-  SerialTinyUSB.println("],");
+  cdc.println("],");
 
   // Histogram string
-  SerialTinyUSB.print(R"(    "histogram": ")");
-  SerialTinyUSB.print(histogram);
-  SerialTinyUSB.println(R"(",)");
+  cdc.print(R"(    "histogram": ")");
+  cdc.print(histogram);
+  cdc.println(R"(",)");
 
-  SendFooter();
+  SendFooter(cdc);
 }
 
 }  // namespace typing_latency_tester

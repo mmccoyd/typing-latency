@@ -6,6 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 
+#include <Print.h>
+
 #include <array>
 
 #include "baseline.h"
@@ -24,7 +26,7 @@ class Sampler {
       : sensor_(sensor), pattern_(pattern), baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
-  our::expected<void, bool> Run();
+  our::expected<void, bool> Run(Print& cdc);
 
   static constexpr int cycles_ = 20;  /// Cycles of AB BA to sample
 

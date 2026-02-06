@@ -3,6 +3,7 @@
 
 #include "typing_latency_tester.h"
 
+#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 #include <SerialUART.h>
 
@@ -36,11 +37,11 @@ void ButtonMainPressed() {
   auto pattern = pattern_list.Current();
   if (pattern) {
     Sampler sampler = Sampler(light_sensor, *pattern);
-    auto run_result = sampler.Run();
+    auto run_result = sampler.Run(SerialTinyUSB);
     if (run_result) {
       report::UpdateCommon(sampler);
       report::SendTypedReport(sampler);
-      report::SendSerialReport(sampler);
+      report::SendSerialReport(SerialTinyUSB, sampler);
     }
   }
   Log.traceln("-- Button main: end --");
