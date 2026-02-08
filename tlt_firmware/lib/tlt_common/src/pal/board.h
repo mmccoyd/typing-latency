@@ -1,4 +1,4 @@
-/// Interface and class to read light sensor and clock
+/// Interface to read light sensor, get time, or delay
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -30,22 +30,6 @@ class Board {
   virtual void delayMicroseconds(impl::Microseconds us) = 0;
   /// Pause for argument milliseconds
   virtual void delay(impl::Milliseconds ms) = 0;
-};
-
-/// Read light sensor, get time, or delay on Arduino
-class BoardArduino : public Board {
- public:
-  explicit BoardArduino(uint32_t pin) : pin_(pin) {}
-  uint32_t Read() const override;
-
-  impl::Microseconds micros() const override;
-  impl::Milliseconds millis() const override;
-
-  void delayMicroseconds(impl::Microseconds us) override;
-  void delay(impl::Milliseconds ms) override;
-
- private:
-  uint32_t pin_;
 };
 
 }  // namespace typing_latency_tester

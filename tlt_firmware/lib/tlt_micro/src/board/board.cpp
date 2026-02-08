@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "pal/board.h"
+#include "board/board.h"
 
 #include <Arduino.h>
 
