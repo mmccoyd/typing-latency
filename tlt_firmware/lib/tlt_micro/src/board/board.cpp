@@ -75,8 +75,6 @@ bool Board::Setup() {
   // Wait for it to come up, and send boot message, or time out
   const auto got_serial_ms = StartUsbSerial();
 
-  randomSeed(::analogRead(0));
-
   // Debug: Log if and when got the USB serial
   Log.infoln("USB serial at %d ms.", got_serial_ms);
 
