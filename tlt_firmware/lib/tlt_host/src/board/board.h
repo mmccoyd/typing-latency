@@ -10,7 +10,6 @@
 #include <cstdint>
 
 #include "config.h"
-#include "pattern/key.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
@@ -37,29 +36,6 @@ class Board {
   Milliseconds millis();
   void delayMicroseconds(Microseconds us);
   void delay(Milliseconds ms);
-
-  // Serial
-
-  // Serial print
-  static size_t print(int32_t val);
-  static size_t print(const char* characters);
-
-  // Serial print with line ending
-  static size_t println();
-  static size_t println(int32_t val);
-  static size_t println(const char* characters);
-
-  static size_t write(char character);
-
-  // Keyboard
-
-  static size_t typechar(char character);
-  static size_t type(int32_t val);
-  static size_t type(const char* characters);
-
-  static size_t TypeKey(const Key& key);
-
-  static size_t type_metrics_report();
 };
 }  // namespace impl
 
