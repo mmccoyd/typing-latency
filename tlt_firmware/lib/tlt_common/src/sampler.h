@@ -11,7 +11,7 @@
 #include <array>
 
 #include "baseline.h"
-#include "pal/sensor.h"
+#include "pal/board.h"
 #include "system/chrono.h"
 #include "system/expected.h"
 
@@ -21,9 +21,9 @@ namespace typing_latency_tester {
 class Sampler {
  public:
   /// Save arguments
-  explicit Sampler(const Sensor& sensor,
+  explicit Sampler(Board& board,
                    const Pattern& pattern)  /// AB pattern to test with
-      : sensor_(sensor), pattern_(pattern), baseline_() {}
+      : board_(board), pattern_(pattern), baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run(Print& cdc);
@@ -39,7 +39,7 @@ class Sampler {
   }
 
  private:
-  const Sensor& sensor_;
+  Board& board_;
   const class Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, cycles_> latencies_;

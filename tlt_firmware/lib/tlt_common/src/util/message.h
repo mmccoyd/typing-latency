@@ -6,6 +6,7 @@
 #include <Print.h>
 
 #include "baseline.h"
+#include "pal/board.h"
 #include "report/report.h"
 #include "sample_array.h"
 
@@ -15,18 +16,20 @@
 namespace typing_latency_tester {
 
 /// Send 'pre_start' to host. The message is mostly empty.
-void SendPreStartMsg(Print& cdc);
+void SendPreStartMsg(const Board& board, Print& cdc);
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
-void SendStartMsg(Print& cdc, const Pattern& pattern,
+void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(Print& cdc, unsigned int id, const SampleArrayLarge& samp);
+void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
+               const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
-void SendEndMsg(Print& cdc, const Sampler& sampler, const char* range,
+void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,
+                const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 

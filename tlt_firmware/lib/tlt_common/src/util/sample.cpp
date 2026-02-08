@@ -6,8 +6,6 @@
 #include <algorithm>
 #include <array>
 
-#include "board/board.h"
-
 namespace typing_latency_tester {
 
 namespace {
@@ -17,13 +15,13 @@ constexpr auto kBurstSamples = 9;
 constexpr auto kMicroDelay = impl::Microseconds(50);
 }  // namespace
 
-Sample::Sample(const Sensor& sensor, impl::Microseconds reference)
+Sample::Sample(Board& board, impl::Microseconds reference)
     : time_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
   std::array<int, kBurstSamples> samps;
   for (auto& samp : samps) {
-    samp = sensor.Read();
+    samp = board.Read();
     board.delayMicroseconds(kMicroDelay);
   }
   // Save median

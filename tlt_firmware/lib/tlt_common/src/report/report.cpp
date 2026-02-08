@@ -83,8 +83,8 @@ void SendTypedReport(const Sampler& sampler) {
   }
 }
 
-void SendSerialReport(Print& cdc, const Sampler& sampler) {
-  SendEndMsg(cdc, sampler, GetRange(), hist_counts, GetHistogram());
+void SendSerialReport(const Board& board, Print& cdc, const Sampler& sampler) {
+  SendEndMsg(board, cdc, sampler, GetRange(), hist_counts, GetHistogram());
 }
 }  // namespace report
 }  // namespace typing_latency_tester

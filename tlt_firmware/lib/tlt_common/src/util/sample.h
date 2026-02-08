@@ -7,7 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
 #include "../system/chrono.h"
-#include "pal/sensor.h"
+#include "pal/board.h"
 
 namespace typing_latency_tester {
 
@@ -21,7 +21,7 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create by reading sensor
-  explicit Sample(const Sensor& sensor, impl::Microseconds reference);
+  explicit Sample(Board& board, impl::Microseconds reference);
 
   /// Median brightness
   int Brightness() const { return brightness_; }

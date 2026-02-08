@@ -8,6 +8,7 @@
 
 #include <Print.h>
 
+#include "pal/board.h"
 #include "sampler.h"
 
 namespace typing_latency_tester {
@@ -20,7 +21,7 @@ void UpdateCommon(const Sampler& sampler);
 void SendTypedReport(const Sampler& sampler);
 
 /// Send detailed report to serial port
-void SendSerialReport(Print& cdc, const Sampler& sampler);
+void SendSerialReport(const Board& board, Print& cdc, const Sampler& sampler);
 
 /// Number of characters in histogram (at 10ms each), not counting final zero
 ///

@@ -8,7 +8,7 @@
 
 #include <Print.h>
 
-#include "pal/sensor.h"
+#include "pal/board.h"
 #include "pattern/pattern.h"
 #include "util/util.h"
 
@@ -21,8 +21,7 @@ struct Baseline {
   explicit Baseline() = default;
 
   /// Measure A and B baseline brightness and start test by logging to host
-  explicit Baseline(Print& output, const Sensor& sensor,
-                    const Pattern& pattern);
+  explicit Baseline(Board& board, Print& output, const Pattern& pattern);
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)

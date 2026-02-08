@@ -8,13 +8,13 @@
 
 #include <Print.h>
 
-#include "pal/sensor.h"
+#include "pal/board.h"
 
 namespace typing_latency_tester {
 namespace impl {
 
 /// Print various time and sensor results, as a JSON document to out argument.
-void RunHardwareMetrics(const Sensor& sensor, Print& out);
+void RunHardwareMetrics(Board& board, Print& out);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

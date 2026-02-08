@@ -1,4 +1,4 @@
-/// Send try sending fatal error messages and then hang
+/// Try sending fatal error messages and then hang
 ///
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -14,9 +14,7 @@ namespace typing_latency_tester {
 ///
 /// -   Typed message, and
 /// -   Serial message, and
-/// -   Red blinking (or solid) led
-///
-/// Structurally separate from board/board.h to stop dependency loops.
+/// -   Red solid led
 [[noreturn]] void error_fatal(const char* msg);
 
 }  // namespace typing_latency_tester

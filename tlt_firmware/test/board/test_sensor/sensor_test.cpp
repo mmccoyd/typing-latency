@@ -1,30 +1,33 @@
-
 // Test Sensor and SensorArduino
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "board/sensor.h"
-
 #include <gtest/gtest.h>
+
+#include "board/board.h"
+#include "pal/board.h"
+
+using Board = typing_latency_tester::Board;
+using BoardNative = typing_latency_tester::BoardNative;
 
 // User of sensor
 class TakesASensor {
  public:
-  explicit TakesASensor(const Sensor& sensor) : sensor_(sensor) {}
+  explicit TakesASensor(const Board& board) : board_(board) {}
 
-  uint32_t UseSensor() const { return sensor_.Read(); }
+  uint32_t UseSensor() const { return board_.Read(); }
 
  private:
-  const Sensor& sensor_;
+  const Board& board_;
 };
 
-TEST(Sensor, PassAsBaseAndReturnAValue) {
+TEST(Board, PassAsBaseAndReturnAValue) {
   // Concrete class
-  const SensorArduino sensor = SensorArduino(2);
+  const Board& board = BoardNative(2);
 
   // Ensure it compiles, runs, and returns a value.
-  auto fred = TakesASensor(sensor);
+  auto fred = TakesASensor(board);
   uint32_t val = fred.UseSensor();
   // No test of value, as it could change if we update code
   (void)val;

@@ -3,7 +3,6 @@
 
 #include "message.h"
 
-#include "board/board.h"
 #include "config.h"
 
 namespace typing_latency_tester {
@@ -23,7 +22,7 @@ void SendHeader(Print& cdc, const char* type) {
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
-void SendFooter(Print& cdc) {
+void SendFooter(const Board& board, Print& cdc) {
   cdc.print(R"(    "device_message_μs": )");
   cdc.print(board.micros().count());
   cdc.println();
@@ -31,12 +30,12 @@ void SendFooter(Print& cdc) {
 }
 }  // namespace
 
-void SendPreStartMsg(Print& cdc) {
+void SendPreStartMsg(const Board& board, Print& cdc) {
   SendHeader(cdc, "pre_start");
-  SendFooter(cdc);
+  SendFooter(board, cdc);
 }
 
-void SendStartMsg(Print& cdc, const Pattern& pattern,
+void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
@@ -59,10 +58,11 @@ void SendStartMsg(Print& cdc, const Pattern& pattern,
   cdc.print(kBoardName);
   cdc.println(R"(",)");
 
-  SendFooter(cdc);
+  SendFooter(board, cdc);
 }
 
-void SendAbMsg(Print& cdc, unsigned int id, const SampleArrayLarge& samp) {
+void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
+               const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
   cdc.print(R"(    "id": )");
@@ -71,10 +71,11 @@ void SendAbMsg(Print& cdc, unsigned int id, const SampleArrayLarge& samp) {
 
   samp.Print(cdc);
 
-  SendFooter(cdc);
+  SendFooter(board, cdc);
 }
 
-void SendEndMsg(Print& cdc, const Sampler& sampler, const char* range,
+void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,
+                const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram) {
   SendHeader(cdc, "end");
@@ -113,7 +114,7 @@ void SendEndMsg(Print& cdc, const Sampler& sampler, const char* range,
   cdc.print(histogram);
   cdc.println(R"(",)");
 
-  SendFooter(cdc);
+  SendFooter(board, cdc);
 }
 
 }  // namespace typing_latency_tester

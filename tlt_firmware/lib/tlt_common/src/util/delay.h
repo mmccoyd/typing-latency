@@ -6,6 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_DELAY_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_DELAY_H_
 
+#include "pal/board.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
@@ -20,7 +21,7 @@ namespace typing_latency_tester {
 class SyncDelay {
  public:
   /// Save sub intervals to use.
-  explicit SyncDelay(uint sub_intervals);
+  SyncDelay(Board& board, uint sub_intervals);
 
   /// Delay until the sub interval for starting the argument AB transition.
   ///
@@ -29,6 +30,8 @@ class SyncDelay {
   void DelayUntil(unsigned int transition);
 
  private:
+  /// Board for time and delay
+  Board& board_;
   /// Monitor refresh interval divided by the number of ab we will do
   const impl::Microseconds sub_interval_width_us_;
   /// When transition 0 called, the start time

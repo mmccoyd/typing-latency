@@ -6,8 +6,8 @@
 #include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
-#include "board/board.h"
 #include "board/keyboard.h"
+#include "pal/board.h"
 #include "util/message.h"
 #include "util/util.h"
 
@@ -20,10 +20,9 @@ constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(Print& cdc, const Sensor& sensor, const Pattern& pat)
-    : valid(true) {
+Baseline::Baseline(Board& board, Print& cdc, const Pattern& pat) : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
-  Log.traceln("-- Baseline(sensor, pattern): start --");
+  Log.traceln("-- Baseline(board, pattern): start --");
 
   // Prep: Clear window needed
   pat.ClearAndAtSensor();
@@ -36,17 +35,17 @@ Baseline::Baseline(Print& cdc, const Sensor& sensor, const Pattern& pat)
   pat.BFromA();
   pat.AFromB();
   board.delay(kDelayToSee);
-  auto base_a = SampleArraySmall(sensor, kSamplesToTake);
+  auto base_a = SampleArraySmall(board, kSamplesToTake);
   min_max_a = base_a.ToMinMax();
 
   // B
   pat.BFromA();
   board.delay(kDelayToSee);
-  auto base_b = SampleArraySmall(sensor, kSamplesToTake);
+  auto base_b = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b.ToMinMax();
 
   // Send base A B brightness and separation to host
-  SendStartMsg(cdc, pat, base_a, base_b, *this);
+  SendStartMsg(board, cdc, pat, base_a, base_b, *this);
 
   // A - so we can exit
   pat.AFromB();
@@ -60,7 +59,7 @@ Baseline::Baseline(Print& cdc, const Sensor& sensor, const Pattern& pat)
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
-  Log.traceln("-- Baseline(sensor, pattern): end --");
+  Log.traceln("-- Baseline(board, pattern): end --");
 }
 
 void Baseline::SerialShort(Print& cdc) const {

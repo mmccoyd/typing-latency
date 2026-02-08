@@ -12,7 +12,7 @@
 #include <functional>
 
 #include "../system/chrono.h"
-#include "pal/sensor.h"
+#include "pal/board.h"
 #include "sample.h"
 #include "util.h"
 
@@ -33,15 +33,15 @@ class SampleArray {
   ///
   /// Start first sample at an even millisecond delay from the
   /// reference microseconds.
-  SampleArray(const Sensor& sensor,
+  SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               const std::function<bool(int brigtness)>&
                   finished);  /// tells when to stop sampling
 
   /// Sample n times
-  SampleArray(const Sensor& sensor, uint n);
+  SampleArray(Board& board, uint n);
 
-  SampleArray(const Sensor& sensor,
+  SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               int brightness_tgt, Direction direction);
 
@@ -82,7 +82,7 @@ using SampleArraySmall = SampleArray<kSamplesSmall>;
 using SampleArrayLarge = SampleArray<kSamplesLarge>;
 
 /// Sample to get MinMax range, using a SampleArray
-MinMax GetMinMax(Sensor& sensor);
+MinMax GetMinMax(Board& board);
 
 }  // namespace typing_latency_tester
 

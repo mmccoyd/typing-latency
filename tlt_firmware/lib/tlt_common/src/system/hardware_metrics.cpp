@@ -6,10 +6,10 @@
 #include <array>
 
 #include "../util/sample_array.h"
-#include "board/board.h"
 #include "chrono.h"
 #include "config.h"
 #include "free_memory.h"
+#include "pal/board.h"
 
 namespace typing_latency_tester {
 namespace impl {
@@ -18,8 +18,8 @@ namespace {
 /// Brightness and microsecond time of a sensor reading, just for benchmarking
 struct Reading {
   Reading() = default;
-  static Reading Create(const Sensor& sensor) {
-    return {sensor.Read(), board.millis()};
+  static Reading Create(const Board& board) {
+    return {board.Read(), board.millis()};
   }
   uint32_t bright{0};
   impl::Microseconds time{0};
@@ -30,7 +30,7 @@ struct Reading {
 };
 }  // namespace
 
-void RunHardwareMetrics(const Sensor& sensor, Print& out) {
+void RunHardwareMetrics(Board& board, Print& out) {
   // With all Serial prints not breaking a JSON parser
   out.println("{");
   out.println(R"(    "type": "hardware metrics",)");
@@ -108,7 +108,7 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
     auto start_micros = board.micros();
     // Query the sensor and store
     std::generate(readings.begin(), readings.end(),
-                  [&sensor]() { return Reading::Create(sensor); });
+                  [&board]() { return Reading::Create(board); });
     auto end_micros = board.micros();
     // Total time
     auto total_time = end_micros - start_micros;
@@ -129,7 +129,7 @@ void RunHardwareMetrics(const Sensor& sensor, Print& out) {
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
     auto bursts_array = SampleArraySmall(
-        sensor, start_micros, [&samples_to_take](int /*brightness*/) {
+        board, start_micros, [&samples_to_take](int /*brightness*/) {
           --samples_to_take;
           return samples_to_take == 0;
         });

@@ -1,4 +1,4 @@
-// Wrap Arduino board functions
+// Read light sensor, get time, and delay on native platform
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -6,42 +6,33 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
 #define TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
 
-#include <cstddef>
 #include <cstdint>
 
-#include "config.h"
+#include "pal/board.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
-namespace impl {
 
-/// Wrapper around Arduino core board methods
-class Board {
+/// Read light sensor, get time, or delay on native platform
+class BoardNative : public Board {
  public:
-  /// Init Serial, Keyboard, random, NeoPixels, log
-  bool Setup();
+  explicit BoardNative(uint32_t pin) : pin_(pin) {}
+  /// Return fake sensor value of 10.
+  uint32_t Read() const override;
 
-  // LED
+  /// Return microseconds timestamp since class loaded
+  impl::Microseconds micros() const override;
+  /// Return milliseconds timestamp since class loaded
+  impl::Milliseconds millis() const override;
 
-  /// Color as WGRB color. Such as with 0x00ff0099U
-  void Color(uint32_t color);
+  /// Sleep for argument microseconds
+  void delayMicroseconds(impl::Microseconds us) override;
+  /// Sleep for argument milliseconds
+  void delay(impl::Milliseconds ms) override;
 
-  // Timing
-  // There is a modest performance cost.
-  // Board::micros() is 10% slower than calling ::micros(),
-  // on a 48 MHz SAMD21.
-  // As we ultimately care about milliseconds, that seems fine.
-
-  Microseconds micros();
-  Milliseconds millis();
-  void delayMicroseconds(Microseconds us);
-  void delay(Milliseconds ms);
+ private:
+  uint32_t pin_;
 };
-}  // namespace impl
-
-// Instance
-
-extern impl::Board board;
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
