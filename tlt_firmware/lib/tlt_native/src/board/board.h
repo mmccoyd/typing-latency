@@ -13,7 +13,30 @@
 
 namespace typing_latency_tester {
 
-/// Read light sensor, get time, or delay on native platform
+/// Board whose clock advances only from delay calls.
+class BoardFake : public Board {
+ public:
+  explicit BoardFake(uint32_t pin) : pin_(pin) {}
+  /// Return fake sensor value of 10.
+  uint32_t Read() const override;
+
+  /// Return microseconds timestamp since board created
+  impl::Microseconds micros() const override;
+  /// Return milliseconds timestamp since board created
+  impl::Milliseconds millis() const override;
+
+  /// Increment time by argument microseconds
+  void delayMicroseconds(impl::Microseconds us) override;
+  /// Increment time by argument milliseconds
+  void delay(impl::Milliseconds ms) override;
+
+ private:
+  uint32_t pin_;
+  impl::Microseconds micro_{0};
+  impl::Milliseconds milli_{0};
+};
+
+/// Board using the native system clock, which may be low resolution.
 class BoardNative : public Board {
  public:
   explicit BoardNative(uint32_t pin) : pin_(pin) {}

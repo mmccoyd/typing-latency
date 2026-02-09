@@ -7,9 +7,12 @@
 
 #include "board/board.h"
 #include "pal/board.h"
+#include "system/chrono.h"
 
-using Board = typing_latency_tester::Board;
-using BoardNative = typing_latency_tester::BoardNative;
+using typing_latency_tester::Board;
+using typing_latency_tester::BoardFake;
+using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::Milliseconds;
 
 // User of sensor
 class TakesASensor {
@@ -22,15 +25,50 @@ class TakesASensor {
   const Board& board_;
 };
 
-TEST(Board, PassAsBaseAndReturnAValue) {
+TEST(Sensor, PassAsBaseAndReturnAValue) {
   // Concrete class
-  const Board& board = BoardNative(2);
+  const Board& board = BoardFake(2);
 
   // Ensure it compiles, runs, and returns a value.
   auto fred = TakesASensor(board);
   uint32_t val = fred.UseSensor();
   // No test of value, as it could change if we update code
   (void)val;
+}
+
+TEST(Board, TimeAdvances) {
+  // Concrete class
+  BoardFake board = BoardFake(2);
+
+  // Assert initial time is 0
+  EXPECT_EQ(board.micros(), Microseconds(0));
+  EXPECT_EQ(board.millis(), Milliseconds(0));
+
+  board.delay(Milliseconds(10));
+
+  // Time is now 10ms
+  EXPECT_EQ(board.micros(), Microseconds(10000));
+  EXPECT_EQ(board.millis(), Milliseconds(10));
+}
+
+TEST(Board, MicrosWrap) {
+  BoardFake board = BoardFake(2);
+
+  // Initial microseconds is 0
+  EXPECT_EQ(board.micros(), Microseconds(0));
+
+  // Delay to max uint32 microseconds
+  auto max_microseconds = 0xFFFFFFFFull;
+  board.delayMicroseconds(Microseconds(max_microseconds));
+  EXPECT_EQ(board.micros(), Microseconds(max_microseconds));
+
+  // Delay 1 microsecond to wrap
+  board.delayMicroseconds(Microseconds(1));
+  EXPECT_EQ(board.micros(), Microseconds(0));
+
+  // Delay 1 microsecond to get 1
+  board.delayMicroseconds(Microseconds(1));
+  EXPECT_EQ(board.micros(), Microseconds(1));
 }
 
 int main(int argc, char** argv) {
