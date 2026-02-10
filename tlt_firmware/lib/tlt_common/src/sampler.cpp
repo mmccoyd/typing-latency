@@ -8,6 +8,7 @@
 
 #include "baseline.h"
 #include "board/keyboard.h"
+#include "config.h"
 #include "util/delay.h"
 #include "util/message.h"
 #include "util/sample_array.h"
@@ -50,7 +51,7 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
   const auto target_padding = baseline_.separation_ / 3;
 
   // Helper to sync within monitor refresh interval
-  auto sync_delay = SyncDelay(board_, cycles_);
+  auto sync_delay = SyncDelay(board_, kMonitorRefreshHz, cycles_);
 
   for (auto cycle = 0u; cycle < cycles_; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
