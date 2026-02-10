@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "pal/board.h"
+
 namespace typing_latency_tester {
 
 /// For whether brightness is expected to increase or decrease.
@@ -41,7 +43,7 @@ struct MinMax {
   /// Prints to a serial as "[min max]"
   void SerialShort(Print& output) const;
   // Prints to keyboard
-  void TypeShort() const;
+  void TypeShort(Board& board) const;
 };
 
 /// Less-than means has lower values. Only an easy meaning if non-overlapping.

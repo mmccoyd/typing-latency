@@ -30,6 +30,18 @@ class BoardFake : public Board {
   /// Increment time by argument milliseconds
   void delay(impl::Milliseconds ms) override;
 
+  /// No nothing and return true.
+  bool Setup() { return true; }
+
+  /// Do nothing and return 0.
+  size_t Type(char) override { return 0; }
+  /// Do nothing and return 0.
+  size_t FormatAndType(int32_t) override { return 0; }
+  /// Do nothing and return 0.
+  size_t Type(const char*) override { return 0; }
+  /// Do nothing and return 0.
+  size_t Type(const Key&) override { return 0; }
+
  private:
   uint32_t pin_;
   impl::Microseconds micro_{0};

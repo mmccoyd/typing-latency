@@ -9,6 +9,7 @@
 #include <cstdint>
 
 #include "pal/board.h"
+#include "pattern/key.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
@@ -17,6 +18,16 @@ namespace typing_latency_tester {
 class BoardArduino : public Board {
  public:
   explicit BoardArduino(uint32_t pin) : pin_(pin) {}
+
+  // Prevent copying and moving the singleton
+  BoardArduino(const BoardArduino&) = delete;
+  BoardArduino& operator=(const BoardArduino&) = delete;
+  BoardArduino(BoardArduino&&) = delete;
+  BoardArduino& operator=(BoardArduino&&) = delete;
+
+  /// Setup keyboard aspects
+  bool Setup();
+
   uint32_t Read() const override;
 
   impl::Microseconds micros() const override;
@@ -24,6 +35,11 @@ class BoardArduino : public Board {
 
   void delayMicroseconds(impl::Microseconds us) override;
   void delay(impl::Milliseconds ms) override;
+
+  size_t Type(char character) override;
+  size_t FormatAndType(int32_t val) override;
+  size_t Type(const char* characters) override;
+  size_t Type(const Key& key) override;
 
  private:
   uint32_t pin_;

@@ -6,7 +6,6 @@
 #include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
-#include "board/keyboard.h"
 #include "pal/board.h"
 #include "util/message.h"
 #include "util/util.h"
@@ -70,10 +69,10 @@ void Baseline::SerialShort(Print& cdc) const {
   cdc.print("]");
 }
 
-void Baseline::TypeShort() const {
-  min_max_a.TypeShort();
-  keyboard.Type(" ");
-  min_max_b.TypeShort();
+void Baseline::TypeShort(Board& board) const {
+  min_max_a.TypeShort(board);
+  board.Type(" ");
+  min_max_b.TypeShort(board);
 }
 
 }  // namespace typing_latency_tester

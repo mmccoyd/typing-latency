@@ -9,7 +9,6 @@
 #include <SerialUART.h>
 
 #include "board/board.h"
-#include "board/keyboard.h"
 #include "config.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
@@ -21,8 +20,8 @@
 namespace typing_latency_tester {
 
 namespace {
-BoardArduino board = BoardArduino(kSensorPin);
-PatternList pattern_list = PatternList(keyboard);
+BoardArduino board(kSensorPin);
+PatternList pattern_list(board);
 
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;
@@ -76,7 +75,7 @@ void Setup() {
   rgb_led::Setup(0x00101000u);  // Yellow
 
   // Keyboard HID: Setup
-  keyboard.Setup();
+  board.Setup();
 
   // USB serial: To send application data to host in JSON
   // Wait for it to come up, and send boot message, or time out
@@ -99,7 +98,7 @@ void ButtonMainPressed() {
     auto run_result = sampler.Run(SerialTinyUSB);
     if (run_result) {
       report::UpdateCommon(sampler);
-      report::SendTypedReport(sampler);
+      report::SendTypedReport(board, sampler);
       report::SendSerialReport(board, SerialTinyUSB, sampler);
     }
   }

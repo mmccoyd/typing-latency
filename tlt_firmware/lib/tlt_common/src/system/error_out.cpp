@@ -5,7 +5,6 @@
 
 #include <Adafruit_USBD_CDC.h>
 
-#include "board/keyboard.h"
 #include "pal/rgb_led.h"
 
 namespace typing_latency_tester {
@@ -26,10 +25,6 @@ auto entered_second_death = false;
     SerialTinyUSB.print("\nFATAL ERROR: ");
     SerialTinyUSB.print(msg);
     SerialTinyUSB.println(" Hanging.");
-    // Try keyboard message
-    keyboard.Type("\nFATAL ERROR: ");
-    keyboard.Type(msg);
-    keyboard.Type(" Hanging.");
     // Hang
   }
 

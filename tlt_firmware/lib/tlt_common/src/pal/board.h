@@ -8,6 +8,7 @@
 
 #include <cstdint>
 
+#include "pattern/key.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
@@ -30,6 +31,15 @@ class Board {
   virtual void delayMicroseconds(impl::Microseconds us) = 0;
   /// Pause for argument milliseconds
   virtual void delay(impl::Milliseconds ms) = 0;
+
+  /// Type the key for a character
+  virtual size_t Type(char character) = 0;
+  /// Type the keys for the formating of an integer
+  virtual size_t FormatAndType(int32_t val) = 0;
+  /// Type the keys for a string
+  virtual size_t Type(const char* characters) = 0;
+  /// Type a Key
+  virtual size_t Type(const Key& key) = 0;
 };
 
 }  // namespace typing_latency_tester

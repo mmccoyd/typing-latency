@@ -6,9 +6,9 @@
 namespace typing_latency_tester {
 
 void Pattern::Type(const Keys& keys) const {
-  // Type each key to the keyboard
+  // Type each key on the board
   for (auto k : keys) {
-    keyboard_->Type(k);
+    board_->Type(k);
   }
 }
 

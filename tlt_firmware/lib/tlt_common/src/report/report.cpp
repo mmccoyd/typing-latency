@@ -7,7 +7,6 @@
 #include <array>
 #include <cstdio>
 
-#include "board/keyboard.h"
 #include "util/message.h"
 
 namespace typing_latency_tester {
@@ -68,18 +67,18 @@ void UpdateCommon(const Sampler& sampler) {
 const char* GetRange() { return range_out.data(); }
 const char* GetHistogram() { return hist_out.data(); }
 
-void SendTypedReport(const Sampler& sampler) {
-  keyboard.Type(GetRange());
-  keyboard.Type(" |");
-  keyboard.Type(GetHistogram());
-  keyboard.Type("| ");
+void SendTypedReport(Board& board, const Sampler& sampler) {
+  board.Type(GetRange());
+  board.Type(" |");
+  board.Type(GetHistogram());
+  board.Type("| ");
 
   // Brightness ranges A B from pretest
   if (false) {
-    keyboard.Type("A:");
-    sampler.GetBaseline().min_max_a.TypeShort();
-    keyboard.Type(" B:");
-    sampler.GetBaseline().min_max_b.TypeShort();
+    board.Type("A:");
+    sampler.GetBaseline().min_max_a.TypeShort(board);
+    board.Type(" B:");
+    sampler.GetBaseline().min_max_b.TypeShort(board);
   }
 }
 

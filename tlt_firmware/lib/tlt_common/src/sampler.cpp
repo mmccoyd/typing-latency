@@ -7,7 +7,6 @@
 #include <ArduinoLog.h>
 
 #include "baseline.h"
-#include "board/keyboard.h"
 #include "config.h"
 #include "util/delay.h"
 #include "util/message.h"
@@ -34,9 +33,9 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
-    keyboard.Type("Not enough brightness separation between A and B: ");
-    baseline_.TypeShort();
-    keyboard.Type("\n");
+    board_.Type("Not enough brightness separation between A and B: ");
+    baseline_.TypeShort(board_);
+    board_.Type("\n");
     return our::make_unexpected(false);
   }
 

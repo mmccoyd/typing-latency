@@ -8,8 +8,8 @@
 
 #include <utility>
 
-#include "board/keyboard.h"
 #include "key.h"
+#include "pal/board.h"
 
 namespace typing_latency_tester {
 
@@ -23,10 +23,10 @@ namespace typing_latency_tester {
 class Pattern {
  public:
   // Construct from vectors of Keys.
-  Pattern(IKeyboard& keyboard, const char* name, const char* use,
+  Pattern(Board& board, const char* name, const char* use,
           Keys clear_and_at_sensor, Keys a_from_sensor, Keys b_from_a,
           Keys a_from_b, Keys sensor_from_a)
-      : keyboard_(&keyboard),
+      : board_(&board),
         name_(name),
         use_(use),
         clear_and_at_sensor_(std::move(clear_and_at_sensor)),
@@ -44,10 +44,10 @@ class Pattern {
   void SensorFromA() const { Type(sensor_from_a_); }
 
  private:
-  // Type each key in sequence to Keyboard
+  // Type each key in sequence on board
   void Type(const Keys& keys) const;
 
-  IKeyboard* keyboard_;  // pointer so we can reassign pattern_list.current_
+  Board* board_;
   const char* name_;
   const char* use_;
   Keys clear_and_at_sensor_;

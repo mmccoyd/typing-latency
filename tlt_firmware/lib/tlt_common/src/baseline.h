@@ -30,7 +30,7 @@ struct Baseline {
   /// Print to USB serial
   void SerialShort(Print& cdc) const;
   /// Print to keyboard
-  void TypeShort() const;
+  void TypeShort(Board& board) const;
 
   // Data
 

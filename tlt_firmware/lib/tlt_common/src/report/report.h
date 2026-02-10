@@ -18,7 +18,7 @@ namespace report {
 void UpdateCommon(const Sampler& sampler);
 
 /// Type report into user's window
-void SendTypedReport(const Sampler& sampler);
+void SendTypedReport(Board& board, const Sampler& sampler);
 
 /// Send detailed report to serial port
 void SendSerialReport(const Board& board, Print& cdc, const Sampler& sampler);

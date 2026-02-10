@@ -8,18 +8,18 @@
 
 #include <vector>
 
-#include "board/keyboard.h"
+#include "pal/board.h"
 #include "pattern.h"
 
 namespace typing_latency_tester {
 /// The available latency testing patterns. Provides current, advances to next.
 class PatternList {
  public:
-  /// Construct with keyboard and patterns list
+  /// Construct with board and patterns list
   ///
-  /// The keyboard argument allows unit tests to choose which keyboard is
-  /// used for typing patterns, instead of just using the generic global one.
-  PatternList(IKeyboard& keyboard);
+  /// The board argument is for typing and capturing time of queuing
+  /// and acknowledge of key reports.
+  PatternList(Board& board);
 
   /// Return current pattern
   our::expected<Pattern, bool> Current() const {
@@ -34,7 +34,7 @@ class PatternList {
   our::expected<Pattern, bool> Next();
 
  private:
-  IKeyboard& keyboard_;
+  Board& board_;
   std::vector<Pattern> patterns_ = {};
   int current_ = -1;
 };

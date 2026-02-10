@@ -15,8 +15,8 @@
 
 namespace typing_latency_tester {
 
-// Return patterns, seeded with keyboard we want to use.
-const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
+// Return patterns, seeded with board we want to use.
+const std::vector<Pattern> MakePatterns(Board& board) {
   // Performance: Could use an array, but a vector is easier to maintain.
   return {
       // hash3: simple, a few chars, nothing after it
@@ -28,7 +28,7 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
       // '|<CR>'      A - from B
       // '  |<CR>'    sensor -  from A finishing
       Pattern{
-          keyboard,
+          board,
           "hash3",                          //
           "good for bar or under cursor.",  //
           {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
@@ -52,7 +52,7 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
       // '#|<CR>'  B - from A
       // '|<CR>'   A - from B
       // '|<CR>'   sensor - from A finishing
-      Pattern{keyboard,
+      Pattern{board,
               "hash1",                          //
               "good for bar or under cursor.",  //
               {},                               // clear and at sensor
@@ -69,7 +69,7 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
       // ' █<CR>'  B - from A
       // '█<CR>'   A - from B
       // '█<CR>'   sensor - from A finishing
-      Pattern{keyboard,
+      Pattern{board,
               "space1",                        //
               "good for solid block cursor.",  //
               {},                              // clear and at sensor
@@ -86,7 +86,7 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
       // '   █<CR>' B - from A
       // ' █<CR>'   A - from B
       // ' █<CR>'   sensor - from A finishing
-      Pattern{keyboard,
+      Pattern{board,
               "space3",                        //
               "good for solid block cursor.",  //
               {Base(HID_KEY_BACKSPACE),
@@ -106,7 +106,7 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
       // '   _ ███<CR>'   A - from B
       // '   _ ███<CR>'   sensor - from A finishing (noop)
       Pattern{
-          keyboard,
+          board,
           "drag3",                                      //
           "hightest contrast for pipe or bar cursor.",  //
           {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
@@ -121,8 +121,8 @@ const std::vector<Pattern> MakePatterns(IKeyboard& keyboard) {
   };
 }
 
-PatternList::PatternList(IKeyboard& keyboard) : keyboard_(keyboard) {
-  patterns_ = MakePatterns(keyboard);
+PatternList::PatternList(Board& board) : board_(board) {
+  patterns_ = MakePatterns(board);
   current_ = !patterns_.empty() ? 0 : -1;
 }
 
@@ -134,9 +134,9 @@ our::expected<Pattern, bool> PatternList::Next() {
   // Tell user what the new one is
   auto new_pattern = Current();
   if (new_pattern) {
-    keyboard_.Type("Pattern '");
-    keyboard_.Type((*new_pattern).Name());
-    keyboard_.Type("' selected.\n");
+    board_.Type("Pattern '");
+    board_.Type((*new_pattern).Name());
+    board_.Type("' selected.\n");
   }
   return new_pattern;
 }
