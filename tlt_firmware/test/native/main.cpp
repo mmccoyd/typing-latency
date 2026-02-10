@@ -17,7 +17,7 @@ int main() {
   std::printf("Hello world! native main()\n");
 
   // Use tlt_native board.h
-  typing_latency_tester::BoardNative board(5);
+  typing_latency_tester::BoardFake board(5);
   auto time_val = board.micros();
   (void)time_val;
 
