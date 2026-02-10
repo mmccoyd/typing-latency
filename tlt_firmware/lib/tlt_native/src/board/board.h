@@ -40,7 +40,7 @@ class BoardFake : public Board {
   /// Do nothing and return 0.
   size_t Type(const char*) override { return 0; }
   /// Do nothing and return 0.
-  size_t Type(const Key&) override { return 0; }
+  HidTimes Type(const Key&) override { return HidTimes{}; }
 
  private:
   uint32_t pin_;

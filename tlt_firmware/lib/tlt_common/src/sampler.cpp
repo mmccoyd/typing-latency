@@ -52,6 +52,8 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
   // Helper to sync within monitor refresh interval
   auto sync_delay = SyncDelay(board_, kMonitorRefreshHz, kABTransitionsToTime);
 
+  int32_t zero_press_us = 0;
+  const uint32_t monitor_refresh_interval_us = 1000000 / kMonitorRefreshHz;
   for (auto cycle = 0u; cycle < kABTransitionsToTime; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 
@@ -60,7 +62,16 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
 
     // Send A to B keys
     auto start_us = board_.micros();
-    pattern.BFromA();
+    HidTimes hid_times = pattern.BFromA();
+    // Fillin delta of press from first transition press modulo refresh interval
+    if (cycle == 0) {
+      zero_press_us = hid_times.press_us.count();
+      hid_times.press_delta_mod_refresh_us = impl::Microseconds(0);
+    } else {
+      hid_times.press_delta_mod_refresh_us =
+          impl::Microseconds((hid_times.press_us.count() - zero_press_us) %
+                             monitor_refresh_interval_us);
+    }
 
     // Collect brightness, stopping if transition completion detected
     auto samp_array =
@@ -73,7 +84,7 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
                                Direction::kDecrease);
 
     // Send log of Sample vs time to host
-    SendAbMsg(board_, cdc, cycle, samp_array);  // Takes about 10 ms
+    SendAbMsg(board_, cdc, cycle, hid_times, samp_array);  // Takes about 10 ms
     // Allow message to finish and give TinyUSB a chance to catch up
     // Running just TinyUSBDevice.task() is not enought.
     cdc.flush();

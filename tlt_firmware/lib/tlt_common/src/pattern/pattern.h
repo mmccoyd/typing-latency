@@ -39,13 +39,15 @@ class Pattern {
   const char* Use() const { return use_; }
   void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
   void AFromSensor() const { Type(a_from_sensor_); }
-  void BFromA() const { Type(b_from_a_); }
+  HidTimes BFromA() const { return TypeTimed(b_from_a_); }
   void AFromB() const { Type(a_from_b_); }
   void SensorFromA() const { Type(sensor_from_a_); }
 
  private:
-  // Type each key in sequence on board
+  // Type each key in sequence
   void Type(const Keys& keys) const;
+  // Type each key in sequence, return queue and ack timestamps for the first
+  HidTimes TypeTimed(const Keys& keys) const;
 
   Board* board_;
   const char* name_;

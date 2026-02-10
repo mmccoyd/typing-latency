@@ -25,7 +25,7 @@ void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
 void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
-               const SampleArrayLarge& samp);
+               const HidTimes& hid_times, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
 void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,

@@ -1,4 +1,4 @@
-/// Interface to read light sensor, get time, or delay
+/// Interface to type, read brightness, get time, or delay
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -10,10 +10,11 @@
 
 #include "pattern/key.h"
 #include "system/chrono.h"
+#include "util/hid_times.h"
 
 namespace typing_latency_tester {
 
-/// Interface to read light sensor, get time, or delay
+/// Interface to type, read brightness, get time, or delay
 class Board {
  public:
   virtual ~Board() = default;
@@ -39,7 +40,7 @@ class Board {
   /// Type the keys for a string
   virtual size_t Type(const char* characters) = 0;
   /// Type a Key
-  virtual size_t Type(const Key& key) = 0;
+  virtual HidTimes Type(const Key& key) = 0;
 };
 
 }  // namespace typing_latency_tester

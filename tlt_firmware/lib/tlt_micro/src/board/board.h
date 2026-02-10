@@ -11,6 +11,7 @@
 #include "pal/board.h"
 #include "pattern/key.h"
 #include "system/chrono.h"
+#include "util/hid_times.h"
 
 namespace typing_latency_tester {
 
@@ -39,12 +40,16 @@ class BoardArduino : public Board {
   size_t Type(char character) override;
   size_t FormatAndType(int32_t val) override;
   size_t Type(const char* characters) override;
-  size_t Type(const Key& key) override;
+  HidTimes Type(const Key& key) override;
 
  private:
   uint32_t pin_;
 };
 
 }  // namespace typing_latency_tester
+
+extern "C" {
+extern void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t);
+}
 
 #endif  // TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_BOARD_H_

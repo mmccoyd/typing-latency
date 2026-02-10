@@ -62,12 +62,14 @@ void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
 }
 
 void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
-               const SampleArrayLarge& samp) {
+               const HidTimes& hid_times, const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
   cdc.print(R"(    "id": )");
   cdc.print(id);
   cdc.println(",");
+
+  hid_times.PrintJson(cdc, true);
 
   samp.Print(cdc);
 

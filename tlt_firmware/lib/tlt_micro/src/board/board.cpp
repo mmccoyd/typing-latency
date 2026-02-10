@@ -9,7 +9,23 @@
 
 #include <array>
 
-#include "config.h"  // in some cases
+#include "config.h"
+
+///
+/// === TinyUSB callback ===
+///
+
+/// Flag that host recieved typed key report
+/// Used by Type(Key)
+namespace {
+volatile bool report_ack = false;
+}
+extern "C" {
+/// Callback sets ack flag. Invoked when sent report is acknowledged by host.
+void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
+  report_ack = true;
+}
+}
 
 namespace typing_latency_tester {
 
@@ -111,19 +127,40 @@ size_t BoardArduino::Type(const char* characters) {
   return ptr - characters;
 }
 
-size_t BoardArduino::Type(const Key& key) {
+HidTimes BoardArduino::Type(const Key& key) {
+  // Store queue and ack times for press and release
+  HidTimes times;
   std::array<uint8_t, 6> keycode = {key.keycode};
+
   // Press
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
+  report_ack = false;
+  times.press_us = micros();
   usb_hid.keyboardReport(report_id, key.modifier, keycode.data());
+
+  // Wait for ack and store time
+  while (!report_ack) {
+    TinyUSBDevice.task();
+  }
+  report_ack = false;
+  times.press_ack_delay_us = micros() - times.press_us;
+
   // Release
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
+  times.release_delay_us = micros() - times.press_us;
   usb_hid.keyboardRelease(0);
-  return 1;
-}
 
+  // Wait for ack and store time
+  while (!report_ack) {
+    TinyUSBDevice.task();
+  }
+  report_ack = false;
+  times.release_ack_delay_us = micros() - times.press_us;
+
+  return times;
+}
 }  // namespace typing_latency_tester
