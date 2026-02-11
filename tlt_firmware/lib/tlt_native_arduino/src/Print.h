@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_PRINT_H_
-#define TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_PRINT_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_PRINT_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_PRINT_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -36,4 +36,4 @@ class Print {
   // NOLINTEND(modernize-avoid-c-arrays)
 };
 
-#endif  // TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_PRINT_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_PRINT_H_

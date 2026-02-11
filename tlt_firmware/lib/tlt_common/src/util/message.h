@@ -3,15 +3,15 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
+
 #include <Print.h>
 
 #include "baseline.h"
 #include "pal/board.h"
 #include "report/report.h"
 #include "sample_array.h"
-
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 
 namespace typing_latency_tester {
 
