@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdio>
 
+#include "config.h"
 #include "util/message.h"
 
 namespace typing_latency_tester {
@@ -24,7 +25,7 @@ constexpr std::array<char, 10> kHistLevelChars{
 
 // Processing and output
 
-std::array<impl::Milliseconds, Sampler::cycles_> sorted_lat;
+std::array<impl::Milliseconds, kABTransitionsToTime> sorted_lat;
 std::array<unsigned, kHistLen> hist_counts;  /// Latencies per bin
 std::array<char, kHistLen + 1> hist_out;     /// Final output chars hist
 std::array<char, 12> range_out;              /// Final output chars range

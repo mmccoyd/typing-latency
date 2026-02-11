@@ -82,8 +82,8 @@ void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,
 
   // Latencies
   cdc.print(R"(    "latencies": [)");
-  const auto last = Sampler::cycles_ - 1;
-  for (int i = 0; i < Sampler::cycles_; ++i) {
+  const auto last = kABTransitionsToTime - 1;
+  for (int i = 0; i < kABTransitionsToTime; ++i) {
     cdc.print(sampler.GetLatencies()[i].count());
     if (i < last) {
       cdc.print(", ");

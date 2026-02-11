@@ -11,6 +11,7 @@
 #include <array>
 
 #include "baseline.h"
+#include "config.h"
 #include "pal/board.h"
 #include "system/chrono.h"
 #include "system/expected.h"
@@ -28,13 +29,12 @@ class Sampler {
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run(Print& cdc);
 
-  static constexpr int cycles_ = 20;  /// Cycles of AB BA to sample
-
   // Getters
 
   const Pattern& GetPattern() const { return pattern_; }
   const Baseline& GetBaseline() const { return baseline_; }
-  const std::array<impl::Milliseconds, Sampler::cycles_>& GetLatencies() const {
+  const std::array<impl::Milliseconds, kABTransitionsToTime>& GetLatencies()
+      const {
     return latencies_;
   }
 
@@ -42,7 +42,7 @@ class Sampler {
   Board& board_;
   const class Pattern& pattern_;
   struct Baseline baseline_;
-  std::array<impl::Milliseconds, cycles_> latencies_;
+  std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
 };
 
 }  // namespace typing_latency_tester

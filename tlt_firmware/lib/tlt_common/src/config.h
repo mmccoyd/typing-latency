@@ -6,6 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 
+#include <cstddef>
 // ================================
 // === Board pin configuration  ===
 // ================================
@@ -85,6 +86,12 @@ constexpr auto kButtonSecondPin = 2;
 
 // Usually these don't need to be changed to adapt to a new board.
 
+/// Monitor's assumed refresh rate, in Hz
+constexpr auto kMonitorRefreshHz = 60;
+
+/// Number of AB transitions to time the latency of
+static constexpr size_t kABTransitionsToTime = 5;
+
 /// Samples that need to be in final brightness range (or past it)
 /// to consider that the AB transition was complete
 /// at the start of that sequence.
@@ -101,8 +108,5 @@ constexpr auto kSamplesExtra = 40;
 /// on simple host software, such as the BIOS or the boot loader.
 /// Past the boot stage, keyboards normally use the better report protocol.
 constexpr auto kUseUsbBootProtocal = false;
-
-/// Monitor's assumed refresh rate, in Hz
-constexpr auto kMonitorRefreshHz = 60;
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_

@@ -50,9 +50,9 @@ our::expected<void, bool> Sampler::Run(Print& cdc) {
   const auto target_padding = baseline_.separation_ / 3;
 
   // Helper to sync within monitor refresh interval
-  auto sync_delay = SyncDelay(board_, kMonitorRefreshHz, cycles_);
+  auto sync_delay = SyncDelay(board_, kMonitorRefreshHz, kABTransitionsToTime);
 
-  for (auto cycle = 0u; cycle < cycles_; ++cycle) {
+  for (auto cycle = 0u; cycle < kABTransitionsToTime; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 
     // Delay until desired monitor refresh sub interval
