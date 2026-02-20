@@ -136,7 +136,7 @@ our::expected<Pattern, bool> PatternList::Next() {
   if (new_pattern) {
     board_.Type("Pattern '");
     board_.Type((*new_pattern).Name());
-    board_.Type("' selected.\n");
+    board_.Type("' selected.\n");  // No \r, as this is typed as a key.
   }
   return new_pattern;
 }
