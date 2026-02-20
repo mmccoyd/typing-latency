@@ -16,12 +16,12 @@
 ///
 
 namespace {
-// HID object
+/// HID object
 Adafruit_USBD_HID usb_hid;
 
-// HID report descriptor, which might vary in length
+/// HID report descriptor, which might vary in length
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
+uint8_t constexpr desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 
 /// HID report ID, for Tiny USB API.
 uint8_t constexpr report_id = 0;
