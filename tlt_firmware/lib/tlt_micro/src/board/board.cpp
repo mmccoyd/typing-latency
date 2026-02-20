@@ -100,18 +100,18 @@ size_t BoardArduino::Type(char character) {
   return 1;
 }
 
-size_t BoardArduino::FormatAndType(int32_t val) {
-  std::array<char, 15> buf;  // sign, 10 digits, commas, and null terminator
-  snprintf(buf.data(), buf.size(), "%d", val);
-  return Type(buf.data());
-}
-
 size_t BoardArduino::Type(const char* characters) {
   const char* ptr = characters;
   for (; *ptr != '\0'; ++ptr) {
     TypeFromAscii(*ptr);
   }
   return ptr - characters;
+}
+
+size_t BoardArduino::FormatAndType(int32_t val) {
+  std::array<char, 15> buf;  // sign, 10 digits, commas, and null terminator
+  snprintf(buf.data(), buf.size(), "%d", val);
+  return Type(buf.data());
 }
 
 HidTimes BoardArduino::Type(const Key& key) {
