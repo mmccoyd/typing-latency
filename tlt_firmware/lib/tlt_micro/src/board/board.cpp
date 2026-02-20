@@ -12,14 +12,26 @@
 #include "config.h"
 
 ///
-/// === TinyUSB callback ===
+/// === Shared typing data ===
 ///
+
+namespace {
+// HID report descriptor, which might vary in length
+// NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
+uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
+
+// HID object
+Adafruit_USBD_HID usb_hid;
 
 /// Flag that host recieved typed key report
 /// Used by Type(Key)
-namespace {
 volatile bool report_ack = false;
-}
+}  // namespace
+
+///
+/// === TinyUSB callback ===
+///
+
 extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
 void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
@@ -32,14 +44,6 @@ namespace typing_latency_tester {
 //
 // === Typing ===
 //
-
-namespace {
-// HID report descriptor, which might vary in length
-// NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
-// HID object
-Adafruit_USBD_HID usb_hid;
-}  // namespace
 
 bool BoardArduino::Setup() {
   // Setup USB HID keyboard
