@@ -1,5 +1,5 @@
-// Read light sensor, get time, and delay on native platform
-//
+/// Type, read light sensor, get time, and delay on native platform
+
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
@@ -17,6 +17,19 @@ namespace typing_latency_tester {
 class BoardFake : public Board {
  public:
   explicit BoardFake(uint32_t pin) : pin_(pin) {}
+
+  /// No nothing and return true.
+  bool Setup() { return true; }
+
+  /// Do nothing and return 0.
+  size_t Type(char) override { return 0; }
+  /// Do nothing and return 0.
+  size_t Type(const char*) override { return 0; }
+  /// Do nothing and return 0.
+  size_t FormatAndType(int32_t) override { return 0; }
+  /// Do nothing and return 0.
+  HidTimes Type(const Key&) override { return HidTimes{}; }
+
   /// Return fake sensor value of 10.
   uint32_t Read() const override;
 
@@ -29,18 +42,6 @@ class BoardFake : public Board {
   void delayMicroseconds(impl::Microseconds us) override;
   /// Increment time by argument milliseconds
   void delay(impl::Milliseconds ms) override;
-
-  /// No nothing and return true.
-  bool Setup() { return true; }
-
-  /// Do nothing and return 0.
-  size_t Type(char) override { return 0; }
-  /// Do nothing and return 0.
-  size_t FormatAndType(int32_t) override { return 0; }
-  /// Do nothing and return 0.
-  size_t Type(const char*) override { return 0; }
-  /// Do nothing and return 0.
-  HidTimes Type(const Key&) override { return HidTimes{}; }
 
  private:
   uint32_t pin_;

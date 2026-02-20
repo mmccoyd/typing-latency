@@ -29,23 +29,6 @@ void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
 
 namespace typing_latency_tester {
 
-///
-/// === Brightness and Timing ===
-///
-
-uint32_t BoardArduino::Read() const { return analogRead(pin_); }
-
-impl::Microseconds BoardArduino::micros() const {
-  return impl::Microseconds(::micros());
-}
-impl::Milliseconds BoardArduino::millis() const {
-  return impl::Milliseconds(::millis());
-}
-void BoardArduino::delayMicroseconds(impl::Microseconds us) {
-  ::delayMicroseconds(us.count());
-}
-void BoardArduino::delay(impl::Milliseconds ms) { ::delay(ms.count()); }
-
 //
 // === Typing ===
 //
@@ -163,4 +146,22 @@ HidTimes BoardArduino::Type(const Key& key) {
 
   return times;
 }
+
+///
+/// === Brightness and Timing ===
+///
+
+uint32_t BoardArduino::Read() const { return analogRead(pin_); }
+
+impl::Microseconds BoardArduino::micros() const {
+  return impl::Microseconds(::micros());
+}
+impl::Milliseconds BoardArduino::millis() const {
+  return impl::Milliseconds(::millis());
+}
+void BoardArduino::delayMicroseconds(impl::Microseconds us) {
+  ::delayMicroseconds(us.count());
+}
+void BoardArduino::delay(impl::Milliseconds ms) { ::delay(ms.count()); }
+
 }  // namespace typing_latency_tester
