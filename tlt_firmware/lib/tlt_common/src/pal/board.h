@@ -19,13 +19,13 @@ class Board {
  public:
   virtual ~Board() = default;
 
-  /// Type the key for a character
+  /// Type character's key, waiting for release ack
   virtual size_t Type(char character) = 0;
-  /// Type the keys for a string
+  /// Type string's keys, waiting for final release ack
   virtual size_t Type(const char* characters) = 0;
-  /// Type the keys for the formating of an integer
+  /// Type integer formatting's keys, waiting for final release ack
   virtual size_t FormatAndType(int32_t val) = 0;
-  /// Type a Key
+  /// Type Key, waiting for release ack
   virtual HidTimes Type(const Key& key) = 0;
 
   /// Read light sensor

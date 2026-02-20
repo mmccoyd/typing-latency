@@ -5,6 +5,7 @@
 
 #include <Adafruit_TinyUSB.h>
 #include <Arduino.h>
+#include <ArduinoLog.h>
 #include <class/hid/hid.h>
 
 #include <array>
@@ -78,10 +79,26 @@ bool BoardArduino::Setup() {
 
 namespace {
 
-/// Set keycode[0] to key_code for ascii input and send to HID
+/// Log a prior HID ack which we never cleared
+void log_missed_ack() {
+  Log.warningln("The ack flag from a prior HID typing report is still set.");
+  Log.warningln(
+      "  The buffer keycodes in the prior report were: %d %d %d %d %d %d",
+      keycode[0], keycode[1], keycode[2], keycode[3], keycode[4], keycode[5]);
+}
+
+/// Press and release key for char, waiting for ack of each.
 ///
+/// Set keycode[0] to key_code for ascii input and send to HID.
 /// '\n' becomes HID_KEY_ENTER
 void TypeFromAscii(char ascii) {
+  // Log if we missed clearing a prior typing ack, and clear flag
+  if (report_ack) {
+    log_missed_ack();
+    Log.warningln("Clearing flag and proceeding with trying '%c'.", ascii);
+    report_ack = false;
+  }
+
   // Set keycode and modifier
   memset(keycode, 0, sizeof(keycode));
   keycode[0] = conv_table[uint8_t{ascii}][1];
@@ -89,16 +106,29 @@ void TypeFromAscii(char ascii) {
       (conv_table[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
 
   // Press
-  while (!usb_hid.ready()) {
+  while (
+      !usb_hid.ready()) {  // Should be redundant with report_ack, once started.
     TinyUSBDevice.task();
   }
   usb_hid.keyboardReport(report_id, modifier, keycode);
+
+  // Wait for ack, then clear flag
+  while (!report_ack) {
+    TinyUSBDevice.task();
+  }
+  report_ack = false;
 
   // Release
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
   usb_hid.keyboardRelease(0);
+
+  // Wait for ack, then clear flag
+  while (!report_ack) {
+    TinyUSBDevice.task();
+  }
+  report_ack = false;
 }
 }  // namespace
 
@@ -124,15 +154,24 @@ size_t BoardArduino::FormatAndType(int32_t val) {
 HidTimes BoardArduino::Type(const Key& key) {
   // Store queue and ack times for press and release
   HidTimes times;
+
+  // Log if we missed clearing a prior typing ack, and clear flag
+  if (report_ack) {
+    log_missed_ack();
+    Log.warningln("Clearing flag and proceeding with trying key %d.",
+                  key.keycode);
+    report_ack = false;
+  }
+
   // Set keycode
   memset(keycode, 0, sizeof(keycode));
   keycode[0] = key.keycode;
 
   // Press
-  while (!usb_hid.ready()) {
+  while (
+      !usb_hid.ready()) {  // Should be redundant with report_ack, once started.
     TinyUSBDevice.task();
   }
-  report_ack = false;
   times.press_us = micros();
   usb_hid.keyboardReport(report_id, key.modifier, keycode);
 
