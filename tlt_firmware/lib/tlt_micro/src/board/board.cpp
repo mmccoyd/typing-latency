@@ -30,6 +30,10 @@ uint8_t constexpr report_id = 0;
 std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
     {HID_ASCII_TO_KEYCODE}};
 
+/// C buffer for TinyUSB HID to read from
+// NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
+uint8_t keycode[6] = {0};
+
 /// Flag that host recieved typed key report
 /// Used by Type(Key)
 volatile bool report_ack = false;
@@ -85,12 +89,13 @@ void TypeFromAscii(char ascii) {
   if (conv_table[idx][0]) {
     modifier = KEYBOARD_MODIFIER_LEFTSHIFT;
   }
-  std::array<uint8_t, 6> keycode = {conv_table[idx][1]};
+  memset(keycode, 0, sizeof(keycode));
+  keycode[0] = conv_table[idx][1];
   // Press
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
-  usb_hid.keyboardReport(report_id, modifier, keycode.data());
+  usb_hid.keyboardReport(report_id, modifier, keycode);
   // Release
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
@@ -121,7 +126,8 @@ size_t BoardArduino::FormatAndType(int32_t val) {
 HidTimes BoardArduino::Type(const Key& key) {
   // Store queue and ack times for press and release
   HidTimes times;
-  std::array<uint8_t, 6> keycode = {key.keycode};
+  memset(keycode, 0, sizeof(keycode));
+  keycode[0] = key.keycode;
 
   // Press
   while (!usb_hid.ready()) {
@@ -129,7 +135,7 @@ HidTimes BoardArduino::Type(const Key& key) {
   }
   report_ack = false;
   times.press_us = micros();
-  usb_hid.keyboardReport(report_id, key.modifier, keycode.data());
+  usb_hid.keyboardReport(report_id, key.modifier, keycode);
 
   // Wait for ack and store time
   while (!report_ack) {
