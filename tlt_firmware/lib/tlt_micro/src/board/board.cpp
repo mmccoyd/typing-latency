@@ -82,20 +82,18 @@ namespace {
 ///
 /// '\n' becomes HID_KEY_ENTER
 void TypeFromAscii(char ascii) {
-  // Convert char to int to use as index
-  auto idx = uint8_t{ascii};
-  // Find modifier and key_code
-  uint8_t modifier = 0;
-  if (conv_table[idx][0]) {
-    modifier = KEYBOARD_MODIFIER_LEFTSHIFT;
-  }
+  // Set keycode and modifier
   memset(keycode, 0, sizeof(keycode));
-  keycode[0] = conv_table[idx][1];
+  keycode[0] = conv_table[uint8_t{ascii}][1];
+  const uint8_t modifier =
+      (conv_table[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
+
   // Press
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
   usb_hid.keyboardReport(report_id, modifier, keycode);
+
   // Release
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
@@ -126,6 +124,7 @@ size_t BoardArduino::FormatAndType(int32_t val) {
 HidTimes BoardArduino::Type(const Key& key) {
   // Store queue and ack times for press and release
   HidTimes times;
+  // Set keycode
   memset(keycode, 0, sizeof(keycode));
   keycode[0] = key.keycode;
 
