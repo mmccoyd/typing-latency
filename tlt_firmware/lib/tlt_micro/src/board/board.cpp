@@ -12,16 +12,23 @@
 #include "config.h"
 
 ///
-/// === Shared typing data ===
+/// === Typing shared data ===
 ///
 
 namespace {
+// HID object
+Adafruit_USBD_HID usb_hid;
+
 // HID report descriptor, which might vary in length
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 uint8_t const desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 
-// HID object
-Adafruit_USBD_HID usb_hid;
+/// HID report ID, for Tiny USB API.
+uint8_t constexpr report_id = 0;
+
+/// Conversion table from ASCII to HID keycode and modifier
+std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
+    {HID_ASCII_TO_KEYCODE}};
 
 /// Flag that host recieved typed key report
 /// Used by Type(Key)
@@ -29,7 +36,7 @@ volatile bool report_ack = false;
 }  // namespace
 
 ///
-/// === TinyUSB callback ===
+/// === Callback from TinyUSB HID ===
 ///
 
 extern "C" {
@@ -66,9 +73,6 @@ bool BoardArduino::Setup() {
 }
 
 namespace {
-std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
-    {HID_ASCII_TO_KEYCODE}};
-uint8_t constexpr report_id = 0;
 
 /// Set keycode[0] to key_code for ascii input and send to HID
 ///
