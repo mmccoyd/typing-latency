@@ -29,9 +29,7 @@ class Board {
   virtual HidTimes Type(const Key& key) = 0;
 
   /// Read light sensor
-  ///
-  /// Logically, reading doesn't change the sensor, by itself.
-  virtual uint32_t Read() const = 0;
+  virtual uint32_t Read() const = 0;  // reading doesn't change real board
 
   /// Return microseconds timestamp
   virtual impl::Microseconds micros() const = 0;
