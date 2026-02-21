@@ -121,7 +121,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
 namespace {
 /// Print array as column aligned
 template <typename T, std::size_t N>
-void PrintArray(::Print& out,                              //
+void PrintArray(TltPrint& out,                             //
                 const std::array<Sample, N>& burst_array,  //
                 const char* format,  /// format string, matched to T
                 const std::function<T(const Sample& burst)>& val_fn,  ///
@@ -156,7 +156,7 @@ void PrintArray(::Print& out,                              //
 }  // namespace
 
 template <std::size_t N>
-void SampleArray<N>::Print(::Print& out, bool trailing_comma) const {
+void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "bright" : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
@@ -191,7 +191,7 @@ void SampleArray<N>::Print(::Print& out, bool trailing_comma) const {
 }
 
 template <std::size_t N>
-void SampleArray<N>::PrintBright(::Print& out, const char* key) const {
+void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
   out.print("    \"");
   out.print(key);
   out.print("\": ");

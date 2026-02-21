@@ -3,7 +3,6 @@
 
 #include "baseline.h"
 
-#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
 #include "pal/board.h"
@@ -19,7 +18,8 @@ constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(Board& board, Print& cdc, const Pattern& pat) : valid(true) {
+Baseline::Baseline(Board& board, TltPrint& cdc, const Pattern& pat)
+    : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   Log.traceln("-- Baseline(board, pattern): start --");
 
@@ -61,7 +61,7 @@ Baseline::Baseline(Board& board, Print& cdc, const Pattern& pat) : valid(true) {
   Log.traceln("-- Baseline(board, pattern): end --");
 }
 
-void Baseline::SerialShort(Print& cdc) const {
+void Baseline::SerialShort(TltPrint& cdc) const {
   cdc.print("[");
   min_max_a.SerialShort(cdc);
   cdc.print(", ");

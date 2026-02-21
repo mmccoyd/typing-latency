@@ -5,7 +5,7 @@
 
 namespace typing_latency_tester {
 
-void HidTimes::PrintJson(::Print& out, bool trailing_comma) const {
+void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "press_us": )");
   out.print(press_us.count());
   out.println(",");

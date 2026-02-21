@@ -30,7 +30,7 @@ int FreeMemory() {
 #endif
 }
 
-void FreeMemoryPrint(Print& out) {
+void FreeMemoryPrint(TltPrint& out) {
   out.print("    \"Free memory bytes\": ");
   out.print(FreeMemory());
 }

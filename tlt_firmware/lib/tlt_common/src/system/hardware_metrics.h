@@ -6,15 +6,14 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_HARDWARE_METRICS_H_
 
-#include <Print.h>
-
 #include "pal/board.h"
+#include "pal/print.h"
 
 namespace typing_latency_tester {
 namespace impl {
 
 /// Print various time and sensor results, as a JSON document to out argument.
-void RunHardwareMetrics(Board& board, Print& out);
+void RunHardwareMetrics(Board& board, TltPrint& out);
 
 }  // namespace impl
 }  // namespace typing_latency_tester

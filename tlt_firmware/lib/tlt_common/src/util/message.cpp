@@ -9,7 +9,7 @@ namespace typing_latency_tester {
 
 namespace {
 /// Send message opening '{' and type field
-void SendHeader(Print& cdc, const char* type) {
+void SendHeader(TltPrint& cdc, const char* type) {
   // type
   cdc.println("{");
   cdc.print(R"(    "type": ")");
@@ -22,7 +22,7 @@ void SendHeader(Print& cdc, const char* type) {
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
-void SendFooter(const Board& board, Print& cdc) {
+void SendFooter(const Board& board, TltPrint& cdc) {
   cdc.print(R"(    "device_message_μs": )");
   cdc.print(board.micros().count());
   cdc.println();
@@ -30,12 +30,12 @@ void SendFooter(const Board& board, Print& cdc) {
 }
 }  // namespace
 
-void SendPreStartMsg(const Board& board, Print& cdc) {
+void SendPreStartMsg(const Board& board, TltPrint& cdc) {
   SendHeader(cdc, "pre_start");
   SendFooter(board, cdc);
 }
 
-void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
+void SendStartMsg(const Board& board, TltPrint& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
@@ -61,7 +61,7 @@ void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
   SendFooter(board, cdc);
 }
 
-void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
+void SendAbMsg(const Board& board, TltPrint& cdc, unsigned int id,
                const HidTimes& hid_times, const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
@@ -76,47 +76,47 @@ void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
   SendFooter(board, cdc);
 }
 
-void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,
-                const char* range,
+void SendEndMsg(const Board& board, TltPrint& serial_cdc,
+                const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram) {
-  SendHeader(cdc, "end");
+  SendHeader(serial_cdc, "end");
 
   // Latencies
-  cdc.print(R"(    "latencies": [)");
+  serial_cdc.print(R"(    "latencies": [)");
   const auto last = kABTransitionsToTime - 1;
-  for (int i = 0; i < kABTransitionsToTime; ++i) {
-    cdc.print(sampler.GetLatencies()[i].count());
+  for (auto i = 0u; i < kABTransitionsToTime; ++i) {
+    serial_cdc.print(sampler.GetLatencies()[i].count());
     if (i < last) {
-      cdc.print(", ");
+      serial_cdc.print(", ");
     }
   }
-  cdc.println("],");
+  serial_cdc.println("],");
 
   // Range string as typed to user
-  cdc.print(R"(    "min_median_max": ")");
-  cdc.print(range);
-  cdc.println(R"(",)");
+  serial_cdc.print(R"(    "min_median_max": ")");
+  serial_cdc.print(range);
+  serial_cdc.println(R"(",)");
 
   // Histogram bins
-  cdc.print(R"(    "bin_counts": [ )");
+  serial_cdc.print(R"(    "bin_counts": [ )");
   const auto last_bin = report::kHistLen - 1;
   auto index = 0u;
-  for (auto c : hist_counts) {
-    cdc.print(c);
+  for (auto cnt : hist_counts) {
+    serial_cdc.print(cnt);
     if (index < last_bin) {
-      cdc.print(", ");
+      serial_cdc.print(", ");
     }
     ++index;
   }
-  cdc.println("],");
+  serial_cdc.println("],");
 
   // Histogram string
-  cdc.print(R"(    "histogram": ")");
-  cdc.print(histogram);
-  cdc.println(R"(",)");
+  serial_cdc.print(R"(    "histogram": ")");
+  serial_cdc.print(histogram);
+  serial_cdc.println(R"(",)");
 
-  SendFooter(board, cdc);
+  SendFooter(board, serial_cdc);
 }
 
 }  // namespace typing_latency_tester

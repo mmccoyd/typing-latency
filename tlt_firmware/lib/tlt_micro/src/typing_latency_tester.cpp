@@ -9,6 +9,7 @@
 #include <SerialUART.h>
 
 #include "board/board.h"
+#include "board/print_impl.h"
 #include "config.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
@@ -22,6 +23,8 @@ namespace typing_latency_tester {
 namespace {
 BoardArduino board(kSensorPin);
 PatternList pattern_list(board);
+WrapArduinoPrint serial_cdc(SerialTinyUSB);
+WrapArduinoPrint debug_uart(Serial1);
 
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;
@@ -85,7 +88,7 @@ void Setup() {
   Log.infoln("USB serial at %d ms.", got_serial_ms);
 
   // Report hardware metrics over hardware serial port
-  impl::RunHardwareMetrics(board, Serial1);
+  impl::RunHardwareMetrics(board, debug_uart);
 
   board.delay(impl::Milliseconds(500));
 }
@@ -95,11 +98,11 @@ void ButtonMainPressed() {
   auto pattern = pattern_list.Current();
   if (pattern) {
     Sampler sampler = Sampler(board, *pattern);
-    auto run_result = sampler.Run(SerialTinyUSB);
+    auto run_result = sampler.Run(serial_cdc);
     if (run_result) {
       report::UpdateCommon(sampler);
       report::SendTypedReport(board, sampler);
-      report::SendSerialReport(board, SerialTinyUSB, sampler);
+      report::SendSerialReport(board, serial_cdc, sampler);
     }
   }
   Log.traceln("-- Button main: end --");

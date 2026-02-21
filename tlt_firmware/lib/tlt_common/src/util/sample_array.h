@@ -6,13 +6,12 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
 
-#include <Print.h>
-
 #include <array>
 #include <functional>
 
 #include "../system/chrono.h"
 #include "pal/board.h"
+#include "pal/print.h"
 #include "sample.h"
 #include "util.h"
 
@@ -50,11 +49,11 @@ class SampleArray {
   /// Print all, readable within JSON: median, MAD, time_ms
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
-  void Print(::Print& out, bool trailing_comma = true) const;
+  void Print(TltPrint& out, bool trailing_comma = true) const;
   /// Print brightness only, readable within JSON, prefixed by "    <key>: "
   ///
   /// As indented line, but no enclosing braces nor comma newline
-  void PrintBright(::Print& out, const char* key) const;
+  void PrintBright(TltPrint& out, const char* key) const;
 
   // Convert
 

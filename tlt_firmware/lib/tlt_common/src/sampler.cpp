@@ -3,7 +3,6 @@
 
 #include "sampler.h"
 
-#include <Adafruit_USBD_CDC.h>
 #include <ArduinoLog.h>
 
 #include "baseline.h"
@@ -22,7 +21,7 @@ constexpr int kSeparationNeeded = 3;
 
 }  // namespace
 
-our::expected<void, bool> Sampler::Run(Print& cdc) {
+our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   Log.traceln("--- Run start ---");
 
   // Tell host, over serial USB, that we are starting

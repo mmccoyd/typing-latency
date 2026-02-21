@@ -6,12 +6,11 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
 
-#include <Print.h>
-
 #include <algorithm>
 #include <cstdint>
 
 #include "pal/board.h"
+#include "pal/print.h"
 
 namespace typing_latency_tester {
 
@@ -39,9 +38,9 @@ struct MinMax {
   bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
 
   // Prints to a serial as "MinMax[min, max]"
-  void SerialPrint(Print& output) const;
+  void SerialPrint(TltPrint& output) const;
   /// Prints to a serial as "[min max]"
-  void SerialShort(Print& output) const;
+  void SerialShort(TltPrint& output) const;
   // Prints to keyboard
   void TypeShort(Board& board) const;
 };

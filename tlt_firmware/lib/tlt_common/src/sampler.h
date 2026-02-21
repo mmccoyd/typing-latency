@@ -6,13 +6,12 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 
-#include <Print.h>
-
 #include <array>
 
 #include "baseline.h"
 #include "config.h"
 #include "pal/board.h"
+#include "pal/print.h"
 #include "system/chrono.h"
 #include "system/expected.h"
 
@@ -27,7 +26,7 @@ class Sampler {
       : board_(board), pattern_(pattern), baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
-  our::expected<void, bool> Run(Print& cdc);
+  our::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters
 

@@ -30,13 +30,14 @@ struct Reading {
 };
 }  // namespace
 
-void RunHardwareMetrics(Board& board, Print& out) {
+void RunHardwareMetrics(Board& board, TltPrint& out) {
   // With all Serial prints not breaking a JSON parser
   out.println("{");
   out.println(R"(    "type": "hardware metrics",)");
 
-  out.printf(R"(    "board_name": "%s")", kBoardName);
-  out.println(",");
+  out.print(R"(    "board_name": ")");
+  out.print(kBoardName);
+  out.println(R"(",)");
 
   FreeMemoryPrint(out);
   out.println(",");
@@ -58,14 +59,9 @@ void RunHardwareMetrics(Board& board, Print& out) {
     // Total time
     auto total_micros = (micro_samples.back() - micro_samples.front()).count();
     // Average micros per call
-    out.printf(R"(    "Microseconds call and store, μs": %.2f,)",
-               total_micros / (static_cast<double>(kMicroSampleCount) - 1.0));
-    out.println();
-    // First, last, and diff micros
-    out.printf(R"(    "Based on micros() x %u": [%u, %u, %u],)",
-               kMicroSampleCount, micro_samples.front().count(),
-               micro_samples.back().count(), total_micros);
-    out.println();
+    out.print(R"(    "Microseconds call and store avg over 100 times, ns": )");
+    out.print(total_micros * 10);
+    out.println(",");
   }
 
   // Print static line time
@@ -80,25 +76,31 @@ void RunHardwareMetrics(Board& board, Print& out) {
       out.println(line);
     }
     auto end_micros = board.micros();
-    out.printf(R"(    "Static print line, μs": %u,)",
-               (end_micros - start_micros).count() / kRepeatCount);
-    out.println();
+    out.print(R"(    "Static print line, μs": )");
+    out.print((end_micros - start_micros).count() / kRepeatCount);
+    out.println(",");
   }
 
   // Print line time
   {
     const auto kRepeatCount = 3;
     // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-    const char* headers[kRepeatCount] = {"    \"skip dynamic 1\": %d,\r\n",
-                                         "    \"skip dynamic 2\": %d,\r\n",
-                                         "    \"skip dynamic 3\": %d,\r\n"};
+    const char* headers[kRepeatCount] = {
+        "    \"skip dynamic 1\": ",
+        "    \"skip dynamic 2\": ",
+        "    \"skip dynamic 3\": ",
+    };
     auto start_micros = board.micros();
     for (auto& header : headers) {
-      out.printf(header, board.micros().count());
+      out.print(header);
+      out.print(board.micros().count());
+      out.println(",");
     }
     auto end_micros = board.micros();
     auto average = (end_micros - start_micros).count() / kRepeatCount;
-    out.printf("    \"Dynamic print line, μs\": %d,\r\n", average);
+    out.print("    \"Dynamic print line, μs\": ");
+    out.print(average);
+    out.println(",");
   }
 
   // Sensor raw data
@@ -113,7 +115,9 @@ void RunHardwareMetrics(Board& board, Print& out) {
     // Total time
     auto total_time = end_micros - start_micros;
     const auto average = total_time.count() / kReadingCount;
-    out.printf("    \"Sensor read and store, μs\": %u,\r\n", average);
+    out.print("    \"Sensor read and store, μs\": ");
+    out.print(average);
+    out.println(",");
 
     // Readings
     out.print(R"(    "Sensor readings": ")");
@@ -135,7 +139,6 @@ void RunHardwareMetrics(Board& board, Print& out) {
         });
     bursts_array.Print(out, false);
   }
-
   out.println("}");
 }
 

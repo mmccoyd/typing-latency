@@ -6,30 +6,29 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 
-#include <Print.h>
-
 #include "baseline.h"
 #include "pal/board.h"
+#include "pal/print.h"
 #include "report/report.h"
 #include "sample_array.h"
 
 namespace typing_latency_tester {
 
 /// Send 'pre_start' to host. The message is mostly empty.
-void SendPreStartMsg(const Board& board, Print& cdc);
+void SendPreStartMsg(const Board& board, TltPrint& cdc);
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
-void SendStartMsg(const Board& board, Print& cdc, const Pattern& pattern,
+void SendStartMsg(const Board& board, TltPrint& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(const Board& board, Print& cdc, unsigned int id,
+void SendAbMsg(const Board& board, TltPrint& cdc, unsigned int id,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
-void SendEndMsg(const Board& board, Print& cdc, const Sampler& sampler,
-                const char* range,
+void SendEndMsg(const Board& board, TltPrint& serial_cdc,
+                const Sampler& sampler, const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 

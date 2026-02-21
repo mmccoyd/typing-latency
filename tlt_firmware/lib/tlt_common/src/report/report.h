@@ -6,9 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 
-#include <Print.h>
-
 #include "pal/board.h"
+#include "pal/print.h"
 #include "sampler.h"
 
 namespace typing_latency_tester {
@@ -21,7 +20,8 @@ void UpdateCommon(const Sampler& sampler);
 void SendTypedReport(Board& board, const Sampler& sampler);
 
 /// Send detailed report to serial port
-void SendSerialReport(const Board& board, Print& cdc, const Sampler& sampler);
+void SendSerialReport(const Board& board, TltPrint& serial_cdc,
+                      const Sampler& sampler);
 
 /// Number of characters in histogram (at 10ms each), not counting final zero
 ///

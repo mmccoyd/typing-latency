@@ -6,8 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_HID_TIMES_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_HID_TIMES_H_
 
-#include <Print.h>
-
+#include "pal/print.h"
 #include "system/chrono.h"
 
 namespace typing_latency_tester {
@@ -29,7 +28,7 @@ struct HidTimes {
   impl::Microseconds release_ack_delay_us;
 
   /// Print, suitable for JSON
-  void PrintJson(::Print& out, bool trailing_comma = true) const;
+  void PrintJson(TltPrint& out, bool trailing_comma = true) const;
 };
 }  // namespace typing_latency_tester
 
