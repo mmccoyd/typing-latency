@@ -8,8 +8,14 @@
 namespace typing_latency_tester {
 
 namespace {
-/// Send message opening '{' and type field
+// Serial's available writable bytes, to know when buffer is as
+// flushed as when we got it.
+// Set in SendHeader(), used in SendFooter().
+int32_t available_for_write_start{0};
+
+// / Send message opening '{' and type field
 void SendHeader(TltPrint& cdc, const char* type) {
+  available_for_write_start = cdc.availableForWrite();
   // type
   cdc.println("{");
   cdc.print(R"(    "type": ")");
@@ -22,20 +28,28 @@ void SendHeader(TltPrint& cdc, const char* type) {
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
-void SendFooter(const Board& board, TltPrint& cdc) {
+void SendFooter(Board& board, TltPrint& cdc) {
   cdc.print(R"(    "device_message_μs": )");
   cdc.print(board.micros().count());
   cdc.println();
   cdc.println("}");
+
+  // Allow message to finish and give TinyUSB a chance to catch up
+  // Running just TinyUSBDevice.task() is not enought.
+  cdc.flush();
+  while (cdc.availableForWrite() < available_for_write_start) {
+    // Wait, letting the arduino-pico core run its task() to update the state
+    board.delay(impl::Milliseconds(1));
+  }
 }
 }  // namespace
 
-void SendPreStartMsg(const Board& board, TltPrint& cdc) {
+void SendPreStartMsg(Board& board, TltPrint& cdc) {
   SendHeader(cdc, "pre_start");
   SendFooter(board, cdc);
 }
 
-void SendStartMsg(const Board& board, TltPrint& cdc, const Pattern& pattern,
+void SendStartMsg(Board& board, TltPrint& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
@@ -61,7 +75,7 @@ void SendStartMsg(const Board& board, TltPrint& cdc, const Pattern& pattern,
   SendFooter(board, cdc);
 }
 
-void SendAbMsg(const Board& board, TltPrint& cdc, unsigned int id,
+void SendAbMsg(Board& board, TltPrint& cdc, unsigned int id,
                const HidTimes& hid_times, const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
@@ -76,8 +90,8 @@ void SendAbMsg(const Board& board, TltPrint& cdc, unsigned int id,
   SendFooter(board, cdc);
 }
 
-void SendEndMsg(const Board& board, TltPrint& serial_cdc,
-                const Sampler& sampler, const char* range,
+void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
+                const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram) {
   SendHeader(serial_cdc, "end");

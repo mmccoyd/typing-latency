@@ -15,20 +15,20 @@
 namespace typing_latency_tester {
 
 /// Send 'pre_start' to host. The message is mostly empty.
-void SendPreStartMsg(const Board& board, TltPrint& cdc);
+void SendPreStartMsg(Board& board, TltPrint& cdc);
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
-void SendStartMsg(const Board& board, TltPrint& cdc, const Pattern& pattern,
+void SendStartMsg(Board& board, TltPrint& cdc, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(const Board& board, TltPrint& cdc, unsigned int id,
+void SendAbMsg(Board& board, TltPrint& cdc, unsigned int id,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
-void SendEndMsg(const Board& board, TltPrint& serial_cdc,
-                const Sampler& sampler, const char* range,
+void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
+                const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 

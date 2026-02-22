@@ -83,7 +83,7 @@ void SendTypedReport(Board& board, const Sampler& sampler) {
   }
 }
 
-void SendSerialReport(const Board& board, TltPrint& serial_cdc,
+void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler) {
   SendEndMsg(board, serial_cdc, sampler, GetRange(), hist_counts,
              GetHistogram());

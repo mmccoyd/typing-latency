@@ -20,7 +20,7 @@ void UpdateCommon(const Sampler& sampler);
 void SendTypedReport(Board& board, const Sampler& sampler);
 
 /// Send detailed report to serial port
-void SendSerialReport(const Board& board, TltPrint& serial_cdc,
+void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler);
 
 /// Number of characters in histogram (at 10ms each), not counting final zero
