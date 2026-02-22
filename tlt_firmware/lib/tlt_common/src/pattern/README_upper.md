@@ -1,3 +1,5 @@
+# Patterns
+
 Sequences of Key Patterns to go between A and B on screen. And lists of them.
 
 A Pattern types keys through the Arduino Keyboard
