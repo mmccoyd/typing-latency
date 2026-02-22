@@ -1,9 +1,5 @@
 // Report typing latency between queuing USB and screen brightness changing
 //
-// This is the main file when using PlatformIO.
-// For Arduino IDE, the main file is `../typing_latency_tester.ino`.
-// They should be nearly identical.
-//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
