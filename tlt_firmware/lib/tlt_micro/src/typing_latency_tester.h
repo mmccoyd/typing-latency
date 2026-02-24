@@ -19,5 +19,8 @@ void ButtonMainPressed();
 // Select next pattern
 void ButtonSecondPressed();
 
+// Select next monitor refresh frequency
+void ButtonThirdPressed();
+
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_MICRO_SRC_TYPING_LATENCY_TESTER_H_

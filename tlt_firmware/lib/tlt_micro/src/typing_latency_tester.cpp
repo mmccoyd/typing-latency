@@ -116,4 +116,13 @@ void ButtonSecondPressed() {
   Log.traceln("-- Button second: end --");
 }
 
+void ButtonThirdPressed() {
+  Log.traceln("-- Button third: start --");
+
+  // Type a message
+  board.Type("button three, ");
+
+  Log.traceln("-- Button third: end --");
+}
+
 }  // namespace typing_latency_tester

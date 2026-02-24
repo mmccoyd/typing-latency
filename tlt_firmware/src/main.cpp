@@ -14,6 +14,7 @@
 // Button states
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
+auto button_third = Bounce2::Button();
 
 void setup() {
   typing_latency_tester::Setup();
@@ -25,18 +26,25 @@ void setup() {
   button_second.attach(kButtonSecondPin, INPUT_PULLUP);
   button_second.setPressedState(LOW);
   button_second.interval(30);
+  button_third.attach(kButtonThirdPin, INPUT_PULLUP);
+  button_third.setPressedState(LOW);
+  button_third.interval(30);
 }
 
 void loop() {
   // Read buttons
   button_main.update();
   button_second.update();
+  button_third.update();
 
   if (button_main.pressed()) {
     typing_latency_tester::ButtonMainPressed();
   }
   if (button_second.pressed()) {
     typing_latency_tester::ButtonSecondPressed();
+  }
+  if (button_third.pressed()) {
+    typing_latency_tester::ButtonThirdPressed();
   }
 }
 #endif  // PLATFORMIO
