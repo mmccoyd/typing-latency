@@ -14,7 +14,6 @@
 
 #include "system/error_out.h"
 
-
 namespace typing_latency_tester::our {
 
 // Our std::unexpected imitation, but simple
@@ -111,7 +110,7 @@ class expected {
   }
 
   explicit operator bool() const { return has_value_; }
-  bool has_value() const { return has_value_; }
+  [[nodiscard]] bool has_value() const { return has_value_; }
 
   const T& operator*() const {
     if (has_value_) {
@@ -161,7 +160,7 @@ class expected<void, E> {
   // Destructor, copy constructor, assignment: default
 
   explicit operator bool() const { return !has_error_; }
-  bool has_value() const { return !has_error_; }
+  [[nodiscard]] bool has_value() const { return !has_error_; }
 
   void operator*() const {
     if (has_error_) {
@@ -192,6 +191,6 @@ template <typename E>
 unexpected<std::decay_t<E>> make_unexpected(E&& e) {
   return unexpected< std::decay_t<E>>(std::forward<E>(e));
 }
-} // namespace typing_latency_tester::our
+}  // namespace typing_latency_tester::our
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_

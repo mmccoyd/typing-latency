@@ -22,7 +22,7 @@ class PatternList {
   PatternList(Board& board);
 
   /// Return current pattern
-  our::expected<Pattern, bool> Current() const {
+  [[nodiscard]] our::expected<Pattern, bool> Current() const {
     if (!patterns_.empty()) {
       return patterns_[current_];
     } else {

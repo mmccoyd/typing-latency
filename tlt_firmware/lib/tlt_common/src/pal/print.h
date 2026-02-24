@@ -39,7 +39,7 @@ class TltPrint {
   virtual size_t println(const char[]) = 0;
 
   /// Return number of bytes can write to the out buffer without blocking
-  virtual int availableForWrite() const = 0;
+  [[nodiscard]] virtual int availableForWrite() const = 0;
 
   /// Tell the USB stack to send all bytes pending in the buffer
   virtual void flush() = 0;

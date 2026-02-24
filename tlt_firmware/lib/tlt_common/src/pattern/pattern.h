@@ -35,11 +35,11 @@ class Pattern {
         a_from_b_(std::move(a_from_b)),
         sensor_from_a_(std::move(sensor_from_a)) {}
 
-  const char* Name() const { return name_; }
-  const char* Use() const { return use_; }
+  [[nodiscard]] const char* Name() const { return name_; }
+  [[nodiscard]] const char* Use() const { return use_; }
   void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
   void AFromSensor() const { Type(a_from_sensor_); }
-  HidTimes BFromA() const { return TypeTimed(b_from_a_); }
+  [[nodiscard]] HidTimes BFromA() const { return TypeTimed(b_from_a_); }
   void AFromB() const { Type(a_from_b_); }
   void SensorFromA() const { Type(sensor_from_a_); }
 
@@ -47,7 +47,7 @@ class Pattern {
   // Type each key in sequence
   void Type(const Keys& keys) const;
   // Type each key in sequence, return queue and ack timestamps for the first
-  HidTimes TypeTimed(const Keys& keys) const;
+  [[nodiscard]] HidTimes TypeTimed(const Keys& keys) const;
 
   Board* board_;
   const char* name_;

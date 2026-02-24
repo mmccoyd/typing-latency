@@ -24,11 +24,11 @@ class Sample {
   explicit Sample(Board& board, impl::Microseconds reference);
 
   /// Median brightness
-  int Brightness() const { return brightness_; }
+  [[nodiscard]] int Brightness() const { return brightness_; }
   /// Median Absolute  Deviation (MAD) from the median brightness
-  int Mad() const { return mad_; }
+  [[nodiscard]] int Mad() const { return mad_; }
   /// Time when taking the sample began
-  impl::Microseconds Time() const { return time_; }
+  [[nodiscard]] impl::Microseconds Time() const { return time_; }
 
  private:
   // The public methods are const,

@@ -33,12 +33,12 @@ class BoardFake : public Board {
   HidTimes Type(const Key&) override { return HidTimes{}; }
 
   /// Return fake sensor value of 10.
-  uint32_t Read() const override;
+  [[nodiscard]] uint32_t Read() const override;
 
   /// Return microseconds timestamp since board created
-  impl::Microseconds micros() const override;
+  [[nodiscard]] impl::Microseconds micros() const override;
   /// Return milliseconds timestamp since board created
-  impl::Milliseconds millis() const override;
+  [[nodiscard]] impl::Milliseconds millis() const override;
 
   /// Increment time by argument microseconds
   void delayMicroseconds(impl::Microseconds us) override;

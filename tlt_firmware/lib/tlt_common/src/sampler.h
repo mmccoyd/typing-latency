@@ -34,10 +34,10 @@ class Sampler {
 
   // Getters
 
-  const Pattern& GetPattern() const { return pattern_; }
-  const Baseline& GetBaseline() const { return baseline_; }
-  const std::array<impl::Milliseconds, kABTransitionsToTime>& GetLatencies()
-      const {
+  [[nodiscard]] const Pattern& GetPattern() const { return pattern_; }
+  [[nodiscard]] const Baseline& GetBaseline() const { return baseline_; }
+  [[nodiscard]] const std::array<impl::Milliseconds, kABTransitionsToTime>&
+  GetLatencies() const {
     return latencies_;
   }
 

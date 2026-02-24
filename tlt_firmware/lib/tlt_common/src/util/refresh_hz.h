@@ -19,7 +19,7 @@ class RefreshHz {
   void Next() { hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size(); }
 
   /// Return the current refresh Hz
-  float Current() const { return kMonitorHzOptions[hz_index_]; }
+  [[nodiscard]] float Current() const { return kMonitorHzOptions[hz_index_]; }
 
  private:
   // Index of current Hz in kMonitorHzOptions

@@ -35,10 +35,10 @@ class BoardArduino : public Board {
   size_t FormatFloatAndType(float val) override;
   HidTimes Type(const Key& key) override;
 
-  uint32_t Read() const override;
+  [[nodiscard]] uint32_t Read() const override;
 
-  impl::Microseconds micros() const override;
-  impl::Milliseconds millis() const override;
+  [[nodiscard]] impl::Microseconds micros() const override;
+  [[nodiscard]] impl::Milliseconds millis() const override;
 
   void delayMicroseconds(impl::Microseconds us) override;
   void delay(impl::Milliseconds ms) override;

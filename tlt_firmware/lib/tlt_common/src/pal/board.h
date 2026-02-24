@@ -31,12 +31,13 @@ class Board {
   virtual HidTimes Type(const Key& key) = 0;
 
   /// Read light sensor
-  virtual uint32_t Read() const = 0;  // reading doesn't change real board
+  [[nodiscard]] virtual uint32_t Read()
+      const = 0;  // reading doesn't change real board
 
   /// Return microseconds timestamp
-  virtual impl::Microseconds micros() const = 0;
+  [[nodiscard]] virtual impl::Microseconds micros() const = 0;
   /// Return milliseconds timestamp
-  virtual impl::Milliseconds millis() const = 0;
+  [[nodiscard]] virtual impl::Milliseconds millis() const = 0;
 
   /// Pause for argument microseconds
   virtual void delayMicroseconds(impl::Microseconds us) = 0;

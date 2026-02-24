@@ -58,7 +58,7 @@ class SampleArray {
   // Convert
 
   /// Sample to get MinMax range, using a SampleArray
-  MinMax ToMinMax() const;
+  [[nodiscard]] MinMax ToMinMax() const;
 
   // Data raw
 

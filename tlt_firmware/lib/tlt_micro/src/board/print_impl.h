@@ -31,7 +31,7 @@ class WrapArduinoPrint : public TltPrint {
   size_t println() override;
   size_t println(const char[]) override;
 
-  int availableForWrite() const override;
+  [[nodiscard]] int availableForWrite() const override;
 
   void flush() override;
 

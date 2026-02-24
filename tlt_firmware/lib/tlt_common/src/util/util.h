@@ -27,15 +27,19 @@ struct MinMax {
   int max;
 
   // Returns separation between ranges
-  int Separation(const MinMax& other) const {
+  [[nodiscard]] int Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
     return std::max({0, ab, ba});
   }
   // Returns whether value is within the range
-  bool Contains(int val) const { return min <= val && val <= max; }
+  [[nodiscard]] bool Contains(int val) const {
+    return min <= val && val <= max;
+  }
 
-  bool Overlap(const MinMax& other) const { return Separation(other) == 0; }
+  [[nodiscard]] bool Overlap(const MinMax& other) const {
+    return Separation(other) == 0;
+  }
 
   // Prints to a serial as "MinMax[min, max]"
   void SerialPrint(TltPrint& output) const;

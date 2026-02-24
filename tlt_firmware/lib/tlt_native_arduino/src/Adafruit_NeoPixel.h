@@ -46,7 +46,7 @@ class Adafruit_NeoPixel {
   /// Whether the NeoPixel operations have all been valid so far.
   ///
   /// Test use only, not part of the real NeoPixel interface.
-  bool valid() const { return valid_; }
+  [[nodiscard]] bool valid() const { return valid_; }
 
  private:
   bool valid_ = true;
