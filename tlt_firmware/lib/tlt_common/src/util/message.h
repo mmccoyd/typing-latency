@@ -18,8 +18,8 @@ namespace typing_latency_tester {
 void SendPreStartMsg(Board& board, TltPrint& cdc);
 
 /// Send 'start' to host, with pattern, base A and B samples and separation.
-void SendStartMsg(Board& board, TltPrint& cdc, const Pattern& pattern,
-                  const SampleArraySmall& base_a,
+void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
+                  const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.

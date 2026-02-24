@@ -18,7 +18,8 @@ constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(Board& board, TltPrint& cdc, const Pattern& pat)
+Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
+                   const Pattern& pat)
     : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   Log.traceln("-- Baseline(board, pattern): start --");
@@ -44,7 +45,7 @@ Baseline::Baseline(Board& board, TltPrint& cdc, const Pattern& pat)
   min_max_b = base_b.ToMinMax();
 
   // Send base A B brightness and separation to host
-  SendStartMsg(board, cdc, pat, base_a, base_b, *this);
+  SendStartMsg(board, cdc, refresh_hz, pat, base_a, base_b, *this);
 
   // A - so we can exit
   pat.AFromB();

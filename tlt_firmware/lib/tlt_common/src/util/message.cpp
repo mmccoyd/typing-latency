@@ -49,8 +49,8 @@ void SendPreStartMsg(Board& board, TltPrint& cdc) {
   SendFooter(board, cdc);
 }
 
-void SendStartMsg(Board& board, TltPrint& cdc, const Pattern& pattern,
-                  const SampleArraySmall& base_a,
+void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
+                  const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
 
@@ -71,6 +71,10 @@ void SendStartMsg(Board& board, TltPrint& cdc, const Pattern& pattern,
   cdc.print(R"(    "tester_board": ")");
   cdc.print(kBoardName);
   cdc.println(R"(",)");
+
+  cdc.print(R"(    "monitor_assumed_refresh_hz": )");
+  cdc.print(refresh_hz);
+  cdc.println(",");
 
   SendFooter(board, cdc);
 }

@@ -20,7 +20,8 @@ struct Baseline {
   explicit Baseline() = default;
 
   /// Measure A and B baseline brightness and start test by logging to host
-  explicit Baseline(Board& board, TltPrint& output, const Pattern& pattern);
+  explicit Baseline(Board& board, TltPrint& output, float refresh_hz,
+                    const Pattern& pattern);
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)

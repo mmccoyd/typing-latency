@@ -28,7 +28,7 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   SendPreStartMsg(board_, cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, pattern_);
+  baseline_ = Baseline(board_, cdc, refresh_hz_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -49,10 +49,10 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   const auto target_padding = baseline_.separation_ / 3;
 
   // Helper to sync within monitor refresh interval
-  auto sync_delay = SyncDelay(board_, kMonitorRefreshHz, kABTransitionsToTime);
+  auto sync_delay = SyncDelay(board_, refresh_hz_, kABTransitionsToTime);
 
   int32_t zero_press_us = 0;
-  const uint32_t monitor_refresh_interval_us = 1000000 / kMonitorRefreshHz;
+  const uint32_t monitor_refresh_interval_us = 1000000 / refresh_hz_;
   for (auto cycle = 0u; cycle < kABTransitionsToTime; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 

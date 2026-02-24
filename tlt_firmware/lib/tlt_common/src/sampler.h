@@ -22,8 +22,12 @@ class Sampler {
  public:
   /// Save arguments
   explicit Sampler(Board& board,
+                   float refresh_hz,        /// Monitor refresh rate to sync to
                    const Pattern& pattern)  /// AB pattern to test with
-      : board_(board), pattern_(pattern), baseline_() {}
+      : board_(board),
+        refresh_hz_(refresh_hz),
+        pattern_(pattern),
+        baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
   our::expected<void, bool> Run(TltPrint& cdc);
@@ -39,6 +43,7 @@ class Sampler {
 
  private:
   Board& board_;
+  const float refresh_hz_;
   const class Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;

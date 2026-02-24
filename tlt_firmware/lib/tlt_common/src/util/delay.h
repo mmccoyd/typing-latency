@@ -25,7 +25,7 @@ namespace typing_latency_tester {
 class SyncDelay {
  public:
   /// Save board and width of monitor intervals.
-  SyncDelay(Board& board, uint monitor_refresh_hz, uint samples);
+  SyncDelay(Board& board, float refresh_hz, uint samples);
 
   /// Delay until the sub interval for starting the argument AB transition.
   ///

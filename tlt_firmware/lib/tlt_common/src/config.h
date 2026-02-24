@@ -6,7 +6,9 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 
+#include <array>
 #include <cstddef>
+
 // ================================
 // === Board pin configuration  ===
 // ================================
@@ -91,8 +93,22 @@ constexpr auto kButtonSecondPin = 2;
 
 // Usually these don't need to be changed to adapt to a new board.
 
-/// Monitor's assumed refresh rate, in Hz
-constexpr auto kMonitorRefreshHz = 60;
+/// Monitor assumed refresh Hz options, selectable by the user with the tester.
+//
+// The first item is the initial selection when the tester is plugged in.
+// Options can be added or removed in the source as desired.
+// But they must all be the same type (int or float),
+// and there must be at least one.
+constexpr std::array kMonitorHzOptions{
+    60.0,  // office basic
+    // 59.94,  // older, TVs, and compatibility (not a default)
+    75.0,  // office budget
+    // 90.0,   // tablets (not a default)
+    100.0,  // office
+    120.0,  // office
+    144.0,  // upgrade
+    240.0,  // gaming
+};
 
 /// Number of AB transitions to time the latency of
 // Using 33 provides a decent short test and

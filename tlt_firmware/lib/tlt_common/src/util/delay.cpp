@@ -3,12 +3,15 @@
 
 #include "util/delay.h"
 
+#include <cmath>
+
 namespace typing_latency_tester {
 
-SyncDelay::SyncDelay(Board& board, uint monitor_refresh_hz, uint samples)
+SyncDelay::SyncDelay(Board& board, float refresh_hz, uint samples)
     : board_(board),
-      monitor_interval_us_(1000000 / monitor_refresh_hz),
-      sub_interval_width_us_(1000000 / (monitor_refresh_hz * (samples - 1))) {}
+      monitor_interval_us_(std::floor(1000000 / refresh_hz)),
+      sub_interval_width_us_(
+          std::floor(1000000 / (refresh_hz * (samples - 1)))) {}
 
 void SyncDelay::DelayUntil(unsigned int cycle) {
   // Work based on elpased time since start of cycle 0, to handle 32-bit wrap.

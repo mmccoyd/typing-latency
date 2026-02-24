@@ -17,12 +17,16 @@
 #include "sampler.h"
 #include "system/chrono.h"
 #include "system/hardware_metrics.h"
+#include "util/refresh_hz.h"
 
 namespace typing_latency_tester {
 
 namespace {
-BoardArduino board(kSensorPin);
+BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
+// User selections
 PatternList pattern_list(board);
+RefreshHz refresh_hz;
+// Outputs
 WrapArduinoPrint serial_cdc(SerialTinyUSB);
 WrapArduinoPrint debug_uart(Serial1);
 
@@ -97,7 +101,7 @@ void ButtonMainPressed() {
   Log.traceln("--Button main: start --");
   auto pattern = pattern_list.Current();
   if (pattern) {
-    Sampler sampler = Sampler(board, *pattern);
+    Sampler sampler = Sampler(board, refresh_hz.Current(), *pattern);
     auto run_result = sampler.Run(serial_cdc);
     if (run_result) {
       report::UpdateCommon(sampler);
@@ -119,8 +123,11 @@ void ButtonSecondPressed() {
 void ButtonThirdPressed() {
   Log.traceln("-- Button third: start --");
 
-  // Type a message
-  board.Type("button three, ");
+  // Change refresh index and inform user of new Hz
+  refresh_hz.Next();
+  board.Type("Refresh ");
+  board.FormatFloatAndType(refresh_hz.Current());
+  board.Type(" Hz selected.\n");
 
   Log.traceln("-- Button third: end --");
 }
