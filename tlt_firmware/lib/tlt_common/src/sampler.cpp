@@ -62,7 +62,7 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     // Send A to B keys
     auto start_us = board_.micros();
     HidTimes hid_times = pattern.BFromA();
-    // Fillin delta of press from first transition press modulo refresh interval
+    // Fillin delta of press from first transition-press modulo refresh-interval
     if (cycle == 0) {
       zero_press_us = hid_times.press_us.count();
       hid_times.press_delta_mod_refresh_us = impl::Microseconds(0);

@@ -25,10 +25,8 @@ void SendSerialReport(Board& board, TltPrint& serial_cdc,
 
 /// Number of characters in histogram (at 10ms each), not counting final zero
 ///
-/// Around 15 is a compact display, but it will saturate on the right for long
-/// latencies. Using 40 or 50 may give more insight into really bad
-/// latencies, but eats up the handy unwrapped comment space at the end
-/// of the line.
+/// 15 is a compact display, but will saturate on the right for long latencies.
+/// 40 shows bad latencies, but eats up comment space on right of the line.
 constexpr auto kHistLen = 30lu;
 
 }  // namespace report

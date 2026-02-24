@@ -6,7 +6,7 @@
 #ifdef PLATFORMIO
 #define BOUNCE_LOCK_OUT
 #include <Arduino.h>
-#include <Bounce2.h>  // Debounce library for button input
+#include <Bounce2.h>
 
 #include "config.h"
 #include "typing_latency_tester.h"
