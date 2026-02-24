@@ -32,14 +32,14 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   pat.AFromSensor();
 
   // A - as it will be repeated in real tests (in case above was off)
-  pat.BFromA();
+  std::ignore = pat.BFromA();  // We just need the brightness, not the times
   pat.AFromB();
   board.delay(kDelayToSee);
   auto base_a = SampleArraySmall(board, kSamplesToTake);
   min_max_a = base_a.ToMinMax();
 
   // B
-  pat.BFromA();
+  std::ignore = pat.BFromA();  // We  just need the brightness, not the times.
   board.delay(kDelayToSee);
   auto base_b = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b.ToMinMax();

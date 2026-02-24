@@ -41,7 +41,7 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Setup for AB
   const auto& pattern = pattern_;
   pattern.AFromSensor();
-  pattern.BFromA();
+  std::ignore = pattern.BFromA();
   pattern.AFromB();
   board_.delay(impl::Milliseconds(400));
 
