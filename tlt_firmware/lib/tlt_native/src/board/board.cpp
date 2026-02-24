@@ -5,7 +5,6 @@
 
 #include <cassert>
 #include <chrono>
-#include <thread>
 
 namespace typing_latency_tester {
 

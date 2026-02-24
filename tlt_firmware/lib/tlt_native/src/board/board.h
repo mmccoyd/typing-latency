@@ -9,7 +9,9 @@
 #include <cstdint>
 
 #include "pal/board.h"
+#include "pattern/key.h"
 #include "system/chrono.h"
+#include "util/hid_times.h"
 
 namespace typing_latency_tester {
 
