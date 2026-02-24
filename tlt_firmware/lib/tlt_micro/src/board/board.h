@@ -32,6 +32,7 @@ class BoardArduino : public Board {
   size_t Type(char character) override;
   size_t Type(const char* characters) override;
   size_t FormatAndType(int32_t val) override;
+  size_t FormatFloatAndType(float val) override;
   HidTimes Type(const Key& key) override;
 
   uint32_t Read() const override;

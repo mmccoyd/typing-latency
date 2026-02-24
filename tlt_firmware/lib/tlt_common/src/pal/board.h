@@ -25,6 +25,8 @@ class Board {
   virtual size_t Type(const char* characters) = 0;
   /// Type integer formatting's keys, waiting for final release ack
   virtual size_t FormatAndType(int32_t val) = 0;
+  /// Type float formatting's keys, waiting for final release ack
+  virtual size_t FormatFloatAndType(float val) = 0;
   /// Type Key, waiting for release ack
   virtual HidTimes Type(const Key& key) = 0;
 

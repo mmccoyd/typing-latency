@@ -9,6 +9,7 @@
 #include <class/hid/hid.h>
 
 #include <array>
+#include <charconv>
 
 #include "config.h"
 
@@ -148,6 +149,18 @@ size_t BoardArduino::Type(const char* characters) {
 size_t BoardArduino::FormatAndType(int32_t val) {
   std::array<char, 15> buf;  // sign, 10 digits, commas, and null terminator
   snprintf(buf.data(), buf.size(), "%d", val);
+  return Type(buf.data());
+}
+
+size_t BoardArduino::FormatFloatAndType(float val) {
+  std::array<char, 25> buf{0};
+  auto result = std::to_chars(buf.data(), buf.data() + buf.size() - 1, val,
+                              std::chars_format::fixed);
+  // If conversion failed, log and type an error message
+  if (result.ec != std::errc()) {
+    Log.warningln("Float conversion error for value: %f", val);
+    return Type(R"("float formatting error")");
+  }
   return Type(buf.data());
 }
 
