@@ -4,7 +4,6 @@
 #include "board.h"
 
 #include <cassert>
-#include <chrono>
 
 namespace typing_latency_tester {
 
