@@ -26,7 +26,7 @@ int FreeMemory() {
 #endif  // __arm__
 
 #else
-  return 32000;  // Dummy value for native builds
+  return 32'000;  // Dummy value for native builds
 #endif
 }
 

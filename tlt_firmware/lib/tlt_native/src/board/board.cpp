@@ -14,11 +14,11 @@ impl::Milliseconds BoardFake::millis() const { return milli_; }
 
 void BoardFake::delayMicroseconds(impl::Microseconds us) {
   micro_ += us;
-  milli_ += impl::Milliseconds(us.count() / 1000);
+  milli_ += impl::Milliseconds(us.count() / 1'000);
 }
 void BoardFake::delay(impl::Milliseconds ms) {
-  assert(ms.count() < 0xFFFFFFFF / 1000);  // Avoid overflow in microseconds
-  micro_ += impl::Microseconds(ms.count() * 1000);
+  assert(ms.count() < 0xFFFF'FFFF / 1'000);  // Avoid overflow in microseconds
+  micro_ += impl::Microseconds(ms.count() * 1'000);
   milli_ += ms;
 }
 

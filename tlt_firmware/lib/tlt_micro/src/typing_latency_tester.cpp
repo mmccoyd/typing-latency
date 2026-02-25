@@ -39,7 +39,7 @@ int StartUsbSerial() {
   while (true) {
     if (SerialTinyUSB) {
       // Serial up
-      rgb_led::Color(0x00002000u);  // Green
+      rgb_led::Color(0x00'00'20'00u);  // Green
       // Report that as JSON compatible
       ::delay(10);  // A little more time for the listener
       // Send a one-line message that the board is up
@@ -53,9 +53,9 @@ int StartUsbSerial() {
                            got_serial_ms);
       return got_serial_ms;
     }
-    if (::millis() - looking_for_serial_ms > 3000) {
+    if (::millis() - looking_for_serial_ms > 3'000) {
       // Give up on serial.
-      rgb_led::Color(0x00000020u);  // Blue
+      rgb_led::Color(0x00'00'00'20u);  // Blue
       return -1;
     }
   }
@@ -79,7 +79,7 @@ void Setup() {
   Log.infoln("Setup started at %u ms.", setup_start_ms);
 
   // LED
-  rgb_led::Setup(0x00101000u);  // Yellow
+  rgb_led::Setup(0x00'10'10'00u);  // Yellow
 
   // Keyboard HID: Setup
   board.Setup();

@@ -33,7 +33,7 @@ class Adafruit_NeoPixel {
     return true;
   }
 
-  /// Store color as WGRB color. Such as with 0x00ff0099u
+  /// Store color as WGRB color. Such as with 0x00'ff'00'99u
   ///
   /// Prints error messages to stdout if preconditions fail.
   void setPixelColor(uint16_t n, uint32_t c);
@@ -54,6 +54,6 @@ class Adafruit_NeoPixel {
   int16_t pin_;
 
   bool began_ = false;
-  uint32_t color_ = 0x00000000u;
+  uint32_t color_ = 0x00'00'00'00u;
 };
 #endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ADAFRUIT_NEOPIXEL_H_

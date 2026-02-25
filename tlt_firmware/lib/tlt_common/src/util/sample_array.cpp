@@ -21,16 +21,16 @@ template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             const std::function<bool(int)>& finished) {
   // Wait until even ms difference, then record bursts
-  const auto target = (reference.count() % 1000) + 1000;
-  const auto start_low = board.micros().count() % 1000;
-  const auto start_delay = (target - start_low) % 1000;
+  const auto target = (reference.count() % 1'000) + 1'000;
+  const auto start_low = board.micros().count() % 1'000;
+  const auto start_delay = (target - start_low) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(board, reference);
-    const auto now_low = board.micros().count() % 1000;
-    const auto delay = (target - now_low) % 1000;
+    const auto now_low = board.micros().count() % 1'000;
+    const auto delay = (target - now_low) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
     if (finished(samples_[i].Brightness())) {
       break;
@@ -45,16 +45,16 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
   // Sample n times
   auto reference = board.micros();
   // Wait until even ms difference, then record bursts
-  const auto target = (reference.count() % 1000) + 1000;
-  const auto start_low = board.micros().count() % 1000;
-  const auto start_delay = (target - start_low) % 1000;
+  const auto target = (reference.count() % 1'000) + 1'000;
+  const auto start_low = board.micros().count() % 1'000;
+  const auto start_delay = (target - start_low) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(board, reference);
-    const auto now_low = board.micros().count() % 1000;
-    const auto delay = (target - now_low) % 1000;
+    const auto now_low = board.micros().count() % 1'000;
+    const auto delay = (target - now_low) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
     if (i == n) {
       break;
@@ -68,9 +68,9 @@ template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             int brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
-  const auto target = (reference.count() % 1000) + 1000;
-  const auto start_low = board.micros().count() % 1000;
-  const auto start_delay = (target - start_low) % 1000;
+  const auto target = (reference.count() % 1'000) + 1'000;
+  const auto start_low = board.micros().count() % 1'000;
+  const auto start_delay = (target - start_low) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
@@ -105,8 +105,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     }
 
     // Wait till next sample
-    const auto now_low = board.micros().count() % 1000;
-    const auto delay = (target - now_low) % 1000;
+    const auto now_low = board.micros().count() % 1'000;
+    const auto delay = (target - now_low) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
   }
 
@@ -115,7 +115,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     has_latency_ = true;
     latency_idx_ = samples_.max_size() - 1;
   }
-  latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1000);
+  latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1'000);
 }
 
 namespace {
@@ -172,7 +172,7 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "time_ms": )");
   PrintArray<uint>(
       out, samples_, "%*u",
-      [](const Sample& b) { return b.Time().count() / 1000; }, samples_cnt_);
+      [](const Sample& b) { return b.Time().count() / 1'000; }, samples_cnt_);
   if (has_latency_ || trailing_comma) {
     out.println(",");
   } else {

@@ -52,7 +52,7 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto sync_delay = SyncDelay(board_, refresh_hz_, kABTransitionsToTime);
 
   int32_t zero_press_us = 0;
-  const uint32_t monitor_refresh_interval_us = 1000000 / refresh_hz_;
+  const uint32_t monitor_refresh_interval_us = 1'000'000 / refresh_hz_;
   for (auto cycle = 0u; cycle < kABTransitionsToTime; ++cycle) {
     Log.traceln("AB cycle start %u ===", cycle);
 
