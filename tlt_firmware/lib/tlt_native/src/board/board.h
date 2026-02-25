@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
-#define TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_BOARD_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_BOARD_H_
 
 #include <cstdint>
 
@@ -52,4 +52,4 @@ class BoardFake : public Board {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_HOST_SRC_BOARD_BOARD_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_BOARD_H_
