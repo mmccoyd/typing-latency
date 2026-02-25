@@ -92,7 +92,7 @@ constexpr auto kMonitorRefreshHz = 60;
 /// Number of AB transitions to time the latency of
 // Using 33 provides a decent short test and
 // at 60 Hz the increments are roughly 0.5 ms.
-static constexpr size_t kABTransitionsToTime = 33;
+constexpr size_t kABTransitionsToTime = 33;
 
 /// Samples that need to be in final brightness range (or past it)
 /// to consider that the AB transition was complete
