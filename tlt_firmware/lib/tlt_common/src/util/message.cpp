@@ -102,7 +102,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
 
   // Latencies
   serial_cdc.print(R"(    "latencies": [)");
-  const auto last = kABTransitionsToTime - 1;
+  constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
     serial_cdc.print(sampler.GetLatencies()[i].count());
     if (i < last) {
@@ -118,7 +118,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
 
   // Histogram bins
   serial_cdc.print(R"(    "bin_counts": [ )");
-  const auto last_bin = report::kHistLen - 1;
+  constexpr auto last_bin = report::kHistLen - 1;
   auto index = 0u;
   for (auto cnt : hist_counts) {
     serial_cdc.print(cnt);
