@@ -189,8 +189,8 @@ class expected<void, E> {
 
 // Helper to create unexpected
 template <typename E>
-unexpected<typename std::decay<E>::type> make_unexpected(E&& e) {
-  return unexpected<typename std::decay<E>::type>(std::forward<E>(e));
+unexpected<std::decay_t<E>> make_unexpected(E&& e) {
+  return unexpected< std::decay_t<E>>(std::forward<E>(e));
 }
 }  // namespace our
 }  // namespace typing_latency_tester
