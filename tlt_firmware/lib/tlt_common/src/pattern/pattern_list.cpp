@@ -126,6 +126,14 @@ PatternList::PatternList(Board& board) : board_(board) {
   current_ = !patterns_.empty() ? 0 : -1;
 }
 
+our::expected<Pattern, bool> PatternList::Current() const {
+  if (!patterns_.empty()) {
+    return patterns_[current_];
+  } else {
+    return our::unexpected<bool>(false);
+  }
+}
+
 our::expected<Pattern, bool> PatternList::Next() {
   // Advance to next
   if (!patterns_.empty()) {

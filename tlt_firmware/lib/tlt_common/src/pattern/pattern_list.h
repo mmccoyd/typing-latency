@@ -12,6 +12,7 @@
 #include "pattern.h"
 
 namespace typing_latency_tester {
+
 /// The available latency testing patterns. Provides current, advances to next.
 class PatternList {
  public:
@@ -22,13 +23,7 @@ class PatternList {
   PatternList(Board& board);
 
   /// Return current pattern
-  [[nodiscard]] our::expected<Pattern, bool> Current() const {
-    if (!patterns_.empty()) {
-      return patterns_[current_];
-    } else {
-      return our::unexpected<bool>(false);
-    }
-  }
+  [[nodiscard]] our::expected<Pattern, bool> Current() const;
 
   /// Cycle to, log to Keyboard, and return next pattern
   our::expected<Pattern, bool> Next();
