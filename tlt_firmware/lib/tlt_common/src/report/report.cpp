@@ -34,11 +34,12 @@ void UpdateCommon(const Sampler& sampler) {
   // Range of Min Median Max
   sorted_lat = sampler.GetLatencies();
   std::sort(sorted_lat.begin(), sorted_lat.end());
-  std::snprintf(range_out.data(), range_out.size(),
-                "%3u %3u %3u",  // size 14 = 3*3 + 2 + 1
-                sorted_lat[0].count(),
-                sorted_lat[sorted_lat.size() / 2].count(),
-                sorted_lat[sorted_lat.size() - 1].count());
+  std::snprintf(
+      range_out.data(), range_out.size(),
+      "%3u %3u %3u",  // size 14 = 3*3 + 2 + 1
+      static_cast<unsigned int>(sorted_lat[0].count()),
+      static_cast<unsigned int>(sorted_lat[sorted_lat.size() / 2].count()),
+      static_cast<unsigned int>(sorted_lat[sorted_lat.size() - 1].count()));
   range_out[range_out.size() - 1] = 0;
 
   // Histogram bin counts

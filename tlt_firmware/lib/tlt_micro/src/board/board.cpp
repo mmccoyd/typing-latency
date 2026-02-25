@@ -147,8 +147,8 @@ size_t BoardArduino::Type(const char* characters) {
 }
 
 size_t BoardArduino::FormatAndType(int32_t val) {
-  std::array<char, 15> buf;  // sign, 10 digits, commas, and null terminator
-  snprintf(buf.data(), buf.size(), "%d", val);
+  std::array<char, 15> buf;  // sign, 10 digits, 3 commas, and null terminator
+  snprintf(buf.data(), buf.size(), "%d", static_cast<int>(val));
   return Type(buf.data());
 }
 
