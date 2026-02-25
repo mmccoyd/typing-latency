@@ -10,8 +10,7 @@
 #include "config.h"
 #include "util/message.h"
 
-namespace typing_latency_tester {
-namespace report {
+namespace typing_latency_tester::report {
 
 namespace {
 // Parameters
@@ -88,5 +87,4 @@ void SendSerialReport(Board& board, TltPrint& serial_cdc,
   SendEndMsg(board, serial_cdc, sampler, GetRange(), hist_counts,
              GetHistogram());
 }
-}  // namespace report
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::report

@@ -3,8 +3,8 @@
 
 #include "free_memory.h"
 
-namespace typing_latency_tester {
-namespace impl {
+
+namespace typing_latency_tester::impl {
 
 #ifdef __arm__
 // should use uinstd.h to define sbrk but Due causes a conflict
@@ -35,5 +35,5 @@ void FreeMemoryPrint(TltPrint& out) {
   out.print(FreeMemory());
 }
 
-}  // namespace impl
-}  // namespace typing_latency_tester
+} // namespace typing_latency_tester::impl
+

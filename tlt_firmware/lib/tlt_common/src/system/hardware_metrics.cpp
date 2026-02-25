@@ -11,8 +11,8 @@
 #include "free_memory.h"
 #include "pal/board.h"
 
-namespace typing_latency_tester {
-namespace impl {
+
+namespace typing_latency_tester::impl {
 
 namespace {
 /// Brightness and microsecond time of a sensor reading, just for benchmarking
@@ -142,5 +142,5 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
   out.println("}");
 }
 
-}  // namespace impl
-}  // namespace typing_latency_tester
+} // namespace typing_latency_tester::impl
+

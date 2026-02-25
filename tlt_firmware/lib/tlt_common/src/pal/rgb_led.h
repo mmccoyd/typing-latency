@@ -13,8 +13,6 @@
 
 #include <cstdint>
 
-namespace typing_latency_tester {
-
 /// Wrap optional RGB LED. Used to show startup state and any fatal error.
 //
 // It isn't injected as a dependency as doing that with system/error_out
@@ -23,7 +21,7 @@ namespace typing_latency_tester {
 //
 // Instead, for testing it is backed by real and fake versions of
 // `Adafruit_NeoPixel.h`. With the fake one doing some mock tests.
-namespace rgb_led {
+namespace typing_latency_tester::rgb_led {
 
 /// Init the pixel
 void Setup(uint32_t color = 0x00'00'00'00u);
@@ -31,6 +29,6 @@ void Setup(uint32_t color = 0x00'00'00'00u);
 /// Color as WGRB color. Such as with 0x00'ff'00'99u
 void Color(uint32_t color);
 
-}  // namespace rgb_led
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::rgb_led
+
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PAL_RGB_LED_H_

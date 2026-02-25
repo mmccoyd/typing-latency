@@ -10,8 +10,8 @@
 #include "pal/print.h"
 #include "sampler.h"
 
-namespace typing_latency_tester {
-namespace report {
+
+namespace typing_latency_tester::report {
 
 /// Reset output strings for new latencies
 void UpdateCommon(const Sampler& sampler);
@@ -29,6 +29,6 @@ void SendSerialReport(Board& board, TltPrint& serial_cdc,
 /// 40 shows bad latencies, but eats up comment space on right of the line.
 constexpr auto kHistLen = 30lu;
 
-}  // namespace report
-}  // namespace typing_latency_tester
+} // namespace typing_latency_tester::report
+
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_

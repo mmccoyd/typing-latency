@@ -14,8 +14,8 @@
 
 #include "system/error_out.h"
 
-namespace typing_latency_tester {
-namespace our {
+
+namespace typing_latency_tester::our {
 
 // Our std::unexpected imitation, but simple
 template <typename E>
@@ -192,6 +192,6 @@ template <typename E>
 unexpected<std::decay_t<E>> make_unexpected(E&& e) {
   return unexpected< std::decay_t<E>>(std::forward<E>(e));
 }
-}  // namespace our
-}  // namespace typing_latency_tester
+} // namespace typing_latency_tester::our
+
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_EXPECTED_H_

@@ -11,8 +11,7 @@
 #include <Adafruit_NeoPixel.h>
 #endif
 
-namespace typing_latency_tester {
-namespace rgb_led {
+namespace typing_latency_tester::rgb_led {
 
 namespace {
 // RGB LED (a strand with 1 pixel)
@@ -38,5 +37,4 @@ void Color(uint32_t color) {
   (void)color;
 #endif
 }
-}  // namespace rgb_led
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::rgb_led
