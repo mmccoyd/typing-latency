@@ -96,7 +96,14 @@ constexpr Pin kButtonThirdPin = 3;
 // === System parameters below here ===
 // ====================================
 
-// Usually these don't need to be changed to adapt to a new board.
+/// Number of AB transitions to time the latency of
+// Using 33 provides a decent short test and
+// at 60 Hz the increments are roughly 0.5 ms.
+constexpr size_t kABTransitionsToTime = 33;
+static_assert(kABTransitionsToTime > 0,
+              "Must time at least one AB transition.");
+
+// Usually below here don't need to be changed to adapt to a new board.
 
 /// Monitor assumed refresh Hz options, selectable by the user with the tester.
 //
@@ -114,11 +121,20 @@ constexpr std::array kMonitorHzOptions{
     144.0,  // upgrade
     240.0,  // gaming
 };
-
-/// Number of AB transitions to time the latency of
-// Using 33 provides a decent short test and
-// at 60 Hz the increments are roughly 0.5 ms.
-constexpr size_t kABTransitionsToTime = 33;
+static_assert(!kMonitorHzOptions.empty(),
+              "Must have at least one monitor Hz option.");
+static_assert(std::is_arithmetic_v<decltype(kMonitorHzOptions)::value_type>,
+              "kMonitorHzOptions must be numeric.");
+constexpr bool all_elements_one_or_greater = []() {
+  for (const auto& hz : kMonitorHzOptions) {
+    if (hz < 1.0) {
+      return false;
+    }
+  }
+  return true;
+}();
+static_assert(all_elements_one_or_greater,
+              "All kMonitorHzOptions must be >= one.");
 
 /// Samples that need to be in final brightness range (or past it)
 /// to consider that the AB transition was complete
