@@ -24,12 +24,16 @@ using Microseconds = std::chrono::duration<uint32_t, std::micro>;
 }  // namespace impl
 
 /// Suffix of _ms on literals to create Milliseconds: 22_ms
-impl::Milliseconds operator"" _ms(
-    unsigned long long value);  // NOLINT(runtime/int), has to be long long
+constexpr impl::Milliseconds operator""_ms(
+    unsigned long long value) {  // NOLINT(runtime/int), has to be long long
+  return impl::Milliseconds(static_cast<uint32_t>(value));
+}
 
 /// Suffix of _us on literals to create Microseconds: 12_us
-impl::Microseconds operator"" _us(
-    unsigned long long value);  // NOLINT(runtime/int), has to be long long
+constexpr impl::Microseconds operator""_us(
+    unsigned long long value) {  // NOLINT(runtime/int), has to be long long
+  return impl::Microseconds(static_cast<uint32_t>(value));
+}
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_CHRONO_H_
