@@ -24,9 +24,9 @@ class Sample {
   explicit Sample(Board& board, impl::Microseconds reference);
 
   /// Median brightness
-  [[nodiscard]] int Brightness() const { return brightness_; }
+  [[nodiscard]] Brightness Median() const { return median_; }
   /// Median Absolute  Deviation (MAD) from the median brightness
-  [[nodiscard]] int Mad() const { return mad_; }
+  [[nodiscard]] Brightness Mad() const { return mad_; }
   /// Time when taking the sample began
   [[nodiscard]] impl::Microseconds Time() const { return time_; }
 
@@ -34,8 +34,8 @@ class Sample {
   // The public methods are const,
   // but the data isn't, to make creation simpler.
   impl::Microseconds time_{0_us};
-  int brightness_{0};
-  int mad_{0};
+  Brightness median_{0};
+  Brightness mad_{0};
 };
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_

@@ -17,7 +17,7 @@ namespace typing_latency_tester {
 
 namespace {
 /// Minimum brightness separation needed between A and B
-constexpr int kSeparationNeeded = 3;
+constexpr Brightness kSeparationNeeded{3};
 
 }  // namespace
 
@@ -46,7 +46,8 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   board_.delay(impl::Milliseconds(400));
 
   // Sample the AB transitions
-  const auto target_padding = baseline_.separation_ / 3;
+
+  const Brightness target_padding{baseline_.separation_ * 0.3333333f};
 
   // Helper to sync within monitor refresh interval
   auto sync_delay = SyncDelay(board_, refresh_hz_, kABTransitionsToTime);

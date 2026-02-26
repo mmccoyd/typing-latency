@@ -19,7 +19,7 @@ const auto kPrintDataWidth = 4;
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            const std::function<bool(int)>& finished) {
+                            const std::function<bool(Brightness)>& finished) {
   // Wait until even ms difference, then record bursts
   const auto target = (reference.count() % 1'000) + 1'000;
   const auto start_low = board.micros().count() % 1'000;
@@ -32,7 +32,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     const auto now_low = board.micros().count() % 1'000;
     const auto delay = (target - now_low) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
-    if (finished(samples_[i].Brightness())) {
+    if (finished(samples_[i].Median())) {
       break;
     }
   }
@@ -66,7 +66,7 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            int brightness_tgt, Direction direction) {
+                            Brightness brightness_tgt, Direction direction) {
   // Wait until even ms difference, then record samples
   const auto target = (reference.count() % 1'000) + 1'000;
   const auto start_low = board.micros().count() % 1'000;
@@ -79,7 +79,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     // Get sample
     samples_[i] = Sample(board, reference);
     ++samples_cnt_;
-    const auto brightness = samples_[i].Brightness();
+    const auto brightness = samples_[i].Median();
 
     // Stop sampling if satisfied target and have all the extra we need
     if (satisfied_tgt) {
@@ -91,7 +91,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     // Check if satisfied target range (or past) long enough
     if (!satisfied_tgt) {
       if (direction == Direction::kIncrease ? brightness < brightness_tgt
-                                            : brightness > brightness_tgt) {
+                                            : brightness_tgt < brightness) {
         in_tgt_cnt = 0;
       } else {
         ++in_tgt_cnt;
@@ -159,13 +159,13 @@ template <std::size_t N>
 void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "bright" : )");
   PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
+      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
       samples_cnt_);
   out.println(",");
 
   out.print(R"(    "mad"    : )");
   PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Mad(); },
+      out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
       samples_cnt_);
   out.println(",");
 
@@ -196,21 +196,19 @@ void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
   out.print(key);
   out.print("\": ");
   PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Brightness(); },
+      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
       samples_cnt_);
 }
 
 template <std::size_t N>
 MinMax SampleArray<N>::ToMinMax() const {
   if (samples_cnt_ == 0) {
-    return {0, 0};
+    return {};
   }
-  auto minmax = std::minmax_element(samples_.cbegin(),
-                                    samples_.cbegin() + samples_cnt_ - 1,
-                                    [](const Sample& a, const Sample& b) {
-                                      return a.Brightness() < b.Brightness();
-                                    });
-  return {(*minmax.first).Brightness(), (*minmax.second).Brightness()};
+  auto minmax = std::minmax_element(
+      samples_.cbegin(), samples_.cbegin() + samples_cnt_,
+      [](const Sample& a, const Sample& b) { return a.Median() < b.Median(); });
+  return {(*minmax.first).Median(), (*minmax.second).Median()};
 }
 
 // Instantiate the array sizes we use

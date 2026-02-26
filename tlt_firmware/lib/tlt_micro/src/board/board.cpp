@@ -216,7 +216,7 @@ HidTimes BoardArduino::Type(const Key& key) {
 /// === Brightness and Timing ===
 ///
 
-uint32_t BoardArduino::Read() const { return analogRead(pin_); }
+Brightness BoardArduino::Read() const { return Brightness{analogRead(pin_)}; }
 
 impl::Microseconds BoardArduino::micros() const {
   return impl::Microseconds(::micros());

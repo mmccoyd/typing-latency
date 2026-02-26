@@ -30,10 +30,12 @@ class BoardFake : public Board {
   /// Do nothing and return 0.
   size_t FormatAndType(int32_t) override { return 0; }
   /// Do nothing and return 0.
+  size_t FormatFloatAndType(float) override { return 0; }
+  /// Do nothing and return 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
 
   /// Return fake sensor value of 10.
-  [[nodiscard]] uint32_t Read() const override;
+  [[nodiscard]] Brightness Read() const override;
 
   /// Return microseconds timestamp since board created
   [[nodiscard]] impl::Microseconds micros() const override;

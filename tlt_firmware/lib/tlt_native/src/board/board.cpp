@@ -7,7 +7,7 @@
 
 namespace typing_latency_tester {
 
-uint32_t BoardFake::Read() const { return 10; }
+Brightness BoardFake::Read() const { return Brightness{10}; }
 
 impl::Microseconds BoardFake::micros() const { return micro_; }
 impl::Milliseconds BoardFake::millis() const { return milli_; }

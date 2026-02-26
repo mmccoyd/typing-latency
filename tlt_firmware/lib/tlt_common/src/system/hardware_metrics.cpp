@@ -11,7 +11,6 @@
 #include "free_memory.h"
 #include "pal/board.h"
 
-
 namespace typing_latency_tester::impl {
 
 namespace {
@@ -21,11 +20,11 @@ struct Reading {
   static Reading Create(const Board& board) {
     return {board.Read(), board.millis()};
   }
-  uint32_t bright{0};
+  Brightness bright{0};
   impl::Microseconds time{0};
 
  private:
-  Reading(uint32_t brightness, impl::Microseconds time)
+  Reading(Brightness brightness, impl::Microseconds time)
       : bright(brightness), time(time) {}
 };
 }  // namespace
@@ -122,7 +121,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     // Readings
     out.print(R"(    "Sensor readings": ")");
     for (const auto& read : readings) {
-      out.print(read.bright);
+      out.print(read.bright.value());
       out.print(" ");
     }
     out.println("\",");
@@ -132,8 +131,8 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     out.println(R"(    "Sensor Bursts": "timed 1 ms apart.",)");
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
-    auto bursts_array = SampleArraySmall(
-        board, start_micros, [&samples_to_take](int /*brightness*/) {
+    auto bursts_array =
+        SampleArraySmall(board, start_micros, [&samples_to_take](Brightness) {
           --samples_to_take;
           return samples_to_take == 0;
         });
@@ -142,5 +141,4 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
   out.println("}");
 }
 
-} // namespace typing_latency_tester::impl
-
+}  // namespace typing_latency_tester::impl

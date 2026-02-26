@@ -19,17 +19,17 @@ Sample::Sample(Board& board, impl::Microseconds reference)
     : time_(board.micros() - reference) {
   constexpr auto mid_idx = kBurstSamples / 2;
   // Get samples
-  std::array<int, kBurstSamples> samps;
+  std::array<Brightness, kBurstSamples> samps;
   for (auto& samp : samps) {
     samp = board.Read();
     board.delayMicroseconds(kMicroDelay);
   }
   // Save median
   std::sort(samps.begin(), samps.end());
-  brightness_ = samps[mid_idx];
+  median_ = samps[mid_idx];
   // Convert to absolute deviations from median
   std::transform(samps.begin(), samps.end(), samps.begin(),
-                 [&](int samp) { return abs(samp - brightness_); });
+                 [&](Brightness samp) { return abs(samp - median_); });
   // Save median absolute deviation
   std::sort(samps.begin(), samps.end());
   mad_ = samps[mid_idx];

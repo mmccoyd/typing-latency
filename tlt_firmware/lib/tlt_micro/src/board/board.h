@@ -35,7 +35,7 @@ class BoardArduino : public Board {
   size_t FormatFloatAndType(float val) override;
   HidTimes Type(const Key& key) override;
 
-  [[nodiscard]] uint32_t Read() const override;
+  [[nodiscard]] Brightness Read() const override;
 
   [[nodiscard]] impl::Microseconds micros() const override;
   [[nodiscard]] impl::Milliseconds millis() const override;

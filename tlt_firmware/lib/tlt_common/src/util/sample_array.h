@@ -34,7 +34,7 @@ class SampleArray {
   /// reference microseconds.
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
-              const std::function<bool(int brigtness)>&
+              const std::function<bool(Brightness brightness)>&
                   finished);  /// tells when to stop sampling
 
   /// Sample n times
@@ -42,7 +42,7 @@ class SampleArray {
 
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
-              int brightness_tgt, Direction direction);
+              Brightness brightness_tgt, Direction direction);
 
   // Prints
 

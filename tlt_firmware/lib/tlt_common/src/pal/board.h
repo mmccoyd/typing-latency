@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PAL_BOARD_H_
 
 #include <cstdint>
+#include <cstdlib>
 
 #include "data_types.h"
 #include "pattern/key.h"
@@ -31,7 +32,7 @@ class Board {
   virtual HidTimes Type(const Key& key) = 0;
 
   /// Read light sensor
-  [[nodiscard]] virtual uint32_t Read()
+  [[nodiscard]] virtual Brightness Read()
       const = 0;  // reading doesn't change real board
 
   /// Return microseconds timestamp

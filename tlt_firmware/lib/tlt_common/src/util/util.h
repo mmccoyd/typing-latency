@@ -19,26 +19,27 @@ enum class Direction : uint8_t { kIncrease, kDecrease };
 
 /// Min and max light values summarizing some data
 struct MinMax {
-  MinMax(int min, int max) : min(min), max(max) {}
+  MinMax() = default;
+  MinMax(Brightness min, Brightness max) : min(min), max(max) {}
   MinMax(const MinMax& other) = default;
   MinMax& operator=(const MinMax& other) = default;
 
-  int min;
-  int max;
+  Brightness min;
+  Brightness max;
 
   // Returns separation between ranges
-  [[nodiscard]] int Separation(const MinMax& other) const {
+  [[nodiscard]] Brightness Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
-    return std::max({0, ab, ba});
+    return std::max({Brightness{0}, ab, ba});
   }
   // Returns whether value is within the range
-  [[nodiscard]] bool Contains(int val) const {
+  [[nodiscard]] bool Contains(Brightness val) const {
     return min <= val && val <= max;
   }
 
   [[nodiscard]] bool Overlap(const MinMax& other) const {
-    return Separation(other) == 0;
+    return Separation(other) == Brightness{0};
   }
 
   // Prints to a serial as "MinMax[min, max]"

@@ -35,15 +35,15 @@ struct Baseline {
   // Data
 
   bool valid = false;
-  MinMax min_max_a = MinMax(0, 0);  /// Brightness
-  MinMax min_max_b = MinMax(0, 0);  /// Brightness
+  MinMax min_max_a;  /// Brightness
+  MinMax min_max_b;  /// Brightness
 
   // Data relation
 
-  bool overlap_ = true;  /// Ranges overlap
-  Direction direction_ =
-      Direction::kIncrease;  /// Direction of change from A to B
-  int separation_ = 0;       /// Size of range between A and B
+  bool overlap_{true};  /// Ranges overlap
+  Direction direction_{
+      Direction::kIncrease};  /// Direction of change from A to B
+  Brightness separation_{0};  /// Size of range between A and B
 };
 
 }  // namespace typing_latency_tester

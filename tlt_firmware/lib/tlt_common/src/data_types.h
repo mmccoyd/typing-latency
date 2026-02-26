@@ -7,8 +7,55 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
 
 #include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
 
 namespace typing_latency_tester {
+
+/// Brightness reading from the light sensor.
+class Brightness {
+ public:
+  Brightness() = default;
+  constexpr explicit Brightness(int32_t value) : value_(value) {}
+
+  // Value access
+  [[nodiscard]] int32_t value() const { return value_; }
+  explicit operator int32_t() const { return value_; }
+
+  // Comparison
+  bool operator==(const Brightness& other) const {
+    return value_ == other.value_;
+  }
+  bool operator!=(const Brightness& other) const { return !(*this == other); }
+  bool operator<(const Brightness& other) const {
+    return value_ < other.value_;
+  }
+  bool operator<=(const Brightness& other) const {
+    return !(other.value_ < value_);
+  }
+
+  // Math
+  Brightness operator+(const Brightness& other) const {
+    return Brightness(value_ + other.value_);
+  }
+  Brightness operator-(const Brightness& other) const {
+    return Brightness(value_ - other.value_);
+  }
+  /// Return float multiple, floored to nearest integer
+  Brightness operator*(float multiplier) const {
+    return Brightness(static_cast<int32_t>(std::floor(value_ * multiplier)));
+  }
+
+ private:
+  int32_t value_{};
+};
+
+// Math
+inline Brightness abs(const Brightness& brightness) {
+  return Brightness(std::abs(brightness.value()));
+}
+
 namespace impl {
 
 /// Milliseconds duration specialization of std::chrono::duration as int32
