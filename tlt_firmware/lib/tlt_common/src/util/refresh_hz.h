@@ -13,6 +13,7 @@ namespace typing_latency_tester {
 /// User selection of assumed monitor refresh Hz
 ///
 /// Selection is from among those in kMonitorHzOptions in `config.h`.
+/// Which has at least one element, and whose elements are positive numeric.
 class RefreshHz {
  public:
   /// Select the next refresh Hz, wrapping back to the first.
@@ -23,7 +24,7 @@ class RefreshHz {
 
  private:
   // Index of current Hz in kMonitorHzOptions
-  unsigned int hz_index_{0u};
+  size_t hz_index_{0u};
 };
 
 }  // namespace typing_latency_tester
