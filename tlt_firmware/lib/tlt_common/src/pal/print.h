@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PAL_PRINT_H_
 
 #include <cstddef>
+#include <cstdint>
 
 #define DEC 10
 #define HEX 16
@@ -25,7 +26,7 @@ class TltPrint {
   /// Print characters
   virtual size_t print(const char[]) = 0;
   /// Print integer, in optional base
-  virtual size_t print(int, int = DEC) = 0;
+  virtual size_t print(int32_t, int = DEC) = 0;
   /// Print unsigned integer, in optional base
   virtual size_t print(unsigned int, int = DEC) = 0;
   /// Print unsigned long integer, in optional base

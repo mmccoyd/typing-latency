@@ -15,7 +15,7 @@ size_t WrapArduinoPrint::print(const char characters[]) {
   return arduino_print_.print(characters);
 }
 
-size_t WrapArduinoPrint::print(int val, int base) {
+size_t WrapArduinoPrint::print(int32_t val, int base) {
   return arduino_print_.print(val, base);
 }
 

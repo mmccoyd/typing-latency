@@ -23,7 +23,7 @@ class WrapArduinoPrint : public TltPrint {
   // NOLINTBEGIN(modernize-avoid-c-arrays)
 
   size_t print(const char[]) override;
-  size_t print(int, int = DEC) override;
+  size_t print(int32_t, int = DEC) override;
   size_t print(unsigned int, int = DEC) override;
   size_t print(unsigned long, int = DEC) override;
   size_t print(float) override;
