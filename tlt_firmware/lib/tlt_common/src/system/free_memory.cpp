@@ -3,7 +3,6 @@
 
 #include "free_memory.h"
 
-
 namespace typing_latency_tester::impl {
 
 #ifdef __arm__
@@ -32,8 +31,7 @@ int FreeMemory() {
 
 void FreeMemoryPrint(TltPrint& out) {
   out.print("    \"Free memory bytes\": ");
-  out.print(FreeMemory());
+  out.print(static_cast<int32_t>(FreeMemory()));
 }
 
-} // namespace typing_latency_tester::impl
-
+}  // namespace typing_latency_tester::impl
