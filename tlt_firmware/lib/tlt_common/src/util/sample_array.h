@@ -9,7 +9,7 @@
 #include <array>
 #include <functional>
 
-#include "../system/chrono.h"
+#include "../data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
 #include "sample.h"

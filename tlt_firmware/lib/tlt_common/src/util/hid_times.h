@@ -6,8 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_HID_TIMES_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_HID_TIMES_H_
 
+#include "data_types.h"
 #include "pal/print.h"
-#include "system/chrono.h"
 
 namespace typing_latency_tester {
 

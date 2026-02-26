@@ -11,11 +11,11 @@
 #include "board/board.h"
 #include "board/print_impl.h"
 #include "config.h"
+#include "data_types.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
 #include "report/report.h"
 #include "sampler.h"
-#include "system/chrono.h"
 #include "system/hardware_metrics.h"
 #include "util/refresh_hz.h"
 

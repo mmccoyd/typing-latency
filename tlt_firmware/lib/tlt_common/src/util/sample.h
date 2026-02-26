@@ -6,7 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
-#include "../system/chrono.h"
+#include "../data_types.h"
 #include "pal/board.h"
 
 namespace typing_latency_tester {

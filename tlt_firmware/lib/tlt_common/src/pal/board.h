@@ -8,8 +8,8 @@
 
 #include <cstdint>
 
+#include "data_types.h"
 #include "pattern/key.h"
-#include "system/chrono.h"
 #include "util/hid_times.h"
 
 namespace typing_latency_tester {

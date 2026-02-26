@@ -6,8 +6,8 @@
 #include <array>
 
 #include "../util/sample_array.h"
-#include "chrono.h"
 #include "config.h"
+#include "data_types.h"
 #include "free_memory.h"
 #include "pal/board.h"
 

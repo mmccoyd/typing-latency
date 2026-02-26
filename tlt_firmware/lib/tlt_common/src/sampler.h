@@ -10,9 +10,9 @@
 
 #include "baseline.h"
 #include "config.h"
+#include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "system/chrono.h"
 #include "system/expected.h"
 
 namespace typing_latency_tester {
