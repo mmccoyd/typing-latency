@@ -12,7 +12,7 @@
 namespace typing_latency_tester {
 namespace {
 /// Delay after typing and before measuring to find normal brightness range
-constexpr impl::Milliseconds kDelayToSee{400};
+constexpr auto kDelayToSee{400_ms};
 /// Samples to take for each of A and B baselines
 constexpr auto kSamplesToTake{30};
 }  // namespace

@@ -41,7 +41,7 @@ class SyncDelay {
   /// Refresh interval divided by the number of ab we will do
   const uint32_t sub_interval_width_us_;
   /// Transition 0's start time stamp
-  impl::Microseconds start_time_{impl::Microseconds(0)};
+  impl::Microseconds start_time_{0_us};
 };
 
 }  // namespace typing_latency_tester
