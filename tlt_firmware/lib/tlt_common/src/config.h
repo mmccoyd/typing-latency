@@ -23,68 +23,72 @@
 //
 // For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
+/// Alias for pin numbers.
+using Pin = int;
+
 #ifdef ARDUINO_PIMORONI_TINY2040
 constexpr auto kBoardName = "Pimoroni Tiny 2040";
-constexpr auto kSensorPin = 28;  // Analog input A2 is GPIO pin 28
-constexpr auto kButtonMainPin = 4;
-constexpr auto kButtonSecondPin = 6;
-constexpr auto kButtonThirdPin = 27;  // A1 is GPIO pin 27
+constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
+constexpr Pin kButtonMainPin = 4;
+constexpr Pin kButtonSecondPin = 6;
+constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 #endif
 
 #ifdef ARDUINO_PIMORONI_TINY2350
 constexpr auto kBoardName = "Pimoroni Tiny 2350";
-constexpr auto kSensorPin = 28;  // Analog input A2 is GPIO pin 28
-constexpr auto kButtonMainPin = 4;
-constexpr auto kButtonSecondPin = 6;
-constexpr auto kButtonThirdPin = 27;  // A1 is GPIO pin 27
+constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
+constexpr Pin kButtonMainPin = 4;
+constexpr Pin kButtonSecondPin = 6;
+constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 #endif
 
 #ifdef ARDUINO_QTPY_M0
 constexpr auto kBoardName = "Adafruit QT Pi";
-constexpr auto kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
-constexpr auto kButtonMainPin = 7;    // by the corner
-constexpr auto kButtonSecondPin = 9;  // more tucked in, so secondary
+constexpr Pin kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
+constexpr Pin kButtonMainPin = 7;    // by the corner
+constexpr Pin kButtonSecondPin = 9;  // more tucked in, so secondary
 #define HAVE_NEOPIXEL
 #endif
 
 #ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
 constexpr auto kBoardName = "SparkFun Pro Micro RP2040";
-constexpr auto kSensorPin = 26;       // "A0"
-constexpr auto kButtonMainPin = 9;    // by the corner
-constexpr auto kButtonSecondPin = 7;  // more tucked in, so secondary
+constexpr Pin kSensorPin = 26;       // "A0"
+constexpr Pin kButtonMainPin = 9;    // by the corner
+constexpr Pin kButtonSecondPin = 7;  // more tucked in, so secondary
 #define HAVE_NEOPIXEL
 #endif
 
 #ifdef ARDUINO_RASPBERRY_PI_PICO_2W
 constexpr auto kBoardName = "Raspberry Pi Pico 2W";
-constexpr auto kSensorPin = 27;       // "A1"
-constexpr auto kButtonMainPin = 15;   // on left at very bottom
-constexpr auto kButtonSecondPin = 8;  // on left near middle
-constexpr auto kButtonThirdPin = 4;   // on left near top
-#endif                                // ARDUINO_RASPBERRY_PI_PICO_2W
+constexpr Pin kSensorPin = 27;       // "A1"
+constexpr Pin kButtonMainPin = 15;   // on left at very bottom
+constexpr Pin kButtonSecondPin = 8;  // on left near middle
+constexpr Pin kButtonThirdPin = 4;   // on left near top
+#endif                               // ARDUINO_RASPBERRY_PI_PICO_2W
 
 #ifdef ARDUINO_SEEED_XIAO_RP2040
 constexpr auto kBoardName = "Seeed Studio XIAO RP2040";
-constexpr auto kSensorPin = 28;       // A2 is chip pin 28
-constexpr auto kButtonMainPin = 4;    // D9 is chip pin 4
-constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
-constexpr auto kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                                // ARDUINO_SEED_XIAO_RP2040
+constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
+constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
+constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
+constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
+#endif                               // ARDUINO_SEED_XIAO_RP2040
 
 #ifdef ARDUINO_SEEED_XIAO_RP2350
 constexpr auto kBoardName = "Seeed Studio XIAO RP2350";
-constexpr auto kSensorPin = 28;       // A2 is chip pin 28
-constexpr auto kButtonMainPin = 4;    // D9 is chip pin 4
-constexpr auto kButtonSecondPin = 2;  // D8 is chip pin 2
-constexpr auto kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                                // ARDUINO_SEED_XIAO_RP2350
+constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
+constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
+constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
+constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
+#endif                               // ARDUINO_SEED_XIAO_RP2350
 
 // Native build, for testing on the native host computer.
 #ifndef ARDUINO
 constexpr auto kBoardName = "Native build";
-constexpr auto kSensorPin = 0;
-constexpr auto kButtonMainPin = 1;
-constexpr auto kButtonSecondPin = 2;
+constexpr Pin kSensorPin = 0;
+constexpr Pin kButtonMainPin = 1;
+constexpr Pin kButtonSecondPin = 2;
+constexpr Pin kButtonThirdPin = 3;
 #endif  // Not ARDUINO
 
 // ====================================
