@@ -16,10 +16,10 @@ Key Shift(uint8_t keycode) { return {KEYBOARD_MODIFIER_LEFTSHIFT, keycode}; }
 
 namespace key {
 
-our::expected<int, bool> GetDelta(Key key) {
+tl::expected<int, bool> GetDelta(Key key) {
   // Left shift is the only supported modifier
   if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
-    return our::unexpected<bool>(false);
+    return tl::unexpected<bool>(false);
   }
   // Normal keys move +1
   auto keycode = key.keycode;
@@ -29,7 +29,7 @@ our::expected<int, bool> GetDelta(Key key) {
   }
   // The remaining keys must not be shifted
   if (key.modifier) {
-    return our::unexpected<bool>(false);
+    return tl::unexpected<bool>(false);
   }
   // Editing and movement keys
   if (keycode == HID_KEY_ARROW_LEFT) {
@@ -44,16 +44,16 @@ our::expected<int, bool> GetDelta(Key key) {
   if (keycode == HID_KEY_ARROW_RIGHT) {
     return 1;
   }
-  return our::unexpected<bool>(false);
+  return tl::unexpected<bool>(false);
 }
 
-our::expected<int, bool> GetDelta(const Keys& keys) {
+tl::expected<int, bool> GetDelta(const Keys& keys) {
   auto cursor_delta = 0;
   for (auto k : keys) {
     if (auto delta = GetDelta(k))
       cursor_delta += *delta;
     else
-      return our::unexpected<bool>(false);
+      return tl::unexpected<bool>(false);
   }
   return cursor_delta;
 }

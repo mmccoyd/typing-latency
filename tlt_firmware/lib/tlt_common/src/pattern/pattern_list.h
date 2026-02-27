@@ -6,6 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 
+#include <tl/expected.h>
+
 #include <vector>
 
 #include "pal/board.h"
@@ -23,10 +25,10 @@ class PatternList {
   PatternList(Board& board);
 
   /// Return current pattern
-  [[nodiscard]] our::expected<Pattern, bool> Current() const;
+  [[nodiscard]] tl::expected<Pattern, bool> Current() const;
 
   /// Cycle to, log to Keyboard, and return next pattern
-  our::expected<Pattern, bool> Next();
+  tl::expected<Pattern, bool> Next();
 
  private:
   Board& board_;

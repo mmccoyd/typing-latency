@@ -6,6 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 
+#include <tl/expected.h>
+
 #include <array>
 
 #include "baseline.h"
@@ -13,7 +15,6 @@
 #include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "system/expected.h"
 
 namespace typing_latency_tester {
 
@@ -30,7 +31,7 @@ class Sampler {
         baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
-  our::expected<void, bool> Run(TltPrint& cdc);
+  tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters
 

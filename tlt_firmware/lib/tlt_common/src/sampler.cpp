@@ -21,7 +21,7 @@ constexpr Brightness kSeparationNeeded{3};
 
 }  // namespace
 
-our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
+tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   Log.traceln("--- Run start ---");
 
   // Tell host, over serial USB, that we are starting
@@ -35,7 +35,7 @@ our::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     board_.Type("Not enough brightness separation between A and B: ");
     baseline_.TypeShort(board_);
     board_.Type("\n");
-    return our::make_unexpected(false);
+    return tl::unexpected(false);
   }
 
   // Setup for AB

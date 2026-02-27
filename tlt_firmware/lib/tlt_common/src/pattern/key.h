@@ -6,10 +6,10 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 
+#include <tl/expected.h>
+
 #include <cstdint>
 #include <vector>
-
-#include "system/expected.h"
 
 namespace typing_latency_tester {
 
@@ -51,10 +51,10 @@ Key Shift(uint8_t keycode);
 namespace key {
 
 /// Get one Key's cursor position delta.
-our::expected<int, bool> GetDelta(Key key);
+tl::expected<int, bool> GetDelta(Key key);
 
 /// Get sequence of Keys' cursor position delta.
-our::expected<int, bool> GetDelta(const Keys& keys);
+tl::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key
 }  // namespace typing_latency_tester
