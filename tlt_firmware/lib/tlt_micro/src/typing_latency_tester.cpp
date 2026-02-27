@@ -24,7 +24,7 @@ namespace typing_latency_tester {
 namespace {
 BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
 // User selections
-PatternList pattern_list(board);
+PatternList pattern_list;
 RefreshHz refresh_hz;
 // Outputs
 WrapArduinoPrint serial_cdc(SerialTinyUSB);
@@ -115,7 +115,20 @@ void ButtonMainPressed() {
 void ButtonSecondPressed() {
   Log.traceln("-- Button second: start --");
   // Switch pattern
-  pattern_list.Next();
+  auto result = pattern_list.Next();
+
+  if (!result) {
+    // No patterns, so report that.
+    board.Type("No patterns available.\n");
+  } else {
+    // Tell user what the new one is
+    auto new_pattern = pattern_list.Current();
+    if (new_pattern) {
+      board.Type("Pattern '");
+      board.Type((*new_pattern).Name());
+      board.Type("' selected.\n");  // No \r, as this is typed as a key.
+    }
+  }
 
   Log.traceln("-- Button second: end --");
 }

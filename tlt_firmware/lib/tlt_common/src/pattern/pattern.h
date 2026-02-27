@@ -1,4 +1,4 @@
-// Types keys to switch between Pattern's A and B sequences on screen.
+// Key sequences to switch between Pattern's A and B sequences on screen.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -9,14 +9,10 @@
 #include <utility>
 
 #include "key.h"
-#include "pal/board.h"
 
 namespace typing_latency_tester {
 
-// Types on its keyboard to change between its A and B sequences on screen.
-//
-// Queue and acknowledge timestamps are returned for the sequence going
-// to B from A each time that is typed.
+// Key sequences to switch between Pattern's A and B sequences on screen.
 //
 // Keys might be
 //
@@ -25,12 +21,10 @@ namespace typing_latency_tester {
 // -    Each with any active modifiers
 class Pattern {
  public:
-  /// Construct from a board to type with and vectors of Keys to type.
-  Pattern(Board& board, const char* name, const char* use,
-          Keys clear_and_at_sensor, Keys a_from_sensor, Keys b_from_a,
-          Keys a_from_b, Keys sensor_from_a)
-      : board_(&board),
-        name_(name),
+  /// Construct from sequences of Keys to type.
+  Pattern(const char* name, const char* use, Keys clear_and_at_sensor,
+          Keys a_from_sensor, Keys b_from_a, Keys a_from_b, Keys sensor_from_a)
+      : name_(name),
         use_(use),
         clear_and_at_sensor_(std::move(clear_and_at_sensor)),
         a_from_sensor_(std::move(a_from_sensor)),
@@ -53,26 +47,7 @@ class Pattern {
   [[nodiscard]] Keys GetAFromB() const { return a_from_b_; }
   [[nodiscard]] Keys GetSensorFromA() const { return sensor_from_a_; }
 
-  // Methods to type
-
-  /// Type to clear around and recenter the cursor at the sensor.
-  void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
-  /// Type to create A from sensor position.
-  void AFromSensor() const { Type(a_from_sensor_); }
-  /// Type to create B from A, returning queue and ack timestamps.
-  [[nodiscard]] HidTimes BFromA() const { return TypeTimed(b_from_a_); }
-  /// Type to create A from B.
-  void AFromB() const { Type(a_from_b_); }
-  /// Type to return to sensor position from A.
-  void SensorFromA() const { Type(sensor_from_a_); }
-
  private:
-  /// Type each key in sequence
-  void Type(const Keys& keys) const;
-  /// Type each key in sequence, return queue and ack timestamps for the first
-  [[nodiscard]] HidTimes TypeTimed(const Keys& keys) const;
-
-  Board* board_;
   const char* name_;
   const char* use_;
   Keys clear_and_at_sensor_;

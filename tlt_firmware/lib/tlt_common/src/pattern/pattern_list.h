@@ -10,7 +10,6 @@
 
 #include <vector>
 
-#include "pal/board.h"
 #include "pattern.h"
 
 namespace typing_latency_tester {
@@ -18,11 +17,8 @@ namespace typing_latency_tester {
 /// The available latency testing patterns. Provides current, advances to next.
 class PatternList {
  public:
-  /// Construct with board and patterns list
-  ///
-  /// The board argument is for typing and capturing time of queuing
-  /// and acknowledge of key reports.
-  PatternList(Board& board);
+  /// Construct from static patterns list
+  PatternList();
 
   /// Return current pattern
   [[nodiscard]] tl::expected<Pattern, bool> Current() const;
@@ -31,7 +27,6 @@ class PatternList {
   tl::expected<Pattern, bool> Next();
 
  private:
-  Board& board_;
   std::vector<Pattern> patterns_ = {};
   int current_ = -1;
 };
