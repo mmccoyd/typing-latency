@@ -13,22 +13,26 @@
 
 namespace typing_latency_tester {
 
-/// Key we type with modifiers. Such a 'a', shifted 'a', or left arrow.
+/// Key that is typed with modifiers. Such a 'a', shifted 'a', or left arrow.
 ///
+/// Matching TinyUSB use in <class/hid/hid.h>, and USB use.
 /// Uses uint8 for the active modifiers and for each keycode,
-/// matching TinyUSB use in <class/hid/hid.h>, and USB use.
 struct Key {
   Key(uint8_t modifier, uint8_t keycode)
       : modifier(modifier), keycode(keycode) {}
   uint8_t modifier = 0;  /// Bit mask of R/L GUI/Alt/Shift/Ctrl
   uint8_t keycode = 0;   /// HID_KEY_XXX code
 };
-/// Sequence of keys. (Vector for ease of creation. Likely const static anyway.)
+
+/// Sequence of keys.
+//
+// Using a std::vector for ease of creation. Likely const static anyway.
 using Keys = std::vector<Key>;
 
-/// Return unmodified press of keycode
+/// Return Key for keycode with no modifiers
 Key Base(uint8_t keycode);
-/// Return left shifted press of keycode
+
+/// Return Key for keycode with left shift
 Key Shift(uint8_t keycode);
 
 /// Return the cursor position change from typing Key(s): -n, 0, n.
@@ -50,10 +54,14 @@ Key Shift(uint8_t keycode);
 // No other keys are modeled, including up/down, tab, shift, and escape.
 namespace key {
 
-/// Get one Key's cursor position delta.
+/// Return the cursor position change for Key, or unexpected if its not modeled.
+///
+/// Used by testing code to verify pattern is internally consistent.
 tl::expected<int, bool> GetDelta(Key key);
 
-/// Get sequence of Keys' cursor position delta.
+/// Return the cursor position change for Keys, or unexpected.
+///
+/// Used by testing code to verify pattern is internally consistent.
 tl::expected<int, bool> GetDelta(const Keys& keys);
 
 }  // namespace key

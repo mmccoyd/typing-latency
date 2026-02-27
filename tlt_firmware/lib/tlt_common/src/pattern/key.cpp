@@ -12,6 +12,7 @@
 namespace typing_latency_tester {
 
 Key Base(uint8_t keycode) { return {0, keycode}; }
+
 Key Shift(uint8_t keycode) { return {KEYBOARD_MODIFIER_LEFTSHIFT, keycode}; }
 
 namespace key {
@@ -50,6 +51,7 @@ tl::expected<int, bool> GetDelta(Key key) {
 tl::expected<int, bool> GetDelta(const Keys& keys) {
   auto cursor_delta = 0;
   for (auto k : keys) {
+    // If modeled, add to tally
     if (auto delta = GetDelta(k))
       cursor_delta += *delta;
     else

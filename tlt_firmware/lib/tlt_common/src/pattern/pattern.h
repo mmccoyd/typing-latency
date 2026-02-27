@@ -1,4 +1,4 @@
-// Pattern of keys that switch between some chars A and B on screen
+// Types keys to switch between Pattern's A and B sequences on screen.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -13,7 +13,10 @@
 
 namespace typing_latency_tester {
 
-// Key sequences to type to shift between character sequences A and B on screen
+// Types on its keyboard to change between its A and B sequences on screen.
+//
+// Queue and acknowledge timestamps are returned for the sequence going
+// to B from A each time that is typed.
 //
 // Keys might be
 //
@@ -22,7 +25,7 @@ namespace typing_latency_tester {
 // -    Each with any active modifiers
 class Pattern {
  public:
-  // Construct from vectors of Keys.
+  /// Construct from a board to type with and vectors of Keys to type.
   Pattern(Board& board, const char* name, const char* use,
           Keys clear_and_at_sensor, Keys a_from_sensor, Keys b_from_a,
           Keys a_from_b, Keys sensor_from_a)
@@ -35,18 +38,26 @@ class Pattern {
         a_from_b_(std::move(a_from_b)),
         sensor_from_a_(std::move(sensor_from_a)) {}
 
+  /// Name of the pattern
   [[nodiscard]] const char* Name() const { return name_; }
+  /// Use description of the pattern
   [[nodiscard]] const char* Use() const { return use_; }
+
+  /// Type to clear around and recenter the cursor at the sensor.
   void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
+  /// Type to create A from sensor position.
   void AFromSensor() const { Type(a_from_sensor_); }
+  /// Type to create B from A, returning queue and ack timestamps.
   [[nodiscard]] HidTimes BFromA() const { return TypeTimed(b_from_a_); }
+  /// Type to create A from B.
   void AFromB() const { Type(a_from_b_); }
+  /// Type to return to sensor position from A.
   void SensorFromA() const { Type(sensor_from_a_); }
 
  private:
-  // Type each key in sequence
+  /// Type each key in sequence
   void Type(const Keys& keys) const;
-  // Type each key in sequence, return queue and ack timestamps for the first
+  /// Type each key in sequence, return queue and ack timestamps for the first
   [[nodiscard]] HidTimes TypeTimed(const Keys& keys) const;
 
   Board* board_;
