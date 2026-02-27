@@ -8,7 +8,7 @@
 #include "baseline.h"
 #include "config.h"
 #include "util/delay.h"
-#include "util/message.h"
+#include "report/message.h"
 #include "util/sample_array.h"
 
 namespace typing_latency_tester {

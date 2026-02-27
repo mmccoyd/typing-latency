@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "report.h"
+#include "report/final.h"
 
 #include <algorithm>
 #include <array>
 #include <cstdio>
 
 #include "config.h"
-#include "util/message.h"
+#include "report/message.h"
 
 namespace typing_latency_tester::report {
 

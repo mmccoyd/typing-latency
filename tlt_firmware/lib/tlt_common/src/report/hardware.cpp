@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "hardware_metrics.h"
+#include "report/hardware.h"
 
 #include <array>
 
-#include "../util/sample_array.h"
 #include "config.h"
 #include "data_types.h"
-#include "free_memory.h"
 #include "pal/board.h"
+#include "system/free_memory.h"
+#include "util/sample_array.h"
 
 namespace typing_latency_tester::impl {
 

@@ -6,7 +6,7 @@
 #include <ArduinoLog.h>
 
 #include "pal/board.h"
-#include "util/message.h"
+#include "report/message.h"
 #include "util/util.h"
 
 namespace typing_latency_tester {

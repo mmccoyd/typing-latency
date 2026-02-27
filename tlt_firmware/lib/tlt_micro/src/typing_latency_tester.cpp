@@ -14,9 +14,9 @@
 #include "data_types.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
-#include "report/report.h"
+#include "report/final.h"
+#include "report/hardware.h"
 #include "sampler.h"
-#include "system/hardware_metrics.h"
 #include "util/refresh_hz.h"
 
 namespace typing_latency_tester {

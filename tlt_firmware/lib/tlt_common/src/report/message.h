@@ -9,8 +9,8 @@
 #include "baseline.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "report/report.h"
-#include "sample_array.h"
+#include "report/final.h"
+#include "util/sample_array.h"
 
 namespace typing_latency_tester {
 
