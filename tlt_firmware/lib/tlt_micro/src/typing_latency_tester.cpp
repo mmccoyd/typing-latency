@@ -115,19 +115,16 @@ void ButtonMainPressed() {
 void ButtonSecondPressed() {
   Log.traceln("-- Button second: start --");
   // Switch pattern
-  auto result = pattern_list.Next();
+  auto next_pattern = pattern_list.Next();
 
-  if (!result) {
+  if (!next_pattern) {
     // No patterns, so report that.
     board.Type("No patterns available.\n");
   } else {
     // Tell user what the new one is
-    auto new_pattern = pattern_list.Current();
-    if (new_pattern) {
-      board.Type("Pattern '");
-      board.Type((*new_pattern).name);
-      board.Type("' selected.\n");  // No \r, as this is typed as a key.
-    }
+    board.Type("Pattern '");
+    board.Type((*next_pattern).name);
+    board.Type("' selected.\n");  // No \r, as this is typed as a key.
   }
 
   Log.traceln("-- Button second: end --");
