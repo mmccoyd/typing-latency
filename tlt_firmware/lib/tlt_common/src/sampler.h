@@ -50,7 +50,7 @@ class Sampler {
 
   Board& board_;
   const float refresh_hz_;
-  const class Pattern& pattern_;
+  const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
 };

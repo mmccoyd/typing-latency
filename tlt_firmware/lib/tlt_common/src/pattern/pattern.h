@@ -19,42 +19,26 @@ namespace typing_latency_tester {
 // -    Printable characters: HID_KEY_A
 // -    Movement or editing keys: HID_KEY_BACKSPACE, HID_KEY_ARROW_RIGHT
 // -    Each with any active modifiers
-class Pattern {
+struct Pattern {
  public:
   /// Construct from sequences of Keys to type.
   Pattern(const char* name, const char* use, Keys clear_and_at_sensor,
           Keys a_from_sensor, Keys b_from_a, Keys a_from_b, Keys sensor_from_a)
-      : name_(name),
-        use_(use),
-        clear_and_at_sensor_(std::move(clear_and_at_sensor)),
-        a_from_sensor_(std::move(a_from_sensor)),
-        b_from_a_(std::move(b_from_a)),
-        a_from_b_(std::move(a_from_b)),
-        sensor_from_a_(std::move(sensor_from_a)) {}
+      : name(name),
+        use(use),
+        clear_and_at_sensor(std::move(clear_and_at_sensor)),
+        a_from_sensor(std::move(a_from_sensor)),
+        b_from_a(std::move(b_from_a)),
+        a_from_b(std::move(a_from_b)),
+        sensor_from_a(std::move(sensor_from_a)) {}
 
-  /// Name of the pattern
-  [[nodiscard]] const char* Name() const { return name_; }
-  /// Use description of the pattern
-  [[nodiscard]] const char* Use() const { return use_; }
-
-  // Accessors for the Key sequences.
-
-  [[nodiscard]] Keys GetClearAndAtSensor() const {
-    return clear_and_at_sensor_;
-  }
-  [[nodiscard]] Keys GetAFromSensor() const { return a_from_sensor_; }
-  [[nodiscard]] Keys GetBFromA() const { return b_from_a_; }
-  [[nodiscard]] Keys GetAFromB() const { return a_from_b_; }
-  [[nodiscard]] Keys GetSensorFromA() const { return sensor_from_a_; }
-
- private:
-  const char* name_;
-  const char* use_;
-  Keys clear_and_at_sensor_;
-  Keys a_from_sensor_;
-  Keys b_from_a_;
-  Keys a_from_b_;
-  Keys sensor_from_a_;
+  const char* name;
+  const char* use;
+  Keys clear_and_at_sensor;
+  Keys a_from_sensor;
+  Keys b_from_a;
+  Keys a_from_b;
+  Keys sensor_from_a;
 };
 
 }  // namespace typing_latency_tester

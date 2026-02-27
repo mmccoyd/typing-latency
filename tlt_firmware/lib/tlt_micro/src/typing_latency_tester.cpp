@@ -125,7 +125,7 @@ void ButtonSecondPressed() {
     auto new_pattern = pattern_list.Current();
     if (new_pattern) {
       board.Type("Pattern '");
-      board.Type((*new_pattern).Name());
+      board.Type((*new_pattern).name);
       board.Type("' selected.\n");  // No \r, as this is typed as a key.
     }
   }

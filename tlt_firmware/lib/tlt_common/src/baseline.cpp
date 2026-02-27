@@ -25,21 +25,21 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   Log.traceln("-- Baseline(board, pattern): start --");
 
   // Prep: Clear window needed
-  board.Type(pat.GetClearAndAtSensor());
+  board.Type(pat.clear_and_at_sensor);
   board.delay(kDelayToSee);  // not really needed as we wait after next
 
   // A - (should be A)
-  board.Type(pat.GetAFromSensor());
+  board.Type(pat.a_from_sensor);
 
   // A - as it will be repeated in real tests (in case above was off)
-  board.Type(pat.GetBFromA());
-  board.Type(pat.GetAFromB());
+  board.Type(pat.b_from_a);
+  board.Type(pat.a_from_b);
   board.delay(kDelayToSee);
   auto base_a = SampleArraySmall(board, kSamplesToTake);
   min_max_a = base_a.ToMinMax();
 
   // B
-  board.Type(pat.GetBFromA());
+  board.Type(pat.b_from_a);
   board.delay(kDelayToSee);
   auto base_b = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b.ToMinMax();
@@ -48,10 +48,10 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   SendStartMsg(board, cdc, refresh_hz, pat, base_a, base_b, *this);
 
   // A - so we can exit
-  board.Type(pat.GetAFromB());
+  board.Type(pat.a_from_b);
 
   // Final cleanup: Return to Sensor
-  board.Type(pat.GetSensorFromA());
+  board.Type(pat.sensor_from_a);
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 
   // Set attributes based on ranges

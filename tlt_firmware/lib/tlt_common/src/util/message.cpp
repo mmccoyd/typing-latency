@@ -55,7 +55,7 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
   SendHeader(cdc, "start");
 
   cdc.print(R"(    "pattern": ")");
-  cdc.print(pattern.Name());
+  cdc.print(pattern.name);
   cdc.println(R"(",)");
 
   base_a.PrintBright(cdc, "base_a_bright");

@@ -55,9 +55,9 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // Setup for AB
   const auto& pattern = pattern_;
-  board_.Type(pattern.GetAFromSensor());
-  board_.Type(pattern.GetBFromA());
-  board_.Type(pattern.GetAFromB());
+  board_.Type(pattern.a_from_sensor);
+  board_.Type(pattern.b_from_a);
+  board_.Type(pattern.a_from_b);
   board_.delay(impl::Milliseconds(400));
 
   // Sample the AB transitions
@@ -77,7 +77,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Send A to B keys
     auto start_us = board_.micros();
-    HidTimes hid_times = TypeTimed(pattern.GetBFromA());
+    HidTimes hid_times = TypeTimed(pattern.b_from_a);
     // Fillin delta of press from first transition-press modulo refresh-interval
     if (cycle == 0) {
       zero_press_us = hid_times.press_us.count();
@@ -105,12 +105,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     latencies_[cycle] = samp_array.latency_;
 
     // Reset with a BA transition
-    board_.Type(pattern.GetAFromB());
+    board_.Type(pattern.a_from_b);
     board_.delay(impl::Milliseconds(400));
   }
 
   // Return to center
-  board_.Type(pattern.GetSensorFromA());
+  board_.Type(pattern.sensor_from_a);
   board_.delay(impl::Milliseconds(400));
 
   return {};
