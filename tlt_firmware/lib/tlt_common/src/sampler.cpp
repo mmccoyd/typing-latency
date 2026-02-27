@@ -18,8 +18,23 @@ namespace typing_latency_tester {
 namespace {
 /// Minimum brightness separation needed between A and B
 constexpr Brightness kSeparationNeeded{3};
-
 }  // namespace
+
+HidTimes Sampler::TypeTimed(const Keys& keys) {
+  // Save timestamps for the first key, type them all
+  bool is_first = true;
+  HidTimes ret_val;
+
+  // Type each key
+  for (auto k : keys) {
+    HidTimes times = board_.Type(k);
+    if (is_first) {
+      ret_val = times;
+      is_first = false;
+    }
+  }
+  return ret_val;
+}
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   Log.traceln("--- Run start ---");
@@ -40,9 +55,9 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // Setup for AB
   const auto& pattern = pattern_;
-  pattern.AFromSensor();
-  std::ignore = pattern.BFromA();
-  pattern.AFromB();
+  board_.Type(pattern.GetAFromSensor());
+  board_.Type(pattern.GetBFromA());
+  board_.Type(pattern.GetAFromB());
   board_.delay(impl::Milliseconds(400));
 
   // Sample the AB transitions
@@ -62,7 +77,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Send A to B keys
     auto start_us = board_.micros();
-    HidTimes hid_times = pattern.BFromA();
+    HidTimes hid_times = TypeTimed(pattern.GetBFromA());
     // Fillin delta of press from first transition-press modulo refresh-interval
     if (cycle == 0) {
       zero_press_us = hid_times.press_us.count();
@@ -90,12 +105,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     latencies_[cycle] = samp_array.latency_;
 
     // Reset with a BA transition
-    pattern.AFromB();
+    board_.Type(pattern.GetAFromB());
     board_.delay(impl::Milliseconds(400));
   }
 
   // Return to center
-  pattern.SensorFromA();
+  board_.Type(pattern.GetSensorFromA());
   board_.delay(impl::Milliseconds(400));
 
   return {};

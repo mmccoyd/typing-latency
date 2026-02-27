@@ -31,8 +31,10 @@ class BoardFake : public Board {
   size_t FormatAndType(int32_t) override { return 0; }
   /// Do nothing and return 0.
   size_t FormatFloatAndType(float) override { return 0; }
+
   /// Do nothing and return 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
+  size_t Type(const Keys& keys) override { return keys.size(); }
 
   /// Return fake sensor value of 10.
   [[nodiscard]] Brightness Read() const override;

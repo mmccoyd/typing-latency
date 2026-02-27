@@ -212,6 +212,14 @@ HidTimes BoardArduino::Type(const Key& key) {
   return times;
 }
 
+size_t BoardArduino::Type(const Keys& keys) {
+  // Type each key
+  for (auto k : keys) {
+    Type(k);
+  }
+  return keys.size();
+}
+
 ///
 /// === Brightness and Timing ===
 ///

@@ -43,6 +43,18 @@ class Pattern {
   /// Use description of the pattern
   [[nodiscard]] const char* Use() const { return use_; }
 
+  // Accessors for the Key sequences.
+
+  [[nodiscard]] Keys GetClearAndAtSensor() const {
+    return clear_and_at_sensor_;
+  }
+  [[nodiscard]] Keys GetAFromSensor() const { return a_from_sensor_; }
+  [[nodiscard]] Keys GetBFromA() const { return b_from_a_; }
+  [[nodiscard]] Keys GetAFromB() const { return a_from_b_; }
+  [[nodiscard]] Keys GetSensorFromA() const { return sensor_from_a_; }
+
+  // Methods to type
+
   /// Type to clear around and recenter the cursor at the sensor.
   void ClearAndAtSensor() const { Type(clear_and_at_sensor_); }
   /// Type to create A from sensor position.

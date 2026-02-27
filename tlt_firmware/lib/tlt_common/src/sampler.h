@@ -15,6 +15,8 @@
 #include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
+#include "pattern/key.h"
+#include "util/hid_times.h"
 
 namespace typing_latency_tester {
 
@@ -43,6 +45,9 @@ class Sampler {
   }
 
  private:
+  /// Type keys, saving timestamps for the first key
+  [[nodiscard]] HidTimes TypeTimed(const Keys& keys);
+
   Board& board_;
   const float refresh_hz_;
   const class Pattern& pattern_;

@@ -33,7 +33,9 @@ class BoardArduino : public Board {
   size_t Type(const char* characters) override;
   size_t FormatAndType(int32_t val) override;
   size_t FormatFloatAndType(float val) override;
+
   HidTimes Type(const Key& key) override;
+  size_t Type(const Keys& keys) override;
 
   [[nodiscard]] Brightness Read() const override;
 

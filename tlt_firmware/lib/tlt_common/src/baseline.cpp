@@ -25,21 +25,21 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   Log.traceln("-- Baseline(board, pattern): start --");
 
   // Prep: Clear window needed
-  pat.ClearAndAtSensor();
+  board.Type(pat.GetClearAndAtSensor());
   board.delay(kDelayToSee);  // not really needed as we wait after next
 
   // A - (should be A)
-  pat.AFromSensor();
+  board.Type(pat.GetAFromSensor());
 
   // A - as it will be repeated in real tests (in case above was off)
-  std::ignore = pat.BFromA();  // We just need the brightness, not the times
-  pat.AFromB();
+  board.Type(pat.GetBFromA());
+  board.Type(pat.GetAFromB());
   board.delay(kDelayToSee);
   auto base_a = SampleArraySmall(board, kSamplesToTake);
   min_max_a = base_a.ToMinMax();
 
   // B
-  std::ignore = pat.BFromA();  // We  just need the brightness, not the times.
+  board.Type(pat.GetBFromA());
   board.delay(kDelayToSee);
   auto base_b = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b.ToMinMax();
@@ -48,10 +48,10 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   SendStartMsg(board, cdc, refresh_hz, pat, base_a, base_b, *this);
 
   // A - so we can exit
-  pat.AFromB();
+  board.Type(pat.GetAFromB());
 
   // Final cleanup: Return to Sensor
-  pat.SensorFromA();
+  board.Type(pat.GetSensorFromA());
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 
   // Set attributes based on ranges
