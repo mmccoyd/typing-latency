@@ -1,4 +1,4 @@
-// Available latency testing patterns
+// Available typable latency testing patterns
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -14,21 +14,21 @@
 
 namespace typing_latency_tester {
 
-/// The available latency testing patterns. Provides current, advances to next.
+/// The available typable testing patterns. Provides current, advances to next.
 class PatternList {
  public:
-  /// Construct from static patterns list
+  /// Construct with fixed list of patterns
   PatternList();
 
   /// Return current pattern
   [[nodiscard]] tl::expected<Pattern, bool> Current() const;
 
-  /// Cycle to, log to Keyboard, and return next pattern
+  /// Cycle to and return next pattern
   tl::expected<Pattern, bool> Next();
 
  private:
-  std::vector<Pattern> patterns_ = {};
-  int current_ = -1;
+  const std::vector<Pattern> patterns_;
+  int current_;
 };
 
 }  // namespace typing_latency_tester
