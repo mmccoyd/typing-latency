@@ -1,8 +1,6 @@
 # System utilities
 
-Things normally in the language or about the system.
+Some utilities about the system
 
-Such as:
-
--   expected, chrono::duration
--   free memory and hardware metrics
+-   Error out: a last ditch effort to send a fatal error to the user.
+-   Freememory: checks how much memory we us unused.
