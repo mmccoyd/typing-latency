@@ -116,18 +116,17 @@ PatternList::PatternList()
 tl::expected<Pattern, bool> PatternList::Current() const {
   if (!patterns_.empty()) {
     return patterns_[current_];
-  } else {
-    return tl::unexpected<bool>(false);
   }
+  return tl::unexpected<bool>(false);
 }
 
 tl::expected<Pattern, bool> PatternList::Next() {
   // Advance to next
   if (!patterns_.empty()) {
     current_ = (current_ + 1) % patterns_.size();
+    return Current();
   }
-  // Tell user what the new one is
-  return Current();
+  return tl::unexpected<bool>(false);
 }
 
 }  // namespace typing_latency_tester
