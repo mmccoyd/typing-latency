@@ -54,6 +54,8 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
 
+  cdc.println(R"(    "data_format_version": "0.1.0",)");
+
   cdc.print(R"(    "pattern": ")");
   cdc.print(pattern.name);
   cdc.println(R"(",)");
