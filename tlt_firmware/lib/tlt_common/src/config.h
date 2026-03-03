@@ -96,12 +96,26 @@ constexpr Pin kButtonThirdPin = 3;
 // === System parameters below here ===
 // ====================================
 
-/// Number of AB transitions to time the latency of
-// Using 33 provides a decent short test and
-// at 60 Hz the increments are roughly 0.5 ms.
-constexpr size_t kABTransitionsToTime = 33;
-static_assert(kABTransitionsToTime > 0,
-              "Must time at least one AB transition.");
+// How many AB transitions to time the latency of.
+// Done by making passes through a sub divided monitor refresh interval.
+// Four sub intervals gives distinguishable colors in the graph.
+// Ten passes gives good repetition.
+
+/// Sub intervals of the refresh interval to use in latency timing.
+constexpr size_t kSubIntervals = 4;  // >= 1
+/// Passes to use in latency timing.
+constexpr size_t kPasses = 10;  // >= 1
+/// Number of AB transitions, resulting from sub intervals and passes.
+constexpr size_t kABTransitionsToTime = kSubIntervals * kPasses;
+/// 1800 transitions is fine for the graph utility.
+/// 3000 transitions makes the graph utility run out of JavaScript memory.
+// Verify the above.
+static_assert(kSubIntervals > 0,
+              "Must use at least one sub interval to measure latency.");
+static_assert(kPasses > 0, "Must use at least one pass to measure latency.");
+static_assert(
+    kABTransitionsToTime == kSubIntervals * kPasses,
+    "kABTransitionsToTime must be the product of kSubIntervals and kPasses.");
 
 // Usually below here don't need to be changed to adapt to a new board.
 

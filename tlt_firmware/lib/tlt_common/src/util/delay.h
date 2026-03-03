@@ -13,33 +13,127 @@ namespace typing_latency_tester {
 
 /// Delay until the next sub interval of the monitor refresh interval.
 ///
-/// This doesn't match the monitor interval start, but it does
-/// uniformly cover the monitor refresh interval.
+/// The goal is evenly spreading the AB first-key presses across the refresh
+/// interval, in multiple passes.
+/// An even spread helps to show what a uniform distribution of
+/// key presses would look like, without a huge sample size.
+/// Multiple passes avoids brief outliers clumping at one latency.
+/// A small offset within the sub intervals added with each pass prevents
+/// the sub intervals from each being a clump.
 ///
-/// We don't know when the monitor refreshes,
-/// so any interval start reference could be used.
-/// This assumes the monitor refresh interval starts at the same time
-/// as when we queue the first transition.
-/// That is as valid as any other, for spanning the refresh interval,
-/// and simplifies the code.
+/// We don't know where the monitor's refresh interval starts,
+/// absent some analysis,
+/// so we use when we start the first AB transition as the refresh start time.
+///
+/// Spreading eight AB transitions in each of four pass is a decent default.
+/// If we mark the sub intervals with 0 to 7, four passes gives us.
+///
+/// ```
+///        0   1   2   3   4   5   6   7        pass 0
+///         0   1   2   3   4   5   6   7       pass 1
+///          0   1   2   3   4   5   6   7      pass 2
+///           0   1   2   3   4   5   6   7     pass 3
+/// ```
+///
+/// To manage this we use:
+///
+/// -   time of a prior refresh interval start
+/// -   current time
+/// -   sub interval we want to target
+/// -   current pass
+///
+/// This handles one overflow of the 71 minute microseconds counter.
+///
+/// ## Current time's offset within interval
+///
+/// Knowing where we are in the refresh interval just requires
+/// the prior interval start and current time-stamps.
+///
+/// Integer math (unsigned integer time stamps)
+///
+///     current_within = (now - start) % interval
+///
+/// Floating point
+///
+///     elapsed = now - start
+///     elapsed_intervals = (elapsed / 1,000,000.0) * Hz
+///     interval_fraction = elapsed_intervals - int(elapsed_intervals)
+///     current_within = floor(interval_fraction * refresh_width_us)
+///
+/// But using the modular version will drift if our Hz doesn't
+/// evenly divide a second into micro seconds,
+/// as that small error will add up as the elapsed time gets large
+///
+/// ## Target time within interval
+///
+/// These depend just on the interval and pass,
+/// and can be precalculated as a table.
+///
+/// Integer
+///
+///     target = sub * sub_width + pass * pass_offset
+///
+/// Floating point
+///
+///     target = floor(sub * sub_width_f + pass * pass_offset_f)
+///
+///
+/// ## Delay
+///
+/// Delay is just the difference, modulo the interval width.
+///
+///     delay = (target - current + interval_width) % interval_width
+///
+/// ## Examples
+///
+/// Using modular math, 100 Hz refresh, 10 sub intervals, and four passes,
+///     gives
+///     a refresh interval of 10,000 us, sub intervals of 1,000 us,
+///     and a pass offset of 250 us.
+///
+/// -   At 3,000 us, set SetStart() stores the interval start time stamp.
+/// -   At 3,000 us, delay(pass: 0, sub: 0) then gives
+///     -   current 0
+///     -   target 0
+///     -   delay 0
+///     -   final 3,000
+/// -   At 3,600 us, delay(pass: 0, sub: 1) gives
+///     -   current 600 = (3,600 - 3,000 + 10,000) % 10,000
+///     -   target 1,000 = sub:1 * 1,000 + pass:0 * 250
+///     -   delay 400 = (1,000 - 600 + 10,000) % 10,000
+///     -   final 4,000
+/// -   At 5,600 us, delay(pass: 0, sub: 1) gives
+///     -   current 2,600
+///     -   target 1,000
+///     -   delay 8,400 = (1,000 - 2,600 + 10,000) % 10,000
+///     -   final 14,000
 class SyncDelay {
  public:
-  /// Save board and width of monitor intervals.
-  SyncDelay(Board& board, float refresh_hz, uint samples);
+  /// Save board and init sub interval widths.
+  SyncDelay(Board& board, float refresh_hz, size_t passes,
+            size_t sub_intervals);
 
-  /// Delay until the sub interval for starting the argument AB transition.
-  ///
-  /// Passing AB transition 0 sets the start time.
-  /// Otherwise delays until the n'th sub_interval within the monitor refresh.
-  void DelayUntil(unsigned int transition);
+  /// Sets the assumed monitor refresh interval start time.
+  void SetStart();
+
+  /// Returns argument offset within the monitor refresh interval.
+  [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
+
+  /// Returns the pass and sub interval's target offset within the refresh.
+  [[nodiscard]] impl::Microseconds OffsetTarget(size_t pass, size_t sub) const;
+
+  /// Delays until the pass and sub interval within the monitor refresh.
+  [[nodiscard]] impl::Microseconds DelayUntil(size_t pass, size_t sub) const;
 
  private:
   /// Board for time and delay
   Board& board_;
-  /// Refresh interval in microseconds
-  const uint32_t monitor_interval_us_;
-  /// Refresh interval divided by the number of ab we will do
-  const uint32_t sub_interval_width_us_;
+  /// Refresh interval width, assumed. Used as a modulus.
+  const impl::Microseconds refresh_interval_;
+  /// Refresh sub interval width
+  const impl::Microseconds sub_interval_width_;
+  /// Pass offset within sub interval
+  const impl::Microseconds pass_offset_;
   /// Transition 0's start time stamp
   impl::Microseconds start_time_{0_us};
 };

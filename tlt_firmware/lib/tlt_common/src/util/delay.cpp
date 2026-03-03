@@ -3,41 +3,43 @@
 
 #include "util/delay.h"
 
-#include <cmath>
-
 namespace typing_latency_tester {
 
-SyncDelay::SyncDelay(Board& board, float refresh_hz, uint samples)
+SyncDelay::SyncDelay(Board& board, float refresh_hz, size_t passes,
+                     size_t sub_intervals)
+
     : board_(board),
-      monitor_interval_us_(std::floor(1'000'000 / refresh_hz)),
-      sub_interval_width_us_(
-          std::floor(1'000'000 / (refresh_hz * (samples - 1)))) {}
+      refresh_interval_(
+          impl::Microseconds(static_cast<uint32_t>(1'000'000 / refresh_hz))),
+      sub_interval_width_(impl::Microseconds(
+          static_cast<uint32_t>(1'000'000 / (refresh_hz * sub_intervals)))),
+      pass_offset_(impl::Microseconds(
+          static_cast<uint32_t>(sub_interval_width_.count() / passes))) {}
 
-void SyncDelay::DelayUntil(unsigned int cycle) {
-  // Work based on elpased time since start of cycle 0, to handle 32-bit wrap.
-  // If cycle 0, save current time as that reference. Return.
-  if (cycle == 0) {
-    start_time_ = board_.micros();
-    return;
-  }
+void SyncDelay::SetStart() { start_time_ = board_.micros(); }
 
-  // For later cycles, compute target and wait for it
-  // Target offset
-  const uint32_t target_offset = cycle * sub_interval_width_us_;
+impl::Microseconds SyncDelay::OffsetOf(impl::Microseconds time) const {
+  // works with 32-bit unsigned, as long as doen't overflow *and* pass start
+  return (time - start_time_) % refresh_interval_;
+}
 
-  // Current offset
-  const uint32_t now = board_.micros().count();
-  const uint32_t elapsed_since_start = now - start_time_.count();
-  const uint32_t now_offset = elapsed_since_start % monitor_interval_us_;
+impl::Microseconds SyncDelay::OffsetTarget(size_t pass, size_t sub) const {
+  return impl::Microseconds(sub * sub_interval_width_.count() +
+                            pass * pass_offset_.count());
+}
 
-  // Delay to desired offset
-  const uint32_t delay =
-      (target_offset >= now_offset)
-          ? (target_offset - now_offset)
-          : (target_offset + monitor_interval_us_) - now_offset;
-  board_.delayMicroseconds(impl::Microseconds(delay));
+impl::Microseconds SyncDelay::DelayUntil(size_t pass, size_t sub) const {
+  // Work based on elapsed time since start of cycle 0, to handle 32-bit wrap.
+
+  const auto current = OffsetOf(board_.micros());
+  const auto target = OffsetTarget(pass, sub);
+  const auto delay = (target >= current)
+                         ? (target - current)
+                         : (target + refresh_interval_) - current;
+  board_.delayMicroseconds(delay);
+
   // The time we come back will be a little after the target offset.
-  return;
+  return target;
 }
 
 }  // namespace typing_latency_tester
