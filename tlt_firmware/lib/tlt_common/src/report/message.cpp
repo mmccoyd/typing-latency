@@ -81,12 +81,20 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
   SendFooter(board, cdc);
 }
 
-void SendAbMsg(Board& board, TltPrint& cdc, unsigned int id,
-               const HidTimes& hid_times, const SampleArrayLarge& samp) {
+void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
+               size_t pass, const HidTimes& hid_times,
+               const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
   cdc.print(R"(    "id": )");
   cdc.print(id);
+  cdc.println(",");
+
+  cdc.print(R"(    "sub_interval": )");
+  cdc.print(sub_interval);
+  cdc.println(",");
+  cdc.print(R"(    "pass": )");
+  cdc.print(pass);
   cdc.println(",");
 
   hid_times.PrintJson(cdc, true);

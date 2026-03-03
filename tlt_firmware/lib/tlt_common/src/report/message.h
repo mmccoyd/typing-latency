@@ -23,8 +23,9 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
                   const SampleArraySmall& base_b, const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
-void SendAbMsg(Board& board, TltPrint& cdc, unsigned int id,
-               const HidTimes& hid_times, const SampleArrayLarge& samp);
+void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
+               size_t pass, const HidTimes& hid_times,
+               const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
 void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
