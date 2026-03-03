@@ -180,7 +180,7 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   }
 
   if (has_latency_) {
-    out.print(R"(    "latency": )");
+    out.print(R"(    "latency_ms": )");
     out.print(latency_.count());
     if (trailing_comma) {
       out.println(",");
