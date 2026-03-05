@@ -55,12 +55,3 @@ TEST(FakeNeoPixel, ShowWithNoPixels) {
   neo.setPixelColor(0, 0x00ff0099u);
   EXPECT_FALSE(neo.valid());
 }
-
-int main(int argc, char** argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-
-  if (RUN_ALL_TESTS())
-    ;
-
-  return 0;
-}

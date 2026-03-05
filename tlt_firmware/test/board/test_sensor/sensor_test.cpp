@@ -6,11 +6,12 @@
 #include <gtest/gtest.h>
 
 #include "board/board.h"
+#include "data_types.h"
 #include "pal/board.h"
-#include "system/chrono.h"
 
 using typing_latency_tester::Board;
 using typing_latency_tester::BoardFake;
+using typing_latency_tester::Brightness;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -19,7 +20,7 @@ class TakesASensor {
  public:
   explicit TakesASensor(const Board& board) : board_(board) {}
 
-  uint32_t UseSensor() const { return board_.Read(); }
+  Brightness UseSensor() const { return board_.Read(); }
 
  private:
   const Board& board_;
@@ -31,7 +32,7 @@ TEST(Sensor, PassAsBaseAndReturnAValue) {
 
   // Ensure it compiles, runs, and returns a value.
   auto fred = TakesASensor(board);
-  uint32_t val = fred.UseSensor();
+  Brightness val = fred.UseSensor();
   // No test of value, as it could change if we update code
   (void)val;
 }
@@ -69,13 +70,4 @@ TEST(Board, MicrosWrap) {
   // Delay 1 microsecond to get 1
   board.delayMicroseconds(Microseconds(1));
   EXPECT_EQ(board.micros(), Microseconds(1));
-}
-
-int main(int argc, char** argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-
-  if (RUN_ALL_TESTS())
-    ;
-
-  return 0;
 }
