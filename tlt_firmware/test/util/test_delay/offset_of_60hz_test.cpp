@@ -44,8 +44,6 @@ TEST_F(DelayOffsetOf60HzTest, FirstInterval) {
 /// Test: Fourth interval, three intervals later.
 /// Should be zero, but 16,666.67 us interval width messes up integer math.
 TEST_F(DelayOffsetOf60HzTest, FourthInterval) {
-  auto start_time = Microseconds(3'000);
-
   board.delayMicroseconds(start_time);
   delay.SetStart();
 
@@ -55,4 +53,18 @@ TEST_F(DelayOffsetOf60HzTest, FourthInterval) {
   // Check OffsetOf at start is 0 us
   EXPECT_EQ(delay.OffsetOf(new_time).count(), 0)
       << "OffsetOf is not zero at the start of the fourth interval";
+}
+
+/// Test: Seventh interval, six intervals later.
+/// Should be zero, but 16,666.67 us interval width messes up integer math.
+TEST_F(DelayOffsetOf60HzTest, SeventhInterval) {
+  board.delayMicroseconds(start_time);
+  delay.SetStart();
+
+  // Advance time by six intervals, which is an exact us.
+  auto new_time = start_time + Microseconds(100'000);
+
+  // Check OffsetOf at start is 0 us
+  EXPECT_EQ(delay.OffsetOf(new_time).count(), 0)
+      << "OffsetOf is not zero at the start of the seventh interval";
 }

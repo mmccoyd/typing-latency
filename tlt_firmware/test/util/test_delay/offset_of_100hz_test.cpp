@@ -20,6 +20,8 @@ class DelayOffsetOf100HzTest : public ::testing::Test {
   const size_t in_sub_intervals = 10;       // 1,000 us sub interval
   const size_t in_passes = 4;               // 250 us pass offset
 
+  const Microseconds start_time{3'000};
+
   BoardFake board = BoardFake(5);
   SyncDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
 };
@@ -27,7 +29,7 @@ class DelayOffsetOf100HzTest : public ::testing::Test {
 /// Test: First interval
 TEST_F(DelayOffsetOf100HzTest, FirstInterval) {
   // Set a simple time and start
-  board.delayMicroseconds(Microseconds(3'000));
+  board.delayMicroseconds(start_time);
   delay.SetStart();
 
   // Check OffsetOf at interval start is 0
@@ -35,7 +37,7 @@ TEST_F(DelayOffsetOf100HzTest, FirstInterval) {
       << "OffsetOf is not zero at the start of the interval";
 
   // Check OffsetOf at 3,600 us is 600 us
-  EXPECT_EQ(delay.OffsetOf(Microseconds(3'600)).count(), 600)
+  EXPECT_EQ(delay.OffsetOf(start_time + Microseconds(600)).count(), 600)
       << "OffsetOf is not 600 us at 3,600 us";
 }
 
@@ -70,8 +72,6 @@ TEST_F(DelayOffsetOf100HzTest, ThroughWrap) {
 /// Test: Fourth interval, three intervals later.
 /// Interger math still works with nice 10,000 us interval width.
 TEST_F(DelayOffsetOf100HzTest, FourthInterval) {
-  auto start_time = Microseconds(3'000);
-
   board.delayMicroseconds(start_time);
   delay.SetStart();
 
@@ -81,4 +81,17 @@ TEST_F(DelayOffsetOf100HzTest, FourthInterval) {
   // Check OffsetOf at start is 0 us
   EXPECT_EQ(delay.OffsetOf(new_time).count(), 0)
       << "OffsetOf is not zero at the start of the fourth interval";
+}
+
+/// Test: Seventh interval, six intervals later.
+TEST_F(DelayOffsetOf100HzTest, SeventhInterval) {
+  board.delayMicroseconds(start_time);
+  delay.SetStart();
+
+  // Advance time by six intervals, which is an exact us.
+  auto new_time = start_time + Microseconds(60'000);
+
+  // Check OffsetOf at start is 0 us
+  EXPECT_EQ(delay.OffsetOf(new_time).count(), 0)
+      << "OffsetOf is not zero at the start of the seventh interval";
 }

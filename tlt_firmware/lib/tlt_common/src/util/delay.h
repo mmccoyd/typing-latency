@@ -107,6 +107,9 @@ namespace typing_latency_tester {
 ///     -   target 1,000
 ///     -   delay 8,400 = (1,000 - 2,600 + 10,000) % 10,000
 ///     -   final 14,000
+///
+/// Implementation uses double, not integer, math to avoid drift from a rounded
+/// integer elapsed time and refresh width plus modular math.
 class SyncDelay {
  public:
   /// Save board and init sub interval widths.
@@ -126,14 +129,21 @@ class SyncDelay {
   [[nodiscard]] impl::Microseconds DelayUntil(size_t pass, size_t sub) const;
 
  private:
+  [[nodiscard]] double OffsetOfDouble(impl::Microseconds time) const;
+  [[nodiscard]] double OffsetTargetDouble(size_t pass, size_t sub) const;
+
   /// Board for time and delay
   Board& board_;
-  /// Refresh interval width, assumed. Used as a modulus.
-  const impl::Microseconds refresh_interval_;
+
+  /// Refresh Hz
+  const double refresh_hz_;
+  /// Refresh interval width, assumed
+  const double refresh_width_us_;
   /// Refresh sub interval width
-  const impl::Microseconds sub_interval_width_;
+  const double sub_interval_width_us_;
   /// Pass offset within sub interval
-  const impl::Microseconds pass_offset_;
+  const double offset_width_us_;
+
   /// Transition 0's start time stamp
   impl::Microseconds start_time_{0_us};
 };
