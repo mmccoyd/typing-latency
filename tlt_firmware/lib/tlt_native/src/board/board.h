@@ -18,7 +18,7 @@ namespace typing_latency_tester {
 /// Board whose clock advances only from delay calls.
 class BoardFake : public Board {
  public:
-  explicit BoardFake(uint32_t pin) : pin_(pin) {}
+  explicit BoardFake(uint32_t) {}
 
   /// No nothing and return true.
   bool Setup() { return true; }
@@ -50,7 +50,6 @@ class BoardFake : public Board {
   void delay(impl::Milliseconds ms) override;
 
  private:
-  uint32_t pin_;
   impl::Microseconds micro_{0};
   impl::Milliseconds milli_{0};
 };
