@@ -55,6 +55,7 @@ constexpr auto kBoardName = "SparkFun Pro Micro RP2040";
 constexpr Pin kSensorPin = 26;       // "A0"
 constexpr Pin kButtonMainPin = 9;    // by the corner
 constexpr Pin kButtonSecondPin = 7;  // more tucked in, so secondary
+constexpr Pin kButtonThirdPin = 3;   // near the top
 #define HAVE_NEOPIXEL
 #endif
 
