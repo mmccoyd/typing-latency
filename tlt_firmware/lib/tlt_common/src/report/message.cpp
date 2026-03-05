@@ -147,4 +147,9 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   SendFooter(board, serial_cdc);
 }
 
+void SendPostEndMsg(Board& board, TltPrint& cdc) {
+  SendHeader(cdc, "post_end");
+  SendFooter(board, cdc);
+}
+
 }  // namespace typing_latency_tester

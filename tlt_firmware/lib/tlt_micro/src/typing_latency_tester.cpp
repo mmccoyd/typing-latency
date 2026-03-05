@@ -16,6 +16,7 @@
 #include "pattern/pattern_list.h"
 #include "report/final.h"
 #include "report/hardware.h"
+#include "report/message.h"
 #include "sampler.h"
 #include "util/refresh_hz.h"
 
@@ -107,6 +108,7 @@ void ButtonMainPressed() {
       report::UpdateCommon(sampler);
       report::SendTypedReport(board, sampler);
       report::SendSerialReport(board, serial_cdc, sampler);
+      SendPostEndMsg(board, serial_cdc);
     }
   }
   Log.traceln("-- Button main: end --");

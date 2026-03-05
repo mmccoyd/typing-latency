@@ -33,5 +33,8 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 
+/// Send 'post_end' to host. The message is mostly empty.
+void SendPostEndMsg(Board& board, TltPrint& cdc);
+
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
