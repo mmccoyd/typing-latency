@@ -5,10 +5,10 @@
 
 #include "board/board.h"
 #include "data_types.h"
-#include "util/delay.h"
+#include "util/refresh_delay.h"
 
 using typing_latency_tester::BoardFake;
-using typing_latency_tester::SyncDelay;
+using typing_latency_tester::RefreshDelay;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -21,7 +21,7 @@ class DelaySimpleTest : public ::testing::Test {
   const size_t in_passes = 4;               // 250 us pass offset
 
   BoardFake board = BoardFake(5);
-  SyncDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
+  RefreshDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
 };
 
 /// Test: Delay to the first interval, a no-op

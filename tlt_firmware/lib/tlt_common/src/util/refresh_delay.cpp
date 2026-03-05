@@ -1,12 +1,12 @@
-// SPX-FileCopyrightText: 2026 Michael McCoyd
-// SPX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
 
-#include "util/delay.h"
+#include "util/refresh_delay.h"
 
 namespace typing_latency_tester {
 
-SyncDelay::SyncDelay(Board& board, float refresh_hz, size_t passes,
-                     size_t sub_intervals)
+RefreshDelay::RefreshDelay(Board& board, float refresh_hz, size_t passes,
+                           size_t sub_intervals)
 
     : board_(board),
       refresh_hz_(refresh_hz),
@@ -14,13 +14,13 @@ SyncDelay::SyncDelay(Board& board, float refresh_hz, size_t passes,
       sub_interval_width_us_(refresh_width_us_ / sub_intervals),
       offset_width_us_(sub_interval_width_us_ / passes) {}
 
-void SyncDelay::SetStart() { start_time_ = board_.micros(); }
+void RefreshDelay::SetStart() { start_time_ = board_.micros(); }
 
-impl::Microseconds SyncDelay::OffsetOf(impl::Microseconds time) const {
+impl::Microseconds RefreshDelay::OffsetOf(impl::Microseconds time) const {
   return impl::Microseconds(
       static_cast<uint32_t>(std::round(OffsetOfDouble(time))));
 }
-double SyncDelay::OffsetOfDouble(impl::Microseconds time) const {
+double RefreshDelay::OffsetOfDouble(impl::Microseconds time) const {
   // Going through double math to avoid drift from an integer elapsed_width.
   const impl::Microseconds elapsed = time - start_time_;
   const double elapsed_seconds = elapsed.count() / 1'000'000.0;
@@ -30,15 +30,15 @@ double SyncDelay::OffsetOfDouble(impl::Microseconds time) const {
   return elapsed_partial * refresh_width_us_;
 }
 
-impl::Microseconds SyncDelay::OffsetTarget(size_t pass, size_t sub) const {
+impl::Microseconds RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {
   return impl::Microseconds(
       static_cast<uint32_t>(std::round(OffsetTargetDouble(pass, sub))));
 }
-double SyncDelay::OffsetTargetDouble(size_t pass, size_t sub) const {
+double RefreshDelay::OffsetTargetDouble(size_t pass, size_t sub) const {
   return sub * sub_interval_width_us_ + pass * offset_width_us_;
 }
 
-impl::Microseconds SyncDelay::DelayUntil(size_t pass, size_t sub) const {
+impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   // Work based on elapsed time since start of cycle 0, to handle 32-bit wrap.
 
   const double current{OffsetOfDouble(board_.micros())};

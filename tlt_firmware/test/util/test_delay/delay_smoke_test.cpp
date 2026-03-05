@@ -4,16 +4,16 @@
 #include <gtest/gtest.h>
 
 #include "board/board.h"
-#include "util/delay.h"
+#include "util/refresh_delay.h"
 
 using typing_latency_tester::BoardFake;
-using typing_latency_tester::SyncDelay;
+using typing_latency_tester::RefreshDelay;
 
 /// Test: Compiles and API calls run. No test of data or delays.
 TEST(Delay, CompilesAndRuns) {
   // Just ensure it compiles and runs. No test of actual delay.
   BoardFake board = BoardFake(5);
-  SyncDelay delay = SyncDelay(board, 60, 4, 10);
+  RefreshDelay delay = RefreshDelay(board, 60, 4, 10);
   delay.SetStart();
   delay.DelayUntil(0, 0);
   delay.DelayUntil(0, 1);

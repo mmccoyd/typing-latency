@@ -110,11 +110,11 @@ namespace typing_latency_tester {
 ///
 /// Implementation uses double, not integer, math to avoid drift from a rounded
 /// integer elapsed time and refresh width plus modular math.
-class SyncDelay {
+class RefreshDelay {
  public:
   /// Save board and init sub interval widths.
-  SyncDelay(Board& board, float refresh_hz, size_t passes,
-            size_t sub_intervals);
+  RefreshDelay(Board& board, float refresh_hz, size_t passes,
+               size_t sub_intervals);
 
   /// Sets the assumed monitor refresh interval start time.
   void SetStart();

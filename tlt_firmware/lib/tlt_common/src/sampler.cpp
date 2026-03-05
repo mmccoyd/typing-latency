@@ -8,7 +8,7 @@
 #include "baseline.h"
 #include "config.h"
 #include "report/message.h"
-#include "util/delay.h"
+#include "util/refresh_delay.h"
 #include "util/sample_array.h"
 
 namespace typing_latency_tester {
@@ -65,9 +65,9 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   const Brightness target_padding{baseline_.separation_ * 0.3333333f};
 
   // Helper to sync within monitor refresh interval
-  auto sync_delay = SyncDelay(board_, refresh_hz_, kPasses, kSubIntervals);
+  auto refresh_delay = RefreshDelay(board_, refresh_hz_, kPasses, kSubIntervals);
 
-  sync_delay.SetStart();
+  refresh_delay.SetStart();
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
     for (auto sub = 0u; sub < kSubIntervals; ++sub) {
@@ -75,7 +75,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
       // Delay until desired monitor refresh sub interval
       std::ignore =
-          sync_delay.DelayUntil(pass, sub);  // ignore the target offset
+          refresh_delay.DelayUntil(pass, sub);  // ignore the target offset
 
       // Send A to B keys
       auto start_us = board_.micros();
@@ -83,7 +83,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
       // Fill in offset of press within the refresh interval
       hid_times.press_delta_mod_refresh_us =
-          sync_delay.OffsetOf(hid_times.press_us);
+          refresh_delay.OffsetOf(hid_times.press_us);
 
       // Collect brightness, stopping if transition completion detected
       auto samp_array =
