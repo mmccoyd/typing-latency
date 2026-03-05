@@ -7,7 +7,7 @@ CompileFlags:
     - "-DARDUINO=60118"
     - "-DARDUINO_PIMORONI_TINY2040"
     #
-    - "-std=c++11"
+    - "-std=c++17"
     # Warnings
     - "-Wall"
     - "-Wextra"
