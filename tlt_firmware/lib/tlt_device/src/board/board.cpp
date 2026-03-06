@@ -36,9 +36,14 @@ std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 uint8_t keycode[6] = {0};
 
-/// Flag that host recieved typed key report
+/// Callback flag that host recieved typed key report
 /// Used by Type(Key)
-volatile bool report_ack = false;
+volatile bool report_ack{false};
+
+/// Callback time of the report ack, if report_ack is set.
+/// Used by Type(Key)
+volatile unsigned long report_ack_time_us{0};
+
 }  // namespace
 
 ///
@@ -48,6 +53,7 @@ volatile bool report_ack = false;
 extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
 void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
+  report_ack_time_us = micros();
   report_ack = true;
 }
 }
@@ -192,8 +198,9 @@ HidTimes BoardArduino::Type(const Key& key) {
   while (!report_ack) {
     TinyUSBDevice.task();
   }
+  times.press_ack_delay_us =
+      impl::Microseconds(report_ack_time_us) - times.press_us;
   report_ack = false;
-  times.press_ack_delay_us = micros() - times.press_us;
 
   // Release
   while (!usb_hid.ready()) {
@@ -206,8 +213,9 @@ HidTimes BoardArduino::Type(const Key& key) {
   while (!report_ack) {
     TinyUSBDevice.task();
   }
+  times.release_ack_delay_us =
+      impl::Microseconds(report_ack_time_us) - times.press_us;
   report_ack = false;
-  times.release_ack_delay_us = micros() - times.press_us;
 
   return times;
 }
