@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_PRINT_IMPL_H_
-#define TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_PRINT_IMPL_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_PRINT_IMPL_H_
+#define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_PRINT_IMPL_H_
 
 #include <Print.h>
 
@@ -42,4 +42,4 @@ class WrapArduinoPrint : public TltPrint {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_PRINT_IMPL_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_PRINT_IMPL_H_

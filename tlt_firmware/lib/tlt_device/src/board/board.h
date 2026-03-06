@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_BOARD_H_
-#define TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_BOARD_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_BOARD_H_
+#define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_BOARD_H_
 
 #include <cstdint>
 
@@ -55,4 +55,4 @@ extern "C" {
 extern void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t);
 }
 
-#endif  // TLT_FIRMWARE_LIB_TLT_MICRO_SRC_BOARD_BOARD_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_BOARD_H_

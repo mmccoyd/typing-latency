@@ -2,7 +2,7 @@
 
 This library contains the core platform independent code.
 It's parts are created and called into by code in either
-tlt_micro, tlt_native, or testing code.
+tlt_device, tlt_native, or testing code.
 
 There are still a few bits that are not independent.
 
