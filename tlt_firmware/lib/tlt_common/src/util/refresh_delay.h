@@ -132,6 +132,9 @@ class RefreshDelay {
   /// Returns the pass and sub interval's target offset within the refresh.
   [[nodiscard]] impl::Microseconds OffsetTarget(size_t pass, size_t sub) const;
 
+  /// Return the start time, for logging.
+  [[nodiscard]] impl::Microseconds GetStartTime() const { return start_time_; }
+
  private:
   [[nodiscard]] double OffsetOfDouble(impl::Microseconds time) const;
   [[nodiscard]] double OffsetTargetDouble(size_t pass, size_t sub) const;
