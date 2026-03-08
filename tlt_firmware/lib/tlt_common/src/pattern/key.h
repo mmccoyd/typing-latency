@@ -27,7 +27,7 @@ struct Key {
 /// Sequence of keys.
 //
 // Using a std::vector for ease of creation. Likely const static anyway.
-using Keys = std::vector<Key>;
+using KeySeq = std::vector<Key>;
 
 /// Return Key for keycode with no modifiers
 Key Base(uint8_t keycode);
@@ -62,7 +62,7 @@ tl::expected<int, bool> GetDelta(Key key);
 /// Return the cursor position change for Keys, or unexpected.
 ///
 /// Used by testing code to verify pattern is internally consistent.
-tl::expected<int, bool> GetDelta(const Keys& keys);
+tl::expected<int, bool> GetDelta(const KeySeq& keys);
 
 }  // namespace key
 }  // namespace typing_latency_tester

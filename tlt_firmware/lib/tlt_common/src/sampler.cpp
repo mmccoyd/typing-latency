@@ -20,7 +20,7 @@ namespace {
 constexpr Brightness kSeparationNeeded{3};
 }  // namespace
 
-HidTimes Sampler::TypeTimed(const Keys& keys) {
+HidTimes Sampler::TypeTimed(const KeySeq& keys) {
   // Save timestamps for the first key, type them all
   bool is_first = true;
   HidTimes ret_val;

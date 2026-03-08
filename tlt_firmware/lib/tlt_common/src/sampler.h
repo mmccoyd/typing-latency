@@ -46,7 +46,7 @@ class Sampler {
 
  private:
   /// Type keys, saving timestamps for the first key
-  [[nodiscard]] HidTimes TypeTimed(const Keys& keys);
+  [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
 
   Board& board_;
   const float refresh_hz_;

@@ -22,8 +22,9 @@ namespace typing_latency_tester {
 struct Pattern {
  public:
   /// Construct from sequences of Keys to type.
-  Pattern(const char* name, const char* use, Keys clear_and_at_sensor,
-          Keys a_from_sensor, Keys b_from_a, Keys a_from_b, Keys sensor_from_a)
+  Pattern(const char* name, const char* use, KeySeq clear_and_at_sensor,
+          KeySeq a_from_sensor, KeySeq b_from_a, KeySeq a_from_b,
+          KeySeq sensor_from_a)
       : name(name),
         use(use),
         clear_and_at_sensor(std::move(clear_and_at_sensor)),
@@ -34,11 +35,11 @@ struct Pattern {
 
   const char* name;
   const char* use;
-  Keys clear_and_at_sensor;
-  Keys a_from_sensor;
-  Keys b_from_a;
-  Keys a_from_b;
-  Keys sensor_from_a;
+  KeySeq clear_and_at_sensor;
+  KeySeq a_from_sensor;
+  KeySeq b_from_a;
+  KeySeq a_from_b;
+  KeySeq sensor_from_a;
 };
 
 }  // namespace typing_latency_tester

@@ -34,7 +34,7 @@ class BoardFake : public Board {
 
   /// Do nothing and return 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
-  size_t Type(const Keys& keys) override { return keys.size(); }
+  size_t Type(const KeySeq& keys) override { return keys.size(); }
 
   /// Return fake sensor value of 10.
   [[nodiscard]] Brightness Read() const override;

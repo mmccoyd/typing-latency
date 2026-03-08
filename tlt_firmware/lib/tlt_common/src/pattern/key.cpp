@@ -48,7 +48,7 @@ tl::expected<int, bool> GetDelta(Key key) {
   return tl::unexpected<bool>(false);
 }
 
-tl::expected<int, bool> GetDelta(const Keys& keys) {
+tl::expected<int, bool> GetDelta(const KeySeq& keys) {
   auto cursor_delta = 0;
   for (auto k : keys) {
     // If modeled, add to tally

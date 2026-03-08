@@ -220,7 +220,7 @@ HidTimes BoardArduino::Type(const Key& key) {
   return times;
 }
 
-size_t BoardArduino::Type(const Keys& keys) {
+size_t BoardArduino::Type(const KeySeq& keys) {
   // Type each key
   for (auto k : keys) {
     Type(k);

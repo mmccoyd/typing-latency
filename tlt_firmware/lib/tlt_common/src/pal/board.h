@@ -32,7 +32,7 @@ class Board {
   /// Type Key, waiting for release ack
   virtual HidTimes Type(const Key& key) = 0;
   /// Type Keys, waiting for final release ack
-  virtual size_t Type(const Keys& keys) = 0;
+  virtual size_t Type(const KeySeq& keys) = 0;
 
   /// Read light sensor
   [[nodiscard]] virtual Brightness Read()
