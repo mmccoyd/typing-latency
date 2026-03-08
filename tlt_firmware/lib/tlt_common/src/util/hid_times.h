@@ -16,15 +16,26 @@ namespace typing_latency_tester {
 /// All times in microseconds.
 struct HidTimes {
   /// Time of starting to queue the key press, from micros clock.
+  ///
+  /// Use: Board::Type(Key) should set.
   impl::Microseconds press_us;
+
   /// Delta of press from first transition press modulo refresh interval
+  ///
+  /// Use: Sampler::Run() should set.
   impl::Microseconds press_delta_mod_refresh_us;
 
   /// Delay from queuing the key press till host acknowledgment.
+  ///
+  /// Use: Board::Type(Key) should set.
   impl::Microseconds press_ack_delay_us;
   /// Delay from queuing the key press till release queuing.
+  ///
+  /// Use: Board::Type(Key) should set.
   impl::Microseconds release_delay_us;
   /// Delay from queuing the key press till release host acknowledge.
+  ///
+  /// Use: Board::Type(Key) should set.
   impl::Microseconds release_ack_delay_us;
 
   /// Print, suitable for JSON
