@@ -110,6 +110,10 @@ namespace typing_latency_tester {
 ///
 /// Implementation uses double, not integer, math to avoid drift from a rounded
 /// integer elapsed time and refresh width plus modular math.
+///
+/// Having a separate SetStart() means that DelayUntil(0, 0) will delay most of
+/// the refresh interval, but this way DelayUntil() can be a const method with
+/// the same behavior regardless of the sub interval and pass.
 class RefreshDelay {
  public:
   /// Save board and init sub interval widths.

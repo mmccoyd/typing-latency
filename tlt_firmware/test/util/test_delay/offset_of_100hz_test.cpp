@@ -37,7 +37,7 @@ TEST_F(DelayOffsetOf100HzTest, FirstInterval) {
       << "OffsetOf is not zero at the start of the interval";
 
   // Check OffsetOf at 3,600 us is 600 us
-  EXPECT_EQ(delay.OffsetOf(start_time + Microseconds(600)).count(), 600)
+  EXPECT_EQ(delay.OffsetOf(Microseconds(3'600)).count(), 600)
       << "OffsetOf is not 600 us at 3,600 us";
 }
 

@@ -15,7 +15,8 @@ TEST(Delay, CompilesAndRuns) {
   BoardFake board = BoardFake(5);
   RefreshDelay delay = RefreshDelay(board, 60, 4, 10);
   delay.SetStart();
-  delay.DelayUntil(0, 0);
-  delay.DelayUntil(0, 1);
+  std::ignore = delay.GetStartTime();
+  std::ignore = delay.DelayUntil(0, 0);
+  std::ignore = delay.DelayUntil(0, 1);
   std::ignore = delay.OffsetOf(board.micros());
 }

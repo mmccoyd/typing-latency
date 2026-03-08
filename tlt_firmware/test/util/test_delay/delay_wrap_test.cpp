@@ -27,22 +27,22 @@ class DelayWrapTest : public ::testing::Test {
 TEST_F(DelayWrapTest, InitialAsExpect) {
   // Test that delay works even when micros() wraps around.
 
-  const auto start_delay = Microseconds(0xFFFF'FFFFull - 200 + 1);
+  const auto start_delay = Microseconds(0xFFFF'FFFFull - 1200 + 1);
   const auto expected_end_micros = Microseconds(800);
 
   // Move clock to just before where it will wrap to zero
   board.delayMicroseconds(start_delay);
   delay.SetStart();
 
-  // Test delay(0, 0) target is 0, final is start_time
-  auto target = delay.DelayUntil(0, 0);
-  EXPECT_EQ(target.count(), 0) << "DelayUntil target is not zero";
-  Microseconds get_initial = board.micros();
-  EXPECT_EQ(get_initial.count(), start_delay.count());
+  // Test delay(0, 1) target is 1,000, final is start + 1,000
+  auto target = delay.DelayUntil(0, 1);
+  EXPECT_EQ(target.count(), 1'000) << "DelayUntil target is not 1000";
+  Microseconds sub_0 = board.micros();
+  EXPECT_EQ(sub_0.count(), start_delay.count() + 1'000);
 
-  // Delay until the next sub interval, which will wrap, check
-  auto target2 = delay.DelayUntil(0, 1);
-  EXPECT_EQ(target2.count(), 1'000) << "DelayUntil target is not 1000";
+  // Delay until the third sub interval, which will wrap, check
+  auto target2 = delay.DelayUntil(0, 2);
+  EXPECT_EQ(target2.count(), 2'000) << "DelayUntil target is not 2000";
   Microseconds end_micros = board.micros();
   EXPECT_EQ(end_micros.count(), expected_end_micros.count())
       << "DelayUntil did not get us to the expected time after wrap";

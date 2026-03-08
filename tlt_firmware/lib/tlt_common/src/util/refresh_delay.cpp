@@ -7,7 +7,6 @@ namespace typing_latency_tester {
 
 RefreshDelay::RefreshDelay(Board& board, float refresh_hz, size_t passes,
                            size_t sub_intervals)
-
     : board_(board),
       refresh_hz_(refresh_hz),
       refresh_width_us_(1'000'000.0 / refresh_hz),
@@ -38,19 +37,29 @@ double RefreshDelay::OffsetTargetDouble(size_t pass, size_t sub) const {
   return sub * sub_interval_width_us_ + pass * offset_width_us_;
 }
 
-impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
-  // Work based on elapsed time since start of cycle 0, to handle 32-bit wrap.
+namespace {
+const impl::Microseconds CALCULATE_BUDGET_US{500};
+}
 
-  const double current{OffsetOfDouble(board_.micros())};
-  const double target{OffsetTargetDouble(pass, sub)};
-  const auto delay_us = (target >= current)
-                            ? (target - current)
-                            : (target + refresh_width_us_) - current;
-  const impl::Microseconds delay(static_cast<uint32_t>(std::round(delay_us)));
-  board_.delayMicroseconds(delay);
+impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
+  // Pretend the current time is in the future to give us some compute time.
+  const impl::Microseconds near_future = board_.micros() + CALCULATE_BUDGET_US;
+
+  const double near_offset_us{OffsetOfDouble(near_future)};
+  const double target_offset_us{OffsetTargetDouble(pass, sub)};
+  const double delay_us =
+      (target_offset_us >= near_offset_us)
+          ? (target_offset_us - near_offset_us)
+          : (target_offset_us + refresh_width_us_) - near_offset_us;
+  const impl::Microseconds delay{static_cast<uint32_t>(std::round(delay_us))};
+
+  // Delay till the planned near future plus the delay til target offset
+  const impl::Microseconds delay_til_near = near_future - board_.micros();
+  board_.delayMicroseconds(delay_til_near + delay);
 
   // The time we come back will be a little after the target offset.
-  return impl::Microseconds(static_cast<uint32_t>(std::round(target)));
+  return impl::Microseconds(
+      static_cast<uint32_t>(std::round(target_offset_us)));
 }
 
 }  // namespace typing_latency_tester
