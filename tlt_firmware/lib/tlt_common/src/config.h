@@ -104,10 +104,14 @@ constexpr Pin kButtonThirdPin = 3;
 /// Sub intervals of the refresh interval to use in latency timing.
 constexpr size_t kSubIntervals = 4;  // >= 1
 /// Passes to use in latency timing.
+/// 40 total transitions is a good quick test.
+/// 160 total transitions is enough for a smooth frequency distribution
+/// over the refresh interval, such that any outliers stand out more
+/// clearly in the histogram.
 constexpr size_t kPasses = 10;  // >= 1
 /// Number of AB transitions, resulting from sub intervals and passes.
 constexpr size_t kABTransitionsToTime = kSubIntervals * kPasses;
-/// 1800 transitions is fine for the graph utility.
+/// 2000 transitions is fine for the graph utility.
 /// 3000 transitions makes the graph utility run out of JavaScript memory.
 // Verify the above.
 static_assert(kSubIntervals > 0,
