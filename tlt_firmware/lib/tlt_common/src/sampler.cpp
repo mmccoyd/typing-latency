@@ -78,7 +78,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
           refresh_delay.DelayUntil(pass, sub);  // ignore the target offset
 
       // Send A to B keys
-      auto start_us = board_.micros();
+      auto type_pre_us = board_.micros();
       HidTimes hid_times = TypeTimed(pattern.b_from_a);
 
       // Fill in offset of press within the refresh interval
@@ -88,10 +88,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       // Collect brightness, stopping if transition completion detected
       auto samp_array =
           (baseline_.direction_ == Direction::kIncrease)
-              ? SampleArrayLarge(board_, start_us,
+              ? SampleArrayLarge(board_, type_pre_us,
                                  baseline_.min_max_b.min - target_padding,
                                  Direction::kIncrease)
-              : SampleArrayLarge(board_, start_us,
+              : SampleArrayLarge(board_, type_pre_us,
                                  baseline_.min_max_b.max + target_padding,
                                  Direction::kDecrease);
 
