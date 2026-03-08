@@ -186,11 +186,19 @@ HidTimes BoardArduino::Type(const Key& key) {
   memset(keycode, 0, sizeof(keycode));
   keycode[0] = key.keycode;
 
-  // Press
-  while (
-      !usb_hid.ready()) {  // Should be redundant with report_ack, once started.
+  // HID should be ready because we passed report_ack check.
+  // But wait if it is not.
+  bool press_pre_waited = false;
+  while (!usb_hid.ready()) {
     TinyUSBDevice.task();
+    if (!press_pre_waited) {
+      Log.warningln("USB HID not ready to send key %d. Waiting...",
+                    key.keycode);
+      press_pre_waited = true;
+    }
   }
+
+  // Press
   times.press_us = micros();
   usb_hid.keyboardReport(report_id, key.modifier, keycode);
 
