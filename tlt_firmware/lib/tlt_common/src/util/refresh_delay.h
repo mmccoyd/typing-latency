@@ -122,11 +122,15 @@ class RefreshDelay {
   /// Returns argument offset within the monitor refresh interval.
   [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
 
+  /// Delays until the pass and sub interval within the monitor refresh.
+  ///
+  /// Returns target offset within the refresh interval.
+  [[nodiscard]] impl::Microseconds DelayUntil(size_t pass, size_t sub) const;
+
+  // For testing and logging
+
   /// Returns the pass and sub interval's target offset within the refresh.
   [[nodiscard]] impl::Microseconds OffsetTarget(size_t pass, size_t sub) const;
-
-  /// Delays until the pass and sub interval within the monitor refresh.
-  [[nodiscard]] impl::Microseconds DelayUntil(size_t pass, size_t sub) const;
 
  private:
   [[nodiscard]] double OffsetOfDouble(impl::Microseconds time) const;
