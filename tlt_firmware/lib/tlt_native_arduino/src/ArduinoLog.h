@@ -8,6 +8,15 @@
 
 #include "Print.h"
 
+#define LOG_LEVEL_SILENT 0
+#define LOG_LEVEL_FATAL 1
+#define LOG_LEVEL_ERROR 2
+#define LOG_LEVEL_WARNING 3
+#define LOG_LEVEL_INFO 4
+#define LOG_LEVEL_NOTICE 4
+#define LOG_LEVEL_TRACE 5
+#define LOG_LEVEL_VERBOSE 6
+
 /// A do nothing ArduinoLog.
 class Logging {
  public:
@@ -36,6 +45,8 @@ class Logging {
   void traceln(T msg, Args...) {
     (void)msg;
   };
+
+  [[nodiscard]] int getLevel() const { return 0; }
 };
 
 extern Logging Log;
