@@ -59,13 +59,13 @@ constexpr Pin kButtonThirdPin = 3;   // near the top
 #define HAVE_NEOPIXEL
 #endif
 
-#ifdef ARDUINO_RASPBERRY_PI_PICO_2W
-constexpr auto kBoardName = "Raspberry Pi Pico 2W";
+#ifdef ARDUINO_RASPBERRY_PI_PICO_2
+constexpr auto kBoardName = "Raspberry Pi Pico 2";
 constexpr Pin kSensorPin = 27;       // "A1"
 constexpr Pin kButtonMainPin = 15;   // on left at very bottom
 constexpr Pin kButtonSecondPin = 8;  // on left near middle
 constexpr Pin kButtonThirdPin = 4;   // on left near top
-#endif                               // ARDUINO_RASPBERRY_PI_PICO_2W
+#endif                               // ARDUINO_RASPBERRY_PI_PICO_2
 
 #ifdef ARDUINO_SEEED_XIAO_RP2040
 constexpr auto kBoardName = "Seeed Studio XIAO RP2040";
