@@ -64,14 +64,20 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   const Brightness target_padding{baseline_.separation_ * 0.3333333f};
 
+  /// Cache logging level
+  auto log_level = Log.getLevel();
+
   // Helper to sync within monitor refresh interval
-  auto refresh_delay = RefreshDelay(board_, refresh_hz_, kPasses, kSubIntervals);
+  auto refresh_delay =
+      RefreshDelay(board_, refresh_hz_, kPasses, kSubIntervals);
 
   refresh_delay.SetStart();
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
     for (auto sub = 0u; sub < kSubIntervals; ++sub) {
-      Log.traceln("AB cycle start %u ===", sub);
+      if (log_level >= LOG_LEVEL_TRACE) {
+        Log.traceln("\r\n === Starting AB for sub %u pass %u ===", sub, pass);
+      }
 
       // Delay until desired monitor refresh sub interval
       std::ignore =
@@ -94,6 +100,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
               : SampleArrayLarge(board_, type_pre_us,
                                  baseline_.min_max_b.max + target_padding,
                                  Direction::kDecrease);
+
+      // Log loop inner lag
+      if (log_level >= LOG_LEVEL_TRACE) {
+        Log.traceln("HID press delta from refresh start:     %u",
+                    hid_times.press_us - refresh_delay.GetStartTime());
+      }
 
       // Send log of Sample vs time to host
       SendAbMsg(board_, cdc, id, sub, pass, hid_times,
