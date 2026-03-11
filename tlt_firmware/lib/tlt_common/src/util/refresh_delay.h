@@ -25,14 +25,15 @@ namespace typing_latency_tester {
 /// absent some analysis,
 /// so we use when we start the first AB transition as the refresh start time.
 ///
-/// Spreading eight AB transitions in each of four pass is a decent default.
-/// If we mark the sub intervals with 0 to 7, four passes gives us.
+/// For example, we might spread four AB transitions in each of five passes.
+/// If we mark the sub intervals with 0 to 3, we have:
 ///
 /// ```
-///        0   1   2   3   4   5   6   7        pass 0
-///         0   1   2   3   4   5   6   7       pass 1
-///          0   1   2   3   4   5   6   7      pass 2
-///           0   1   2   3   4   5   6   7     pass 3
+///        0    1    2    3        pass 0
+///         0    1    2    3       pass 1
+///          0    1    2    3      pass 2
+///           0    1    2    3     pass 3
+///            0    1    2    3    pass 4
 /// ```
 ///
 /// To manage this we use:
@@ -44,18 +45,18 @@ namespace typing_latency_tester {
 ///
 /// This handles one overflow of the 71 minute microseconds counter.
 ///
-/// ## Current time's offset within interval
+/// ## A time's offset within the interval
 ///
-/// Knowing where we are in the refresh interval just requires
-/// the prior interval start and current time-stamps.
+/// Knowing where some time is within the refresh interval just requires
+/// the prior interval start and the new time-stamp.
 ///
-/// Integer math (unsigned integer time stamps)
+/// With integer math (unsigned integer time stamps)
 ///
-///     current_within = (now - start) % interval
+///     current_within = (new_time - start) % interval
 ///
-/// Floating point
+/// With floating point
 ///
-///     elapsed = now - start
+///     elapsed = new_time - start
 ///     elapsed_intervals = (elapsed / 1,000,000.0) * Hz
 ///     interval_fraction = elapsed_intervals - int(elapsed_intervals)
 ///     current_within = floor(interval_fraction * refresh_width_us)
@@ -108,8 +109,9 @@ namespace typing_latency_tester {
 ///     -   delay 8,400 = (1,000 - 2,600 + 10,000) % 10,000
 ///     -   final 14,000
 ///
-/// Implementation uses double, not integer, math to avoid drift from a rounded
-/// integer elapsed time and refresh width plus modular math.
+/// The implementation uses double, not integer, math to avoid drift.
+/// Refresh intervals whose length includes a fractional microsecond
+/// would cause drift between reality and an integer microsecond view of it.
 ///
 /// Having a separate SetStart() means that DelayUntil(0, 0) will delay most of
 /// the refresh interval, but this way DelayUntil() can be a const method with
