@@ -1,0 +1,158 @@
+"""Creates graphs and logs from a JSON serial stream, or graphs a file.
+
+Graphs typing latencies, brightness vs time, and meta data.
+
+Reads latency and brightness data from either a serial port
+or a log file. When from a serial port, a log and graph are
+created for each typing latency test received on the port.
+"""
+
+# SPDX-FileCopyrightText: 2025 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
+# This file is the command line interface and Logger init only.
+#
+# Its main methods do
+#
+# - stream: create StreamProcessor with user input
+#   and call process_json_stream
+# - file: create StreamProcessor with empty dict
+#   and call process_file
+# - list: call third party lib and print the resulting list.
+
+import asyncio
+import logging
+from typing import Annotated
+
+import serial.tools.list_ports
+import typer
+
+from typing_latency import context, process_stream
+
+# Logger
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=logging.WARNING,
+    format='%(levelname)s - %(message)s',
+)
+
+# Command line parser
+app = typer.Typer(
+    help=__doc__,
+    no_args_is_help=True,
+    context_settings={
+        'max_content_width': 120,
+    },
+)
+
+
+@app.command('serial', no_args_is_help=True)
+def cli_serial(
+    port: Annotated[str, typer.Argument(help='Serial port to monitor.')],
+    *,
+    # Flags
+    live: Annotated[
+        bool,
+        typer.Option(help='Save graph to disk every five typed strings.'),
+    ] = False,
+    # User input strings
+    app_name: Annotated[
+        str,
+        typer.Option('--app', help='Application typing into.'),
+    ] = '',
+    note: Annotated[
+        str,
+        typer.Option(help='Subtitle note.'),
+    ] = '',
+    note_b1: Annotated[
+        str,
+        typer.Option(help='First bottom line note.'),
+    ] = '',
+    note_b2: Annotated[
+        str,
+        typer.Option(help='Second bottom line note.'),
+    ] = '',
+    note_b3: Annotated[
+        str,
+        typer.Option(help='Third bottom line note.'),
+    ] = '',
+    note_b4: Annotated[
+        str,
+        typer.Option(help='Fourth bottom line note.'),
+    ] = '',
+    note_b_extra: Annotated[
+        str,
+        typer.Option(help='New fifth bottom line.'),
+    ] = '',
+    note_log: Annotated[
+        str,
+        typer.Option(help='Log file only note.'),
+    ] = '',
+) -> None:
+    r"""Graph tests from a serial port. Log the serial, user, and host data.
+
+    The optional app and note arguments are added to the log for
+    each test and shown in the graph, except for note-log which
+    is only added to the log file.
+    The notes appear at the end of the listed lines.
+
+    Adds or replaces files in the directory run from,
+    for each test by the device:
+
+    *   replaces or creates `latest.\[json|png]`
+    *   creates `data_time.\[json|png]`
+    """
+    # Collect arguments, create processor, run coroutine to do work.
+    try:
+        user_input = context.User(
+            app_name=app_name,
+            note=note,
+            note_b1=note_b1,
+            note_b2=note_b2,
+            note_b3=note_b3,
+            note_b4=note_b4,
+            note_b_extra=note_b_extra,
+            note_log=note_log,
+        )
+
+        serial_port_processor = process_stream.StreamProcessor(
+            user_input, live_graph=live
+        )
+
+        asyncio.run(serial_port_processor.process_json_stream(port))
+
+    except KeyboardInterrupt:
+        print('\nExiting')  # noqa: T201
+
+
+@app.command('list')
+def cli_list_ports() -> None:
+    """List the serial ports available."""
+    ports = serial.tools.list_ports.comports()
+    print('Serial ports present:')  # noqa: T201
+    for port_ in ports:
+        print(f'  {port_.device:50} {port_.description:20}')  # noqa: T201
+
+
+@app.command('file', no_args_is_help=True)
+def cli_file(
+    path: Annotated[str, typer.Argument(help='Path to the log file.')],
+) -> None:
+    """Graph one test from a log file.
+
+    File should have concatenated JSON data for just one graph
+    in the format created by the serial command.
+    """
+    # Get file stream, dispatch processing
+    try:
+        serial_port_processor = process_stream.StreamProcessor(
+            {}, live_graph=False
+        )
+        serial_port_processor.process_file(path)
+
+    except KeyboardInterrupt:
+        print('\nExiting')  # noqa: T201
+
+
+if __name__ == '__main__':
+    app()

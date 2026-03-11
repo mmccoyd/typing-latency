@@ -1,0 +1,130 @@
+"""Context data from the user, host static, or host dynamic."""
+
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
+import datetime
+from collections import defaultdict
+from typing import TypedDict
+
+# External packages used for a more detailed host info
+# If privacy concerns warrant,
+# these can be replaced with defaults below and commented out here
+import cpuinfo as m_cpuinfo
+import psutil
+
+DT_FORMAT = '%Y-%m-%d-%H%M%S'
+
+#
+## Context data types
+#
+
+
+class User(TypedDict):
+    """Strings provided by the user to the application."""
+
+    app_name: str
+    note: str
+    note_b1: str
+    note_b2: str
+    note_b3: str
+    note_b4: str
+    note_b_extra: str
+    note_log: str
+
+
+class HostStatic(TypedDict):
+    """Static computer information such as processor and memory."""
+
+    time: str
+    """Time data was retrieved, e.g. '2026-01-01-142530'."""
+    cpu_arch: str
+    """CPU architecture, e.g. 'X86_64', 'ARM_9'"""
+    cpus_logical: int
+    """Number of logical CPU cores, e.g. 8."""
+    cpu_brand_raw: str
+    """CPU brand string, e.g. 'Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz'."""
+    cpus_physical: int
+    """Number of physical CPU cores, e.g. 4."""
+    memory_total_gb: int
+    """Total memory in GB, e.g. 16."""
+    uptime: str
+    """Uptime as a string, e.g. '5d 4h 23m'."""
+    python_version: str
+    """Python version string, e.g. '3.14.2.final.0 (64 bit)'."""
+
+
+class HostDynamic(TypedDict):
+    """Dynamic computer information such as CPU load."""
+
+    time: str
+    """Time data was retrieved, e.g. '2026-01-01-142530'."""
+    cpu_freq: dict[str, float]
+    """current, min, and max CPU frequency in MHz.
+
+    E.g. {'current': 2600.0, 'min': 800.0, 'max': 4500.0}."""
+    memory_used_percent: float
+    """Memory used as a percentage, e.g. 65.3."""
+    load_one_minute: float
+    """System load over the last minute, normalized by CPU count, e.g. 0.75."""
+    cpu_percent: float
+    """Overall CPU usage as a percentage, e.g. 45.2."""
+
+
+#
+## Methods to get context data from the host
+#
+
+
+def _build_uptime_str() -> str:
+    """Build uptime string, e.g. '5d 4h 23m'."""
+    boot_time_seconds = psutil.boot_time()
+    boot_time = datetime.datetime.fromtimestamp(boot_time_seconds)
+    now = datetime.datetime.now()
+    uptime = now - boot_time
+    days, rem = divmod(uptime.total_seconds(), 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, _ = divmod(rem, 60)
+    return f'{int(days)}d {int(hours)}h {int(minutes)}m'
+
+
+def now_local_str() -> str:
+    """Return current local time as formatted string."""
+    return datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
+
+
+def cpu_percent_since_last_call() -> list[float]:
+    """Return CPU load percentage per CPU, in percent since last call)."""
+    return psutil.cpu_percent(percpu=False)
+
+
+def host_static_data() -> HostStatic:
+    """Return static host computer information such as processor and memory."""
+    # Skipping OS from platform.system() as likely constant
+    #   and people can add in a note.
+    # Skipping cpuinfo 'bits', as generally redundant with arch
+
+    cpuinfo = defaultdict(str, m_cpuinfo.get_cpu_info())
+    return HostStatic(
+        time=now_local_str(),
+        cpu_arch=cpuinfo['arch'],
+        cpus_logical=psutil.cpu_count(logical=True),
+        cpu_brand_raw=cpuinfo['brand_raw'],
+        cpus_physical=psutil.cpu_count(logical=False),
+        memory_total_gb=round(
+            psutil.virtual_memory().total // (1024 * 1024 * 1024)
+        ),
+        uptime=_build_uptime_str(),
+        python_version=cpuinfo['python_version'],
+    )
+
+
+def host_dynamic_data() -> HostDynamic:
+    """Return dynamic host computer information such as load and cpu percent."""
+    return HostDynamic(
+        time=now_local_str(),
+        cpu_freq=psutil.cpu_freq()._asdict(),
+        memory_used_percent=psutil.virtual_memory().percent,
+        load_one_minute=(psutil.getloadavg()[0] / psutil.cpu_count()),
+        cpu_percent=psutil.cpu_percent(interval=0.1),
+    )
