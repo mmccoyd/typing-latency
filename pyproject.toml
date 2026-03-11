@@ -1,0 +1,171 @@
+[project]
+name = "typing-latency"
+version = "0.1.0"
+description = "Graph and log typing latency and underlying screen brightness parsed from USB serial JSON from a microcontroller testing keyboard."
+readme = "README.md"
+authors = [
+    { name = "Michael McCoyd", email = "4062658+mmccoyd@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+classifiers = [
+    "Framework :: AsyncIO",
+    "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Science/Research",
+    "Private :: Do Not Upload",
+]
+dependencies = [
+    "altair>=6.0.0",
+    "numpy>=2.4.0",
+    "psutil>=7.2.1",
+    "py-cpuinfo>=9.0.0",
+    "pyarrow>=22.0.0",
+    "pyserial>=3.5",
+    "typer>=0.21.0",
+    "vl-convert-python>=1.8.0",
+    "ijson>=3.4.0",
+    "pyserial-asyncio>=0.6",
+]
+
+[project.scripts]
+graph = "typing_latency.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "pylint>=4.0.4",
+    "pytest>=9.0.2",
+    "ruff>=0.14.9",
+    "snakeviz>=2.2.2",
+    "ty>=0.0.7",
+    "types-pyserial>=3.5.0.20251001",
+]
+docs = [
+]
+
+[tool.uv]
+# Have `run` pull in just project dependencies,
+# not also development ones by default. For simplicity for users.
+default-groups=[]
+
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.format]
+# preview = true
+quote-style = "single"
+
+[tool.ruff.lint]
+# preview = true
+select = [
+    # This lists all the available groups
+    # With just a few disabled
+
+    # The Ruff defaults
+    "E4", "E7", "E9", # pycodestyle
+    "F", # pyflakes
+
+    # pycodestyle remaining
+    "E", "W",
+
+    # Flake8
+    "YTT", # sys.version
+    "ANN", # annotations
+    "ASYNC", # async
+    "S",  # security
+    "BLE",  # blind exception
+    "FBT",  # boolean trap
+    "B",  # default flake8-bugbear
+    "A",  # built-ins
+    "COM",  # commas
+    "C4", # comprehensions
+    # "CPY", # copyright, skip while in preview
+    "DTZ", # data time
+    "T10", # debugger
+    # skip "DJ", # django projects
+    "EM", # error-message
+    "EXE", # executable
+    "FIX", # fixme
+    "FA", # future-annotations
+    "INT", # gettext internationalization
+    "ISC", # implicit string concatenation
+    "ICN", # import conventions
+    "LOG", # logging
+    "G", # logging format
+    "INP", # implicit namespace package
+    "PIE", # misc lints
+    "T20", # print statements instead of log
+    "PT", # pytest style
+    # skip "Q0", # quotes as we auto format
+    "RSE", # raise
+    "RET", # return
+    "SLF", # self
+    "SIM", # simplify
+    "SLOT", # slots
+    "TID", # tidy imports
+    "TD", # todos
+    # skip "TC", # type checking imports block
+    "ARG", # unused arguments
+    "PTH", # use pathlib
+
+    # Rest following the order in https://docs.astral.sh/ruff/rules/
+
+    "ERA", # commented out code
+    "FLY", # f strings
+    "I", # import sort
+    "C90", # McCabe complexity
+    "NPY", # numpy
+    "PD", # pandas
+    "N", # naming
+    "PERF", # performance
+    # "DOC", # documentation, skip while in preview
+    "D", # pydoc style
+    "PGH", # pygrep-hooks
+    # skip "PL", # pylint, as using full one directly
+    "UP", # upgrade
+    "FURB", # refurbishing
+    "RUF", # ruff specific
+    "TRY", # exception anti patterns
+]
+ignore = [
+    # Rules overlapping with black/ruff formatting
+    "W191", # tab-indentation
+    "E111", # indentation is not a multiple of four
+    "E114", # indentation is not a multiple of four (comment)
+    "E117", # over-indented
+    "E501", # line-too-long
+    "D203", # docstring blank line above
+    "D213", # docstring second line start allowed
+    "D206", # docstring-tab-indentation
+    "D300", # triple-single-quotes
+
+    "COM812", # missing-trailing-comma
+    "COM819", # prohibited-trailing-comma
+]
+
+
+[tool.ruff.lint.flake8-annotations]
+suppress-none-returning = true
+
+[tool.ruff.lint.per-file-ignores]
+# Suppress some warnings in test case code
+"tests/**" = [
+    "D",  # no docstring
+    "T201", # print
+    "S101", # assert
+    ]
+
+[tool.ty.rules]
+[tool.ty.environment]
+root = ["./src", "./tests"]
+
