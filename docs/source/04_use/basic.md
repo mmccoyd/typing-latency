@@ -1,0 +1,206 @@
+# Basic use
+
+You can use the tester by itself or with the graph and log utility.
+
+## If graphing: Setup graph utility
+
+### Install graph dependencies
+
+For graphing the latencies,
+you need to install a few Python libraries that the graph utility uses.
+
+The simplest method is with the popular
+Python package and project manager
+[`uv`](https://docs.astral.sh/uv/).
+If you don't have that, use the command on the 
+[uv home page](https://docs.astral.sh/uv/)
+to download and run an install script for it.
+Or see their
+[install page](https://docs.astral.sh/uv/getting-started/installation/)
+for more install methods including with pip or homebrew.
+
+```sh
+Use one of the uv install methods
+```
+
+Then install the needed Python dependencies by
+running `uv` from within the project folder
+and giving it the name of the graph application, `graph`.
+
+```sh
+cd typing_latency_tester
+uv run graph
+```
+
+If that finishes without problems and you see the main 
+graph application help
+screen, then you should be set.
+
+## Setup test
+
+### Plug the tester in like any keyboard
+
+Plug the latency tester into a USB port just like any keyboard.
+It will be registered as a human interface device (HID) keyboard.
+This means that what the tester sends over HID as
+key strokes will appear where your active cursor is.
+Like a normal keyboard, but running a script on user request.
+The tester won't type anything until you press it's
+buttons.
+
+### If graphing: Pick a folder and listen to the serial port
+
+The graph utility creates files in the folder it is run from.
+A convenient spot for illustration is the `local_results` folder within
+the typing latency project.
+`cd` into that folder, as 
+
+```sh
+cd typing_latency_tester/local_results
+```
+
+Next you need to connect to the USB serial port data from the tester.
+The graph utility uses that to graph and log the data the tests.
+
+From within the results folder,
+point `uv` at the project folder `..` and call the `graph list` command.
+
+```sh
+uv run --project .. graph list
+```
+
+The tester should be in the list, though the output differs by platform.
+
+```text
+...
+/dev/ttyXXX          Typing Latency Tester 
+...
+```
+
+Start the `graph serial` command on that serial port.
+
+```sh
+uv run --project .. graph serial /dev/ttyXXX
+```
+
+### Position your cursor
+
+Put your cursor in your editor where you want the tester to type.
+A good place is at the bottom of the screen,
+where it can be easily held steady,
+with some empty space above it,
+but with a small bit of text at the start of the line.
+Testing will be more difficult with
+a blinking cursor, a bright sunlit room, or a variable-width
+font.
+
+```{literalinclude} /_static/demo_simple/editor_0_pre.txt
+:class: editor-block
+:language: text
+:start-at: In
+```
+
+Keep the active window focus in that editor.
+Clicking in some other window while the test is running 
+will send all the tester's typing into that other window.
+The default test runs for only about twenty seconds.
+
+
+### Put the light sensor over the cursor's position
+
+The tester assumes the brightness sensor is measuring
+on the line right where the text cursor was when the tester starts
+its test.
+For a block cursor, positioning is easy,
+cover the cursor with the sensor.
+For the other cursors, cover where typing would next place a character.
+
+```text 
+       █   block
+       ▁   underscore
+text...▏   bar      <- Sensor goes on this line,
+       ^               aligned left to right with the carot.
+```
+
+```{image} /_static/demo_simple/hardware_use.png
+:width: 500px
+:align: center
+:class: dark-light
+:alt: The tester is plugged into USB with the light sensor covering the text cursor on in the text editor.
+```
+
+## Run test, holding the sensor still
+
+Press the main button on the tester.
+The tester will repeatedly type and delete the few keystrokes
+of its test pattern around that cursor position on that line.
+It first leaves a long delay between the pattern's A and B parts
+to judge what brightness it should expect from each.
+Then it alternates between the A and B parts more rapidly.
+If the sensor moves very far between the pre-measurement and later
+testing stages, the results can be inaccurate;
+seeing the B pattern brightness instantly, early, very late, or never.
+
+```{literalinclude} /_static/demo_simple/editor_3_during.txt
+:class: editor-block
+:language: text
+:start-at: In
+```
+
+If the microcontroller can't distinguish between the initial brightness
+of parts A and B, it will print that and stop the test.
+Typically the patterns are built from '#', space, back space,
+and motion of the cursor itself.
+
+To stop the test early, press reset on the microcontroller or unplug it
+from the computer.
+
+## Results
+
+### Quick typed results
+
+When finished, the tester will type a summary of its results, on that line.
+It shows the minimum, median, and maximum latencies,
+and a latency histogram with ten millisecond wide bins,
+using 9 for many in a bin, 1 few, and _ almost none.
+
+```{literalinclude} /_static/demo_simple/editor_5_post.txt
+:class: editor-block
+:language: text
+:start-at: In
+```
+
+### If graphing: Detailed graph results
+
+Look at the graph in `latency_results/latest.png`,
+for a detailed report and to check that the results
+weren't thrown off by sensor movement or too bright an
+environment.
+Use your system's image viewer or file manager.
+
+```{image} /_static/demo_simple/latest.png
+:width: 500px
+:align: center
+:class: dark-light
+:alt: Two graphs: The top, titled "Typing latency", plots the millisecond latency of each A to B transition. The bottom, titled "Brightness vs time after typing", plots each of those transitions by millisecond. Machine and test details are shown below the bottom graph. The latencies shown match the quick typed results above.
+```
+
+The raw data is stored in [`latest.json`](/_static/demo_simple/latest.json)
+using 
+[concatenated JSON
+](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
+Copies are stored in `DATA_TIME.[json|png]`.
+
+## Safety
+
+If you use the tester to measure your terminal's latency,
+be sure to redirect its typing to some benign file
+so your shell doesn't try to interpret it as commands.
+For example with an echo command appended to a log or abandoned.
+
+```sh
+echo '
+quote>  ... typing latency test
+quote> ' >> typing_latency_log
+```
+

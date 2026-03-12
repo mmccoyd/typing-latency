@@ -1,0 +1,70 @@
+Build
+=====
+
+.. grid:: 1 2 2 2
+   :gutter: 0
+
+   .. grid-item-card::
+    :margin: 0
+    :shadow: none
+    :text-align: center
+    :img-top: /_static/parts/parts_pre.png
+    :link: /_static/parts/parts_pre.png
+    :link-alt: The parts spread out unassembled: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, usb cable, wire strippers, and three spools of red, green, and black wire.
+
+    Parts and tools
+
+   .. grid-item-card::
+    :margin: 0
+    :shadow: none
+    :text-align: center
+    :img-top: /_static/build/tiny_2350_with_usb.jpeg 
+    :link: /_static/build/tiny_2350_with_usb.jpeg 
+    :link-alt: The assembled tester with sensor and usb wires.
+
+    Tester
+
+To build the tester, you need to assemble a few parts
+to connect a sensor to a resistor and microcontroller
+to make the circuit below
+and drag the firmware
+onto the microcontroller drive.
+If the microcontroller board has pre-soldered headers
+then no soldering is needed.
+Pre-compiled firmware is provided for the recommended boards.
+For other boards,
+you need to configure and compile the firmware for your board,
+which can be done directly on GitHub.
+
+The circuit lets the microprocessor
+read the brightness sensor through a
+`voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__
+and provides four buttons for user control and reset.
+Using colored wires helps to keep straight the
+power:red, signal:green, and ground:black connections.
+
+
+.. image:: /_static/tlt_schematic.svg
+   :class: dark-light
+   :width: 100%
+   :alt: The schematic shows the light sensor and resistor on the left, the microcontroller in the center, and the buttons on the right.
+
+
+.. toctree::
+   :maxdepth: 2
+
+   parts_collect
+   parts_prep
+   wire_breadboard
+   firmware
+   
+Alternatives
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Alternatives
+   
+   other_parts
+   other_microcontrollers
+   other_micro/index
+   others.md

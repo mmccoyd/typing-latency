@@ -1,0 +1,23 @@
+# Wire breadboard
+
+```{image} /_static/build/tiny_2350_wired_sensor.jpeg
+:class: dark-light
+:width: 500px
+:align: center
+:alt: The breadboard fully wired with sensor jumpers and usb connected.
+```
+
+
+The schematic's left vs right layout closely
+matches the pin locations for the Tiny 2350.
+The only differences are that the Tiny 2350 has a build-in reset button
+and putting the third button on the left allows a more compact
+layout.
+
+
+```{figure} /_static/tlt_schematic.svg
+ :class: dark-light
+ :width: 100%
+ :alt: The schematic shows the light sensor and resistor on the left, the microcontroller in the center, and the buttons on the right.
+```
+

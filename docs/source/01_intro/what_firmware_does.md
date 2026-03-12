@@ -1,0 +1,88 @@
+# Computer and data safety
+
+The firmware turns a suitable microcontroller
+into a rather boring but very repetitive and instrumented USB keyboard.
+As the firmware is a program that will type as you on your computer,
+the below describes what the tester does and doesn't do.
+
+The tester microcontroller firmware:
+
+-   **Registers as a keyboard**:
+    When plugged in to a computer USB port,
+    the microcontroller gets registered as a 
+    Human Interface Device (HID) keyboard.
+    Which means what when the microcontroller sends key press and releases,
+    they get treated like those from any other connected keyboard.
+    Which generally means the operating system will send them
+    to whatever application has the current text cursor focus.
+-   **Collects brightness with its light sensor**:
+    During a test, the brightness seen by the light sensor is recorded,
+    analyzed, and send to the computer.
+-   **Types repetitive patterns and latency reports**:
+    When the microcontroller main tester button is pressed,
+    the firmware sends key press and key releases in a way intended to alternate
+    between some text A and some text B around the cursor on the current line.
+    It also records the brightness over time as seen by its light sensor.
+    The AB patters are described in
+    [Patterns](../04_use/patterns.md)
+    and coded in
+    `firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
+    After alternating between A and B several times,
+    the firmware types a report of how long it took for the brightness
+    seen by its light sensor to change after typing to get from A to B.
+-   **Switches pattern on user request**:
+    When the second tester button is pressed,
+    the firmware internally changes the pattern that it will use for the next
+    test and types the name of the new pattern.
+-   **Sends brightness vs time data as a serial device over USB**:
+    Over the USB port, it resisters itself as a serial port,
+    and after each A B transition it sends a brightness vs
+    time log and the latency it judged from it.
+    It also sends a starting and a final report for the series of
+    AB transitions.
+    An application such as the graph utility can listen to that serial
+    port and log it to disk or create a graph from it.
+-   **Gets very little information from the computer**:
+    The microcontroller gets very little information from the main
+    computer, beyond details to set up the above connections and
+    acknowledgements of the above messages that it sent to the computer.
+-   **Shows startup status using an LED**:
+    For some boards, the on-board LED is used to show
+    startup state such as started, serial connected, or no serial connection
+    found.
+-   **Sends program execution status over a hardware serial port**:
+    For program debugging, the firmware creates a second serial port
+    using two hardware pins on the microcontroller, those for UART0.
+    By default it sends a short "I woke up" message on that.
+    If something fails internally, it can send more detailed messages
+    about its execution state. Or if enabled at compile time,
+    it can send trace messages
+    of it entering and exiting functions to provide the above tester
+    features.
+-   **Erases old test data as new data replaces it**:
+    Test data is kept only in memory and is replaced as that part of memory
+    is filled with data for each new test. It is not saved to flash storage,
+    and consists only of the boring pattern that was typed and how
+    long it took for the screen to notice.
+-   **Uses neither Bluetooth nor WiFi**:
+    Some board hardware that the firmware can run on provides means other
+    than USB to communicate. This firmware doesn't use those abilities.
+
+The graph and logging utility program:
+
+-   **Lists available serial ports**
+-   **Listens to a requested serial port and graphs or logs from it**:
+    If listening to a serial port, it logs the data from the port
+    to a file in the directory in which it was run and creates
+    a graph from that data in the same directory.
+-   **Collects basic computer information such as CPU and RAM use**:
+    It adds this to the log and graph created from the serial port
+    to provide some basic context for the system load during
+    the typing test.
+    It doesn't send that anywhere else.
+    It doesn't collect information about what other programs are running.
+    The code that collects the host data is in
+    `typing_latency_graph/host.py`.
+-   **Reads a log file from disk and creates a new graph file**:
+    When pointed at that log file.
+
