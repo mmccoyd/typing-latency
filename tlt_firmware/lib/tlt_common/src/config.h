@@ -42,12 +42,12 @@ constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 #endif
 
-#ifdef ARDUINO_QTPY_M0
-constexpr auto kBoardName = "Adafruit QT Pi";
-constexpr Pin kSensorPin = 3;        // A0 to A10, except 4 and 5, like GPIO
-constexpr Pin kButtonMainPin = 7;    // by the corner
-constexpr Pin kButtonSecondPin = 9;  // more tucked in, so secondary
-#define HAVE_NEOPIXEL
+#ifdef ARDUINO_ADAFRUIT_QTPY_RP2040
+constexpr auto kBoardName = "Adafruit QT Py RP2040";
+constexpr Pin kSensorPin = 27;       // Labeled A2, chip pin 27
+constexpr Pin kButtonMainPin = 4;    // Labeled MI, chip pin 4
+constexpr Pin kButtonSecondPin = 6;  // Labeled SCK, chip pin 6
+constexpr Pin kButtonThirdPin = 3;   // Labeled MO, chip pin 3
 #endif
 
 #ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
