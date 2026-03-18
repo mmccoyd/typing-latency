@@ -4,8 +4,11 @@ CompileFlags:
     # Controller and arch we mainly test
     # - "-D__arm__"
     - "-DPLATFORMIO"
+    # Arduino defines
     - "-DARDUINO=60118"
     - "-DARDUINO_PIMORONI_TINY2040"
+    # Native defines
+    # - "-DNATIVE_BUILD"
     #
     - "-std=c++17"
     # Warnings
