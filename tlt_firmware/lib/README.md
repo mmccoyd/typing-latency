@@ -1,8 +1,8 @@
 # Readme: Library code
 
-`lib/` holds the core of the firmware.
+This `lib/` holds the core of the firmware.
 
-`tlt_common` is most of the code and is complied for both
+`lib/tlt_common` is most of the code and is complied for both
     Arduino microcontrollers and for the host development/test machine.
 Includes from it can pull from the below two, controlled by `platforio.ini`.
 
