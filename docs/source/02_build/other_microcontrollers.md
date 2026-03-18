@@ -26,7 +26,7 @@ Boards that can be ordered with pre-soldered header pins.
 Boards that require soldering on the header pins.
 
 -   [QT Py RP2040](./other_micro/qt_py.md)
-    (XIAO format with STEMMA-QT connector and 8 MB flash)
+    (XIAO format but good buttons and labels)
 -   [ProMicro RP2040](./other_micro/promicro_2040.md)
     (often used for custom enthusiast keyboards)
 

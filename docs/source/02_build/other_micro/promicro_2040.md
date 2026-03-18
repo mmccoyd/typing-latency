@@ -13,12 +13,12 @@ just as well, but we've not tried them.
 For embedded development,
 the Pro Micro RP2040 has solder pads on the back for debug SDW wires.
 
-See the
-[pinout
-](https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf) and
-[hookup guide
+## Board specs and pinout
+
+-   [Guide
 ](https://learn.sparkfun.com/tutorials/pro-micro-rp2040-hookup-guide)
-for details.
+-   [Pinout
+](https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf) 
 
 ## Wiring
 

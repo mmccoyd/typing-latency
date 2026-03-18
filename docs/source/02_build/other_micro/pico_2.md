@@ -7,17 +7,17 @@
 :alt: The breadboard fully wired.
 ```
 
-The [Raspberry Pi Pico 2] are a larger board
+The [Raspberry Pi Pico 2] is a larger board
 with a micro-USB connector.
 Their buck boost switching power supply (RT6150B-33GQW)
 is more efficient, but creates more signal noise.
-For more information and the pinout,
-see the [series documentation][Pi Pico docs].
 
 For embedded development,
 the Pico 2 has through-hole pins to add a debug SDW header.
 
+## Board specs and pinout
 
+-   [Series documentation][Pi Pico docs].
 
 ## Wiring
 
