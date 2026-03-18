@@ -18,8 +18,8 @@ Build
     :margin: 0
     :shadow: none
     :text-align: center
-    :img-top: /_static/build/tiny_2350_with_usb.jpeg 
-    :link: /_static/build/tiny_2350_with_usb.jpeg 
+    :img-top: /_static/building/tiny_2350_with_usb.jpeg 
+    :link: /_static/building/tiny_2350_with_usb.jpeg 
     :link-alt: The assembled tester with sensor and usb wires.
 
     Tester

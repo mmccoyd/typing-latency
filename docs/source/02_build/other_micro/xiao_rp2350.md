@@ -1,6 +1,6 @@
 # XIAO RP2350 and RP2040 
 
-```{image} /_static/build/xiao_2040_wired.jpeg
+```{image} /_static/building/xiao_2040_wired.jpeg
 :class: dark-light
 :width: 300px
 :align: center

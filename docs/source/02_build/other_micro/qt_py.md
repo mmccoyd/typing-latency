@@ -1,6 +1,6 @@
 # QT Py 2040
 
-```{image} /_static/build/qt_py_2040.jpeg
+```{image} /_static/building/qt_py_2040.jpeg
 :class: dark-light
 :width: 300px
 :align: center

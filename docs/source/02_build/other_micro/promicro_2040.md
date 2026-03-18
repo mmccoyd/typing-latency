@@ -1,5 +1,12 @@
 # Pro Micro RP2040
 
+```{image} /_static/building/pro_micro_rp2040.jpeg
+:class: dark-light
+:width: 400px
+:align: center
+:alt: The breadboard fully wired.
+```
+
 This [SparkFun
 ]( https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html)
 board is popular with keyboard enthusiasts

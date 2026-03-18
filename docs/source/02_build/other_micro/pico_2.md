@@ -1,8 +1,8 @@
 # Pico 2
 
-```{image} /_static/build/pi_pico_wired_large.png
+```{image} /_static/building/pi_pico_2.jpeg
 :class: dark-light
-:width: 500px
+:width: 400px
 :align: center
 :alt: The breadboard fully wired.
 ```
