@@ -1,0 +1,12 @@
+#!/bin/bash
+# Enforce 50-character subject line limit (relaxed for fixup/squash commits).
+subject=$(head -1 "$1")
+len=${#subject}
+if [[ "$subject" == fixup!* || "$subject" == squash!* ||  "$subject" == amend!* ]]; then
+    exit 0
+fi
+if [ "$len" -gt 50 ]; then
+    echo "ERROR: Commit subject is $len chars (max 50):"
+    echo "  $subject"
+    exit 1
+fi

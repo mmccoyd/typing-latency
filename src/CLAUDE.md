@@ -1,0 +1,51 @@
+# Python Host Utility
+
+Package `typing-latency` in `src/typing_latency/`.
+Reads the microcontroller's JSON serial stream, logs it, and produces Altair graphs.
+
+## Key Modules
+
+| Module | Purpose |
+|---|---|
+| `cli.py` | Typer CLI: commands `serial <port>`, `file <path>`, `list` |
+| `process_stream.py` | `StreamProcessor` — dispatches JSON docs, manages log/graph lifecycle |
+| `trial.py` | `Trial` accumulates all docs for one test run |
+| `context.py` | `User` input dataclass; `host_static_data()`, `host_dynamic_data()` |
+| `graph/main.py` | `create_chart(trial)` composes all sub-charts |
+| `data/latency.py` | Latency calculation from AB docs |
+
+## Tech Stack
+
+- **Language**: Python 3.14+
+- **Package manager**: `uv` (build backend: `uv_build`)
+- **CLI**: `typer` — entry point is the `graph` script
+- **Serial**: `pyserial-asyncio` (async reads), `pyserial` (port listing)
+- **JSON streaming**: `ijson` (handles concatenated/newline-delimited docs)
+- **Data**: `pyarrow`
+- **Graphing**: `altair` 6+, exported via `vl-convert-python`
+- **Host context**: `psutil`, `py-cpuinfo` (added to logs during serial mode)
+
+## Commands
+
+```bash
+# Run from project root
+uv run graph list                        # List serial ports
+uv run graph serial /dev/ttyACM1        # Monitor serial, log and graph each test
+uv run graph serial /dev/ttyACM1 --live # Also update graph every 5 AB docs
+uv run graph file path/to/log.json      # Graph a saved log file
+
+# Development (require --group dev)
+uv run --group dev ruff check src/      # Lint
+uv run --group dev ruff format src/     # Format
+uv run --group dev mypy src/            # Type check
+uv run --group dev pytest               # Run tests
+```
+
+## Code Style
+
+- **Formatter/linter**: Ruff (line length 80, single quotes); config in `pyproject.toml`
+- **Type checking**: mypy (strict mode, config in `mypy.ini`) + ty
+- **All public functions need type annotations** (Ruff ANN rules enforced)
+- **No `print()` in production code** — use logging (Ruff T20 enforced)
+- **Pathlib preferred** over `os.path` (Ruff PTH enforced)
+- **Docstrings required** on all public symbols (Ruff D rules)
