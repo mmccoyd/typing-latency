@@ -52,6 +52,21 @@ lib/
 
 Debug variants (`-debug` suffix) use CMSIS-DAP via Pi Debug Probe.
 
+## Clangd / IDE include paths
+
+`compile_commands.json` is not committed. Without it, clangd falls back to
+`.clangd`, which is configured for native mode with hardcoded include paths.
+This works in the dev container for editing `tlt_common` and `tlt_native` code.
+
+To get full Arduino-mode clangd support (on a machine with PlatformIO):
+
+```bash
+pio run -e native_test --target compiledb   # native (fast)
+pio run -e pimoroni_tiny2040 --target compiledb  # Arduino (requires toolchain)
+```
+
+Regenerate whenever the environment or lib deps change.
+
 ## Commands
 
 ```bash

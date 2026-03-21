@@ -1,19 +1,34 @@
 ---
 CompileFlags:
   Add:
-    # Controller and arch we mainly test
-    # - "-D__arm__"
+    # Defines
+    #
+    # A very weak set of fallback defines.
+    # Best path is having PIO create the compiledb via
+    # ```sh
+    # cd tlt_firmware
+    # pio run -e native_test --target compiledb
+    # ```
+    #
+    # Fallback for when compile_commands.json has not yet been generated.
+    # clangd will prefer that over these flags once it exists.
     - "-DPLATFORMIO"
-    # Arduino defines
-    - "-DARDUINO=60118"
-    - "-DARDUINO_PIMORONI_TINY2040"
-    # Native defines
-    # - "-DNATIVE_BUILD"
+    - "-DNATIVE_BUILD"
+    # Arduino build defines (used when compile_commands.json is present)
+    # - "-DARDUINO=60118"
+    # - "-DARDUINO_PIMORONI_TINY2040"
+    # - "-D__arm__"
     #
     - "-std=c++17"
     # Warnings
     - "-Wall"
     - "-Wextra"
+    # Include paths for native build
+    # Assumed relative to tlt_firmware, which may not resolve properly.
+    - "-Ilib/tlt_common/src"
+    - "-Ilib/tl-expected/src"
+    - "-Ilib/tlt_native/src"
+    - "-Ilib/tlt_native_arduino/src"
 ---
 Diagnostics:
   ClangTidy:

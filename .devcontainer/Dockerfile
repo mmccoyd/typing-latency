@@ -7,6 +7,8 @@ ENV TZ="$TZ"
 # Pinned tool versions — update here when bumping dependencies
 ARG GIT_DELTA_VERSION=0.18.2
 ARG ZSH_IN_DOCKER_VERSION=1.2.0
+ARG GOOGLETEST_VERSION=1.17.0
+ARG UV_VERSION=0.10.12
 
 # Create dev user (uid/gid 1000)
 RUN groupadd --gid 1000 dev && \
@@ -103,6 +105,36 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
 RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
+
+# Install uv via pip — PyPI enforces wheel checksums, avoiding the pipe-to-shell
+# trust model of the astral.sh installer. --break-system-packages is required on
+# Bookworm (PEP 668) even for --user installs; safe in a container context.
+RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
+
+# Install PlatformIO and pre-warm ~/.platformio/ for native builds.
+# Runs at image build time before the runtime firewall starts.
+# A minimal dummy project triggers the native platform + SCons tool download.
+# Offline mode locks out registry.platformio.org at runtime (firewall blocks it).
+RUN uv tool install platformio
+RUN mkdir -p /tmp/pio-warmup/src && \
+    printf '[platformio]\n[env:native]\nplatform = native\n' \
+        > /tmp/pio-warmup/platformio.ini && \
+    printf 'int main() { return 0; }\n' \
+        > /tmp/pio-warmup/src/main.c && \
+    cd /tmp/pio-warmup && pio run && \
+    rm -rf /tmp/pio-warmup
+# Pre-cache googletest globally so pio test works with auto-installation disabled.
+# Note: PlatformIO still copies from the global cache into the project on first
+# `pio test`, but the network fetch is avoided — important behind the firewall.
+# Version should stay in sync with lib_deps comment in platformio.ini.
+RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSION}"
+# Disable auto-installation and periodic update checks at runtime.
+# registry.platformio.org is outside the runtime firewall allowlist.
+# Setting check_platformio_interval=0 ironically means "check every command"
+# (see maintenance.py:check_platformio_upgrade — gated on time()-interval),
+# so use a large value via env var instead. ~273 years between checks.
+ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
+ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 
 # Record build timestamp so Claude can detect stale images
 RUN date -Iseconds > /home/dev/.container-build-date

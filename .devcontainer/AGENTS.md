@@ -67,7 +67,11 @@ Co-developed-by: Claude <model> <cli-version>
 - **Why** is the most important part — capture the motivation, not just the mechanics
 - **What** is a brief factual summary of what was modified
 - Include the `Co-developed-by` trailer whenever Claude co-developed the commit
-- For the trailer, use your model name and run `claude --version` to get the CLI version, e.g. `Co-developed-by: Claude Opus 4.6 <cli-2.1.80>`
+- The trailer captures both the Claude model and the Claude Code version in one line:
+  `Co-developed-by: Claude Sonnet 4.6 via Claude Code 2.1.74`
+  Run `claude --version` to get the version; use the human model name (e.g. Sonnet 4.6, Opus 4.6).
+  No angle brackets needed — we're not putting an email there, so the `<email>` convention doesn't apply.
+- **Do not embed shell substitutions** like `$(...)` in the trailer — they are not evaluated inside `git commit -m` and will appear as literal text in the commit log. Run the command separately, capture the value, then interpolate it into the message.
 
 ## Rebasing
 
