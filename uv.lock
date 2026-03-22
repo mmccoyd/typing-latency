@@ -1059,6 +1059,15 @@ standard = [
 ]
 
 [[package]]
+name = "types-psutil"
+version = "7.2.2.20260130"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/14/fc5fb0a6ddfadf68c27e254a02ececd4d5c7fdb0efcb7e7e917a183497fb/types_psutil-7.2.2.20260130.tar.gz", hash = "sha256:15b0ab69c52841cf9ce3c383e8480c620a4d13d6a8e22b16978ebddac5590950", size = 26535, upload-time = "2026-01-30T03:58:14.116Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/17/d7/60974b7e31545d3768d1770c5fe6e093182c3bfd819429b33133ba6b3e89/types_psutil-7.2.2.20260130-py3-none-any.whl", hash = "sha256:15523a3caa7b3ff03ac7f9b78a6470a59f88f48df1d74a39e70e06d2a99107da", size = 32876, upload-time = "2026-01-30T03:58:13.172Z" },
+]
+
+[[package]]
 name = "types-pyserial"
 version = "3.5.0.20251001"
 source = { registry = "https://pypi.org/simple" }
@@ -1101,6 +1110,7 @@ dev = [
     { name = "ruff" },
     { name = "snakeviz" },
     { name = "ty" },
+    { name = "types-psutil" },
     { name = "types-pyserial" },
 ]
 docs = [
@@ -1135,6 +1145,7 @@ dev = [
     { name = "ruff", specifier = ">=0.14.9" },
     { name = "snakeviz", specifier = ">=2.2.2" },
     { name = "ty", specifier = ">=0.0.7" },
+    { name = "types-psutil", specifier = ">=7.0.0.20250516" },
     { name = "types-pyserial", specifier = ">=3.5.0.20251001" },
 ]
 docs = [
