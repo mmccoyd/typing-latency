@@ -146,7 +146,7 @@ def cli_file(
     # Get file stream, dispatch processing
     try:
         serial_port_processor = process_stream.StreamProcessor(
-            {}, live_graph=False
+            live_graph=False
         )
         serial_port_processor.process_file(path)
 

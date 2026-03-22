@@ -15,7 +15,7 @@ from typing import Any, cast
 import ijson
 import serial
 import serial_asyncio
-from rich import print
+from rich import print as rprint
 
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
@@ -40,7 +40,7 @@ class StreamProcessor:
 
     def __init__(
         self,
-        user_input: context.User,
+        user_input: context.User | None = None,
         *,
         live_graph: bool = False,
     ) -> None:
@@ -77,9 +77,9 @@ class StreamProcessor:
                 ),
             )
         except serial.SerialException as e:
-            print(f'\nSerial port error: {type(e).__name__}')
-            print(f'Error message: {e}')
-            print('Run `graph list` or see help for how to list the ports.')
+            rprint(f'\nSerial port error: {type(e).__name__}')
+            rprint(f'Error message: {e}')
+            rprint('Run `graph list` or see help for how to list the ports.')
             return
 
         self._host_static_data = context.host_static_data()
@@ -94,8 +94,8 @@ class StreamProcessor:
                 self._process_doc(doc)
 
         except serial.SerialException as e:
-            print(f'Serial port error: {type(e).__name__}')
-            print(f'  with message: {e}')  # noqa:
+            rprint(f'Serial port error: {type(e).__name__}')
+            rprint(f'  with message: {e}')
 
         finally:
             util.close_log(self._log)
@@ -109,7 +109,7 @@ class StreamProcessor:
         # Could take an image file name as an argument
 
         # Get file stem for output graph
-        self._file_stem = path.rstrip('.json')
+        self._file_stem = path.removesuffix('.json')
 
         try:
             with pathlib.Path(path).open(mode='rb') as file:
@@ -210,7 +210,7 @@ class StreamProcessor:
         self._log = util.new_log_and_close_old(self._log, 'latest')
 
         # Build the new doc
-        new_doc = {'type': 'pre_start'}
+        new_doc: dict[str, Any] = {'type': 'pre_start'}
         new_doc['host_static'] = self._host_static_data
         new_doc['user_input'] = self._user_input
         new_doc['host_dynamic'] = context.host_dynamic_data()
@@ -222,7 +222,7 @@ class StreamProcessor:
 
     def _post_end_create_new_doc(self) -> Mapping[str, Any]:
         """Return new doc with CPU use during trial."""
-        new_doc = {'type': 'post_end'}
+        new_doc: dict[str, Any] = {'type': 'post_end'}
         new_doc['cpu_percent_during'] = context.cpu_percent_since_last_call()
         return new_doc
 
