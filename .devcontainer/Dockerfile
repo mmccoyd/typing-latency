@@ -46,6 +46,10 @@ rm -rf /var/lib/apt/lists/*
 ln -s "$(which fdfind)" /usr/local/bin/fd
 EOF
 
+# Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 outbound is blocked.
+# Without this, tools like uv pick IPv6 from DNS and time out.
+RUN echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
+
 # Persist shell history. /commandhistory is mounted as a named volume in devcontainer.json
 # so history survives container rebuilds.
 RUN mkdir /commandhistory \
