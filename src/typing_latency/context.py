@@ -93,8 +93,8 @@ def now_local_str() -> str:
     return datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
 
 
-def cpu_percent_since_last_call() -> list[float]:
-    """Return CPU load percentage per CPU, in percent since last call)."""
+def cpu_percent_since_last_call() -> float:
+    """Return average CPU load percentage, in percent since last call."""
     return psutil.cpu_percent(percpu=False)
 
 
