@@ -37,14 +37,18 @@ uv run graph file path/to/log.json      # Graph a saved log file
 # Development (require --group dev)
 uv run --group dev ruff check src/      # Lint
 uv run --group dev ruff format src/     # Format
-uv run --group dev mypy src/            # Type check
+uv run --group dev ty check src/        # Type check (fast, Rust-based)
+uv run --group dev mypy src/            # Type check (strict, second opinion)
 uv run --group dev pytest               # Run tests
 ```
 
 ## Code Style
 
 - **Formatter/linter**: Ruff (line length 80, single quotes); config in `pyproject.toml`
-- **Type checking**: mypy (strict mode, config in `mypy.ini`) + ty
+- **Type checking**: `ty` (Astral, Rust-based, fast) + `mypy` (strict mode, `mypy.ini`)
+  - `ty` and `mypy` are the CLI tools; they catch different things — run both
+  - VSCode uses Pylance (pyright-based) for inline checking; pyright is not installed
+    separately because the Python package requires Node.js (not in the container)
 - **All public functions need type annotations** (Ruff ANN rules enforced)
 - **No `print()` in production code** — use logging (Ruff T20 enforced)
 - **Pathlib preferred** over `os.path` (Ruff PTH enforced)
