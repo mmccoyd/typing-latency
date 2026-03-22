@@ -2,7 +2,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-# See FIREWALL.md for rationale behind each design decision.
+# See FIREWALL.md for rule reference; FIREWALL_HARDENING_WHY.md for design rationale.
 
 # --- Failsafe: lock down on any unhandled error ---
 cleanup_on_error() {
