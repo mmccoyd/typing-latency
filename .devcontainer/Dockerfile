@@ -21,7 +21,7 @@ apt-get update
 
 # Shell and basic tools
 apt-get install -y --no-install-recommends \
-  curl wget ca-certificates less git procps sudo tzdata \
+  curl wget ca-certificates less git procps sudo tzdata locales \
   zsh fzf man-db unzip gnupg2 jq \
   nano vim ripgrep fd-find gh
 
@@ -44,6 +44,10 @@ rm -rf /var/lib/apt/lists/*
 
 # Debian packages fd-find as fdfind to avoid a name conflict
 ln -s "$(which fdfind)" /usr/local/bin/fd
+
+# Generate locale so bash doesn't warn on every invocation
+sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+locale-gen
 EOF
 
 # Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 outbound is blocked.
