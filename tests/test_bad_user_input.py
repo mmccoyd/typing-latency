@@ -1,8 +1,9 @@
 """Test bad serial and log file names."""
 
+import shutil
 import subprocess
 
-UV_PATH = '/usr/local/bin/uv'
+UV_PATH = shutil.which('uv') or 'uv'
 
 
 def test_bad_serial_port_name() -> None:

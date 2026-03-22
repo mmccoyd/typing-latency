@@ -5,7 +5,7 @@ import pathlib
 import shutil
 import subprocess
 
-UV_PATH = '/usr/local/bin/uv'
+UV_PATH = shutil.which('uv') or 'uv'
 PROJ_ROOT = pathlib.Path(__file__).parent.parent
 INPUT_LOG_PATH = PROJ_ROOT / 'tests/data' / 'simple_log'
 INPUT_LOG_FILE = 'simple_log.json'

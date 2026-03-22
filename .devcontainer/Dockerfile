@@ -86,7 +86,7 @@ ENV SHELL=/bin/zsh
 ENV EDITOR=vim
 ENV VISUAL=vim
 
-# Default powerline10k theme
+# Default zsh powerline10k theme
 RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/v${ZSH_IN_DOCKER_VERSION}/zsh-in-docker.sh)" -- \
   -p git \
   -p fzf \
@@ -110,6 +110,13 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 # trust model of the astral.sh installer. --break-system-packages is required on
 # Bookworm (PEP 668) even for --user installs; safe in a container context.
 RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
+
+# Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
+# --no-install-project skips building the project package itself (src/ not in image).
+COPY --chown=dev:dev pyproject.toml uv.lock /tmp/py-warmup/
+RUN cd /tmp/py-warmup && \
+    uv sync --frozen --group dev --no-install-project && \
+    rm -rf /tmp/py-warmup
 
 # Install PlatformIO and pre-warm ~/.platformio/ for native builds.
 # Runs at image build time before the runtime firewall starts.
@@ -140,7 +147,7 @@ ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 RUN date -Iseconds > /home/dev/.container-build-date
 
 # Copy and set up firewall script
-COPY init-firewall.sh /usr/local/bin/
+COPY .devcontainer/init-firewall.sh /usr/local/bin/
 USER root
 RUN chmod +x /usr/local/bin/init-firewall.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
