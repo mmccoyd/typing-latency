@@ -79,9 +79,9 @@ class HostDynamic(TypedDict):
 def _build_uptime_str() -> str:
     """Build uptime string, e.g. '5d 4h 23m'."""
     boot_time_seconds = psutil.boot_time()
-    boot_time = datetime.datetime.fromtimestamp(boot_time_seconds)
-    now = datetime.datetime.now()
-    uptime = now - boot_time
+    boot_time = datetime.datetime.fromtimestamp(boot_time_seconds)  # noqa: DTZ006
+    now = datetime.datetime.now()  # noqa: DTZ005
+    uptime = now - boot_time  # local times only; tz irrelevant for duration
     days, rem = divmod(uptime.total_seconds(), 86400)
     hours, rem = divmod(rem, 3600)
     minutes, _ = divmod(rem, 60)
