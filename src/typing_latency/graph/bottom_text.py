@@ -71,7 +71,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.Chart:
 
     # Data: line 4
     uptime = f'{static["uptime"]}' if static is not None else '---'
-    cores = f'{static["cpus_logical"]}' if static is not None else '---'
+    cores = f'{static["cpus_logical"] or "---"}' if static is not None else '---'
     cpu_ghz = (
         f'@ {dynamic["cpu_freq"]["max"] / 1000.0:.1f} GHz' if dynamic else '---'
     )

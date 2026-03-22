@@ -40,12 +40,12 @@ class HostStatic(TypedDict):
     """Time data was retrieved, e.g. '2026-01-01-142530'."""
     cpu_arch: str
     """CPU architecture, e.g. 'X86_64', 'ARM_9'"""
-    cpus_logical: int
-    """Number of logical CPU cores, e.g. 8."""
+    cpus_logical: int | None
+    """Number of logical CPU cores, e.g. 8. None if psutil cannot determine."""
     cpu_brand_raw: str
     """CPU brand string, e.g. 'Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz'."""
-    cpus_physical: int
-    """Number of physical CPU cores, e.g. 4."""
+    cpus_physical: int | None
+    """Number of physical CPU cores, e.g. 4. None if psutil cannot determine."""
     memory_total_gb: int
     """Total memory in GB, e.g. 16."""
     uptime: str
@@ -125,6 +125,6 @@ def host_dynamic_data() -> HostDynamic:
         time=now_local_str(),
         cpu_freq=psutil.cpu_freq()._asdict(),
         memory_used_percent=psutil.virtual_memory().percent,
-        load_one_minute=(psutil.getloadavg()[0] / psutil.cpu_count()),
+        load_one_minute=(psutil.getloadavg()[0] / (psutil.cpu_count() or 1)),
         cpu_percent=psutil.cpu_percent(interval=0.1),
     )
