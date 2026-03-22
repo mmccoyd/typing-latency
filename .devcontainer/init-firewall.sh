@@ -113,7 +113,6 @@ for domain in \
     "statsig.com" \
     "marketplace.visualstudio.com" \
     "vscode.blob.core.windows.net" \
-    "update.code.visualstudio.com" \
     "pypi.org" \
     "files.pythonhosted.org"; do
     echo "Resolving $domain..."

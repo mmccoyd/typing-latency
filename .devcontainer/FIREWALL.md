@@ -66,6 +66,11 @@ GitHub is handled separately: IP ranges are fetched from `https://api.github.com
 (`.web`, `.api`, `.git` ranges) and added as CIDRs via `aggregate`. A cache at
 `/tmp/github-meta-cache.json` is used if the API is unreachable (e.g. rate limited).
 
+**Omitted: `update.code.visualstudio.com`** — present in the Anthropic upstream default but
+excluded here. VS Code updates are managed by the host; the container server does not need
+to reach the update endpoint. The domain also has TTL 0 (Azure Front Door) making DNS
+resolution unreliable at container startup, which caused spurious firewall failures.
+
 Non-GitHub domains are resolved at startup via `dig` and added as /24 CIDR blocks.
 This handles CDN rotation within the same provider block without requiring a refetch.
 
