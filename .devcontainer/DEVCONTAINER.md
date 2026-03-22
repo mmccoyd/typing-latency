@@ -2,6 +2,13 @@
 
 JSON doesn't allow comments, so this file documents the non-obvious settings.
 
+## Build arguments
+
+Only `TZ` is passed as a build arg — it is host-dependent (`${localEnv:TZ}`, defaulting
+to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `ZSH_IN_DOCKER_VERSION`,
+`GOOGLETEST_VERSION`) are static constants pinned directly in the Dockerfile `ARG`
+declarations, which is the source of truth for them.
+
 ## Build context
 
 `"context": ".."` sets the build context to the repo root (not `.devcontainer/`).
