@@ -121,9 +121,13 @@ RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
 
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
 # --no-install-project skips building the project package itself (src/ not in image).
+# --frozen: use uv.lock exactly as committed — no re-resolution, no network
+# calls to PyPI beyond downloading the pinned packages. uv lock is intentionally
+# omitted: it would re-resolve and discard the result (warmup dir is deleted),
+# and --frozen already fails the build if uv.lock is out of sync with pyproject.toml.
 COPY --chown=dev:dev pyproject.toml uv.lock /tmp/py-warmup/
 RUN cd /tmp/py-warmup && \
-    uv sync --frozen --group dev --no-install-project && \
+    uv sync --frozen --group dev --group docs --no-install-project && \
     rm -rf /tmp/py-warmup
 
 # Install PlatformIO and pre-warm ~/.platformio/ for native builds.
