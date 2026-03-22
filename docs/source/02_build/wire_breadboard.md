@@ -1,6 +1,6 @@
 # Wire breadboard
 
-```{image} /_static/build/tiny_2350_wired_sensor.jpeg
+```{image} /_static/building/tiny_2350_wired_sensor.jpeg
 :class: dark-light
 :width: 500px
 :align: center

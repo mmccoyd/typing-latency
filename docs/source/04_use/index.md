@@ -13,4 +13,5 @@ options
 cursor
 patterns
 context
+issues
 ```
