@@ -1,7 +1,7 @@
 """General utility functions."""
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
-# SPDX-License-identifier: MIT
+# SPDX-License-Identifier: MIT
 import io
 import pathlib
 import shutil

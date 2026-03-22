@@ -105,7 +105,7 @@ class StreamProcessor:
         """Create graph from file with one trial's JSON documents."""
         # Status for current latency experiment trial
         # Add flag to trial of whether to create log file
-        # if from file, name image based on it with exitensian if file exists
+        # if from file, name image based on it with extension if file exists
         # Could take an image file name as an argument
 
         # Get file stem for output graph
