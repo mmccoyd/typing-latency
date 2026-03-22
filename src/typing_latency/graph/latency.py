@@ -5,10 +5,10 @@
 
 import altair as alt
 
-from typing_latency import trial as m_trial
+from typing_latency import data
 
 
-def create_latency_chart(latency: m_trial.Latency) -> alt.Chart:
+def create_latency_chart(latency: data.Latency) -> alt.Chart:
     """Return chart of the latency values with min, median, and max labeled.
 
     Args:

@@ -131,7 +131,7 @@ class StreamProcessor:
             if self._from_serial:
                 doc = self._start_log_get_host_data()
             else:
-                self.set_user_and_host_data(doc)
+                self._set_user_and_host_data(doc)
 
         if doc.get('type') == 'post_end' and self._from_serial:
             doc = self._post_end_create_new_doc()
@@ -226,10 +226,10 @@ class StreamProcessor:
         new_doc['cpu_percent_during'] = context.cpu_percent_since_last_call()
         return new_doc
 
-    def set_user_and_host_data(self, doc: Mapping[str, Any]) -> None:
+    def _set_user_and_host_data(self, doc: Mapping[str, Any]) -> None:
         """Set user and host data from pre_start document.
 
-        These aren't used during file processing, but set for symetry.
+        These are set for symmetry with serial mode but not passed to the graph.
         """
         self._host_static_data = doc.get('host_static', {})
         self._user_input = doc.get('user_input', {})

@@ -3,13 +3,18 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
+from typing import Literal
+
 import altair as alt
 import pyarrow as pa
 
+from typing_latency import context
 from typing_latency import trial as m_trial
 
+_NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
 
-def _prefixed_user_note(context_user: m_trial.context.User, key: str) -> str:
+
+def _prefixed_user_note(context_user: context.User | None, key: _NoteKey) -> str:
     """Return user note prefixed with a pipe if it exists."""
     if context_user is None:
         return ''
