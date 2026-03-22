@@ -1,13 +1,18 @@
 {
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python3",
+    "python.languageServer": "Pylance",
+    "python.analysis.typeCheckingMode": "strict",
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
     "python.testing.pytestArgs": [
         "tests"
     ],
-    "python.languageServer": "None",
-    "python.testing.unittestEnabled": false,
-    "python.testing.pytestEnabled": true,
-    "python.linting.mypyEnabled": true,
-    "python.linting.mypyArgs": ["--config-file", "mypy.ini"],
-    "python.linting.enabled": true,
-    "python.linting.pylintEnabled": false,
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python3"
+
+    // File new lines: exactly one at end, `\n`
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.eol": "\n",
+
+    // JSON: keep extra blank lines
+    "json.format.keepLines": true,
 }
