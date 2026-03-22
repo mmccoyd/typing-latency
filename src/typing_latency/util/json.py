@@ -10,7 +10,7 @@ import textwrap
 from collections.abc import Mapping
 from typing import Any
 
-JSONType = dict | list | str | int | float | bool
+JSONType = dict[str, Any] | list[Any] | str | int | float | bool
 
 logger = logging.getLogger(__name__)
 
