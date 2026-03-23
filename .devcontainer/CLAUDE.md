@@ -11,7 +11,7 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - Base image migrated from `node:20` to `debian:bookworm-slim`; user renamed from `node` to `dev`
 - Claude Code is installed via the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), not `npm install -g`
 - C++ toolchain added: `clang`, `clangd`, `cmake`, `ninja`, `gdb`, `lldb`, `valgrind`, `ccache`, `bear`
-- Python toolchain added: `python3`, `pip`, `venv`, `python3-dev`
+- Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap
 - VSCode extensions configured for clangd, CMake Tools, and Python/Pylance/Black
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
@@ -57,8 +57,8 @@ these docs need updating and suggest the change:
 | Layer | Tools |
 |---|---|
 | Shell | zsh + powerlevel10k, fzf, ripgrep, fd |
-| C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy |
-| Python | python3, pip, venv |
+| C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
+| Python | uv, python3 (system bootstrap) |
 | Git | git, gh, git-delta (side-by-side diffs) |
 | Editor | vim (default), VSCode with clangd + CMake + Python extensions |
 | Network | iptables/ipset firewall, allowlist-only egress |
