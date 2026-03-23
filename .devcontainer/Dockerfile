@@ -6,7 +6,6 @@ ENV TZ="$TZ"
 
 # Pinned tool versions — update here when bumping dependencies
 ARG GIT_DELTA_VERSION=0.18.2
-ARG ZSH_IN_DOCKER_VERSION=1.2.0
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 
@@ -94,17 +93,10 @@ ENV SHELL=/bin/zsh
 ENV EDITOR=vim
 ENV VISUAL=vim
 
-# Default zsh powerline10k theme
-RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/v${ZSH_IN_DOCKER_VERSION}/zsh-in-docker.sh)" -- \
-  -p git \
-  -p fzf \
-  -a "source /usr/share/doc/fzf/examples/key-bindings.zsh" \
-  -a "source /usr/share/doc/fzf/examples/completion.zsh" \
-  -a "export HISTFILE=/commandhistory/.zsh_history" \
-  -a "HISTSIZE=10000" \
-  -a "SAVEHIST=10000" \
-  -a "bindkey -v" \
-  -x
+# Configure zsh: ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
+RUN mkdir -p /home/dev/.config/zsh
+COPY --chown=dev:dev .devcontainer/home_skel/zshenv /home/dev/.zshenv
+COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 
 # Install Claude (native installer, not npm). No checksum verification — the installer
 # content changes with each release, so the trust boundary is HTTPS to claude.ai.

@@ -56,8 +56,7 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
-    "DISABLE_AUTOUPDATER": "1",
-    "POWERLEVEL9K_DISABLE_GITSTATUS": "true"
+    "DISABLE_AUTOUPDATER": "1"
   },
   "remoteEnv": {
     "GIT_AUTHOR_NAME": "${localEnv:GIT_AUTHOR_NAME}",

@@ -56,7 +56,7 @@ these docs need updating and suggest the change:
 
 | Layer | Tools |
 |---|---|
-| Shell | zsh + powerlevel10k, fzf, ripgrep, fd |
+| Shell | zsh, fzf, ripgrep, fd |
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
 | Git | git, gh, git-delta (side-by-side diffs) |

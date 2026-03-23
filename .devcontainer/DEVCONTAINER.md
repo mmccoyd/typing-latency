@@ -5,7 +5,7 @@ JSON doesn't allow comments, so this file documents the non-obvious settings.
 ## Build arguments
 
 Only `TZ` is passed as a build arg — it is host-dependent (`${localEnv:TZ}`, defaulting
-to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `ZSH_IN_DOCKER_VERSION`,
+to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `UV_VERSION`,
 `GOOGLETEST_VERSION`) are static constants pinned directly in the Dockerfile `ARG`
 declarations, which is the source of truth for them.
 
@@ -63,8 +63,6 @@ See `README.md` in this directory for the full note folder setup.
 - `CLAUDE_CONFIG_DIR` — tells Claude Code where its config lives (the mounted volume).
 - `DISABLE_AUTOUPDATER=1` — prevents Claude Code from auto-updating inside the container.
   Rebuild the image to pick up new versions instead.
-- `POWERLEVEL9K_DISABLE_GITSTATUS=true` — disables the git status segment in the
-  Powerlevel10k prompt, which is slow inside a bind-mounted workspace.
 
 ## `remoteEnv`
 
