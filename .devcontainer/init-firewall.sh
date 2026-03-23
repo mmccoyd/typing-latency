@@ -47,11 +47,24 @@ iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A OUTPUT -o lo -j ACCEPT
 
-# DNS outbound (responses handled by ESTABLISHED above)
-iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
+# DNS outbound — restricted to the configured resolver to prevent DNS tunneling.
+# Detect from /etc/resolv.conf; works for both Docker Desktop (192.168.x.x)
+# and Docker Engine (127.0.0.11). Responses handled by ESTABLISHED above.
+DNS_SERVER=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
+if [ -z "$DNS_SERVER" ]; then
+    echo "ERROR: Failed to detect DNS server from /etc/resolv.conf"
+    exit 1
+fi
+if [[ ! "$DNS_SERVER" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+    echo "ERROR: Invalid DNS server IP: $DNS_SERVER"
+    exit 1
+fi
+echo "DNS server detected as: $DNS_SERVER"
+iptables -A OUTPUT -p udp --dport 53 -d "$DNS_SERVER" -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 53 -d "$DNS_SERVER" -j ACCEPT
 
-# SSH outbound
-iptables -A OUTPUT -p tcp --dport 22 -j ACCEPT
+# SSH outbound: covered by the GitHub ipset (.git CIDRs from /meta API).
+# No blanket port-22 rule — that would allow SSH to arbitrary hosts.
 
 # Host / Docker network
 HOST_IP=$(ip route | grep default | cut -d" " -f3)
