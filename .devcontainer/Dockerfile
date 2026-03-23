@@ -20,6 +20,8 @@ RUN groupadd --gid 1000 dev && \
 # All packages in a single layer — one update, grouped installs, one cleanup
 RUN <<EOF
 set -e
+# Slim images strip /usr/share/doc/* — preserve fzf shell integration before apt runs
+echo 'path-include /usr/share/doc/fzf/examples/*' > /etc/dpkg/dpkg.cfg.d/fzf-keep-examples
 apt-get update
 
 # Shell and basic tools

@@ -17,8 +17,8 @@ bindkey -v
 export KEYTIMEOUT=2
 
 # fzf key bindings (Ctrl-R history, Ctrl-T file) and tab completion
-source /usr/share/doc/fzf/examples/key-bindings.zsh
-source /usr/share/doc/fzf/examples/completion.zsh
+[[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+[[ -f /usr/share/doc/fzf/examples/completion.zsh ]]   && source /usr/share/doc/fzf/examples/completion.zsh
 
 # Prompt: path + git branch
 autoload -Uz vcs_info
