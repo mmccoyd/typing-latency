@@ -25,9 +25,10 @@ than per-IP rules that break on CDN rotation).
 2. **IPv6 locked down** — all IPv6 traffic dropped except loopback. The allowlist is
    IPv4-only.
 3. **IPv4 filter and mangle tables flushed** — NAT table is left alone so Docker's
-   internal DNS (`127.0.0.11`) keeps working.
+   internal DNS NAT rules keep working.
 4. **DROP policies set immediately** — chains default to DROP right after the flush.
-5. **Base rules added** — ESTABLISHED/RELATED, loopback, DNS out, SSH out, host network.
+5. **Base rules added** — ESTABLISHED/RELATED, loopback, DNS out (restricted to
+   configured resolver), host network. No blanket SSH rule — covered by GitHub ipset.
 6. **Temporary HTTPS rule added** — allows outbound port 443 while the allowlist is built
    (needed to fetch GitHub IP ranges).
 7. **ipset populated** — GitHub CIDRs from their `/meta` API (with cache fallback), plus
@@ -43,11 +44,16 @@ than per-IP rules that break on CDN rotation).
 |-----------|----------|-------|--------|---------|
 | IN + OUT  | any      | state ESTABLISHED,RELATED | ACCEPT | Return traffic for connections we initiated |
 | IN + OUT  | any      | interface lo | ACCEPT | Loopback |
-| OUT       | UDP      | dport 53 | ACCEPT | DNS queries outbound |
-| OUT       | TCP      | dport 22 | ACCEPT | SSH outbound (git over SSH, etc.) |
+| OUT       | UDP+TCP  | dport 53, dst = configured resolver | ACCEPT | DNS queries outbound (resolver detected from /etc/resolv.conf) |
 | IN + OUT  | any      | src/dst host network /24 | ACCEPT | Docker host and bridge network |
 | OUT       | any      | dst in allowed-domains ipset | ACCEPT | Allowlisted services |
 | OUT       | any      | (default) | REJECT icmp-admin-prohibited | Everything else |
+
+SSH outbound (port 22) has no dedicated rule. `git@github.com` is reachable because
+GitHub's SSH IPs are included in the `allowed-domains` ipset via the `.git` CIDRs
+from the `/meta` API. There is no blanket port-22 rule — that would permit SSH to
+arbitrary hosts. Note: `openssh-client` is not installed by default; add it to the
+Dockerfile if SSH git remotes are needed.
 
 ## Domain allowlist
 

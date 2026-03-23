@@ -34,7 +34,7 @@ The firewall prevents Claude Code and other sandboxed processes from making unau
 
 **Why the original did it the other way:** Anthropic's script flushed all tables (filter, nat, mangle) for a clean slate, then restored Docker's internal DNS NAT rules by capturing them with `iptables-save`, parsing the output, and replaying it through `xargs -L 1 iptables -t nat`. This works because `iptables-save` has a well-defined output format and Docker's DNS rules are simple (no special characters).
 
-**Why we changed it:** The save/restore dance is unnecessary complexity. This script never adds NAT rules — the only NAT rules in the container are Docker's DNS entries (routing DNS queries to `127.0.0.11`). By simply not flushing the NAT table, Docker's rules remain intact with zero risk of replay failure. If a future version of the script needs to add NAT rules, the flush can be reintroduced with the save/restore logic.
+**Why we changed it:** The save/restore dance is unnecessary complexity. This script never adds NAT rules — the only NAT rules in the container are Docker's DNS NAT entries. By simply not flushing the NAT table, Docker's rules remain intact with zero risk of replay failure. If a future version of the script needs to add NAT rules, the flush can be reintroduced with the save/restore logic.
 
 ### Rule ordering (ESTABLISHED,RELATED first)
 
@@ -81,6 +81,38 @@ The firewall prevents Claude Code and other sandboxed processes from making unau
 **What changed:** A temporary `OUTPUT -p tcp --dport 443 -j ACCEPT` rule is added before domain resolution and deleted afterward.
 
 **Why this is needed:** With DROP policies set immediately after flush (the ERR trap fix), the script itself can't reach the GitHub API or resolve domains over HTTPS without temporary outbound access. This rule is inserted before resolution begins and deleted as soon as the ipset is populated. The window is small and runs during `postStartCommand` before user code executes.
+
+### DNS restriction to configured resolver
+
+**What changed:** DNS outbound (UDP and TCP port 53) is now restricted to the resolver
+address detected from `/etc/resolv.conf`, rather than allowing port 53 to any destination.
+
+**Why the original allowed any destination:** A blanket `--dport 53` rule is the simplest
+approach and works for all Docker configurations without needing to inspect the container's
+network setup.
+
+**Why we restricted it:** An unrestricted port-53 rule is a DNS tunneling vector — an
+attacker with code execution could exfiltrate data by encoding it in DNS queries to an
+attacker-controlled resolver. Restricting to the configured resolver closes this without
+affecting normal operation. The resolver is detected dynamically (`awk '/^nameserver/'
+/etc/resolv.conf`) rather than hardcoded, so it works for both Docker Desktop
+(`192.168.x.x`) and Docker Engine (`127.0.0.11`). Both UDP and TCP port 53 are allowed —
+TCP is needed for large DNS responses (DNSSEC, large zone replies).
+
+### SSH blanket rule removal
+
+**What changed:** Removed the unconditional `OUTPUT -p tcp --dport 22 -j ACCEPT` rule.
+
+**Why the original had it:** SSH access to GitHub (`git@github.com`) is a common workflow.
+A blanket port-22 rule is the simplest way to enable it.
+
+**Why we removed it:** A blanket port-22 rule allows SSH to *any* host — not just GitHub.
+This is an unnecessary exfiltration vector (SSH can tunnel arbitrary data). GitHub's SSH
+IPs are already in the `allowed-domains` ipset via the `.git` CIDR ranges from the
+`/meta` API, so `git@github.com` works without the blanket rule. Additionally,
+`openssh-client` is not installed in this image, so the rule was never functional anyway.
+If SSH git remotes are ever needed, add `openssh-client` to the Dockerfile; the firewall
+already covers GitHub SSH destinations.
 
 ## What we kept unchanged
 
