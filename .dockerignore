@@ -1,0 +1,17 @@
+# Exclude everything by default, then whitelist what the Dockerfile needs.
+# The build context is the repo root ("context": "..") so the Docker daemon
+# receives these files when building — keep it minimal.
+
+**
+
+# Dockerfile and scripts
+!.devcontainer/Dockerfile
+!.devcontainer/init-firewall.sh
+
+# Zsh home skel
+!.devcontainer/home_skel/zshenv
+!.devcontainer/home_skel/zshrc
+
+# Python dependency files (needed for py-warmup COPY)
+!pyproject.toml
+!uv.lock
