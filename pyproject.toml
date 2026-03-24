@@ -7,11 +7,12 @@ authors = [
     { name = "Michael McCoyd", email = "4062658+mmccoyd@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE.txt"]
 classifiers = [
     "Framework :: AsyncIO",
     "Topic :: Scientific/Engineering :: Human Machine Interfaces",
     "Development Status :: 3 - Alpha",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Environment :: Console",
@@ -36,7 +37,7 @@ dependencies = [
 graph = "typing_latency.cli:app"
 
 [build-system]
-requires = ["uv_build>=0.9.18,<0.10.0"]
+requires = ["uv_build>=0.10.12,<0.11.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
