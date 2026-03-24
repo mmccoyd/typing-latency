@@ -10,7 +10,7 @@ The
 ## Cleaner 100 Hz examples
 
 Most laptop screens have a 60 Hz refresh interval as seen in the
-[basic use](../04_use/using) description.
+[basic use](../04_use/basic) description.
 But a 100 Hz refresh interval allows us to illustrate two things.
 
 First, the shorter monitor refresh interval 
