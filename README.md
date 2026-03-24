@@ -30,45 +30,42 @@ appear as a physical brightness change on screen in your editor.
 
 ## AI use disclosure
 
-This Typing Latency Tester was developed with assistance from AI tools.
-The content has been reviewed and edited by a human,
-so far strongly reviewed.
+AI tools were used in developing this.
+Primarily as assistants, not as the main developer.
+Parts with heavy AI creation are checked in as Co-developed-by
+the AI.
+The AI content has been reviewed and edited by a human developer.
 
-Various AI tools were used to assist in creating it
-or in some cases create entire sub parts,
-though with full human review.
-Parts with heavy AI creation are checked in as Co-developed
-by the AI.
+Beyond creating a useful tool,
+a goal was to refresh C++ skills and explore AI co-development.
+Thus, the progression from doing it bare to doing it with an AI.
 
-Beyond creating a tool to measure what many of us do every day,
-a goal of this was to refresh my C++ skills
-and explore AI co-development.
-Hence the light and then integrated
-AI assistance progression in the development.
+### Initial: No AI or light GPT-5 mini
 
-### Web AI search
+The initial versions were written equally with no AI in Neovim
+and with GPT-5 mini in VSCode,
+through v0.1.0-alpha.6.
 
-Web based AI search with Gemini 3 has helped throughout
-with queries such as:
-"How to do X in Altair" or "What are current JSON parsing options".
+GPT-5 mini assisted with:
 
-### Initial development: No AI or light GPT-5 mini use
-
-The initial versions of this, through v0.1.0-alpha.6,
-were written equally with no AI in Neovim
-and with the default AI integration of GPT-5 mini within VSCode.
-
-Within VSCode, GPT-5 mini assisted with:
-
--   Small in-line suggestions, usually of what I was about to type.
+-   Small in-line suggestions, usually of what we were about to type.
 -   Occasionally broader replacement of variable names such as when
     converting a function with arguments into a member function
     using self.
 -   Auto documentation lists for data schemas.
 -   Debugging editor configuration and build setup for libraries.
 
-### Post v0.1.0-alpha.6: Claude Code assistance and features.
+### Current: Claude Code assistance and features
 
-In the next phase we intend to explore Claude Code use
-for review and for small feature creation.
-But with strong human review.
+We currently use Claude Code for small tasks, review,
+and phased small feature creation.
+The use is co-development with strong human action, guidance, and review,
+not a setup for orchestrated multi-agent auto generation.
+
+### Web AI search
+
+Web based AI search with Gemini 3 has helped throughout
+with queries such as:
+"How to do X in Altair" or "What are current JSON parsing options."
+As have NotebookLM and Perplexity.
+
