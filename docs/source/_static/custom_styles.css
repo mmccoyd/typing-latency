@@ -16,7 +16,15 @@
     border: 1px solid #005500;
 }
 
-/* Remove border from grid items for images */
+/* Remove border and background from grid cards used for images,
+ * so the card blends into the page in both light and dark mode.
+ * Without this the card body below the image is a different shade
+ * than the page background, which is visible when cards are different heights. */
 .sd-card {
     border: none !important;
+    background-color: transparent !important;
+}
+
+.sd-card .sd-card-body {
+    background-color: transparent !important;
 }
