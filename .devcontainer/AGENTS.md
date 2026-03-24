@@ -89,7 +89,8 @@ these docs need updating and suggest the change:
 
 | Doc | Describes |
 |-----|-----------|
-| `DEVCONTAINER.md` | `devcontainer.json` non-obvious settings |
+| `README.md` | developer orientation — workspace layout, notes folder setup |
+| `DEVCONTAINER.md` | `devcontainer.json` settings reference |
 | `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, startup sequence |
 | `FIREWALL_HARDENING_WHY.md` | design rationale vs Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |
