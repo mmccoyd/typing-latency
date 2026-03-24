@@ -1,0 +1,175 @@
+# System overview: typing latency tester — front view
+# Render: pikchr --svg-only system_overview.pikchr > system_overview.svg
+#
+# Logical connections (see notes.md Level 1):
+#
+# Physical (solid lines):
+#  1. Tester -> USB cable       : keystrokes →       (USB HID)
+#  2. Tester -> USB cable       : test results →     (USB CDC serial)
+#  3. Sensor -> Tester          : ← brightness       (wire, analog signal)
+#  4. Screen -> Sensor          : brightness →        (light, not electrical)
+# 10. GPU -> Screen             : display cable
+#
+# USB cable is a standalone physical object — not inside tester or computer.
+#
+# Internal (dashed lines):
+#  5. USB cable -> Editor       : keystrokes routed by OS
+#  6. USB cable -> Graph util   : serial port read by utility
+#  7. Editor -> GPU             : rendered text
+#  8. Graph util -> GPU         : rendered graph
+#  9. Graph util -> Local files : .json .svg
+#
+# 3 is a wire — no arrow (physical), signal flows sensor→tester.
+# 4 is light — dotted line (not electrical).
+
+# -------------------------------------------------------------------
+# Colors
+# -------------------------------------------------------------------
+
+clr_screen_fill    = 0xf8f8f0
+clr_screen_stroke  = 0x888866
+clr_window_fill    = 0xffffff
+clr_window_stroke  = 0xaaaaaa
+clr_tester_fill    = 0xe8f0e8
+clr_tester_stroke  = 0x446644
+clr_sensor_fill    = 0xfff8e0
+clr_sensor_stroke  = 0xaa8800
+clr_computer_fill  = 0xe8e8f0
+clr_computer_stroke = 0x444466
+clr_software_fill  = 0xd8d8e8
+clr_software_stroke = 0x666688
+clr_gpu_fill       = 0xd0d0dc
+clr_gpu_stroke     = 0x555577
+clr_usb_fill       = 0xf4f4f4
+clr_usb_stroke     = 0x446644
+clr_output_fill    = 0xf0f0f0
+clr_output_stroke  = 0x888888
+clr_keystroke      = 0x4466aa
+clr_result         = 0x886644
+
+# -------------------------------------------------------------------
+# Screen (top right)
+# -------------------------------------------------------------------
+
+Screen: box width 3.6 height 2.0 rad 0.08 fill clr_screen_fill \
+    color clr_screen_stroke at (4.2, 2.8)
+"Screen" bold at 0.15 below Screen.n
+
+Editor: box width 1.4 height 1.0 rad 0.04 fill clr_window_fill \
+    color clr_window_stroke at (3.6, 2.6)
+"Text editor" at 0.08 below Editor.n
+"text. ###" ljust at 0.15 above Editor.s
+
+Graph: box width 1.2 height 1.0 rad 0.04 fill clr_window_fill \
+    color clr_window_stroke at (5.0, 2.6)
+"Graph" at 0.08 below Graph.n
+
+# -------------------------------------------------------------------
+# Connection 4: Screen -> Sensor (light, dotted — not electrical)
+# -------------------------------------------------------------------
+
+Sensor: oval width 0.7 height 0.5 fill clr_sensor_fill \
+    color clr_sensor_stroke at (1.2, Screen.w.y)
+"sensor" at Sensor
+
+arrow dotted color clr_sensor_stroke from Screen.w to Sensor.e
+"light" at 0.12 above last arrow color clr_sensor_stroke
+
+# -------------------------------------------------------------------
+# Tester (left side)
+# -------------------------------------------------------------------
+
+Tester: box width 1.2 height 1.4 rad 0.08 fill clr_tester_fill \
+    color clr_tester_stroke at (0.6, 1.2)
+"Tester" bold at 0.15 below Tester.n
+"RP2040 / RP2350" at 0.12 below last text
+
+"Button: [Test]" ljust at (Tester.w.x + 0.08, Tester.y)
+"Button: [Pattern]" ljust at 0.22 below last text
+"Button: [Hz]" ljust at 0.22 below last text
+
+# -------------------------------------------------------------------
+# Connection 3: Sensor -> Tester (brightness signal over wire)
+# Wire goes tester→sensor physically, signal flows sensor→tester.
+# Route: sensor left, left to above tester, then down to tester top.
+# -------------------------------------------------------------------
+
+line color clr_sensor_stroke from Sensor.w left until even with Tester.n
+arrow color clr_sensor_stroke from last line.end down to Tester.n
+
+# -------------------------------------------------------------------
+# USB cable (standalone, between tester and computer)
+# -------------------------------------------------------------------
+
+USBCable: box width 1.4 height 0.7 rad 0.1 fill clr_usb_fill \
+    color clr_usb_stroke thick at (Tester.x, -0.2)
+"USB cable" bold at 0.08 below USBCable.n
+"keystrokes →" at (USBCable.x, USBCable.y + 0.05)
+"test results →" at (USBCable.x, USBCable.y - 0.18)
+
+# -------------------------------------------------------------------
+# Computer (below screen, right side)
+# -------------------------------------------------------------------
+
+Computer: box width 3.2 height 2.4 rad 0.08 fill clr_computer_fill \
+    color clr_computer_stroke at (4.2, -0.2)
+"Computer" bold at (Computer.nw.x + 0.5, Computer.nw.y - 0.15)
+
+# Connections 1+2: Tester bottom to USB cable top
+arrow color clr_usb_stroke thick from Tester.s to USBCable.n
+
+# USB cable right side to Computer left wall
+arrow color clr_usb_stroke thick from USBCable.e to Computer.w
+
+# Connection 5: USB -> Editor (internal, dashed)
+EdProc: box width 1.0 height 0.5 rad 0.04 fill clr_software_fill \
+    color clr_software_stroke at (4.1, 0.3)
+"editor" at EdProc
+
+# Connection 6: USB -> Graph utility (internal, dashed)
+GraphUtil: box width 1.2 height 0.5 rad 0.04 fill clr_software_fill \
+    color clr_software_stroke at (5.0, -0.4)
+"graph & log" at GraphUtil
+
+# Graphics card (inside computer, above software)
+GPU: box width 2.8 height 0.4 rad 0.04 fill clr_gpu_fill \
+    color clr_gpu_stroke at (Computer.x, 1.1)
+"graphics" at GPU
+
+# Connection 7: Editor -> GPU (internal)
+arrow dashed color clr_keystroke from EdProc.n to (EdProc.x, GPU.s.y)
+
+# Connection 8: Graph util -> GPU (internal)
+arrow dashed color clr_result from GraphUtil.n to (GraphUtil.x, GPU.s.y)
+
+# Connection 10: GPU -> Screen (single physical connection: display cable)
+arrow color clr_gpu_stroke thick from GPU.n to Screen.s
+
+# USB cable routes into computer to editor (connection 5)
+arrow dashed color clr_keystroke from (Computer.w.x, EdProc.y) to EdProc.w
+"keystrokes" at 0.12 below last arrow color clr_keystroke
+
+# USB cable routes into computer to graph util (connection 6)
+arrow dashed color clr_result from (Computer.w.x, GraphUtil.y) to GraphUtil.w
+"test results" at 0.12 below last arrow color clr_result
+
+# -------------------------------------------------------------------
+# Connection 9: Graph utility -> Local files
+# -------------------------------------------------------------------
+
+Output: box width 0.9 height 0.5 rad 0.04 fill clr_output_fill \
+    color clr_output_stroke at (GraphUtil.x, GraphUtil.y - 0.7)
+".json .svg" at Output
+
+arrow dashed color clr_result from GraphUtil.s to Output.n
+
+# -------------------------------------------------------------------
+# Key
+# -------------------------------------------------------------------
+
+text "Keystrokes: typed test patterns, over USB HID" ljust \
+    at (0.2, -1.7)
+text "Test results: brightness + timing data, over USB CDC (serial port)" \
+    ljust at 0.2 below last text
+text "Light: sensor reads screen brightness (not an electrical connection)" \
+    ljust at 0.2 below last text
