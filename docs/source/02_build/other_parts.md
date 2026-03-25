@@ -14,6 +14,10 @@ short of needing expert-level sensor performance.
 A cylindrical sensor that heat shrink tubing fits over makes
     creating the light shield much easier.
 
+We've used the HW5P-1 photo-transistor with a 2 μs rise and fall time.
+It has a nice response time, but any sub millisecond response
+would likely work fine, it does add a small amount to the latency.
+
 The faster photodiodes are much faster than needed.
 Normal LEDs can sense light, but their signal is weak,
 so they're not a good choice for the tester.

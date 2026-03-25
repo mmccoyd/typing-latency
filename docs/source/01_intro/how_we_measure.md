@@ -8,11 +8,11 @@ the starting cursor location and _text A_
 to
 (B) a new cursor location and text _B_,
 using a light _sensor_ over the expected change area.
-An example would be using backspace to delete the '#'
-in A: '#▏' to get to B: '▏'.
+An example of going from A to B would be using backspace to delete the '#'
+in  '#▏' to get to '▏'.
 
-The changes are made on one screen line,
-but the side to side alignment between the A and B
+The changes are made on one screen line.
+But the side to side alignment between the A and B
 versions and the sensor location
 might be illustrated by the lines below,
 where A has '#' which is deleted to get to B.
@@ -27,8 +27,7 @@ In your editor or text field.
 ```
 
 Deleting text is less intuitive from A to B than adding it,
-but it has explanation advantages later.
-Certainly typing might add or delete text.
+but typing might add or delete text.
 
 The separate views of A and B below may help,
 and there are more examples of A-to-B patterns
@@ -131,20 +130,4 @@ helps with a human check that
 the summary report doesn't include bad readings.
 Those can happen from either sensor movement or noise.
 The graphing utility also logs the serial port data to disk.
-
-## Tester controls
-
-The main microcontroller button starts a test;
-the second cycles through various _AB pattern_ choices
-—useful for different cursor, brightness, or font sizes;
-while the third cycles through assumed monitor refresh rates.
-
-## Hardware
-
-For hardware, we've used
-the HW5P-1 photo-transistor with a 2 μs rise and fall time,
-a light shield made from heat shrink tubing,
-a 47 kΩ resistor,
-and the Pimoroni Tiny 2350 or 2040 with C++ firmware for the tester.
-This is the hardware of the example no-solder setup.
 
