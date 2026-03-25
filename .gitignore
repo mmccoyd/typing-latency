@@ -8,3 +8,10 @@ wheels/
 
 # Python Virtual environments
 .venv
+
+# Vale prose style checker
+# Sync-downloaded style packages are reproducible.
+.vale/styles/*/
+# Vocabulary dir is project-specific and stays in git.
+# And we need at least bare accept and reject files.
+!.vale/styles/config/
