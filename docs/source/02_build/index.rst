@@ -12,7 +12,7 @@ Build
     :link: /_static/parts/parts_pre.png
     :link-alt: The parts spread out unassembled: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, usb cable, wire strippers, and three spools of red, green, and black wire.
 
-    Parts and tools
+    Parts and tool
 
    .. grid-item-card::
     :margin: 0

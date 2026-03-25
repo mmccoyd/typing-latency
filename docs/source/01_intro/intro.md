@@ -1,7 +1,7 @@
 # Introduction
 
 Typing is a core way we interact with our computers
-as part of a more complex cognitive task such as an on-line
+as part of a more complex cognitive task such as on-line
 conversation or crafting a document.
 But typing is a physical sub-task, or should be.
 It has a physical feedback loop with visual confirmation.
@@ -17,8 +17,8 @@ Your brain can move on.
 If the feedback loop works well,
 the typing can become and stay automatic.
 If it takes a long time for the key you pressed to get to the screen
-or that time varying too much,
-typing being and staying an automatic sub-task is much harder.
+or if that time varies too much,
+it is much harder for typing to become and stay an automatic sub-task.
 
 If you worry your keyboard isn't responding right
 or is very slow, you're no longer thinking about what you were working on.
@@ -31,11 +31,11 @@ The Typing Latency Tester
 measures most of the latency between you pressing a key 
 and the screen brightness under the light sensor changing,
 as photons that it or you can see.
-Hopefully from the key you typed in the real typing case.
 It types a quick summary report
 and a Python utility app can create a better summary
 and a very detailed look at the time vs brightness. 
-It is easy to make from a few parts and a wire stripper and easy to use.
+It's straight forward to build from a few parts and a wire stripper,
+and easy to use.
 The tester makes it easier to see if your system's typing lag has
 changed, is long, or how it varies.
 It doesn't resolve the latency, but it accurately measures and reports it,

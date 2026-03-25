@@ -5,7 +5,7 @@ Typing Latency Tester
 
 Typing on a computer is a large part of many people's day.
 But sometimes the characters we type take longer to show on screen
-than we expect or feels responsive.
+than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.
 This tester measures most of the latency between you pressing a key 
