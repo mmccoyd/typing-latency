@@ -7,9 +7,9 @@
 :alt: The breadboard fully wired.
 ```
 
-The QT Py RP2040 have the same pin layout as the XIAO
-but good buttons and pin labels, more flash memory, and a STEMA-QT connector.
-The later two don't matter for the latency tester,
+The QT Py RP2040 has the same pin layout as the XIAO
+but with good buttons and pin labels, more flash memory, and a STEMMA-QT connector.
+The latter two don't matter for the latency tester,
 but are good for broader usability.
 
 For embedded development,
@@ -29,7 +29,7 @@ The QT Py can use the same physical wiring layout as the XIAO boards,
 though the internal 2040 pins used differ.
 
 -   Left:
-    -   Analog A2: 3th pin down - sensor return lead (short)
+    -   Analog A2: 3rd pin down - sensor return lead (short)
 -   Right: 
     -   Ground: 2nd pin down
     -   Power 3v: 3rd pin down - sensor power lead (long)

@@ -14,9 +14,9 @@ Most applications have a preferences item to set a non-blinking cursor style.
 Below are options for a few terminals and editors.
 
 
-## OS X
+## macOS
 
-In the OS X Terminal,
+In the macOS Terminal,
 use `printf` to change to a solid cursor.
 To restore to a blinking cursor, use the matching odd values.
 

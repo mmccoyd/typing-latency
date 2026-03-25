@@ -34,7 +34,7 @@ So quantifying the latency is useful.
 
 The tester
 measures
-a computer's input-to photon system latency
+a computer's input-to-photon system latency
 between
 a microcontroller, acting as a keyboard,
 starting to queue a key press for USB

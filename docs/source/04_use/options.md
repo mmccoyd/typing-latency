@@ -11,7 +11,7 @@ see [adding context](./context.md).
 
 Sometimes the default test pattern isn't the best for the circumstances
 or the cursor type.
-The second tester button on the tester cycles though alternate test patterns,
+The second tester button cycles through alternate test patterns,
 typing the name of each new one as it is selected.
 
 ## Change assumed monitor refresh rate

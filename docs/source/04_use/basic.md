@@ -45,7 +45,7 @@ It will be registered as a human interface device (HID) keyboard.
 This means that what the tester sends over HID as
 key strokes will appear where your active cursor is.
 Like a normal keyboard, but running a script on user request.
-The tester won't type anything until you press it's
+The tester won't type anything until you press its
 buttons.
 
 ### If graphing: Pick a folder and listen to the serial port
@@ -60,7 +60,7 @@ cd typing_latency_tester/local_results
 ```
 
 Next you need to connect to the USB serial port data from the tester.
-The graph utility uses that to graph and log the data the tests.
+The graph utility uses that to graph and log the test data.
 
 From within the results folder,
 point `uv` at the project folder `..` and call the `graph list` command.
@@ -119,7 +119,7 @@ For the other cursors, cover where typing would next place a character.
        █   block
        ▁   underscore
 text...▏   bar      <- Sensor goes on this line,
-       ^               aligned left to right with the carot.
+       ^               aligned left to right with the caret.
 ```
 
 ```{image} /_static/demo_simple/hardware_use.png

@@ -8,7 +8,7 @@ the starting cursor location and _text A_
 to
 (B) a new cursor location and text _B_,
 using a light _sensor_ over the expected change area.
-An example would using backspace to delete the '#'
+An example would be using backspace to delete the '#'
 in A: '#▏' to get to B: '▏'.
 
 The changes are made on one screen line,
@@ -30,8 +30,8 @@ Deleting text is less intuitive from A to B than adding it,
 but it has explanation advantages later.
 Certainly typing might add or delete text.
 
-The below separate views of A and B may help, 
-and there are more examples of A to B patterns 
+The separate views of A and B below may help,
+and there are more examples of A-to-B patterns
 in <project:../04_use/patterns.md>.
 
 ## Test preparation
@@ -79,7 +79,7 @@ The brightness is over sampled with nine samples per millisecond,
 each 50 microseconds apart over the first part of the millisecond,
 with the tester reporting the median and the median absolute deviation
 (MAD) of those nine.
-The detail graph shows the per millisecond brightness and MAD
+The detail graph shows the per-millisecond brightness and MAD
 for each _AB transition trace_.
 
 The tester considers that B has appeared on screen when the brightness
@@ -128,7 +128,7 @@ using 9 for many in a bin, 1 few, and _ almost none.
  
 The optional detailed graph created from the serial data
 helps with a human check that
-the summary report doesn't include bad reading.
+the summary report doesn't include bad readings.
 Those can happen from either sensor movement or noise.
 The graphing utility also logs the serial port data to disk.
 

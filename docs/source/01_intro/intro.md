@@ -15,7 +15,7 @@ It doesn't include the time from the physical key press
 The tester makes it easier to see if your system's typing lag has
     changed or is long.
 We hope it helps in understanding or resolving the latency or variation,
-    as an aid in maintaining a responsive set of tools
+    as an aid in maintaining a responsive set of tools.
 
 Our goal is to support two use cases.
 

@@ -11,8 +11,8 @@ The next step is to prepare the parts to be as shown.
 
 ## Sensor shield
 
-The goal with the heat shrink is to limit where light is coming from
-and to protect the bare leads from shorts or fingers messing with the
+The goal with the heat shrink is to limit where light comes from
+and to protect the bare leads from shorts or fingers disturbing the
 sensing circuit.
 Tape can be used for this, but the heat shrink is tidier.
 
@@ -58,7 +58,7 @@ uneven length leads sticking out. That is what you want.
 ## Pairing jumper wires
 
 Make more convenient two-pin jumper wires using heat shrink tubing or tape.
-Take two jumper wires and join them at the ends and the middle. 
+Take two jumper wires and join them at the ends and the middle.
 
 To keep straight what wire means what,
 it helps if these are colored something
@@ -91,7 +91,7 @@ to the screen, chain together multiple two-pin jumpers.
 ## Insert sensor leads into jumper wire
 
 Connect the sensor to the jumpers,
-inserting the longer lead into the red power wires
+inserting the longer lead into the red power wire's
 socket.
 
 ## Buttons (tactile switches)
@@ -100,7 +100,7 @@ The buttons will fit into the breadboard much better if their
 leads are straightened out. Use the tip of the wire strippers
 to grip each lead sideways and flatten out the bends it has.
 Then squeeze the two leads together a bit so the ends are about
-.2" apart.
+0.2" apart.
 
 ## Resistor
 
@@ -117,7 +117,7 @@ A handy method for doing that is to:
 -   Strip a little off the wire end, while still attached to the spool
 -   Push that starting end into the board
 -   Lay the wire loosely down to where it should go.
-    Loosely because its easier to shorten a wire than lengthen it.
+    Loosely because it's easier to shorten a wire than lengthen it.
 -   Leave some length after that for stripping the end
 -   Cut the wire
 -   Strip the finishing end

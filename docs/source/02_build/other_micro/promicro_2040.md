@@ -49,10 +49,10 @@ to wire the needed reset button.
 -   Left: 
     -   Ground: 2nd pin down
     -   Reset: 3rd pin down - connect to ground via an extra button
-    -   Power 3v: 4rd pin down
+    -   Power 3v: 4th pin down
     -   Analog A0: 8th pin down
 -   Right
-    -   Ground: 3th pin down
+    -   Ground: 3rd pin down
     -   Button GP3: 6th pin down - Third button
     -   Button GP7: 10th pin down - Second button
     -   Button GP9: 12th (last) pin down - Main button

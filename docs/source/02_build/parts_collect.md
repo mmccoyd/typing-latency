@@ -5,7 +5,7 @@
 :width: 500px
 :align: center
 :class: dark-light
-:alt: The parts from the below parts list, laid out unassembled but close to their final arangement.
+:alt: The parts from the below parts list, laid out unassembled but close to their final arrangement.
 ```
 
 Only a few key components and some wires are needed.
@@ -23,7 +23,7 @@ Adafruit stocks all of the below parts except for the
 pre-soldered variant of the Tiny 2350;
 they do have the pre-soldered Pi Pico 2 if you want a one-shop
 no-solder order.
-For the pre-soldered Tiny 2050, Pimoroni and PiShop seem the options.
+For the pre-soldered Tiny 2350, Pimoroni and PiShop are the options.
 For the other parts, similar versions can be had at various other shops such as
 SparkFun, DigiKey, Mouser, and Amazon.
 

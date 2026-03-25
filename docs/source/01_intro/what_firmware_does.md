@@ -11,19 +11,19 @@ The tester microcontroller firmware:
     When plugged in to a computer USB port,
     the microcontroller gets registered as a 
     Human Interface Device (HID) keyboard.
-    Which means what when the microcontroller sends key press and releases,
+    This means that when the microcontroller sends key presses and releases,
     they get treated like those from any other connected keyboard.
     Which generally means the operating system will send them
     to whatever application has the current text cursor focus.
 -   **Collects brightness with its light sensor**:
     During a test, the brightness seen by the light sensor is recorded,
-    analyzed, and send to the computer.
+    analyzed, and sent to the computer.
 -   **Types repetitive patterns and latency reports**:
     When the microcontroller main tester button is pressed,
     the firmware sends key press and key releases in a way intended to alternate
     between some text A and some text B around the cursor on the current line.
     It also records the brightness over time as seen by its light sensor.
-    The AB patters are described in
+    The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
     `firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
@@ -35,7 +35,7 @@ The tester microcontroller firmware:
     the firmware internally changes the pattern that it will use for the next
     test and types the name of the new pattern.
 -   **Sends brightness vs time data as a serial device over USB**:
-    Over the USB port, it resisters itself as a serial port,
+    Over the USB port, it registers itself as a serial port,
     and after each A B transition it sends a brightness vs
     time log and the latency it judged from it.
     It also sends a starting and a final report for the series of

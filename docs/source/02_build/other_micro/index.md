@@ -1,4 +1,4 @@
-# Recommended Boards
+# Recommended boards
 
 
 ```{toctree}

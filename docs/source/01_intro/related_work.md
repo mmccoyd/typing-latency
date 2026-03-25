@@ -5,10 +5,10 @@
 The closest work is Tristan Hume's
 [keyboard-to-photon latency tester](https://thume.ca/2020/05/20/making-a-latency-tester/).
 They also measure from
-USB events at the microcontroller 
-to the photon brightness changing on screen in an editor.
-Though without ready options to switch the test pattern used
-nor graphing and logging.
+USB events at the microcontroller
+to the photon brightness changing on screen in an editor,
+though without ready options to switch the test pattern used
+or for graphing and logging.
 Their typed output format of minimum, median, maximum, and histogram
 is used by the tester.
 

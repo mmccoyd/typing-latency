@@ -10,7 +10,7 @@ The keyboard uses an array on the microcontroller to list
 the modifiers that are in the pressed state
 and up to six keys that are in the pressed state.
 A key or modifier is indicated as released by being not listed.
-Each USB polling internal, assumed to be one millisecond,
+Each USB polling interval, assumed to be one millisecond,
 the computer initiates a retrieval of those array contents
 and tells the keyboard that it did so.
 

@@ -14,7 +14,7 @@ The tester has precompiled firmware for these boards,
 which range in price from \$4 to \$12:
 
 
-Boards that can be ordered with pre-soldered header pins.
+Boards that can be ordered with pre-soldered header pins:
 
 -   [Tiny 2350 and 2040](./other_micro/tiny_2350.md)
     (very nice useful buttons and pin labels)
@@ -23,7 +23,7 @@ Boards that can be ordered with pre-soldered header pins.
 -   [Pico 2 2350](./other_micro/pico_2.md)
     (twice as large)
 
-Boards that require soldering on the header pins.
+Boards that require soldering on the header pins:
 
 -   [QT Py RP2040](./other_micro/qt_py.md)
     (XIAO format but good buttons and labels)
@@ -42,19 +42,19 @@ SAMD21, SAMD51: These would need some library changes,
 and the RP2040 and RP2350 are generally more capable.
 
 STM32: Many of these would be well suited with firmware changes,
-but we've not looked at them.
+but we haven't looked at them.
 
-ESP32: These weren't looked at as they seem unnecessary for USB latency.
+ESP32: These weren't examined, as they seem unnecessary for USB latency.
 
-nRF52: We looked at one briefly for the Bluetooth, 
+nRF52: We looked at one briefly for Bluetooth,
 but have focused on the Raspberry Pi microcontrollers.
 
 Teensy: The [Teensy 4.0](https://www.pjrc.com/store/teensy40.html)
 is a very fast microcontroller which supports High Speed USB 2.0
 with a shorter USB polling interval.
-In most cases it would be massively overdoing things and 
+In most cases it would be massively overdoing things and
 wouldn't matter at all to the system latency results,
-though it would be cool to see.
+though it would be interesting to see.
 But the Adafruit_TinyUSB_Arduino library, that the tester uses,
 doesn't work on it.
 The underlying TinyUSB library does, but using it would require

@@ -21,7 +21,7 @@ the Pico 2 has through-hole pins to add a debug SDW header.
 
 ## Wiring
 
-On the left side, the buttons go between :
+On the left side, the buttons go between:
 
 -   Button three: `GP4` (row 6) to ground (row 8)
 -   Button two: `GP8` (row 11) to ground (row 13)

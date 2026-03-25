@@ -36,12 +36,12 @@ For other boards,
 you need to configure and compile the firmware for your board,
 which can be done directly on GitHub.
 
-The circuit lets the microprocessor
+The circuit lets the microcontroller
 read the brightness sensor through a
 `voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__
 and provides four buttons for user control and reset.
 Using colored wires helps to keep straight the
-power:red, signal:green, and ground:black connections.
+power (red), signal (green), and ground (black) connections.
 
 
 .. image:: /_static/tlt_schematic.svg

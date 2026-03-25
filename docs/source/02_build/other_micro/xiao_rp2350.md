@@ -8,7 +8,7 @@
 ```
 
 The Seeed Studio XIAO boards are tiny and low cost.
-They have one fewer rows of through hole pins than the Pimoroni Tiny boards.
+They have one fewer row of through-hole pins than the Pimoroni Tiny boards.
 But the buttons on the XIAO 2040 are very small,
 while those on the 2350 are even smaller.
 
@@ -44,7 +44,7 @@ leave three columns free to the right of the microcontroller
 and two columns free to its left.
 
 -   Left:
-    -   Analog A2 at D2: 3th pin down - sensor return lead (short)
+    -   Analog A2 at D2: 3rd pin down - sensor return lead (short)
 -   Right: 
     -   Ground: 2nd pin down
     -   Power 3v: 3rd pin down - sensor power lead (long)

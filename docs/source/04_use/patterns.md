@@ -67,8 +67,8 @@ _         A version of hash3     (backed up to clear under the sensor)
 For a lower contrast color scheme or screen, more help may be needed.
 One way to get high contrast is by manually adding bright Unicode
 characters after the cursor.
-Then the microcontroller can just drag them under the sensor
-or push push them away from it, with the `drag3` pattern.
+Then the microcontroller can drag them under the sensor
+or push them away from it, with the `drag3` pattern.
 Any cursor should work fine as the cursor winds up away from the sensor.
 
 ```text
