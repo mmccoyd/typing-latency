@@ -11,18 +11,18 @@ You want a phototransistor for good response time,
 not the older and slower CdS photoresistor.
 Likely any visible-light phototransistor is fine,
 short of needing expert-level sensor performance.
-A cylindrical sensor that heat shrink tubing will fit over makes
+A cylindrical sensor that heat shrink tubing fits over makes
     creating the light shield much easier.
 
 The faster photodiodes are much faster than needed.
 Normal LEDs can sense light, but their signal is weak,
-so they are not a good choice for the tester.
+so they're not a good choice for the tester.
 
 For the light shield,
 heat shrink tubing is the tidiest way to limit the area the sensor sees,
     but some tape also works.
-You need the size of tubing that will shrink nicely over your sensor.
-Smaller sizes that will shrink nicely over the sensor leads or over
+You need the size of tubing that shrinks nicely over your sensor.
+Smaller sizes that shrink nicely over the sensor leads or over
 some of the wiring connectors below are also handy.
 
 ### Resistor to ground

@@ -136,7 +136,7 @@ The graphing utility also logs the serial port data to disk.
 
 The main microcontroller button starts a test;
 the second cycles through various _AB pattern_ choices
-— useful for different cursor, brightness, or font sizes;
+—useful for different cursor, brightness, or font sizes;
 while the third cycles through assumed monitor refresh rates.
 
 ## Hardware

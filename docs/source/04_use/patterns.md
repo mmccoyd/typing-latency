@@ -27,7 +27,7 @@ We assume that the lines above and below the sensor are fixed.
 The simplest patterns are typing and deleting one printable ASCII character,
     such as done by the pattern `hash1` above.
 Only one character gets typed,
-    so they are the fastest at causing a change under the cursor.
+    so they're the fastest at causing a change under the cursor.
 Though that speed advantage is only about 2 ms per character,
 which isn't large within common system latencies.
 Their disadvantage is that the cursor's brightness
@@ -48,9 +48,9 @@ The pattern `space1` is the second one-character pattern,
 
 ## Multi-character patterns
 
-If the onscreen situation is challenging, 
-    we can expand the area we change under and near the cursor
-    with a multi-character pattern.
+If the onscreen situation is challenging,
+    expanding the area changed under and near the cursor
+    with a multi-character pattern helps.
 `Hash3` is the default pattern and with good screen contrast and font size
     can work well with any cursor.
 `Space3` is for the block cursor and adds spaces instead of hashes.

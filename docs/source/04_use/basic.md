@@ -41,16 +41,16 @@ screen, then you should be set.
 ### Plug the tester in like any keyboard
 
 Plug the latency tester into a USB port just like any keyboard.
-It will be registered as a human interface device (HID) keyboard.
+It's registered as a human interface device (HID) keyboard.
 This means that what the tester sends over HID as
-key strokes will appear where your active cursor is.
+key strokes appear where your active cursor is.
 Like a normal keyboard, but running a script on user request.
 The tester won't type anything until you press its
 buttons.
 
 ### If graphing: Pick a folder and listen to the serial port
 
-The graph utility creates files in the folder it is run from.
+The graph utility creates files in the folder it's run from.
 A convenient spot for illustration is the `local_results` folder within
 the typing latency project.
 `cd` into that folder, as 
@@ -90,7 +90,7 @@ A good place is at the bottom of the screen,
 where it can be easily held steady,
 with some empty space above it,
 but with a small bit of text at the start of the line.
-Testing will be more difficult with
+Testing is more difficult with
 a blinking cursor, a bright sunlit room, or a variable-width
 font.
 
@@ -102,7 +102,7 @@ font.
 
 Keep the active window focus in that editor.
 Clicking in some other window while the test is running 
-will send all the tester's typing into that other window.
+sends all the tester's typing into that other window.
 The default test runs for only about twenty seconds.
 
 
@@ -132,7 +132,7 @@ text...▏   bar      <- Sensor goes on this line,
 ## Run test, holding the sensor still
 
 Press the main button on the tester.
-The tester will repeatedly type and delete the few keystrokes
+The tester repeatedly types and deletes the few keystrokes
 of its test pattern around that cursor position on that line.
 It first leaves a long delay between the pattern's A and B parts
 to judge what brightness it should expect from each.
@@ -148,7 +148,7 @@ seeing the B pattern brightness instantly, early, very late, or never.
 ```
 
 If the microcontroller can't distinguish between the initial brightness
-of parts A and B, it will print that and stop the test.
+of parts A and B, it prints that and stops the test.
 Typically the patterns are built from '#', space, back space,
 and motion of the cursor itself.
 
@@ -159,7 +159,7 @@ from the computer.
 
 ### Quick typed results
 
-When finished, the tester will type a summary of its results, on that line.
+When finished, the tester types a summary of its results, on that line.
 It shows the minimum, median, and maximum latencies,
 and a latency histogram with ten millisecond wide bins,
 using 9 for many in a bin, 1 few, and _ almost none.

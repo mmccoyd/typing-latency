@@ -2,7 +2,7 @@
 
 If your cursor blinks, you need to 
 set it to a non-blinking cursor when you run a test.
-A blinking cursor is not your friend when
+A blinking cursor isn't your friend when
 trying to detect a typing initiated brightness change.
 With a decent
 combination of ambient light and screen brightness and contrast,

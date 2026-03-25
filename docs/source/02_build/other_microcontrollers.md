@@ -65,5 +65,5 @@ describes some details for possibly using it.
 
 ## Won't work
 
-The older eight-bit AVR microcontrollers will not work with this firmware,
+The older eight-bit AVR microcontrollers won't work with this firmware,
 including the ProMicro boards that were common for custom keyboards.

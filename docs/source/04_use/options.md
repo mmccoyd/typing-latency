@@ -12,7 +12,7 @@ see [adding context](./context.md).
 Sometimes the default test pattern isn't the best for the circumstances
 or the cursor type.
 The second tester button cycles through alternate test patterns,
-typing the name of each new one as it is selected.
+typing the name of each new one as it's selected.
 
 ## Change assumed monitor refresh rate
 
@@ -35,4 +35,4 @@ The raw serial data can still reasonably be checked by hand
 as each A to B transition has
 dedicated column aligned lines for the brightness and elapsed times.
 The logged data can still be graphed later using the `graph file` command
-though it will not have user and host context information.
+though it won't have user and host context information.

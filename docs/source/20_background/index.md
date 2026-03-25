@@ -1,7 +1,7 @@
 # Background
 
 This is some background information on how keyboards and real typing works.
-It is a simplified overview of how
+It's a simplified overview of how
 a USB human interface device (HID) keyboard sends keys to the computer.
 
 ## Polling intervals and pressed keys
@@ -35,7 +35,7 @@ By line / polling interval, with our visualization, this means:
 -   4: "_web" are down in that order, everything else is released.
 -   5: Everything is released.
 
-That is the fastest way to type this using this protocol.
+That's the fastest way to type this using this protocol.
 Which is the boot protocol, designed for compatibility with
 very simple host software and just the keyboard or mouse.
 
@@ -56,7 +56,7 @@ host computer and any editor software we are typing in.
 
 Humans have occasional overlap of pressing some new keys
 before releasing previous ones, 
-but they are unlikely to press all of "_ran"
+but they're unlikely to press all of "_ran"
 before releasing any of them.
 So a human typing the string "I_ran_web"
 would likely spread it out over more polling intervals.

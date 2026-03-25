@@ -23,7 +23,7 @@ Adafruit stocks all of the below parts except for the
 pre-soldered variant of the Tiny 2350;
 they do have the pre-soldered Pi Pico 2 if you want a one-shop
 no-solder order.
-For the pre-soldered Tiny 2350, Pimoroni and PiShop are the options.
+For the pre-soldered Tiny 2350, the options are Pimoroni and PiShop.
 For the other parts, similar versions can be had at various other shops such as
 SparkFun, DigiKey, Mouser, and Amazon.
 

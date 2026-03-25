@@ -34,7 +34,7 @@ linked above,
 as the board's common use in real keyboards 
 typically solders its headers for use with the component side facing down.
 Using it with components face down for the tester
-means we need to add a reset button,
+means a reset button is needed,
 and the boot button is no longer accessible once
 in the breadboard.
 

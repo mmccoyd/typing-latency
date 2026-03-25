@@ -2,7 +2,7 @@
 
 The firmware turns a suitable microcontroller
 into a rather boring but very repetitive and instrumented USB keyboard.
-As the firmware is a program that will type as you on your computer,
+As the firmware is a program that types as you on your computer,
 the below describes what the tester does and doesn't do.
 
 The tester microcontroller firmware:
@@ -13,7 +13,7 @@ The tester microcontroller firmware:
     Human Interface Device (HID) keyboard.
     This means that when the microcontroller sends key presses and releases,
     they get treated like those from any other connected keyboard.
-    Which generally means the operating system will send them
+    Which generally means the operating system sends them
     to whatever application has the current text cursor focus.
 -   **Collects brightness with its light sensor**:
     During a test, the brightness seen by the light sensor is recorded,
@@ -32,7 +32,7 @@ The tester microcontroller firmware:
     seen by its light sensor to change after typing to get from A to B.
 -   **Switches pattern on user request**:
     When the second tester button is pressed,
-    the firmware internally changes the pattern that it will use for the next
+    the firmware internally changes the pattern used for the next
     test and types the name of the new pattern.
 -   **Sends brightness vs time data as a serial device over USB**:
     Over the USB port, it registers itself as a serial port,
@@ -61,10 +61,10 @@ The tester microcontroller firmware:
     features.
 -   **Erases old test data as new data replaces it**:
     Test data is kept only in memory and is replaced as that part of memory
-    is filled with data for each new test. It is not saved to flash storage,
+    is filled with data for each new test. It isn't saved to flash storage,
     and consists only of the boring pattern that was typed and how
     long it took for the screen to notice.
--   **Uses neither Bluetooth nor WiFi**:
+-   **Uses neither Bluetooth nor Wi-Fi**:
     Some board hardware that the firmware can run on provides means other
     than USB to communicate. This firmware doesn't use those abilities.
 

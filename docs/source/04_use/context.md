@@ -10,7 +10,7 @@ and also a note that appears only in the log file.
 The auto gathered static and dynamic host data
 can be seen in the graph footer and in the start of the `.json` file.
 Collecting more than that might feel like privacy invasion,
-so it is left for you to provide as desired.
+so it's left for you to provide as desired.
 
 ## How to add
 

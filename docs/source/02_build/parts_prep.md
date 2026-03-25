@@ -38,7 +38,7 @@ together and shorting out the circuit.
 
 Slide a section of it
 on to the longer sensor lead, but leave a generous bit of lead exposed
-to fit into the jumper wire socket. No need to shrink it, it will shrink
+to fit into the jumper wire socket. No need to shrink it; it shrinks
 in the next step.
 
 **3/16"**: The 3/16" tubing helps to further block light from the back and
@@ -53,7 +53,7 @@ is better than the sensor always pulling out of the jumper sockets.
 Slide that section on over the shrunk 1/4" tubing and shrink it down.
 
 **Result**: You should now have a shielded and encased sensor with
-uneven length leads sticking out. That is what you want.
+uneven length leads sticking out. That's what you want.
 
 ## Pairing jumper wires
 
@@ -67,7 +67,7 @@ Ideally matching the third wire color you have for the breadboarding.
 
 At the ends, align the exposed metal tab bits so they sit side-by-side
 on the same face of the constructed two-pin end.
-That will put them 0.1" apart, as expected by the breadboard.
+That puts them 0.1" apart, as expected by the breadboard.
 
 The 3/16" heat shrink should just slide over the ends pressed
 against each other.
@@ -96,7 +96,7 @@ socket.
 
 ## Buttons (tactile switches)
 
-The buttons will fit into the breadboard much better if their
+The buttons fit into the breadboard much better if their
 leads are straightened out. Use the tip of the wire strippers
 to grip each lead sideways and flatten out the bends it has.
 Then squeeze the two leads together a bit so the ends are about
@@ -110,7 +110,7 @@ so the ends are about 1 cm apart and extend down about
 
 ## Wires
 
-For the wires, it is easiest to cut them off as you
+For the wires, it's easiest to cut them off as you
 lay them into the breadboard.
 A handy method for doing that is to:
 
