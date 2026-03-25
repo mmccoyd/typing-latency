@@ -24,7 +24,7 @@ Our goal is to support two use cases.
 -   More detailed and repeatable analysis
     for anyone studying system latencies
     and needing to report accurate and believable results.
-    "How does latency change with X vs Y."
+    "How does latency change with X vs Y?"
 
 These documents provide a user overview.
 

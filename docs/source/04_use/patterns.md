@@ -20,7 +20,7 @@ cursor location, and text around the sensor.
 The screen cursor is used to initially align the sensor.
 Though the cursor might then be moved out of the way if necessary,
     or it might be visible to the sensor in A or B.
-We assume that the lines above and below the sensor are fixed.
+The tester assumes that the lines above and below the sensor are fixed.
 
 ## One-character patterns
 
@@ -29,9 +29,9 @@ The simplest patterns are typing and deleting one printable ASCII character,
 Only one character gets typed,
     so they're the fastest at causing a change under the cursor.
 Though that speed advantage is only about 2 ms per character,
-which isn't large within common system latencies.
+which is small relative to typical system latencies.
 Their disadvantage is that the cursor's brightness
-affects either the starting A text or can bleed into the sensor
+either affects the starting A text or bleeds into the sensor
 field in B.
 So they may require a high screen contrast, very exact and narrow sensor
 positioning, or large font.
@@ -49,7 +49,7 @@ The pattern `space1` is the second one-character pattern,
 ## Multi-character patterns
 
 If the onscreen situation is challenging,
-    expanding the area changed under and near the cursor
+    expanding the changed area under and near the cursor
     with a multi-character pattern helps.
 `Hash3` is the default pattern and with good screen contrast and font size
     can work well with any cursor.

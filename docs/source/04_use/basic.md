@@ -2,7 +2,7 @@
 
 You can use the tester by itself or with the graph and log utility.
 
-## If graphing: Setup graph utility
+## If graphing: Set up graph utility
 
 ### Install graph dependencies
 
@@ -42,17 +42,16 @@ screen, then you should be set.
 
 Plug the latency tester into a USB port just like any keyboard.
 It's registered as a human interface device (HID) keyboard.
-This means that what the tester sends over HID as
-key strokes appear where your active cursor is.
-Like a normal keyboard, but running a script on user request.
-The tester won't type anything until you press its
-buttons.
+This means that the key strokes the tester sends over HID
+appear where your active cursor is.
+The tester will not type anything until a button is pressed.
 
 ### If graphing: Pick a folder and listen to the serial port
 
 The graph utility creates files in the folder it's run from.
-A convenient spot for illustration is the `local_results` folder within
-the typing latency project.
+A convenient spot is the `local_results` folder within
+the typing latency project, though you may want a spot outside
+the repo tree for longer-term use.
 `cd` into that folder, as 
 
 ```sh
@@ -100,7 +99,7 @@ font.
 :start-at: In
 ```
 
-Keep the active window focus in that editor.
+Keep focus on that editor window.
 Clicking in some other window while the test is running 
 sends all the tester's typing into that other window.
 The default test runs for only about twenty seconds.

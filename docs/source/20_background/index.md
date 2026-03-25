@@ -1,6 +1,6 @@
 # Background
 
-This is some background information on how keyboards and real typing works.
+This is a little background on how keyboards and real typing work.
 It's a simplified overview of how
 a USB human interface device (HID) keyboard sends keys to the computer.
 
@@ -27,7 +27,7 @@ to make this easier to read.
 5
 ```
 
-By line / polling interval, with our visualization, this means:
+Reading by polling interval, in this visualization:
 
 -   1: Shift and "i" are down.
 -   2: "_ran" are down in that order, everything else is released.
@@ -52,7 +52,7 @@ and press and release of a key being in separate polling intervals.
 Typing some semantically meaningful string, like "bool foo== 'a'",
 could take up to two polling intervals per character.
 And that would be a more accurate way to present it to the
-host computer and any editor software we are typing in.
+host computer and any editor software we're typing in.
 
 Humans have occasional overlap of pressing some new keys
 before releasing previous ones, 

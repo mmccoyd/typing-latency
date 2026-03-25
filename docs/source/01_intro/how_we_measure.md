@@ -40,7 +40,7 @@ The tester needs to know what brightnesses to expect from A and B during the
 latency timing.
 These are the _prior_ A and B _ranges_.
 For each of A and B, it types what is needed to get it on screen,
-waits a conservative while to let the change get to the screen,
+waits long enough to be sure the change has appeared on screen,
 and then measures a few milliseconds of brightness at the sensor.
 
 Measuring at A, such as with pattern text of '#'.
@@ -113,7 +113,7 @@ shown in the lowest graph.
 
 After each AB transition,
 the microcontroller sends a detailed report over the USB serial port,
-though timed to not be during the latency timing.
+timed to avoid overlapping with the latency measurement.
 
 After finishing the desired number of transitions,
 the microcontroller creates a _typed summary_ on the screen line
@@ -144,7 +144,7 @@ while the third cycles through assumed monitor refresh rates.
 For hardware, we've used
 the HW5P-1 photo-transistor with a 2 μs rise and fall time,
 a light shield made from heat shrink tubing,
-a 47 kΩ  resistor,
+a 47 kΩ resistor,
 and the Pimoroni Tiny 2350 or 2040 with C++ firmware for the tester.
 This is the hardware of the example no-solder setup.
 

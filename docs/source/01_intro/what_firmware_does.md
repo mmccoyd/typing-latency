@@ -2,8 +2,8 @@
 
 The firmware turns a suitable microcontroller
 into a rather boring but very repetitive and instrumented USB keyboard.
-As the firmware is a program that types as you on your computer,
-the below describes what the tester does and doesn't do.
+As the firmware is a program whose typing the computer treats as your own,
+the following describes what the tester does and doesn't do.
 
 The tester microcontroller firmware:
 
@@ -12,9 +12,9 @@ The tester microcontroller firmware:
     the microcontroller gets registered as a 
     Human Interface Device (HID) keyboard.
     This means that when the microcontroller sends key presses and releases,
-    they get treated like those from any other connected keyboard.
-    Which generally means the operating system sends them
-    to whatever application has the current text cursor focus.
+    they get treated like those from any other connected keyboard,
+    and the operating system generally sends them
+    to whatever app has the current text cursor focus.
 -   **Collects brightness with its light sensor**:
     During a test, the brightness seen by the light sensor is recorded,
     analyzed, and sent to the computer.
@@ -37,7 +37,7 @@ The tester microcontroller firmware:
 -   **Sends brightness vs time data as a serial device over USB**:
     Over the USB port, it registers itself as a serial port,
     and after each A B transition it sends a brightness vs
-    time log and the latency it judged from it.
+    time log and the latency it calculated from that data.
     It also sends a starting and a final report for the series of
     AB transitions.
     An application such as the graph utility can listen to that serial
@@ -57,7 +57,7 @@ The tester microcontroller firmware:
     If something fails internally, it can send more detailed messages
     about its execution state. Or if enabled at compile time,
     it can send trace messages
-    of it entering and exiting functions to provide the above tester
+    of it entering and exiting functions to help debug the above
     features.
 -   **Erases old test data as new data replaces it**:
     Test data is kept only in memory and is replaced as that part of memory
@@ -84,5 +84,5 @@ The graph and logging utility program:
     The code that collects the host data is in
     `typing_latency_graph/host.py`.
 -   **Reads a log file from disk and creates a new graph file**:
-    When pointed at that log file.
+    When given a log file path, it reads that file and creates a new graph.
 

@@ -7,8 +7,8 @@ The closest work is Tristan Hume's
 They also measure from
 USB events at the microcontroller
 to the photon brightness changing on screen in an editor,
-though without ready options to switch the test pattern used
-or for graphing and logging.
+though without options to switch the test pattern
+or to graph and log.
 Their typed output format of minimum, median, maximum, and histogram
 is used by the tester.
 
@@ -26,7 +26,7 @@ observe the results with screen capture.
 
 ## Physical keypress to photon
 
-Several projects modify a keyboard to capture the moment
+Several projects modify a keyboard to measure from the moment
 of physical key press until either the USB is received by the host
 or a change is seen in a custom application on screen.
 The current tester differs from these by not needing to modify
