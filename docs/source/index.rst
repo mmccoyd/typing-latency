@@ -20,14 +20,23 @@ So quantifying the latency is useful.
    .. grid-item-card::
       :shadow: none
       :text-align: center
-      :img-top: /_static/demo_simple/hardware_use.png
+
+      .. image:: /_static/demo_simple/hardware_use.png
+         :alt: Typing Latency Tester sitting below a laptop screen
+              with its light sensor over a line in a text
+              editor on screen and the tester plugged into the
+              laptop over USB. The editor shows summary result
+              lines from prior test runs.
 
       Typed report and test
 
    .. grid-item-card::
       :shadow: none
       :text-align: center
-      :img-top: /_static/demo_simple/latest.png
+
+      .. image:: /_static/demo_simple/latest.png
+         :alt: Graphical report from the most recent test run
+                in the image on the left.
 
       Graphical report
 
