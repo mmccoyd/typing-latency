@@ -2,6 +2,19 @@
 
 You can use the tester by itself or with the graph and log utility.
 
+## Safety
+
+If you use the tester to measure your terminal's latency,
+be sure to redirect its typing to some benign file
+so your shell doesn't try to interpret it as commands.
+For example with an echo command appended to a log or abandoned.
+
+```sh
+echo '
+quote>  ... typing latency test
+quote> ' >> typing_latency_log
+```
+
 ## If graphing: Set up graph utility
 
 ### Install graph dependencies
@@ -139,6 +152,8 @@ Then it alternates between the A and B parts more rapidly.
 If the sensor moves very far between the pre-measurement and later
 testing stages, the results can be inaccurate;
 seeing the B pattern brightness instantly, early, very late, or never.
+For details on the brightness collection,
+see <project:../01_intro/how_we_measure.md>.
 
 ```{literalinclude} /_static/demo_simple/editor_3_during.txt
 :class: editor-block
@@ -189,17 +204,4 @@ using
 [concatenated JSON
 ](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
 Copies are stored in `DATA_TIME.[json|png]`.
-
-## Safety
-
-If you use the tester to measure your terminal's latency,
-be sure to redirect its typing to some benign file
-so your shell doesn't try to interpret it as commands.
-For example with an echo command appended to a log or abandoned.
-
-```sh
-echo '
-quote>  ... typing latency test
-quote> ' >> typing_latency_log
-```
 
