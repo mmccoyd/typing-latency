@@ -14,22 +14,19 @@
   "customizations": {
     "vscode": {
       "extensions": [
+        // Generic: Claude and Python
         "anthropic.claude-code",
         "eamodio.gitlens",
-        "llvm-vs-code-extensions.vscode-clangd",
-        "ms-vscode.cmake-tools",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-python.black-formatter"
+        "ms-python.black-formatter", // VS Code may warn; ID is correct
+        // Project-specific: C++ development
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools"
       ],
       "settings": {
+        // Generic: editor defaults, Python formatter, and terminal shell profiles
         "editor.formatOnSave": true,
-        "[cpp]": {
-          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
-        },
-        "[c]": {
-          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
-        },
         "[python]": {
           "editor.defaultFormatter": "ms-python.black-formatter"
         },
@@ -42,6 +39,13 @@
           "zsh": {
             "path": "zsh"
           }
+        },
+        // Project-specific: C++ formatters
+        "[cpp]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        },
+        "[c]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
         }
       }
     }
@@ -50,7 +54,8 @@
   "mounts": [
     "source=claude-code-shellhistory-${devcontainerId},target=/commandhistory,type=volume",
     "source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume",
-    // For a persistent notes repo, replace the next line with a bind mount:
+    // Optional companion notes repo — project-specific mount point and env var name.
+    // Default is a named volume; replace with bind mount for a host directory:
     // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated"
     "source=workspace-notes-${devcontainerId},target=/workspace-notes,type=volume"
   ],
@@ -66,6 +71,8 @@
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
   "workspaceFolder": "/workspace",
+  // Generic: install-claude-hooks.sh picks up this container's hooks from /workspace.
+  // Requires a .githooks/ dir in the repo with a commit-msg hook to enforce short subjects.
   "postCreateCommand": "git config core.hooksPath .githooks && .devcontainer/install-claude-hooks.sh",
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"

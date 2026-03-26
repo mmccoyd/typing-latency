@@ -34,7 +34,7 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   iptables ipset iproute2 dnsutils aggregate
 
-# C++ development
+# C++ development — project-specific (firmware); omit for non-C++ containers
 apt-get install -y --no-install-recommends \
   build-essential cmake ninja-build \
   clang clang-format clang-tidy clangd \
@@ -119,6 +119,7 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 # Bookworm (PEP 668) even for --user installs; safe in a container context.
 RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
 
+# ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
 # --no-install-project skips building the project package itself (src/ not in image).
 # --frozen: use uv.lock exactly as committed — no re-resolution, no network
@@ -130,6 +131,7 @@ RUN cd /tmp/py-warmup && \
     uv sync --frozen --group dev --group docs --no-install-project && \
     rm -rf /tmp/py-warmup
 
+# ── Project-specific: PlatformIO firmware toolchain ──────────────────────────
 # Install PlatformIO and pre-warm ~/.platformio/ for native builds.
 # Runs at image build time before the runtime firewall starts.
 # A minimal dummy project triggers the native platform + SCons tool download.
