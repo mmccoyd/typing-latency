@@ -42,3 +42,7 @@ html_title= 'Typing Latency Tester'
 # Custom theme support, for text box
 html_static_path = ['_static']
 html_css_files = ['custom_styles.css']
+
+html_theme_options = {
+    'github_url': 'https://github.com/mmccoyd/typing-latency',
+}
