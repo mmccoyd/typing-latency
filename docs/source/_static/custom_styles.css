@@ -27,4 +27,18 @@
 
 .sd-card .sd-card-body {
     background-color: transparent !important;
+    padding: 0 !important;
+}
+
+/* Minimal spacing for grid cards with images.
+ * 2-4px between cards, 2px from page edges. */
+.sd-card {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Grid container: minimal gutters and margins */
+.sd-grid {
+    margin: 2px !important;
+    gap: 4px !important;
 }
