@@ -8,7 +8,7 @@
 :alt: The parts from the below parts list, laid out unassembled but close to their final arrangement.
 ```
 
-Only a few key components and some wires are needed.
+Only a few key parts and some wires are needed.
 Above and below are the parts to build the recommended no-solder
 setup.
 

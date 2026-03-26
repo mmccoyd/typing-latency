@@ -7,6 +7,7 @@
 :alt: The breadboard fully wired with sensor jumpers and usb connected.
 ```
 
+The Tiny should be wired as above to make the below circuit.
 
 The schematic's left vs right layout closely
 matches the pin locations for the Tiny 2350.

@@ -40,8 +40,8 @@ The circuit lets the microcontroller
 read the brightness sensor through a
 `voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__
 and provides four buttons for user control and reset.
-Using colored wires helps to keep straight the
-power (red), signal (green), and ground (black) connections.
+Using colored wires helps to keep straight the connections for
+power (red), signal (green), and ground (black).
 
 
 .. image:: /_static/tlt_schematic.svg
