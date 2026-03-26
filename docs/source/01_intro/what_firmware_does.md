@@ -46,6 +46,8 @@ The tester microcontroller firmware:
     The microcontroller gets very little information from the main
     computer, beyond details to set up the above connections and
     acknowledgements of the above messages that it sent to the computer.
+    And it learns how long it takes for the brightness under the sensor
+    to change when it types things.
 -   **Shows startup status using an LED**:
     For some boards, the on-board LED is used to show
     startup state such as started, serial connected, or no serial connection
@@ -53,6 +55,8 @@ The tester microcontroller firmware:
 -   **Sends program execution status over a hardware serial port**:
     For program debugging, the firmware creates a second serial port
     using two hardware pins on the microcontroller, those for UART0.
+    To get the signal from those, you need to connect wires to the pins
+    for that UART0, it is not sent over the USB connection.
     By default it sends a short "I woke up" message on that.
     If something fails internally, it can send more detailed messages
     about its execution state. Or if enabled at compile time,
@@ -81,8 +85,9 @@ The graph and logging utility program:
     the typing test.
     It doesn't send that anywhere else.
     It doesn't collect information about what other programs are running.
-    The code that collects the host data is in
-    `typing_latency_graph/host.py`.
+    It uses the Python packages `cpuinfo` and `psutil` to collect the
+    information that it does,
+    and does so in `src/typing_latency/context.py`.
 -   **Reads a log file from disk and creates a new graph file**:
     When given a log file path, it reads that file and creates a new graph.
 
