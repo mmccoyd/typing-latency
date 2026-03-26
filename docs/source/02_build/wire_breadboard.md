@@ -7,7 +7,7 @@
 :alt: The breadboard fully wired with sensor jumpers and usb connected.
 ```
 
-The Tiny should be wired as above to make the below circuit.
+The Tiny should be wired as above, to make the below circuit.
 
 The schematic's left vs right layout closely
 matches the pin locations for the Tiny 2350.
@@ -15,6 +15,12 @@ The only differences are that the Tiny 2350 has a built-in reset button
 and putting the third button on the left allows a more compact
 layout.
 
+## Wiring
+
+```{include} other_micro/_tiny_2350_wiring.md
+```
+
+## Schematic
 
 ```{figure} /_static/tlt_schematic.svg
  :class: dark-light
