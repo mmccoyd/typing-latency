@@ -1,18 +1,22 @@
 # syntax=docker/dockerfile:1
 FROM debian:trixie-slim
 
+# Time zone
 ARG TZ
 ENV TZ="$TZ"
 
-# Pinned tool versions — update here when bumping dependencies
+# apt-using RUNs clean up with apt; tarball RUNs don't.
+
+# Versions: Pinned tool dependencies — update here when bumping
 ARG GIT_DELTA_VERSION=0.18.2
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 
-# Create dev user (uid/gid 1000)
+# Dev user: Create (uid/gid 1000)
 RUN groupadd --gid 1000 dev && \
   useradd --uid 1000 --gid 1000 --shell /bin/zsh --create-home dev
 
+# OS packages
 # All packages in a single layer — one update, grouped installs, one cleanup
 RUN <<EOF
 set -e
@@ -38,22 +42,23 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   python3 python3-pip python3-venv python3-dev
 
+# Cleanup
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 
-# Debian packages fd-find as fdfind to avoid a name conflict
+# Link: fd -> fdfind. Debian packages as fdfind to avoid name conflict
 ln -s "$(which fdfind)" /usr/local/bin/fd
 
-# Generate locale so bash doesn't warn on every invocation
+# Localization: So bash doesn't warn on every invocation
 sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
 
-# Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 outbound is blocked.
+# Network: Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 out is blocked.
 # Without this, tools like uv pick IPv6 from DNS and time out.
 RUN echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
-# Persist shell history. /commandhistory is mounted as a named volume in devcontainer.json
+# Shell history: Persist /commandhistory mounted as a named volume in devcontainer.json
 # so history survives container rebuilds.
 RUN mkdir /commandhistory \
   && touch /commandhistory/.zsh_history \
@@ -62,13 +67,13 @@ RUN mkdir /commandhistory \
 # Set `DEVCONTAINER` environment variable to help with orientation
 ENV DEVCONTAINER=true
 
-# Create workspace and config directories and set permissions
+# Mount points: Create workspace/ and config/ directories
 RUN mkdir -p /workspace /home/dev/.claude && \
   chown -R dev:dev /workspace /home/dev/.claude
 
 WORKDIR /workspace
 
-# Install git-delta. No checksum verification — delta does not publish a SHA256SUMS
+# Git-delta: Install. No checksum verification — delta does not publish a SHA256SUMS
 # file with its releases (releases roughly every 1-3 months). Trust boundary is HTTPS
 # to github.com, which is already an unconditional trust boundary for this image
 # (GitHub IP ranges are in the firewall allowlist and git itself fetches from
@@ -77,28 +82,28 @@ RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERS
   dpkg -i "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   rm "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb"
 
-# Set up non-root user
+######
 USER dev
 
-# Configure git-delta as the default git pager
+# Git-delta: For easy change viewing in terminal
 RUN git config --global core.pager delta && \
     git config --global interactive.diffFilter "delta --color-only" && \
     git config --global delta.navigate true && \
     git config --global delta.side-by-side true
 
-# Set the default shell to zsh rather than sh
+# Zsh: Default user shell, not sh
 ENV SHELL=/bin/zsh
 
-# Set the default editor and visual
+# Vim: Set the default editor and visual
 ENV EDITOR=vim
 ENV VISUAL=vim
 
-# Configure zsh: ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
+# Zsh: Configure ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
 RUN mkdir -p /home/dev/.config/zsh
 COPY --chown=dev:dev .devcontainer/home_skel/zshenv /home/dev/.zshenv
 COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 
-# Install Claude (native installer, not npm). No checksum verification — the installer
+# Claude: Install (native installer, not npm). No checksum verification — the installer
 # content changes with each release, so the trust boundary is HTTPS to claude.ai.
 # Auto-update is disabled (DISABLE_AUTOUPDATER in devcontainer.json) to avoid churn
 # in short-lived containers; rebuild the image to pick up new versions.
@@ -106,7 +111,8 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
-# Install uv via pip — PyPI enforces wheel checksums, avoiding the pipe-to-shell
+# uv: Python package manager. Install uv via pip
+# PyPI enforces wheel checksums, avoiding the pipe-to-shell
 # trust model of the astral.sh installer. --break-system-packages is required on
 # Bookworm (PEP 668) even for --user installs; safe in a container context.
 RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
@@ -147,13 +153,17 @@ RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSIO
 ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
 ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 
-# Record build timestamp so Claude can detect stale images
+# Build timestamp: So Claude can detect stale images
 RUN date -Iseconds > /home/dev/.container-build-date
 
-# Copy and set up firewall script
+# Firewall: Copy and set up firewall script
 COPY .devcontainer/init-firewall.sh /usr/local/bin/
+
+######
 USER root
 RUN chmod +x /usr/local/bin/init-firewall.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
   chmod 0440 /etc/sudoers.d/dev-firewall
+
+######
 USER dev
