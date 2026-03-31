@@ -56,9 +56,9 @@ these docs need updating and suggest the change:
 
 | Layer | Tools |
 |---|---|
-| Shell | zsh, fzf, ripgrep, fd |
+| Shell | zsh, fzf, ripgrep, fd, ranger |
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
-| Git | git, gh, git-delta (side-by-side diffs) |
+| Git | git, gh, git-delta, git-absorb |
 | Editor | vim (default), VSCode with clangd + CMake + Python extensions |
 | Network | iptables/ipset firewall, allowlist-only egress |
