@@ -52,12 +52,22 @@
   },
   "remoteUser": "dev",
   "mounts": [
-    "source=claude-code-shellhistory-${devcontainerId},target=/commandhistory,type=volume",
-    "source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume",
-    // Optional companion notes repo — project-specific mount point and env var name.
-    // Default is a named volume; replace with bind mount for a host directory:
+    // Local-only notes
+    // Shared with the AI but not part of the main repo.
+    // Mounted as /workspace-notes
+    // Default: A named volume within Docker's per container store.
+    // Optional: External bind mount via an env variable.
     // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated"
-    "source=workspace-notes-${devcontainerId},target=/workspace-notes,type=volume"
+    "source=workspace-notes-${devcontainerId},target=/workspace-notes,type=volume",
+
+    // ~/.claude/ for container dev user
+    // Default: A named volume within Docker's per container store.
+    "source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume",
+
+    // Command history
+    // To survive container rebuilds.
+    // Default: A named volume within Docker's per container store.
+    "source=claude-code-shellhistory-${devcontainerId},target=/commandhistory,type=volume"
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
