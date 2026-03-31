@@ -12,6 +12,9 @@
 !.devcontainer/home_skel/zshenv
 !.devcontainer/home_skel/zshrc
 
+# Vim home skel
+!.devcontainer/home_skel/vimrc
+
 # Python dependency files (needed for py-warmup COPY)
 !pyproject.toml
 !uv.lock

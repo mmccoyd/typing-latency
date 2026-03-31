@@ -12,8 +12,8 @@ declarations, which is the source of truth for them.
 ## Build context
 
 `"context": ".."` sets the build context to the repo root (not `.devcontainer/`).
-This is required so the Dockerfile can `COPY` files like `pyproject.toml` and `uv.lock`
-that live outside `.devcontainer/`.
+This is required so the Dockerfile can `COPY` files from `.devcontainer/scripts/`,
+`.devcontainer/home_skel/`, and project root (`pyproject.toml`, `uv.lock`).
 
 ## `runArgs`
 

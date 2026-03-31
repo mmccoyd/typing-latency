@@ -98,6 +98,12 @@ COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 # Vim: Set the default editor and visual
 ENV EDITOR=vim
 ENV VISUAL=vim
+# Vim: Config — ~/.config/vim/vimrc; ~/.vimrc symlinks to it (legacy path)
+# Symlink is created first (dangling until the COPY below); merging into the
+# COPY layer would require a separate RUN anyway, adding an extra layer.
+RUN mkdir -p /home/dev/.config/vim && \
+  ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
+COPY --chown=dev:dev .devcontainer/home_skel/vimrc /home/dev/.config/vim/vimrc
 
 # Git-delta: For easy change viewing in terminal
 RUN git config --global core.pager delta && \
