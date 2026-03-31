@@ -87,23 +87,29 @@ RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERS
 ######
 USER dev
 
+# Zsh: Default user shell, not sh
+ENV SHELL=/bin/zsh
+
+# Zsh: Configure ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
+RUN mkdir -p /home/dev/.config/zsh
+COPY --chown=dev:dev .devcontainer/home_skel/zshenv /home/dev/.zshenv
+COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
+
+# Vim: Set the default editor and visual
+ENV EDITOR=vim
+ENV VISUAL=vim
+
 # Git-delta: For easy change viewing in terminal
 RUN git config --global core.pager delta && \
     git config --global interactive.diffFilter "delta --color-only" && \
     git config --global delta.navigate true && \
     git config --global delta.side-by-side true
 
-# Zsh: Default user shell, not sh
-ENV SHELL=/bin/zsh
-
-# Vim: Set the default editor and visual
-ENV EDITOR=vim
-ENV VISUAL=vim
-
-# Zsh: Configure ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
-RUN mkdir -p /home/dev/.config/zsh
-COPY --chown=dev:dev .devcontainer/home_skel/zshenv /home/dev/.zshenv
-COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
+# uv: Python package manager. Install uv via pip
+# PyPI enforces wheel checksums, avoiding the pipe-to-shell
+# trust model of the astral.sh installer. --break-system-packages is required
+# (PEP 668) even for --user installs; safe in a container context.
+RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
 
 # Claude: Install (native installer, not npm). No checksum verification — the installer
 # content changes with each release, so the trust boundary is HTTPS to claude.ai.
@@ -112,12 +118,6 @@ COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
-
-# uv: Python package manager. Install uv via pip
-# PyPI enforces wheel checksums, avoiding the pipe-to-shell
-# trust model of the astral.sh installer. --break-system-packages is required on
-# Bookworm (PEP 668) even for --user installs; safe in a container context.
-RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
 
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
