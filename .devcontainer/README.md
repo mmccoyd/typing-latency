@@ -115,7 +115,7 @@ See `DEVCONTAINER.md` for details on using and undoing git `skip-worktree`
 | File | Describes |
 |------|-----------|
 | `README.md` | This file — developer orientation |
-| `AGENTS.md` | Dev environment overview for AI agents |
+| `CLAUDE.md` | Dev environment overview for AI agents |
 | `DEVCONTAINER.md` | `devcontainer.json` settings reference |
 | `FIREWALL.md` | Firewall rules, domain allowlist, startup sequence |
 | `FIREWALL_HARDENING_WHY.md` | Design rationale vs Anthropic upstream |
