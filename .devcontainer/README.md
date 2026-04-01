@@ -117,6 +117,6 @@ See `DEVCONTAINER.md` for details on using and undoing git `skip-worktree`
 | `README.md` | This file — developer orientation |
 | `CLAUDE.md` | Dev environment overview for AI agents |
 | `DEVCONTAINER.md` | `devcontainer.json` settings reference |
-| `FIREWALL.md` | Firewall rules, domain allowlist, startup sequence |
-| `FIREWALL_HARDENING_WHY.md` | Design rationale vs Anthropic upstream |
+| `FIREWALL.md` | Firewall rules, domain allowlist, start up sequence |
+| `docs/FIREWALL_HARDENING_WHY.md` | Design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |

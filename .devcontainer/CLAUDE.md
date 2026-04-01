@@ -47,8 +47,8 @@ these docs need updating and suggest the change:
 |-----|-----------|
 | `README.md` | developer orientation — workspace layout, notes folder setup |
 | `DEVCONTAINER.md` | `devcontainer.json` settings reference |
-| `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, startup sequence |
-| `FIREWALL_HARDENING_WHY.md` | design rationale vs Anthropic upstream |
+| `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, start up sequence |
+| `docs/FIREWALL_HARDENING_WHY.md` | design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |
 | `CLAUDE.md` | this file — dev environment overview for agents |
 

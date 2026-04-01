@@ -5,7 +5,7 @@ iptables allowlist that restricts outbound traffic to a known set of services, t
 blocks everything else. This document describes what it does and how to extend it.
 
 For the reasoning behind each design decision relative to the Anthropic upstream default,
-see `FIREWALL_HARDENING_WHY.md`.
+see `docs/FIREWALL_HARDENING_WHY.md`.
 
 ## Threat model
 
