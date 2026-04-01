@@ -1,5 +1,5 @@
 {
-  "name": "Claude Code Sandbox",
+  "name": "Typing Latency Tester - Claude Code Sandbox",
   "build": {
     "dockerfile": "Dockerfile",
     "context": "..",
@@ -57,16 +57,15 @@
     // Mounted as /workspace-notes
     // Default: A named volume within Docker's per container store.
     // Optional: External bind mount via an env variable.
-    // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated"
+    // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated",
     "source=workspace-notes-${devcontainerId},target=/workspace-notes,type=volume",
-
+    //
     // ~/.claude/ for container dev user
     // Default: A named volume within Docker's per container store.
     "source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume",
-
     // Command history
     // To survive container rebuilds.
-    // Default: A named volume within Docker's per container store.
+    // Default: A named volume within Docker's per container store. 
     "source=claude-code-shellhistory-${devcontainerId},target=/commandhistory,type=volume"
   ],
   "containerEnv": {
@@ -81,9 +80,9 @@
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
   "workspaceFolder": "/workspace",
-  // Generic: install-claude-hooks.sh picks up this container's hooks from /workspace.
-  // Requires a .githooks/ dir in the repo with a commit-msg hook to enforce short subjects.
-  "postCreateCommand": "git config core.hooksPath .githooks && .devcontainer/install-claude-hooks.sh",
+  // install-claude-hooks.sh deploys user_templates/ hooks into ~/.claude/hooks/
+  // and registers them in ~/.claude/settings.json.
+  "postCreateCommand": "git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh",
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"
 }

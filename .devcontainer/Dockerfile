@@ -167,7 +167,7 @@ ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 RUN date -Iseconds > /home/dev/.container-build-date
 
 # Firewall: Copy and set up firewall script
-COPY .devcontainer/init-firewall.sh /usr/local/bin/
+COPY .devcontainer/scripts/init-firewall.sh /usr/local/bin/
 
 ######
 USER root
