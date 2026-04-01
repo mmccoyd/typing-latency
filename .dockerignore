@@ -15,6 +15,9 @@
 # Vim home skel
 !.devcontainer/home_skel/vimrc
 
+# Notes directory permissions script
+!.devcontainer/scripts/fix-notes-perms.sh
+
 # Python dependency files (needed for py-warmup COPY)
 !pyproject.toml
 !uv.lock

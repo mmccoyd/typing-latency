@@ -166,13 +166,14 @@ RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSIO
 ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
 ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 
-# Firewall: Copy and set up firewall script
-COPY .devcontainer/scripts/init-firewall.sh /usr/local/bin/
-
 ######
 USER root
-RUN chmod +x /usr/local/bin/init-firewall.sh && \
+
+# Firewall and notes permissions: Copy setup scripts (root-owned, sudo-allowed)
+COPY .devcontainer/scripts/init-firewall.sh .devcontainer/scripts/fix-notes-perms.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/init-firewall.sh /usr/local/bin/fix-notes-perms.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
+  echo "dev ALL=(root) NOPASSWD: /usr/local/bin/fix-notes-perms.sh" >> /etc/sudoers.d/dev-firewall && \
   chmod 0440 /etc/sudoers.d/dev-firewall
 
 ######

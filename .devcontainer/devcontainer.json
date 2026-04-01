@@ -82,7 +82,7 @@
   "workspaceFolder": "/workspace",
   // install-claude-hooks.sh deploys user_templates/ hooks into ~/.claude/hooks/
   // and registers them in ~/.claude/settings.json.
-  "postCreateCommand": "git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh",
+  "postCreateCommand": "sudo /usr/local/bin/fix-notes-perms.sh && git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh",
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"
 }
