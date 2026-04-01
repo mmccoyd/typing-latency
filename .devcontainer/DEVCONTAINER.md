@@ -74,8 +74,8 @@ the dev container.
 
 - `postCreateCommand` — runs once when the container is first created:
   `git config core.hooksPath .githooks` wires up the repo's git hooks, and
-  `install-claude-hooks.sh` installs the PreToolUse commit-subject hook into
-  Claude Code's settings.
+  `scripts/install-claude-hooks.sh` deploys the commit-subject hook from
+  `user_templates/` into `~/.claude/hooks/` and registers it in Claude Code's settings.
 - `postStartCommand` — runs on every container start:
   `sudo /usr/local/bin/init-firewall.sh` rebuilds the iptables allowlist (see `FIREWALL.md`).
 - `waitFor: postStartCommand` — VS Code waits for the firewall to be up before

@@ -125,6 +125,9 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
+# Build timestamp: So Claude can detect stale images
+RUN date -Iseconds > /home/dev/.container-build-date
+
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
 # --no-install-project skips building the project package itself (src/ not in image).
@@ -162,9 +165,6 @@ RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSIO
 # so use a large value via env var instead. ~273 years between checks.
 ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
 ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
-
-# Build timestamp: So Claude can detect stale images
-RUN date -Iseconds > /home/dev/.container-build-date
 
 # Firewall: Copy and set up firewall script
 COPY .devcontainer/scripts/init-firewall.sh /usr/local/bin/
