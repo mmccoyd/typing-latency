@@ -59,6 +59,10 @@ if [ -z "$HOST_IP" ]; then
     echo "ERROR: Failed to detect host IP"
     exit 1
 fi
+if [[ ! "$HOST_IP" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+    echo "ERROR: Invalid host IP: $HOST_IP"
+    exit 1
+fi
 HOST_NETWORK=$(echo "$HOST_IP" | sed "s/\.[0-9]*$/.0\/24/")
 echo "Host network detected as: $HOST_NETWORK"
 iptables -A INPUT -s "$HOST_NETWORK" -j ACCEPT
@@ -72,7 +76,10 @@ iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT
 ipset create allowed-domains hash:net
 
 # GitHub: fetch CIDR ranges from their API (with cache fallback)
-GITHUB_META_CACHE="/tmp/github-meta-cache.json"
+# Cache in a root-only directory so unprivileged users cannot pre-plant data.
+GITHUB_META_CACHE="/var/cache/firewall/github-meta.json"
+mkdir -p /var/cache/firewall
+chmod 700 /var/cache/firewall
 
 echo "Fetching GitHub IP ranges..."
 gh_ranges=$(curl -sf https://api.github.com/meta 2>/dev/null) || true
