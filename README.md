@@ -21,6 +21,12 @@ appear as a physical brightness change on screen in your editor.
     The utility can be installed as a Python package
     or run directly from the source in `src/typing_latency`.
 
+## Project structure
+
+-   `/`: Tooling setup for the Python graph and log utility
+-   `docs/`: User documentation source
+-   `src/`: Graphing and logging Python source
+-   `tlt_firmware/`: Firmware C++ source as a PlatformIO project
 
 ## AI use disclosure
 
