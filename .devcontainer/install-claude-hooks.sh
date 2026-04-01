@@ -18,6 +18,7 @@ if [ ! -f "$SETTINGS" ]; then
 fi
 
 # Merge hook config in. jq * replaces arrays so this is idempotent.
+TMPFILE=$(mktemp)
 jq --arg cmd "$HOOK_CMD" '
   . * {
     "hooks": {
@@ -31,6 +32,6 @@ jq --arg cmd "$HOOK_CMD" '
       ]
     }
   }
-' "$SETTINGS" > /tmp/claude-settings.tmp && mv /tmp/claude-settings.tmp "$SETTINGS"
+' "$SETTINGS" > "$TMPFILE" && mv "$TMPFILE" "$SETTINGS"
 
 echo "Claude Code hooks installed in $SETTINGS"
