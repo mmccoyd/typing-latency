@@ -87,9 +87,10 @@ Tester: box width 1.0 height 1.8 rad 0.08 fill clr_tester_fill \
 "Tester" bold at 0.15 below Tester.n
 "RP2040 / RP2350" at 0.12 below last text
 
-"Button: [Test]" ljust at (Tester.w.x + 0.08, Tester.y)
-"Button: [Pattern]" ljust at 0.22 below last text
-"Button: [Hz]" ljust at 0.22 below last text
+"Buttons:" ljust at (Tester.w.x + 0.08, Tester.y + 0.1)
+"  Test" ljust at 0.15 below last text
+"  Pattern" ljust at 0.15 below last text
+"  Hz" ljust at 0.15 below last text
 
 # -------------------------------------------------------------------
 # Step circles (numbered callouts matching operation.md)
@@ -110,37 +111,37 @@ S4:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
 "watch brightness" ljust color clr_step_a at 0.12 right of S4
 
 # Step 10: sensor detects change — just under sensor oval
-S10: oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
+S10: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (Sensor.x, Sensor.n.y + 0.14)
 "10" bold color white at S10
-"see change" ljust color clr_step_a at 0.12 right of S10
+"see change" ljust color clr_step_b at 0.12 right of S10
 
 # Step 1: press Test — right center
 S1:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Tester.e.x + 0.15, Tester.y)
 "1" bold color white at S1
-"press" ljust color clr_step_a at 0.12 right of S1
+"press test" ljust color clr_step_a at 0.12 right of S1
 
 # Step 11: decide typing reached display
-S11: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S11: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (Tester.e.x + 0.15, S4.y - 0.25)
 "11" bold color white at S11
 "decide seen" ljust color clr_step_b at 0.12 right of S11
 
 # Step 12: calculate latency — under 11
-S12: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S12: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (S11.x, S1.y - 0.25)
 "12" bold color white at S12
-"calc latency" ljust color clr_step_b at 0.12 right of S12
+"calculate latency" ljust color clr_step_b at 0.12 right of S12
 
 # Step 2: outgoing USB — bottom edge, just right of down-arrow
 S2:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Tester.e.x + 0.15, Tester.s.y + 0.1)
 "2" bold color white at S2
-"USB queue" ljust color clr_step_a at 0.12 right of S2
+"queue USB" ljust color clr_step_a at 0.12 right of S2
 
 # Step 13: latency report — under 2
-S13: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S13: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (Tester.s.x + 0.2, Tester.s.y - 0.25)
 "13" bold color white at S13
 "typed report" ljust color clr_step_b at 0.12 right of S13
@@ -232,7 +233,7 @@ arrow dashed color clr_result from Output.n to (Output.x, GPU.s.y)
 S3:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Computer.w.x + 0.15, Computer.s.y + .3)
 "3" bold color white at S3
-"USB query" ljust color clr_step_a at 0.12 right of S3
+"query USB" ljust color clr_step_a at 0.12 right of S3
 
 # Step 5: get key — just inside left of Computer box
 S5:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
@@ -265,19 +266,19 @@ S9:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
 "change brightness" ljust color clr_step_a at 0.12 right of S9
 
 # Step 14: latency report — under S13
-S14: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S14: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (S9.x, S9.y - 0.25)
 "14" bold color white at S14
 "typed latency report" ljust color clr_step_b at 0.12 right of S14
 
 # Step 15: result data — under S14
-S15: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S15: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (S13.x, S13.y - 0.25)
 "15" bold color white at S15
 "detailed report" ljust color clr_step_b at 0.12 right of S15
 
 # Step 16: detail graph — under graph & log box
-S16: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
+S16: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
      at (GraphUtil.w.x + 0.1, GraphUtil.s.y - 0.16)
 "16" bold color white at S16
 "detailed latency graph" ljust color clr_step_b at 0.12 right of S16
