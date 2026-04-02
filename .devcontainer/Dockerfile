@@ -84,6 +84,12 @@ RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERS
   dpkg -i "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   rm "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb"
 
+# Pikchr: Diagram language CLI for documentation figures.
+# Built from source (drhsqlite/pikchr GitHub mirror) — pikchr.org is not on
+# the firewall allowlist but GitHub is.  Installed to /usr/local/bin/pikchr.
+COPY .devcontainer/scripts/install-pikchr.sh /tmp/install-pikchr.sh
+RUN bash /tmp/install-pikchr.sh && rm /tmp/install-pikchr.sh
+
 ######
 USER dev
 

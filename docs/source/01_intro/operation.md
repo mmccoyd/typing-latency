@@ -1,6 +1,6 @@
 # Operation
 
-An overview on typing and the tester will be helpful.
+An overview on USB typing and the tester will be helpful.
 
 This overview assumes some things happened already.
 On the computer side,
@@ -18,7 +18,13 @@ And it only types the test sequence once, instead of many times.
 Here is what happens when you press the test button on the tester,
 through when you get summary results and optionally detailed results.
 
-```{image} /_static/intro/system_overview.svg
+There are two broad phases in it
+
+-   The tester creates the key press and the computer processes it.
+-   The tester sees the brightness change and reports the latency.
+
+
+```{pikchr} 01_intro/system_arch/system_overview.pikchr
 :class: dark-light
 :align: center
 :alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
