@@ -1,20 +1,23 @@
 # Step circle labels (matches operation.md numbering)
 
-| Step | Label | Position |
-|------|-------|----------|
-| 1 | press | right center of Tester |
-| 2 | usb queue | bottom of Tester, right of down-arrow |
-| 3 | usb query | attached to left of Computer box |
-| 4 | watch | top right of Tester (sensor area) |
-| 5 | get key | just inside left of Computer box |
-| 6 | edit | near EdProc |
-| 7 | *(none)* | below GPU |
-| 8 | render | just above graphics box |
-| 9 | *(none)* | below Display |
-| 10 | see change | just under sensor oval |
-| 11 | decide seen | right side of Tester |
-| 12 | calc latency | under the 11 oval |
-| 13 | latency report | under the 2 oval |
-| 14 | latency report | under the 13 oval |
-| 15 | result data | under the 14 oval |
-| 16 | detail graph | under the graph & log box |
+Red (1–10): initial measurement flow.
+Blue (11–16): reporting phase.
+
+| Step | Color | Label | Position |
+|------|-------|-------|----------|
+| 1 | red | press | right of Tester, vertically centered |
+| 2 | red | usb queue | right of Tester, near bottom |
+| 3 | red | usb query | just inside Computer left wall, near bottom |
+| 4 | red | watch brightness | right of Tester, near top |
+| 5 | red | get key | just inside Computer left wall, below EdProc |
+| 6 | red | edit | below EdProc |
+| 7 | red | send to graphics | left of GPU center, below GPU |
+| 8 | red | update display | right of GPU center, above GPU |
+| 9 | red | typed key | left side below Display |
+| 10 | red | see change | above sensor oval |
+| 11 | blue | decide seen | right of Tester, offset right, below S4 |
+| 12 | blue | calc latency | under S11, at S1.y - 0.25 |
+| 13 | blue | typed report | below Tester bottom, slightly right |
+| 14 | blue | typed latency report | under S9 |
+| 15 | blue | detailed report | under S13 |
+| 16 | blue | detail graph | below graph & log box |

@@ -1,7 +1,9 @@
 # System overview: typing latency tester — front view
 # Render: pikchr --svg-only system_overview.pikchr > system_overview.svg
 #
-# Logical connections (see notes.md Level 1):
+# Logical connections (see notes.md Level 1).
+# NOTE: This numbering is for physical/internal connections in the diagram,
+# NOT the operation.md step numbering (1–16). Different schemes.
 #
 # Physical (solid lines):
 #  1. Tester -> USB cable       : keystrokes →       (USB HID)
@@ -121,7 +123,7 @@ S1:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
 
 # Step 11: decide typing reached display
 S11: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (Tester.e.x + 0.4, S4.y - 0.20)
+     at (Tester.e.x + 0.15, S4.y - 0.25)
 "11" bold color white at S11
 "decide seen" ljust color clr_step_b at 0.12 right of S11
 
@@ -135,7 +137,7 @@ S12: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
 S2:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Tester.e.x + 0.15, Tester.s.y + 0.1)
 "2" bold color white at S2
-"usb queue" ljust color clr_step_a at 0.12 right of S2
+"USB queue" ljust color clr_step_a at 0.12 right of S2
 
 # Step 13: latency report — under 2
 S13: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
@@ -171,10 +173,10 @@ Computer: box width 3.4 height 2.4 rad 0.08 fill clr_computer_fill \
 "Computer" bold at (Computer.nw.x + 0.5, Computer.nw.y - 0.15)
 
 # Connections 1+2: Tester bottom to USB cable top
-arrow color clr_usb_stroke thick from Tester.s to USBCable.n
+line color clr_usb_stroke thick from Tester.s to USBCable.n
 
 # USB cable right side to Computer left wall (at USB cable height)
-arrow color clr_usb_stroke thick from USBCable.e to (Computer.w.x, USBCable.e.y)
+line color clr_usb_stroke thick from USBCable.e to (Computer.w.x, USBCable.e.y)
 
 # Connection 5: USB -> Editor (internal, dashed)
 EdProc: box width 0.6 height 0.5 rad 0.04 fill clr_software_fill \
@@ -230,7 +232,7 @@ arrow dashed color clr_result from Output.n to (Output.x, GPU.s.y)
 S3:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Computer.w.x + 0.15, Computer.s.y + .3)
 "3" bold color white at S3
-"usb query" ljust color clr_step_a at 0.12 right of S3
+"USB query" ljust color clr_step_a at 0.12 right of S3
 
 # Step 5: get key — just inside left of Computer box
 S5:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
@@ -240,7 +242,7 @@ S5:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
 
 # Step 6: edit — near EdProc
 S6:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (EdProc.x, EdProc.s.y - 0.16)
+     at (EdProc.w.x + 0.1, EdProc.s.y - 0.16)
 "6" bold color white at S6
 "edit" ljust color clr_step_a at 0.12 right of S6
 
@@ -260,11 +262,11 @@ S8:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
 S9:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
      at (Display.x - 1.4, Display.s.y - 0.16)
 "9" bold color white at S9
-"typed key" ljust color clr_step_a at 0.12 right of S9
+"change brightness" ljust color clr_step_a at 0.12 right of S9
 
 # Step 14: latency report — under S13
 S14: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (S9.x, S9.s.y - 0.15)
+     at (S9.x, S9.y - 0.25)
 "14" bold color white at S14
 "typed latency report" ljust color clr_step_b at 0.12 right of S14
 
@@ -276,6 +278,6 @@ S15: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
 
 # Step 16: detail graph — under graph & log box
 S16: oval width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (GraphUtil.x, GraphUtil.s.y - 0.16)
+     at (GraphUtil.w.x + 0.1, GraphUtil.s.y - 0.16)
 "16" bold color white at S16
-"detail graph" ljust color clr_step_b at 0.12 right of S16
+"detailed latency graph" ljust color clr_step_b at 0.12 right of S16

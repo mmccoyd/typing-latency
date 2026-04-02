@@ -10,7 +10,9 @@ where Sphinx picks them up.
 |---|---|
 | `system_overview.pikchr` | Diagram source (pikchr language) |
 | `system_overview.svg` | Local render output (intermediate) |
+| `step_labels.md` | Step circle label/position reference |
 | `render.sh` | Renders `.pikchr` → `.svg` and trims margins |
+| `watch.sh` | File watcher — re-renders on save, copies to `_static/` |
 | `pikchr_build.sh` | Builds the `pikchr` CLI from source (one-time) |
 
 ## Build pipeline
@@ -65,7 +67,7 @@ Docs: https://pikchr.org/home/doc/trunk/doc/userman.md
 
 Key concepts used in our diagrams:
 - `box`, `oval`, `line`, `arrow` — basic shapes and connectors
-- Named objects (`Tester:`, `Screen:`) for positioning references
+- Named objects (`Tester:`, `Display:`) for positioning references
 - Color variables (`clr_tester_fill = 0xe8f0e8`)
 - `fill`, `color`, `rad`, `thick`, `dashed`, `dotted` — styling
 - Coordinates via named anchors (`.n`, `.s`, `.e`, `.w`, `.nw`, etc.)

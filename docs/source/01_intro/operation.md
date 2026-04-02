@@ -10,7 +10,7 @@ it assumes that the tester is plugged into USB,
 and that the light sensor is observing the display where
 the next typed key will change the brightness.
 
-It also simplifies the process. 
+It also simplifies the process.
 Most notably it simplifies the typed test sequence to just a key press, not
 also a key release, and not multiple keys.
 And it only types the test sequence once, instead of many times.
@@ -39,12 +39,12 @@ and acknowledges to the keyboard that the
 computer got that pressed state.
 
 4. The tester starts watching the brightness values from its sensor,
-as knows the computer got what it needed to type.
-It will keep watching until it sees the brightness that tells it
+now that the computer has what was typed.
+It keeps watching until it sees the brightness that tells it
 the typing reached the display.
 
-5. The computer's OS main routines get the key press state,
-do stuff with that, and send it to the editor.
+5. The computer's OS main routine gets the key press state,
+does stuff, and sends it to the editor.
 
 6. The editor does stuff and decides to change its display
 picture.
