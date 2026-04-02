@@ -1,69 +1,84 @@
 # Operation
 
-An overview of how the tester operates will be helpful.
+An overview on typing and the tester will be helpful.
 
-This overview assumes some things happened earlier.
-On the computer side
-it assumes input focus is in an editor whose window is on screen.
-On the tester side it assumes
-that the tester is plugged into USB,
-that it knows what brightness there will be when the
-key press reaches the display,
+This overview assumes some things happened already.
+On the computer side,
+it assumes that the input focus is in an editor and is visible on the display.
+On the tester side,
+it assumes that the tester is plugged into USB,
 and that the light sensor is observing the display where
 the next typed key will change the brightness.
 
 It also simplifies the process. 
 Most notably it simplifies the typed test sequence to just a key press, not
-also a key release, and not additional keys.
+also a key release, and not multiple keys.
 And it only types the test sequence once, instead of many times.
 
 Here is what happens when you press the test button on the tester,
-through when you get some summary results.
+through when you get summary results and optionally detailed results.
 
 ```{image} /_static/intro/system_overview.svg
 :class: dark-light
 :align: center
-:alt: Conceptual layout of the tester, usb cable, computer, screen, and sensor.
+:alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
 ```
 
-You press the Test button
+1. You press the Test button. (Some preparation bits happen
+that we're skipping for simplicity.)
 
-The tester puts a KeyPress for '#' in its outgoing USB buffer.
+2. The tester puts a KeyPress for '#' (shift '3') in its
+outgoing USB queue.
 
-Every millisecond, the USB part of the computer OS checks if there is
-anything new from the keyboard (the tester).
-It sees the new '#' and acknowledges that it got it to the keyboard.
+3. Every thousandth of a second (each millisecond)
+the computer's USB sub system
+checks with the keyboard (the tester)
+to see what keys are currently pressed.
+The computer sees the pressed '#' for our example
+and acknowledges to the keyboard that the
+computer got that pressed state.
 
-The tester starts watching the brightness values from its sensor,
+4. The tester starts watching the brightness values from its sensor,
 as knows the computer got what it needed to type.
 It will keep watching until it sees the brightness that tells it
 the typing reached the display.
 
-The OS main part gets told by its USB subsystem that a key was pressed
-and it does stuff with that and sends it to the editor. 
+5. The computer's OS main routines get the key press state,
+do stuff with that, and send it to the editor.
 
-The editor does stuff and decides to change its display
+6. The editor does stuff and decides to change its display
 picture.
 
-The graphics card does stuff and does an update to the display.
+7. The graphics card does stuff.
 
-The display does stuff and causes its hardware panel to change brightness.
+8. Every 60th of a second (16.7 milliseconds),
+an update goes to the display.
 
-The tester's monitoring of display brightness
-sees changes to the brightness that show the typing reached
-the display.
+9. The display does stuff and causes its hardware panel to change brightness.
 
-The tester figures out the latency from when it queued the key press
-until that press reached the display. 
+10. The tester's light sensor
+sees the changing brightness on the display.
 
-The tester sends a report of that latency.
+11. The tester's monitoring of the brightness decides that
+the typing reached the display.
+
+12. The tester figures out the latency
+from when it put the key press in its outgoing USB buffer
+until that press reached the display.
+
+13. The tester sends a report of that latency,
 by typing to remove the original key press and typing even more
-to type out the report.
+to type out the report. (Each press and release of which trails
+through the system repeating the above steps.)
 
-That report reaches the display for the user to see.
-Skipping all the many USB, OS, editor, graphics, and display steps that takes.
+14. That report reaches the display for the user to see.
 
+15. The tester sends a more detailed data over a separate
+USB channel to the computer.
 
+16. The optional latency tester graph utility, if running,
+gets that detailed data and creates a more detailed report
+as a .png file, that can be viewed on the display, and saves a data log.
 
 ## What was simplified
 
@@ -74,17 +89,24 @@ A little bit of what was left out:
     key press and releases as part of a test sequence.
     It waits until all of those are acknowledged by the computer
     before turning to monitoring the brightness values.
-    The multiple typing events can make the brightness values
-    show stages of response.
+    If the test sequence is typing a series of keys, such as '###',
+    they will each percolate through the system separately and
+    the change in brightness values may show that.
 -   *Setup to learn expected brightness*:
     To learn the expected brightness, the tester observes
     the starting brightness, types, waits, and observes what it assumes
     is the brightness with the typing on the display.
-    Then it cleans that up on display and does the latency part of the test.
+    Then it types to clean that up on display, waits,
+    and then does the latency part of the test.
 -   *Multiple iterations*:
-    The tester measures the latency multiple times
-    and sends one final report. 
--   *Detailed data reports*:
+    The tester measures the latency for multiple repetitions of the test sequence,
+    not just once as above,
+    and sends one final report.
+-   *Display update*:
+    The above "every 16 milliseconds" is for a 60 Hz monitor.
+    For a 100 Hz monitor it would be every 10 milliseconds,
+    for 240 Hz every 4 milliseconds.
+-   *Detailed data reports after each test sequence*:
     When it decides the typing reached the display,
     the tester sends a detailed record of that brightness log
     to the computer to store or to show in the graphical report.
@@ -93,9 +115,6 @@ A little bit of what was left out:
     When the final typed report is ready,
     a more detailed version is also send over the CDC channel
     for the optional graph and logging utility.
--   *Graph and Log*:
-    If you run this, it will listen for the more detailed reports,
-    save data to disk for you and create a nice graph of the test.
 
 
 

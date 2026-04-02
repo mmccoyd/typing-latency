@@ -27,7 +27,9 @@ extensions = [
 myst_enable_extensions = ['colon_fence']
 
 templates_path = ['_templates']
-exclude_patterns = []
+exclude_patterns = [
+    '01_intro/system_arch/*.md'
+]
 
 
 
