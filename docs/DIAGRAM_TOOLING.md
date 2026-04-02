@@ -1,0 +1,122 @@
+# Diagram tooling
+
+This project uses **pikchr** for technical diagrams in the documentation.
+This file records the choice, the alternatives considered, and the build
+pipeline.
+
+## Why pikchr
+
+The documentation diagrams show the **physical layout** of the tester
+system — where devices sit, how cables connect, which software runs where.
+The spatial arrangement carries meaning: the tester is on the left, the
+computer on the right, the USB cable between them, and numbered step
+circles mark the data flow.
+
+Pikchr gives explicit control over every coordinate, anchor, and offset.
+That makes it a natural fit for diagrams where **geometry matters**, not
+just topology.
+
+Pikchr is a descendant of Brian Kernighan's PIC language, maintained by
+D. Richard Hipp (author of SQLite).  It compiles to a single C file with
+no runtime dependencies.
+
+## Alternatives considered
+
+| Tool | Strength | Why not (for our use) |
+|------|----------|----------------------|
+| Mermaid | Quick flowcharts, sequence diagrams | Auto-layout fights precise spatial arrangement |
+| PlantUML | UML, sequence diagrams | Same; Java dependency |
+| D2 | Clean auto-layout, good styling | Layout hints are limited; can't pin positions |
+| Graphviz/DOT | Graph layout | `pos=` overrides exist but are painful for complex diagrams |
+| TikZ/LaTeX | Full control, publication quality | LaTeX dependency; verbose syntax; overkill for our needs |
+
+**When to reach for an auto-layout tool:** If a future diagram is about
+message flow, state transitions, or entity relationships — where topology
+matters more than spatial layout — Mermaid or D2 would be the better
+choice.  Different diagram, different tool.
+
+## Build pipeline
+
+Diagrams are rendered at Sphinx build time by a local extension
+(`docs/source/_ext/pikchr_directive.py`).  
+No pre-rendered SVGs need to be committed.
+
+```
+ Developer edits .pikchr source
+     │
+     │  sphinx-build (or sphinx-autobuild)
+     │  └─ pikchr_directive extension
+     │     └─ pikchr CLI: .pikchr → SVG
+     │     └─ margin trim (viewBox rewrite)
+     │     └─ inline SVG in HTML output
+     ▼
+ Published docs with diagram
+```
+
+## Why an extension
+
+A sphinx extension simplifies the development auto re-build chain.
+Though at the cost of building the small extension, 
+but that seems small given what else the docs build does.
+Most of the extra code would be needed even if not packaged in an extension. 
+
+### Where things live
+
+| Path | Purpose |
+|------|---------|
+| `docs/source/01_intro/system_arch/*.pikchr` | Diagram source files |
+| `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
+| `docs/scripts/install_pikchr.sh` | Builds the pikchr CLI from source |
+| `.readthedocs.yaml` | Calls install script before sphinx-build |
+| `.devcontainer/Dockerfile` | Installs pikchr at image build time |
+
+### Directive usage
+
+File reference (for larger diagrams kept in separate files):
+
+````markdown
+```{pikchr} 01_intro/system_arch/system_overview.pikchr
+:alt: System overview diagram
+:align: center
+```
+````
+
+Inline content (for small diagrams):
+
+````markdown
+```{pikchr}
+:alt: Simple example
+arrow; box "Hello!"; arrow
+```
+````
+
+The path is relative to `docs/source/`.
+
+## Adding a new diagram
+
+1. Create a `.pikchr` file in the appropriate content directory
+   (e.g. `docs/source/01_intro/system_arch/new_diagram.pikchr`)
+2. Reference it from a `.md` file with the `{pikchr}` directive
+3. Run `uv run sphinx-build -b html docs/source /tmp/docs_out` to verify
+4. Commit only the `.pikchr` source — no SVGs needed
+
+### Local preview without Sphinx
+
+The extension module doubles as a standalone CLI:
+
+```bash
+python3 docs/source/_ext/pikchr_directive.py input.pikchr output.svg
+# or to stdout:
+python3 docs/source/_ext/pikchr_directive.py input.pikchr
+```
+
+## Pikchr language reference
+
+- User manual: https://pikchr.org/home/doc/trunk/doc/userman.md
+- Key concepts used in our diagrams:
+  - `box`, `oval`, `line`, `arrow` — shapes and connectors
+  - Named objects (`Tester:`, `Display:`) for anchored positioning
+  - Color variables (`clr_fill = 0xe8f0e8`)
+  - `.n`, `.s`, `.e`, `.w`, `.nw` etc. — named anchors on objects
+  - No forward references — objects must be defined before use
+  - `ljust` must precede `color` on text lines
