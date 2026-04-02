@@ -15,6 +15,9 @@
 # Vim home skel
 !.devcontainer/home_skel/vimrc
 
+# Pikchr install
+!.devcontainer/scripts/install-pikchr.sh
+
 # Notes directory permissions script
 !.devcontainer/scripts/fix-notes-perms.sh
 
