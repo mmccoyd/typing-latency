@@ -1,6 +1,11 @@
 # Operation
 
-An overview on USB typing and the tester will be helpful.
+An overview of how the latency tester and USB typing operate will be helpful.
+This is a big picture conceptual overview;
+a hands-on tutorial walk-through will be later in the
+[use section](../04_use/basic.md).
+
+## Overview assumptions and simplification
 
 This overview assumes some things happened already.
 On the computer side,
@@ -15,13 +20,15 @@ Most notably it simplifies the typed test sequence to just a key press, not
 also a key release, and not multiple keys.
 And it only types the test sequence once, instead of many times.
 
-Here is what happens when you press the test button on the tester,
+## Operation sequence
+
+Here is an overview of what happens when you press the test button on the tester,
 through when you get summary results and optionally detailed results.
 
-There are two broad phases in it
+There are two broad phases, labeled in the diagram and outlined below it.
 
--   The tester creates the key press and the computer processes it.
--   The tester sees the brightness change and reports the latency.
+-   The tester creates the key press and the computer processes it, shown in red.
+-   The tester sees the brightness change and reports the latency, shown in blue.
 
 
 ```{pikchr} 01_intro/system_arch/system_overview.pikchr
@@ -30,26 +37,25 @@ There are two broad phases in it
 :alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
 ```
 
-1. You press the Test button. (Some preparation bits happen
-that we're skipping for simplicity.)
+1. You press the Test button. (The tester does stuff that we're omitting.)
 
 2. The tester puts a KeyPress for '#' (shift '3') in its
 outgoing USB queue.
 
-3. Every thousandth of a second (each millisecond)
+3. Every 1,000th of a second (every millisecond)
 the computer's USB sub system
 checks with the keyboard (the tester)
 to see what keys are currently pressed.
-The computer sees the pressed '#' for our example
+The computer sees the pressed '#'
 and acknowledges to the keyboard that the
 computer got that pressed state.
 
 4. The tester starts watching the brightness values from its sensor,
-now that the computer has what was typed.
+as it now knows that the computer has what was typed.
 It keeps watching until it sees the brightness that tells it
-the typing reached the display.
+that the typing reached the display.
 
-5. The computer's OS main routine gets the key press state,
+5. The computer's OS gets the key press state,
 does stuff, and sends it to the editor.
 
 6. The editor does stuff and decides to change its display
@@ -57,7 +63,7 @@ picture.
 
 7. The graphics card does stuff.
 
-8. Every 60th of a second (16.7 milliseconds),
+8. Every 60th of a second (every 16.7 milliseconds),
 an update goes to the display.
 
 9. The display does stuff and causes its hardware panel to change brightness.
@@ -109,7 +115,7 @@ A little bit of what was left out:
     not just once as above,
     and sends one final report.
 -   *Display update*:
-    The above "every 16 milliseconds" is for a 60 Hz monitor.
+    The above "every 16.7 milliseconds" is for a 60 Hz monitor.
     For a 100 Hz monitor it would be every 10 milliseconds,
     for 240 Hz every 4 milliseconds.
 -   *Detailed data reports after each test sequence*:
