@@ -28,6 +28,9 @@
 # Colors
 # -------------------------------------------------------------------
 
+# Very dark gray as default stroke color. Softer than pure black
+color = 0x121212
+
 clr_display_fill    = 0xf8f8f0
 clr_display_stroke  = 0x888866
 clr_window_fill    = 0xffffff
@@ -49,29 +52,30 @@ clr_output_stroke  = 0x888888
 clr_keystroke      = 0x4466aa
 clr_result         = 0x886644
 
+
 # -------------------------------------------------------------------
 # Display (top right)
 # -------------------------------------------------------------------
 
-Display: box width 3.4 height 1.5 rad 0.08 fill clr_display_fill \
+Display: box width 3.0 height 1.2 rad 0.08 fill clr_display_fill \
     color clr_display_stroke at (4.2, 2.8)
 "Display" bold at 0.15 below Display.n
 
-Editor: box width 1.4 height 0.8 rad 0.04 fill clr_window_fill \
-    color clr_window_stroke at (3.6, 2.7)
+Editor: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
+    color clr_window_stroke with .e at (Display.x - 0.3, Display.y - .1)
 "Text editor" at 0.08 below Editor.n
 "Some text ..." ljust at (Editor.w.x + 0.08, Editor.y)
 "... #" ljust at 0.32 below last text
 
-Graph: box width 1.2 height 0.8 rad 0.04 fill clr_window_fill \
-    color clr_window_stroke at (5.0, 2.7)
+Graph: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
+    color clr_window_stroke with .w at (Display.x + 0.3, Display.y - .1)
 "Graph" at 0.08 below Graph.n
 
 # -------------------------------------------------------------------
 # Connection 4: Display -> Sensor (light, dotted — not electrical)
 # -------------------------------------------------------------------
 
-Sensor: oval width 0.7 height 0.5 fill clr_sensor_fill \
+Sensor: oval width 0.8 height 0.4 fill clr_sensor_fill \
     color clr_sensor_stroke at (Display.w.x - 1, Display.w.y)
 "sensor" at Sensor
 
@@ -82,69 +86,59 @@ arrow dotted color clr_sensor_stroke from Display.w to Sensor.e
 # Tester (left side)
 # -------------------------------------------------------------------
 
-Tester: box width 1.0 height 1.8 rad 0.08 fill clr_tester_fill \
-    color clr_tester_stroke at (0.6, 1.3)
+Tester: box width 0.8 height 1.8 rad 0.08 fill clr_tester_fill \
+    color clr_tester_stroke at (0.6, 1.5)
 "Tester" bold at 0.15 below Tester.n
-"RP2040 / RP2350" at 0.12 below last text
+"RP2040/" at 0.12 below last text
+"RP2350" at 0.12 below last text
 
 "Buttons:" ljust at (Tester.w.x + 0.08, Tester.y + 0.1)
-"  Test" ljust at 0.15 below last text
-"  Pattern" ljust at 0.15 below last text
-"  Hz" ljust at 0.15 below last text
+"-  Test" ljust at 0.15 below last text
+"-  Pattern" ljust at 0.15 below last text
+"-  Hz" ljust at 0.15 below last text
 
 # -------------------------------------------------------------------
-# Step circles (numbered callouts matching operation.md)
+# Step markers (numbered callouts matching operation.md)
 # See step_labels.md for the full label/position table.
 # -------------------------------------------------------------------
 
-clr_step_a      = 0xcc3333
-clr_step_a_s    = 0x991111
-clr_step_b      = 0x3366aa
-clr_step_b_s    = 0x224488
+# Background colors good for both dark-mode and light-mode display
+clr_step_a      = 0xffcccc   # red 
+clr_step_b      = 0xccccff   # blue
 
 # --- Tester right side (top to bottom) ---
 
 # Step 4: start watching brightness — top right
-S4:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Tester.e.x + 0.15, Tester.n.y - .1)
-"4" bold color white at S4
-"watch brightness" ljust color clr_step_a at 0.12 right of S4
+S4:  oval "4: watch brightness" fit fill clr_step_a thickness 0 \
+     with .w at (Tester.e.x + 0.05, Tester.n.y - .1)
 
 # Step 10: sensor detects change — just under sensor oval
-S10: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (Sensor.x, Sensor.n.y + 0.14)
-"10" bold color white at S10
-"see change" ljust color clr_step_b at 0.12 right of S10
+S10: box "10: see change" fit fill clr_step_b thickness 0 \
+     with .w at (Sensor.w.x, Sensor.n.y + 0.14) 
 
 # Step 1: press Test — right center
-S1:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Tester.e.x + 0.15, Tester.y)
-"1" bold color white at S1
-"press test" ljust color clr_step_a at 0.12 right of S1
+S1:  oval "1: press test" fit fill clr_step_a thickness 0 \
+     with .w at (Tester.e.x + 0.05, Tester.y)
 
 # Step 11: decide typing reached display
-S11: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (Tester.e.x + 0.15, S4.y - 0.25)
-"11" bold color white at S11
-"decide seen" ljust color clr_step_b at 0.12 right of S11
+S11: box "11: decide seen" fit fill clr_step_b thickness 0 \
+     with .w at (Tester.e.x + 0.05, S4.y - 0.25)
 
 # Step 12: calculate latency — under 11
-S12: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (S11.x, S1.y - 0.25)
-"12" bold color white at S12
-"calculate latency" ljust color clr_step_b at 0.12 right of S12
+S12: box "12: calculate latency" fit fill clr_step_b thickness 0 \
+     with .w at (Tester.e.x + 0.05, S1.y - 0.25)
 
 # Step 2: outgoing USB — bottom edge, just right of down-arrow
-S2:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Tester.e.x + 0.15, Tester.s.y + 0.1)
-"2" bold color white at S2
-"queue USB" ljust color clr_step_a at 0.12 right of S2
+S2:  oval "2: queue USB" fit fill clr_step_a thickness 0 \
+     with .w at (Tester.e.x + 0.05, Tester.s.y + 0.1)
 
 # Step 13: latency report — under 2
-S13: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (Tester.s.x + 0.2, Tester.s.y - 0.25)
-"13" bold color white at S13
-"typed report" ljust color clr_step_b at 0.12 right of S13
+S13: box "13: typed report" fit fill clr_step_b thickness 0 \
+     with .w at (Tester.s.x + 0.1, Tester.s.y - 0.25)
+
+# Step 15: result data — under S13
+S15: box "15: detailed report" fit fill clr_step_b thickness 0 \
+     with .w at (Tester.s.x + 0.1, S13.y - 0.25)
 
 # -------------------------------------------------------------------
 # Connection 3: Sensor -> Tester (brightness signal over wire)
@@ -160,39 +154,40 @@ arrow color clr_sensor_stroke from last line.end down to Tester.n
 # -------------------------------------------------------------------
 
 USBCable: box width 1.0 height 0.7 rad 0.1 fill clr_usb_fill \
-    color clr_usb_stroke thick at (Tester.x, -1.1)
+    color clr_usb_stroke thick with .n at (Tester.x + 1.1, Tester.s.y -0.7)
 "USB cable" bold at 0.08 below USBCable.n
-"keystrokes →" at (USBCable.x, USBCable.y + 0.05)
-"result data →" at (USBCable.x, USBCable.y - 0.18)
+"keystrokes →" with .w at (USBCable.w.x, USBCable.y + 0.05)
+"detailed data →" with .w at (USBCable.w.x , USBCable.y - 0.12)
 
 # -------------------------------------------------------------------
 # Computer (below display, right side)
 # -------------------------------------------------------------------
 
-Computer: box width 3.4 height 2.4 rad 0.08 fill clr_computer_fill \
+Computer: box width 3.0 height 2.4 rad 0.08 fill clr_computer_fill \
     color clr_computer_stroke at (4.2, -0.2)
 "Computer" bold at (Computer.nw.x + 0.5, Computer.nw.y - 0.15)
 
 # Connections 1+2: Tester bottom to USB cable top
-line color clr_usb_stroke thick from Tester.s to USBCable.n
+line color clr_usb_stroke thick from Tester.s down until even with USBCable \
+     then right to USBCable.w
 
 # USB cable right side to Computer left wall (at USB cable height)
 line color clr_usb_stroke thick from USBCable.e to (Computer.w.x, USBCable.e.y)
 
 # Connection 5: USB -> Editor (internal, dashed)
-EdProc: box width 0.6 height 0.5 rad 0.04 fill clr_software_fill \
-    color clr_software_stroke at (3.6, 0.3)
+EdProc: box width 0.5 height 0.4 rad 0.04 fill clr_software_fill \
+    color clr_software_stroke at (3.7, 0.3)
 "editor" at EdProc
 
 # Connection 6: USB -> Graph utility (internal, dashed)
-GraphUtil: box width 0.9 height 0.5 rad 0.04 fill clr_software_fill \
-    color clr_software_stroke at (4.0, -0.6)
+GraphUtil: box width 0.7 height 0.4 rad 0.04 fill clr_software_fill \
+    color clr_software_stroke at (Computer.x + 0.1, Computer.y -.6)
 "graph & log" at GraphUtil
 
 # Graphics card (inside computer, above software)
-GPU: box width 2.8 height 0.4 rad 0.04 fill clr_gpu_fill \
-    color clr_gpu_stroke at (Computer.x, 1.1)
-"graphics" at GPU
+GPU: box width 2.2 height 0.4 rad 0.04 fill clr_gpu_fill \
+    color clr_gpu_stroke at (Computer.x, Computer.n.y + 0.1)
+"graphics card" at GPU
 
 # Connection 7: Editor -> GPU (internal)
 arrow dashed color clr_keystroke from EdProc.n to (EdProc.x, GPU.s.y)
@@ -209,76 +204,62 @@ arrow dashed color clr_keystroke from (Computer.w.x, EdProc.y) to EdProc.w
 
 # USB cable routes into computer to graph util (connection 6)
 arrow dashed color clr_result from (Computer.w.x, GraphUtil.y) to GraphUtil.w
-"result data" at 0.12 below last arrow color clr_result
+"detailed data" at 0.12 below last arrow color clr_result
+"(optional)" at 0.12 below last text color clr_result
 
 # -------------------------------------------------------------------
 # Connection 9: Graph utility -> .png output -> GPU
 # -------------------------------------------------------------------
 
-Output: box width 0.9 height 0.5 rad 0.04 fill clr_output_fill \
-    color clr_output_stroke at (GraphUtil.e.x + 0.8, GraphUtil.y)
+Output: box width 0.6 height 0.4 rad 0.04 fill clr_output_fill \
+    color clr_output_stroke with .w at (GraphUtil.e.x + 0.2, GraphUtil.y)
 ".png .json" at Output
+
+FileBrowser: box width 0.7 height 0.4 rad 0.04 fill clr_software_fill \
+     color clr_software_stroke with .s at (Output.x, Output.n.y + 0.2)
+"file browser" at FileBrowser
 
 # Graph util -> .png output
 arrow dashed color clr_result from GraphUtil.e to Output.w
 
-# .png output -> GPU (aligned at Output.x)
-arrow dashed color clr_result from Output.n to (Output.x, GPU.s.y)
+# .png output -> FileBrowser (aligned at Output.x)
+arrow dashed color clr_result from Output.n to (Output.x, FileBrowser.s.y)
+
+# FileBrower -> GPU (aligned at Output.x)
+arrow dashed color clr_result from FileBrowser.n to (Output.x, GPU.s.y)
 
 # -------------------------------------------------------------------
-# Step circles — non-tester (require objects defined above)
+# Step markers — non-tester (require objects defined above)
 # -------------------------------------------------------------------
 
 # Step 3: USB query — attached to left of Computer box
-S3:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Computer.w.x + 0.15, Computer.s.y + .3)
-"3" bold color white at S3
-"query USB" ljust color clr_step_a at 0.12 right of S3
+S3:  oval "3: query USB" fit fill clr_step_a thickness 0 \
+     with .w at (Computer.w.x + 0.05, USBCable.e.y)
 
 # Step 5: get key — just inside left of Computer box
-S5:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Computer.w.x + 0.15, EdProc.y - .3)
-"5" bold color white at S5
-"get key" ljust color clr_step_a at 0.12 right of S5
+S5:  oval "5: get key" fit fill clr_step_a thickness 0 \
+     with .w at (Computer.w.x + 0.05, EdProc.y - .3)
 
 # Step 6: edit — near EdProc
-S6:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (EdProc.w.x + 0.1, EdProc.s.y - 0.16)
-"6" bold color white at S6
-"edit" ljust color clr_step_a at 0.12 right of S6
+S6:  oval "6: edit" fit fill clr_step_a thickness 0 \
+     with .w at (EdProc.w.x, EdProc.s.y - 0.16)
 
 # Step 7: graphics — below GPU (no label)
-S7:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (GPU.x - 0.4, GPU.s.y - 0.14)
-"7" bold color white at S7
-"send to graphics" ljust color clr_step_a at 0.12 right of S7
+S7:  oval "7: graphics update" fit fill clr_step_a thickness 0 \
+     with .w at (EdProc.x + 0.05, GPU.s.y - 0.15)
 
 # Step 8: render — just above graphics box
-S8:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (GPU.x + 0.2, GPU.n.y + 0.12)
-"8" bold color white at S8
-"update display" ljust color clr_step_a at 0.12 right of S8
+S8:  oval "8: display update" fit fill clr_step_a thickness 0 \
+     with .w at (GPU.w.x + 0.05, GPU.n.y + 0.12)
 
 # Step 9: display update (no label) — below Display
-S9:  oval width 0.18 height 0.12 fill clr_step_a color clr_step_a_s \
-     at (Display.x - 1.4, Display.s.y - 0.16)
-"9" bold color white at S9
-"change brightness" ljust color clr_step_a at 0.12 right of S9
+S9:  oval "9: brightness change" fit fill clr_step_a thickness 0 \
+     with .w at (Display.w.x, Display.s.y - 0.16)
 
 # Step 14: latency report — under S13
-S14: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (S9.x, S9.y - 0.25)
-"14" bold color white at S14
-"typed latency report" ljust color clr_step_b at 0.12 right of S14
-
-# Step 15: result data — under S14
-S15: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (S13.x, S13.y - 0.25)
-"15" bold color white at S15
-"detailed report" ljust color clr_step_b at 0.12 right of S15
+S14: box "14: typed report" fit fill clr_step_b thickness 0 \
+     with .w at (S9.w.x, S9.y - 0.25)
 
 # Step 16: detail graph — under graph & log box
-S16: box width 0.18 height 0.12 fill clr_step_b color clr_step_b_s \
-     at (GraphUtil.w.x + 0.1, GraphUtil.s.y - 0.16)
-"16" bold color white at S16
-"detailed latency graph" ljust color clr_step_b at 0.12 right of S16
+S16: box "16: detailed report" fit fill clr_step_b thickness 0 \
+     with .w at (GraphUtil.w.x, GraphUtil.s.y - 0.16)
