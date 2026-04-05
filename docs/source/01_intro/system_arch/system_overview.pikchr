@@ -54,11 +54,11 @@ clr_result         = 0x886644
 
 
 # -------------------------------------------------------------------
-# Display (top right)
-# -------------------------------------------------------------------
+# Display (top right) Serving as the base origin point as most stable
+# ------------------------------------------------------------------
 
 Display: box width 3.0 height 1.2 rad 0.08 fill clr_display_fill \
-    color clr_display_stroke at (4.2, 2.8)
+    color clr_display_stroke
 "Display" bold at 0.15 below Display.n
 
 Editor: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
@@ -76,19 +76,21 @@ Graph: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
 # -------------------------------------------------------------------
 
 Sensor: oval width 0.8 height 0.4 fill clr_sensor_fill \
-    color clr_sensor_stroke at (Display.w.x - 1, Display.w.y)
-"sensor" at Sensor
+    color clr_sensor_stroke at (Display.w.x - 1.1, Display.y)
+"light sensor" at Sensor
 
 arrow dotted color clr_sensor_stroke from Display.w to Sensor.e
-"light" at 0.12 above last arrow color clr_sensor_stroke
+"brightness" at 0.12 above last arrow color clr_sensor_stroke
+"photons" at 0.12 below last arrow color clr_sensor_stroke
 
 # -------------------------------------------------------------------
 # Tester (left side)
 # -------------------------------------------------------------------
 
 Tester: box width 0.8 height 1.8 rad 0.08 fill clr_tester_fill \
-    color clr_tester_stroke at (0.6, 1.5)
+    color clr_tester_stroke at (Display.x - 3.6, Display.y - 1.3)
 "Tester" bold at 0.15 below Tester.n
+"(Keyboard)" bold at 0.12 below last text
 "RP2040/" at 0.12 below last text
 "RP2350" at 0.12 below last text
 
@@ -96,6 +98,7 @@ Tester: box width 0.8 height 1.8 rad 0.08 fill clr_tester_fill \
 "-  Test" ljust at 0.15 below last text
 "-  Pattern" ljust at 0.15 below last text
 "-  Hz" ljust at 0.15 below last text
+# Note: The ljust create unwanted left whitespace, which we trim off later
 
 # -------------------------------------------------------------------
 # Step markers (numbered callouts matching operation.md)
@@ -129,7 +132,7 @@ S12: box "12: calculate latency" fit fill clr_step_b thickness 0 \
      with .w at (Tester.e.x + 0.05, S1.y - 0.25)
 
 # Step 2: outgoing USB — bottom edge, just right of down-arrow
-S2:  oval "2: queue USB" fit fill clr_step_a thickness 0 \
+S2:  oval "2: queue input to USB" fit fill clr_step_a thickness 0 \
      with .w at (Tester.e.x + 0.05, Tester.s.y + 0.1)
 
 # Step 13: latency report — under 2
@@ -164,8 +167,8 @@ USBCable: box width 1.0 height 0.7 rad 0.1 fill clr_usb_fill \
 # -------------------------------------------------------------------
 
 Computer: box width 3.0 height 2.4 rad 0.08 fill clr_computer_fill \
-    color clr_computer_stroke at (4.2, -0.2)
-"Computer" bold at (Computer.nw.x + 0.5, Computer.nw.y - 0.15)
+    color clr_computer_stroke at (Display.x, Display.y - 3)
+"Computer" bold with .nw at (Computer.nw.x + 0.1, Computer.nw.y - 0.13)
 
 # Connections 1+2: Tester bottom to USB cable top
 line color clr_usb_stroke thick from Tester.s down until even with USBCable \
@@ -176,7 +179,7 @@ line color clr_usb_stroke thick from USBCable.e to (Computer.w.x, USBCable.e.y)
 
 # Connection 5: USB -> Editor (internal, dashed)
 EdProc: box width 0.5 height 0.4 rad 0.04 fill clr_software_fill \
-    color clr_software_stroke at (3.7, 0.3)
+    color clr_software_stroke at (Computer.x - 0.5, Computer.y + 0.5)
 "editor" at EdProc
 
 # Connection 6: USB -> Graph utility (internal, dashed)
@@ -250,7 +253,7 @@ S7:  oval "7: graphics update" fit fill clr_step_a thickness 0 \
 
 # Step 8: render — just above graphics box
 S8:  oval "8: display update" fit fill clr_step_a thickness 0 \
-     with .w at (GPU.w.x + 0.05, GPU.n.y + 0.12)
+     with .w at (GPU.w.x, GPU.n.y + 0.12)
 
 # Step 9: display update (no label) — below Display
 S9:  oval "9: brightness change" fit fill clr_step_a thickness 0 \
