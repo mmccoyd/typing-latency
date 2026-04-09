@@ -4,7 +4,8 @@ Typing Latency Tester
 =====================
 
 Typing is a large part of many people's day.
-But sometimes the characters we type take longer to appear on screen
+But sometimes the characters we typed
+are slower getting to the screen
 than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.

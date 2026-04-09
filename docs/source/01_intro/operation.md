@@ -27,8 +27,8 @@ through when you get summary results and optionally detailed results.
 
 There are two broad phases, labeled in the diagram and outlined below it.
 
--   The tester creates the key press and the computer processes it, shown in red.
--   The tester sees the brightness change and reports the latency, shown in blue.
+-   Type: The tester creates the key press and the computer processes it, shown in red.
+-   Measure: The tester sees the brightness change and reports the latency, shown in blue.
 
 
 ```{pikchr} 01_intro/system_arch/system_overview.pikchr
@@ -37,10 +37,13 @@ There are two broad phases, labeled in the diagram and outlined below it.
 :alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
 ```
 
+Type
+
 1. You press the Test button. (The tester does stuff that we're omitting.)
 
-2. The tester puts a KeyPress for '#' (shift '3') in its
-outgoing USB queue.
+2. The tester puts a KeyPress for '#' (shift '3'),
+the input,
+in its outgoing USB queue.
 
 3. Every 1,000th of a second (every millisecond)
 the computer's USB sub system
@@ -68,8 +71,10 @@ an update goes to the display.
 
 9. The display does stuff and causes its hardware panel to change brightness.
 
+Measure and report
+
 10. The tester's light sensor
-sees the changing brightness on the display.
+sees the changing brightness in the photons from the display.
 
 11. The tester's monitoring of the brightness decides that
 the typing reached the display.
@@ -115,8 +120,8 @@ A little bit of what was left out:
     not just once as above,
     and sends one final report.
 -   *Display update*:
-    The above "every 16.7 milliseconds" is for a 60 Hz monitor.
-    For a 100 Hz monitor it would be every 10 milliseconds,
+    The above "every 16.7 milliseconds" is for a 60 Hz display.
+    For a 100 Hz display it would be every 10 milliseconds,
     for 240 Hz every 4 milliseconds.
 -   *Detailed data reports after each test sequence*:
     When it decides the typing reached the display,
