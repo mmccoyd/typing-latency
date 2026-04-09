@@ -9,6 +9,7 @@ ENV TZ="$TZ"
 
 # Versions: Pinned tool dependencies — update here when bumping
 ARG GIT_DELTA_VERSION=0.18.2
+ARG VALE_VERSION=3.14.1
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 
@@ -87,6 +88,14 @@ WORKDIR /workspace
 RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   dpkg -i "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   rm "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb"
+
+# Vale: Prose linter for documentation (spell, grammar, style).
+# Same trust model as git-delta — HTTPS to github.com, no checksum file published.
+# Architecture mapping: 'amd64' → Vale '64-bit'; 'arm64' stays 'arm64'.
+RUN VALE_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "64-bit" || echo "$TARGETARCH") && \
+    wget "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" && \
+    tar -xzf "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" -C /usr/local/bin vale && \
+    rm "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz"
 
 # Pikchr: Diagram language CLI for documentation figures.
 # Built from source (drhsqlite/pikchr GitHub mirror) — pikchr.org is not on

@@ -60,5 +60,6 @@ these docs need updating and suggest the change:
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
 | Git | git, gh, git-delta, git-absorb |
-| Editor | vim (default), VSCode with clangd + CMake + Python extensions |
+| Docs | vale (prose linter) |
+| Editor | vim (default), VSCode with clangd + CMake + Python + Vale extensions |
 | Network | iptables/ipset firewall, allowlist-only egress |

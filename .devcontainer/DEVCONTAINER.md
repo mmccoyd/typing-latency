@@ -5,7 +5,7 @@ JSON doesn't allow comments, so this file documents the non-obvious settings.
 ## Build arguments
 
 Only `TZ` is passed as a build arg — it is host-dependent (`${localEnv:TZ}`, defaulting
-to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `UV_VERSION`,
+to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `VALE_VERSION`, `UV_VERSION`,
 `GOOGLETEST_VERSION`) are static constants pinned directly in the Dockerfile `ARG`
 declarations, which is the source of truth for them.
 
@@ -73,9 +73,10 @@ the dev container.
 ## Life cycle commands
 
 - `postCreateCommand` — runs once when the container is first created:
-  `git config core.hooksPath .githooks` wires up the repo's git hooks, and
+  `git config core.hooksPath .githooks` wires up the repo's git hooks,
   `scripts/install-claude-hooks.sh` deploys the commit-subject hook from
-  `user_templates/` into `~/.claude/hooks/` and registers it in Claude Code's settings.
+  `hooks/` into `~/.claude/hooks/` and registers it in Claude Code's settings,
+  and `vale sync` downloads the prose-linter style packages configured in `.vale.ini`.
 - `postStartCommand` — runs on every container start:
   `sudo /usr/local/bin/init-firewall.sh` rebuilds the iptables allowlist (see `FIREWALL.md`).
 - `waitFor: postStartCommand` — VS Code waits for the firewall to be up before
