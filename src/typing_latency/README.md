@@ -1,6 +1,4 @@
-
 <example graph>
-
 
 This optional graph and log utility runs on the computer and
 gives a more detailed and readable view of the latency results
@@ -9,47 +7,46 @@ The brightness vs. time graph provides an important check that the
 summary results are sane and not thrown off by
 sensor movement or noise during the trials.
 
-
-Overall, it:
+It:
 
 -   Creates a graph of the latency and of the brightness vs. time,
     saving that to disk.
 -   Logs the data from the serial port to disk for any further analysis.
--   Adds host or user provided meta data.
+-   Adds host or user-provided metadata.
 
-In the directory it is run from, it:
+In the directory you run it from, it:
 
 -   Creates or replaces `latest.png` showing one test's latency histogram
     and a plot of brightness vs. time for each AB transition within the test.
     It can update that after every five AB transitions, if desired.
 -   Copies that to `<date_time>.png` when the test ends.
--   Store the serial port data in `<date_time>.yaml`.
+-   Stores the serial port data in `<date_time>.yaml`.
 
-Running involves
+Running involves:
 
 -   A terminal to start the graph and log utility from,
     in the directory where you want the image and log files to go.
 -   An image previewer or file browser to view the graphs with.
--   Running a test with the tester microcontroller to get test data from
-    or reading prior test data from a log file.
-
+-   Running a test with the tester microcontroller to get the test data,
+    or reading prior test data from a logfile.
 
 ## Details
 
-For file name time stamps, we use seconds to disambiguate but omit
-the time zone, as simple local time seems the most useful,
-with accurate reconciliation across time zones an unlikely need.
+Filename timestamps include seconds to disambiguate them
+but omit the time zone.
+Local time is usually more useful,
+and cross-time-zone reconciliation is rarely needed.
 
-The serial data is in delineated JSON with extra whitespace
-as that seemed the best compromise of human and machine readable.
+The serial data is concatenated JSON
+with extra whitespace inside each record,
+chosen as a compromise between machine and human readability.
 
-## Main Dependencies
+## Main dependencies
 
--   Python: 3.14
--   altair: for graphing
--   numpy: for array storage and string parsing
--   pyarrow: to accumulate data in batches
--   pyserial: to read serial port data from the microcontroller
--   pyyaml: to parse that data
--   typer: for the command line interface
-
+-   `Python`: 3.14
+-   `altair`: for graphing
+-   `numpy`: for array storage and string parsing
+-   `pyarrow`: to accumulate data in batches
+-   `pyserial`: to read serial port data from the microcontroller
+-   `pyyaml`: to parse that data
+-   `typer`: for the command-line interface
