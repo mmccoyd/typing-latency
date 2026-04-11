@@ -1,0 +1,14 @@
+{
+  "_comment": "Project-level Harper config. Loaded by editor LSP integrations and merged into harper-ls initialization options. See docs/PROSE_TOOLING.md. Rule keys are PascalCase — harper v2.0 rejects snake_case and silently falls back to defaults.",
+  "linters": {
+    "UseTitleCase": false,
+    "SentenceCapitalization": true,
+    "ExpandTimeShorthands": false
+  },
+  "markdown": {
+    "IgnoreLinkTitle": true
+  },
+  "workspaceDictPath": ".config/harper-ls/dictionary.txt",
+  "fileDictPath": ".config/harper-ls/file_dictionaries",
+  "ignoredLintsPath": ".config/harper-ls/ignored_lints"
+}
