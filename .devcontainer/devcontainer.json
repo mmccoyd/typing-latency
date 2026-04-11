@@ -21,14 +21,20 @@
         "ms-python.black-formatter", // VS Code may warn; ID is correct
         // Project-specific: C++ development
         "llvm-vs-code-extensions.vscode-clangd",
-        "ms-vscode.cmake-tools"
+        "ms-vscode.cmake-tools",
+        // Documentation: prose linter (uses docs/.vale.ini)
+        "chrischinchilla.vale-vscode"
       ],
       "settings": {
-        // Generic: editor defaults, Python formatter, and terminal shell profiles
+        // Editor
         "editor.formatOnSave": true,
+
+        // Python
         "[python]": {
           "editor.defaultFormatter": "ms-python.black-formatter"
         },
+
+        // Terminal
         "terminal.integrated.defaultProfile.linux": "zsh",
         "terminal.integrated.profiles.linux": {
           "bash": {
@@ -39,7 +45,8 @@
             "path": "zsh"
           }
         },
-        // Project-specific: C++ formatters
+        
+        // C++
         "[cpp]": {
           "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
         },
@@ -81,7 +88,8 @@
   "workspaceFolder": "/workspace",
   // install-claude-hooks.sh deploys user_templates/ hooks into ~/.claude/hooks/
   // and registers them in ~/.claude/settings.json.
-  "postCreateCommand": "sudo /usr/local/bin/fix-notes-perms.sh && git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh",
+  
+  "postCreateCommand": "sudo /usr/local/bin/fix-notes-perms.sh && git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh && (cd docs && vale sync)",
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"
 }

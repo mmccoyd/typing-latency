@@ -10,6 +10,8 @@ ENV TZ="$TZ"
 # Versions: Pinned tool dependencies — update here when bumping
 ARG GIT_DELTA_VERSION=0.18.2
 ARG VALE_VERSION=3.14.1
+ARG HARPER_VERSION=2.0.0
+ARG LTEX_LS_PLUS_VERSION=18.6.1
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 
@@ -96,6 +98,34 @@ RUN VALE_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "64-bit" || echo "$TARGETARC
     wget "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" && \
     tar -xzf "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" -C /usr/local/bin vale && \
     rm "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz"
+
+# Harper-ls: Language-aware prose linter (LSP server, plus a CLI mode).
+# Same trust model as git-delta and vale — HTTPS to github.com, no checksum
+# file published. Architecture mapping: 'amd64' → harper 'x86_64';
+# 'arm64' → 'aarch64'. Project config lives in /.harper-ls.json; this
+# image only ships the binary.
+RUN HARPER_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "aarch64") && \
+    wget "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" && \
+    tar -xzf "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" -C /usr/local/bin harper-ls && \
+    rm "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz"
+
+# LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls).
+# Same trust model as the other GitHub releases. Tarball bundles its own
+# JRE — no separate Java install needed. Architecture mapping:
+# 'amd64' → ltex 'x64'; 'arm64' → 'aarch64'. Extracted into a dedicated
+# /usr/local/share/ltex-ls-plus/ to avoid stomping on a shared parent —
+# the upstream tarball has a top-level './' entry with restrictive
+# perms (uid 1001, mode 0700) that tar will apply to whatever dir it
+# extracts into. A symlink in /usr/local/bin puts the binary on $PATH.
+# ~200 MB on disk; that's the JRE bundle. Project rules live in docs/.ltex/.
+RUN LTEX_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x64" || echo "aarch64") && \
+    wget "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${LTEX_LS_PLUS_VERSION}/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz" && \
+    mkdir -p /usr/local/share/ltex-ls-plus && \
+    tar -xzf "ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz" -C /usr/local/share/ltex-ls-plus && \
+    chown -R root:root /usr/local/share/ltex-ls-plus && \
+    chmod -R a+rX /usr/local/share/ltex-ls-plus && \
+    ln -s "/usr/local/share/ltex-ls-plus/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}/bin/ltex-ls-plus" /usr/local/bin/ltex-ls-plus && \
+    rm "ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz"
 
 # Pikchr: Diagram language CLI for documentation figures.
 # Built from source (drhsqlite/pikchr GitHub mirror) — pikchr.org is not on
