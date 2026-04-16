@@ -12,6 +12,10 @@ ARG GIT_DELTA_VERSION=0.18.2
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 
+# Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
+# — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
+ARG TARGETARCH
+
 # Dev user: Create (uid/gid 1000)
 RUN groupadd --gid 1000 dev && \
   useradd --uid 1000 --gid 1000 --shell /bin/zsh --create-home dev
