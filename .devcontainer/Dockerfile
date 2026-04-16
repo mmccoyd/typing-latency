@@ -14,6 +14,8 @@ ARG HARPER_VERSION=2.0.0
 ARG LTEX_LS_PLUS_VERSION=18.6.1
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
+ARG TREE_SITTER_VERSION=0.26.8
+ARG NVIM_VERSION=0.12.2
 
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
@@ -67,6 +69,15 @@ EOF
 # Without this, tools like uv pick IPv6 from DNS and time out.
 RUN echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
+# Neovim: Prebuilt release binary, symlinked onto PATH.
+# Architecture mapping: dpkg 'amd64' → nvim 'x86_64'; 'arm64' stays 'arm64'.
+RUN NVIM_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "arm64") && \
+  curl -fsSL -O "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-${NVIM_ARCH}.tar.gz" && \
+  rm -rf /opt/nvim-linux-* && \
+  tar -C /opt -xzf "nvim-linux-${NVIM_ARCH}.tar.gz" && \
+  ln -sf "/opt/nvim-linux-${NVIM_ARCH}/bin/nvim" /usr/local/bin/nvim && \
+  rm "nvim-linux-${NVIM_ARCH}.tar.gz"
+
 # Shell history: Persist /commandhistory mounted as a named volume in devcontainer.json
 # so history survives container rebuilds.
 RUN mkdir /commandhistory \
@@ -90,6 +101,15 @@ WORKDIR /workspace
 RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   dpkg -i "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
   rm "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb"
+
+# Tree-sitter CLI: Parser development and debugging tool.
+# Same trust model as other GitHub releases. The release asset is a plain gzipped
+# binary (not a tarball). Architecture mapping: 'amd64' → 'x64'; 'arm64' stays.
+RUN TS_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x64" || echo "$TARGETARCH") && \
+    wget "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-${TS_ARCH}.gz" && \
+    gunzip "tree-sitter-linux-${TS_ARCH}.gz" && \
+    chmod +x "tree-sitter-linux-${TS_ARCH}" && \
+    mv "tree-sitter-linux-${TS_ARCH}" /usr/local/bin/tree-sitter
 
 # Vale: Prose linter for documentation (spell, grammar, style).
 # Same trust model as git-delta — HTTPS to github.com, no checksum file published.
