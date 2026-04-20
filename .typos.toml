@@ -1,0 +1,22 @@
+# Typos: project-level spellcheck config
+#
+# For fields reference, see
+# https://github.com/crate-ci/typos/blob/master/docs/reference.md
+
+[default]
+# Locale for spell checking (en, en-us, en-gb, en-au, en-ca)
+locale = "en-us"
+
+# Accept project-specific words: map word to itself
+[default.extend-words]
+
+# Accept project-specific identifiers (camelCase, snake_case, etc.)
+[default.extend-identifiers]
+
+[files]
+# Paths to skip (globs relative to project root)
+extend-exclude = [
+  ".config/harper-ls/dictionary.txt",
+  "lazy-lock.json",
+  ".git/",
+]

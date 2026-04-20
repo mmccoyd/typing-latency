@@ -1,0 +1,44 @@
+{
+  "dictionaries": [
+      "companies",
+      "softwareTerms",
+      "misc",
+      "filetypes",
+      "python",
+      "cpp",
+      "cpp-compound-words"
+  ],
+  "words": [
+      "Adafruit",
+      "Digi",
+      "LTeX",
+      "McCoyd",
+      "NEOPIXEL",
+      "TINYUSB",
+      "traceln",
+      "infoln",
+      "Pimoroni",
+      "Seeed",
+      "XIAO",
+      "breadboard",
+      "breadboarding",
+      "earlephilhower",
+      "microcontroller",
+      "microcontrollers",
+      "nvim",
+      "photodiodes",
+      "photoresistor",
+      "pico",
+      "pikchr",
+      "pinout",
+      "toctree"
+  ],
+  "ignorePaths": [
+    "lazy-lock.json",
+    ".config/harper-ls/**",
+    "docs/build/",
+    "docs/build/_static/scripts/"
+  ],
+  "version": "0.2"
+}
+
