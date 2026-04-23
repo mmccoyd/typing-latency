@@ -3,6 +3,13 @@
 # Add a rule here only after seeing it fire on prose we want to keep as-is.
 #
 # Candidates we may want once we observe LTeX in action:
-# UPPERCASE_SENTENCE_START   # noisy with semantic line breaks
 # MORFOLOGIK_RULE_EN_US      # spell-check overlap with vale + harper
 A_INSTALL
+EN_QUOTES
+
+
+# RST comment/directive lines: LTeX strips the `.. ` prefix before
+# checking, so hiddenFalsePositives can't target them by pattern.
+# You may need to suppress DOUBLE_PUNCTUATION, UPPERCASE_SENTENCE_START,
+# WHITESPACE_RULE, and PUNCTUATION_PARAGRAPH_END in your LTeX settings
+# if they fire on RST markup.

@@ -1,0 +1,12 @@
+# Per-sentence false-positive suppression.
+# Each line is a JSON object: {"rule":"<ID>","sentence":"<regex>"}.
+# The regex must match the FULL sentence text as LTeX sees it.
+#
+# Note: for RST files, LTeX strips the `.. ` prefix from comments
+# and directives before matching, so patterns can't target markup
+# lines by their leading dots. You may need to suppress those rules
+# (DOUBLE_PUNCTUATION, UPPERCASE_SENTENCE_START, etc.) in your
+# LTeX settings if they fire on RST markup.
+
+# toctree content isn't prose
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Qtoctree::\n   :maxdepth: 2\\E$"}
