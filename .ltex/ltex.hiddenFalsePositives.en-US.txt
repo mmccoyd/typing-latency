@@ -1,0 +1,7 @@
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Qtoctree::\n   :maxdepth: 2\\E$"}
+
+# For rst comment lines. allow lines starting with `..`
+{"rule":"DOUBLE_PUNCTUATION","sentence":"^\\Q..\\E$"}
+{"rule":"WHITESPACE_RULE","sentence":"^\\Q..\\E$"}
+{"rule":"DOUBLE_PUNCTUATION","sentence":"^\\Q..\\E$"}
+{"rule":"UPPERCASE_SENTENCE_START","sentence":"^\\Qgrid:: 1 2 2 2\n   :gutter: 0\\E$"}

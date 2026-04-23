@@ -1,0 +1,9 @@
+# LTeX project dictionary, en-US.
+# One word per line. Loaded by ltex_extra.nvim (or equivalent) on attach.
+# Prefer the Harper or Vale vocabularies for general project terms;
+# only put words here that LTeX flags but the others don't.
+Pikchr
+SAMD21
+devcontainer
+PyData
+MyST

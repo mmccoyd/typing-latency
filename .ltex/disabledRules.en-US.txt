@@ -1,0 +1,8 @@
+# LanguageTool rule IDs to silence project-wide.
+# One rule per line, comments allowed with '#'.
+# Add a rule here only after seeing it fire on prose we want to keep as-is.
+#
+# Candidates we may want once we observe LTeX in action:
+# UPPERCASE_SENTENCE_START   # noisy with semantic line breaks
+# MORFOLOGIK_RULE_EN_US      # spell-check overlap with vale + harper
+A_INSTALL
