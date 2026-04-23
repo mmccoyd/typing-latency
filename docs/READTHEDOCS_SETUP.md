@@ -33,3 +33,6 @@ Key choices:
    - Webhook auto-builds on push to main
    - PR preview builds available (opt-in per project settings)
    - Versioned docs: git tags (e.g. alpha.6) appear as selectable versions
+
+<!-- spellchecker:ignore sphinxcontrib -->
+

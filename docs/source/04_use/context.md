@@ -4,8 +4,8 @@
 Some context is added automatically for each test
 by the graph and log utility,
 but more might be desired to help your future self.
-You can add notes to the end of each context line in the graph
-and also a note that appears only in the log file.
+You can add notes to the end of each context line in the graph,
+and you can add a note that appears only in the logfile.
 
 The auto gathered static and dynamic host data
 can be seen in the graph footer and in the start of the `.json` file.
@@ -14,7 +14,7 @@ so it's left for you to provide as desired.
 
 ## How to add
 
-The optional `--app` and `--note*` string arguments of 
+The optional `--app` and `--note*` string arguments of
 `graph serial` let you add context.
 
 These strings are placed in the graph and stored in the `.json` file.
@@ -25,7 +25,7 @@ These strings are placed in the graph and stored in the `.json` file.
     append to those bottom lines.
 -   The `--note-b-extra` creates a fourth bottom line.
 
-The `--note-log` string only gets stored in the `.json` file and is 
+The `--note-log` string only gets stored in the `.json` file and is
     not shown in the graph.
 
 ## What to add

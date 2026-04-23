@@ -8,7 +8,7 @@ and have a solid C++ framework in earlephilhower's
 
 ## Recommended
 
-For ease of building for those without soldering gear or skills,
+To keep the tester accessible to those without soldering skills or gear,
 we've focused on common boards that allow a no-solder build.
 The tester has precompiled firmware for these boards,
 which range in price from \$4 to \$12:
@@ -37,6 +37,8 @@ if they're supported by the
 [arduino-pico core](https://github.com/earlephilhower/arduino-pico).
 
 ## Would need work
+
+<!-- vale Google.Colons = NO -->
 
 SAMD21, SAMD51: These would need some library changes,
 and the RP2040 and RP2350 are generally more capable.

@@ -120,3 +120,6 @@ python3 docs/source/_ext/pikchr_directive.py input.pikchr
   - `.n`, `.s`, `.e`, `.w`, `.nw` etc. — named anchors on objects
   - No forward references — objects must be defined before use
   - `ljust` must precede `color` on text lines
+
+<!-- spellchecker:ignore Kernighan, Hipp -->
+

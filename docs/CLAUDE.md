@@ -1,4 +1,4 @@
-# CLAUDE.md - docs/
+# User documentation for typing latency tester
 
 This directory is the **public-facing documentation website**, built with
 Sphinx (MyST Markdown, PyData theme) and hosted on Read the Docs.
@@ -8,11 +8,11 @@ Sphinx (MyST Markdown, PyData theme) and hosted on Read the Docs.
 - User-facing content: how to build, use, customize, and understand the tester
 - Sphinx source files (`.md`, `.rst`), static assets, and `conf.py`
 - Build configuration (`.readthedocs.yaml` at repo root)
-- Setup notes (`READTHEDOCS_SETUP.md`)
+- Set up notes (`READTHEDOCS_SETUP.md`)
 
-## What does NOT belong here
+## What doesn't belong here
 
-- Working notes, research drafts, or review notes — those go in the
+- Working notes, research drafts, or review notes—those go in the
   companion repo (`/workspace-notes` in the container)
 - Internal dev issues or architecture exploration
 - Anything not intended for the published website
@@ -37,7 +37,7 @@ docs/
 
 ## Tone and style
 
-This is documentation for end users of the typing latency tester — hobbyists,
+This is documentation for end users of the typing latency tester—hobbyists,
 developers, and researchers. Keep language clear, direct, and accessible.
 Avoid jargon that isn't defined in context.
 

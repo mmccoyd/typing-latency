@@ -1,4 +1,6 @@
-# XIAO RP2350 and RP2040 
+<!-- vale Google.Headings = NO -->
+
+# XIAO RP2350 and RP2040
 
 ```{image} /_static/building/xiao_2040_wired.jpeg
 :class: dark-light
@@ -30,7 +32,9 @@ with its pogo pins to access them.
 
 These two boards can use the same wiring, though the firmware is unique to each.
 
-Insert the micro controller into the breadboard
+<!-- vale Google.Will = NO -->
+
+Insert the microcontroller into the breadboard
 with the USB port pointing up and away from you
 along the breadboard center line.
 Position the microcontroller so that there is exactly
@@ -43,14 +47,16 @@ With the USB port pointing up and away from you,
 leave three columns free to the right of the microcontroller
 and two columns free to its left.
 
+<!-- vale Google.Ordinal = NO -->
+
 -   Left:
-    -   Analog A2 at D2: 3rd pin down - sensor return lead (short)
--   Right: 
+    -   Analog A2 at D2: 3rd pin down, sensor return lead (short)
+-   Right:
     -   Ground: 2nd pin down
-    -   Power 3v: 3rd pin down - sensor power lead (long)
-    -   D10: 4th pin down - Third button
-    -   D9: 5th pin down - Main button
-    -   D8: 6th pin down - Second button
+    -   Power 3v: 3rd pin down, sensor power lead (long)
+    -   D10: 4th pin down, Third button
+    -   D9: 5th pin down, Main button
+    -   D8: 6th pin down, Second button
 
 ## Shops
 
@@ -64,7 +70,7 @@ and two columns free to its left.
     -   [Seeed Studio pre-soldered
         ](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2350-Pre-Soldered-p-6336.html)
 
-    -   [PiHut][PiHut XIAO RP2350],    
+    -   [PiHut][PiHut XIAO RP2350],
     -   [DigiKey
         ](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010637/26553898)
 

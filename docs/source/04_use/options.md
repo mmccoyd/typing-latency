@@ -29,10 +29,10 @@ and that list can be tailored in `lib/tlt_common/src/config.h`.
 You can also log the serial port data with a
 standard serial port monitor,
 such as [tio](https://github.com/tio/tio)
-or [Microsoft Serial Monitor
-](https://learn.microsoft.com/en-us/cpp/embedded/serial-monitor).
+or [Microsoft Serial Monitor](https://learn.microsoft.com/en-us/cpp/embedded/serial-monitor).
 The raw serial data can still reasonably be checked by hand
-as each A to B transition has
-dedicated column aligned lines for the brightness and elapsed times.
+as each `A` to `B` transition has
+dedicated column aligned lines in the logfile for the brightness
+and elapsed times.
 The logged data can still be graphed later using the `graph file` command
 though it won't have user and host context information.

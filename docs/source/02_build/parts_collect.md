@@ -5,7 +5,7 @@
 :width: 500px
 :align: center
 :class: dark-light
-:alt: The parts from the below parts list, laid out unassembled but close to their final arrangement.
+:alt: The parts from the below parts list, laid out before assembly but close to their final arrangement.
 ```
 
 Only a few key parts and some wires are needed.
@@ -16,17 +16,18 @@ This build uses the [Pimoroni Tiny 2350] for its
 buttons, size, low noise power supply, and no-solder availability.
 For other options, see <project:other_microcontrollers.md>.
 
-Most any visible-light photo transistor should work fine.
+Most visible-light photo transistors should work fine.
 A cylindrical one is handy when fitting the light shield around it.
 
-Adafruit stocks all of the below parts except for the
-pre-soldered variant of the Tiny 2350;
-they do have the pre-soldered Pi Pico 2 if you want a one-shop
-no-solder order.
-For the pre-soldered Tiny 2350, the options are Pimoroni and PiShop.
+Adafruit stocks all the below parts except for the
+pre-soldered variant of the Tiny 2350.
+If you want a one-shop no-solder order,
+they do have the pre-soldered Pi Pico 2.
+For the pre-soldered Tiny 2350, the shop options are Pimoroni and PiShop.
 For the other parts, similar versions can be had at various other shops such as
 SparkFun, DigiKey, Mouser, and Amazon.
 
+<!-- vale Google.Quotes = NO -->
 
 ## Parts
 
@@ -38,18 +39,18 @@ The core parts
 | Light sensor      | Photo transistor               |   1 |  \$1 | [Adafruit: sensor HW5P-1]       |
 | Resistor          | 47 kΩ                          |   1 |  \$1 | [Adafruit][Adafruit: resistor] |
 | Microcontroller   | Pimoroni Tiny 2350             |   1 | \$11 | [Adafruit][Adafruit: Tiny 2350], [Pimoroni][Pimoroni Tiny 2350], [PiShop]|
-|                   |                                |     | \$18 | Total pre tax and ship  |
+|                   |                                |     | \$18 | Total pretax and ship  |
 | USB data cable    | To the computer                | 1 |  |  |
 
 The wiring for a no-solder setup
 
-| Part             | Type                              | Num | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Cost | Adafruit                  |
+| Part             | Type                              | Num | Cost | Adafruit                  |
 | ---              | ---                               | ---:| ----: | ---                    |
-| Jumper wire Extension | Pin to socket, one to three feet  |   2 | \$2-\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
+| Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2-\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
 | Breadboard       | 1/4 size                          |   1 |  \$4 | [tiny breadboard][Adafruit: breadboard tiny] |
 | Buttons          | Tactile breadboard friendly       |   3 |  \$5 | [pack 20x][Adafruit: buttons] |
 | Solid wire       | 22 AWG (black, red, and green)    | 1-3 |  \$3-\$9 | [black][Adafruit: wire black], [red][Adafruit: wire red], and [green][Adafruit: wire green]|
-|                  |                                   |     | \$14-\$28 | Total pre tax and ship  | 
+|                  |                                   |     | \$14-\$28 | Total pretax and ship  |
 
 [Adafruit: sensor HW5P-1]:https://www.adafruit.com/product/2831
 [Adafruit: heat shrink]: https://www.adafruit.com/product/344

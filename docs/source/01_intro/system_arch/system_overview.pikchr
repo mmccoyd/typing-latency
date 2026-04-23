@@ -65,7 +65,7 @@ Editor: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
     color clr_window_stroke with .e at (Display.x - 0.3, Display.y - .1)
 "Text editor" at 0.08 below Editor.n
 "Some text ..." ljust at (Editor.w.x + 0.08, Editor.y)
-"... #" ljust at 0.32 below last text
+"... #|" ljust at 0.32 below last text
 
 Graph: box width 1.0 height 0.8 rad 0.04 fill clr_window_fill \
     color clr_window_stroke with .w at (Display.x + 0.3, Display.y - .1)
@@ -228,7 +228,7 @@ arrow dashed color clr_result from GraphUtil.e to Output.w
 # .png output -> FileBrowser (aligned at Output.x)
 arrow dashed color clr_result from Output.n to (Output.x, FileBrowser.s.y)
 
-# FileBrower -> GPU (aligned at Output.x)
+# FileBrowser -> GPU (aligned at Output.x)
 arrow dashed color clr_result from FileBrowser.n to (Output.x, GPU.s.y)
 
 # -------------------------------------------------------------------

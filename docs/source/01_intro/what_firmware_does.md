@@ -19,52 +19,53 @@ The tester microcontroller firmware:
     During a test, the brightness seen by the light sensor is recorded,
     analyzed, and sent to the computer.
 -   **Types repetitive patterns and latency reports**:
-    When the microcontroller main tester button is pressed,
-    the firmware sends key press and key releases in a way intended to alternate
-    between some text A and some text B around the cursor on the current line.
+    When you press the microcontroller main tester button,
+    the firmware sends a sequence of key press and key releases.
+    The sequence causes the text around the cursor on the current line
+    to alternate between some text `A` and some text `B`.
     It also records the brightness over time as seen by its light sensor.
     The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
     `firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
-    After alternating between A and B several times,
+    After alternating between `A` and `B` several times,
     the firmware types a report of how long it took for the brightness
-    seen by its light sensor to change after typing to get from A to B.
+    seen by its light sensor to change after typing to get from `A to `B`.
 -   **Switches pattern on user request**:
-    When the second tester button is pressed,
+    When you press the second tester button,
     the firmware internally changes the pattern used for the next
     test and types the name of the new pattern.
--   **Sends brightness vs time data as a serial device over USB**:
-    Over the USB port, it registers itself as a serial port,
-    and after each A B transition it sends a brightness vs
-    time log and the latency it calculated from that data.
-    It also sends a starting and a final report for the series of
+-   **Sends brightness vs. time data as a serial device over USB**:
+    Over the USB port, it registers itself as a serial port.
+    After each AB transition it sends a time vs. brightness
+    log and the latency it calculated from that data.
+    It also sends a start and a final report for the series of
     AB transitions.
-    An application such as the graph utility can listen to that serial
+    An app such as the graph utility can listen to that serial
     port and log it to disk or create a graph from it.
 -   **Gets very little information from the computer**:
     The microcontroller gets very little information from the main
     computer, beyond details to set up the above connections and
-    acknowledgements of the above messages that it sent to the computer.
+    acknowledgments of the above messages that it sent to the computer.
     And it learns how long it takes for the brightness under the sensor
     to change when it types things.
--   **Shows startup status using an LED**:
-    For some boards, the on-board LED is used to show
-    startup state such as started, serial connected, or no serial connection
+-   **Shows start up status using an LED**:
+    For some boards, the on-board LED shows
+    start up state such as started, serial connected, or no serial connection
     found.
 -   **Sends program execution status over a hardware serial port**:
     For program debugging, the firmware creates a second serial port
     using two hardware pins on the microcontroller, those for UART0.
     To get the signal from those, you need to connect wires to the pins
-    for that UART0, it is not sent over the USB connection.
-    By default it sends a short "I woke up" message on that.
+    for that UART0, it's not sent over the USB connection.
+    By default, it sends a short "I woke up" message on that.
     If something fails internally, it can send more detailed messages
     about its execution state. Or if enabled at compile time,
     it can send trace messages
     of it entering and exiting functions to help debug the above
     features.
 -   **Erases old test data as new data replaces it**:
-    Test data is kept only in memory and is replaced as that part of memory
+    Test data is stored only in memory and is replaced as that part of memory
     is filled with data for each new test. It isn't saved to flash storage,
     and consists only of the boring pattern that was typed and how
     long it took for the screen to notice.
@@ -76,9 +77,9 @@ The graph and logging utility program:
 
 -   **Lists available serial ports**
 -   **Listens to a requested serial port and graphs or logs from it**:
-    If listening to a serial port, it logs the data from the port
-    to a file in the directory in which it was run and creates
-    a graph from that data in the same directory.
+    If listening to a serial port and logs the data from the port
+    to a file in the directory it ran in.
+    It also creates a graph from that data in the same directory.
 -   **Collects basic computer information such as CPU and RAM use**:
     It adds this to the log and graph created from the serial port
     to provide some basic context for the system load during
@@ -88,6 +89,6 @@ The graph and logging utility program:
     It uses the Python packages `cpuinfo` and `psutil` to collect the
     information that it does,
     and does so in `src/typing_latency/context.py`.
--   **Reads a log file from disk and creates a new graph file**:
-    When given a log file path, it reads that file and creates a new graph.
+-   **Reads a logfile from disk and creates a new graph file**:
+    When given a logfile path, it reads that file and creates a new graph.
 

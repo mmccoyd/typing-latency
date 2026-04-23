@@ -9,11 +9,10 @@
 
 The Tiny should be wired as above, to make the below circuit.
 
-The schematic's left vs right layout closely
+The schematic's left vs. right layout closely
 matches the pin locations for the Tiny 2350.
 The only differences are that the Tiny 2350 has a built-in reset button
-and putting the third button on the left allows a more compact
-layout.
+and putting the third button on the left creates a tighter layout.
 
 ## Wiring
 

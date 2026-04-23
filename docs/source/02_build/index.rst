@@ -10,7 +10,7 @@ Build
     :text-align: center
     :img-top: /_static/parts/parts_pre.png
     :link: /_static/parts/parts_pre.png
-    :link-alt: The parts spread out unassembled: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, usb cable, wire strippers, and three spools of red, green, and black wire.
+    :link-alt: The parts spread out before assembly: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, USB cable, wire strippers, and three spools of red, green, and black wire.
 
     Parts and tool
 
@@ -18,14 +18,14 @@ Build
     :margin: 0
     :shadow: none
     :text-align: center
-    :img-top: /_static/building/tiny_2350_with_usb.jpeg 
-    :link: /_static/building/tiny_2350_with_usb.jpeg 
-    :link-alt: The assembled tester with sensor and usb wires.
+    :img-top: /_static/building/tiny_2350_with_usb.jpeg
+    :link: /_static/building/tiny_2350_with_usb.jpeg
+    :link-alt: The assembled tester with sensor and USB wires.
 
     Tester
 
 To build the tester, you need to assemble a few parts
-to connect a sensor to a resistor and microcontroller
+to connect a sensor to a resistor and a microcontroller
 to make the circuit below
 and drag the firmware
 onto the microcontroller drive.
@@ -57,13 +57,13 @@ power (red), signal (green), and ground (black).
    parts_prep
    wire_breadboard
    firmware
-   
+
 Alternatives
 
 .. toctree::
    :maxdepth: 2
    :caption: Alternatives
-   
+
    other_parts
    other_microcontrollers
    other_micro/index

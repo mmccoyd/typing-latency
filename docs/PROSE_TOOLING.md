@@ -5,9 +5,9 @@ prose consistent and readable: **Vale**, **Harper**, and **LTeX-plus**.
 This file records the choice, what each tool catches, where each one is
 configured, and how to wire them into an editor.
 
-For the editing **process** (codespell first, vale second, manual passes
+For the editing **process** (CSpell first, Vale second, manual passes
 after) see `docs/process_notes/editing_process.md`. For the **style guide**
-itself (sentence case, Oxford comma, "app" not "application") see the
+itself (sentence case, Oxford comma, "app" not `application`) see the
 top of that same file. This file is about *tools*, not workflow or style.
 
 ## Why three tools
@@ -31,7 +31,7 @@ worth a look.
 | Tool | Project file(s) | Notes |
 |---|---|---|
 | Vale | `.vale.ini`, `.vale/styles/Google/` | `vale sync` restores the gitignored Google styles |
-| Harper | `/.harper-ls.json`, `/.harper-dictionary.txt` | Editor LSP integrations read these on attach |
+| Harper | `.config/harper-ls/harper-ls.json`, `.config/harper-ls/dictionary.txt` | Editor LSP integrations read these on attach |
 | LTeX-plus | `.ltex/ltex.dictionary.en-US.txt`, `.ltex/ltex.disabledRules.en-US.txt`, `.ltex/ltex.hiddenFalsePositives.en-US.txt` | Loaded by `ltex_extra.nvim` (or any LTeX integration that respects the convention) |
 
 The Harper config disables the `UseTitleCase` linter, because Vale's
@@ -118,7 +118,7 @@ delivered through different channels.
 The docs use [semantic line breaks][semlb] — one clause per line, line
 breaks at meaningful boundaries. LTeX needs to be told to treat these
 soft breaks as spaces, otherwise it sees the second line as the start
-of a new sentence and reports spurious capitalisation issues. The nvim
+of a new sentence and reports spurious capitalization issues. The nvim
 config in `process_notes/nvim/lsp/ltex_plus.lua` sets:
 
 ```lua
@@ -199,3 +199,6 @@ When a tool flags something we don't want to change:
 Prefer narrow exemptions over disabling entire rules. The point of the
 linters is to surface things worth thinking about; broad disables
 defeat that.
+
+<!-- spellchecker:ignore MORFOLOGIK_RULE_EN_US,  -->
+

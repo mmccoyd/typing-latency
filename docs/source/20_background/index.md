@@ -49,7 +49,7 @@ and press and release of a key being in separate polling intervals.
 
 ## Real human typing
 
-Typing some semantically meaningful string, like "bool foo== 'a'",
+Typing some semantically meaningful string, like `bool foo== 'a'`,
 could take up to two polling intervals per character.
 And that would be a more accurate way to present it to the
 host computer and any editor software we're typing in.

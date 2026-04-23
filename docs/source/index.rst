@@ -1,7 +1,12 @@
 .. Typing latency tester documentation master file
 
+.. vale warns on this heading, but we're leaving it for now as its RST.
+
 Typing Latency Tester
 =====================
+
+
+.. vale Google.We = NO
 
 Typing is a large part of many people's day.
 But sometimes the characters we typed
@@ -10,11 +15,13 @@ than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.
 This tester measures most of the latency between you pressing a key 
-and the change appearing on screen.
+and the change appearing on-screen.
 The tester itself has no system dependencies
 as it's an input-to-photon tester that the computer sees as just another keyboard.
 It doesn't resolve the latency, but accurately measures and reports it,
 which is a great first step to understanding and improving things.
+
+.. vale Google.We = YES
 
 .. grid:: 1 2 2 2
    :gutter: 0

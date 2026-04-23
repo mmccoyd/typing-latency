@@ -30,8 +30,8 @@ On the left side, the buttons go between:
 
 The wires and rows on the right connect:
 
--   Power 3.3 volts (row 5) to 
-    row 27 for the plug and wire to the photo transistor power lead (long). 
+-   Power 3.3 volts (row 5) to
+    row 27 for the plug and wire to the photo transistor power lead (long).
 -   Row 26 joins:
     -   The plug and wire from the photo transistor return lead (short),
     -   To the analog input `ADC1` (row 9), and

@@ -1,12 +1,12 @@
 # Cursor blinking off
 
-If your cursor blinks, you need to 
+If your cursor blinks, you need to
 set it to a non-blinking cursor when you run a test.
 A blinking cursor isn't your friend when
 trying to detect a typing initiated brightness change.
 With a decent
 combination of ambient light and screen brightness and contrast,
-all of the non-blinking standard cursors 
+all the non-blinking standard cursors
 work well,
 though the block cursor █ provides the best contrast.
 
@@ -50,9 +50,8 @@ printf '\e[6 q'  # bar
 In the bare console, use `echo` to turn off the blink
 and `printf` to choose the thickness from underscore
 through full block.
-For more information, see 
-[Cursor Appearance in the Linux Console](
-https://linuxgazette.net/137/anonymous.html).
+For more information, see
+[Cursor Appearance in the Linux Console](https://linuxgazette.net/137/anonymous.html).
 
 
 ```sh
@@ -70,3 +69,4 @@ printf '\e[?1c'  # invisible
 Go to Settings and in the search bar search for 'editor cursor'.
 Under 'Cursor Blinking', choose solid.
 
+<!-- spellchecker:ignore fbcon -->

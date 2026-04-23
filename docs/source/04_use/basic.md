@@ -5,9 +5,9 @@ You can use the tester by itself or with the graph and log utility.
 ## Safety
 
 If you use the tester to measure your terminal's latency,
-be sure to redirect its typing to some benign file
+be sure to redirect its typing to some benign file,
 so your shell doesn't try to interpret it as commands.
-For example with an echo command appended to a log or abandoned.
+For example, with an echo command appended to a log or abandoned.
 
 ```sh
 echo '
@@ -25,12 +25,12 @@ you need to install a few Python libraries that the graph utility uses.
 The simplest method is with the popular
 Python package and project manager
 [`uv`](https://docs.astral.sh/uv/).
-If you don't have that, use the command on the 
-[uv home page](https://docs.astral.sh/uv/)
+If you don't have that, use the command on the
+[`uv` home page](https://docs.astral.sh/uv/)
 to download and run an install script for it.
 Or see their
 [install page](https://docs.astral.sh/uv/getting-started/installation/)
-for more install methods including with pip or homebrew.
+for more install methods including with `pip` or `homebrew`.
 
 ```sh
 Use one of the uv install methods
@@ -38,26 +38,30 @@ Use one of the uv install methods
 
 Then install the needed Python dependencies by
 running `uv` from within the project folder
-and giving it the name of the graph application, `graph`.
+and giving it the name of the graph app, `graph`.
 
 ```sh
-cd typing_latency_tester
+cd typing-latency
 uv run graph
 ```
 
-If that finishes without problems and you see the main 
-graph application help
-screen, then you should be set.
+If that finishes without problems, and you see the main
+graph app help
+screen, then you should be ready.
 
-## Setup test
+## Set up test
 
 ### Plug the tester in like any keyboard
 
+<!-- vale Google.Will = NO -->
+
 Plug the latency tester into a USB port just like any keyboard.
-It's registered as a human interface device (HID) keyboard.
-This means that the key strokes the tester sends over HID
+It will register as a human interface device (HID) keyboard.
+This means that the keystrokes the tester sends over HID
 appear where your active cursor is.
-The tester will not type anything until a button is pressed.
+The tester won't type anything unless you press a button.
+
+<!-- vale Google.Will = YES -->
 
 ### If graphing: Pick a folder and listen to the serial port
 
@@ -65,7 +69,7 @@ The graph utility creates files in the folder it's run from.
 A convenient spot is the `local_results` folder within
 the typing latency project, though you may want a spot outside
 the repo tree for longer-term use.
-`cd` into that folder, as 
+`cd` into that folder, as:
 
 ```sh
 cd typing_latency_tester/local_results
@@ -85,7 +89,7 @@ The tester should be in the list, though the output differs by platform.
 
 ```text
 ...
-/dev/ttyXXX          Typing Latency Tester 
+/dev/ttyXXX          Typing Latency Tester
 ...
 ```
 
@@ -100,7 +104,7 @@ uv run --project .. graph serial /dev/ttyXXX
 Put your cursor in your editor where you want the tester to type.
 A good place is at the bottom of the screen,
 where it can be easily held steady,
-with some empty space above it,
+with some empty space on the line before it,
 but with a small bit of text at the start of the line.
 Testing is more difficult with
 a blinking cursor, a bright sunlit room, or a variable-width
@@ -113,9 +117,9 @@ font.
 ```
 
 Keep focus on that editor window.
-Clicking in some other window while the test is running 
+Clicking in some other window while the test is running
 sends all the tester's typing into that other window.
-The default test runs for only about twenty seconds.
+Once started, the default test only takes about twenty seconds.
 
 
 ### Put the light sensor over the cursor's position
@@ -127,7 +131,7 @@ For a block cursor, positioning is easy,
 cover the cursor with the sensor.
 For the other cursors, cover where typing would next place a character.
 
-```text 
+```text
        █   block
        ▁   underscore
 text...▏   bar      <- Sensor goes on this line,
@@ -146,12 +150,12 @@ text...▏   bar      <- Sensor goes on this line,
 Press the main button on the tester.
 The tester repeatedly types and deletes the few keystrokes
 of its test pattern around that cursor position on that line.
-It first leaves a long delay between the pattern's A and B parts
+It first leaves a long delay between the pattern's `A` and `B` parts
 to judge what brightness it should expect from each.
-Then it alternates between the A and B parts more rapidly.
+Then it alternates between the `A` and `B` parts more rapidly.
 If the sensor moves very far between the pre-measurement and later
-testing stages, the results can be inaccurate;
-seeing the B pattern brightness instantly, early, very late, or never.
+testing stages, the results can be inaccurate,
+seeing the `B` pattern brightness instantly, early, very late, or never.
 For details on the brightness collection,
 see <project:../01_intro/how_we_measure.md>.
 
@@ -162,8 +166,8 @@ see <project:../01_intro/how_we_measure.md>.
 ```
 
 If the microcontroller can't distinguish between the initial brightness
-of parts A and B, it prints that and stops the test.
-Typically the patterns are built from '#', space, back space,
+of parts `A` and `B`, it prints that and stops the test.
+Typically, the patterns contain only '#', space, backspace,
 and motion of the cursor itself.
 
 To stop the test early, press reset on the microcontroller or unplug it
@@ -173,7 +177,7 @@ from the computer.
 
 ### Quick typed results
 
-When finished, the tester types a summary of its results, on that line.
+When finished, the tester types a summary of its results, on that editor line.
 It shows the minimum, median, and maximum latencies,
 and a latency histogram with ten millisecond wide bins,
 using 9 for many in a bin, 1 few, and _ almost none.
@@ -188,9 +192,9 @@ using 9 for many in a bin, 1 few, and _ almost none.
 
 Look at the graph in `latency_results/latest.png`,
 for a detailed report and to check that the results
-weren't thrown off by sensor movement or too bright an
+weren't thrown off by sensor movement or to bright an
 environment.
-Use your system's image viewer or file manager.
+Use your system's image viewer or file manager to view the graph.
 
 ```{image} /_static/demo_simple/latest.png
 :width: 500px
@@ -200,8 +204,7 @@ Use your system's image viewer or file manager.
 ```
 
 The raw data is stored in [`latest.json`](/_static/demo_simple/latest.json)
-using 
-[concatenated JSON
-](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
+using
+[concatenated JSON](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
 Copies are stored in `DATA_TIME.[json|png]`.
 

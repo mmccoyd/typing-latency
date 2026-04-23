@@ -1,14 +1,15 @@
 # Introduction
 
-Typing is a core way we interact with our computers
+Typing is a core way that we interact with our computers
 as part of more complex cognitive tasks,
 such as online conversations or crafting documents.
-But typing is a physical sub-task, or should be.
+But typing is a physical subtask, or should be.
 It has a physical feedback loop with visual confirmation.
+
 You do something and expect the world you see to change.
-You turn the handlebars, and the bicycle's direction changes;
-you turn the steering wheel, and the car's direction changes;
-you see those changes, and know the action worked.
+You turn the handlebars, and the bicycle's direction changes.
+You turn the steering wheel, and the car's direction changes.
+You see those changes, and know the action worked.
 
 When typing, you press a key and see it on the screen.
 That key. Not some other key.
@@ -18,14 +19,14 @@ If the feedback loop works well,
 the typing can become and stay automatic.
 If it takes a long time for the key you pressed to reach the screen
 or if that time varies too much,
-it is much harder for typing to become and stay an automatic sub-task.
+it's much harder for typing to become and stay an automatic subtask.
 
-If you worry your keyboard isn't responding right
+If you worry your keyboard isn't responding properly
 or is very slow, you're no longer thinking about what you were working on.
 Instead, you're wondering if your keyboard or computer might not
 be working as it should or as it normally does.
 Is something off with it? Or are you imagining it being off?
-So being able to quantify the latency is useful.
+Being able to quantify the latency is useful in decided between those.
 
 The Typing Latency Tester
 measures most of the latency between you pressing a key 
@@ -39,35 +40,38 @@ and easy to use.
 The tester makes it easier to see whether your system's typing lag has
 changed, is long, or how it varies.
 It doesn't resolve the latency, but it accurately measures and reports it,
-which is usually a great first step to understanding and improving things.
+which is often a great first step for understanding and improving things.
 
-In more detail,
-the tester
-measures
+In more detail, the tester measures
 the input-to-photon system latency
 between
-a microcontroller acting as a keyboard
-starting to queue a key press for USB
+a microcontroller, acting as a keyboard,
+queuing a keypress for USB
 and
-the physical brightness change on the screen
-in an editor or text area,
+the physical brightness changing on screen
+in an editor,
 as measured by a light sensor.
-To detect that the key press has reached the screen,
+To detect that the keypress has reached the screen,
 it sets up a dark precondition
 and a key sequence that should change it to light
 (or a sequence from light to dark).
 It doesn't include the portion of the time within the keyboard 
-between when the physical key is pressed
-    and the outgoing USB is queued, but that is usually brief.
+between pressing the physical key
+    and queuing the outgoing USB, but that's usually brief.
 
-Our goal is to support two use cases.
+
+The tester strives to support two use cases.
+
+<!-- vale Google.FirstPerson = NO -->
 
 -   Easy checks of system latency.
     "Is my system slow or fast right now? How much?"
 -   More detailed and repeatable analysis
     for anyone studying system latency
     and needing a ready tool for accurate and believable results.
-    "How does latency change with X vs Y?"
+    "How does latency change with X vs. Y?"
+
+<!-- vale Google.FirstPerson = NO -->
 
 This documentation provides a user perspective of
 why you might care about typing latency,
@@ -77,6 +81,7 @@ It also covers
 customization
 and some background information.
 
-We hope it helps in understanding or resolving the latency or variation,
+We hope the tester helps in understanding or resolving
+    typing latency or variation,
     as an aid in maintaining a responsive set of tools.
 

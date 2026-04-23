@@ -16,15 +16,17 @@ and to protect the bare leads from shorts or fingers disturbing the
 sensing circuit.
 Tape can be used for this, but the heat shrink is tidier.
 
-**1/4"**: The 1/4" tubing does the main work of narrowing where the 
+<!-- vale Google.Colons = NO -->
+
+**1/4"**: The 1/4" tubing does the main work of narrowing where the
 sensor sees light from.
 
 Cut a length of 1/4" heat shrink tubing so it extends about
 1 cm past the main body of the light sensor at each end.
-Leaving the front end a bit long is fine,
-as later you can cut it down at an angle with a longer part upward
+Leaving the front-end a bit long is fine,
+as later on you can cut it down at an angle with a longer part upward
 to help block overhead light.
-You want the back end long enough to provide a base for the
+You want the back-end long enough to provide a base for the
 3/16" tubing to close around and seal the back.
 
 Center the light sensor body within that and shrink using
@@ -38,14 +40,14 @@ together and shorting out the circuit.
 
 Slide a section of it
 on to the longer sensor lead, but leave a generous bit of lead exposed
-to fit into the jumper wire socket. No need to shrink it; it shrinks
+to fit into the jumper wire socket. No need to shrink it. It shrinks
 in the next step.
 
 **3/16"**: The 3/16" tubing helps to further block light from the back and
 wraps up the exposed leads to prevent messing
-with the circuit while holding the sensor. 
+with the circuit while holding the sensor.
 
-Cut a section that will fit up against the back of the sensor body
+Cut a section that fits up against the back of the sensor body
 yet leave enough of the sensor lead ends free to fully seat into
 the jumper wire sockets. A bit of a gap left with bare sensor leads
 is better than the sensor always pulling out of the jumper sockets.
@@ -62,7 +64,7 @@ Take two jumper wires and join them at the ends and the middle.
 
 To keep straight what wire means what,
 it helps if these are colored something
-red-ish and something not-red not-black.
+reddish and something not-red not-black.
 Ideally matching the third wire color you have for the breadboarding.
 
 At the ends, align the exposed metal tab bits so they sit side-by-side
@@ -83,7 +85,7 @@ a bit recessed from the non-red
 one to match the power lead to the sensor protruding further
 than the return lead.
 
-Shrink.
+Shrink with your favorite heat source.
 
 If you need a longer wire to reach from the microcontroller
 to the screen, chain together multiple two-pin jumpers.
@@ -99,12 +101,12 @@ socket.
 The buttons fit into the breadboard much better if their
 leads are straightened out. Use the tip of the wire strippers
 to grip each lead sideways and flatten out the bends it has.
-Then squeeze the two leads together a bit so the ends are about
+Then squeeze the two leads together a bit, so the ends are about
 0.2" apart.
 
 ## Resistor
 
-Trim the resistor leads and bend them into a U
+Trim the resistor leads and bend them into a 'U'
 so the ends are about 1 cm apart and extend down about
 1 cm from the resistor body.
 
@@ -112,7 +114,7 @@ so the ends are about 1 cm apart and extend down about
 
 For the wires, it's easiest to cut them off as you
 lay them into the breadboard.
-A handy method for doing that is to:
+A handy method for doing that, is to:
 
 -   Strip a little off the wire end, while still attached to the spool
 -   Push that starting end into the board
@@ -121,6 +123,5 @@ A handy method for doing that is to:
 -   Leave some length after that for stripping the end
 -   Cut the wire
 -   Strip the finishing end
--   Insert the finishing end into the breadboard
-
+-   Insert the finishing end into the breadboard.
 

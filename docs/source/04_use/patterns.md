@@ -1,11 +1,11 @@
 # Patterns typed
 
-We measure typing latency with A and B versions of on-screen text 
+We measure typing latency with `A` and `B` versions of on-screen text
 designed to create a high brightness contrast under the sensor.
 The simplest and most intuitive pattern is typing one visible
-character to go from A to B, and later deleting that character
-to go back to A.
-The `hash1` pattern does that. 
+character to go from `A` to `B`, and later deleting that character
+to go back to `A`.
+The `hash1` pattern does that.
 
 ```text
   _       cursor: before starting
@@ -14,12 +14,14 @@ The `hash1` pattern does that.
   ^       sensor
 ```
 
-The A and B versions of a pattern are a combination of the assumed
+The `A` and `B` versions of a pattern are a combination of the assumed
 sensor location,
-cursor location, and text around the sensor.
+text around the sensor,
+and
+cursor location.
 The screen cursor is used to initially align the sensor.
 Though the cursor might then be moved out of the way if necessary,
-    or it might be visible to the sensor in A or B.
+    or it might be visible to the sensor in `A` or `B`.
 The tester assumes that the lines above and below the sensor are fixed.
 
 ## One-character patterns
@@ -31,8 +33,8 @@ Only one character gets typed,
 Though that speed advantage is only about 2 ms per character,
 which is small relative to typical system latencies.
 Their disadvantage is that the cursor's brightness
-either affects the starting A text or bleeds into the sensor
-field in B.
+either affects the starting `A` text or bleeds into the sensor
+field in `B`.
 So they may require a high screen contrast, very exact and narrow sensor
 positioning, or large font.
 
@@ -48,7 +50,7 @@ The pattern `space1` is the second one-character pattern,
 
 ## Multi-character patterns
 
-If the onscreen situation is challenging,
+If the on-screen situation is challenging,
     expanding the changed area under and near the cursor
     with a multi-character pattern helps.
 `Hash3` is the default pattern and with good screen contrast and font size
@@ -58,7 +60,7 @@ If the onscreen situation is challenging,
 ```text
 xx_       cursor: existing position before starting (with existing xx)
 _         A version of hash3     (backed up to clear under the sensor)
- ###_     B    " 
+ ###_     B    "
   ^       sensor: position held at (over the prestart cursor location)
 ```
 
@@ -72,9 +74,9 @@ or push them away from it, with the `drag3` pattern.
 Any cursor should work fine as the cursor winds up away from the sensor.
 
 ```text
-xxx▏ ███    cursor: before starting, plus manually added █ characters. 
+xxx▏ ███    cursor: before starting, plus manually added █ characters.
    ▏ ███    A version of the drag3 pattern
-▏ ███       B    "      
+▏ ███       B    "
    ^        sensor
 ```
 
@@ -83,7 +85,7 @@ operating systems and applications, so are left to the user.
 
 ## Pattern recommendations
 
-Which A to B patterns will work depends on the screen contrast, cursor,
+Which `A` to `B` patterns work best depends on the screen contrast, cursor,
     and font size.
 These are some recommendations.
 
@@ -102,14 +104,14 @@ These are some recommendations.
         -   Easy highest contrast
 
             ```text
-            from:  ' █  '  or  '█' 
+            from:  ' █  '  or  '█'
             to:    '   █'  or  ' █'
             sensor:  ^          ^
             ```
 
 -   Pipe or bar cursor
     -   drag3
-        -   Highest contrast, but more work to setup
+        -   Highest contrast, but more work to set up
         -   Requires adding block characters, █, to the right of the cursor.
 
             ```text
