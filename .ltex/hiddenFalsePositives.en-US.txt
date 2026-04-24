@@ -1,6 +1,11 @@
-# Per-sentence false-positive suppression.
+# Per-sentence false-positive suppression (manually curated).
 # Each line is a JSON object: {"rule":"<ID>","sentence":"<regex>"}.
 # The regex must match the FULL sentence text as LTeX sees it.
+#
+# ltex-extra code actions write to ltex.hiddenFalsePositives.en-US.txt
+# instead. Do NOT put comments in that file — ltex-extra's reader
+# doesn't filter them and will send them as rule entries, breaking
+# LTeX's JSON parser.
 #
 # Note: for RST files, LTeX strips the `.. ` prefix from comments
 # and directives before matching, so patterns can't target markup

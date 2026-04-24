@@ -9,6 +9,8 @@ locale = "en-us"
 
 # Accept project-specific words: map word to itself
 [default.extend-words]
+ALS = "ALS"
+tio = "tio"
 
 # Accept project-specific identifiers (camelCase, snake_case, etc.)
 [default.extend-identifiers]
