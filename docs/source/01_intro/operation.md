@@ -43,6 +43,8 @@ There are two broad phases, labeled in the diagram and outlined below it.
 :alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
 ```
 
+<!-- vale Google.Ordinal = NO -->
+
 Type
 
 1. You press the Test button. (The tester does stuff that we're omitting.)
@@ -51,15 +53,13 @@ Type
 the input,
 to its outgoing USB queue.
 
-<!-- vale Google.Ordinal = NO -->
-
 3. Every 1,000th of a second (every millisecond),
 the computer's USB subsystem
 checks with the keyboard (the tester)
 to see what keys are currently pressed.
 The computer sees the pressed '#'
 and acknowledges to the keyboard that the
-computer got that pressed state.
+computer has retrieved that pressed state.
 
 4. The tester starts watching the brightness values from its sensor,
 as it now knows that the computer has the pressed key.
@@ -74,7 +74,7 @@ picture.
 
 7. The graphics card does stuff.
 
-8. Every 60th of a second (every 16.7 milliseconds),
+8. Every 100th of a second (every 10 milliseconds),
 an update goes to the display.
 
 9. The display does stuff changes its hardware panel's brightness.
@@ -96,10 +96,10 @@ by typing to remove the original keypress and then typing
 to send the report. (Each press and release of which trails
 through the system, repeating the preceding steps.)
 
-14. That report is displayed to the user in the editor.
+14. That report is added to the editor contents for the user to see.
 
 15. The tester sends more detailed data over a separate
-USB channel to the computer.
+USB serial port channel to the computer.
 
 16. The optional latency tester graph utility, if running,
 gets that detailed data, creates a more detailed report
@@ -129,9 +129,13 @@ A bit of what was left out:
     The tester measures latency for multiple repetitions of the test sequence,
     not just once as above,
     and sends one final report.
+    The diagram shows results from a prior test with five repetitions
+    of the test sequence
+    to illustrate reporting min, median, and max latencies
+    and showing brightness traces for each repetition.
 -   *Display update*:
-    The "every 16.7 milliseconds" is for a 60 Hz display.
-    For a 100 Hz display, it would be every 10 milliseconds;
+    The "every 10 milliseconds" is for a 100 Hz display.
+    For a 60 Hz display, it would be every 16.7 milliseconds;
     for 240 Hz, every 4 milliseconds.
 -   *Detailed data reports after each test sequence*:
     When the tester decides the typing has reached the display,
@@ -139,4 +143,3 @@ A bit of what was left out:
     to the computer to store or to show in the graphical report.
     But this is over the separate USB CDC channel, not one that shows
     up as typing.
-
