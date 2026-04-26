@@ -58,17 +58,29 @@
   },
   "remoteUser": "dev",
   "mounts": [
-    // Local-only notes
+    // Local-only notes: /workspace-notes/
     // Shared with the AI but not part of the main repo.
-    // Mounted as /workspace-notes
-    // Default: A named volume within Docker's per container store.
-    // Optional: External bind mount via an env variable.
-    // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated",
+    //
+    // Released default: A named volume within Docker's per container store.
+    // (zero host setup, survives rebuilds, managed via `docker volume ls/rm`).
     "source=workspace-notes-${devcontainerId},target=/workspace-notes,type=volume",
     //
+    // Optional: External bind mount, via env variable TLT_NOTES_DIR
+    // "source=${localEnv:TLT_NOTES_DIR},target=/workspace-notes,type=bind,consistency=delegated",
+
+    // Local-only utility: /workspace-util/
+    // For tool config, or other ad-hoc mounts.
+    //
+    // Released default: A named volume within Docker's per container store.
+    "source=workspace-util-${devcontainerId},target=/workspace-util,type=volume",
+    //
+    // Optional: External bind mount, via env variable TLT_UTIL_DIR.
+    // "source=${localEnv:TLT_UTIL_DIR},target=/workspace-util,type=bind,consistency=delegated",
+
     // ~/.claude/ for container dev user
     // Default: A named volume within Docker's per container store.
     "source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume",
+
     // Command history
     // To survive container rebuilds.
     // Default: A named volume within Docker's per container store. 
