@@ -170,6 +170,6 @@ constexpr size_t kSamplesExtra = 40;
 /// The boot protocol is for keyboard use, and thus latency testing,
 /// on simple host software, such as the BIOS or the boot loader.
 /// Past the boot stage, keyboards normally use the better report protocol.
-constexpr bool kUseUsbBootProtocal = false;
+constexpr bool kUseUsbBootProtocol = false;
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_

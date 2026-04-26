@@ -66,7 +66,7 @@ namespace typing_latency_tester {
 
 bool BoardArduino::Setup() {
   // Setup USB HID keyboard
-  if (kUseUsbBootProtocal) {  // to test on bios or grub
+  if (kUseUsbBootProtocol) {  // to test on bios or grub
     usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
   }
   usb_hid.setPollInterval(1);  // 1 KHz polling interval
