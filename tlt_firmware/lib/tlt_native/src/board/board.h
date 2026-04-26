@@ -18,25 +18,26 @@ namespace typing_latency_tester {
 /// Board whose clock advances only from delay calls.
 class BoardFake : public Board {
  public:
+  /// Ignores its pin argument, there to to match other board implementations.
   explicit BoardFake(uint32_t) {}
 
   /// No nothing and return true.
   bool Setup() { return true; }
 
-  /// Do nothing and return 0.
+  /// Type nothing and return 0.
   size_t Type(char) override { return 0; }
-  /// Do nothing and return 0.
+  /// Type nothing and return 0.
   size_t Type(const char*) override { return 0; }
-  /// Do nothing and return 0.
+  /// Type nothing and return 0.
   size_t FormatAndType(int32_t) override { return 0; }
-  /// Do nothing and return 0.
+  /// Type nothing and return 0.
   size_t FormatFloatAndType(float) override { return 0; }
 
-  /// Do nothing and return 0.
+  /// Type nothing and return 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
 
-  /// Return fake sensor value of 10.
+  /// Read fake sensor value of 10.
   [[nodiscard]] Brightness Read() const override;
 
   /// Return microseconds timestamp since board created

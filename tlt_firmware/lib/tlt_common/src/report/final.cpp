@@ -27,6 +27,7 @@ constexpr std::array<char, 10> kHistLevelChars{
 std::array<impl::Milliseconds, kABTransitionsToTime> sorted_lat;
 std::array<unsigned, kHistLen> hist_counts;  /// Latencies per bin
 std::array<char, kHistLen + 1> hist_out;     /// Final output chars hist
+// Buffer for "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1
 std::array<char, 12> range_out;              /// Final output chars range
 }  // namespace
 
@@ -34,9 +35,12 @@ void UpdateCommon(const Sampler& sampler) {
   // Range of Min Median Max
   sorted_lat = sampler.GetLatencies();
   std::sort(sorted_lat.begin(), sorted_lat.end());
+
+  // Format "xxx xxx xxx" null terminated
+  // Latency of one second or higher will truncate the string
   std::snprintf(
       range_out.data(), range_out.size(),
-      "%3u %3u %3u",  // size 14 = 3*3 + 2 + 1
+      "%3u %3u %3u",
       static_cast<unsigned int>(sorted_lat[0].count()),
       static_cast<unsigned int>(sorted_lat[sorted_lat.size() / 2].count()),
       static_cast<unsigned int>(sorted_lat[sorted_lat.size() - 1].count()));
