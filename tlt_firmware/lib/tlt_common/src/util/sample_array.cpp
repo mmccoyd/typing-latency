@@ -51,16 +51,16 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
+    if (i == n) {
+      break;
+    }
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(board, reference);
     const auto now_low = board.micros().count() % 1'000;
     const auto delay = (target - now_low) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
-    if (i == n) {
-      break;
-    }
   }
-  samples_cnt_ = i + 1;
+  samples_cnt_ = i;
   Log.traceln("-- SampleArray(board, n): end --");
 }
 
