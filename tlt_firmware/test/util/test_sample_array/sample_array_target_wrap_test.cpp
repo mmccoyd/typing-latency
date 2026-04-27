@@ -46,22 +46,14 @@ TEST(WrapDuringSampling, SampleTimesAreCorrectAcrossMicrosWrap) {
   EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
   EXPECT_EQ(arr.latency_, Milliseconds(kSamplesSmall - 1));
 
-  // Sample 0..3 are fully pre-wrap. Sample 4 straddles the wrap: its align
-  // delay was computed pre-wrap, so micros() lands cleanly at 0 and Time()
-  // resolves to 4 ms via modular subtraction.
+  // Sample 0..3 are pre-wrap; sample 4 straddles the wrap and is the key
+  // case — its uint32_t Time = (small post-wrap micros) - (large reference)
+  // must still resolve to 4 ms via modular subtraction. Sample 19 confirms
+  // the constructor's elapsed-time alignment keeps cadence after the wrap
   EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
   EXPECT_EQ(arr.samples_[3].Time(), Microseconds(3'000));
   EXPECT_EQ(arr.samples_[4].Time(), Microseconds(4'000));
-
-  // Sample 19 exposes a post-wrap drift in SampleArray's alignment. The
-  // per-sample delay uses `micros() % 1000` against `reference % 1000`,
-  // and the uint32_t wrap shifts absolute-micros phase by 2^32 % 1000 =
-  // 296 us. Every sample taken after the wrap starts 296 us late, so
-  // Time() is 296 us high. Sample::Time() (modular subtraction) is fine —
-  // the fix belongs in SampleArray: align on elapsed time
-  // `(micros - reference) % 1000` instead of absolute micros.
   EXPECT_EQ(arr.samples_[19].Time(), Microseconds(19'000));
-  // EXPECT_EQ(arr.samples_[19].Time(), Microseconds(19'296)); // observed
 
   // Median is the constant Brightness{10} from BoardFake on every sample
   EXPECT_EQ(arr.samples_[0].Median(), Brightness(10));

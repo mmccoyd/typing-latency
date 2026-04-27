@@ -17,20 +17,30 @@ namespace {
 const auto kPrintDataWidth = 4;
 }  // namespace
 
+// All three SampleArray constructors below keep samples 1 ms apart by aligning
+// each new sample's start to the same sub-ms phase as `reference`. The phase
+// is derived from elapsed time `micros() - reference`, not from the absolute
+// `micros()` value. micros() is uint32_t and 2^32 % 1000 = 296, so each wrap
+// shifts absolute-micros phase by 296 us; aligning on elapsed time keeps the
+// 1 ms cadence intact across a wrap. The subtraction itself wraps modularly
+// the same way Sample::Time() does, so elapsed is the true distance from
+// reference. Anything beyond one wrap (~71 minutes between reference and the
+// constructor running) still aliases — that's a uint32_t-wide assumption we
+// don't try to lift here.
+
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             const std::function<bool(Brightness)>& finished) {
-  // Wait until even ms difference, then record bursts
-  const auto target = (reference.count() % 1'000) + 1'000;
-  const auto start_low = board.micros().count() % 1'000;
-  const auto start_delay = (target - start_low) % 1'000;
+  // Align to the next ms boundary in elapsed time
+  auto elapsed = (board.micros() - reference).count();
+  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(board, reference);
-    const auto now_low = board.micros().count() % 1'000;
-    const auto delay = (target - now_low) % 1'000;
+    elapsed = (board.micros() - reference).count();
+    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
     if (finished(samples_[i].Median())) {
       break;
@@ -44,10 +54,9 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
   Log.traceln("-- SampleArray(board, n): start --");
   // Sample n times
   auto reference = board.micros();
-  // Wait until even ms difference, then record bursts
-  const auto target = (reference.count() % 1'000) + 1'000;
-  const auto start_low = board.micros().count() % 1'000;
-  const auto start_delay = (target - start_low) % 1'000;
+  // Align to the next ms boundary in elapsed time (see note above)
+  auto elapsed = (board.micros() - reference).count();
+  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto i = 0u;
   for (; i < samples_.max_size(); ++i) {
@@ -56,8 +65,8 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
     }
     // Get burst, then delay till start of next burst
     samples_[i] = Sample(board, reference);
-    const auto now_low = board.micros().count() % 1'000;
-    const auto delay = (target - now_low) % 1'000;
+    elapsed = (board.micros() - reference).count();
+    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
   }
   samples_cnt_ = i;
@@ -67,10 +76,9 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             Brightness brightness_tgt, Direction direction) {
-  // Wait until even ms difference, then record samples
-  const auto target = (reference.count() % 1'000) + 1'000;
-  const auto start_low = board.micros().count() % 1'000;
-  const auto start_delay = (target - start_low) % 1'000;
+  // Align to the next ms boundary in elapsed time (see note above)
+  auto elapsed = (board.micros() - reference).count();
+  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
   board.delayMicroseconds(impl::Microseconds(start_delay));
   auto satisfied_tgt = false;
   auto in_tgt_cnt = 0;
@@ -105,8 +113,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     }
 
     // Wait till next sample
-    const auto now_low = board.micros().count() % 1'000;
-    const auto delay = (target - now_low) % 1'000;
+    elapsed = (board.micros() - reference).count();
+    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
   }
 
