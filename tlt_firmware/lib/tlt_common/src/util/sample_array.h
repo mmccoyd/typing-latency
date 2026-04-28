@@ -30,7 +30,7 @@ class SampleArray {
 
   /// Create by sampling sensor. Sample starts are separated by 1 ms.
   ///
-  /// Start first sample at an even millisecond delay from the
+  /// Start the first sample at an even millisecond delay from the
   /// reference microseconds.
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
@@ -40,6 +40,22 @@ class SampleArray {
   /// Sample n times
   SampleArray(Board& board, uint n);
 
+  /// Sample brightness until target is met and stayed at or beyond
+  ///
+  /// Start the first sample at an even millisecond delay from the
+  /// reference microseconds.
+  ///
+  /// For example, with five samples prior to reaching the target,
+  /// kSamplesExtraSatisfy = 10, and kSamplesExtraTail = 40,
+  /// this would record a latency index of 5 and 56 samples.
+  ///
+  /// ```
+  /// pre goal:   01234
+  /// satisfy b goal:  0
+  /// extra satisfying: 0123456789
+  /// extra tail:                 0123456789012345678901234567890123456789
+  /// index:      012345678901234567890123456789012345678901234567890123456789
+  /// ```
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               Brightness brightness_tgt, Direction direction);

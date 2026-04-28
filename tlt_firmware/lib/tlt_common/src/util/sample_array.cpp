@@ -92,7 +92,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     // Stop sampling if satisfied target and have all the extra we need
     if (satisfied_tgt) {
       if (samples_cnt_ - (latency_idx_ + 1) ==
-          kSamplesNeedToSatisfy + kSamplesExtra) {
+          kSamplesExtraSatisfy + kSamplesExtraTail) {
         break;
       }
     }
@@ -103,7 +103,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
         in_tgt_cnt = 0;
       } else {
         ++in_tgt_cnt;
-        if (in_tgt_cnt == kSamplesNeedToSatisfy) {
+        if (in_tgt_cnt == kSamplesExtraSatisfy) {
           satisfied_tgt = true;
           // Set attributes
           has_latency_ = true;

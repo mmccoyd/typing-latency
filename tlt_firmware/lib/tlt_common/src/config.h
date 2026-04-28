@@ -9,6 +9,8 @@
 #include <array>
 #include <cstddef>
 
+// spellchecker:ignore BBBBXXXXX, SPARKFUN
+
 // ================================
 // === Board pin configuration  ===
 // ================================
@@ -154,17 +156,26 @@ constexpr bool all_elements_one_or_greater = []() {
 static_assert(all_elements_one_or_greater,
               "All kMonitorHzOptions must be >= one.");
 
-/// Samples that need to be in final brightness range (or past it)
-/// to consider that the AB transition was complete
-/// at the start of that sequence.
-/// So if this is 4, and the samples are AAAAA..BB..BBBB..,
-/// then the transition is complete at the third B.
+/// Samples extra, past an initial one, that must satisfy the B goal line.
+/// to consider that the AB transition completed
+/// at the initial sample of that sequence.
 /// Samples are 1 ms apart.
-constexpr size_t kSamplesNeedToSatisfy = 10;
+///
+/// For example:
+/// If this is 3,
+/// there need to be 4 samples in a row satisfying the goal line.
+/// Making a 3 millisecond span known to satisfy, initial plus 3 more.
+/// For samples of `AAAAA..BBB..BBBB..`,
+/// the transition is complete at the B starting the BBBB sequence,
+/// not at the first B.
+constexpr size_t kSamplesExtraSatisfy = 10;
+static_assert(kSamplesExtraSatisfy >= 1);
 
-/// Extra Samples to take past those needed to check for final.
+/// Extra Samples to take past those needed to satisfy the final brightness.
 /// This gives a bit longer view of whether the brightness has settled.
-constexpr size_t kSamplesExtra = 40;
+/// For example, if kSamplesExtraSatisfy is 3, and kSamplesExtraTail
+/// is 5, the extra X samples to take would be `AAAAA..BB..BBBBXXXXX`.
+constexpr size_t kSamplesExtraTail = 40;
 
 /// USB HID boot protocol
 /// The boot protocol is for keyboard use, and thus latency testing,
