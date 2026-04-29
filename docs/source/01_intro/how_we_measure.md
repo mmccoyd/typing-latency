@@ -4,26 +4,35 @@ The tester measures
 how long it takes after typing
 for the physical screen _brightness_ to change,
 using a light _sensor_ over the expected change area.
-From 
+From
 (A) the brightness expected from
 the starting cursor location and text
 to
 (B) the new text and cursor location.
 An example of going from `A` to `B` would be using backspace to delete the '#'
 in '#▏' to get to '▏'.
+It reports latencies in milliseconds,
+as a meaningful resolution when discussing typing latency.
+Much courser misses nuance, and finer don't match the scale of typical values.
 
 The changes are intended to remain on one screen line.
-But the side to side alignment between the `A` text,
+But for illustration,
+it helps to lay out multiple copies of that line
+to show how the line changes throughout the test.
+This shows the side to side alignment between the `A` text,
 the `B` text,
-and the sensor location
-might be illustrated by the lines below,
-where `A` has '#' which is deleted to get to `B`, which is empty.
+and the sensor location.
+Below,
+the line with `A` shows '#' at the sensor location
+and the text cursor '▏' next to it.
+The test deletes the '#' to reach `B`,
+which shows just the cursor '▏' at the sensor location.
 
 ```text
 In your editor or text field.
 
-   #▁   text A '#' and cursor ▁, time 0.
-   ▁     "   B ''   "    "    ▁, time later.  - After typing backspace.
+   #▏   text A '#' and cursor ▏, time 0.
+   ▏     "   B ''   "    "    ▏, time later.  - After typing backspace.
    ↑
    Sensor location                            - Hopefully not moving.
 ```
@@ -49,7 +58,7 @@ Measuring at `A`, such as with pattern text of '#'.
 ```text
 In your editor or text field.
 
-text.  #▁
+text.  #▏
        ↑
        Sensor location
 ```
@@ -59,13 +68,16 @@ And separately at `B`, such as after typing backspace to remove the '#'.
 ```text
 In your editor or text field.
 
-text.  ▁
+text.  ▏
        ↑
        Sensor location
 ```
 
-The detail graph, below, shows these prior `A` and `B`
-brightness samples and ranges on the left.
+These prior `A` and `B` ranges are shown
+on the brightness vs. time graph
+as vertical bars along the brightness axis,
+with the measurements shown as short runs of brightness values.
+
 
 ## Latency timing
 
@@ -83,14 +95,17 @@ with the tester reporting the median and the median absolute deviation
 The detail graph shows the per-millisecond brightness and MAD
 for each _AB transition trace_.
 
-The tester considers that `B` has appeared on-screen when the brightness
-reaches two thirds of the way between
+The tester sets a brightness goal for the
+`A` to `B` transition
+that's
+two thirds of the way between
 the edges of the `A` and `B` ranges.
 This is the _`B` goal_ line.
-The brightness must stay at or past that value for ten milliseconds.
+The brightness must stay at or past that value for ten milliseconds,
+so for one initial measurement plus ten more spaced a millisecond apart.
 The detail graph shows the `B` goal line where the AB traces cross it.
 
-Once the `B` brightness goal line is reached, a few more samples are taken
+Once the `B` brightness goal line is satisfied, a few extra samples are taken
 to capture the `B` brightness tail.
 Then the tester types to return to the `A` text and gives it some time to settle.
 The summary graph shows each AB latency with labels for the minimum, median,
