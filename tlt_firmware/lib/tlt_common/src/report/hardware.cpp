@@ -18,7 +18,7 @@ namespace {
 struct Reading {
   Reading() = default;
   static Reading Create(const Board& board) {
-    return {board.Read(), board.millis()};
+    return {board.Read(), board.micros()};
   }
   Brightness bright{0};
   impl::Microseconds time{0};
