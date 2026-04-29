@@ -20,12 +20,13 @@ class TakesASensor {
  public:
   explicit TakesASensor(const Board& board) : board_(board) {}
 
-  Brightness UseSensor() const { return board_.Read(); }
+  [[nodiscard]] Brightness UseSensor() const { return board_.Read(); }
 
  private:
   const Board& board_;
 };
 
+/// Test: Client code can get board sensor value
 TEST(Sensor, PassAsBaseAndReturnAValue) {
   // Concrete class
   const Board& board = BoardFake(2);
@@ -37,6 +38,7 @@ TEST(Sensor, PassAsBaseAndReturnAValue) {
   (void)val;
 }
 
+/// Test: Time advances when call delay
 TEST(Board, TimeAdvances) {
   // Concrete class
   BoardFake board = BoardFake(2);
@@ -52,6 +54,7 @@ TEST(Board, TimeAdvances) {
   EXPECT_EQ(board.millis(), Milliseconds(10));
 }
 
+/// Test: Board microseconds wrap like real board.
 TEST(Board, MicrosWrap) {
   BoardFake board = BoardFake(2);
 
