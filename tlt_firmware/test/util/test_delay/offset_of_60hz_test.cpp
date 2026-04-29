@@ -3,27 +3,16 @@
 
 #include <gtest/gtest.h>
 
-#include "board/board.h"
 #include "data_types.h"
-#include "util/refresh_delay.h"
+#include "delay_fixture.h"
 
-using typing_latency_tester::BoardFake;
-using typing_latency_tester::RefreshDelay;
+using typing_latency_tester::Delay60HzFixture;
 using typing_latency_tester::impl::Microseconds;
-using typing_latency_tester::impl::Milliseconds;
 
-/// Set Board, and Delay. Plus input: Hz, passes, and sub intervals.
-class DelayOffsetOf60HzTest : public ::testing::Test {
+/// Extends Delay60HzFixture with a known start_time used by every test
+class DelayOffsetOf60HzTest : public Delay60HzFixture {
  protected:
-  // Interval Hz and counts
-  const float in_monitor_refresh_hz = 60;  // 16,666.667 us interval
-  const size_t in_sub_intervals = 10;      // 1,666.667 us sub interval
-  const size_t in_passes = 4;              // 416.667 us pass offset
-
   const Microseconds start_time{3'000};
-
-  BoardFake board = BoardFake(5);
-  RefreshDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
 };
 
 /// Test: First interval
