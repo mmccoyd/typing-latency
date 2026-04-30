@@ -67,6 +67,22 @@ pio run -e pimoroni_tiny2040 --target compiledb  # Arduino (requires toolchain)
 
 Regenerate whenever the environment or lib deps change.
 
+### Symptom: only same-file references in the container
+
+If VSCode is attached to the dev container and "Find All References"
+returns only hits in the open file's own `.h`/`.cpp`, the cause is
+almost always a `compile_commands.json` generated on the host: the
+toolchain and framework paths embedded in each entry
+(`/home/<host-user>/.platformio/...`) don't exist inside the container,
+so clangd silently fails to parse most TUs and the project index stays
+empty. Fix by regenerating from inside the container so paths resolve
+container-side:
+
+```bash
+cd tlt_firmware
+pio run -e native_test --target compiledb
+```
+
 ## Commands
 
 ```bash
