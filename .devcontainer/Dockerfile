@@ -43,10 +43,11 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   iptables ipset iproute2 dnsutils aggregate
 
-# C++ development — project-specific (firmware); omit for non-C++ containers
+# C++ development — project-specific (firmware); omit for non-C++ containers.
+# clang/clang-format/clang-tidy/clangd are NOT installed here — they come from
+# apt.llvm.org at v22 below, for parity with host (see notes/linux_host_setup).
 apt-get install -y --no-install-recommends \
   build-essential cmake ninja-build \
-  clang clang-format clang-tidy clangd \
   gdb lldb bear ccache valgrind
 
 # Python development
@@ -64,6 +65,31 @@ ln -s "$(which fdfind)" /usr/local/bin/fd
 sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
+
+# LLVM 22: Add apt.llvm.org repo and install the v22 clang toolchain. Sole source of
+# clang in the image — Debian trixie's default v19 is intentionally not installed.
+# update-alternatives maps the unversioned binaries (clangd, clang, clang++,
+# clang-format, clang-tidy) to v22 for parity with the host (see
+# -notes/linux_host_setup/host_tools.md). The vscode-clangd extension on the host
+# bundles v22.1.0; without v22 in the container, attaching VSCode to it triggers a
+# version-mismatch warning.
+# Trust boundary is HTTPS to apt.llvm.org. The repo file is left in /etc/apt/sources.list.d/;
+# the runtime firewall doesn't allow apt.llvm.org, so any later `apt-get update` from inside
+# a running container would fail to refresh it — install must happen at image build time.
+RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+      | gpg --dearmor -o /usr/share/keyrings/llvm-snapshot.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/llvm-snapshot.gpg] https://apt.llvm.org/trixie/ llvm-toolchain-trixie-22 main" \
+      > /etc/apt/sources.list.d/llvm.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+      clang-22 clang-format-22 clang-tidy-22 clangd-22 && \
+    update-alternatives --install /usr/bin/clang        clang        /usr/bin/clang-22        220 && \
+    update-alternatives --install /usr/bin/clang++      clang++      /usr/bin/clang++-22      220 && \
+    update-alternatives --install /usr/bin/clangd       clangd       /usr/bin/clangd-22       220 && \
+    update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-22 220 && \
+    update-alternatives --install /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-22   220 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 # Network: Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 out is blocked.
 # Without this, tools like uv pick IPv6 from DNS and time out.
