@@ -1,0 +1,16 @@
+# References
+
+## USB host
+
+Adafruit developed some code for their
+Feather `RP2040` with USB Host board
+to do the PIO on the second port.
+It puts the host on two GPIO pins.
+That might be useful.
+See [sekigon-gonnoc/Pico-PIO-USB](
+https://github.com/sekigon-gonnoc/Pico-PIO-USB).
+
+## 2350
+
+-   [Pimoroni Tiny 2350 schematic](
+    https://cdn.shopify.com/s/files/1/0174/1800/files/Pimoroni_Tiny_2350_Schematic.pdf)
