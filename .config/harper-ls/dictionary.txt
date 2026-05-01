@@ -4,6 +4,7 @@ A2
 AVR
 AWG
 Adafruit
+BOOTSEL
 Bockes
 CSRF
 D10
@@ -28,6 +29,8 @@ LTeX
 LagBox
 Luu
 Luu's
+MB
+MCU
 MyST
 NVIDIA
 NotebookLM
@@ -59,7 +62,9 @@ SparkFun
 Teensy
 Teensy's
 TinyUSB
+VBUS
 VSCode
+Waveshare
 Wi-Fi
 Wimmer
 XIAO
