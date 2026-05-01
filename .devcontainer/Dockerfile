@@ -8,6 +8,7 @@ ENV TZ="$TZ"
 # apt-using RUNs clean up with apt; tarball RUNs don't.
 
 # Versions: Pinned tool dependencies — update here when bumping
+ARG GIT_VERSION=2.51.0
 ARG GIT_DELTA_VERSION=0.18.2
 ARG VALE_VERSION=3.14.1
 ARG HARPER_VERSION=2.0.0
@@ -90,6 +91,32 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
     update-alternatives --install /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-22   220 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
+
+# Git: Build from source for parity with the host. Debian trixie ships 2.47.x but
+# the host runs 2.51.x; the version skew across the bind-mounted .git/ produced
+# divergent index views — see /workspace-notes/issues/git-host-container-index-divergence.md.
+# Source from github.com/git/git (already an unconditional trust boundary for this image).
+# Build deps are installed and purged in the same RUN to keep the layer slim.
+# NO_GETTEXT skips translations (drops the gettext build dep);
+# NO_TCLTK skips gitk/git-gui (no Tcl/Tk in this image).
+# /usr/local/bin precedes /usr/bin in PATH, so this shadows the apt-installed git.
+# Seeding the `version` file makes GIT-VERSION-GEN report the pinned tag without a .git/ tree.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev && \
+    wget -O "/tmp/git-${GIT_VERSION}.tar.gz" \
+      "https://github.com/git/git/archive/refs/tags/v${GIT_VERSION}.tar.gz" && \
+    tar -C /tmp -xzf "/tmp/git-${GIT_VERSION}.tar.gz" && \
+    cd "/tmp/git-${GIT_VERSION}" && \
+    echo "${GIT_VERSION}" > version && \
+    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 prefix=/usr/local all install && \
+    cd / && \
+    rm -rf "/tmp/git-${GIT_VERSION}" "/tmp/git-${GIT_VERSION}.tar.gz" && \
+    apt-get purge -y libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev && \
+    apt-get autoremove -y --purge && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* && \
+    /usr/local/bin/git --version
 
 # Network: Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 out is blocked.
 # Without this, tools like uv pick IPv6 from DNS and time out.
@@ -201,10 +228,16 @@ RUN mkdir -p /home/dev/.config/vim && \
 COPY --chown=dev:dev .devcontainer/home_skel/vimrc /home/dev/.config/vim/vimrc
 
 # Git-delta: For easy change viewing in terminal
+# core.checkStat=minimal: drop ctime/inode/dev/uid/gid from the working-tree
+# stat comparison, leaving mtime/size/type/exec-bit. Bind-mounted /workspace
+# is the use case the `minimal` setting was added for — fakeowner mounts can
+# return different stat values across the boundary, which otherwise drives
+# spurious index refreshes. See git-host-container-index-divergence.md.
 RUN git config --global core.pager delta && \
     git config --global interactive.diffFilter "delta --color-only" && \
     git config --global delta.navigate true && \
-    git config --global delta.side-by-side true
+    git config --global delta.side-by-side true && \
+    git config --global core.checkStat minimal
 
 # uv: Python package manager. Install uv via pip
 # PyPI enforces wheel checksums, avoiding the pipe-to-shell

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-This devcontainer is a Claude Code sandbox for **C++ and Python** development. It is not a Node/JavaScript project. It runs as user `dev` on a `debian:bookworm-slim` base image.
+This dev container is a Claude Code sandbox for **C++ and Python** development. It's not a Node/JavaScript project. It runs as user `dev` on a `debian:trixie-slim` base image.
 
 ## Origin and migration
 
 This started as [Anthropic's default Node-based Claude Code devcontainer](https://github.com/anthropics/claude-code). It has been progressively migrated:
 
-- Base image migrated from `node:20` to `debian:bookworm-slim`; user renamed from `node` to `dev`
+- Base image migrated from `node:20` to `debian:trixie-slim`; user renamed from `node` to `dev`
 - Claude Code is installed via the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), not `npm install -g`
 - C++ toolchain added: `clang`, `clangd`, `cmake`, `ninja`, `gdb`, `lldb`, `valgrind`, `ccache`, `bear`
 - Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap

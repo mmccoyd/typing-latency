@@ -4,11 +4,11 @@ JSON doesn't allow comments, so this file documents the non-obvious settings.
 
 ## Build arguments
 
-Only `TZ` is passed as a build arg — it is host-dependent (`${localEnv:TZ}`, defaulting
-to `America/Los_Angeles`). Tool versions (`GIT_DELTA_VERSION`, `VALE_VERSION`,
-`HARPER_VERSION`, `LTEX_LS_PLUS_VERSION`, `UV_VERSION`, `GOOGLETEST_VERSION`) are
-static constants pinned directly in the Dockerfile `ARG` declarations, which is
-the source of truth for them.
+Only `TZ` is passed as a build argument — it's host-dependent (`${localEnv:TZ}`, defaulting
+to `America/Los_Angeles`). Tool versions (`GIT_VERSION`, `GIT_DELTA_VERSION`,
+`VALE_VERSION`, `HARPER_VERSION`, `LTEX_LS_PLUS_VERSION`, `UV_VERSION`,
+`GOOGLETEST_VERSION`) are static constants pinned directly in the Dockerfile
+`ARG` declarations, which is the source of truth for them.
 
 ## Build context
 
