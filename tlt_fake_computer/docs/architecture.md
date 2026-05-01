@@ -99,16 +99,19 @@ both stacks can pump from one core, and the spec's
 accepted-fidelity stance means the resulting timing slop
 doesn't disqualify the layout.
 
-The known fidelity dent: the HID polling pauses during the
-500 ms blue flash, and during the 5–15 ms wait that follows a
-`#` or backspace event (process delay plus refresh-tick
-alignment at the default 100 Hz cadence). The 500 ms pause is
-the only one big enough to stress the CDC pass-through. The
-spec tolerates *delayed* polling for the final CDC report—USB
-buffering and CDC flow control cover the delay—but it doesn't
-tolerate dropped bytes (`README.md` § "CDC pass-through" is
-explicit on that). Phase 8 confirms the stacks honor flow
-control under load.
+The known fidelity dent: host-port HID and CDC polling both
+pause during the 500 ms blue flash, and during the 5–15 ms
+wait that follows a `#` or backspace event (process delay
+plus refresh-tick alignment at the default 100 Hz cadence).
+They pause together because `tuh_task()` services both
+endpoints from the same pump—pausing one without the other
+isn't a single-core option. The 500 ms pause is the only
+one big enough to stress the CDC pass-through. The spec
+tolerates *delayed* polling for the final CDC report—USB
+buffering and CDC flow control cover the delay—but it
+doesn't tolerate dropped bytes (`README.md` § "CDC
+pass-through" is explicit on that). Phase 8 confirms the
+stacks honor flow control under load.
 
 ### Deferred multicore layout
 
