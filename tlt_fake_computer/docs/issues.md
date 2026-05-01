@@ -1,8 +1,8 @@
-## Issues
+# Issues
 
 Is PIO USB host polling jitter low enough for stable polling
 and to accurately measure fake latency.
-Does tester hardware with stable clocks still create
+Do the tester boards that have stable clocks still create
 a clean alignment between what the tester thinks is the clock
 and what the 'computer' USB displays as its clock through
 the query and acknowledgment timings.

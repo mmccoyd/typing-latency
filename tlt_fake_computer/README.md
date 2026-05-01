@@ -33,7 +33,7 @@ and the outputs desired out on the device port, to the real computer, are:
         -   HID `#` down → turn LED on white
         -   CDC data → forward out device port
         -   HID backspace down → turn LED off
-    -   HID '|' up → flash LED blue for half a second
+    -   HID '|' down → flash LED blue for half a second
     -   CDC final report → forward out device port
 
 Ignore other HID input, including the key up events.
@@ -57,15 +57,15 @@ from the keyboard, shows the developer that the test ended
 in the expected way, with a report.
 
 In handling its input from the keyboard,
-the fake simulates both a delay in processing and a Hz rate timing
-for the LED (display) refresh.
+the fake simulates both a delay in processing and a refresh-rate cadence
+for the LED (display).
 Both are set at compile time.
 
 By default, they're:
 
 ```txt
 kProcessDelay = 5 ms
-kRefreshHz = 100 hz
+kRefreshHz = 100 Hz
 ```
 
 The microcontroller clock zero time is the start of its
@@ -79,9 +79,9 @@ When the input requires it to change the LED,
 it can allow new HID events to pile up, without polling for them,
 while it finishes its processing and refresh interval wait times.
 That isn't good fidelity, but should be sufficient for a basic fake.
-This means the HID to LED processing should be possible as single threaded.
+This means the HID to LED processing should be possible as single-threaded.
 
-### CDC pass through from keyboard to real computer
+### CDC pass-through from keyboard to real computer
 
 The fake forwards any incoming data from its CDC host port, from the keyboard,
 to go out its CDC device port, to the computer.
@@ -99,7 +99,7 @@ incoming HID data.
 It can't drop any of the CDC traffic.
 It also ensures that it doesn't get a backlog of data.
 
-## Multicore or single threaded
+## Multicore or single-threaded
 
 Using the RP2350 multicore might simplify the code.
 The tester we listen to is (currently) single core
@@ -110,21 +110,21 @@ But it might simplify things.
 
 ## Firmware
 
-### USB Device via native built-in USB hardware
+### USB device via native built-in USB hardware
 
-CDC connection to data through to computer.
+CDC connection to pass tester's results through to the real computer.
 
-Using the built-in native USB hardware for simplicity
-as flashing from the computer needs the native USB.
+Using the built-in native USB hardware for simplicity,
+as flashing from the computer requires the native USB.
 
-### USB Host via PIO
+### USB host via PIO
 
-HID: needs to be capable of 1kHz polling as that's the standard for
+HID: needs to be capable of 1 kHz polling as that's the standard for
 low latency keyboards, and what the Typing Latency Tester advertises.
-Doesn't need to handle high volume,
-but once in the "ready to receive next keys" stage of the above
-expected inputs plan,
-does need to query close to on cadence, ideally.
+Doesn't need to handle high volume.
+But once in the "ready to receive next keys" stage
+of the above expected-inputs plan,
+polling needs to be kept close to on-cadence, ideally.
 
 CDC connection to receive latency results from keyboard/tester.
 
@@ -137,7 +137,7 @@ Using PIO.
 
 ### LED display
 
-The Tiny RP2350 is wired as Red: 18, Green: 19, Blue: 20.
+The Tiny 2350 is wired as Red: 18, Green: 19, Blue: 20.
 Each active low, turned on when pin is low.
 
 ### USB registration
@@ -163,14 +163,7 @@ and the features that can be tested on the development machine.
 
 Flashing is normal as the USB device port is the native built-in one.
 
-## Hardware
-
-### Microcontroller and board
-
-The `RP2350` is able to run dual device and host interfaces,
-if PIO is used for one of them.
-
-### Breadboard wiring
+## Breadboard wiring
 
 -   Micro USB connector → Row A → 1" jumper wire → Row B → MCU pin
 -   USB D+ and D-: short wires, same length, and slightly twisted.
