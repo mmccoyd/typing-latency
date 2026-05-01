@@ -36,7 +36,6 @@ devcontainer docs, and so on—not just `docs/source/`.
 
 Mechanical rules to follow on first draft:
 
-- **Em dashes have no spaces:** `word—word`, not `word — word`.
 - **Headings use sentence case:** `## Before committing`, not
   `## Before Committing`. Proper nouns and acronyms stay capitalized.
 - **Second person or imperative, not first-person plural.** Write
@@ -45,8 +44,6 @@ Mechanical rules to follow on first draft:
   conversational replies are exempt; this rule is about `.md` files.)
 - **Use contractions:** `it's`, `don't`, `isn't`, `we're`.
 - **Prefer `for example` / `that is`** over `e.g.` / `i.e.`.
-- **Avoid `will`—use present tense.** "The script runs on boot," not
-  "The script will run on boot."
 - **Punctuation inside quotation marks:** `"done."` not `"done".`
 - **Oxford comma** in lists of three or more.
 - **`CLI` is accepted project vocabulary.** Don't rewrite it to
@@ -73,12 +70,15 @@ construction, but passive voice is often the right choice—when the
 actor is genuinely unimportant, or when the object of the action is
 the subject of the paragraph. Use active voice by default, but don't
 mechanically rewrite passive where it reads better. A triggered
-`Google.Passive` suggestion is not automatically a bug.
+`Google.Passive` suggestion isn't automatically a bug.
 
 Project acronyms (HID, CDC, USB, CLI, DNS, and so on) are in
 `.vale/styles/config/vocabularies/Project/accept.txt`. If Vale flags
 a new acronym you consider project vocabulary, add it there rather
 than expanding it in every doc.
+
+Some Google style rules are turned off as burning too many tokens
+for a style benefit: `Will`, `EmDash`, and `Colons`.
 
 After editing any `.md` file, run Vale on the changed file from the
 repo root:
