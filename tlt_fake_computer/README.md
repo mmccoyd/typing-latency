@@ -1,26 +1,49 @@
 # Fake computer for testing
 
 This creates a fake computer and display using an RP2350 and LED.
-Typing '#' turns on the microcontroller LED,
-typing backspace turns off the LED.
+Typing '#' or backspace switches the microcontroller LED between
+off and on, or the reverse.
 
 The fake allows testing for delays in the brightness sensing circuit
 and confirmation of the final latency results.
-The microcontroller is programmed with a
+The microcontroller firmware creates a
 USB host interface that listens to the tester
 and a USB device interface that forwards results to a real computer.
 
-The host interface needs to be Full-Speed USB with 1 kHz polling
+The host interface to the tester (keyboard) 
+needs to be Full-Speed USB with 1 kHz polling
 as that's expected for low latency typing
 and is what the Typing Latency Tester tries to use.
 
-For low volume HID, a PIO USB should suffice.
-Leaving the native USB as the device interface
-simplifies managing the fake board.
+As the HID volume should be low, a PIO USB host port should suffice.
+This leaves the native USB as the device port,
+which simplifies managing the fake board.
 
 The time for an onboard LED brightness to ramp up or down is very brief.
 So any measured slowness to the brightness increase or decrease
 is from the sensing circuit.
+
+## LED
+
+To allow testing with increasing or decreasing brightness,
+the fake has a dark mode and a light mode.
+For each, there is a `SPACE` and a `CHAR` color.
+`SPACE` is the normal "no character has been typed" state.
+`CHAR` is the "a character has been typed" state.
+
+Dark mode has:
+
+-   `SPACE` = LED off
+-   `CHAR` = LED on white
+
+Light mode has:
+
+-   `SPACE` = LED on white
+-   `CHAR` = LED off
+
+A compile argument sets the mode.
+The on states use a medium brightness level, controlled
+by a code constant.
 
 ## Input and output
 
@@ -29,32 +52,47 @@ the actions desired for the LED based on the input,
 and the outputs desired out on the device port, to the real computer, are:
 
 -   Repeated occurrences of:
+    -   CDC "starting" data → forward out device port
     -   Repeated occurrences of:
-        -   HID `#` down → turn LED on white
+        -   HID `#` down → set LED to `CHAR`
         -   CDC data → forward out device port
-        -   HID backspace down → turn LED off
-    -   HID '|' down → flash LED blue for half a second
+        -   HID backspace down → set LED to `SPACE`
+    -   HID '|' down → flash LED blue for half a second 
+        then to what it was just before
     -   CDC final report → forward out device port
 
 Ignore other HID input, including the key up events.
 
-A compile argument reverses the white brightness on/off states of the LED.
-So start state is on white, '#' turns it off, and backspace turns it back on.
+Flashing blue on '|', which occurs within the typed final report
+from the keyboard, shows the developer that the test ended
+in the expected way, with a report.
+
+It's okay that the polling for the CDC final report
+is delayed until after the blue flash finishes.
+Not great fidelity, but fine for what we need.
+The only issue is if the USB stacks object to that.
+
+## Input dependencies
+
+The CDC starting data is always sent.
+But the CDC data after the `#` and the final CDC data
+are only sent if a sufficient brightness change is seen.
+If the brightness doesn't change enough,
+the tester types a report starting with
+"Not enough brightness separation," that doesn't
+include the '|', and it doesn't send the final CDC report.
 
 ## Functionality
 
 ### Boot shows green LED briefly
 
-When starting, show LED green for half a second and then turn it off.
+When starting, show LED green for half a second
+and then set it to `SPACE`.
 
 ### Keyboard HID input changes LED brightness
 
 The main job of the fake is to simulate a computer and display
 that changes display brightness based on keyboard (HID) input.
-
-Flashing blue on '|', which occurs within the typed final report
-from the keyboard, shows the developer that the test ended
-in the expected way, with a report.
 
 In handling its input from the keyboard,
 the fake simulates both a delay in processing and a refresh-rate cadence
@@ -68,16 +106,17 @@ kProcessDelay = 5 ms
 kRefreshHz = 100 Hz
 ```
 
-The microcontroller clock zero time is the start of its
-display refresh interval cadence.
+The microcontroller clock zero time is the start of 
+the display refresh interval cadence.
 When the fake gets a HID input from the keyboard,
 it notes the time and decides what it needs to do to the LED.
 At the next display update time after the end of the processing delay
 it changes the LED.
+With the above defaults, the delay could range from 5 ms to 15 ms.
 
-When the input requires it to change the LED,
-it can allow new HID events to pile up, without polling for them,
-while it finishes its processing and refresh interval wait times.
+When the input requires a delay before changing the LED,
+the fake can pause the HID polling
+until it finishes its processing and refresh interval wait times.
 That isn't good fidelity, but should be sufficient for a basic fake.
 This means the HID to LED processing should be possible as single-threaded.
 
@@ -96,8 +135,8 @@ running a serial port logger or the Typing Latency Tester graph utility.
 Forwarding the CDC data before acknowledging it
 ensures the fake can be idle when it next needs to process
 incoming HID data.
-It can't drop any of the CDC traffic.
 It also ensures that it doesn't get a backlog of data.
+As it shouldn't be dropping any of the CDC traffic.
 
 ## Multicore or single-threaded
 

@@ -10,3 +10,8 @@ the query and acknowledgment timings.
 Any jitter doesn't affect the brightness rise/fall time
 testing, so that purpose of the fake isn't affected.
 
+## PID/VID
+
+Still need to be determined.
+Or we can use some default values as this isn't a very public
+device.

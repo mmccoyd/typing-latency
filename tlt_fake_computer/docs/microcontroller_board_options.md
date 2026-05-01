@@ -11,7 +11,8 @@ The Pimoroni Tiny 2350 seems a good option to start with.
 The Pimoroni Pico Plus 2 would also work, and provides a hardware
 debug connector.
 
-For built-in connector hardware, the Waveshare `RP2350-USB-A` is an option.
+For built-in connector hardware,
+the Waveshare `RP2350-USB-A` is an option.
 
 ## RP2040
 
