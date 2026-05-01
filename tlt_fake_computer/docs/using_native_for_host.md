@@ -1,4 +1,4 @@
-# Notes about using native USB as host
+# Notes about using native USB as host device
 
 This complicates flashing a little but can be done.
 

@@ -1,6 +1,12 @@
 ## Issues
 
--   Are the mild contortions to reserve the native USB for the
-    keyboard to fake connection needed?
-    -   Does timing suffer if the USB host port isn't the built-in one.
+Is PIO USB host polling jitter low enough for stable polling
+and to accurately measure fake latency.
+Does tester hardware with stable clocks still create
+a clean alignment between what the tester thinks is the clock
+and what the 'computer' USB displays as its clock through
+the query and acknowledgment timings.
+
+Any jitter doesn't affect the brightness rise/fall time
+testing, so that purpose of the fake isn't affected.
 

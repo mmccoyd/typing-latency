@@ -88,11 +88,6 @@ to go out its CDC device port, to the computer.
 That connection should complete the forwarding out the device port before
 acknowledging the last data coming in on its host port.
 
-This might be done on the second core of the RP2350
-fully separate from the HID to LED logic.
-Though the keyboard it talks to is single threaded,
-so the fake could likely be single threaded as well.
-
 This serves to get the CDC test result data from the tester
 on to a real computer that can store it.
 For that, the fake implements a USB device interface
@@ -104,21 +99,39 @@ incoming HID data.
 It can't drop any of the CDC traffic.
 It also ensures that it doesn't get a backlog of data.
 
+## Multicore or single threaded
+
+Using the RP2350 multicore might simplify the code.
+The tester we listen to is (currently) single core
+and works hard to fully finish one task before starting another.
+So multicore is likely not needed for good timing on the polling,
+when we need to be doing the polling.
+But it might simplify things.
+
 ## Firmware
 
 ### USB Device via native built-in USB hardware
 
-Full-Speed CDC connection. 
+CDC connection to data through to computer.
+
 Using the built-in native USB hardware for simplicity
 as flashing from the computer needs the native USB.
 
-### USB Host via built-in USB hardware
+### USB Host via PIO
 
-Full-Speed (12 Mbps) keyboard HID with 1kHz polling and CDC connections.
+HID: needs to be capable of 1kHz polling as that's the standard for
+low latency keyboards, and what the Typing Latency Tester advertises.
+Doesn't need to handle high volume,
+but once in the "ready to receive next keys" stage of the above
+expected inputs plan,
+does need to query close to on cadence, ideally.
+
+CDC connection to receive latency results from keyboard/tester.
+
 Using PIO.
 
--   D+: PIO pin `A0`
--   D-: PIO pin `A1`
+-   D-: PIO pin `GPIO6`
+-   D+: PIO pin `GPIO7`
 -   5v: VBUS
 -   GND: GND
 
