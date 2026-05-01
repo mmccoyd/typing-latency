@@ -1,8 +1,7 @@
 # Fake computer for testing
 
 This creates a fake computer and display using an RP2350 and LED.
-Typing '#' or backspace switches the microcontroller LED between
-off and on, or the reverse.
+Typing '#' or backspace changes the microcontroller LED brightness.
 
 The fake allows testing for delays in the brightness sensing circuit
 and confirmation of the final latency results.
@@ -137,15 +136,6 @@ ensures the fake can be idle when it next needs to process
 incoming HID data.
 It also ensures that it doesn't get a backlog of data.
 As it shouldn't be dropping any of the CDC traffic.
-
-## Multicore or single-threaded
-
-Using the RP2350 multicore might simplify the code.
-The tester we listen to is (currently) single core
-and works hard to fully finish one task before starting another.
-So multicore is likely not needed for good timing on the polling,
-when we need to be doing the polling.
-But it might simplify things.
 
 ## Firmware
 
