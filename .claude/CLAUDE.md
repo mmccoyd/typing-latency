@@ -108,7 +108,8 @@ Commits in this repo should use this structure:
 ```
 <short subject — what changed, one line>
 
-Why: <reason for the change — what problem it solves or what state it moves away from>
+Why: <summary of the motivation — prefer one line, allow two>
+<details starting on the next line, no blank line between>
 
 What: <brief description of the concrete change made>
 
@@ -123,6 +124,7 @@ Co-developed-by: Claude <model> <cli-version>
   Example: `fix: handle None from psutil.cpu_count()`
   Example with scope: `chore(dev): preseed PlatformIO cache in Dockerfile`
 - **Why** is the most important part — capture the motivation, not just the mechanics
+- **Why opens with a one- or two-line summary.** Pick the best summary of the *why* that fits on one line; extend to two only if it genuinely needs it. Details follow on the next line with a plain line break, not a blank-line paragraph break
 - **What** is a brief factual summary of what was modified
 - Include the `Co-developed-by` trailer whenever Claude co-developed the commit
 - The trailer captures both the Claude model and the Claude Code version in one line:
