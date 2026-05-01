@@ -9,7 +9,7 @@ phases 7–8 are polish and open-question work.
 
 ## 1. Architecture and design notes
 
-Before any code, settle these in `README.md` and `docs/`:
+Before any code, settle these in `docs/architecture.md`:
 
 -   **Module split.** Proposed:
     -   `lib/tlt_fake_common/`—platform-independent core:
@@ -31,8 +31,7 @@ Before any code, settle these in `README.md` and `docs/`:
     selects dark mode versus light mode, and the brightness
     constant. Plumbed via `platformio.ini` build flags.
 
-Output: one short architecture section in `README.md`, or a
-new `docs/architecture.md` if it grows past a screen.
+Output: `docs/architecture.md`.
 
 ## 2. Project skeleton and native USB device
 

@@ -58,7 +58,7 @@ The reverse arrangement is preserved in
     the work right now is firming up the spec and the phasing.
 
 Before suggesting docs edits, read `README.md`, `DEV_PHASES.md`,
-and the latest `dev_log/` entry.
+`docs/architecture.md`, and the latest `dev_log/` entry.
 The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
 em dashes without spaces, four-space list indents, contractions)
