@@ -1,9 +1,7 @@
 # Fake computer—agent notes
 
-A scoping space for `tlt_fake_computer`,
-a small RP2350 firmware that simulates a computer and display
+A small RP2350 firmware that simulates a computer and display
 so the Typing Latency Tester has something to test against.
-No code yet.
 `README.md` is the spec, `DEV_PHASES.md` is the phasing plan,
 `docs/` has supporting notes,
 and `dev_log/` records the *why* behind decisions and pivots
@@ -53,9 +51,11 @@ The reverse arrangement is preserved in
     not the diffs—git already has those.
     A purely cosmetic pass doesn't need its own log entry.
 -   Open questions live in `docs/issues.md`.
--   No `platformio.ini` yet.
-    A "let's compile" reflex is premature;
-    the work right now is firming up the spec and the phasing.
+-   Build and flash workflow on a Linux host is in
+    `docs/build_in_terminal.md`. The PlatformIO sidebar in the
+    devcontainer doesn't see this project (workspace root is the
+    multi-project repo, not a project), so drive `pio` from the
+    terminal and flash from the host via BOOTSEL.
 
 Before suggesting docs edits, read `README.md`, `DEV_PHASES.md`,
 `docs/architecture.md`, and the latest `dev_log/` entry.
