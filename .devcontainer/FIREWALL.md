@@ -61,7 +61,6 @@ Dockerfile if SSH git remotes are needed.
 |--------|---------|
 | `api.anthropic.com` | Claude API |
 | `sentry.io` | Error reporting (Claude Code) |
-| `statsig.anthropic.com` | Feature flags (Claude Code) |
 | `statsig.com` | Feature flags (Claude Code) |
 | `marketplace.visualstudio.com` | VS Code extension installs |
 | `vscode.blob.core.windows.net` | VS Code extension downloads (CDN) |
