@@ -1,89 +1,123 @@
-# Container Firewall
+# Container firewall
 
-`init-firewall.sh` runs as `postStartCommand` on every container start. It builds an
-iptables allowlist that restricts outbound traffic to a known set of services, then
-blocks everything else. This document describes what it does and how to extend it.
+`init-firewall.sh` runs as `postStartCommand` on every container start.
+It builds an nftables allowlist that restricts outbound traffic to a
+known set of services, then blocks everything else. This document
+describes what it does and how to extend it.
 
-For the reasoning behind each design decision relative to the Anthropic upstream default,
-see `docs/FIREWALL_HARDENING_WHY.md`.
+For the reasoning behind each design decision relative to the
+Anthropic upstream default, see `docs/FIREWALL_HARDENING_WHY.md`.
 
 ## Threat model
 
-The firewall prevents the sandboxed environment from making unauthorized outbound
-connections — to exfiltrate data, reach attacker infrastructure, or consume external
-services. It is not designed to defend against an attacker who already has code
-execution inside the container; at that point the container is compromised regardless.
+The firewall prevents the sandboxed environment from making
+unauthorized outbound connections — to exfiltrate data, reach attacker
+infrastructure, or consume external services. It isn't designed to
+defend against an attacker who already has code execution inside the
+container; at that point the container is compromised regardless.
 
-The allowlist is conservative but not paranoid. It favors usability over minimality
-where the trade-off is acceptable (e.g. /24 CIDR blocks for CDN-backed services rather
-than per-IP rules that break on CDN rotation).
+The allowlist is conservative but not paranoid. It favors usability
+over minimality where the trade-off is acceptable (for example, /24
+CIDR blocks for CDN-backed services rather than per-IP rules that
+break on CDN rotation).
 
 ## Startup sequence
 
-1. **ERR trap installed** — if anything fails, all iptables/ip6tables policies are set
-   to DROP before the script exits. No open window even during a partial failure.
-2. **IPv6 locked down** — all IPv6 traffic dropped except loopback. The allowlist is
-   IPv4-only.
-3. **IPv4 filter and mangle tables flushed** — NAT table is left alone so Docker's
-   internal DNS NAT rules keep working.
-4. **DROP policies set immediately** — chains default to DROP right after the flush.
-5. **Base rules added** — ESTABLISHED/RELATED, loopback, DNS out (restricted to
-   configured resolver), host network. No blanket SSH rule — covered by GitHub ipset.
-6. **Temporary HTTPS rule added** — allows outbound port 443 while the allowlist is built
-   (needed to fetch GitHub IP ranges).
-7. **ipset populated** — GitHub CIDRs from their `/meta` API (with cache fallback), plus
-   /24 blocks for each domain in the allowlist.
-8. **Temporary HTTPS rule removed** — replaced by the ipset match rule.
-9. **Verification** — negative test (example.com must be blocked, fatal) and positive test
-   (github.com must be reachable, non-fatal warning only).
-10. **ERR trap cleared** — normal exit.
+The script runs in six phases. Each `nft -f` apply is atomic — the
+whole ruleset succeeds or fails together, and the previous good
+ruleset stays live until replaced.
+
+1.  **Failsafe trap installed** — an ERR trap is armed that, on any
+    later failure, atomically replaces the `inet filter` table with a
+    deny-all-except-loopback ruleset. This guarantees a known-
+    restrictive end state even if the script crashes mid-build.
+2.  **Network detected** — the resolver IP is read from
+    `/etc/resolv.conf` and the host network /24 is derived from the
+    default route. Both are validated as IPv4 literals.
+3.  **Bootstrap ruleset applied** — atomic apply of the standard chain
+    skeleton (loopback, conntrack, host network, DNS accepts) plus a
+    temporary `tcp dport 443 accept` so the next phase can fetch
+    GitHub `/meta` and resolve domains over HTTPS.
+4.  **Allowlist built** — GitHub CIDRs from the `/meta` API (with
+    cache fallback) are aggregated, then each domain in the per-domain
+    list is resolved with `dig` and the /24 of every returned address
+    is collected into a bash array.
+5.  **Final ruleset applied** — atomic apply of the production
+    ruleset, which drops the bootstrap 443 rule, populates the
+    `allowed-domains` set with the collected CIDRs, gates outbound on
+    `ip daddr @allowed-domains accept`, and rejects everything else
+    with `icmpx type admin-prohibited`.
+6.  **Verification** — negative test (`example.com` must be blocked,
+    fatal) and positive test (`github.com:443` must be reachable, non-
+    fatal warning only). On success the ERR trap is cleared.
 
 ## Permanent rules
 
-| Direction | Protocol | Match | Action | Purpose |
-|-----------|----------|-------|--------|---------|
-| IN + OUT  | any      | state ESTABLISHED,RELATED | ACCEPT | Return traffic for connections we initiated |
-| IN + OUT  | any      | interface lo | ACCEPT | Loopback |
-| OUT       | UDP+TCP  | dport 53, dst = configured resolver | ACCEPT | DNS queries outbound (resolver detected from /etc/resolv.conf) |
-| IN + OUT  | any      | src/dst host network /24 | ACCEPT | Docker host and bridge network |
-| OUT       | any      | dst in allowed-domains ipset | ACCEPT | Allowlisted services |
-| OUT       | any      | (default) | REJECT icmp-admin-prohibited | Everything else |
+The final ruleset uses the `inet` family, which covers IPv4 and IPv6
+in a single table. All chains have `policy drop`.
 
-SSH outbound (port 22) has no dedicated rule. `git@github.com` is reachable because
-GitHub's SSH IPs are included in the `allowed-domains` ipset via the `.git` CIDRs
-from the `/meta` API. There is no blanket port-22 rule — that would permit SSH to
-arbitrary hosts. Note: `openssh-client` is not installed by default; add it to the
-Dockerfile if SSH git remotes are needed.
+| Chain  | Match                                            | Action       | Purpose                                           |
+| ------ | ------------------------------------------------ | ------------ | ------------------------------------------------- |
+| input  | `ct state established,related`                   | accept       | Return traffic for connections we initiated       |
+| input  | `iif "lo"`                                       | accept       | Loopback                                          |
+| input  | `ip saddr <host /24>`                            | accept       | Docker host and bridge network                    |
+| output | `ct state established,related`                   | accept       | Return traffic for connections we initiated       |
+| output | `oif "lo"`                                       | accept       | Loopback                                          |
+| output | `ip daddr <host /24>`                            | accept       | Docker host and bridge network                    |
+| output | `ip daddr <resolver> udp dport 53`               | accept       | DNS queries (resolver from `/etc/resolv.conf`)    |
+| output | `ip daddr <resolver> tcp dport 53`               | accept       | DNS queries over TCP (DNSSEC, large responses)    |
+| output | `ip daddr @allowed-domains`                      | accept       | Allowlisted services (interval set of /24 blocks) |
+| output | (default)                                        | reject icmpx | Everything else                                   |
+
+SSH outbound (port 22) has no dedicated rule. `git@github.com` is
+reachable because GitHub's SSH IPs are in the `allowed-domains` set
+via the `.git` CIDRs from the `/meta` API. There's no blanket port-22
+rule — that would permit SSH to arbitrary hosts. Note: `openssh-
+client` isn't installed by default; add it to the Dockerfile if SSH
+git remotes are needed.
 
 ## Domain allowlist
 
-| Domain | Purpose |
-|--------|---------|
-| `api.anthropic.com` | Claude API |
-| `sentry.io` | Error reporting (Claude Code) |
-| `statsig.com` | Feature flags (Claude Code) |
-| `marketplace.visualstudio.com` | VS Code extension installs |
-| `vscode.blob.core.windows.net` | VS Code extension downloads (CDN) |
-| `pypi.org` | Python package index |
-| `files.pythonhosted.org` | Python package downloads (CDN) |
+| Domain                         | Purpose                            |
+| ------------------------------ | ---------------------------------- |
+| `api.anthropic.com`            | Claude API                         |
+| `sentry.io`                    | Error reporting (Claude Code)      |
+| `statsig.com`                  | Feature flags (Claude Code)        |
+| `marketplace.visualstudio.com` | VS Code extension installs         |
+| `vscode.blob.core.windows.net` | VS Code extension downloads (CDN)  |
+| `pypi.org`                     | Python package index               |
+| `files.pythonhosted.org`       | Python package downloads (CDN)     |
 
-GitHub is handled separately: IP ranges are fetched from `https://api.github.com/meta`
-(`.web`, `.api`, `.git` ranges) and added as CIDRs via `aggregate`. A cache at
-`/tmp/github-meta-cache.json` is used if the API is unreachable (e.g. rate limited).
+GitHub is handled separately: IP ranges are fetched from
+`https://api.github.com/meta` (`.web`, `.api`, `.git` ranges) and
+added as CIDRs via `aggregate`. A cache at
+`/var/cache/firewall/github-meta.json` is used if the API is
+unreachable (for example, rate limited). The cache directory is root-
+only (`chmod 700`) so unprivileged users can't pre-plant data that a
+future run would pick up.
 
-**Omitted: `update.code.visualstudio.com`** — present in the Anthropic upstream default but
-excluded here. VS Code updates are managed by the host; the container server does not need
-to reach the update endpoint. The domain also has TTL 0 (Azure Front Door) making DNS
-resolution unreliable at container startup, which caused spurious firewall failures.
+**Omitted: `update.code.visualstudio.com`** — present in the Anthropic
+upstream default but excluded here. VS Code updates are managed by the
+host; the container server doesn't need to reach the update endpoint.
+The domain also has TTL 0 (Azure Front Door) making DNS resolution
+unreliable at container startup, which caused spurious firewall
+failures.
 
-Non-GitHub domains are resolved at startup via `dig` and added as /24 CIDR blocks.
-This handles CDN rotation within the same provider block without requiring a refetch.
+Non-GitHub domains are resolved at startup via `dig` and added as /24
+CIDR blocks. The `allowed-domains` set uses `flags interval`, which
+matches address ranges natively. This handles CDN rotation within the
+same provider block without requiring a refetch.
 
 ## Adding a domain
 
-Add the domain name to the `for domain in` loop in `init-firewall.sh`. The script
-will resolve it at startup and add the /24 CIDR to the ipset. Rebuild the container
-(or restart it — the firewall runs fresh on every start) to pick up the change.
+Add the domain name to the `for domain in` loop in `init-firewall.sh`.
+The script resolves it at startup and adds the /24 CIDR to the
+`allowed-domains` set. Rebuild the container (or restart it — the
+firewall runs fresh on every start) to pick up the change.
 
-If the domain fails to resolve at startup, the script exits and the ERR trap locks
-down all traffic. Verify the domain resolves correctly before adding it.
+If the domain fails to resolve at startup, the script logs a warning
+and skips that domain rather than locking down all traffic. The skip
+is recorded in `/run/container-degraded`, and a yellow banner listing
+the missed domains is printed at the start of every interactive zsh
+session so the affected service doesn't fail mysteriously later.
+Verify the domain resolves correctly before adding it.

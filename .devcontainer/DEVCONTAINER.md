@@ -79,6 +79,6 @@ the dev container.
   `hooks/` into `~/.claude/hooks/` and registers it in Claude Code's settings,
   and `vale sync` downloads the prose-linter style packages configured in `.vale.ini`.
 - `postStartCommand` — runs on every container start:
-  `sudo /usr/local/bin/init-firewall.sh` rebuilds the iptables allowlist (see `FIREWALL.md`).
+  `sudo /usr/local/bin/init-firewall.sh` rebuilds the nftables allowlist (see `FIREWALL.md`).
 - `waitFor: postStartCommand` — VS Code waits for the firewall to be up before
   marking the container ready.
