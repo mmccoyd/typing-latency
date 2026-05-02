@@ -59,7 +59,7 @@ these docs need updating and suggest the change:
 | Shell | zsh, fzf, ripgrep, fd, ranger |
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
-| Git | git, gh, git-delta, git-absorb |
+| Git | git, gh, git-delta, git-absorb, gitlint (commit-msg hook) |
 | Docs | vale, harper-ls, harper-cli, ltex-ls-plus (prose linters) |
 | Editor | vim (default), VSCode with clangd + CMake + Python + Vale extensions |
 | Network | iptables/ipset firewall, allowlist-only egress |

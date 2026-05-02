@@ -1,0 +1,16 @@
+[general]
+# Conventional Commits prefix check + project-specific Why/What/trailer rules.
+contrib=contrib-title-conventional-commits
+extra-path=.gitlint-rules
+
+# Project rule: subject line max 50 characters.
+[title-max-length]
+line-length=50
+
+# Project rule: body lines wrap at 72 (standard git convention; default is 80).
+[body-max-line-length]
+line-length=72
+
+# Restrict to the prefixes the project uses; reject anything else.
+[contrib-title-conventional-commits]
+types=fix,feat,chore,docs,refactor,style,test,perf

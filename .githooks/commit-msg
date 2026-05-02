@@ -1,12 +1,26 @@
 #!/bin/bash
-# Enforce 50-character subject line limit (relaxed for fixup/squash commits).
+# Validate commit message format.
+# Rules and rationale: dev_docs/ai_setup/commit_message_rules.md
+
 subject=$(head -1 "$1")
 len=${#subject}
-if [[ "$subject" == fixup!* || "$subject" == squash!* ||  "$subject" == amend!* ]]; then
+
+# Skip rewrite-flow commits — fixup/squash/amend bodies aren't authored prose.
+if [[ "$subject" == fixup!* || "$subject" == squash!* || "$subject" == amend!* ]]; then
     exit 0
 fi
+
+# Backstop: 50-char subject limit, also caught by gitlint's title-max-length.
+# Kept as a no-Python check so the hook works on the host (outside the
+# devcontainer) where gitlint may not be installed.
 if [ "$len" -gt 50 ]; then
     echo "ERROR: Commit subject is $len chars (max 50):"
     echo "  $subject"
     exit 1
+fi
+
+# Full validation via gitlint when available; the devcontainer Dockerfile
+# installs it as a uv tool. Outside the container, the backstop above is all.
+if command -v gitlint >/dev/null 2>&1; then
+    exec gitlint --msg-filename "$1"
 fi

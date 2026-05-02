@@ -294,6 +294,12 @@ RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSIO
 ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
 ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 
+# ── Project-specific: gitlint commit-message validator ──────────────────────
+# Installed as a uv tool (separate venv) so it stays off the project's
+# pyproject.toml and uv.lock — the commit-msg hook just calls `gitlint`
+# directly off PATH. Rules live in .gitlint and .gitlint-rules/ at repo root.
+RUN uv tool install gitlint-core
+
 ######
 USER root
 
