@@ -13,9 +13,10 @@ IFS=$'\n\t'
 # to the Anthropic upstream default.
 #
 # Phases:
-#   1) Lockdown        — install ERR trap that applies a failsafe ruleset
-#   2) Base rules      — detect resolver and host network for later apply
-#   3) Bootstrap       — atomic apply with temp 443-out for the fetch window
+#   1) Failsafe trap   — arm ERR trap that locks down on later failure
+#   2) Detect network  — read resolver IP and host /24 for use in rules
+#   3) Bootstrap       — atomic apply of base ruleset with a temp 443-out
+#                        accept for the fetch window
 #   4) Allowlist build — GitHub /meta + per-domain dig into a CIDR array
 #   5) Finalize        — atomic apply of final ruleset (set match + reject)
 #   6) Verify          — negative test (must block) + positive test (warn)
@@ -46,7 +47,7 @@ to_slash24() {
 }
 
 # ============================================================
-# Phase 1 — Lockdown
+# Phase 1 — Failsafe trap
 # ============================================================
 
 # Failsafe: on any error below, atomically replace inet filter with a
@@ -77,13 +78,13 @@ NFT
 trap cleanup_on_error ERR
 
 # ============================================================
-# Phase 2 — Base rules
+# Phase 2 — Detect network
 # ============================================================
 
-# Detect the resolver from /etc/resolv.conf so DNS rules can pin to it
-# (closes the DNS-tunneling vector). Works on Docker Desktop
-# (192.168.x.x) and Docker Engine (127.0.0.11) alike. Responses ride
-# the conntrack established/related rule.
+# Detect the resolver from /etc/resolv.conf so the Phase 3/5 DNS rules
+# can pin to it (closes the DNS-tunneling vector). Works on Docker
+# Desktop (192.168.x.x) and Docker Engine (127.0.0.11) alike. Responses
+# ride the conntrack established/related rule.
 DNS_SERVER=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
 if [ -z "$DNS_SERVER" ]; then
     echo "ERROR: Failed to detect DNS server from /etc/resolv.conf" >&2
@@ -94,10 +95,6 @@ if ! validate_ipv4 "$DNS_SERVER"; then
     exit 1
 fi
 echo "DNS server detected as: $DNS_SERVER"
-
-# SSH outbound has no dedicated rule — git@github.com is reachable via
-# the GitHub /meta .git CIDRs added to the set in Phase 4. A blanket
-# port-22 rule would let SSH tunnel to arbitrary hosts.
 
 # Detect the host network. /24 derived from the default route covers
 # the host and the Docker bridge in a single rule.
@@ -117,10 +114,15 @@ echo "Host network detected as: $HOST_NETWORK"
 # Phase 3 — Bootstrap
 # ============================================================
 
-# Apply the bootstrap ruleset: base rules plus a temporary tcp/443
-# accept so Phase 4 can fetch GitHub /meta and dig the per-domain
-# allowlist. The Phase 5 final apply drops the 443 line and gates
-# outbound on the allowed-domains set instead.
+# Apply the bootstrap ruleset: the standard chain skeleton (loopback,
+# conntrack, host network, DNS accepts) plus a temporary tcp/443 accept
+# so Phase 4 can fetch GitHub /meta and dig the per-domain allowlist.
+# The Phase 5 final apply drops the 443 line and gates outbound on the
+# allowed-domains set instead.
+#
+# SSH outbound has no dedicated rule — git@github.com is reachable via
+# the GitHub /meta .git CIDRs added to the set in Phase 4. A blanket
+# port-22 rule would let SSH tunnel to arbitrary hosts.
 nft -f - <<NFT
 table inet filter
 delete table inet filter
