@@ -2,22 +2,22 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-# init-firewall.sh — devcontainer outbound allowlist firewall.
+# init-firewall.sh — devcontainer outbound allowlist firewall (nftables).
 #
-# Runs as postStartCommand on every container start. Builds an iptables
-# allowlist that restricts outbound traffic to a known set of services,
-# then blocks everything else.
+# Runs as postStartCommand on every container start. Builds an nftables
+# inet filter table that restricts outbound traffic to a known set of
+# services, then blocks everything else.
 #
 # See FIREWALL.md for the rule reference and the full domain allowlist.
 # See docs/FIREWALL_HARDENING_WHY.md for the design rationale relative
 # to the Anthropic upstream default.
 #
 # Phases:
-#   1) Lockdown        — ERR trap, IPv6 down, IPv4 flush, default DROP
-#   2) Base rules      — ESTABLISHED, loopback, DNS, host network
-#   3) Bootstrap       — temporary HTTPS-out rule for the setup window
-#   4) Allowlist build — GitHub /meta + per-domain dig into ipset
-#   5) Finalize        — drop temp rule, add ipset match + REJECT default
+#   1) Lockdown        — install ERR trap that applies a failsafe ruleset
+#   2) Base rules      — detect resolver and host network for later apply
+#   3) Bootstrap       — atomic apply with temp 443-out for the fetch window
+#   4) Allowlist build — GitHub /meta + per-domain dig into a CIDR array
+#   5) Finalize        — atomic apply of final ruleset (set match + reject)
 #   6) Verify          — negative test (must block) + positive test (warn)
 
 # ============================================================
@@ -25,15 +25,15 @@ IFS=$'\n\t'
 # ============================================================
 
 # Match a literal IPv4 address (four dotted octets, no CIDR suffix).
-# Anything we got from DNS or `ip route` is sanity-checked before being
-# fed to iptables — a malformed value would either fail the rule or,
-# worse, match unintended traffic.
+# Anything from DNS or `ip route` is sanity-checked before being fed
+# to nft — a malformed value would either fail the apply or, worse,
+# match unintended traffic.
 validate_ipv4() {
     [[ "$1" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
 }
 
 # Match a literal IPv4 CIDR (a.b.c.d/n). Used on each entry from
-# GitHub's /meta API before adding it to the ipset.
+# GitHub's /meta API before adding it to the allowlist.
 validate_cidr() {
     [[ "$1" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/[0-9]{1,2}$ ]]
 }
@@ -49,113 +49,111 @@ to_slash24() {
 # Phase 1 — Lockdown
 # ============================================================
 
-# Failsafe: if any step below fails, slam every chain to DROP before
-# exiting. The flush further down resets policies to ACCEPT, so a
-# mid-script error without this trap could leave the container fully
-# open.
+# Failsafe: on any error below, atomically replace inet filter with a
+# deny-all-except-loopback ruleset. nft -f is atomic so a half-built
+# ruleset can never be visible — but a script crash before the final
+# apply would otherwise leave the bootstrap ruleset (with 443 open) in
+# place. The trap guarantees a known-restrictive end state.
 cleanup_on_error() {
-    echo "FATAL: Firewall setup failed — locking down all traffic."
-    iptables -P INPUT DROP 2>/dev/null || true
-    iptables -P OUTPUT DROP 2>/dev/null || true
-    iptables -P FORWARD DROP 2>/dev/null || true
-    ip6tables -P INPUT DROP 2>/dev/null || true
-    ip6tables -P OUTPUT DROP 2>/dev/null || true
-    ip6tables -P FORWARD DROP 2>/dev/null || true
+    echo "FATAL: Firewall setup failed — locking down all traffic." >&2
+    nft -f - <<'NFT' 2>/dev/null || true
+table inet filter
+delete table inet filter
+table inet filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        iif "lo" accept
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+    chain output {
+        type filter hook output priority filter; policy drop;
+        oif "lo" accept
+    }
+}
+NFT
 }
 trap cleanup_on_error ERR
-
-# IPv6: block everything except loopback. The allowlist is IPv4-only,
-# so any IPv6 egress would be unconstrained.
-ip6tables -F
-ip6tables -X
-ip6tables -P INPUT DROP
-ip6tables -P FORWARD DROP
-ip6tables -P OUTPUT DROP
-ip6tables -A INPUT -i lo -j ACCEPT
-ip6tables -A OUTPUT -o lo -j ACCEPT
-
-# IPv4: flush filter and mangle but leave NAT alone — Docker's internal
-# DNS NAT entries live there and this script never adds NAT rules of
-# its own.
-iptables -F
-iptables -X
-iptables -t mangle -F
-iptables -t mangle -X
-ipset destroy allowed-domains 2>/dev/null || true
-
-# Set DROP policies immediately after flush — no open window.
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT DROP
 
 # ============================================================
 # Phase 2 — Base rules
 # ============================================================
 
-# ESTABLISHED first (hot path): handles return traffic for every
-# outbound connection initiated below, including DNS responses.
-iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Loopback.
-iptables -A INPUT -i lo -j ACCEPT
-iptables -A OUTPUT -o lo -j ACCEPT
-
-# DNS outbound, restricted to the configured resolver — prevents DNS
-# tunneling to an attacker-controlled resolver. The resolver is detected
-# from /etc/resolv.conf, so this works on Docker Desktop (192.168.x.x)
-# and Docker Engine (127.0.0.11) alike. Responses ride ESTABLISHED above.
+# Detect the resolver from /etc/resolv.conf so DNS rules can pin to it
+# (closes the DNS-tunneling vector). Works on Docker Desktop
+# (192.168.x.x) and Docker Engine (127.0.0.11) alike. Responses ride
+# the conntrack established/related rule.
 DNS_SERVER=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
 if [ -z "$DNS_SERVER" ]; then
-    echo "ERROR: Failed to detect DNS server from /etc/resolv.conf"
+    echo "ERROR: Failed to detect DNS server from /etc/resolv.conf" >&2
     exit 1
 fi
 if ! validate_ipv4 "$DNS_SERVER"; then
-    echo "ERROR: Invalid DNS server IP: $DNS_SERVER"
+    echo "ERROR: Invalid DNS server IP: $DNS_SERVER" >&2
     exit 1
 fi
 echo "DNS server detected as: $DNS_SERVER"
-iptables -A OUTPUT -p udp --dport 53 -d "$DNS_SERVER" -j ACCEPT
-iptables -A OUTPUT -p tcp --dport 53 -d "$DNS_SERVER" -j ACCEPT
 
 # SSH outbound has no dedicated rule — git@github.com is reachable via
-# the GitHub /meta .git CIDRs added to the ipset in Phase 4. A blanket
+# the GitHub /meta .git CIDRs added to the set in Phase 4. A blanket
 # port-22 rule would let SSH tunnel to arbitrary hosts.
 
-# Host / Docker network: allow the bridge subnet so the container can
-# talk to the host (and vice versa).
+# Detect the host network. /24 derived from the default route covers
+# the host and the Docker bridge in a single rule.
 HOST_IP=$(ip route | grep default | cut -d" " -f3)
 if [ -z "$HOST_IP" ]; then
-    echo "ERROR: Failed to detect host IP"
+    echo "ERROR: Failed to detect host IP" >&2
     exit 1
 fi
 if ! validate_ipv4 "$HOST_IP"; then
-    echo "ERROR: Invalid host IP: $HOST_IP"
+    echo "ERROR: Invalid host IP: $HOST_IP" >&2
     exit 1
 fi
 HOST_NETWORK=$(to_slash24 "$HOST_IP")
 echo "Host network detected as: $HOST_NETWORK"
-iptables -A INPUT -s "$HOST_NETWORK" -j ACCEPT
-iptables -A OUTPUT -d "$HOST_NETWORK" -j ACCEPT
 
 # ============================================================
 # Phase 3 — Bootstrap
 # ============================================================
 
-# Temporary HTTPS-out allow so script can fetch needed domain info.
-#
-# Needed for the GitHub /meta fetch and the per-domain dig loop.
-# Removed in Phase 5 once the ipset is populated; the window is
-# brief and runs before any user code.
-iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT
+# Apply the bootstrap ruleset: base rules plus a temporary tcp/443
+# accept so Phase 4 can fetch GitHub /meta and dig the per-domain
+# allowlist. The Phase 5 final apply drops the 443 line and gates
+# outbound on the allowed-domains set instead.
+nft -f - <<NFT
+table inet filter
+delete table inet filter
+table inet filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        iif "lo" accept
+        ip saddr ${HOST_NETWORK} accept
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+    chain output {
+        type filter hook output priority filter; policy drop;
+        ct state established,related accept
+        oif "lo" accept
+        ip daddr ${HOST_NETWORK} accept
+        ip daddr ${DNS_SERVER} udp dport 53 accept
+        ip daddr ${DNS_SERVER} tcp dport 53 accept
+        # bootstrap: removed in the Phase 5 final apply.
+        tcp dport 443 accept
+    }
+}
+NFT
 
 # ============================================================
 # Phase 4 — Allowlist build
 # ============================================================
 
-# Build list of addresses that can be connected to.
-
-ipset create allowed-domains hash:net
+# Collect CIDRs into a bash array, then template them into the final
+# ruleset's set elements. One atomic apply yields a fully populated set.
+ALLOWED_CIDRS=()
 
 ####
 # GitHub IP ranges, fetched from the /meta API with cache fallback.
@@ -178,33 +176,34 @@ elif [ -f "$GITHUB_META_CACHE" ]; then
     echo "WARNING: GitHub API request failed, using cached data"
     gh_ranges=$(cat "$GITHUB_META_CACHE")
 else
-    echo "ERROR: Failed to fetch GitHub IP ranges and no cache available"
+    echo "ERROR: Failed to fetch GitHub IP ranges and no cache available" >&2
     exit 1
 fi
 
 # Aggregate the .web/.api/.git arrays into a deduplicated CIDR list,
-# validate each entry, and add it to the ipset.
+# validate each entry, and stash for the final apply. nftables sets
+# with `flags interval` also handle interval merging, but `aggregate`
+# shrinks the input first.
 echo "Processing GitHub IPs..."
 while read -r cidr; do
     if ! validate_cidr "$cidr"; then
-        echo "ERROR: Invalid CIDR range from GitHub meta: $cidr"
+        echo "ERROR: Invalid CIDR range from GitHub meta: $cidr" >&2
         exit 1
     fi
-    echo "Adding GitHub range $cidr"
-    ipset -exist add allowed-domains "$cidr"
+    ALLOWED_CIDRS+=("$cidr")
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
 ####
-# Per-domain allowlist: resolve each name and add the /24 block of
-# every returned address. /24 covers same-provider CDN rotation
-# without per-IP refetches mid-session.
+# Per-domain allowlist: resolve each name and add the /24 of every
+# returned address. /24 covers same-provider CDN rotation without
+# per-IP refetches mid-session.
 #
 # A failed resolve is WARN-not-fatal: a transient resolver flake at
 # container start would otherwise either trip the ERR trap (locking
 # down everything) or leave the script half-applied. The trade is
 # that the affected service is silently unreachable for the session
-# — see notes/dev_container/firewall-cdn-fragility-options.md for
-# the planned retry + visible-degradation patch.
+# — see notes/dev_container/firewall-cdn-fragility-options.md for the
+# planned retry + visible-degradation patch.
 for domain in \
     "api.anthropic.com" \
     "sentry.io" \
@@ -214,20 +213,24 @@ for domain in \
     "pypi.org" \
     "files.pythonhosted.org"; do
     echo "Resolving $domain..."
-    ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
+    # `sort -u` collapses duplicate /24s up front so the per-domain log
+    # isn't noisy when DNS returns several addresses in the same block
+    # (common for CDN-fronted services).
+    ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}' \
+              | while read -r ip; do to_slash24 "$ip"; done | sort -u)
     if [ -z "$ips" ]; then
         echo "WARN: Failed to resolve $domain, skipping"
         continue
     fi
 
-    while read -r ip; do
-        if ! validate_ipv4 "$ip"; then
-            echo "ERROR: Invalid IP from DNS for $domain: $ip"
+    while read -r cidr; do
+        # /24 already canonical; validate the address part before adding.
+        if ! validate_cidr "$cidr"; then
+            echo "ERROR: Invalid CIDR from DNS for $domain: $cidr" >&2
             exit 1
         fi
-        cidr=$(to_slash24 "$ip")
         echo "Adding $cidr for $domain"
-        ipset -exist add allowed-domains "$cidr"
+        ALLOWED_CIDRS+=("$cidr")
     done < <(echo "$ips")
 done
 
@@ -235,12 +238,50 @@ done
 # Phase 5 — Finalize
 # ============================================================
 
-# Swap the bootstrap blanket-443 rule for the ipset match, then add
-# the catch-all REJECT. Order matters: ESTABLISHED (Phase 2) and the
-# ipset match come before REJECT.
-iptables -D OUTPUT -p tcp --dport 443 -j ACCEPT
-iptables -A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT
-iptables -A OUTPUT -j REJECT --reject-with icmp-admin-prohibited
+# Format the collected CIDRs as the elements of an inline set. `flags
+# interval` lets /24 (and any other prefix) entries match a range, not
+# just an exact address. Empty-array case is unreachable in practice
+# (GitHub /meta is fatal-on-empty above) but still produces valid syntax.
+if [ "${#ALLOWED_CIDRS[@]}" -eq 0 ]; then
+    elements_line=""
+else
+    elements_csv=$(IFS=,; echo "${ALLOWED_CIDRS[*]}")
+    elements_line="elements = { ${elements_csv} }"
+fi
+
+# Atomic apply of the final ruleset: drops bootstrap 443, adds the set
+# match, and leaves a reject default. If this apply fails, the ERR trap
+# fires and the failsafe lockdown takes over.
+nft -f - <<NFT
+table inet filter
+delete table inet filter
+table inet filter {
+    set allowed-domains {
+        type ipv4_addr
+        flags interval
+        ${elements_line}
+    }
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        iif "lo" accept
+        ip saddr ${HOST_NETWORK} accept
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+    chain output {
+        type filter hook output priority filter; policy drop;
+        ct state established,related accept
+        oif "lo" accept
+        ip daddr ${HOST_NETWORK} accept
+        ip daddr ${DNS_SERVER} udp dport 53 accept
+        ip daddr ${DNS_SERVER} tcp dport 53 accept
+        ip daddr @allowed-domains accept
+        reject with icmpx type admin-prohibited
+    }
+}
+NFT
 
 # ============================================================
 # Phase 6 — Verify
@@ -252,7 +293,7 @@ echo "Verifying firewall rules..."
 # Negative test (fatal): a non-allowlisted domain must be unreachable.
 # If example.com responds, the firewall is misconfigured.
 if curl --connect-timeout 5 https://example.com >/dev/null 2>&1; then
-    echo "ERROR: Firewall verification failed - was able to reach https://example.com"
+    echo "ERROR: Firewall verification failed - was able to reach https://example.com" >&2
     exit 1
 fi
 echo "PASS: blocked traffic to example.com as expected"

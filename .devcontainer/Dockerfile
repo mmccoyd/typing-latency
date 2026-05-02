@@ -42,7 +42,7 @@ apt-get install -y --no-install-recommends \
 
 # Networking and firewall
 apt-get install -y --no-install-recommends \
-  iptables ipset iproute2 dnsutils aggregate
+  nftables iproute2 dnsutils aggregate
 
 # C++ development — project-specific (firmware); omit for non-C++ containers.
 # clang/clang-format/clang-tidy/clangd are NOT installed here — they come from
