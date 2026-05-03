@@ -91,47 +91,24 @@ Fix any new errors or warnings the edit introduced. Pre-existing
 alerts in the file are fair game but not required. Harper and LTeX
 run only as editor LSPs; there's no CLI step for them.
 
-## Before committing
+## Committing
 
-Always review the staged diff before writing the commit message:
+The `/commit` skill drafts the message, crafting the why based on context.
+It commits all the staged files as one commit and manages all the
+mechanical and style rules for the commit.
+The operational workflow — read diff, draft, validate, present, commit —
+lives in the `/commit` skill.
+Invoke it explicitly or naturally ("commit those").
 
-1. Run `git diff --cached` and read every changed file
-2. Verify the message accurately covers all changes — nothing omitted, nothing overstated
-3. Check the Why and What lines reflect the actual motivation, not just mechanics
-4. Confirm the `Co-developed-by` trailer uses a literal version string (run `claude --version` first, then paste the value — do not embed `$(...)` substitutions)
-5. Show the user the proposed message and get approval before running `git commit`
+The choice of what to stage *together* is made before the `/commit` call.
 
-## Commit conventions
-
-Commits in this repo should use this structure:
-
-```
-<short subject — what changed, one line>
-
-Why: <summary of the motivation — prefer one line, allow two>
-<details starting on the next line, no blank line between>
-
-What: <brief description of the concrete change made>
-
-Co-developed-by: Claude <model> <cli-version>
-```
-
-- Subject line: max 50 characters, **conventional commits** prefix required:
-  `fix:` `feat:` `chore:` `docs:` `refactor:` `style:` `test:` `perf:`
-  Add a **scope** in parentheses when it adds useful context: `fix(board): ...`
-  Omit scope when it would be redundant (e.g. `docs(docs):` adds nothing).
-  The devcontainer scope is `dev`: `chore(dev):` or `docs(dev):` — almost never anything else.
-  Example: `fix: handle None from psutil.cpu_count()`
-  Example with scope: `chore(dev): preseed PlatformIO cache in Dockerfile`
-- **Why** is the most important part — capture the motivation, not just the mechanics
-- **Why opens with a one- or two-line summary.** Pick the best summary of the *why* that fits on one line; extend to two only if it genuinely needs it. Details follow on the next line with a plain line break, not a blank-line paragraph break
-- **What** is a brief factual summary of what was modified
-- Include the `Co-developed-by` trailer whenever Claude co-developed the commit
-- The trailer captures both the Claude model and the Claude Code version in one line:
-  `Co-developed-by: Claude Sonnet 4.6 via Claude Code 2.1.74`
-  Run `claude --version` to get the version; use the human model name (e.g. Sonnet 4.6, Opus 4.6).
-  No angle brackets needed — we're not putting an email there, so the `<email>` convention doesn't apply.
-- **Do not embed shell substitutions** like `$(...)` in the trailer — they are not evaluated inside `git commit -m` and will appear as literal text in the commit log. Run the command separately, capture the value, then interpolate it into the message.
+-   **Staging is the scoping decision.** One commit equals one coherent
+    change. If the user says "commit those" with mixed changes, propose a
+    split before invoking `/commit`.
+-   **Scope tag** comes from the staged area:
+    -   add `(scope)` when it adds context: `fix(board):`, `feat(host):`
+    -   omit when redundant (`docs(docs):` adds nothing)
+    -   the devcontainer scope is `dev`: `chore(dev):`, `docs(dev):`
 
 ## Rebasing
 
