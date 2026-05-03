@@ -46,6 +46,17 @@ to_slash24() {
     echo "$1" | sed 's/\.[0-9]*$/.0\/24/'
 }
 
+# Append a one-line degradation note to /run/container-degraded so the
+# zsh login banner can surface it. Path is shared with any future start-up
+# script that needs to flag non-fatal degradation; chmod 666 keeps it
+# writable by non-root appenders. tmpfs — cleared each container restart,
+# and reset at the top of this script for re-runs mid-session.
+DEGRADED_FILE="/run/container-degraded"
+mark_degraded() {
+    echo "$1" >> "$DEGRADED_FILE"
+    chmod 666 "$DEGRADED_FILE" 2>/dev/null || true
+}
+
 # ============================================================
 # Phase 1 — Failsafe trap
 # ============================================================
@@ -55,6 +66,11 @@ to_slash24() {
 # ruleset can never be visible — but a script crash before the final
 # apply would otherwise leave the bootstrap ruleset (with 443 open) in
 # place. The trap guarantees a known-restrictive end state.
+# Clean slate for the degraded-state marker. /run is tmpfs and empty at
+# container start, but a manual mid-session re-run of this script could
+# otherwise leak stale entries from the previous run.
+rm -f "$DEGRADED_FILE"
+
 cleanup_on_error() {
     echo "FATAL: Firewall setup failed — locking down all traffic." >&2
     nft -f - <<'NFT' 2>/dev/null || true
@@ -222,6 +238,7 @@ for domain in \
               | while read -r ip; do to_slash24 "$ip"; done | sort -u)
     if [ -z "$ips" ]; then
         echo "WARN: Failed to resolve $domain, skipping"
+        mark_degraded "firewall: failed to resolve $domain"
         continue
     fi
 

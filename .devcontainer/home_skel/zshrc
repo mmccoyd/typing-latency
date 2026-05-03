@@ -20,6 +20,17 @@ export KEYTIMEOUT=2
 [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]] && source /usr/share/doc/fzf/examples/key-bindings.zsh
 [[ -f /usr/share/doc/fzf/examples/completion.zsh ]]   && source /usr/share/doc/fzf/examples/completion.zsh
 
+# Degraded-state banner — start-up scripts (init-firewall.sh, future
+# others) append one-line notes to /run/container-degraded when something
+# non-fatal fell back. tmpfs, cleared each container restart. Print once
+# per interactive shell so the user notices instead of hitting a
+# mysterious failure later.
+if [[ -o interactive ]] && [[ -s /run/container-degraded ]]; then
+    print -P "%F{yellow}Container started in degraded state:%f"
+    sed 's/^/  /' /run/container-degraded
+    print
+fi
+
 # Prompt: path + git branch
 autoload -Uz vcs_info
 precmd() { vcs_info }
