@@ -216,12 +216,15 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # returned address. /24 covers same-provider CDN rotation without
 # per-IP refetches mid-session.
 #
-# A failed resolve is WARN-not-fatal: a transient resolver flake at
+# A failed resolve is non-fatal: a transient resolver flake at
 # container start would otherwise either trip the ERR trap (locking
-# down everything) or leave the script half-applied. The trade is
-# that the affected service is silently unreachable for the session
-# — see notes/dev_container/firewall-cdn-fragility-options.md for the
-# planned retry + visible-degradation patch.
+# down everything) or leave the script half-applied. The block below
+# splits severity — NXDOMAIN logs as ERROR (the name doesn't exist;
+# the allowlist entry is rotten and needs removing), other failures
+# (SERVFAIL/timeout/empty) log as WARN (likely transient). Both
+# surface in the zsh banner via /run/container-degraded.
+# See notes/dev_container/firewall-cdn-fragility-options.md for the
+# planned retry-on-transient patch.
 for domain in \
     "api.anthropic.com" \
     "sentry.io" \
@@ -231,14 +234,37 @@ for domain in \
     "pypi.org" \
     "files.pythonhosted.org"; do
     echo "Resolving $domain..."
+    # Resolve the domain, distinguishing structural rot from transient flakes.
+    # One dig call, parsed twice: the answer section yields A records,
+    # the comments section yields the response status. Status splits
+    # NXDOMAIN (the name truly doesn't exist — allowlist rot, needs a
+    # human to remove or fix the entry) from SERVFAIL/timeout/empty
+    # (transient resolver flake — likely self-heals). dig exits 0 on
+    # NXDOMAIN, so the status string is the only signal.
+    dig_output=$(dig +noall +comments +answer A "$domain")
+    dig_status=$(awk '/->>HEADER<<-/ {
+        for (i=1; i<=NF; i++) if ($i == "status:") {
+            gsub(",", "", $(i+1)); print $(i+1); exit
+        }
+    }' <<<"$dig_output")
     # `sort -u` collapses duplicate /24s up front so the per-domain log
     # isn't noisy when DNS returns several addresses in the same block
     # (common for CDN-fronted services).
-    ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}' \
+    ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' \
               | while read -r ip; do to_slash24 "$ip"; done | sort -u)
     if [ -z "$ips" ]; then
-        echo "WARN: Failed to resolve $domain, skipping"
-        mark_degraded "firewall: failed to resolve $domain"
+        # Log at split severity so allowlist rot stands out from a flake.
+        # Severity surfaces in the zsh banner so allowlist rot
+        # (NXDOMAIN) stands out from a transient flake. Both keep the
+        # container running — the affected service is unreachable for
+        # this session but everything else still works.
+        if [ "$dig_status" = "NXDOMAIN" ]; then
+            echo "ERROR: NXDOMAIN for $domain — bad allowlist entry, skipping"
+            mark_degraded "firewall ERROR: NXDOMAIN for $domain (bad allowlist entry — remove or fix)"
+        else
+            echo "WARN: Failed to resolve $domain (status=${dig_status:-none}), skipping"
+            mark_degraded "firewall WARN: failed to resolve $domain (transient, status=${dig_status:-none})"
+        fi
         continue
     fi
 

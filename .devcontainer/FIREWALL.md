@@ -115,9 +115,30 @@ The script resolves it at startup and adds the /24 CIDR to the
 `allowed-domains` set. Rebuild the container (or restart it — the
 firewall runs fresh on every start) to pick up the change.
 
-If the domain fails to resolve at startup, the script logs a warning
-and skips that domain rather than locking down all traffic. The skip
-is recorded in `/run/container-degraded`, and a yellow banner listing
-the missed domains is printed at the start of every interactive zsh
-session so the affected service doesn't fail mysteriously later.
+If the domain fails to resolve at startup, the script skips that
+domain rather than locking down all traffic, and records the skip in
+`/run/container-degraded`. A yellow banner listing the missed domains
+is printed at the start of every interactive zsh session so the
+affected service doesn't fail mysteriously later.
 Verify the domain resolves correctly before adding it.
+
+The marker line tags the failure by severity:
+
+-   `firewall ERROR: NXDOMAIN for <domain> (bad ... entry — remove or fix)` 
+    — the name doesn't exist in DNS, so it won't self-heal across
+    restarts. Remove or fix the entry in the `for domain in` loop
+    in `init-firewall.sh`.
+-   `firewall WARN: failed to resolve <domain> (transient, status=...)`
+    — SERVFAIL, timeout, or no A record returned. Usually a startup-
+    time resolver flake that self-heals on the next container
+    restart. If the same domain keeps appearing across restarts,
+    treat it as semi-permanent and investigate the resolver, the
+    domain's DNS, or upstream provider state.
+
+To test an allowlist change without waiting for a container rebuild,
+run the script directly and inspect the marker file:
+
+```bash
+sudo bash .devcontainer/scripts/init-firewall.sh
+cat /run/container-degraded   # empty on a fully clean run
+```
