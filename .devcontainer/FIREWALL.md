@@ -128,9 +128,12 @@ The marker line tags the failure by severity:
     — the name doesn't exist in DNS, so it won't self-heal across
     restarts. Remove or fix the entry in the `for domain in` loop
     in `init-firewall.sh`.
--   `firewall WARN: failed to resolve <domain> (transient, status=...)`
-    — SERVFAIL, timeout, or no A record returned. Usually a startup-
-    time resolver flake that self-heals on the next container
+-   `firewall WARN: failed to resolve <domain> after 3 attempts
+    (transient, status=...)` — SERVFAIL, timeout, or no A record
+    returned on three back-to-back tries with 1 s backoff. The retry
+    loop absorbs the cold-resolver race common at container start, so
+    seeing the WARN means the resolver was unhappy for ~2 s straight.
+    Usually still a flake that self-heals on the next container
     restart. If the same domain keeps appearing across restarts,
     treat it as semi-permanent and investigate the resolver, the
     domain's DNS, or upstream provider state.

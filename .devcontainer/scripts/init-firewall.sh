@@ -223,8 +223,6 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # the allowlist entry is rotten and needs removing), other failures
 # (SERVFAIL/timeout/empty) log as WARN (likely transient). Both
 # surface in the zsh banner via /run/container-degraded.
-# See notes/dev_container/firewall-cdn-fragility-options.md for the
-# planned retry-on-transient patch.
 for domain in \
     "api.anthropic.com" \
     "sentry.io" \
@@ -241,17 +239,28 @@ for domain in \
     # human to remove or fix the entry) from SERVFAIL/timeout/empty
     # (transient resolver flake — likely self-heals). dig exits 0 on
     # NXDOMAIN, so the status string is the only signal.
-    dig_output=$(dig +noall +comments +answer A "$domain")
-    dig_status=$(awk '/->>HEADER<<-/ {
-        for (i=1; i<=NF; i++) if ($i == "status:") {
-            gsub(",", "", $(i+1)); print $(i+1); exit
-        }
-    }' <<<"$dig_output")
-    # `sort -u` collapses duplicate /24s up front so the per-domain log
-    # isn't noisy when DNS returns several addresses in the same block
-    # (common for CDN-fronted services).
-    ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' \
-              | while read -r ip; do to_slash24 "$ip"; done | sort -u)
+    #
+    # Retry up to 3 times with 1 s backoff to absorb the cold-resolver
+    # race seen on container restart. Early-exit on success or NXDOMAIN
+    # — retrying a terminal "name doesn't exist" answer just delays
+    # startup. Only SERVFAIL/timeout/empty fall through to the next
+    # attempt.
+    for attempt in 1 2 3; do
+        dig_output=$(dig +noall +comments +answer A "$domain")
+        dig_status=$(awk '/->>HEADER<<-/ {
+            for (i=1; i<=NF; i++) if ($i == "status:") {
+                gsub(",", "", $(i+1)); print $(i+1); exit
+            }
+        }' <<<"$dig_output")
+        # `sort -u` collapses duplicate /24s up front so the per-domain
+        # log isn't noisy when DNS returns several addresses in the same
+        # block (common for CDN-fronted services).
+        ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' \
+                  | while read -r ip; do to_slash24 "$ip"; done | sort -u)
+        [ -n "$ips" ] && break
+        [ "$dig_status" = "NXDOMAIN" ] && break
+        [ "$attempt" -lt 3 ] && sleep 1
+    done
     if [ -z "$ips" ]; then
         # Log at split severity so allowlist rot stands out from a flake.
         # Severity surfaces in the zsh banner so allowlist rot
@@ -262,8 +271,8 @@ for domain in \
             echo "ERROR: NXDOMAIN for $domain — bad allowlist entry, skipping"
             mark_degraded "firewall ERROR: NXDOMAIN for $domain (bad allowlist entry — remove or fix)"
         else
-            echo "WARN: Failed to resolve $domain (status=${dig_status:-none}), skipping"
-            mark_degraded "firewall WARN: failed to resolve $domain (transient, status=${dig_status:-none})"
+            echo "WARN: Failed to resolve $domain after 3 attempts (status=${dig_status:-none}), skipping"
+            mark_degraded "firewall WARN: failed to resolve $domain after 3 attempts (transient, status=${dig_status:-none})"
         fi
         continue
     fi
