@@ -73,7 +73,9 @@ the dev container.
 
 ## Life cycle commands
 
-- `postCreateCommand` — runs once when the container is first created:
+- `postCreateCommand` — runs once when the container is first created.
+  `scripts/post-create.sh` runs the four steps in order:
+  `fix-notes-perms.sh` hands the `/workspace-notes` volume to user `dev`,
   `git config core.hooksPath .githooks` wires up the repo's git hooks,
   `scripts/install-claude-hooks.sh` deploys the commit-subject hook from
   `hooks/` into `~/.claude/hooks/` and registers it in Claude Code's settings,

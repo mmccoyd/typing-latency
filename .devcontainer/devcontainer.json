@@ -99,10 +99,9 @@
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
   "workspaceFolder": "/workspace",
-  // install-claude-hooks.sh deploys user_templates/ hooks into ~/.claude/hooks/
-  // and registers them in ~/.claude/settings.json.
-  
-  "postCreateCommand": "sudo /usr/local/bin/fix-notes-perms.sh && git config core.hooksPath .githooks && .devcontainer/scripts/install-claude-hooks.sh && (cd docs && vale sync)",
+  // post-create.sh fixes notes-volume ownership, wires .githooks/, deploys
+  // the Claude Code PreToolUse hooks, and runs `vale sync`.
+  "postCreateCommand": ".devcontainer/scripts/post-create.sh",
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
   "waitFor": "postStartCommand"
 }
