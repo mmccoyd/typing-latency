@@ -1,0 +1,66 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude --version)",
+      "Bash(clangd --version)",
+      "Bash(harper-ls --version)",
+      "Bash(ltex-ls-plus --version)",
+
+      "Bash(git blame *)",
+      "Bash(git cat-file *)",
+      "Bash(git describe *)",
+      "Bash(git diff *)",
+      "Bash(git for-each-ref *)",
+      "Bash(git grep *)",
+      "Bash(git log *)",
+      "Bash(git ls-files *)",
+      "Bash(git ls-tree *)",
+      "Bash(git merge-base *)",
+      "Bash(git reflog *)",
+      "Bash(git rev-parse *)",
+      "Bash(git shortlog *)",
+      "Bash(git show *)",
+      "Bash(git status *)",
+      "Bash(git symbolic-ref --short *)",
+      "Bash(git branch)",
+
+      "Bash(git branch --list *)",
+      "Bash(git branch -a)",
+      "Bash(git branch -v)",
+      "Bash(git branch -vv)",
+      "Bash(git config --get *)",
+      "Bash(git config --get-all *)",
+      "Bash(git config --list)",
+      "Bash(git config -l)",
+      "Bash(git remote -v)",
+      "Bash(git remote get-url *)",
+      "Bash(git tag --list *)",
+      "Bash(git tag -l *)",
+      "Bash(git tag)",
+      "Bash(git worktree list *)",
+      "Bash(git worktree list)",
+
+      "Bash(dpkg -l)",
+      "Bash(vale *)",
+
+      "Bash(shfmt *)",
+      "Bash(shellcheck *)",
+      "Bash(hadolint *)",
+
+      "Bash(uv pip list)",
+      "Bash(uv pip show *)",
+      "Bash(uv run --group dev pylint *)",
+      "Bash(uv run --group dev mypy *)",
+      "Bash(uv run --group dev ty check *)",
+      "Bash(uv run --with basedpyright basedpyright src/)",
+
+      "Bash(uv run --group dev ruff check)",
+
+      "Read(//tmp/commit-msg-draft)",
+      "Edit(//tmp/commit-msg-draft)",
+      "Bash(gitlint --msg-filename /tmp/commit-msg-draft)",
+      "Bash(awk 'length > 72 {print NR\": \"length\" chars\"}' /tmp/commit-msg-draft)",
+      "Bash(awk 'NR==1 {print \"subject \"length\" chars\"}' /tmp/commit-msg-draft)"
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+# Claude Code permissions
+
+This file documents the auto-approve rules in `.claude/settings.json`.
+Strict JSON disallows comments, so the rationale lives here instead.
+Blank lines in the `allow` array group related rules visually,
+and this file uses the same grouping.
+
+## Rule grammar
+
+The `Bash(prefix *)` form auto-approves any command matching that
+prefix, with a word boundary on the trailing space. The legacy
+`Bash(prefix:*)` form is equivalent. Compound commands (`;`, `&&`,
+`||`, `|`, and similar) are split and matched per segment, so a
+rule on `git log` doesn't cover `git log; rm -rf /`.
+
+For overloaded commands where the same name reads or writes
+depending on args (`git branch`, `git tag`, `git config`,
+`git remote`, `git worktree`), only specific read-only forms are
+listed.
+
+Path arguments use `//` for system-absolute (for example,
+`//tmp/commit-msg-draft`) and a single `/` for project-relative.
+This is Claude Code's grammar, not a typo.
+
+## Tool version probes
+
+-   `claude --version`, `clangd --version`, `harper-ls --version`,
+    `ltex-ls-plus --version` — sanity checks for the dev toolchain.
+    Pure read.
+
+## Read-only `git`: generic prefixes
+
+These commands are read-only regardless of args, so the trailing
+glob is safe.
+
+-   `git blame *`, `git diff *`, `git log *`, `git show *`,
+    `git status *` — the staples.
+-   `git rev-parse *`, `git describe *`, `git merge-base *`,
+    `git symbolic-ref --short *` — ref resolution.
+-   `git ls-files *`, `git ls-tree *`, `git cat-file *`,
+    `git for-each-ref *`, `git reflog *`, `git shortlog *`,
+    `git grep *` — tree and history inspection.
+
+## Read-only `git`: overloaded commands
+
+These commands write when given creation or deletion args, so
+only the listed forms auto-approve.
+
+-   `git branch`, `git branch -v`, `git branch -vv`,
+    `git branch -a`, `git branch --list *` — list-only forms.
+    `git branch -d/-D/-m` still prompts.
+-   `git tag`, `git tag -l *`, `git tag --list *` — list-only.
+    Creating or deleting tags still prompts.
+-   `git remote -v`, `git remote get-url *` — listing only.
+    `git remote add/remove/set-url` still prompts.
+-   `git config --get *`, `git config --get-all *`,
+    `git config --list`, `git config -l` — read-only.
+    Setting values still prompts.
+-   `git worktree list`, `git worktree list *` — listing only.
+    `git worktree add/remove` still prompts.
+
+## Deliberately excluded
+
+`git fetch --dry-run` is read-only, but plain `git fetch` mutates
+remote-tracking refs, and there's no clean glob that matches only
+`--dry-run`. Approve fetches case by case.
+
+`git stash list` is read-only, but stash is shared across worktrees
+in this repo and avoidance is the project convention. Don't
+auto-approve it; the easier the read, the easier the accidental
+write.
+
+## System inspection
+
+-   `dpkg -l` — list installed Debian packages. Pure read.
+
+## Prose linting
+
+-   `vale *` — the Vale prose linter, called after any `.md` edit.
+    Vale doesn't write files, only emits diagnostics.
+
+## Shell and Dockerfile linting
+
+-   `shfmt *` — shell formatter. Covers both `-d` (diff/check) and
+    `-w` (writes the file). Write mode is a deterministic transform
+    against the project's pinned flags (`-i 4 -ci -sr`), and the
+    lint hooks catch any divergence, so the trust posture matches
+    auto-running clang-format.
+-   `shellcheck *` — shell static analyzer. Pure read, emits
+    diagnostics only.
+-   `hadolint *` — Dockerfile linter. Pure read, emits diagnostics.
+    Reads project suppressions from `.hadolint.yaml` at repo root.
+
+## Commit message scratch file
+
+The `/commit` skill writes a draft to `/tmp/commit-msg-draft`,
+validates it, and presents it for approval.
+
+-   `Read(//tmp/commit-msg-draft)`, `Edit(//tmp/commit-msg-draft)`
+    — the draft file itself.
+-   `gitlint --msg-filename /tmp/commit-msg-draft` — lint the
+    draft against the project's gitlint config.
+-   The two `awk` rules count line lengths in the draft against
+    the 72-char body and 50-char subject conventions. The
+    literal-string form (no glob) is required because Bash sees
+    the awk script as one quoted argument.
