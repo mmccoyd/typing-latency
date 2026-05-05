@@ -23,6 +23,7 @@ ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 ARG TREE_SITTER_VERSION=0.26.8
 ARG NVIM_VERSION=0.12.2
+ARG SHFMT_VERSION=3.13.1
 
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
@@ -55,6 +56,13 @@ apt-get install -y --no-install-recommends \
   curl wget ca-certificates less git git-absorb procps sudo tzdata locales \
   zsh fzf man-db unzip gnupg2 jq ranger \
   nano vim ripgrep fd-find gh
+
+# Shell linting — shellcheck is a static analyzer for sh/bash scripts.
+# Picked up automatically by the VS Code timonwong.shellcheck extension and
+# by Neovim's bash-language-server, both of which find it on PATH. See
+# dev_docs/editor_vscode.md and dev_docs/editor_nvim.md.
+apt-get install -y --no-install-recommends \
+  shellcheck
 
 # Networking and firewall
 apt-get install -y --no-install-recommends \
@@ -179,6 +187,16 @@ RUN HARPER_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "aarch64"
     wget "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" && \
     tar -xzf "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" -C /usr/local/bin harper-ls && \
     rm "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz"
+
+# shfmt: Shell formatter (mvdan/sh). Single static binary release.
+# Same trust model as tree-sitter and the prose tools — HTTPS to github.com,
+# no checksum file published. Architecture mapping is direct: shfmt's release
+# names use TARGETARCH unchanged ('amd64', 'arm64'). Pairs with shellcheck —
+# format first to remove style noise, then lint for real bugs. See
+# dev_docs/editor_vscode.md for the foxundermoon.shell-format wiring.
+RUN wget -O /usr/local/bin/shfmt \
+      "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${TARGETARCH}" && \
+    chmod +x /usr/local/bin/shfmt
 
 # LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls).
 # Same trust model as the other GitHub releases. Tarball bundles its own

@@ -23,7 +23,11 @@
         "llvm-vs-code-extensions.vscode-clangd",
         "ms-vscode.cmake-tools",
         // Documentation: prose linter (uses docs/.vale.ini)
-        "chrischinchilla.vale-vscode"
+        "chrischinchilla.vale-vscode",
+        // Shell scripts: lints via the system shellcheck binary
+        "timonwong.shellcheck", // VS Code may warn; ID is correct
+        // Shell scripts: formats via the system shfmt binary
+        "foxundermoon.shell-format" // VS Code may warn; ID is correct
       ],
       "settings": {
         // Editor
