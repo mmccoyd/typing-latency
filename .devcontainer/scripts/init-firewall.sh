@@ -93,6 +93,18 @@ NFT
 }
 trap cleanup_on_error ERR
 
+# Fail closed: log the message, run the failsafe lockdown, and exit.
+# Bash's ERR trap doesn't fire on the `exit` builtin — only on commands
+# returning non-zero — so an explicit `exit 1` after the trap is armed
+# would otherwise skip the lockdown. Pre-bootstrap callers get the
+# failsafe in place of "no firewall"; post-bootstrap callers get it in
+# place of "bootstrap with 443 open."
+die() {
+    echo "ERROR: $*" >&2
+    cleanup_on_error
+    exit 1
+}
+
 # ============================================================
 # Phase 2 — Detect network
 # ============================================================
@@ -102,27 +114,17 @@ trap cleanup_on_error ERR
 # Desktop (192.168.x.x) and Docker Engine (127.0.0.11) alike. Responses
 # ride the conntrack established/related rule.
 DNS_SERVER=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
-if [ -z "$DNS_SERVER" ]; then
-    echo "ERROR: Failed to detect DNS server from /etc/resolv.conf" >&2
-    exit 1
-fi
-if ! validate_ipv4 "$DNS_SERVER"; then
-    echo "ERROR: Invalid DNS server IP: $DNS_SERVER" >&2
-    exit 1
-fi
+[ -n "$DNS_SERVER" ] \
+    || die "Failed to detect DNS server from /etc/resolv.conf"
+validate_ipv4 "$DNS_SERVER" \
+    || die "Invalid DNS server IP: $DNS_SERVER"
 echo "DNS server detected as: $DNS_SERVER"
 
 # Detect the host network. /24 derived from the default route covers
 # the host and the Docker bridge in a single rule.
 HOST_IP=$(ip route | grep default | cut -d" " -f3)
-if [ -z "$HOST_IP" ]; then
-    echo "ERROR: Failed to detect host IP" >&2
-    exit 1
-fi
-if ! validate_ipv4 "$HOST_IP"; then
-    echo "ERROR: Invalid host IP: $HOST_IP" >&2
-    exit 1
-fi
+[ -n "$HOST_IP" ] || die "Failed to detect host IP"
+validate_ipv4 "$HOST_IP" || die "Invalid host IP: $HOST_IP"
 HOST_NETWORK=$(to_slash24 "$HOST_IP")
 echo "Host network detected as: $HOST_NETWORK"
 
@@ -194,8 +196,7 @@ elif [ -f "$GITHUB_META_CACHE" ]; then
     echo "WARNING: GitHub API request failed, using cached data"
     gh_ranges=$(cat "$GITHUB_META_CACHE")
 else
-    echo "ERROR: Failed to fetch GitHub IP ranges and no cache available" >&2
-    exit 1
+    die "Failed to fetch GitHub IP ranges and no cache available"
 fi
 
 # Aggregate the .web/.api/.git arrays into a deduplicated CIDR list,
@@ -204,10 +205,8 @@ fi
 # shrinks the input first.
 echo "Processing GitHub IPs..."
 while read -r cidr; do
-    if ! validate_cidr "$cidr"; then
-        echo "ERROR: Invalid CIDR range from GitHub meta: $cidr" >&2
-        exit 1
-    fi
+    validate_cidr "$cidr" \
+        || die "Invalid CIDR range from GitHub meta: $cidr"
     ALLOWED_CIDRS+=("$cidr")
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
@@ -279,10 +278,8 @@ for domain in \
 
     while read -r cidr; do
         # /24 already canonical; validate the address part before adding.
-        if ! validate_cidr "$cidr"; then
-            echo "ERROR: Invalid CIDR from DNS for $domain: $cidr" >&2
-            exit 1
-        fi
+        validate_cidr "$cidr" \
+            || die "Invalid CIDR from DNS for $domain: $cidr"
         echo "Adding $cidr for $domain"
         ALLOWED_CIDRS+=("$cidr")
     done < <(echo "$ips")
@@ -347,8 +344,7 @@ echo "Verifying firewall rules..."
 # Negative test (fatal): a non-allowlisted domain must be unreachable.
 # If example.com responds, the firewall is misconfigured.
 if curl --connect-timeout 5 https://example.com >/dev/null 2>&1; then
-    echo "ERROR: Firewall verification failed - was able to reach https://example.com" >&2
-    exit 1
+    die "Firewall verification failed — was able to reach https://example.com"
 fi
 echo "PASS: blocked traffic to example.com as expected"
 

@@ -145,3 +145,39 @@ run the script directly and inspect the marker file:
 sudo bash .devcontainer/scripts/init-firewall.sh
 cat /run/container-degraded   # empty on a fully clean run
 ```
+
+## Verifying fail-closed behavior
+
+The script's `die` helper runs `cleanup_on_error` before exiting,
+so any error branch — pre-bootstrap, post-bootstrap, or
+post-final — leaves the container in the deny-all-except-loopback
+failsafe ruleset.
+To verify the failsafe still triggers after changes to the script,
+inject a `die` call at the top of the phase you want to test:
+
+```bash
+# Edit init-firewall.sh and add at the top of Phase 2, 4, or 6:
+die "test injection"
+
+# Rebuild the container, then inspect the resulting ruleset.
+# A working failsafe shows only the loopback chain — no
+# `tcp dport 443 accept`, no @allowed-domains set match.
+sudo nft list ruleset
+```
+
+Each phase exercises a different class:
+Phase 2 covers a pre-bootstrap failure
+(without the trap, this would leave no firewall);
+Phase 4 covers a post-bootstrap failure
+(without the trap, the wide-open-443 bootstrap rules would stay live);
+Phase 6 covers a post-final failure
+(verification reaching a destination that should have been blocked).
+All three should produce the same loopback-only ruleset.
+
+For an end-to-end check that exercises the real verification path
+rather than an injected failure,
+add `"example.com"` to the `for domain in` loop and rebuild.
+Phase 6's negative test will reach it,
+fire `die`,
+and apply the failsafe.
+Revert the change after the test.
