@@ -51,6 +51,67 @@ explicitly removing the volume). Build failures that produced a new container ID
 a previous source of repeated first-login pain — with the build stable, this should
 be a one-time event per dev container lifetime.
 
+## Forcing a fresh login
+
+Uncommon — the cached token refreshes itself and survives restarts
+and rebuilds — but a few deliberate cases want it.
+
+**If needed:** switching Anthropic accounts; suspected token leak;
+OAuth in a stuck or corrupted state; testing the first-login path.
+
+**Why this isn't routine:** the token refreshes on its own, so
+ordinary expiry never reaches you. The first-login flow above
+already covers the "logged out" path; forcing a re-login is a
+recovery or account-change tool, not a rotation step.
+
+**How — preserve history.** Inside the running container, the
+slash-command pair clears the cached credentials in-process and
+re-runs OAuth without touching transcripts:
+
+```
+/logout
+/login
+```
+
+If a residual token survives that, delete the credential file
+directly:
+
+```bash
+rm ~/.claude/.credentials.json
+```
+
+The next Claude Code start sees no token and runs OAuth.
+
+**How — clean slate (wipes all history).** When the goal is a fully
+fresh state — corrupt config, or you want transcripts gone too —
+remove the whole volume on the host.
+
+The `<id>` suffix is opaque, so when several `claude-code-config-*`
+volumes exist, list candidates with creation dates first:
+
+```bash
+docker volume ls --filter name=claude-code-config -q \
+  | xargs docker volume inspect --format '{{.Name}}  {{.CreatedAt}}'
+```
+
+To confirm before removing, open the volume in Docker Desktop's
+**Volumes** view (or `cd` to the `Mountpoint` reported by
+`docker volume inspect` on Linux) and look under
+`projects/-workspace/`. The lines with `promptId` in any `*.jsonl`
+transcript contain your past message prompts; reading a few is
+usually enough to recognize which project the container worked on.
+File modification times in the same directory also show how
+recently the volume was used.
+
+Then remove it:
+
+```bash
+docker volume rm claude-code-config-<id>
+```
+
+The next container start creates an empty volume and triggers the
+OAuth flow.
+
 ## Related issues
 
 - https://github.com/anthropics/claude-code/issues/20793
