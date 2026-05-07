@@ -8,7 +8,13 @@ ENV TZ="$TZ"
 # apt-using RUNs clean up with apt; tarball RUNs don't.
 
 # Versions: Pinned tool dependencies — update here when bumping
+# Git: pinned by commit SHA + tarball SHA-256 (URL is content-addressed at GitHub)
+# so the build is immune to force-moved tags. GIT_VERSION is the tag's human
+# label, used only to seed the `version` file GIT-VERSION-GEN reads. To bump:
+# resolve the new tag's commit, refetch tarball, recompute SHA-256.
 ARG GIT_VERSION=2.51.0
+ARG GIT_COMMIT=c44beea485f0f2feaf460e2ac87fdd5608d63cf0
+ARG GIT_TARBALL_SHA256=a49ab9dd92d8be18f3fd88b6929ada799eb285219db9192ca9277fe666731398
 ARG GIT_DELTA_VERSION=0.18.2
 ARG VALE_VERSION=3.14.1
 ARG HARPER_VERSION=2.0.0
@@ -65,6 +71,14 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   python3 python3-pip python3-venv python3-dev
 
+# Git source-build deps — feed the version-2.51 build later in the
+# Dockerfile. Apt's git (above) handles every build-time `git` invocation;
+# the source build is for runtime host-container .git/ sync only. Kept
+# resident in the image (not purged) — they're general C dev headers and
+# fit a C/C++ container's posture.
+apt-get install -y --no-install-recommends \
+  libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
+
 # Cleanup
 apt-get clean
 rm -rf /var/lib/apt/lists/*
@@ -101,32 +115,6 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
     update-alternatives --install /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-22   220 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
-
-# Git: Build from source for parity with the host. Debian trixie ships 2.47.x but
-# the host runs 2.51.x; the version skew across the bind-mounted .git/ produced
-# divergent index views — see /workspace-notes/issues/git-host-container-index-divergence.md.
-# Source from github.com/git/git (already an unconditional trust boundary for this image).
-# Build deps are installed and purged in the same RUN to keep the layer slim.
-# NO_GETTEXT skips translations (drops the gettext build dep);
-# NO_TCLTK skips gitk/git-gui (no Tcl/Tk in this image).
-# /usr/local/bin precedes /usr/bin in PATH, so this shadows the apt-installed git.
-# Seeding the `version` file makes GIT-VERSION-GEN report the pinned tag without a .git/ tree.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-      libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev && \
-    wget -O "/tmp/git-${GIT_VERSION}.tar.gz" \
-      "https://github.com/git/git/archive/refs/tags/v${GIT_VERSION}.tar.gz" && \
-    tar -C /tmp -xzf "/tmp/git-${GIT_VERSION}.tar.gz" && \
-    cd "/tmp/git-${GIT_VERSION}" && \
-    echo "${GIT_VERSION}" > version && \
-    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 prefix=/usr/local all install && \
-    cd / && \
-    rm -rf "/tmp/git-${GIT_VERSION}" "/tmp/git-${GIT_VERSION}.tar.gz" && \
-    apt-get purge -y libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev && \
-    apt-get autoremove -y --purge && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/* && \
-    /usr/local/bin/git --version
 
 # Network: Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 out is blocked.
 # Without this, tools like uv pick IPv6 from DNS and time out.
@@ -260,6 +248,36 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 # Build timestamp: So Claude can detect stale images
 RUN date -Iseconds > /home/dev/.container-build-date
 
+# ── Project-specific: git built from source for host parity ─────────────────
+# Debian trixie ships git 2.47; this project's host runs 2.51, and the version
+# skew across the bind-mounted .git/ produced divergent index views — see
+# /workspace-notes/issues/git-host-container-index-divergence.md.
+# /usr/local/bin precedes /usr/bin in PATH, so this shadows the apt-installed
+# git for the user's interactive work after install.
+#
+# Role split: apt's git stays in the image as the build-time tool — anything
+# running `git` during image construction (including the steps before this
+# one finishes) uses /usr/bin/git 2.47, which is fine because nothing at
+# image-build time cares about host-sync version. Source git's intent is
+# narrowly the runtime host-container .git/ sync during active editing of
+# project code.
+#
+# Build runs as `dev` (mirroring pikchr below): a tampered tarball can't
+# escalate at image-build time, the URL is content-addressed by commit SHA,
+# and the tarball is verified against the embedded SHA-256 before make runs.
+# Build deps live in the OS-packages block above. NO_GETTEXT skips
+# translations; NO_TCLTK skips gitk/git-gui. The `version` file seeds
+# GIT-VERSION-GEN so the binary reports the pinned tag without a .git/ tree.
+RUN mkdir -p /tmp/git-src /tmp/git-out && \
+    wget -O /tmp/git.tar.gz "https://github.com/git/git/archive/${GIT_COMMIT}.tar.gz" && \
+    echo "${GIT_TARBALL_SHA256}  /tmp/git.tar.gz" | sha256sum -c && \
+    tar -xzf /tmp/git.tar.gz -C /tmp/git-src --strip-components=1 && \
+    rm /tmp/git.tar.gz && \
+    cd /tmp/git-src && \
+    echo "${GIT_VERSION}" > version && \
+    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 prefix=/tmp/git-out all install && \
+    cd / && rm -rf /tmp/git-src
+
 # ── Project-specific: pikchr docs CLI ────────────────────────────────────────
 # Diagram language by D. Richard Hipp, used by docs/source/_ext/pikchr_directive.py.
 # Built from source (drhsqlite/pikchr on GitHub; pikchr.org's Fossil repo isn't
@@ -317,6 +335,13 @@ RUN uv tool install gitlint-core
 
 ######
 USER root
+
+# Git: Install the dev-built tree system-wide. Build ran as `dev` above; this
+# step is a trusted merge-copy of /tmp/git-out into /usr/local/ — no
+# compilation, no path collisions with earlier installs (git lays down bin/git
+# and friends, libexec/git-core/, share/git-core/, share/gitweb/).
+RUN cp -a /tmp/git-out/. /usr/local/ && rm -rf /tmp/git-out && \
+    /usr/local/bin/git --version
 
 # Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
 # this step is a trusted file copy with no compilation, so root is safe here.
