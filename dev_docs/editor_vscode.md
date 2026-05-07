@@ -58,3 +58,11 @@ Linting and formatting
     Project formatting flags are `-i 4 -ci -sr`
     (four-space indent, indent switch cases,
     space after redirect operators).
+
+-   `exiasr.hadolint` (optional on host;
+    pre-installed in the dev container).
+    Lints `Dockerfile*` files inline as you edit, calling the
+    `hadolint` binary on PATH. Project suppressions live in
+    `/workspace/.hadolint.yaml`. Inside the dev container the
+    binary is installed by the Dockerfile; on the host, install
+    it from the upstream release (see `host_tools.md`).

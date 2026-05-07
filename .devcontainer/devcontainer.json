@@ -27,7 +27,9 @@
         // Shell scripts: lints via the system shellcheck binary
         "timonwong.shellcheck", // VS Code may warn; ID is correct
         // Shell scripts: formats via the system shfmt binary
-        "foxundermoon.shell-format" // VS Code may warn; ID is correct
+        "foxundermoon.shell-format", // VS Code may warn; ID is correct
+        // Dockerfile: lints via the system hadolint binary
+        "exiasr.hadolint" // VS Code may warn; ID is correct
       ],
       "settings": {
         // Editor

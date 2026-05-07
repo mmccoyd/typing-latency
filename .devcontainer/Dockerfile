@@ -24,6 +24,12 @@ ARG UV_VERSION=0.10.12
 ARG TREE_SITTER_VERSION=0.26.8
 ARG NVIM_VERSION=0.12.2
 ARG SHFMT_VERSION=3.13.1
+ARG HADOLINT_VERSION=2.14.0
+# Per-arch SHA256s pinned in this file (stronger trust model than fetching
+# upstream's .sha256 alongside the binary). To bump: download both
+# release assets, recompute with sha256sum, paste here.
+ARG HADOLINT_SHA256_AMD64=6bf226944684f56c84dd014e8b979d27425c0148f61b3bd99bcc6f39e9dc5a47
+ARG HADOLINT_SHA256_ARM64=331f1d3511b84a4f1e3d18d52fec284723e4019552f4f47b19322a53ce9a40ed
 
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
@@ -187,6 +193,19 @@ RUN HARPER_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "aarch64"
     wget "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" && \
     tar -xzf "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" -C /usr/local/bin harper-ls && \
     rm "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz"
+
+# hadolint: Dockerfile linter. Single static binary release.
+# Stronger trust model than vale/harper/tree-sitter: hadolint publishes
+# per-asset .sha256 files; we pin those checksums in this Dockerfile so a
+# tampered binary fails the build even if the .sha256 file moves with it.
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays. Project rules
+# live at /workspace/.hadolint.yaml (suppressions are documented there).
+RUN HADOLINT_BIN=$([ "$TARGETARCH" = "amd64" ] && echo "hadolint-linux-x86_64" || echo "hadolint-linux-arm64") && \
+    HADOLINT_SHA=$([ "$TARGETARCH" = "amd64" ] && echo "$HADOLINT_SHA256_AMD64" || echo "$HADOLINT_SHA256_ARM64") && \
+    wget -O /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/${HADOLINT_BIN}" && \
+    echo "${HADOLINT_SHA}  /tmp/hadolint" | sha256sum -c && \
+    install -m 755 /tmp/hadolint /usr/local/bin/hadolint && \
+    rm /tmp/hadolint
 
 # shfmt: Shell formatter (mvdan/sh). Single static binary release.
 # Same trust model as tree-sitter and the prose tools — HTTPS to github.com,

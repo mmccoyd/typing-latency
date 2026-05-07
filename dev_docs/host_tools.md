@@ -48,3 +48,10 @@ For shell script formatting on the host
 `shfmt` isn't packaged for Debian trixie;
 install from the upstream release if needed.
 The container ships `shfmt` via the Dockerfile.
+
+For Dockerfile linting on the host
+(optional; only needed when editing the Dockerfile
+in a host editor outside the dev container).
+`hadolint` isn't packaged for Debian trixie;
+install from the upstream release if needed.
+The container ships `hadolint` via the Dockerfile.

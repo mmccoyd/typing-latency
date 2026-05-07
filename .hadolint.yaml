@@ -1,0 +1,28 @@
+# Hadolint config — see https://github.com/hadolint/hadolint
+#
+# Suppressions documented per-rule. Anything not listed here is
+# enforced at hadolint's default severity.
+
+ignored:
+    # Wget and curl are both used intentionally:
+    # wget for release tarballs (resumable, redirect-following without -L),
+    # curl for one-off pipes and the Claude Code installer.
+    - DL4001
+
+    # Apt versions on Debian trixie aren't pinnable without
+    # Debian-snapshot URLs, which is impractical for a base toolchain.
+    # The risk this rule guards against (silent base-image drift) is
+    # mitigated by pinning the trixie-slim base tag and rebuilding
+    # the image on a fixed cadence.
+    - DL3008
+
+    # `wget --progress=dot:giga` is build-log cosmetic; the wget calls
+    # in this image already succeed or fail loudly via the URL pin
+    # plus the per-asset SHA256 verifications.
+    - DL3047
+
+    # `cd /tmp/build-dir && make ...` is the right idiom for transient
+    # build directories that get `rm -rf`'d in the same RUN; WORKDIR
+    # doesn't add value here and would spread the build across more
+    # layers than necessary.
+    - DL3003
