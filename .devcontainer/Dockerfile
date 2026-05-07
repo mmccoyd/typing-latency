@@ -210,12 +210,6 @@ RUN LTEX_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x64" || echo "aarch64") && 
     ln -s "/usr/local/share/ltex-ls-plus/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}/bin/ltex-ls-plus" /usr/local/bin/ltex-ls-plus && \
     rm "ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz"
 
-# Pikchr: Diagram language CLI for documentation figures.
-# Built from source (drhsqlite/pikchr GitHub mirror) — pikchr.org is not on
-# the firewall allowlist but GitHub is.  Installed to /usr/local/bin/pikchr.
-COPY .devcontainer/scripts/install-pikchr.sh /tmp/install-pikchr.sh
-RUN bash /tmp/install-pikchr.sh && rm /tmp/install-pikchr.sh
-
 ######
 USER dev
 
@@ -266,6 +260,17 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 # Build timestamp: So Claude can detect stale images
 RUN date -Iseconds > /home/dev/.container-build-date
 
+# ── Project-specific: pikchr docs CLI ────────────────────────────────────────
+# Diagram language by D. Richard Hipp, used by docs/source/_ext/pikchr_directive.py.
+# Built from source (drhsqlite/pikchr on GitHub; pikchr.org's Fossil repo isn't
+# on the firewall allowlist). Build runs as `dev` so a tampered lemon.c can't
+# escalate at image-build time — source is pinned by commit SHA and verified
+# with SHA-256 sums. The artefact lands in /tmp/pikchr-out and is moved to
+# /usr/local/bin by the root block below; staying out of root for the build
+# is the whole point of splitting the step.
+COPY --chown=dev:dev .devcontainer/scripts/install-pikchr.sh /tmp/install-pikchr.sh
+RUN bash /tmp/install-pikchr.sh /tmp/pikchr-out && rm /tmp/install-pikchr.sh
+
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.
 # --no-install-project skips building the project package itself (src/ not in image).
@@ -312,6 +317,11 @@ RUN uv tool install gitlint-core
 
 ######
 USER root
+
+# Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
+# this step is a trusted file copy with no compilation, so root is safe here.
+RUN install -m 755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
+    rm -rf /tmp/pikchr-out
 
 # Firewall: Copy setup script (root-owned, sudo-allowed)
 COPY .devcontainer/scripts/init-firewall.sh /usr/local/bin/
