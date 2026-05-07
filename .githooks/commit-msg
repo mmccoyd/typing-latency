@@ -21,6 +21,6 @@ fi
 
 # Full validation via gitlint when available; the devcontainer Dockerfile
 # installs it as a uv tool. Outside the container, the backstop above is all.
-if command -v gitlint >/dev/null 2>&1; then
+if command -v gitlint > /dev/null 2>&1; then
     exec gitlint --msg-filename "$1"
 fi
