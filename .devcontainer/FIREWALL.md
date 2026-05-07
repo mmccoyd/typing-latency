@@ -31,9 +31,9 @@ ruleset stays live until replaced.
     later failure, atomically replaces the `inet filter` table with a
     deny-all-except-loopback ruleset. This guarantees a known-
     restrictive end state even if the script crashes mid-build.
-2.  **Network detected** — the resolver IP is read from
-    `/etc/resolv.conf` and the host network /24 is derived from the
-    default route. Both are validated as IPv4 literals.
+2.  **Network detected** — every resolver IP in `/etc/resolv.conf` is
+    read, and the host network /24 is derived from the default route.
+    Both are validated as IPv4 literals.
 3.  **Bootstrap ruleset applied** — atomic apply of the standard chain
     skeleton (loopback, conntrack, host network, DNS accepts) plus a
     temporary `tcp dport 443 accept` so the next phase can fetch
@@ -64,8 +64,8 @@ in a single table. All chains have `policy drop`.
 | output | `ct state established,related`                   | accept       | Return traffic for connections we initiated       |
 | output | `oif "lo"`                                       | accept       | Loopback                                          |
 | output | `ip daddr <host /24>`                            | accept       | Docker host and bridge network                    |
-| output | `ip daddr <resolver> udp dport 53`               | accept       | DNS queries (resolver from `/etc/resolv.conf`)    |
-| output | `ip daddr <resolver> tcp dport 53`               | accept       | DNS queries over TCP (DNSSEC, large responses)    |
+| output | `ip daddr <resolvers> udp dport 53`              | accept       | DNS queries (every resolver from `/etc/resolv.conf`) |
+| output | `ip daddr <resolvers> tcp dport 53`              | accept       | DNS queries over TCP (DNSSEC, large responses)    |
 | output | `ip daddr @allowed-domains`                      | accept       | Allowlisted services (interval set of /24 blocks) |
 | output | (default)                                        | reject icmpx | Everything else                                   |
 

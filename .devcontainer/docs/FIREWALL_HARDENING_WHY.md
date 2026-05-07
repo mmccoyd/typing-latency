@@ -202,7 +202,7 @@ allowed-domains set match. The window is small and runs during
 ### DNS restriction to configured resolver
 
 **What changed:** DNS outbound (UDP and TCP port 53) is restricted to
-the resolver address detected from `/etc/resolv.conf`, rather than
+the resolver addresses detected from `/etc/resolv.conf`, rather than
 allowing port 53 to any destination.
 
 **Why the original allowed any destination:** A blanket `--dport 53`
@@ -212,12 +212,16 @@ without needing to inspect the container's network setup.
 **Why we restricted it:** An unrestricted port-53 rule is a DNS
 tunneling vector — an attacker with code execution could exfiltrate
 data by encoding it in DNS queries to an attacker-controlled
-resolver. Restricting to the configured resolver closes this without
-affecting normal operation. The resolver is detected dynamically
-(`awk '/^nameserver/' /etc/resolv.conf`) rather than hardcoded, so it
-works for both Docker Desktop (`192.168.x.x`) and Docker Engine
-(`127.0.0.11`). Both UDP and TCP port 53 are allowed — TCP is needed
-for large DNS responses (DNSSEC, large zone replies).
+resolver. Restricting to the configured resolvers closes this without
+affecting normal operation. Every `nameserver` line in
+`/etc/resolv.conf` is read and validated, then rendered as an
+nftables anonymous set in the DNS rule. Reading every line — not
+just the first — keeps DNS working if the host configured a
+secondary and the primary fails mid-session. Detection is dynamic
+rather than hardcoded, so it works for both Docker Desktop
+(`192.168.x.x`) and Docker Engine (`127.0.0.11`). Both UDP and TCP
+port 53 are allowed — TCP is needed for large DNS responses (DNSSEC,
+large zone replies).
 
 ### SSH blanket rule removal
 

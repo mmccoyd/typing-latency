@@ -115,20 +115,32 @@ die() {
 # Phase 2 — Detect network
 # ============================================================
 
-# Detect the resolver from /etc/resolv.conf so the Phase 3/5 DNS rules
-# can pin to it (closes the DNS-tunneling vector). Works on Docker
-# Desktop (192.168.x.x) and Docker Engine (127.0.0.11) alike. Responses
-# ride the conntrack established/related rule.
-DNS_SERVER=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
-[ -n "$DNS_SERVER" ] \
+# Detect every resolver in /etc/resolv.conf so the Phase 3/5 DNS rules
+# can pin to all of them (closes the DNS-tunneling vector). Works on
+# Docker Desktop (192.168.x.x) and Docker Engine (127.0.0.11) alike.
+# Reading every `nameserver` line — not just the first — keeps DNS
+# working if the host configured a secondary and the primary fails
+# mid-session. Responses ride the conntrack established/related rule.
+DNS_SERVERS=()
+while read -r ns; do
+    validate_ipv4 "$ns" \
+        || die "Invalid nameserver IP from /etc/resolv.conf: $ns"
+    DNS_SERVERS+=("$ns")
+done < <(awk '/^nameserver/ {print $2}' /etc/resolv.conf)
+[ "${#DNS_SERVERS[@]}" -gt 0 ] \
     || die "Failed to detect DNS server from /etc/resolv.conf"
-validate_ipv4 "$DNS_SERVER" \
-    || die "Invalid DNS server IP: $DNS_SERVER"
-echo "DNS server detected as: $DNS_SERVER"
+# Render as an nftables anonymous set: `{ a, b }`. Single-element form
+# `{ a }` is also valid syntax, so no special case for the common
+# one-resolver host.
+DNS_SERVERS_SET="{ $(IFS=,; echo "${DNS_SERVERS[*]}") }"
+echo "DNS servers detected as: ${DNS_SERVERS[*]}"
 
 # Detect the host network. /24 derived from the default route covers
-# the host and the Docker bridge in a single rule.
-HOST_IP=$(ip route | grep default | cut -d" " -f3)
+# the host and the Docker bridge in a single rule. Parse `ip route`'s
+# JSON output rather than its text format — `ip -j` is structured and
+# stable across iproute2 versions, where `grep default | cut` depended
+# on the exact column layout.
+HOST_IP=$(ip -j route show default | jq -r '.[0].gateway // empty')
 [ -n "$HOST_IP" ] || die "Failed to detect host IP"
 validate_ipv4 "$HOST_IP" || die "Invalid host IP: $HOST_IP"
 HOST_NETWORK=$(to_slash24 "$HOST_IP")
@@ -165,8 +177,8 @@ table inet filter {
         ct state established,related accept
         oif "lo" accept
         ip daddr ${HOST_NETWORK} accept
-        ip daddr ${DNS_SERVER} udp dport 53 accept
-        ip daddr ${DNS_SERVER} tcp dport 53 accept
+        ip daddr ${DNS_SERVERS_SET} udp dport 53 accept
+        ip daddr ${DNS_SERVERS_SET} tcp dport 53 accept
         # bootstrap: removed in the Phase 5 final apply.
         tcp dport 443 accept
     }
@@ -357,8 +369,8 @@ table inet filter {
         ct state established,related accept
         oif "lo" accept
         ip daddr ${HOST_NETWORK} accept
-        ip daddr ${DNS_SERVER} udp dport 53 accept
-        ip daddr ${DNS_SERVER} tcp dport 53 accept
+        ip daddr ${DNS_SERVERS_SET} udp dport 53 accept
+        ip daddr ${DNS_SERVERS_SET} tcp dport 53 accept
         ip daddr @allowed-domains accept
         reject with icmpx type admin-prohibited
     }
