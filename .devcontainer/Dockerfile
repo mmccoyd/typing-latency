@@ -1,6 +1,12 @@
 # syntax=docker/dockerfile:1
 FROM debian:trixie-slim
 
+# Default shell for RUN: bash with -o pipefail so a piped step that
+# fails (curl | bash, gpg --dearmor, etc.) fails the build instead of
+# being masked by the final command's success. /bin/bash is in
+# trixie-slim's base layer; this only changes RUN's shell, not /bin/sh.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
 # Time zone
 ARG TZ
 ENV TZ="$TZ"
@@ -272,7 +278,7 @@ RUN git config --global core.pager delta && \
 # PyPI enforces wheel checksums, avoiding the pipe-to-shell
 # trust model of the astral.sh installer. --break-system-packages is required
 # (PEP 668) even for --user installs; safe in a container context.
-RUN pip3 install --user --break-system-packages uv==${UV_VERSION}
+RUN pip3 install --user --break-system-packages --no-cache-dir uv==${UV_VERSION}
 
 # Claude: Install (native installer, not npm). No checksum verification — the installer
 # content changes with each release, so the trust boundary is HTTPS to claude.ai.
