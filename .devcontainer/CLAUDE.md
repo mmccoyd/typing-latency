@@ -60,7 +60,7 @@ these docs need updating and suggest the change:
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
 | Git | git, gh, git-delta, git-absorb, gitlint (commit-msg hook) |
-| Docs | vale, harper-ls, harper-cli, ltex-ls-plus (prose linters) |
-| Shell linting | shellcheck, shfmt (pre-commit + Claude PostToolUse hooks) |
+| Docs | vale, harper-ls, ltex-ls-plus (prose linters) |
+| Shell + Dockerfile linting | shellcheck, shfmt, hadolint (pre-commit + Claude PostToolUse hooks) |
 | Editor | vim (default), Neovim, VSCode with clangd + CMake + Python + Vale extensions |
 | Network | nftables firewall, allowlist only egress |

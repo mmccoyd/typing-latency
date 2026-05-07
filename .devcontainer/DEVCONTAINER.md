@@ -105,11 +105,12 @@ both active in this container:
     working in this project.
     It currently registers a `PostToolUse` hook on
     `Edit | Write | MultiEdit`
-    that runs `.devcontainer/hooks/shell-lint-on-edit.sh` —
-    a `shfmt` plus `shellcheck` pass that surfaces findings
-    back to the model on exit code 2.
+    that runs `.devcontainer/hooks/lint-on-edit.sh` —
+    a dispatching wrapper that runs `shfmt` plus `shellcheck`
+    on `*.sh` files and `hadolint` on `Dockerfile*` files,
+    surfacing findings back to the model on exit code 2.
     Pairs with the git `pre-commit` hook at `.githooks/pre-commit`,
-    which runs the same checks against staged `*.sh` files.
+    which runs the same checks against the matching staged files.
 
 -   **Per-user, installed at container create:**
     `scripts/install-claude-hooks.sh` merges a `PreToolUse`

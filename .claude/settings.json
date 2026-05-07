@@ -70,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": ".devcontainer/hooks/shell-lint-on-edit.sh"
+            "command": ".devcontainer/hooks/lint-on-edit.sh"
           }
         ]
       }
