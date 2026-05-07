@@ -3,9 +3,6 @@
 # Invoked by devcontainer.json postCreateCommand; runs as user dev.
 set -euo pipefail
 
-# Hand /workspace-notes ownership to dev — Docker creates the volume root-owned.
-sudo /usr/local/bin/fix-notes-perms.sh
-
 # Wire the repo's .githooks/ directory as git's active hooks path.
 git config core.hooksPath .githooks
 

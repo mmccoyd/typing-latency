@@ -71,11 +71,21 @@ Git author/committer identity is forwarded from the host environment via
 `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`. Set these on your host before opening
 the dev container.
 
+## Companion mount ownership
+
+`/workspace-notes` and `/workspace-util` are pre-created in the image
+owned by `dev:dev`,
+so a fresh named volume inherits that ownership on first mount
+and a bind mount works whenever the host directory's uid is 1000
+(the common case on Linux).
+No runtime root chown is needed.
+For the rare uid-mismatch case,
+see `docs/COMPANION_MOUNTS_PERMS.md`.
+
 ## Life cycle commands
 
 - `postCreateCommand` — runs once when the container is first created.
-  `scripts/post-create.sh` runs the four steps in order:
-  `fix-notes-perms.sh` hands the `/workspace-notes` volume to user `dev`,
+  `scripts/post-create.sh` runs three steps in order:
   `git config core.hooksPath .githooks` wires up the repo's git hooks,
   `scripts/install-claude-hooks.sh` deploys the commit-subject hook from
   `hooks/` into `~/.claude/hooks/` and registers it in Claude Code's settings,
