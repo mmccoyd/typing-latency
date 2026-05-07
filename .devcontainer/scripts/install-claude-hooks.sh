@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install Claude Code hook entries into ~/.claude/settings.json.
-# Safe to run repeatedly for the settings 
+# Safe to run repeatedly for the settings
 # — merges rather than replaces existing settings.
 # Silently overwrites any existing hook, though preserves old timestamp.
 # Called from devcontainer.json postCreateCommand after workspace mounts.

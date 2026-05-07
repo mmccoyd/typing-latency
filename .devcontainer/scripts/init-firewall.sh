@@ -60,7 +60,7 @@ to_slash24() {
 DEGRADED_FILE="/run/container-degraded"
 mark_degraded() {
     echo "$1" >> "$DEGRADED_FILE"
-    chmod 666 "$DEGRADED_FILE" 2>/dev/null || true
+    chmod 666 "$DEGRADED_FILE" 2> /dev/null || true
 }
 
 # ============================================================
@@ -79,7 +79,7 @@ rm -f "$DEGRADED_FILE"
 
 cleanup_on_error() {
     echo "FATAL: Firewall setup failed — locking down all traffic." >&2
-    nft -f - <<'NFT' 2>/dev/null || true
+    nft -f - << 'NFT' 2> /dev/null || true
 table inet filter
 delete table inet filter
 table inet filter {
@@ -123,16 +123,19 @@ die() {
 # mid-session. Responses ride the conntrack established/related rule.
 DNS_SERVERS=()
 while read -r ns; do
-    validate_ipv4 "$ns" \
-        || die "Invalid nameserver IP from /etc/resolv.conf: $ns"
+    validate_ipv4 "$ns" ||
+        die "Invalid nameserver IP from /etc/resolv.conf: $ns"
     DNS_SERVERS+=("$ns")
 done < <(awk '/^nameserver/ {print $2}' /etc/resolv.conf)
-[ "${#DNS_SERVERS[@]}" -gt 0 ] \
-    || die "Failed to detect DNS server from /etc/resolv.conf"
+[ "${#DNS_SERVERS[@]}" -gt 0 ] ||
+    die "Failed to detect DNS server from /etc/resolv.conf"
 # Render as an nftables anonymous set: `{ a, b }`. Single-element form
 # `{ a }` is also valid syntax, so no special case for the common
 # one-resolver host.
-DNS_SERVERS_SET="{ $(IFS=,; echo "${DNS_SERVERS[*]}") }"
+DNS_SERVERS_SET="{ $(
+    IFS=,
+    echo "${DNS_SERVERS[*]}"
+) }"
 echo "DNS servers detected as: ${DNS_SERVERS[*]}"
 
 # Detect the host network. /24 derived from the default route covers
@@ -159,7 +162,7 @@ echo "Host network detected as: $HOST_NETWORK"
 # SSH outbound has no dedicated rule — git@github.com is reachable via
 # the GitHub /meta .git CIDRs added to the set in Phase 4. A blanket
 # port-22 rule would let SSH tunnel to arbitrary hosts.
-nft -f - <<NFT
+nft -f - << NFT
 table inet filter
 delete table inet filter
 table inet filter {
@@ -202,12 +205,12 @@ mkdir -p /var/cache/firewall
 chmod 700 /var/cache/firewall
 
 echo "Fetching GitHub IP ranges..."
-gh_ranges=$(curl -sf https://api.github.com/meta 2>/dev/null) || true
+gh_ranges=$(curl -sf https://api.github.com/meta 2> /dev/null) || true
 
 # Use the live response if it parses cleanly, else fall back to cache,
 # else fail. -f on curl ensures HTTP errors don't pass through as if
 # they were valid JSON.
-if [ -n "$gh_ranges" ] && echo "$gh_ranges" | jq -e '.web and .api and .git' >/dev/null 2>&1; then
+if [ -n "$gh_ranges" ] && echo "$gh_ranges" | jq -e '.web and .api and .git' > /dev/null 2>&1; then
     echo "$gh_ranges" > "$GITHUB_META_CACHE"
     echo "GitHub meta fetched successfully (cached)"
 elif [ -f "$GITHUB_META_CACHE" ]; then
@@ -215,7 +218,7 @@ elif [ -f "$GITHUB_META_CACHE" ]; then
     # missing new ones if the live API stays down for a long stretch.
     # > 90 days: refuse — too stale to trust as a fallback.
     # > 30 days: use, but surface in the degraded banner.
-    cache_age_days=$(( ($(date +%s) - $(stat -c %Y "$GITHUB_META_CACHE")) / 86400 ))
+    cache_age_days=$((($(date +%s) - $(stat -c %Y "$GITHUB_META_CACHE")) / 86400))
     if [ "$cache_age_days" -gt 90 ]; then
         die "GitHub /meta cache is $cache_age_days days old (> 90); refusing stale fallback"
     fi
@@ -234,8 +237,8 @@ fi
 # shrinks the input first.
 echo "Processing GitHub IPs..."
 while read -r cidr; do
-    validate_cidr "$cidr" \
-        || die "Invalid CIDR range from GitHub meta: $cidr"
+    validate_cidr "$cidr" ||
+        die "Invalid CIDR range from GitHub meta: $cidr"
     ALLOWED_CIDRS+=("$cidr")
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
@@ -243,8 +246,8 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # all parsed as empty arrays — truthy to `jq -e` above, so the schema
 # check let it through. Catch it now; otherwise the final ruleset would
 # omit GitHub ranges silently and break `git push` next session.
-[ "${#ALLOWED_CIDRS[@]}" -gt 0 ] \
-    || die "GitHub /meta yielded zero CIDRs — possible schema change"
+[ "${#ALLOWED_CIDRS[@]}" -gt 0 ] ||
+    die "GitHub /meta yielded zero CIDRs — possible schema change"
 
 ####
 # Per-domain allowlist: resolve each name and add the /24 of every
@@ -286,19 +289,19 @@ for domain in \
             for (i=1; i<=NF; i++) if ($i == "status:") {
                 gsub(",", "", $(i+1)); print $(i+1); exit
             }
-        }' <<<"$dig_output")
+        }' <<< "$dig_output")
         # Validate at the trust boundary (raw dig/awk output) so the
         # downstream /24 form is canonical by construction and doesn't
         # need re-checking after `to_slash24`. `sort -u` collapses
         # duplicate /24s up front so the per-domain log isn't noisy
         # when DNS returns several addresses in the same block (common
         # for CDN-fronted services).
-        ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' \
-                  | while read -r ip; do
-                        validate_ipv4 "$ip" \
-                            || die "Invalid IP from dig for $domain: $ip"
-                        to_slash24 "$ip"
-                    done | sort -u)
+        ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' |
+            while read -r ip; do
+                validate_ipv4 "$ip" ||
+                    die "Invalid IP from dig for $domain: $ip"
+                to_slash24 "$ip"
+            done | sort -u)
         [ -n "$ips" ] && break
         [ "$dig_status" = "NXDOMAIN" ] && break
         [ "$attempt" -lt 3 ] && sleep 1
@@ -339,14 +342,17 @@ done
 if [ "${#ALLOWED_CIDRS[@]}" -eq 0 ]; then
     elements_line=""
 else
-    elements_csv=$(IFS=,; echo "${ALLOWED_CIDRS[*]}")
+    elements_csv=$(
+        IFS=,
+        echo "${ALLOWED_CIDRS[*]}"
+    )
     elements_line="elements = { ${elements_csv} }"
 fi
 
 # Atomic apply of the final ruleset: drops bootstrap 443, adds the set
 # match, and leaves a reject default. If this apply fails, the ERR trap
 # fires and the failsafe lockdown takes over.
-nft -f - <<NFT
+nft -f - << NFT
 table inet filter
 delete table inet filter
 table inet filter {
@@ -389,7 +395,7 @@ echo "Verifying firewall rules..."
 # normally TCP-connects in milliseconds, so a drop here means the
 # allowlist actually denied it (vs. example.com, where DNS or upstream
 # trouble could mask a misconfigured firewall as a "pass").
-if timeout 5 bash -c "echo >/dev/tcp/8.8.8.8/443" 2>/dev/null; then
+if timeout 5 bash -c "echo >/dev/tcp/8.8.8.8/443" 2> /dev/null; then
     die "Firewall verification failed — TCP-connected to 8.8.8.8:443"
 fi
 echo "PASS: blocked TCP/443 to 8.8.8.8 as expected"
@@ -397,7 +403,7 @@ echo "PASS: blocked TCP/443 to 8.8.8.8 as expected"
 # Positive test (non-fatal): an allowlisted host should be reachable.
 # TCP-connect via /dev/tcp avoids consuming a GitHub API rate-limit
 # slot and tolerates transient CDN flakes.
-if timeout 5 bash -c "echo >/dev/tcp/github.com/443" 2>/dev/null; then
+if timeout 5 bash -c "echo >/dev/tcp/github.com/443" 2> /dev/null; then
     echo "PASS: able to reach github.com as expected"
 else
     echo "WARNING: Could not verify github.com connectivity (may be transient)"

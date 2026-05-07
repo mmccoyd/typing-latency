@@ -31,7 +31,7 @@ BASE_URL="https://raw.githubusercontent.com/drhsqlite/pikchr/${COMMIT}"
 INSTALL_DIR="${1:-/usr/local/bin}"
 
 # Idempotent: skip if pikchr is already on PATH (reruns outside Docker)
-if command -v pikchr &>/dev/null; then
+if command -v pikchr &> /dev/null; then
     echo "pikchr already installed: $(command -v pikchr)"
     exit 0
 fi
@@ -42,13 +42,13 @@ trap 'rm -rf "$BUILD_DIR"' EXIT
 echo "Building pikchr (commit ${COMMIT:0:12})..."
 
 # Fetch the three source files at the pinned commit
-curl -fsSL -o "${BUILD_DIR}/lemon.c"  "${BASE_URL}/lemon.c"
+curl -fsSL -o "${BUILD_DIR}/lemon.c" "${BASE_URL}/lemon.c"
 curl -fsSL -o "${BUILD_DIR}/lempar.c" "${BASE_URL}/lempar.c"
 curl -fsSL -o "${BUILD_DIR}/pikchr.y" "${BASE_URL}/pikchr.y"
 
 # Verify integrity against pinned hashes — fails the build on mismatch,
 # protecting against a force-moved tag, registry compromise, or MITM.
-cat > "${BUILD_DIR}/SHA256SUMS" <<'EOF'
+cat > "${BUILD_DIR}/SHA256SUMS" << 'EOF'
 3222fcab2fe125e7854f9665af58af4c7a0da20394cd058b90f7cf26708d0fe2  lemon.c
 d4f6ee3b4d439e42318ac9563d712c503cb68c0cb302e51616656ae53e80723b  lempar.c
 4b72e2a69d136af87cad4d93159b1e5dcf9c8b195818a871db1f8a3dbb762256  pikchr.y
