@@ -305,10 +305,16 @@ USER root
 
 # Firewall and notes permissions: Copy setup scripts (root-owned, sudo-allowed)
 COPY .devcontainer/scripts/init-firewall.sh .devcontainer/scripts/fix-notes-perms.sh /usr/local/bin/
+# `visudo -c` validates the final file at build time. Currently the
+# entries are static literals so a syntax error is unlikely, but a
+# future edit that introduces a build-arg or typo could break sudo
+# container-wide; failing the image build is preferable to shipping a
+# broken sudoers config.
 RUN chmod +x /usr/local/bin/init-firewall.sh /usr/local/bin/fix-notes-perms.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/fix-notes-perms.sh" >> /etc/sudoers.d/dev-firewall && \
-  chmod 0440 /etc/sudoers.d/dev-firewall
+  chmod 0440 /etc/sudoers.d/dev-firewall && \
+  visudo -c -f /etc/sudoers.d/dev-firewall
 
 ######
 USER dev
