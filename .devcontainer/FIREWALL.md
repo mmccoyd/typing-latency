@@ -47,7 +47,7 @@ ruleset stays live until replaced.
     `allowed-domains` set with the collected CIDRs, gates outbound on
     `ip daddr @allowed-domains accept`, and rejects everything else
     with `icmpx type admin-prohibited`.
-6.  **Verification** — negative test (`example.com` must be blocked,
+6.  **Verification** — negative test (`8.8.8.8:443` must be blocked,
     fatal) and positive test (`github.com:443` must be reachable, non-
     fatal warning only). On success the ERR trap is cleared.
 
@@ -176,8 +176,8 @@ All three should produce the same loopback-only ruleset.
 
 For an end-to-end check that exercises the real verification path
 rather than an injected failure,
-add `"example.com"` to the `for domain in` loop and rebuild.
-Phase 6's negative test will reach it,
-fire `die`,
-and apply the failsafe.
+add `"dns.google"` to the `for domain in` loop and rebuild.
+That brings `8.8.8.8` into the allowlist,
+so Phase 6's negative test connects, fires `die`,
+and applies the failsafe.
 Revert the change after the test.

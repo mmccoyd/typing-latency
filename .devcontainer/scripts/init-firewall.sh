@@ -29,14 +29,20 @@ IFS=$'\n\t'
 # Anything from DNS or `ip route` is sanity-checked before being fed
 # to nft — a malformed value would either fail the apply or, worse,
 # match unintended traffic.
+# Octet 0-255: the four alternatives carve up the range without
+# overlap. [1-9]?[0-9] also rejects leading-zero forms like "01" — not
+# a concern in practice since dig and GitHub /meta emit canonical IPs.
 validate_ipv4() {
-    [[ "$1" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
+    local oct='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+    [[ "$1" =~ ^${oct}\.${oct}\.${oct}\.${oct}$ ]]
 }
 
-# Match a literal IPv4 CIDR (a.b.c.d/n). Used on each entry from
-# GitHub's /meta API before adding it to the allowlist.
+# Match a literal IPv4 CIDR (a.b.c.d/n, n in 0-32). Used on each entry
+# from GitHub's /meta API before adding it to the allowlist.
 validate_cidr() {
-    [[ "$1" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/[0-9]{1,2}$ ]]
+    local oct='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+    local pfx='(3[0-2]|[12]?[0-9])'
+    [[ "$1" =~ ^${oct}\.${oct}\.${oct}\.${oct}/${pfx}$ ]]
 }
 
 # Collapse an IPv4 address to its /24 block, e.g. 1.2.3.4 → 1.2.3.0/24.
@@ -193,7 +199,18 @@ if [ -n "$gh_ranges" ] && echo "$gh_ranges" | jq -e '.web and .api and .git' >/d
     echo "$gh_ranges" > "$GITHUB_META_CACHE"
     echo "GitHub meta fetched successfully (cached)"
 elif [ -f "$GITHUB_META_CACHE" ]; then
-    echo "WARNING: GitHub API request failed, using cached data"
+    # Cache age guards against silently allowlisting retired ranges and
+    # missing new ones if the live API stays down for a long stretch.
+    # > 90 days: refuse — too stale to trust as a fallback.
+    # > 30 days: use, but surface in the degraded banner.
+    cache_age_days=$(( ($(date +%s) - $(stat -c %Y "$GITHUB_META_CACHE")) / 86400 ))
+    if [ "$cache_age_days" -gt 90 ]; then
+        die "GitHub /meta cache is $cache_age_days days old (> 90); refusing stale fallback"
+    fi
+    echo "WARNING: GitHub API request failed, using cached data ($cache_age_days days old)"
+    if [ "$cache_age_days" -gt 30 ]; then
+        mark_degraded "firewall WARN: GitHub /meta cache is $cache_age_days days old (> 30, < 90)"
+    fi
     gh_ranges=$(cat "$GITHUB_META_CACHE")
 else
     die "Failed to fetch GitHub IP ranges and no cache available"
@@ -209,6 +226,13 @@ while read -r cidr; do
         || die "Invalid CIDR range from GitHub meta: $cidr"
     ALLOWED_CIDRS+=("$cidr")
 done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
+
+# Healthy /meta yields hundreds of CIDRs. Zero here means .web/.api/.git
+# all parsed as empty arrays — truthy to `jq -e` above, so the schema
+# check let it through. Catch it now; otherwise the final ruleset would
+# omit GitHub ranges silently and break `git push` next session.
+[ "${#ALLOWED_CIDRS[@]}" -gt 0 ] \
+    || die "GitHub /meta yielded zero CIDRs — possible schema change"
 
 ####
 # Per-domain allowlist: resolve each name and add the /24 of every
@@ -251,11 +275,18 @@ for domain in \
                 gsub(",", "", $(i+1)); print $(i+1); exit
             }
         }' <<<"$dig_output")
-        # `sort -u` collapses duplicate /24s up front so the per-domain
-        # log isn't noisy when DNS returns several addresses in the same
-        # block (common for CDN-fronted services).
+        # Validate at the trust boundary (raw dig/awk output) so the
+        # downstream /24 form is canonical by construction and doesn't
+        # need re-checking after `to_slash24`. `sort -u` collapses
+        # duplicate /24s up front so the per-domain log isn't noisy
+        # when DNS returns several addresses in the same block (common
+        # for CDN-fronted services).
         ips=$(echo "$dig_output" | awk '$4 == "A" {print $5}' \
-                  | while read -r ip; do to_slash24 "$ip"; done | sort -u)
+                  | while read -r ip; do
+                        validate_ipv4 "$ip" \
+                            || die "Invalid IP from dig for $domain: $ip"
+                        to_slash24 "$ip"
+                    done | sort -u)
         [ -n "$ips" ] && break
         [ "$dig_status" = "NXDOMAIN" ] && break
         [ "$attempt" -lt 3 ] && sleep 1
@@ -276,10 +307,10 @@ for domain in \
         continue
     fi
 
+    # Add the collected /24s for this domain to the allowlist.
+    # Each /24 is canonical by construction (validated as IPv4 upstream
+    # at the dig/awk boundary, then transformed by to_slash24).
     while read -r cidr; do
-        # /24 already canonical; validate the address part before adding.
-        validate_cidr "$cidr" \
-            || die "Invalid CIDR from DNS for $domain: $cidr"
         echo "Adding $cidr for $domain"
         ALLOWED_CIDRS+=("$cidr")
     done < <(echo "$ips")
@@ -341,12 +372,15 @@ NFT
 echo "Firewall configuration complete"
 echo "Verifying firewall rules..."
 
-# Negative test (fatal): a non-allowlisted domain must be unreachable.
-# If example.com responds, the firewall is misconfigured.
-if curl --connect-timeout 5 https://example.com >/dev/null 2>&1; then
-    die "Firewall verification failed — was able to reach https://example.com"
+# Negative test (fatal): a non-allowlisted IP must be unreachable.
+# Literal IP skips DNS — tests the firewall, not the resolver. 8.8.8.8
+# normally TCP-connects in milliseconds, so a drop here means the
+# allowlist actually denied it (vs. example.com, where DNS or upstream
+# trouble could mask a misconfigured firewall as a "pass").
+if timeout 5 bash -c "echo >/dev/tcp/8.8.8.8/443" 2>/dev/null; then
+    die "Firewall verification failed — TCP-connected to 8.8.8.8:443"
 fi
-echo "PASS: blocked traffic to example.com as expected"
+echo "PASS: blocked TCP/443 to 8.8.8.8 as expected"
 
 # Positive test (non-fatal): an allowlisted host should be reachable.
 # TCP-connect via /dev/tcp avoids consuming a GitHub API rate-limit

@@ -171,7 +171,7 @@ would consume.
 allowed domains are reachable) now uses a TCP connect test via
 `/dev/tcp` instead of a full `curl` to `api.github.com/zen`, and is
 non-fatal (warning instead of `exit 1`). The negative test
-(example.com must be unreachable) remains fatal.
+(`8.8.8.8:443` must be unreachable) remains fatal.
 
 **Why the original used curl:** Simple and intuitive — if `curl` to
 GitHub works, the firewall is correctly allowing traffic.
