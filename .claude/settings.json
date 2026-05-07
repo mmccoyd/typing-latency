@@ -62,5 +62,18 @@
       "Bash(awk 'length > 72 {print NR\": \"length\" chars\"}' /tmp/commit-msg-draft)",
       "Bash(awk 'NR==1 {print \"subject \"length\" chars\"}' /tmp/commit-msg-draft)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".devcontainer/hooks/shell-lint-on-edit.sh"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -94,3 +94,33 @@ see `docs/COMPANION_MOUNTS_PERMS.md`.
   `sudo /usr/local/bin/init-firewall.sh` rebuilds the nftables allowlist (see `FIREWALL.md`).
 - `waitFor: postStartCommand` — VS Code waits for the firewall to be up before
   marking the container ready.
+
+## Claude Code hooks
+
+Claude Code reads hooks from two layers,
+both active in this container:
+
+-   **Project-committed:** `/workspace/.claude/settings.json`
+    is checked into the repo and applies to any agent
+    working in this project.
+    It currently registers a `PostToolUse` hook on
+    `Edit | Write | MultiEdit`
+    that runs `.devcontainer/hooks/shell-lint-on-edit.sh` —
+    a `shfmt` plus `shellcheck` pass that surfaces findings
+    back to the model on exit code 2.
+    Pairs with the git `pre-commit` hook at `.githooks/pre-commit`,
+    which runs the same checks against staged `*.sh` files.
+
+-   **Per-user, installed at container create:**
+    `scripts/install-claude-hooks.sh` merges a `PreToolUse`
+    `commit-subject` hook into `~/.claude/settings.json`.
+    Per-user because the target file lives in the
+    `claude-code-config-*` named volume,
+    not the workspace.
+    The hook script lives at `.devcontainer/hooks/check-commit-subject.sh`.
+
+The split is deliberate:
+project-committed for things every agent in this repo should run
+(shell lint),
+per-user for behavior that lives with the dev's Claude Code config
+(commit-subject prompts).

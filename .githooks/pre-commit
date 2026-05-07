@@ -1,0 +1,50 @@
+#!/bin/bash
+# Pre-commit: shfmt + shellcheck on staged *.sh files (any path).
+# Wired via core.hooksPath=.githooks (set by post-create.sh).
+# Skips gracefully if either tool isn't on PATH so host-side commits
+# still work outside the dev container — see dev_docs/host_tools.md.
+set -euo pipefail
+
+# Collect staged .sh paths (added/modified/renamed/copied; not deleted).
+mapfile -t files < <(
+    git diff --cached --name-only --diff-filter=ACMR | grep '\.sh$' || true
+)
+[ "${#files[@]}" -eq 0 ] && exit 0
+
+# Tool presence gate — both required; bail with a hint, not an error,
+# so a host-side commit doesn't get blocked by missing tools.
+for tool in shfmt shellcheck; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "pre-commit: $tool not on PATH; skipping shell lint" >&2
+        echo "  see dev_docs/host_tools.md for host install" >&2
+        exit 0
+    fi
+done
+
+failed=0
+for f in "${files[@]}"; do
+    # Skip files removed from the worktree but still staged.
+    [ -f "$f" ] || continue
+
+    # shfmt: -d prints the diff and exits non-zero on any change.
+    # Flags must match dev_docs/editor_vscode.md.
+    if ! shfmt -d -i 4 -ci -sr "$f"; then
+        echo "pre-commit: shfmt would change $f" >&2
+        echo "  fix: shfmt -i 4 -ci -sr -w $f" >&2
+        failed=1
+    fi
+
+    # Lint at shellcheck's default (style) level. The existing scripts
+    # pass at this level, so anything new that fires is a real
+    # regression. SC2166 (warning) and SC2086 (info) sit below -S error
+    # and would silently slip through at the looser bar. Phrase the
+    # comment to avoid a leading "# shellcheck" inline-directive prefix.
+    if ! shellcheck "$f"; then
+        failed=1
+    fi
+done
+
+if [ "$failed" -ne 0 ]; then
+    echo "pre-commit: shell lint failed; address above before committing" >&2
+    exit 1
+fi
