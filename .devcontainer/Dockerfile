@@ -322,6 +322,12 @@ RUN date -Iseconds > /home/dev/.container-build-date
 # Build deps live in the OS-packages block above. NO_GETTEXT skips
 # translations; NO_TCLTK skips gitk/git-gui. The `version` file seeds
 # GIT-VERSION-GEN so the binary reports the pinned tag without a .git/ tree.
+#
+# prefix is baked into the binary at compile time (drives sysconfdir for
+# `git config --system`, libexec, share paths). Build with the runtime
+# prefix `/usr/local` and stage the install tree under DESTDIR=/tmp/git-out
+# so the root step below can copy it into place without the binary holding
+# a dangling reference to /tmp/git-out after that directory is removed.
 RUN mkdir -p /tmp/git-src /tmp/git-out && \
     wget -O /tmp/git.tar.gz "https://github.com/git/git/archive/${GIT_COMMIT}.tar.gz" && \
     echo "${GIT_TARBALL_SHA256}  /tmp/git.tar.gz" | sha256sum -c && \
@@ -329,7 +335,8 @@ RUN mkdir -p /tmp/git-src /tmp/git-out && \
     rm /tmp/git.tar.gz && \
     cd /tmp/git-src && \
     echo "${GIT_VERSION}" > version && \
-    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 prefix=/tmp/git-out all install && \
+    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 \
+        prefix=/usr/local DESTDIR=/tmp/git-out all install && \
     cd / && rm -rf /tmp/git-src
 
 # ── Project-specific: pikchr docs CLI ────────────────────────────────────────
@@ -391,11 +398,13 @@ RUN uv tool install gitlint-core
 ######
 USER root
 
-# Git: Install the dev-built tree system-wide. Build ran as `dev` above; this
-# step is a trusted merge-copy of /tmp/git-out into /usr/local/ — no
-# compilation, no path collisions with earlier installs (git lays down bin/git
-# and friends, libexec/git-core/, share/git-core/, share/gitweb/).
-RUN cp -a /tmp/git-out/. /usr/local/ && rm -rf /tmp/git-out && \
+# Git: Install the dev-built tree system-wide. Build ran as `dev` above with
+# prefix=/usr/local DESTDIR=/tmp/git-out, so the staged tree mirrors the
+# final layout under /tmp/git-out/usr/local/. This step is a trusted
+# merge-copy — no compilation, no path collisions with earlier installs
+# (git lays down bin/git and friends, libexec/git-core/, share/git-core/,
+# share/gitweb/).
+RUN cp -a /tmp/git-out/usr/local/. /usr/local/ && rm -rf /tmp/git-out && \
     /usr/local/bin/git --version
 
 # Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
