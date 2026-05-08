@@ -110,11 +110,14 @@ see `docs/COMPANION_MOUNTS_PERMS.md`.
 ## Life cycle commands
 
 - `postCreateCommand` — runs once when the container is first created.
-  `scripts/post-create.sh` runs three steps in order:
+  `scripts/post-create.sh` runs four steps in order:
   `git config core.hooksPath .githooks` wires up the repo's git hooks,
   `scripts/install-claude-hooks.sh` deploys the commit-subject hook from
   `hooks/` into `~/.claude/hooks/` and registers it in Claude Code's settings,
-  and `vale sync` downloads the prose-linter style packages configured in `.vale.ini`.
+  `vale sync` downloads the prose-linter style packages configured in `.vale.ini`,
+  and `uv sync --frozen` builds `/workspace/.venv` from `uv.lock` so the Ruff
+  and Python extensions find the interpreter on first activation (cache
+  pre-warmed at image-build time, so this runs offline).
 - `postStartCommand` — runs on every container start:
   `sudo /usr/local/bin/init-firewall.sh` rebuilds the nftables allowlist (see `FIREWALL.md`).
 - `waitFor: postStartCommand` — VS Code waits for the firewall to be up before
