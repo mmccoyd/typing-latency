@@ -18,8 +18,9 @@
         "anthropic.claude-code",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-python.black-formatter", // VS Code may warn; ID is correct
-        // Project-specific: C++ development
+        // Python: formatter and linter; reads [tool.ruff*]
+        "charliermarsh.ruff",
+        // C++ development
         "llvm-vs-code-extensions.vscode-clangd",
         "ms-vscode.cmake-tools",
         // Documentation: prose linter (uses docs/.vale.ini)
@@ -37,7 +38,7 @@
 
         // Python
         "[python]": {
-          "editor.defaultFormatter": "ms-python.black-formatter"
+          "editor.defaultFormatter": "charliermarsh.ruff"
         },
 
         // Terminal

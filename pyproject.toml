@@ -147,7 +147,7 @@ select = [
     "TRY", # exception anti patterns
 ]
 ignore = [
-    # Rules overlapping with black/ruff formatting
+    # Rules overlapping with ruff formatting
     "W191", # tab-indentation
     "E111", # indentation is not a multiple of four
     "E114", # indentation is not a multiple of four (comment)

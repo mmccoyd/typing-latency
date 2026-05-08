@@ -15,7 +15,7 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - Claude Code is installed via the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), not `npm install -g`
 - C++ toolchain added: `clang`, `clangd`, `cmake`, `ninja`, `gdb`, `lldb`, `valgrind`, `ccache`, `bear`
 - Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap
-- VSCode extensions configured for clangd, CMake Tools, and Python/Pylance/Black
+- VSCode extensions configured for clangd, CMake Tools, and Python/Pylance/Ruff
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
 
