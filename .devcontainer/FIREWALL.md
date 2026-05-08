@@ -36,8 +36,12 @@ ruleset stays live until replaced.
     Both are validated as IPv4 literals.
 3.  **Bootstrap ruleset applied** — atomic apply of the standard chain
     skeleton (loopback, conntrack, host network, DNS accepts) plus a
-    temporary `tcp dport 443 accept` so the next phase can fetch
-    GitHub `/meta` and resolve domains over HTTPS.
+    temporary `tcp dport 443` rule so the next phase can fetch GitHub
+    `/meta` and resolve domains over HTTPS. On non-first-start the
+    rule is narrowed to the cached GitHub CIDRs in
+    `/var/cache/firewall/github-meta.json`; first-start with no
+    cache uses an unrestricted `tcp dport 443 accept` and records
+    the gap in `/run/container-degraded`.
 4.  **Allowlist built** — GitHub CIDRs from the `/meta` API (with
     cache fallback) are aggregated, then each domain in the per-domain
     list is resolved with `dig` and the /24 of every returned address
@@ -90,10 +94,17 @@ git remotes are needed.
 
 GitHub is handled separately: IP ranges are fetched from
 `https://api.github.com/meta` (`.web`, `.api`, `.git` ranges) and
-added as CIDRs via `aggregate`. A cache at
-`/var/cache/firewall/github-meta.json` is used if the API is
-unreachable (for example, rate limited). The cache directory is root-
-only (`chmod 700`) so unprivileged users can't pre-plant data that a
+added as CIDRs via `aggregate`. The cache at
+`/var/cache/firewall/github-meta.json` plays two roles. As a
+fallback, it provides the CIDR list when the live fetch fails (rate
+limit, network blip), with a refuse-if-older-than-90-days /
+warn-if-older-than-30-days band. As a bootstrap narrowing source,
+it's read at the top of Phase 3 so the bootstrap `tcp dport 443`
+rule can be restricted to GitHub destinations only — without it
+(first-start, or after a failed run wiped the cache), the bootstrap
+window opens 443 to any IP and a `firewall WARN` line lands in
+`/run/container-degraded`. The cache directory is root-only
+(`chmod 700`) so unprivileged users can't pre-plant data that a
 future run would pick up.
 
 **Omitted: `update.code.visualstudio.com`** — present in the Anthropic
@@ -145,6 +156,10 @@ run the script directly and inspect the marker file:
 sudo bash .devcontainer/scripts/init-firewall.sh
 cat /run/container-degraded   # empty on a fully clean run
 ```
+
+Mid-session re-runs reuse the cached GitHub CIDRs from the previous
+run, so the Phase 3 bootstrap stays narrowed to GitHub during the
+re-fetch window — the same posture as a normal container start.
 
 ## Verifying fail-closed behavior
 

@@ -188,9 +188,12 @@ and will work once the CDN stabilizes.
 
 ### Bootstrap HTTPS rule
 
-**What changed:** A temporary `tcp dport 443 accept` rule is included
-in the Phase 3 bootstrap ruleset and dropped in the Phase 5 final
-ruleset.
+**What changed:** A temporary `tcp dport 443` rule is included in the
+Phase 3 bootstrap ruleset and dropped in the Phase 5 final ruleset.
+On non-first-start the rule is narrowed via a `bootstrap-gh` named
+set to the GitHub CIDRs cached from the previous run; first-start
+with no cache falls back to an unrestricted `tcp dport 443 accept`
+and records the gap in `/run/container-degraded`.
 
 **Why this is needed:** With chains defaulting to `policy drop`, the
 script itself can't reach the GitHub API or resolve domains over
@@ -198,6 +201,21 @@ HTTPS without temporary outbound access. The bootstrap apply opens
 443 for the fetch window; the final apply replaces it with the
 allowed-domains set match. The window is small and runs during
 `postStartCommand` before user code executes.
+
+**Why narrow it with the cache:** Phase 4's only outbound HTTPS
+request is `curl https://api.github.com/meta` — the per-domain digs
+ride the DNS rules above, and the per-domain endpoints themselves
+(`pypi.org`, `sentry.io`, and so on) aren't contacted until runtime
+after Phase 5 has added their `/24` blocks to `allowed-domains`. So GitHub is
+the only 443 destination the bootstrap window strictly needs. On a
+non-first-start the previous run already cached those CIDRs, so the
+bootstrap can grant 443 to them only and deny everything else for
+the few seconds Phase 4 runs. That closes the
+"bootstrap-window 443 wide-open" exposure for the high-frequency
+case (every container restart) at the cost of a few extra lines in
+Phase 3 and a `bootstrap-gh` named set. First-start has no cache
+yet, so it keeps the original wide-open behavior; the gap is
+visible via `mark_degraded` rather than silent.
 
 ### DNS restriction to configured resolver
 

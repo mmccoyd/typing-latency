@@ -154,18 +154,69 @@ echo "Host network detected as: $HOST_NETWORK"
 # ============================================================
 
 # Apply the bootstrap ruleset: the standard chain skeleton (loopback,
-# conntrack, host network, DNS accepts) plus a temporary tcp/443 accept
+# conntrack, host network, DNS accepts) plus a temporary tcp/443 rule
 # so Phase 4 can fetch GitHub /meta and dig the per-domain allowlist.
-# The Phase 5 final apply drops the 443 line and gates outbound on the
-# allowed-domains set instead.
+# The Phase 5 final apply drops the bootstrap 443 rule and gates
+# outbound on the allowed-domains set instead.
 #
 # SSH outbound has no dedicated rule — git@github.com is reachable via
 # the GitHub /meta .git CIDRs added to the set in Phase 4. A blanket
 # port-22 rule would let SSH tunnel to arbitrary hosts.
+#
+# Cache-restricted bootstrap: on non-first-start, the previous run's
+# /var/cache/firewall/github-meta.json holds the GitHub CIDRs that
+# Phase 4's curl needs, so the bootstrap 443 rule is narrowed to those
+# CIDRs only. Per-domain digs ride the DNS rules above and don't need
+# 443 in the bootstrap. First-start (no cache) falls back to wide-open
+# 443 for the fetch window, with mark_degraded surfacing the gap. The
+# cache directory itself is root-only (chmod 700) so an unprivileged
+# process can't pre-plant data the bootstrap would consume.
+GITHUB_META_CACHE="/var/cache/firewall/github-meta.json"
+mkdir -p /var/cache/firewall
+chmod 700 /var/cache/firewall
+
+# Read the cache if it exists and parses. A malformed cache is treated
+# as "no cache" so a corrupted file doesn't brick the bootstrap — the
+# fallback path stays available and Phase 4 will overwrite it on the
+# next successful live fetch.
+BOOTSTRAP_GH_CIDRS=()
+if [ -f "$GITHUB_META_CACHE" ] &&
+    jq -e '.web and .api and .git' < "$GITHUB_META_CACHE" > /dev/null 2>&1; then
+    while read -r cidr; do
+        validate_cidr "$cidr" ||
+            die "Invalid CIDR in cached GitHub meta: $cidr"
+        BOOTSTRAP_GH_CIDRS+=("$cidr")
+    done < <(jq -r '(.web + .api + .git)[]' < "$GITHUB_META_CACHE" |
+        aggregate -q)
+fi
+
+# Build the bootstrap-443 rule fragments. Restricted form uses a named
+# set with flags interval so mixed-prefix GitHub CIDRs (/20, /24, ...)
+# can coexist; wide-open form keeps the legacy unrestricted rule.
+if [ "${#BOOTSTRAP_GH_CIDRS[@]}" -gt 0 ]; then
+    bootstrap_gh_csv=$(
+        IFS=,
+        echo "${BOOTSTRAP_GH_CIDRS[*]}"
+    )
+    bootstrap_set_decl="set bootstrap-gh {
+        type ipv4_addr
+        flags interval
+        elements = { ${bootstrap_gh_csv} }
+    }"
+    bootstrap_443_rule="tcp dport 443 ip daddr @bootstrap-gh accept"
+    echo "Bootstrap 443 restricted to ${#BOOTSTRAP_GH_CIDRS[@]} cached GitHub CIDRs"
+else
+    bootstrap_set_decl=""
+    bootstrap_443_rule="tcp dport 443 accept"
+    mark_degraded "firewall WARN: no GitHub /meta cache; bootstrap 443 was wide-open during the Phase 4 fetch window"
+    echo "No GitHub /meta cache; bootstrap 443 wide-open for the fetch window"
+fi
+
 nft -f - << NFT
 table inet filter
 delete table inet filter
 table inet filter {
+    ${bootstrap_set_decl}
     chain input {
         type filter hook input priority filter; policy drop;
         ct state established,related accept
@@ -182,8 +233,9 @@ table inet filter {
         ip daddr ${HOST_NETWORK} accept
         ip daddr ${DNS_SERVERS_SET} udp dport 53 accept
         ip daddr ${DNS_SERVERS_SET} tcp dport 53 accept
-        # bootstrap: removed in the Phase 5 final apply.
-        tcp dport 443 accept
+        # bootstrap 443: removed in the Phase 5 final apply. Restricted
+        # to cached GitHub CIDRs when available; wide-open otherwise.
+        ${bootstrap_443_rule}
     }
 }
 NFT
@@ -198,12 +250,8 @@ ALLOWED_CIDRS=()
 
 ####
 # GitHub IP ranges, fetched from the /meta API with cache fallback.
-# Cache lives in a root-only directory so unprivileged users can't
-# pre-plant data that a future run would pick up.
-GITHUB_META_CACHE="/var/cache/firewall/github-meta.json"
-mkdir -p /var/cache/firewall
-chmod 700 /var/cache/firewall
-
+# GITHUB_META_CACHE and the cache directory are set up in Phase 3 so
+# the bootstrap can read the cache to narrow its 443 rule.
 echo "Fetching GitHub IP ranges..."
 gh_ranges=$(curl -sf https://api.github.com/meta 2> /dev/null) || true
 
