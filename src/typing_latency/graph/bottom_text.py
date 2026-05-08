@@ -14,7 +14,9 @@ from typing_latency import trial as m_trial
 _NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
 
 
-def _prefixed_user_note(context_user: context.User | None, key: _NoteKey) -> str:
+def _prefixed_user_note(
+    context_user: context.User | None, key: _NoteKey
+) -> str:
     """Return user note prefixed with a pipe if it exists."""
     if context_user is None:
         return ''
@@ -71,7 +73,9 @@ def create_text_chart(trial: m_trial.Trial) -> alt.Chart:
 
     # Data: line 4
     uptime = f'{static["uptime"]}' if static is not None else '---'
-    cores = f'{static["cpus_logical"] or "---"}' if static is not None else '---'
+    cores = (
+        f'{static["cpus_logical"] or "---"}' if static is not None else '---'
+    )
     cpu_ghz = (
         f'@ {dynamic["cpu_freq"]["max"] / 1000.0:.1f} GHz' if dynamic else '---'
     )
