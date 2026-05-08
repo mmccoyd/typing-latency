@@ -54,13 +54,17 @@ to_slash24() {
 
 # Append a one-line degradation note to /run/container-degraded so the
 # zsh login banner can surface it. Path is shared with any future start-up
-# script that needs to flag non-fatal degradation; chmod 666 keeps it
-# writable by non-root appenders. tmpfs — cleared each container restart,
-# and reset at the top of this script for re-runs mid-session.
+# script that needs to flag non-fatal degradation. tmpfs — cleared each
+# container restart, and reset at the top of this script for re-runs
+# mid-session. chmod 644: every writer today (this script, its trap)
+# runs as root, so world-write would just be a noise/spoofing surface
+# any process running as `dev` could exploit to plant misleading banner
+# lines. When a non-root appender actually lands, widen back to 664
+# (with a shared group) or 666 at that point — not preemptively.
 DEGRADED_FILE="/run/container-degraded"
 mark_degraded() {
     echo "$1" >> "$DEGRADED_FILE"
-    chmod 666 "$DEGRADED_FILE" 2> /dev/null || true
+    chmod 644 "$DEGRADED_FILE" 2> /dev/null || true
 }
 
 # ============================================================
@@ -79,7 +83,12 @@ rm -f "$DEGRADED_FILE"
 
 cleanup_on_error() {
     echo "FATAL: Firewall setup failed — locking down all traffic." >&2
-    nft -f - << 'NFT' 2> /dev/null || true
+    # Let nft errors reach stderr so a failsafe-apply failure (kernel
+    # module gap, table-ownership conflict, missing nft binary) is
+    # visible rather than silent — otherwise the previous (likely
+    # bootstrap) ruleset would stay live and the trap would look
+    # successful. `|| true` still guards against a recursive trap loop.
+    nft -f - << 'NFT' || true
 table inet filter
 delete table inet filter
 table inet filter {
@@ -327,10 +336,10 @@ for domain in \
     # NXDOMAIN, so the status string is the only signal.
     #
     # Retry up to 3 times with 1 s backoff to absorb the cold-resolver
-    # race seen on container restart. Early-exit on success or NXDOMAIN
-    # — retrying a terminal "name doesn't exist" answer just delays
-    # startup. Only SERVFAIL/timeout/empty fall through to the next
-    # attempt.
+    # race seen on container restart. Early-exit on success or any
+    # terminal answer — NXDOMAIN ("name doesn't exist") and NOERROR
+    # with an empty A-record set (structural, almost always AAAA-only).
+    # Only SERVFAIL/timeout fall through to the next attempt.
     for attempt in 1 2 3; do
         dig_output=$(dig +noall +comments +answer A "$domain")
         dig_status=$(awk '/->>HEADER<<-/ {
@@ -352,17 +361,26 @@ for domain in \
             done | sort -u)
         [ -n "$ips" ] && break
         [ "$dig_status" = "NXDOMAIN" ] && break
+        # NOERROR + empty answer: the resolver authoritatively returned
+        # no A records. Retrying won't change a structural fact, so
+        # break out and let the post-loop dispatch report it.
+        [ "$dig_status" = "NOERROR" ] && break
         [ "$attempt" -lt 3 ] && sleep 1
     done
     if [ -z "$ips" ]; then
         # Log at split severity so allowlist rot stands out from a flake.
-        # Severity surfaces in the zsh banner so allowlist rot
-        # (NXDOMAIN) stands out from a transient flake. Both keep the
-        # container running — the affected service is unreachable for
-        # this session but everything else still works.
+        # Severity surfaces in the zsh banner so structural failures —
+        # NXDOMAIN (name truly absent) and NOERROR-empty (almost always
+        # AAAA-only, which this IPv4-only script can't allowlist) —
+        # stand out from a transient flake. All three keep the container
+        # running — the affected service is unreachable for this session
+        # but everything else still works.
         if [ "$dig_status" = "NXDOMAIN" ]; then
             echo "ERROR: NXDOMAIN for $domain — bad allowlist entry, skipping"
             mark_degraded "firewall ERROR: NXDOMAIN for $domain (bad allowlist entry — remove or fix)"
+        elif [ "$dig_status" = "NOERROR" ]; then
+            echo "ERROR: no A record for $domain (likely AAAA-only) — skipping"
+            mark_degraded "firewall ERROR: no A record for $domain (likely AAAA-only — IPv4-only script can't allowlist)"
         else
             echo "WARN: Failed to resolve $domain after 3 attempts (status=${dig_status:-none}), skipping"
             mark_degraded "firewall WARN: failed to resolve $domain after 3 attempts (transient, status=${dig_status:-none})"
@@ -450,11 +468,21 @@ echo "PASS: blocked TCP/443 to 8.8.8.8 as expected"
 
 # Positive test (non-fatal): an allowlisted host should be reachable.
 # TCP-connect via /dev/tcp avoids consuming a GitHub API rate-limit
-# slot and tolerates transient CDN flakes.
-if timeout 5 bash -c "echo >/dev/tcp/github.com/443" 2> /dev/null; then
-    echo "PASS: able to reach github.com as expected"
+# slot and tolerates transient CDN flakes. Resolve up front and feed
+# the literal IP to the connect test so a DNS hiccup at verification
+# time produces a DNS-specific WARNING instead of looking like a
+# firewall block. `dig +short` returns plain IP lines (CNAMEs first
+# if any), so filter to IP-shaped lines and take the first; `|| true`
+# keeps a non-zero dig from tripping set -e while the trap is still
+# armed (cleared a few lines down).
+gh_ip=$(dig +short A github.com 2> /dev/null |
+    awk '/^([0-9]+\.){3}[0-9]+$/ {print; exit}') || true
+if [ -z "$gh_ip" ] || ! validate_ipv4 "$gh_ip"; then
+    echo "WARNING: Could not resolve github.com for verification (DNS flake?)"
+elif timeout 5 bash -c "echo >/dev/tcp/${gh_ip}/443" 2> /dev/null; then
+    echo "PASS: able to reach github.com (${gh_ip}) as expected"
 else
-    echo "WARNING: Could not verify github.com connectivity (may be transient)"
+    echo "WARNING: Could not TCP-connect to github.com at ${gh_ip} (may be transient)"
 fi
 
 # Done — clear the ERR trap so any later non-zero exit (none expected)

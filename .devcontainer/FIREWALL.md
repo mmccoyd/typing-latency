@@ -139,11 +139,17 @@ The marker line tags the failure by severity:
     — the name doesn't exist in DNS, so it won't self-heal across
     restarts. Remove or fix the entry in the `for domain in` loop
     in `init-firewall.sh`.
+-   `firewall ERROR: no A record for <domain> (likely AAAA-only —
+    IPv4-only script can't allowlist)` — the resolver answered
+    NOERROR but returned no A records. Almost always means the
+    domain is AAAA-only. The script's IPv4-only posture means the
+    entry can't be allowlisted as-is; either drop it from the loop,
+    front it with a proxy that has an A record, or pin a literal IP.
 -   `firewall WARN: failed to resolve <domain> after 3 attempts
-    (transient, status=...)` — SERVFAIL, timeout, or no A record
-    returned on three back-to-back tries with 1 s backoff. The retry
-    loop absorbs the cold-resolver race common at container start, so
-    seeing the WARN means the resolver was unhappy for ~2 s straight.
+    (transient, status=...)` — SERVFAIL or timeout on three
+    back-to-back tries with 1 s backoff. The retry loop absorbs the
+    cold-resolver race common at container start, so seeing the WARN
+    means the resolver was unhappy for ~2 s straight.
     Usually still a flake that self-heals on the next container
     restart. If the same domain keeps appearing across restarts,
     treat it as semi-permanent and investigate the resolver, the
