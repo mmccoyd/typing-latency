@@ -22,6 +22,11 @@ ARG GIT_VERSION=2.51.0
 ARG GIT_COMMIT=c44beea485f0f2feaf460e2ac87fdd5608d63cf0
 ARG GIT_TARBALL_SHA256=a49ab9dd92d8be18f3fd88b6929ada799eb285219db9192ca9277fe666731398
 ARG GIT_DELTA_VERSION=0.18.2
+ARG LLVM_VERSION=22
+# pikchr is pinned by COMMIT SHA + per-source-file SHA256 in install-pikchr.sh;
+# this ARG is the human-readable label passed to the script for build-log
+# clarity. Bump in lockstep with the COMMIT update.
+ARG PIKCHR_VERSION=1.0.0
 ARG VALE_VERSION=3.14.1
 ARG HARPER_VERSION=2.0.0
 ARG LTEX_LS_PLUS_VERSION=18.6.1
@@ -111,28 +116,30 @@ sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
 
-# LLVM 22: Add apt.llvm.org repo and install the v22 clang toolchain. Sole source of
-# clang in the image — Debian trixie's default v19 is intentionally not installed.
+# LLVM: Add apt.llvm.org repo and install the pinned clang toolchain. Sole source
+# of clang in the image — Debian trixie's default v19 is intentionally not installed.
 # update-alternatives maps the unversioned binaries (clangd, clang, clang++,
-# clang-format, clang-tidy) to v22 for parity with the host (see
-# -notes/linux_host_setup/host_tools.md). The vscode-clangd extension on the host
-# bundles v22.1.0; without v22 in the container, attaching VSCode to it triggers a
-# version-mismatch warning.
+# clang-format, clang-tidy) to the pinned major version for parity with the
+# host (see -notes/linux_host_setup/host_tools.md). The vscode-clangd extension
+# on the host bundles v22.1.0; without v22 in the container, attaching VSCode
+# to it triggers a version-mismatch warning. update-alternatives priority is
+# `${LLVM_VERSION}0` (version × 10), the standard convention so future
+# versions interleave cleanly.
 # Trust boundary is HTTPS to apt.llvm.org. The repo file is left in /etc/apt/sources.list.d/;
 # the runtime firewall doesn't allow apt.llvm.org, so any later `apt-get update` from inside
 # a running container would fail to refresh it — install must happen at image build time.
 RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
       | gpg --dearmor -o /usr/share/keyrings/llvm-snapshot.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/llvm-snapshot.gpg] https://apt.llvm.org/trixie/ llvm-toolchain-trixie-22 main" \
+    echo "deb [signed-by=/usr/share/keyrings/llvm-snapshot.gpg] https://apt.llvm.org/trixie/ llvm-toolchain-trixie-${LLVM_VERSION} main" \
       > /etc/apt/sources.list.d/llvm.list && \
     apt-get update && \
     apt-get install -y --no-install-recommends \
-      clang-22 clang-format-22 clang-tidy-22 clangd-22 && \
-    update-alternatives --install /usr/bin/clang        clang        /usr/bin/clang-22        220 && \
-    update-alternatives --install /usr/bin/clang++      clang++      /usr/bin/clang++-22      220 && \
-    update-alternatives --install /usr/bin/clangd       clangd       /usr/bin/clangd-22       220 && \
-    update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-22 220 && \
-    update-alternatives --install /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-22   220 && \
+      clang-${LLVM_VERSION} clang-format-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} clangd-${LLVM_VERSION} && \
+    update-alternatives --install /usr/bin/clang        clang        /usr/bin/clang-${LLVM_VERSION}        ${LLVM_VERSION}0 && \
+    update-alternatives --install /usr/bin/clang++      clang++      /usr/bin/clang++-${LLVM_VERSION}      ${LLVM_VERSION}0 && \
+    update-alternatives --install /usr/bin/clangd       clangd       /usr/bin/clangd-${LLVM_VERSION}       ${LLVM_VERSION}0 && \
+    update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-${LLVM_VERSION} ${LLVM_VERSION}0 && \
+    update-alternatives --install /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-${LLVM_VERSION}   ${LLVM_VERSION}0 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
@@ -334,7 +341,8 @@ RUN mkdir -p /tmp/git-src /tmp/git-out && \
 # /usr/local/bin by the root block below; staying out of root for the build
 # is the whole point of splitting the step.
 COPY --chown=dev:dev .devcontainer/scripts/install-pikchr.sh /tmp/install-pikchr.sh
-RUN bash /tmp/install-pikchr.sh /tmp/pikchr-out && rm /tmp/install-pikchr.sh
+RUN PIKCHR_VERSION=${PIKCHR_VERSION} bash /tmp/install-pikchr.sh /tmp/pikchr-out && \
+    rm /tmp/install-pikchr.sh
 
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache so uv run works offline behind the runtime firewall.

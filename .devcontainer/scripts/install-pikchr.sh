@@ -25,10 +25,13 @@
 
 set -euo pipefail
 
-# Pinned drhsqlite/pikchr commit (= version-1.0.0 tag at time of pinning)
+# Pinned drhsqlite/pikchr commit. The Dockerfile passes the matching
+# version label via PIKCHR_VERSION; standalone runs default to "unknown"
+# since the COMMIT SHA + SHA256SUMS below are the actual integrity pins.
 COMMIT="f3ca802e77c283adbcae0584b92d539ff7184237"
 BASE_URL="https://raw.githubusercontent.com/drhsqlite/pikchr/${COMMIT}"
 INSTALL_DIR="${1:-/usr/local/bin}"
+PIKCHR_VERSION="${PIKCHR_VERSION:-unknown}"
 
 # Idempotent: skip if pikchr is already on PATH (reruns outside Docker)
 if command -v pikchr &> /dev/null; then
@@ -39,7 +42,7 @@ fi
 BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
-echo "Building pikchr (commit ${COMMIT:0:12})..."
+echo "Building pikchr v${PIKCHR_VERSION} (commit ${COMMIT:0:12})..."
 
 # Fetch the three source files at the pinned commit
 curl -fsSL -o "${BUILD_DIR}/lemon.c" "${BASE_URL}/lemon.c"
