@@ -1,7 +1,7 @@
-# User documentation for typing latency tester
+# Documentation site
 
-This directory is the **public-facing documentation website**, built with
-Sphinx (MyST Markdown, PyData theme) and hosted on Read the Docs.
+**Scope:** the **public-facing documentation website** — Sphinx
+(MyST Markdown, PyData theme), hosted on Read the Docs.
 
 ## What belongs here
 

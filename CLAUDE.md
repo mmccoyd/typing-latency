@@ -1,6 +1,7 @@
-# Typing latency tester: AI guidance
+# Typing latency tester
 
-This file guides Claude Code (claude.ai/code) when working with code in this repository.
+**Scope:** what the project does, repo layout, and the firmware-host
+JSON protocol.
 
 ## Project overview
 

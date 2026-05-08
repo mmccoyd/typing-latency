@@ -1,4 +1,7 @@
-# Dev container — agent context
+# Dev container
+
+**Scope:** Dockerfile, scripts, hooks, lifecycle commands, and
+`devcontainer.json` settings.
 
 ## Purpose
 

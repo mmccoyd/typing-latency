@@ -1,5 +1,7 @@
 # Agent conventions
 
+**Scope:** code comments, prose style, committing, and rebasing.
+
 Avoid filler affirmations ("great question", "excellent work", etc.) — direct feedback is more useful.
 
 ## Code comments
