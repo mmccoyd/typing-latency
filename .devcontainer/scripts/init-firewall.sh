@@ -318,12 +318,28 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # the allowlist entry is rotten and needs removing), other failures
 # (SERVFAIL/timeout/empty) log as WARN (likely transient). Both
 # surface in the zsh banner via /run/container-degraded.
+# VS Code's extension install path actually fans out across three
+# CDNs beyond marketplace.visualstudio.com. main.vscode-cdn.net serves
+# marketplace.json (Azure Front Door, distinct /24). The two
+# *.vsassets.io families are publisher-prefixed (anthropic.gallerycdn…,
+# ms-python.gallery…) but every publisher shares the same upstream
+# CDN /24 today — Akamai for gallerycdn, Microsoft Edge for gallery —
+# so resolving one stable publisher covers them all via /24 collapse.
+# ms-vscode is picked as the representative because Microsoft's primary
+# publisher is least likely to go away. Without these, the first
+# extension-install pass at every container start fails with
+# EHOSTUNREACH for ~25 s before VS Code's relay path retries via
+# marketplace.visualstudio.com directly; one extension per boot also
+# slips through the relay budget and goes silently uninstalled.
 for domain in \
     "api.anthropic.com" \
     "sentry.io" \
     "statsig.com" \
     "marketplace.visualstudio.com" \
     "vscode.blob.core.windows.net" \
+    "main.vscode-cdn.net" \
+    "ms-vscode.gallerycdn.vsassets.io" \
+    "ms-vscode.gallery.vsassets.io" \
     "pypi.org" \
     "files.pythonhosted.org"; do
     echo "Resolving $domain..."

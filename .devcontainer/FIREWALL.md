@@ -82,15 +82,24 @@ git remotes are needed.
 
 ## Domain allowlist
 
-| Domain                         | Purpose                            |
-| ------------------------------ | ---------------------------------- |
-| `api.anthropic.com`            | Claude API                         |
-| `sentry.io`                    | Error reporting (Claude Code)      |
-| `statsig.com`                  | Feature flags (Claude Code)        |
-| `marketplace.visualstudio.com` | VS Code extension installs         |
-| `vscode.blob.core.windows.net` | VS Code extension downloads (CDN)  |
-| `pypi.org`                     | Python package index               |
-| `files.pythonhosted.org`       | Python package downloads (CDN)     |
+| Domain                              | Purpose                            |
+| ----------------------------------- | ---------------------------------- |
+| `api.anthropic.com`                 | Claude API                         |
+| `sentry.io`                         | Error reporting (Claude Code)      |
+| `statsig.com`                       | Feature flags (Claude Code)        |
+| `marketplace.visualstudio.com`      | VS Code extension installs         |
+| `vscode.blob.core.windows.net`      | VS Code extension downloads (CDN)  |
+| `main.vscode-cdn.net`               | VS Code marketplace.json (CDN)     |
+| `ms-vscode.gallerycdn.vsassets.io`  | Extension manifests (Akamai CDN)   |
+| `ms-vscode.gallery.vsassets.io`     | Extension gallery API (MS Edge)    |
+| `pypi.org`                          | Python package index               |
+| `files.pythonhosted.org`            | Python package downloads (CDN)     |
+
+The two `vsassets.io` entries use a publisher-prefixed hostname
+(`ms-vscode.…`) as a stable representative — each extension publisher
+gets its own subdomain (`anthropic.gallerycdn.…`, `ms-python.gallery.…`,
+and so on), but every publisher shares the same upstream CDN /24, so
+one resolution covers them all via the script's /24 collapse.
 
 GitHub is handled separately: IP ranges are fetched from
 `https://api.github.com/meta` (`.web`, `.api`, `.git` ranges) and
