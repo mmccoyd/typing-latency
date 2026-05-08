@@ -19,6 +19,18 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
 
+## Toolchain stance
+
+This is a curated toolchain that *starts* from `debian:trixie-slim`,
+not a stock distro with a few selected pins.
+Several tools are pinned for parity with the host
+(LLVM 22 from `apt.llvm.org` matches the host VS Code's bundled clangd;
+git is built from source at the host's pinned version
+to avoid bind-mount index divergence),
+and the rest are reproducibility pins frozen for deterministic rebuilds.
+The full pin set lives in the `ARG` block at the top of the `Dockerfile`,
+with parity reasons enumerated in `DEVCONTAINER.md`.
+
 ## Claude Code versioning
 
 Auto-update is off (`DISABLE_AUTOUPDATER=1`) to avoid start up churn in short-lived containers. The Claude version is pinned to whatever was current when the image was built. The build date is recorded in `/home/dev/.container-build-date`.

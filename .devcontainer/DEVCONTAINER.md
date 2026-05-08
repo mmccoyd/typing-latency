@@ -4,11 +4,36 @@ JSON doesn't allow comments, so this file documents the non-obvious settings.
 
 ## Build arguments
 
-Only `TZ` is passed as a build argument — it's host-dependent (`${localEnv:TZ}`, defaulting
-to `America/Los_Angeles`). Tool versions (`GIT_VERSION`, `GIT_DELTA_VERSION`,
-`VALE_VERSION`, `HARPER_VERSION`, `LTEX_LS_PLUS_VERSION`, `UV_VERSION`,
-`GOOGLETEST_VERSION`) are static constants pinned directly in the Dockerfile
-`ARG` declarations, which is the source of truth for them.
+Only `TZ` is passed as a build argument — it's host-dependent
+(`${localEnv:TZ}`, defaulting to `America/Los_Angeles`).
+All other tool versions are static constants in the `ARG` block
+at the top of the `Dockerfile`, which is the source of truth.
+
+### Tool versions and why
+
+The pin set is a mix of host-parity pins
+(where a mismatch with the host caused real friction)
+and reproducibility pins (frozen for deterministic rebuilds).
+See `CLAUDE.md` for the broader stance.
+
+Host-parity pins:
+
+| ARG | Reason |
+|-----|--------|
+| `LLVM_VERSION` | Match the host VS Code's bundled clangd. Trixie's default LLVM 19 lags. |
+| `GIT_VERSION` (with `GIT_COMMIT` and `GIT_TARBALL_SHA256`) | Avoid 2.47-vs-2.51 bind-mount index divergence; pinned by content hash, not tag. |
+| `UV_VERSION` | uv bootstraps Python 3.14, the project's intentional Python pin. |
+
+Reproducibility pins (bump in lockstep when the upstream is upgraded):
+
+| ARG | Notes |
+|-----|-------|
+| `GIT_DELTA_VERSION` | Single binary from GitHub releases. |
+| `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
+| `VALE_VERSION`, `HARPER_VERSION`, `LTEX_LS_PLUS_VERSION` | Prose linters from GitHub releases. |
+| `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time. |
+| `TREE_SITTER_VERSION`, `NVIM_VERSION` | Editor support. |
+| `SHFMT_VERSION`, `HADOLINT_VERSION` (with per-arch `HADOLINT_SHA256_*`) | Shell and Dockerfile linters; hadolint pins per-arch SHA256s in the same `ARG` block. |
 
 ## Build context
 
