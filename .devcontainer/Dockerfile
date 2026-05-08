@@ -138,7 +138,11 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
 
 # Network: Prefer IPv4 — runtime firewall has no ip6tables rules, so IPv6 out is blocked.
 # Without this, tools like uv pick IPv6 from DNS and time out.
-RUN echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
+# `grep -qF || echo` keeps the append idempotent in case this RUN
+# is reordered or split in a future edit; layer caching already makes
+# it usually fire once, but the guard is cheap and robust.
+RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
+    || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
 # Neovim: Prebuilt release binary, symlinked onto PATH.
 # Architecture mapping: dpkg 'amd64' → nvim 'x86_64'; 'arm64' stays 'arm64'.
