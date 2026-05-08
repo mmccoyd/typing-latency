@@ -52,14 +52,18 @@
             "path": "zsh"
           }
         },
-        
+
         // C++
         "[cpp]": {
           "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
         },
         "[c]": {
           "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
-        }
+        },
+
+        // Telemetry: blocked by firewall anyway, off reduces log noise.
+        // Normally goes to mobile.events.data.microsoft.com.
+        "telemetry.telemetryLevel": "off"
       }
     }
   },
