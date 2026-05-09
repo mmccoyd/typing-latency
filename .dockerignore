@@ -21,6 +21,9 @@
 # Notes directory permissions script
 !.devcontainer/scripts/fix-notes-perms.sh
 
+# Python type checking script
+!.devcontainer/scripts/python-check-strict.sh
+
 # Python dependency files (needed for py-warmup COPY)
 !pyproject.toml
 !uv.lock
