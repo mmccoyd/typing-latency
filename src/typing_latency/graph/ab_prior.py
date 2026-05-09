@@ -18,7 +18,7 @@ from typing_latency import data
 
 def create_ranges_chart(
     pre_ab: data.PreAB, *, color: str = 'green'
-) -> alt.Chart:
+) -> alt.LayerChart:
     """Return chart of the A B ranges as lines outside the y axis."""
     x_offset = -3
     a_range = pre_ab.a_range_original

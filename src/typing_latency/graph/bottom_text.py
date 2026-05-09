@@ -24,7 +24,7 @@ def _prefixed_user_note(
     return f' | {note}' if note else ''
 
 
-def create_text_chart(trial: m_trial.Trial) -> alt.Chart:
+def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     """Return chart of text lines describing the context of the test.
 
     The context is organized with dynamic data at the top

@@ -4,12 +4,16 @@
   "include": [ "src" ],
   "exclude": [ "**/site-packages", "build", "dist" ],
   "pythonVersion": "3.14",
-  "typeCheckingMode": "basic",
+  // Using `standard` seems the best fit, for now.
+  // `strict` raised many pyarrow type errors
+  "typeCheckingMode": "standard",
   "executionEnvironments": [
     {
       "root": ".",
       "pythonVersion": "3.14"
     }
   ],
-  "reportMissingTypeStubs": true
+  // Suppress missing stub file warnings
+  // as PyArrow publishes some but not a complete set
+  "reportMissingTypeStubs": false
 }

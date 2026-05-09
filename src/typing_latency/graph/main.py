@@ -89,7 +89,7 @@ def save_chart(
     )
 
 
-def _create_mad_chart(trial: m_trial.Trial) -> alt.Chart:
+def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
     """Return chart of the median absolute deviations of the trial samples."""
     color = 'darkorange'
     df_mad = trial.get_mad()
