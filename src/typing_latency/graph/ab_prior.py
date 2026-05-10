@@ -27,12 +27,12 @@ def create_ranges_chart(
     b_data = pa.table({'x': [0, 0], 'y': [b_range.min, b_range.max]})
 
     a_range = (
-        alt.Chart(a_data)
+        alt.Chart(a_data)  # pyright: ignore[reportUnknownMemberType]
         .mark_line(color=color, size=2, xOffset=x_offset)
         .encode(x=alt.X('x:Q'), y=alt.Y('y:Q'))
     )
     b_range = (
-        alt.Chart(b_data)
+        alt.Chart(b_data)  # pyright: ignore[reportUnknownMemberType]
         .mark_line(color=color, size=2, xOffset=x_offset)
         .encode(x=alt.X('x:Q'), y=alt.Y('y:Q'))
     )
@@ -48,7 +48,7 @@ def create_brightness_chart(
     opacity = 0.5
 
     a_chart = (
-        alt.Chart(pre_ab.a_bright)
+        alt.Chart(pre_ab.a_bright)  # pyright: ignore[reportUnknownMemberType]
         .encode(
             alt.X('time_ms:Q'),
             alt.Y('bright:Q'),
@@ -56,7 +56,7 @@ def create_brightness_chart(
         .mark_circle(opacity=opacity, color=color)
     )
     b_chart = (  # the same as a
-        alt.Chart(pre_ab.b_bright)
+        alt.Chart(pre_ab.b_bright)  # pyright: ignore[reportUnknownMemberType]
         .encode(
             alt.X('time_ms:Q'),
             alt.Y('bright:Q'),
@@ -77,7 +77,7 @@ def create_goal_line_chart(
         }
     )
     return (
-        alt.Chart(data)
+        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]
         .mark_line(color=color, size=1)
         .encode(alt.Y('y:Q'), alt.X('x:Q'))
     )

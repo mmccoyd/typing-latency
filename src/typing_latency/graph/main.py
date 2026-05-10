@@ -55,7 +55,7 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     note = f' | {note}' if note else ''
 
     return alt.vconcat(
-        alt.vconcat(
+        alt.vconcat(  # pyright: ignore[reportUnknownMemberType]
             latency_chart,
             # typing_chart +
             pre_ab_chart
@@ -84,7 +84,7 @@ def save_chart(
     scale_factor: float = 1.0,
 ) -> None:
     """Save chart to current directory as PNG or SVG with scaling."""
-    chart.save(
+    chart.save(  # pyright: ignore[reportUnknownMemberType]
         file_base + '.' + file_format, ppi=150, scale_factor=scale_factor
     )
 
@@ -94,7 +94,7 @@ def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
     color = 'darkorange'
     df_mad = trial.get_mad()
     mad = (
-        alt.Chart(df_mad)
+        alt.Chart(df_mad)  # pyright: ignore[reportUnknownMemberType]
         .mark_point(filled=True, size=5, opacity=0.5, color=color)
         .encode(
             x=alt.X('time_ms', title=''),
@@ -104,7 +104,7 @@ def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
     )
     mad_label = pa.table({'x': [0], 'y': [1], 'label': ['MAD']})
     text_chart = (
-        alt.Chart(mad_label)
+        alt.Chart(mad_label)  # pyright: ignore[reportUnknownMemberType]
         .mark_text(
             align='left',
             baseline='middle',

@@ -85,7 +85,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
 
     # Create line chart
     return (
-        alt.Chart(df_tall, view=alt.ViewConfig(strokeWidth=0))
+        alt.Chart(df_tall, view=alt.ViewConfig(strokeWidth=0))  # pyright: ignore[reportUnknownMemberType]
         .transform_calculate(value_type_str='toString(datum.value_type)')
         .encode(
             x=x_axis,

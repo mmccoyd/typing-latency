@@ -40,7 +40,7 @@ def create_latency_chart(latency: data.Latency) -> alt.Chart:
     )
 
     return (
-        alt.Chart(
+        alt.Chart(  # pyright: ignore[reportUnknownMemberType]
             latency.latency,
             view=alt.ViewConfig(strokeWidth=0),  # No outer border
         )

@@ -119,7 +119,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
         }
     )
     chart_1 = (
-        alt.Chart(data)
+        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]
         .mark_text(
             align='left',
             dx=x_indent,
@@ -133,21 +133,21 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
             text=alt.Text('label_1:N'),
         )
     )
-    chart_2 = chart_1.mark_text(
+    chart_2 = chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
         align='left',
         dx=x_indent,
         dy=y_first_line_down + y_delta,
         fontSize=font_size,
         color='white',
     ).encode(text='label_2:N')
-    chart_3 = chart_1.mark_text(
+    chart_3 = chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
         align='left',
         dx=x_indent,
         dy=y_first_line_down + 2 * y_delta,
         fontSize=font_size,
         color='white',
     ).encode(text='label_3:N')
-    chart_4 = chart_1.mark_text(
+    chart_4 = chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
         align='left',
         dx=x_indent,
         dy=y_first_line_down + 3 * y_delta,
@@ -158,7 +158,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     if not line_extra:
         return chart_1 + chart_2 + chart_3 + chart_4
 
-    chart_extra = chart_1.mark_text(
+    chart_extra = chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
         align='left',
         dy=y_first_line_down + 4 * y_delta,
         fontSize=font_size,

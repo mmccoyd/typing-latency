@@ -18,7 +18,7 @@ def create_typing_chart(
 
     label = pa.table({'x': [0], 'y': [0], 'label': ['Typing']})
     return (
-        alt.Chart(label)
+        alt.Chart(label)  # pyright: ignore[reportUnknownMemberType]
         .mark_text(
             align='left',
             baseline='middle',
