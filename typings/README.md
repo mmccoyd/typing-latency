@@ -19,6 +19,9 @@ not the full upstream API.
 -   `pyarrow/` — minimal stub for `pyarrow` and `pyarrow.compute`.
     Covers the types, functions, and methods that
     `src/typing_latency/` calls today, and nothing else.
+-   `serial_asyncio.pyi` — single function: `open_serial_connection`,
+    typed for the `url` and `baudrate` keyword call shape used in
+    `process_stream.py`.
 
 ## How the stubs are wired
 

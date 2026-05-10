@@ -3,14 +3,13 @@
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-import asyncio
 import datetime
 import io
 import logging
 import pathlib
 import shutil
 from collections.abc import Mapping
-from typing import Any, cast
+from typing import Any
 
 import ijson
 import serial
@@ -70,11 +69,8 @@ class StreamProcessor:
 
         # Get the serial port
         try:
-            reader, _ = cast(
-                tuple[asyncio.StreamReader, asyncio.StreamWriter],
-                await serial_asyncio.open_serial_connection(
-                    url=serial_port, baudrate=115200
-                ),
+            reader, _ = await serial_asyncio.open_serial_connection(
+                url=serial_port, baudrate=115200
             )
         except serial.SerialException as e:
             rprint(f'\nSerial port error: {type(e).__name__}')
