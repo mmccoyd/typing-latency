@@ -177,4 +177,6 @@ suppress-none-returning = true
 [tool.ty.rules]
 [tool.ty.environment]
 root = ["./src", "./tests"]
+# Local stubs for third-party packages with partial type info; see typings/README.md
+extra-paths = ["./typings"]
 
