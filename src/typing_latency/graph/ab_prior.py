@@ -13,11 +13,11 @@ Functions
 import altair as alt
 import pyarrow as pa
 
-from typing_latency import data
+from typing_latency import data as m_data
 
 
 def create_ranges_chart(
-    pre_ab: data.PreAB, *, color: str = 'green'
+    pre_ab: m_data.PreAB, *, color: str = 'green'
 ) -> alt.LayerChart:
     """Return chart of the A B ranges as lines outside the y axis."""
     x_offset = -3
@@ -41,7 +41,7 @@ def create_ranges_chart(
 
 
 def create_brightness_chart(
-    pre_ab: data.PreAB, *, color: str = 'green'
+    pre_ab: m_data.PreAB, *, color: str = 'green'
 ) -> alt.LayerChart:
     """Return chart of the a and b brightness traces."""
     # The code is left duplicated as we may want separate treatment later.
@@ -67,7 +67,7 @@ def create_brightness_chart(
 
 
 def create_goal_line_chart(
-    pre_ab: data.PreAB, latencies: data.Latency, color: str = 'green'
+    pre_ab: m_data.PreAB, latencies: m_data.Latency, color: str = 'green'
 ) -> alt.Chart:
     """Return chart of the B goal line within the latencies's span."""
     data = pa.table(

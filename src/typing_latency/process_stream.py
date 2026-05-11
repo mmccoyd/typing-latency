@@ -123,13 +123,14 @@ class StreamProcessor:
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
         # 'pre_start': Manage user and host data, and log if from serial
-        if doc.get('type') == 'pre_start':
+        doc_type = doc.get('type')
+        if doc_type == 'pre_start':
             if self._from_serial:
                 doc = self._start_log_get_host_data()
             else:
                 self._set_user_and_host_data(doc)
 
-        if doc.get('type') == 'post_end' and self._from_serial:
+        if doc_type == 'post_end' and self._from_serial:
             doc = self._post_end_create_new_doc()
 
         # Set or update the trial
@@ -143,7 +144,7 @@ class StreamProcessor:
         util.write_doc_to_log(self._log, doc)
 
         # 'end': Write final graph, copy files, close log
-        if doc.get('type') == 'post_end':
+        if doc_type == 'post_end':
             self._post_end_save_copy_close()
 
     def _set_or_update_trial(self, doc: Mapping[str, Any]) -> None:

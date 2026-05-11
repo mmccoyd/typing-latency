@@ -58,7 +58,7 @@ def _encode_as_lines(data: Mapping[str, Any]) -> str:
     max_key_len = max(len(key) for key in data)
     lines: list[str] = []
     for key, value in data.items():
-        if isinstance(value, list) and isinstance(value[0], int):
+        if isinstance(value, list) and value and isinstance(value[0], int):
             padded_key = f'"{key}"'.ljust(max_key_len + 2)
             lines.append(
                 # Typing: First-element isinstance is enough;
