@@ -6,6 +6,12 @@ dist/
 wheels/
 *.egg-info
 
+# pytest-cov output (run on demand; see pyproject.toml)
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 # Python Virtual environments
 .venv
 
