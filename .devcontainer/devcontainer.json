@@ -16,7 +16,6 @@
       "extensions": [
         // Generic: Claude and Python
         "anthropic.claude-code",
-        "eamodio.gitlens",
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.black-formatter", // VS Code may warn; ID is correct
