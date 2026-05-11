@@ -8,7 +8,7 @@ import json
 import logging
 import textwrap
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 JSONType = dict[str, Any] | list[Any] | str | int | float | bool
 
@@ -33,13 +33,18 @@ def write_doc_to_log(
 class CustomEncoder(json.JSONEncoder):
     """Encode most values on one line. Column align most lists of ints."""
 
-    def encode(self, o: dict[str, JSONType]) -> str:
-        """Override formatting for our sensor data documents."""
+    def encode(self, o: Any) -> str:  # noqa: ANN401
+        """Override formatting for our sensor data documents.
+
+        Signature matches `json.JSONEncoder.encode`, which receives the
+        top-level object being serialized — any JSON-shaped value. The
+        isinstance check below gates the project's per-doc dispatch.
+        """
         # Encode on one line: start, ab, end
-        if isinstance(o, dict) and (
-            o.get('type') in ['start', 'ab', 'end', 'post_end']
-        ):
-            return _encode_as_lines(o)
+        if isinstance(o, dict):
+            doc = cast('dict[str, JSONType]', o)
+            if doc.get('type') in ['start', 'ab', 'end', 'post_end']:
+                return _encode_as_lines(doc)
         return super().encode(o)
 
 
@@ -51,12 +56,14 @@ def _encode_int_list_in_columns(lst: list[int], width: int) -> str:
 def _encode_as_lines(data: Mapping[str, Any]) -> str:
     """Encode as JSON, with one line per value, column align lists of ints."""
     max_key_len = max(len(key) for key in data)
-    lines = []
+    lines: list[str] = []
     for key, value in data.items():
         if isinstance(value, list) and isinstance(value[0], int):
             padded_key = f'"{key}"'.ljust(max_key_len + 2)
             lines.append(
-                f'{padded_key}: {_encode_int_list_in_columns(value, 4)}'
+                # Typing: First-element isinstance is enough;
+                # Our lists are homogeneous
+                f'{padded_key}: {_encode_int_list_in_columns(value, 4)}'  # pyright: ignore[reportUnknownArgumentType]
             )
         else:
             lines.append(f'"{key}": {json.dumps(value)}')

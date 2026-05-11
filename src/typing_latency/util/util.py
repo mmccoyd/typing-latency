@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 import numpy as np
 import pyarrow as pa
+from numpy.typing import NDArray
 
 
 class Range(NamedTuple):
@@ -19,7 +20,7 @@ class Range(NamedTuple):
     max: int
 
 
-def rolling_mean_with_times(arr: np.ndarray) -> pa.Table:
+def rolling_mean_with_times(arr: NDArray[np.int16]) -> pa.Table:
     """Return Table with rolling means with of three, and times of 0 to n-1.
 
     Table schema, using float32 for Altair compatibility:
@@ -34,9 +35,9 @@ def rolling_mean_with_times(arr: np.ndarray) -> pa.Table:
     )
 
 
-def rolling_mean(arr: np.ndarray) -> pa.Array[pa.FloatScalar]:
+def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
     """Return rolling mean of three. With ends 2/3 of self + 1/3 of neighbor."""
-    if arr is None or len(arr) == 0:
+    if len(arr) == 0:
         msg = 'Array must have at least one value for rolling mean.'
         raise ValueError(msg)
     if len(arr) == 1:
