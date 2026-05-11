@@ -1,12 +1,20 @@
 // Pyright configuration
-// Needs to be outside of pyproject.toml to be recognized by VSCode Pyright extension
+// Lives outside pyproject.toml so the VSCode Pyright/Pylance
+// extension finds it. stubPath defaults to ./typings/ relative
+// to this file, where the local pyarrow and serial_asyncio stubs live.
 {
   "include": [ "src" ],
-  "exclude": [ "**/site-packages", "build", "dist" ],
+  "exclude": [
+    "**/site-packages",
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    ".venv",
+    "build",
+    "dist"
+  ],
   "pythonVersion": "3.14",
-  // Using `standard` seems the best fit, for now.
-  // `strict` raised many pyarrow type errors
-  "typeCheckingMode": "standard",
+  "typeCheckingMode": "strict",
   "executionEnvironments": [
     {
       "root": ".",
