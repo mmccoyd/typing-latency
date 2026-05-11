@@ -3,13 +3,15 @@
 Typing is a core way that we interact with our computers
 as part of more complex cognitive tasks,
 such as online conversations or crafting documents.
-But typing is a physical subtask, or should be.
+But typing is a physical subtask, or it should be.
 It has a physical feedback loop with visual confirmation.
 
 You do something and expect the world you see to change.
 You turn the handlebars, and the bicycle's direction changes.
 You turn the steering wheel, and the car's direction changes.
 You see those changes, and know the action worked.
+
+## Latency can be an issue
 
 When typing, you press a key and see it on the screen.
 That key. Not some other key.
@@ -28,15 +30,21 @@ be working as it should or as it normally does.
 Is something off with it? Or are you imagining it being off?
 Being able to quantify the latency is useful in decided between those.
 
+## Our tool
+
 The Typing Latency Tester
-measures most of the latency between you pressing a key 
+measures most of the latency between you pressing a key
 and the screen brightness changing under the light sensor,
 as photons that you and it can see.
 It types a quick summary report,
-but a Python utility app can produce a better summary
-and a detailed view of time vs. brightness. 
+and a Python utility app can produce a better summary
+with a detailed view of time vs. brightness.
 It's straightforward to build from a few parts and a wire stripper,
 and easy to use.
+The tester is like your auto mechanic's diagnostic probes,
+but it measures the typing to display latency
+of your computer system, which you may drive more often.
+
 The tester makes it easier to see whether your system's typing lag has
 changed, is long, or how it varies.
 It doesn't resolve the latency, but it accurately measures and reports it,
@@ -54,11 +62,12 @@ as measured by a light sensor.
 To detect that the keypress has reached the screen,
 it sets up a dark precondition
 and a key sequence that should change it to light
-(or a sequence from light to dark).
-It doesn't include the portion of the time within the keyboard 
+(or a sequence going from light to dark).
+It doesn't measure the portion of the time within the keyboard
 between pressing the physical key
     and queuing the outgoing USB, but that's usually brief.
 
+<!-- Use cases -->
 
 The tester strives to support two use cases.
 
@@ -73,6 +82,8 @@ The tester strives to support two use cases.
 
 <!-- vale Google.FirstPerson = NO -->
 
+<!-- Documentation overview -->
+
 This documentation provides a user perspective of
 why you might care about typing latency,
 describes how the tester measures latency,
@@ -80,6 +91,8 @@ and shows how to build and use it.
 It also covers
 customization
 and some background information.
+
+<!-- Ending -->
 
 We hope the tester helps in understanding or resolving
     typing latency or variation,
