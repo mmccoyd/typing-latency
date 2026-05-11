@@ -57,7 +57,6 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     return alt.vconcat(
         alt.vconcat(  # pyright: ignore[reportUnknownMemberType]
             latency_chart,
-            # typing_chart +
             pre_ab_chart
             + pre_ranges_chart
             + b_goal_chart
