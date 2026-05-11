@@ -65,11 +65,12 @@ When that happens:
     uv run --group dev ty check src/
     ```
 
-    For a strict basedpyright check (the most demanding of the three),
-    run `python-check-strict.sh`, which uses the committed
-    `pyrightconfig.strict.json` at the repo root and filters
-    `reportUnknown*` noise. The strict config is paired with the
-    standard-mode `pyrightconfig.json` (the VSCode / Pylance default).
+    For a Pyright-family check, `basedpyright` reads the same
+    `pyrightconfig.json` at the repo root (strict mode):
+
+    ```bash
+    uv run --with basedpyright basedpyright src/
+    ```
 
 The goal isn't completeness —
 it's that every symbol `src/typing_latency/` touches

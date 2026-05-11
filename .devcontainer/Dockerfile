@@ -424,11 +424,5 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
   chmod 0440 /etc/sudoers.d/dev-firewall && \
   visudo -c -f /etc/sudoers.d/dev-firewall
 
-# Python strict-check helper: stable system path so it's pre-approvable
-# as a Bash command for AI agents and editor integrations. Root-owned,
-# mode 0755 — dev gets read+execute, no write.
-COPY .devcontainer/scripts/python-check-strict.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/python-check-strict.sh
-
 ######
 USER dev
