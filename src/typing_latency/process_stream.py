@@ -182,7 +182,6 @@ class StreamProcessor:
             'ab',
             'end',
             'post_end',
-            'queuing test',
         ):
             logger.warning('Unknown document type: %s', doc.get('type'))
             return
@@ -205,8 +204,6 @@ class StreamProcessor:
                 self._trial.add_end(doc)
             case 'post_end':
                 self._trial.add_post_end(doc)
-            case 'queuing test':
-                pass
             case _:
                 logger.warning(
                     'Incomplete match for document type: %s', doc.get('type')

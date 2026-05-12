@@ -38,4 +38,3 @@ Documents are concatenated JSON streamed over USB CDC serial at 115200 baud.
 | `ab`          | Each timed A→B brightness transition result |
 | `end`         | Test completion |
 | `post_end`    | After test (host adds CPU% during serial mode) |
-| `queuing test`| USB HID queue timing check |
