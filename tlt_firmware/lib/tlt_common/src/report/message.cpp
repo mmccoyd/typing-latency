@@ -21,6 +21,7 @@ void SendHeader(TltPrint& cdc, const char* type) {
   cdc.print(R"(    "type": ")");
   cdc.print(type);
   cdc.println(R"(",)");
+  cdc.println(R"(    "data_format_version": "0.1.0",)");
 }
 
 /// Send message timestamp field and closing '}'
@@ -29,7 +30,7 @@ void SendHeader(TltPrint& cdc, const char* type) {
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
 void SendFooter(Board& board, TltPrint& cdc) {
-  cdc.print(R"(    "device_message_μs": )");
+  cdc.print(R"(    "device_message_us": )");
   cdc.print(board.micros().count());
   cdc.println();
   cdc.println("}");
@@ -53,8 +54,6 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
                   const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
-
-  cdc.println(R"(    "data_format_version": "0.1.0",)");
 
   cdc.print(R"(    "pattern": ")");
   cdc.print(pattern.name);
