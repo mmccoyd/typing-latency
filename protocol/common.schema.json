@@ -1,0 +1,27 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/common.schema.json",
+    "title": "Shared definitions for the firmware to host JSON protocol.",
+    "$defs": {
+        "envelope": {
+            "type": "object",
+            "required": ["type", "data_format_version", "device_message_us"],
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "Discriminator for the message type."
+                },
+                "data_format_version": {
+                    "type": "string",
+                    "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                    "description": "Semver of the protocol shape. Bumped at release; pre-release changes happen within 0.x.y."
+                },
+                "device_message_us": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Microseconds since device boot at the moment the message was serialized. Emitted last so its delta from host time is more predictable."
+                }
+            }
+        }
+    }
+}
