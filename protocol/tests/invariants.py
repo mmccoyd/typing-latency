@@ -79,10 +79,30 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
     return errors
 
 
+def check_end(doc: Mapping[str, Any]) -> list[str]:
+    """Cross-field invariants for end messages.
+
+    Assumes the schema check has already passed, so the fields exist and
+    have the right types.
+    """
+    errors: list[str] = []
+    latencies = doc['latencies']
+    bin_counts = doc['bin_counts']
+    # bin_counts is a histogram of latencies, so total count must match
+    if sum(bin_counts) != len(latencies):
+        errors.append(
+            f'sum(bin_counts)={sum(bin_counts)} != '
+            f'len(latencies)={len(latencies)}; '
+            f'histogram must bin all and only the recorded latencies',
+        )
+    return errors
+
+
 # Dispatch table — extend as more message types gain invariants
 CHECKS: Mapping[str, InvariantCheck] = {
     'ab': check_ab,
     'start': check_start,
+    'end': check_end,
 }
 
 

@@ -1,0 +1,46 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/messages/end.schema.json",
+    "title": "end — test completion summary, emitted once per run.",
+    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies array, a histogram of bin counts, and two human-readable strings (min_median_max, histogram) for direct display. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies) — the histogram bins all and only the recorded latencies.",
+    "allOf": [
+        { "$ref": "../common.schema.json#/$defs/envelope" },
+        {
+            "type": "object",
+            "required": [
+                "type",
+                "latencies",
+                "min_median_max",
+                "bin_counts",
+                "histogram"
+            ],
+            "properties": {
+                "type": { "const": "end" },
+
+                "latencies": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "integer", "minimum": 0 },
+                    "description": "Per-transition end-to-end latencies, in milliseconds. One entry per ab transition that ran, in transition order. Machine-readable counterpart to min_median_max."
+                },
+
+                "min_median_max": {
+                    "type": "string",
+                    "description": "Human-readable min/median/max of latencies, formatted for direct display. Width is firmware-formatter dependent. Not for machine parsing — derive stats from latencies instead."
+                },
+
+                "bin_counts": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 0 },
+                    "description": "Histogram bin counts over latencies. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
+                },
+
+                "histogram": {
+                    "type": "string",
+                    "description": "Human-readable text bar chart of bin_counts, for direct display. Width is firmware-formatter dependent. Not for machine parsing — use bin_counts instead."
+                }
+            }
+        }
+    ],
+    "unevaluatedProperties": false
+}
