@@ -66,6 +66,9 @@ class StreamProcessor:
         self._live_graph: bool = live_graph
         self._count: int = 0
 
+        # Protocol version mismatch — warn once per stream
+        self._version_warned: bool = False
+
     async def process_json_stream(self, serial_port: str) -> None:
         """Process concatenated JSON from serial port, with multiple trials."""
         # Get reader, pass docs to processor
@@ -127,6 +130,10 @@ class StreamProcessor:
 
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
+        # Warn once if the incoming doc's protocol version disagrees
+        # with what this host understands.
+        self._check_data_format_version(doc)
+
         # 'pre_start': Manage user and host data, and log if from serial
         doc_type = doc.get('type')
         if doc_type == 'pre_start':
@@ -204,6 +211,25 @@ class StreamProcessor:
                 logger.warning(
                     'Incomplete match for document type: %s', doc.get('type')
                 )
+
+    def _check_data_format_version(self, doc: Mapping[str, Any]) -> None:
+        """Warn once if the doc's data_format_version differs from ours.
+
+        Catches firmware/host protocol drift early. Stays a warning rather
+        than an error since pre-release protocol bumps are common; the
+        user can act on the message.
+        """
+        if self._version_warned:
+            return
+        doc_version = doc.get('data_format_version')
+        if doc_version is not None and doc_version != DATA_FORMAT_VERSION:
+            logger.warning(
+                'Protocol version mismatch: doc claims %r, host expects %r. '
+                'Further docs may not parse as intended.',
+                doc_version,
+                DATA_FORMAT_VERSION,
+            )
+            self._version_warned = True
 
     def _start_log_get_host_data(
         self, fw_doc: Mapping[str, Any]
