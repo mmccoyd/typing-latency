@@ -53,13 +53,33 @@ Subsequent changes should update both the schema and this list.
     The structured arrays next to them (`latencies`, `bin_counts`)
     are the machine-readable form.
 
-## Slices in progress
+## Status
 
--   [x] `ab` — schema, example, and validation scripts.
--   [ ] Other message types: `start`, `end`, `pre_start`,
-    `post_end`, `queuing_test`, `board_boot`, `hardware_metrics`.
--   [ ] `stream.schema.json` — top-level `oneOf` over all message types.
--   [ ] Firmware emitters updated to the renamed shape.
+All six in-scope message types have schemas, examples, and clean
+validation against captures:
+
+-   [x] `ab`
+-   [x] `start`
+-   [x] `end`
+-   [x] `pre_start`
+-   [x] `post_end`
+-   [x] `board_boot`
+
+A top-level `stream.schema.json` (`oneOf` over the six message
+schemas, discriminated by `type` const) is in place; both
+validation scripts also run every doc through it, so a new
+message schema added without updating the `oneOf` list will fail
+the example check.
+
+Remaining work:
+
+-   [ ] Promote `validate_*.py` to pytest tests so CI gates against drift.
+
+`hardware_metrics` and `queuing_test` are out of scope for this migration.
+`hardware_metrics` is emitted over the hardware debug UART, not USB CDC,
+so the host's JSON stream never sees it.
+`queuing_test` has no firmware emitter and the dormant host reference
+was removed.
 
 ## How to run
 
@@ -77,9 +97,4 @@ uv run --with jsonschema --with referencing \
     python3 protocol/tests/validate_examples.py
 ```
 
-`validate_examples.py` passes today.
-`validate_capture.py` currently fails on every `ab` doc with three errors per doc
-(`data_format_version` missing, `device_message_us` missing,
-`device_message_μs` unexpected) —
-that failure list is the firmware-edit checklist.
-It passes once the firmware emitters land.
+Both scripts return zero failures against the current captures.
