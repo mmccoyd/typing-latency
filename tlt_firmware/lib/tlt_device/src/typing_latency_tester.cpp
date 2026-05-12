@@ -46,12 +46,17 @@ int StartUsbSerial() {
       // Send a one-line message that the board is up
       // Use timestamp after delay as a time sync message.
       auto got_serial_ms = ::millis();
+      auto micros = board.micros().count();
+      // Send hello message, using lowlevel TinyUSB
       SerialTinyUSB.printf(R"({ )"
-                           R"("type": "board boot", )"
-                           R"("board": "Typing latency tester", )"
-                           R"("USB serial up ms": %6lu )"
+                           R"("type": "board_boot",  )"
+                           R"("data_format_version": "%s",  )"
+                           R"("product": "Typing latency tester",  )"
+                           R"("tester_board": "%s",  )"
+                           R"("device_message_us": %9lu )"
                            "}\r\n",
-                           got_serial_ms);
+                           kDataFormatVersion, kBoardName, micros);
+
       return got_serial_ms;
     }
     if (::millis() - looking_for_serial_ms > 3'000) {

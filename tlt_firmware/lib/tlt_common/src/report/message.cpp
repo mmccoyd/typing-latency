@@ -21,7 +21,9 @@ void SendHeader(TltPrint& cdc, const char* type) {
   cdc.print(R"(    "type": ")");
   cdc.print(type);
   cdc.println(R"(",)");
-  cdc.println(R"(    "data_format_version": "0.1.0",)");
+  cdc.print(R"(    "data_format_version": ")");
+  cdc.print(kDataFormatVersion);
+  cdc.println(R"(",)");
 }
 
 /// Send message timestamp field and closing '}'
