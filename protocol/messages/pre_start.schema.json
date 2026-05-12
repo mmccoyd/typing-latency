@@ -1,0 +1,112 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/messages/pre_start.schema.json",
+    "title": "pre_start — pre-run marker, has two shapes.",
+    "description": "Emitted once before each test run. Has two distinct shapes on the wire, both carrying the full envelope and discriminated by presence of host_static: (1) firmware-emitted minimal — envelope only; (2) host-replaced — in serial mode the host swaps the firmware doc for one that adds host_static, user_input, and host_dynamic. The host preserves device_message_us by copying it from the firmware doc and sets data_format_version from its own Python constant.",
+    "oneOf": [
+        {
+            "title": "firmware-emitted",
+            "description": "Envelope-only marker emitted by firmware.",
+            "allOf": [
+                { "$ref": "../common.schema.json#/$defs/envelope" },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": { "const": "pre_start" }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        {
+            "title": "host-replaced",
+            "description": "Augmented doc the host writes in place of the firmware doc when running in serial mode. Carries host context and user input on top of the envelope.",
+            "allOf": [
+                { "$ref": "../common.schema.json#/$defs/envelope" },
+                {
+                    "type": "object",
+                    "required": ["type", "host_static", "user_input", "host_dynamic"],
+                    "properties": {
+                        "type": { "const": "pre_start" },
+                        "host_static": {
+                            "type": "object",
+                            "required": [
+                                "time",
+                                "cpu_arch",
+                                "cpus_logical",
+                                "cpu_brand_raw",
+                                "cpus_physical",
+                                "memory_total_gb",
+                                "uptime",
+                                "python_version"
+                            ],
+                            "properties": {
+                                "time": { "type": "string" },
+                                "cpu_arch": { "type": "string" },
+                                "cpus_logical": { "type": ["integer", "null"], "minimum": 0 },
+                                "cpu_brand_raw": { "type": "string" },
+                                "cpus_physical": { "type": ["integer", "null"], "minimum": 0 },
+                                "memory_total_gb": { "type": "integer", "minimum": 0 },
+                                "uptime": { "type": "string" },
+                                "python_version": { "type": "string" }
+                            },
+                            "additionalProperties": false
+                        },
+                        "user_input": {
+                            "type": "object",
+                            "required": [
+                                "app_name",
+                                "note",
+                                "note_b1",
+                                "note_b2",
+                                "note_b3",
+                                "note_b4",
+                                "note_b_extra",
+                                "note_log"
+                            ],
+                            "properties": {
+                                "app_name": { "type": "string" },
+                                "note": { "type": "string" },
+                                "note_b1": { "type": "string" },
+                                "note_b2": { "type": "string" },
+                                "note_b3": { "type": "string" },
+                                "note_b4": { "type": "string" },
+                                "note_b_extra": { "type": "string" },
+                                "note_log": { "type": "string" }
+                            },
+                            "additionalProperties": false
+                        },
+                        "host_dynamic": {
+                            "type": "object",
+                            "required": [
+                                "time",
+                                "cpu_freq",
+                                "memory_used_percent",
+                                "load_one_minute",
+                                "cpu_percent"
+                            ],
+                            "properties": {
+                                "time": { "type": "string" },
+                                "cpu_freq": {
+                                    "type": "object",
+                                    "required": ["current", "min", "max"],
+                                    "properties": {
+                                        "current": { "type": "number" },
+                                        "min": { "type": "number" },
+                                        "max": { "type": "number" }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "memory_used_percent": { "type": "number" },
+                                "load_one_minute": { "type": "number" },
+                                "cpu_percent": { "type": "number" }
+                            },
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        }
+    ]
+}

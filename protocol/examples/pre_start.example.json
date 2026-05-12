@@ -1,0 +1,36 @@
+{
+    "type": "pre_start",
+    "data_format_version": "0.1.0",
+    "host_static": {
+        "time": "2026-05-11-183647",
+        "cpu_arch": "X86_64",
+        "cpus_logical": 8,
+        "cpu_brand_raw": "Example CPU brand string",
+        "cpus_physical": 4,
+        "memory_total_gb": 16,
+        "uptime": "5d 9h 30m",
+        "python_version": "3.14.0.final.0 (64 bit)"
+    },
+    "user_input": {
+        "app_name": "some terminal",
+        "note": "Short test: two passes of four, for schema",
+        "note_b1": "some row 1 note",
+        "note_b2": "a different row 2 note",
+        "note_b3": "other row 3 note",
+        "note_b4": "row 4 note other",
+        "note_b_extra": "some line for the bottom line",
+        "note_log": "Some note for the log"
+    },
+    "host_dynamic": {
+        "time": "2026-05-11-183650",
+        "cpu_freq": {
+            "current": 1500.0,
+            "min": 800.0,
+            "max": 3900.0
+        },
+        "memory_used_percent": 77.7,
+        "load_one_minute": 0.08,
+        "cpu_percent": 5.3
+    },
+    "device_message_us": 100000
+}

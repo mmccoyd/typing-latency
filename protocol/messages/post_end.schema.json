@@ -1,0 +1,42 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/messages/post_end.schema.json",
+    "title": "post_end — post-run marker, has two shapes.",
+    "description": "Emitted once after each test run. Has two distinct shapes on the wire, both carrying the full envelope and discriminated by presence of cpu_percent_during: (1) firmware-emitted minimal — envelope only; (2) host-replaced — in serial mode the host swaps the firmware doc for one that adds cpu_percent_during. The host preserves device_message_us by copying it from the firmware doc and sets data_format_version from its own Python constant.",
+    "oneOf": [
+        {
+            "title": "firmware-emitted",
+            "description": "Envelope-only marker emitted by firmware.",
+            "allOf": [
+                { "$ref": "../common.schema.json#/$defs/envelope" },
+                {
+                    "type": "object",
+                    "properties": {
+                        "type": { "const": "post_end" }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        },
+        {
+            "title": "host-replaced",
+            "description": "Augmented doc the host writes in place of the firmware doc when running in serial mode. Adds CPU percent during the test on top of the envelope.",
+            "allOf": [
+                { "$ref": "../common.schema.json#/$defs/envelope" },
+                {
+                    "type": "object",
+                    "required": ["type", "cpu_percent_during"],
+                    "properties": {
+                        "type": { "const": "post_end" },
+                        "cpu_percent_during": {
+                            "type": "number",
+                            "minimum": 0,
+                            "description": "Average CPU usage percentage measured on the host during the test run."
+                        }
+                    }
+                }
+            ],
+            "unevaluatedProperties": false
+        }
+    ]
+}
