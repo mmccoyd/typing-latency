@@ -25,6 +25,11 @@ DT_FORMAT = '%Y-%m-%d-%H%M%S'
 
 LIVE_UPDATE_INTERVAL: int = 5
 
+# Wire-protocol version this host understands. Stamped onto the
+# host-replaced pre_start and post_end docs so a future firmware/host
+# mismatch surfaces in the log rather than passing through silently.
+DATA_FORMAT_VERSION = '0.1.0'
+
 
 class StreamProcessor:
     """Processes a stream of JSON documents into logged and graphed trials.
@@ -126,12 +131,12 @@ class StreamProcessor:
         doc_type = doc.get('type')
         if doc_type == 'pre_start':
             if self._from_serial:
-                doc = self._start_log_get_host_data()
+                doc = self._start_log_get_host_data(doc)
             else:
                 self._set_user_and_host_data(doc)
 
         if doc_type == 'post_end' and self._from_serial:
-            doc = self._post_end_create_new_doc()
+            doc = self._post_end_create_new_doc(doc)
 
         # Set or update the trial
         self._set_or_update_trial(doc)
@@ -200,27 +205,46 @@ class StreamProcessor:
                     'Incomplete match for document type: %s', doc.get('type')
                 )
 
-    def _start_log_get_host_data(self) -> Mapping[str, Any]:
-        """Start log, return new doc with user and host data. During serial."""
+    def _start_log_get_host_data(
+        self, fw_doc: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        """Start log, return new doc with user and host data. During serial.
+
+        Preserves the envelope: data_format_version comes from the host's
+        own constant; device_message_us is copied from the firmware doc
+        being replaced.
+        """
         # Create new log
         self._file_stem = datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
         self._log = util.new_log_and_close_old(self._log, 'latest')
 
-        # Build the new doc
+        # Build the new doc, envelope first
         new_doc: dict[str, Any] = {'type': 'pre_start'}
+        new_doc['data_format_version'] = DATA_FORMAT_VERSION
         new_doc['host_static'] = self._host_static_data
         new_doc['user_input'] = self._user_input
         new_doc['host_dynamic'] = context.host_dynamic_data()
+        # device_message_us is emitted last to match the firmware envelope order
+        new_doc['device_message_us'] = fw_doc['device_message_us']
 
         # Mark beginning of CPU percent collection
         _ = context.cpu_percent_since_last_call()
 
         return new_doc
 
-    def _post_end_create_new_doc(self) -> Mapping[str, Any]:
-        """Return new doc with CPU use during trial."""
+    def _post_end_create_new_doc(
+        self, fw_doc: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        """Return new doc with CPU use during trial.
+
+        Preserves the envelope: data_format_version comes from the host's
+        own constant; device_message_us is copied from the firmware doc
+        being replaced.
+        """
         new_doc: dict[str, Any] = {'type': 'post_end'}
+        new_doc['data_format_version'] = DATA_FORMAT_VERSION
         new_doc['cpu_percent_during'] = context.cpu_percent_since_last_call()
+        new_doc['device_message_us'] = fw_doc['device_message_us']
         return new_doc
 
     def _set_user_and_host_data(self, doc: Mapping[str, Any]) -> None:
