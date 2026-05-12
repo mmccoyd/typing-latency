@@ -49,9 +49,40 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     return errors
 
 
+def check_start(doc: Mapping[str, Any]) -> list[str]:
+    """Cross-field invariants for start messages.
+
+    Assumes the schema check has already passed, so the fields exist and
+    have the right types and arities.
+    """
+    # Prep return
+    errors: list[str] = []
+    # Get baseline arrays
+    base_a = doc['base_a_bright']
+    base_b = doc['base_b_bright']
+    # 1. Both baseline arrays come from the same sweep size, so lengths must agree
+    if len(base_a) != len(base_b):
+        errors.append(
+            f'base_a_bright/base_b_bright unequal length: '
+            f'len(base_a_bright)={len(base_a)}, '
+            f'len(base_b_bright)={len(base_b)}',
+        )
+    # 2. separation is [[min(base_a), max(base_a)], [min(base_b), max(base_b)]]
+    #    — the firmware derives it from the same arrays it emits
+    sep = doc['separation']
+    expected = [[min(base_a), max(base_a)], [min(base_b), max(base_b)]]
+    if sep != expected:
+        errors.append(
+            f'separation does not match base ranges: '
+            f'separation={sep}, expected={expected}',
+        )
+    return errors
+
+
 # Dispatch table — extend as more message types gain invariants
 CHECKS: Mapping[str, InvariantCheck] = {
     'ab': check_ab,
+    'start': check_start,
 }
 
 
