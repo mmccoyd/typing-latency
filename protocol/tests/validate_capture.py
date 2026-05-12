@@ -60,6 +60,11 @@ def main() -> int:
         schema = json.loads(path.read_text())
         name = path.name.removesuffix('.schema.json')
         validators[name] = Draft202012Validator(schema, registry=registry)
+    # Stream validator: every doc must also match the top-level oneOf
+    stream_schema = json.loads(
+        (PROTOCOL_DIR / 'stream.schema.json').read_text()
+    )
+    stream_validator = Draft202012Validator(stream_schema, registry=registry)
 
     failures = 0
     skipped: dict[str, int] = {}
@@ -70,12 +75,17 @@ def main() -> int:
             if doc_type not in validators:
                 skipped[doc_type] = skipped.get(doc_type, 0) + 1
                 continue
-            # Schema check first; invariant check runs only on schema-clean docs
+            # Per-type schema, then invariants only on schema-clean docs,
+            # then stream oneOf (catches doc types missing from stream.schema)
             schema_errors = [
                 e.message for e in validators[doc_type].iter_errors(doc)
             ]
             invariant_errors = check_doc(doc) if not schema_errors else []
-            all_errors = schema_errors + invariant_errors
+            stream_errors = [
+                f'stream: {e.message}'
+                for e in stream_validator.iter_errors(doc)
+            ]
+            all_errors = schema_errors + invariant_errors + stream_errors
             if all_errors:
                 failures += 1
                 print(f'FAIL {cap_path.name} doc[{idx}] type={doc_type}')

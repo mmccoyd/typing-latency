@@ -33,6 +33,11 @@ def load_registry() -> Registry:
 def main() -> int:
     """Validate each example; return non-zero on any failure."""
     registry = load_registry()
+    # Stream validator: every example must also match the top-level oneOf
+    stream_schema = json.loads(
+        (PROTOCOL_DIR / 'stream.schema.json').read_text()
+    )
+    stream_validator = Draft202012Validator(stream_schema, registry=registry)
     failures = 0
     # One pass per example file
     for path in sorted((PROTOCOL_DIR / 'examples').glob('*.example.json')):
@@ -44,10 +49,14 @@ def main() -> int:
         schema = json.loads(schema_path.read_text())
         validator = Draft202012Validator(schema, registry=registry)
         doc = json.loads(path.read_text())
-        # Schema check first, then cross-field invariants
+        # Per-type schema, cross-field invariants, then stream oneOf
         schema_errors = [e.message for e in validator.iter_errors(doc)]
         invariant_errors = check_doc(doc)
-        all_errors = schema_errors + invariant_errors
+        stream_errors = [
+            f'stream: {e.message}'
+            for e in stream_validator.iter_errors(doc)
+        ]
+        all_errors = schema_errors + invariant_errors + stream_errors
         if all_errors:
             failures += 1
             print(f'FAIL {path.name}')
