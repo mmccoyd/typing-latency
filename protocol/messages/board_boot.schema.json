@@ -18,9 +18,7 @@
                 },
 
                 "tester_board": {
-                    "type": "string",
-                    "minLength": 1,
-                    "description": "Human-readable name of the microcontroller board acting as the tester. Same field name and meaning as in the start message. Open string, user-extensible — never an enum."
+                    "$ref": "../common.schema.json#/$defs/tester_board"
                 }
             }
         }

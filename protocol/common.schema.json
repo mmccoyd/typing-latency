@@ -22,6 +22,11 @@
                     "description": "Microseconds since device boot at the moment the message was serialized. Emitted last so its delta from host time is more predictable."
                 }
             }
+        },
+        "tester_board": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Human-readable name of the microcontroller board acting as the tester. Open string, user-extensible — never an enum."
         }
     }
 }
