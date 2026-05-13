@@ -5,6 +5,7 @@
 
 import datetime
 import io
+import json
 import logging
 import pathlib
 import shutil
@@ -14,9 +15,12 @@ from typing import Any
 import ijson
 import serial
 import serial_asyncio
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
 from rich import print as rprint
-from tlt_protocol import DATA_FORMAT_VERSION
+from tlt_protocol.invariants import check_doc
 
+from tlt_protocol import DATA_FORMAT_VERSION, SCHEMA_DIR
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
 
@@ -25,6 +29,40 @@ logger = logging.getLogger(__name__)
 DT_FORMAT = '%Y-%m-%d-%H%M%S'
 
 LIVE_UPDATE_INTERVAL: int = 5
+
+
+def _build_validators() -> tuple[
+    dict[str, Draft202012Validator], Draft202012Validator,  # ty: ignore[invalid-type-form]
+]:
+    """Build per-type and stream validators from the package's schemas.
+
+    Mirrors the setup in ``tlt_protocol/tests/validate_examples.py``;
+    Phase 3 of the validation plan will extract this into the package
+    so callers share one implementation.
+    """
+    # Common envelope first so per-message $refs resolve through the registry
+    common = json.loads((SCHEMA_DIR / 'common.schema.json').read_text())
+    resources = [(common['$id'], Resource.from_contents(common))]
+    # Load every per-message schema, keyed by type name for dispatch below
+    message_schemas: dict[str, Mapping[str, Any]] = {}
+    for path in (SCHEMA_DIR / 'messages').iterdir():
+        if not path.name.endswith('.schema.json'):
+            continue
+        schema = json.loads(path.read_text())
+        resources.append((schema['$id'], Resource.from_contents(schema)))
+        message_schemas[path.name.removesuffix('.schema.json')] = schema
+    registry = Registry().with_resources(resources)
+    # Per-type validators give sharp error messages on the missing-field case
+    validators = {
+        name: Draft202012Validator(schema, registry=registry)
+        for name, schema in message_schemas.items()
+    }
+    # Stream validator: top-level oneOf gating across all message types
+    stream_schema = json.loads(
+        (SCHEMA_DIR / 'stream.schema.json').read_text()
+    )
+    stream_validator = Draft202012Validator(stream_schema, registry=registry)
+    return validators, stream_validator
 
 
 class StreamProcessor:
@@ -64,6 +102,9 @@ class StreamProcessor:
 
         # Protocol version mismatch — warn once per stream
         self._version_warned: bool = False
+
+        # Schema validators (Phase 1: warn-only, no behavior change downstream)
+        self._validators, self._stream_validator = _build_validators()
 
     async def process_json_stream(self, serial_port: str) -> None:
         """Process concatenated JSON from serial port, with multiple trials."""
@@ -129,6 +170,11 @@ class StreamProcessor:
         # Warn once if the incoming doc's protocol version disagrees
         # with what this host understands.
         self._check_data_format_version(doc)
+
+        # Phase 1: warn-only schema + invariants validation on the wire doc.
+        # Runs before host-replacement of pre_start/post_end so the firmware
+        # contract is what's checked. Downstream dispatch is unchanged.
+        self._validate_doc(doc)
 
         # 'pre_start': Manage user and host data, and log if from serial
         doc_type = doc.get('type')
@@ -204,6 +250,37 @@ class StreamProcessor:
                 logger.warning(
                     'Incomplete match for document type: %s', doc.get('type')
                 )
+
+    def _validate_doc(self, doc: Mapping[str, Any]) -> None:
+        """Run per-type + invariants + stream validation, warn on errors.
+
+        Phase 1 of the validation plan: report problems but keep the
+        existing dispatch behavior. Unknown types fall through to the
+        existing ``Unknown document type`` handler; the stream validator
+        will also flag them, and a double warning is acceptable.
+        """
+        doc_type = doc.get('type', '<no-type>')
+        # Per-type schema check; only runs if we have a validator for the type
+        schema_errors: list[str] = []
+        if doc_type in self._validators:
+            schema_errors = [
+                e.message
+                for e in self._validators[doc_type].iter_errors(doc)
+            ]
+        # Invariants assume schema-clean inputs, so skip when schema errored
+        invariant_errors = check_doc(doc) if not schema_errors else []
+        # Stream-level oneOf catches unknown types and missing top-level fields
+        stream_errors = [
+            f'stream: {e.message}'
+            for e in self._stream_validator.iter_errors(doc)
+        ]
+        all_errors = schema_errors + invariant_errors + stream_errors
+        if all_errors:
+            logger.warning(
+                'Schema validation failed for type=%s: %s',
+                doc_type,
+                '; '.join(all_errors),
+            )
 
     def _check_data_format_version(self, doc: Mapping[str, Any]) -> None:
         """Warn once if the doc's data_format_version differs from ours.
