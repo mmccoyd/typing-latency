@@ -1,8 +1,15 @@
 """Cross-field invariants for protocol messages.
 
 These rules can't be expressed cleanly in JSON Schema; they run as a
-companion check after schema validation. Each per-type function takes a
-doc dict and returns a list of error strings (empty means clean).
+companion check after schema validation.
+
+Each per-type function has
+
+-   Input: a JSON document dictionary
+-   Return: a list of error strings (empty means clean).
+
+Each check function assumes the schema check has already passed,
+so the fields exist and have the right types.
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
@@ -18,10 +25,13 @@ InvariantCheck = Callable[[Mapping[str, Any]], list[str]]
 def check_ab(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for ab messages.
 
-    Assumes the schema check has already passed, so the fields exist and
-    have the right types. The rules here are value-relational.
+    Checks bright-time_ms-mad lengths are the same,
+    each new time_ms value is one more than the prior value,
+    and latency_ms is present in the time_ms array.
     """
+    # Error return
     errors: list[str] = []
+    # Input arrays
     bright = doc['bright']
     mad = doc['mad']
     time_ms = doc['time_ms']
@@ -34,7 +44,9 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         )
     # 2. time_ms is sampled every millisecond, so it must be
     #    [t0, t0+1, ..., t0+n-1] for some starting t0
-    if time_ms and time_ms != list(range(time_ms[0], time_ms[0] + len(time_ms))):
+    if time_ms and time_ms != list(
+        range(time_ms[0], time_ms[0] + len(time_ms))
+    ):
         errors.append(
             f'time_ms is not sequential with step 1: '
             f'starts {time_ms[:5]}, ends {time_ms[-3:]}',
@@ -52,12 +64,12 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
 def check_start(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for start messages.
 
-    Assumes the schema check has already passed, so the fields exist and
-    have the right types and arities.
+    Checks arrays for A and B base have the same length
+    and the [[min, max], [min, max]] structure of the separation array.
     """
-    # Prep return
+    # Error return
     errors: list[str] = []
-    # Get baseline arrays
+    # Baseline arrays
     base_a = doc['base_a_bright']
     base_b = doc['base_b_bright']
     # 1. Both baseline arrays come from the same sweep size, so lengths must agree
@@ -82,10 +94,11 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
 def check_end(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for end messages.
 
-    Assumes the schema check has already passed, so the fields exist and
-    have the right types.
+    Check bin counts sum to the length of the latencies array.
     """
+    # Error return
     errors: list[str] = []
+    # Input arrays
     latencies = doc['latencies']
     bin_counts = doc['bin_counts']
     # bin_counts is a histogram of latencies, so total count must match

@@ -16,6 +16,8 @@ from invariants import check_doc
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+# ruff: noqa: T201 - allow print as simple CLI interface
+
 # Resolve protocol/ relative to this file so the script runs from anywhere
 PROTOCOL_DIR = Path(__file__).resolve().parent.parent
 
@@ -53,10 +55,10 @@ def main() -> int:
         schema_errors = [e.message for e in validator.iter_errors(doc)]
         invariant_errors = check_doc(doc)
         stream_errors = [
-            f'stream: {e.message}'
-            for e in stream_validator.iter_errors(doc)
+            f'stream: {e.message}' for e in stream_validator.iter_errors(doc)
         ]
         all_errors = schema_errors + invariant_errors + stream_errors
+        # Increment failures and print if any errors
         if all_errors:
             failures += 1
             print(f'FAIL {path.name}')
