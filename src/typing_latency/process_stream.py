@@ -27,6 +27,16 @@ DT_FORMAT = '%Y-%m-%d-%H%M%S'
 LIVE_UPDATE_INTERVAL: int = 5
 
 
+class ProtocolValidationError(Exception):
+    """Wire doc failed schema or invariants; stream processing aborts."""
+
+    def __init__(self, doc_type: str, errors: list[str]) -> None:
+        """Store the failing doc type and the validator's error list."""
+        self.doc_type = doc_type
+        self.errors = errors
+        super().__init__(f'type={doc_type}: {"; ".join(errors)}')
+
+
 class StreamProcessor:
     """Processes a stream of JSON documents into logged and graphed trials.
 
@@ -100,6 +110,17 @@ class StreamProcessor:
             rprint(f'Serial port error: {type(e).__name__}')
             rprint(f'  with message: {e}')
 
+        except ProtocolValidationError as e:
+            # Unrecoverable wire-format error: stop the stream. If a
+            # pre_start was processed the partial log sits in
+            # latest.json in the current directory; otherwise no log
+            # was ever opened.
+            rprint(f'\nProtocol validation failed:\n{e}')
+            if self._log is not None:
+                rprint('Stopping stream. Log before fail: ./latest.json')
+            else:
+                rprint('Stopping stream. No log was opened.')
+
         finally:
             util.close_log(self._log)
             self._log = None
@@ -127,19 +148,31 @@ class StreamProcessor:
                 'The input log file "%s" is missing.', path
             )
 
+        except ProtocolValidationError as e:
+            # Unrecoverable wire-format error in the input file. No log
+            # is written in file mode, so nothing to point at on disk.
+            rprint(f'\nProtocol validation failed:\n{e}')
+            rprint('Stopping file processing.')
+
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
         # Warn once if the incoming doc's protocol version disagrees
         # with what this host understands.
         self._check_data_format_version(doc)
 
-        # Phase 1: warn-only schema + invariants validation on the wire doc.
+        # Phase 2: schema + invariants validation gates dispatch.
         # Runs before host-replacement of pre_start/post_end so the firmware
-        # contract is what's checked. Downstream dispatch is unchanged.
+        # contract is what's checked. A failure raises ProtocolValidationError;
+        # the entry-point catches and tells the console user.
         self._validate_doc(doc)
 
-        # 'pre_start': Manage user and host data, and log if from serial
         doc_type = doc.get('type')
+
+        # 'board_boot': Ignore
+        if doc_type == 'board_boot':
+            return
+
+        # 'pre_start': Manage user and host data, and log if from serial
         if doc_type == 'pre_start':
             if self._from_serial:
                 doc = self._start_log_get_host_data(doc)
@@ -180,15 +213,8 @@ class StreamProcessor:
             self._trial.add_pre_start(doc)
             return
 
-        # Unknown document type, warn
-        if doc_type not in (
-            'start',
-            'ab',
-            'end',
-            'post_end',
-        ):
-            logger.warning('Unknown document type: %s', doc.get('type'))
-            return
+        # Remaining docs should just be: 'start', 'ab', 'end', 'post_end'.
+        # Any others are logged below.
 
         # Data doc before pre_start, warn and return
         if self._trial is None:
@@ -214,20 +240,20 @@ class StreamProcessor:
                 )
 
     def _validate_doc(self, doc: Mapping[str, Any]) -> None:
-        """Run the shared validator, warn on errors. Dispatch is unchanged.
+        """Run the shared validator; raise on any error to abort the stream.
 
-        Phase 1 of the validation plan: report problems but keep the
-        existing dispatch behavior. Unknown types fall through to the
-        existing ``Unknown document type`` handler; the stream validator
-        also flags them, and a double warning is acceptable.
+        Phase 2 of the validation plan: validation failure is treated
+        as unrecoverable — firmware/protocol drift, not a transient
+        glitch — so the entry-point catches the raised
+        :class:`ProtocolValidationError`, surfaces a console message,
+        and lets the partial log stand for forensics. Truly unknown
+        types fail the stream ``oneOf`` and raise here; known-but-
+        unhandled types (such as ``board_boot``) pass validation and
+        the dispatcher decides what to do with them.
         """
         errors = self._validator.validate(doc)
         if errors:
-            logger.warning(
-                'Schema validation failed for type=%s: %s',
-                doc.get('type', '<no-type>'),
-                '; '.join(errors),
-            )
+            raise ProtocolValidationError(doc.get('type', '<no-type>'), errors)
 
     def _check_data_format_version(self, doc: Mapping[str, Any]) -> None:
         """Warn once if the doc's data_format_version differs from ours.

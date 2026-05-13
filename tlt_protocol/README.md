@@ -6,10 +6,8 @@ The JSON streamed over USB CDC serial from the tester device firmware
 to the computer USB host validates against the schemas in `src/tlt_protocol/`,
 which are the contract.
 
-Both the firmware emitters and the host parser
-aspire to validate against this,
-but neither validates during normal operation yet.
-Validation today is dev-time via the scripts in `tests/`.
+The host parser validates against this,
+but the firmware emitters are still manually crafted.
 
 ## File layout
 
@@ -76,6 +74,7 @@ Subsequent changes should update both the schema and this list.
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
 -   Message-type names use `snake_case`.
+-   Property names use `snake_case` to mirror Python data consumption.
 -   `tester_board` and `pattern` are user-extensible strings, not enums.
 -   `end.min_median_max` and `end.histogram` stay as human-readable summary strings.
     The structured arrays next to them (`latencies`, `bin_counts`)
