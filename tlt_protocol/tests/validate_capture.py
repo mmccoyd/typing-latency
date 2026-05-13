@@ -19,10 +19,7 @@ import os
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
-from tlt_protocol import SCHEMA_DIR
-from tlt_protocol.invariants import check_doc
+from tlt_protocol.validation import build_stream_validator
 
 # ruff: noqa: T201 - allow print as simple CLI interface
 
@@ -30,19 +27,6 @@ from tlt_protocol.invariants import check_doc
 # mounts inside the dev container. Override with --captures-dir or
 # the TLT_CAPTURES_DIR env var when running elsewhere.
 DEFAULT_CAPTURES_DIR = Path('/workspace-notes/tlt_protocol/captures')
-
-
-def load_registry() -> Registry:
-    """Register every schema in the package by its $id so $refs resolve."""
-    # Common envelope + shared $defs
-    common = json.loads((SCHEMA_DIR / 'common.schema.json').read_text())
-    resources = [(common['$id'], Resource.from_contents(common))]
-    # Per-message schemas
-    for path in (SCHEMA_DIR / 'messages').iterdir():
-        if path.name.endswith('.schema.json'):
-            schema = json.loads(path.read_text())
-            resources.append((schema['$id'], Resource.from_contents(schema)))
-    return Registry().with_resources(resources)
 
 
 def split_docs(text: str) -> list[dict]:
@@ -96,20 +80,7 @@ def main() -> int:
         print('Pass --captures-dir or set TLT_CAPTURES_DIR.')
         return 2
 
-    registry = load_registry()
-    # Build a validator per message type from the schemas in the package
-    validators: dict[str, Draft202012Validator] = {}
-    for path in (SCHEMA_DIR / 'messages').iterdir():
-        if not path.name.endswith('.schema.json'):
-            continue
-        schema = json.loads(path.read_text())
-        name = path.name.removesuffix('.schema.json')
-        validators[name] = Draft202012Validator(schema, registry=registry)
-    # Stream validator: every doc must also match the top-level oneOf
-    stream_schema = json.loads(
-        (SCHEMA_DIR / 'stream.schema.json').read_text()
-    )
-    stream_validator = Draft202012Validator(stream_schema, registry=registry)
+    validator = build_stream_validator()
 
     failures = 0
     skipped: dict[str, int] = {}
@@ -117,25 +88,17 @@ def main() -> int:
     for cap_path in sorted(captures_dir.glob('*.json')):
         for idx, doc in enumerate(split_docs(cap_path.read_text())):
             doc_type = doc.get('type', '<no-type>')
-            if doc_type not in validators:
+            # Count doc types with no schema yet and move on — capture files
+            # may include messages from firmware ahead of the host's schemas
+            if doc_type not in validator.known_types:
                 skipped[doc_type] = skipped.get(doc_type, 0) + 1
                 continue
-            # Per-type schema, then invariants only on schema-clean docs,
-            # then stream oneOf (catches doc types missing from stream.schema)
-            schema_errors = [
-                e.message for e in validators[doc_type].iter_errors(doc)
-            ]
-            invariant_errors = check_doc(doc) if not schema_errors else []
-            stream_errors = [
-                f'stream: {e.message}'
-                for e in stream_validator.iter_errors(doc)
-            ]
-            all_errors = schema_errors + invariant_errors + stream_errors
+            errors = validator.validate(doc)
             # Increment failures and print if any errors
-            if all_errors:
+            if errors:
                 failures += 1
                 print(f'FAIL {cap_path.name} doc[{idx}] type={doc_type}')
-                for msg in all_errors:
+                for msg in errors:
                     print(f'  - {msg}')
 
     # Report counts of doc types we have no schema for yet
