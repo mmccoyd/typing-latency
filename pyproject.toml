@@ -27,6 +27,7 @@ dependencies = [
     "py-cpuinfo>=9.0.0",
     "pyarrow>=22.0.0",
     "pyserial>=3.5",
+    "tlt-protocol",
     "typer>=0.21.0",
     "vl-convert-python>=1.8.0",
     "ijson>=3.4.0",
@@ -68,6 +69,15 @@ docs = [
 # Have `run` pull in just project dependencies,
 # not also development ones by default. For simplicity for users.
 default-groups=[]
+
+# The repo is a uv workspace: tlt-protocol is built and installed from
+# the in-tree path rather than pulled from a registry. Adding new
+# workspace members goes here.
+[tool.uv.workspace]
+members = ["tlt_protocol"]
+
+[tool.uv.sources]
+tlt-protocol = { workspace = true }
 
 
 [tool.pytest.ini_options]

@@ -1,17 +1,29 @@
 # Firmware-to-host JSON protocol over USB CDC
 
-This directory defines the JSON protocol used to stream over USB CDC serial
-from the tester device firmware
-to the computer USB host.
-The schemas here are the contract.
+This directory is the `tlt-protocol` Python package — schemas, invariants,
+and a single source of truth for `data_format_version`.
+The JSON streamed over USB CDC serial from the tester device firmware
+to the computer USB host validates against the schemas in `src/tlt_protocol/`,
+which are the contract.
 
 Both the firmware emitters and the host parser
 aspire to validate against this,
 but neither validates during normal operation yet.
-Validation today is dev-time via the scripts in tests/.
+Validation today is dev-time via the scripts in `tests/`.
 
 ## File layout
 
+The schemas, examples, and invariants ship as a Python package so the
+host and any future Python consumers reach them through
+`importlib.resources` rather than hardcoded paths. The JSON files
+themselves stay reachable as plain files for Rust and any other
+non-Python consumer.
+
+Inside `src/tlt_protocol/`:
+
+-   `__init__.py` — exposes `SCHEMA_DIR` (a `Traversable` rooted at the
+    package) and `DATA_FORMAT_VERSION` (the canonical wire-version
+    string the host stamps and compares against).
 -   `common.schema.json` — shared `$defs`,
     in particular the envelope (`type`, `data_format_version`, `device_message_us`)
     that every firmware-emitted message carries and the shared `tester_board`.
@@ -23,11 +35,25 @@ Validation today is dev-time via the scripts in tests/.
 -   `examples/*.example.json` — one minimal valid example per message type.
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
--   `captures/*.json` — raw concatenated-JSON streams from real test runs.
-    Used as the inventory source and as drift tests for emitters in the firmware.
-    Captures aren't hand-edited; regenerate by running a test.
+-   `invariants.py` — cross-field rules that schemas can't express
+    (for example, `ab.time_ms` increments by one each step). The
+    validate scripts run these after schema validation.
+
+Outside the package:
+
 -   `tests/validate_*.py` — scripts that validate examples and captures
     against the schemas.
+-   `pyproject.toml` — declares the package as a member of the repo's
+    uv workspace.
+
+Captures (raw concatenated-JSON streams from real test runs) live in
+the maintainer's notes repo at `/workspace-notes/tlt_protocol/captures/`
+rather than in this repo. The grapher deliberately stays shy of heavy
+PII — no hostname, username, or IPs — but the host fingerprint it does
+collect (CPU model in `cpu_brand_raw`, memory size) is enough that
+captures are kept as dev-only fixtures rather than published artifacts.
+Pass `--captures-dir` to `validate_capture.py` to point at a different
+location, or set the `TLT_CAPTURES_DIR` environment variable.
 
 ## Versioning
 
@@ -105,8 +131,12 @@ Remaining work:
 ## How to run
 
 ```bash
-uv run --group dev python3 protocol/tests/validate_examples.py
-uv run --group dev python3 protocol/tests/validate_capture.py
+uv run --group dev python3 tlt_protocol/tests/validate_examples.py
+uv run --group dev python3 tlt_protocol/tests/validate_capture.py
 ```
+
+`validate_capture.py` reads `/workspace-notes/tlt_protocol/captures/`
+by default; pass `--captures-dir /some/other/path` or set
+`TLT_CAPTURES_DIR` to override.
 
 Both scripts return zero failures against the current captures.

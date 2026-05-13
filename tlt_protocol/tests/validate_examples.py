@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Validate every protocol/examples/*.example.json against its schema.
+"""Validate every example shipped with the tlt_protocol package against its schema.
 
 Each example file is matched to a schema by stripping ``.example.json``
-and looking up ``protocol/messages/<name>.schema.json``.
+and looking up ``messages/<name>.schema.json``. The package's schemas
+and examples are reached through :data:`tlt_protocol.SCHEMA_DIR` so the
+script works against an installed wheel or the in-tree source.
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
@@ -10,25 +12,25 @@ and looking up ``protocol/messages/<name>.schema.json``.
 
 import json
 import sys
-from pathlib import Path
 
-from invariants import check_doc
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+from tlt_protocol import SCHEMA_DIR
+from tlt_protocol.invariants import check_doc
 
 # ruff: noqa: T201 - allow print as simple CLI interface
 
-# Resolve protocol/ relative to this file so the script runs from anywhere
-PROTOCOL_DIR = Path(__file__).resolve().parent.parent
-
 
 def load_registry() -> Registry:
-    """Register every schema in protocol/ by its $id so $refs resolve."""
-    common = json.loads((PROTOCOL_DIR / 'common.schema.json').read_text())
+    """Register every schema in the package by its $id so $refs resolve."""
+    # Common envelope + shared $defs
+    common = json.loads((SCHEMA_DIR / 'common.schema.json').read_text())
     resources = [(common['$id'], Resource.from_contents(common))]
-    for path in (PROTOCOL_DIR / 'messages').glob('*.schema.json'):
-        schema = json.loads(path.read_text())
-        resources.append((schema['$id'], Resource.from_contents(schema)))
+    # Per-message schemas
+    for path in (SCHEMA_DIR / 'messages').iterdir():
+        if path.name.endswith('.schema.json'):
+            schema = json.loads(path.read_text())
+            resources.append((schema['$id'], Resource.from_contents(schema)))
     return Registry().with_resources(resources)
 
 
@@ -37,15 +39,21 @@ def main() -> int:
     registry = load_registry()
     # Stream validator: every example must also match the top-level oneOf
     stream_schema = json.loads(
-        (PROTOCOL_DIR / 'stream.schema.json').read_text()
+        (SCHEMA_DIR / 'stream.schema.json').read_text()
     )
     stream_validator = Draft202012Validator(stream_schema, registry=registry)
     failures = 0
-    # One pass per example file
-    for path in sorted((PROTOCOL_DIR / 'examples').glob('*.example.json')):
+    # One pass per example file, sorted for stable output
+    examples = sorted(
+        (SCHEMA_DIR / 'examples').iterdir(),
+        key=lambda p: p.name,
+    )
+    for path in examples:
+        if not path.name.endswith('.example.json'):
+            continue
         msg_type = path.name.removesuffix('.example.json')
-        schema_path = PROTOCOL_DIR / 'messages' / f'{msg_type}.schema.json'
-        if not schema_path.exists():
+        schema_path = SCHEMA_DIR / 'messages' / f'{msg_type}.schema.json'
+        if not schema_path.is_file():
             print(f'SKIP {path.name}: no schema at {schema_path.name}')
             continue
         schema = json.loads(schema_path.read_text())

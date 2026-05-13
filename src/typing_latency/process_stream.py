@@ -15,6 +15,7 @@ import ijson
 import serial
 import serial_asyncio
 from rich import print as rprint
+from tlt_protocol import DATA_FORMAT_VERSION
 
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
@@ -24,11 +25,6 @@ logger = logging.getLogger(__name__)
 DT_FORMAT = '%Y-%m-%d-%H%M%S'
 
 LIVE_UPDATE_INTERVAL: int = 5
-
-# Wire-protocol version this host understands. Stamped onto the
-# host-replaced pre_start and post_end docs so a future firmware/host
-# mismatch surfaces in the log rather than passing through silently.
-DATA_FORMAT_VERSION = '0.1.0'
 
 
 class StreamProcessor:

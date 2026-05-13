@@ -19,6 +19,7 @@ reads that stream, logs it, and produces Altair graphs.
 ```
 tlt_firmware/        Embedded C++ firmware (PlatformIO project)
 src/typing_latency/  Python host utility
+tlt_protocol/        Schemas + tlt-protocol Python package (uv workspace member)
 docs/                Sphinx documentation (MyST markdown, PyData theme)
 ```
 
