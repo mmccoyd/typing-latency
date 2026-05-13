@@ -50,7 +50,7 @@
                                 "uptime": { "type": "string" },
                                 "python_version": { "type": "string" }
                             },
-                            "additionalProperties": false
+                            "unevaluatedProperties": false
                         },
                         "user_input": {
                             "type": "object",
@@ -74,7 +74,7 @@
                                 "note_b_extra": { "type": "string" },
                                 "note_log": { "type": "string" }
                             },
-                            "additionalProperties": false
+                            "unevaluatedProperties": false
                         },
                         "host_dynamic": {
                             "type": "object",
@@ -95,13 +95,13 @@
                                         "min": { "type": "number" },
                                         "max": { "type": "number" }
                                     },
-                                    "additionalProperties": false
+                                    "unevaluatedProperties": false
                                 },
                                 "memory_used_percent": { "type": "number" },
                                 "load_one_minute": { "type": "number" },
-                                "cpu_percent": { "type": "number" }
+                                "cpu_percent": { "type": "number", "minimum": 0, "maximum": 100 }
                             },
-                            "additionalProperties": false
+                            "unevaluatedProperties": false
                         }
                     }
                 }

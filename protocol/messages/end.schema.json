@@ -31,6 +31,7 @@
 
                 "bin_counts": {
                     "type": "array",
+                    "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
                     "description": "Histogram bin counts over latencies. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
                 },

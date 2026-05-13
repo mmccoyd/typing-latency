@@ -31,6 +31,7 @@
                         "cpu_percent_during": {
                             "type": "number",
                             "minimum": 0,
+                            "maximum": 100,
                             "description": "Average CPU usage percentage measured on the host during the test run."
                         }
                     }
