@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/ab.schema.json",
     "title": "ab — one timed A to B brightness transition.",
-    "description": "Emitted once per (id, sub_interval, pass) tuple during a test run. Cross-field invariants enforced by a separate Python check (not by this schema): (1) bright, mad, and time_ms are co-indexed and equal length; (2) time_ms is sequential with step 1 (a 1 ms sampling interval); (3) latency_ms equals one of the time_ms entries, the sample time at which the brightness transition was detected.",
+    "description": "Emitted once per ab transition during a test run. (sub_interval, pass) identifies the slot and id is a sequential counter. Cross-field invariants are enforced by a separate Python check (not by this schema). 1) bright, mad, and time_ms are co-indexed and equal length. 2) time_ms is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms equals one of the time_ms entries, the sample time at which the brightness transition was detected.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -28,7 +28,7 @@
                 "id": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Zero-based id of this transition within the run."
+                    "description": "Zero-based sequential counter of this transition within the run."
                 },
                 "sub_interval": {
                     "type": "integer",
@@ -44,27 +44,27 @@
                 "press_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Microseconds since device boot at which the press was queued."
+                    "description": "Microsecond timestamp when press was queued, zeroed at device boot. See README for counter-wrap notes."
                 },
                 "press_delta_mod_refresh_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Press time modulo the monitor refresh period, in microseconds."
+                    "description": "The press-queue offset within the monitor refresh interval, in microseconds."
                 },
                 "hid_press_ack_delay_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Microseconds from press queued to USB HID ack."
+                    "description": "Time from press-queue to press-ack, in microseconds."
                 },
                 "hid_release_delay_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Microseconds from press ack to release queued."
+                    "description": "Time from press-queue to release-queue, in microseconds."
                 },
                 "hid_release_ack_delay_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Microseconds from release queued to USB HID ack."
+                    "description": "Time from press-queue to release-ack, in microseconds."
                 },
 
                 "bright": {

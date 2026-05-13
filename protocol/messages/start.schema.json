@@ -58,7 +58,7 @@
                 "monitor_assumed_refresh_hz": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "description": "Monitor refresh-rate assumption used to schedule presses across one refresh period. Float on the firmware side; observed captures are integer-valued but the type stays number."
+                    "description": "Monitor refresh-rate assumption used to schedule presses across one refresh period. The type is number to handle float values such as 59.94 for old monitors."
                 }
             }
         }
