@@ -10,18 +10,21 @@ and in an installed wheel.
 version the schemas in this package describe. The host emitter stamps
 it onto host-replaced ``pre_start`` and ``post_end`` docs and compares
 it against the version on incoming docs to flag firmware/host drift.
+
+:func:`build_stream_validator` and :class:`StreamValidator` are the
+shared validation surface; both are re-exported here so callers don't
+have to reach into :mod:`tlt_protocol.validation`.
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-from importlib.resources import files
-from importlib.resources.abc import Traversable
+from tlt_protocol._meta import DATA_FORMAT_VERSION, SCHEMA_DIR
+from tlt_protocol.validation import StreamValidator, build_stream_validator
 
-# Resource root for schemas and examples shipped with the package
-SCHEMA_DIR: Traversable = files(__name__)
-
-# Wire-protocol version this package's schemas describe
-DATA_FORMAT_VERSION = '0.1.0'
-
-__all__ = ['DATA_FORMAT_VERSION', 'SCHEMA_DIR']
+__all__ = [
+    'DATA_FORMAT_VERSION',
+    'SCHEMA_DIR',
+    'StreamValidator',
+    'build_stream_validator',
+]

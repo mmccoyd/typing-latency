@@ -23,7 +23,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tlt_protocol import SCHEMA_DIR
+from tlt_protocol._meta import SCHEMA_DIR
 from tlt_protocol.invariants import check_doc
 
 

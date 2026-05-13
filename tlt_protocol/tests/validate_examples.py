@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate every example shipped with the tlt_protocol package.
 
 Each ``*.example.json`` under ``examples/`` is validated through the
@@ -22,9 +21,7 @@ gating.
 import json
 import sys
 
-from tlt_protocol.validation import build_stream_validator
-
-from tlt_protocol import SCHEMA_DIR
+from tlt_protocol import SCHEMA_DIR, build_stream_validator
 
 # ruff: noqa: T201 - allow print as simple CLI interface
 

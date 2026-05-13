@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate every doc in a captures directory against the tlt_protocol schemas.
 
 Captures are concatenated-JSON streams from real test runs and live
@@ -19,7 +18,7 @@ import os
 import sys
 from pathlib import Path
 
-from tlt_protocol.validation import build_stream_validator
+from tlt_protocol import build_stream_validator
 
 # ruff: noqa: T201 - allow print as simple CLI interface
 

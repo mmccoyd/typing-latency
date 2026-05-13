@@ -15,9 +15,8 @@ import ijson
 import serial
 import serial_asyncio
 from rich import print as rprint
-from tlt_protocol.validation import build_stream_validator
 
-from tlt_protocol import DATA_FORMAT_VERSION
+from tlt_protocol import DATA_FORMAT_VERSION, build_stream_validator
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
 
