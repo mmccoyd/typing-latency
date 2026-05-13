@@ -70,7 +70,7 @@ apt-get update
 
 # Shell and basic tools
 apt-get install -y --no-install-recommends \
-  curl wget ca-certificates less git git-absorb procps sudo tzdata locales \
+  curl wget ca-certificates less git git-absorb lazygit procps sudo tzdata locales \
   zsh fzf man-db unzip gnupg2 jq ranger \
   nano vim ripgrep fd-find gh
 
