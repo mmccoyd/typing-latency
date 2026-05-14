@@ -27,6 +27,7 @@ dependencies = [
     "py-cpuinfo>=9.0.0",
     "pyarrow>=22.0.0",
     "pyserial>=3.5",
+    "tlt-protocol",
     "typer>=0.21.0",
     "vl-convert-python>=1.8.0",
     "ijson>=3.4.0",
@@ -42,10 +43,12 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "jsonschema>=4.20.0",
     "mypy>=1.19.1",
     "pylint>=4.0.4",
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",
+    "referencing>=0.30.0",
     "ruff>=0.14.9",
     "snakeviz>=2.2.2",
     "ty>=0.0.7",
@@ -67,6 +70,15 @@ docs = [
 # not also development ones by default. For simplicity for users.
 default-groups=[]
 
+# The repo is a uv workspace: tlt-protocol is built and installed from
+# the in-tree path rather than pulled from a registry. Adding new
+# workspace members goes here.
+[tool.uv.workspace]
+members = ["tlt_protocol"]
+
+[tool.uv.sources]
+tlt-protocol = { workspace = true }
+
 
 [tool.pytest.ini_options]
 # Pin testpaths so `pytest` and `uv run --group dev pytest` agree
@@ -76,7 +88,11 @@ default-groups=[]
 # report zero. Run on demand:
 #   uv run --group dev pytest --cov=typing_latency --cov-report=term
 # Flip --cov on by default once unit tests cover the in-process path.
-testpaths = ["tests"]
+testpaths = ["tests", "tlt_protocol/tests"]
+# importlib import mode lets pytest collect from two same-named
+# `tests/` packages (project root and tlt_protocol) without the
+# legacy mode's module-name collision.
+addopts = "--import-mode=importlib"
 
 
 [tool.ruff]

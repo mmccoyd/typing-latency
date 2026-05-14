@@ -1,0 +1,7 @@
+{
+    "type": "board_boot",
+    "data_format_version": "0.1.0",
+    "product": "Typing latency tester",
+    "tester_board": "Pimoroni Tiny 2040",
+    "device_message_us": 694432
+}

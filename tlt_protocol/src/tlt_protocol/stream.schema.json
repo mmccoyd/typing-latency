@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/stream.schema.json",
+    "title": "stream — one document from the firmware-to-host JSON stream.",
+    "description": "Matches any single document that may appear on the wire. The wire format is concatenated JSON; this schema validates one parsed document. Discrimination is by the `type` field, pinned by `const` in each message schema's branch, so at most one branch matches any given doc.",
+    "oneOf": [
+        { "$ref": "messages/board_boot.schema.json" },
+        { "$ref": "messages/pre_start.schema.json" },
+        { "$ref": "messages/start.schema.json" },
+        { "$ref": "messages/ab.schema.json" },
+        { "$ref": "messages/end.schema.json" },
+        { "$ref": "messages/post_end.schema.json" }
+    ]
+}

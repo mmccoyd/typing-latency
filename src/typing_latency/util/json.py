@@ -40,7 +40,10 @@ class CustomEncoder(json.JSONEncoder):
         top-level object being serialized — any JSON-shaped value. The
         isinstance check below gates the project's per-doc dispatch.
         """
-        # Encode on one line: start, ab, end
+        # Custom format applies to flat docs with int-list values
+        # (start, ab, end, post_end). pre_start has nested objects
+        # (host_static, user_input, host_dynamic) and falls through to
+        # the default encoder, which pretty-prints them with indent=4.
         if isinstance(o, dict):
             doc = cast('dict[str, JSONType]', o)
             if doc.get('type') in ['start', 'ab', 'end', 'post_end']:

@@ -1,0 +1,27 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://tlt.local/protocol/messages/board_boot.schema.json",
+    "title": "board_boot — first doc on the wire, emitted once at USB CDC bring-up.",
+    "description": "Emitted by the firmware once, the moment SerialTinyUSB becomes ready, before any test run. Skipped entirely if USB CDC fails to come up within 3 s. A host that starts listening after this window won't see it, so it can't be relied on as a per-run marker; treat it as a boot-time greeting that identifies the tester. No host-replaced variant.",
+    "allOf": [
+        { "$ref": "../common.schema.json#/$defs/envelope" },
+        {
+            "type": "object",
+            "required": ["type", "product", "tester_board"],
+            "properties": {
+                "type": { "const": "board_boot" },
+
+                "product": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Project name string identifying this firmware as the typing-latency tester. Distinct from tester_board, which names the hardware. Open string, user-extensible — never an enum."
+                },
+
+                "tester_board": {
+                    "$ref": "../common.schema.json#/$defs/tester_board"
+                }
+            }
+        }
+    ],
+    "unevaluatedProperties": false
+}

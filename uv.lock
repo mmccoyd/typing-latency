@@ -2,6 +2,12 @@ version = 1
 revision = 3
 requires-python = ">=3.14"
 
+[manifest]
+members = [
+    "tlt-protocol",
+    "typing-latency",
+]
+
 [[package]]
 name = "accessible-pygments"
 version = "0.0.5"
@@ -1025,6 +1031,25 @@ wheels = [
 ]
 
 [[package]]
+name = "tlt-protocol"
+version = "0.1.0"
+source = { editable = "tlt_protocol" }
+
+[package.dev-dependencies]
+dev = [
+    { name = "jsonschema" },
+    { name = "referencing" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "jsonschema", specifier = ">=4.20.0" },
+    { name = "referencing", specifier = ">=0.30.0" },
+]
+
+[[package]]
 name = "tomlkit"
 version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1151,16 +1176,19 @@ dependencies = [
     { name = "pyarrow" },
     { name = "pyserial" },
     { name = "pyserial-asyncio" },
+    { name = "tlt-protocol" },
     { name = "typer" },
     { name = "vl-convert-python" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "jsonschema" },
     { name = "mypy" },
     { name = "pylint" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "referencing" },
     { name = "ruff" },
     { name = "snakeviz" },
     { name = "ty" },
@@ -1187,16 +1215,19 @@ requires-dist = [
     { name = "pyarrow", specifier = ">=22.0.0" },
     { name = "pyserial", specifier = ">=3.5" },
     { name = "pyserial-asyncio", specifier = ">=0.6" },
+    { name = "tlt-protocol", editable = "tlt_protocol" },
     { name = "typer", specifier = ">=0.21.0" },
     { name = "vl-convert-python", specifier = ">=1.8.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "jsonschema", specifier = ">=4.20.0" },
     { name = "mypy", specifier = ">=1.19.1" },
     { name = "pylint", specifier = ">=4.0.4" },
     { name = "pytest", specifier = ">=9.0.2" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
+    { name = "referencing", specifier = ">=0.30.0" },
     { name = "ruff", specifier = ">=0.14.9" },
     { name = "snakeviz", specifier = ">=2.2.2" },
     { name = "ty", specifier = ">=0.0.7" },

@@ -16,6 +16,7 @@ import serial
 import serial_asyncio
 from rich import print as rprint
 
+from tlt_protocol import DATA_FORMAT_VERSION, build_stream_validator
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
 
@@ -24,6 +25,16 @@ logger = logging.getLogger(__name__)
 DT_FORMAT = '%Y-%m-%d-%H%M%S'
 
 LIVE_UPDATE_INTERVAL: int = 5
+
+
+class ProtocolValidationError(Exception):
+    """Wire doc failed schema or invariants; stream processing aborts."""
+
+    def __init__(self, doc_type: str, errors: list[str]) -> None:
+        """Store the failing doc type and the validator's error list."""
+        self.doc_type = doc_type
+        self.errors = errors
+        super().__init__(f'type={doc_type}: {"; ".join(errors)}')
 
 
 class StreamProcessor:
@@ -61,6 +72,12 @@ class StreamProcessor:
         self._live_graph: bool = live_graph
         self._count: int = 0
 
+        # Protocol version mismatch — warn once per stream
+        self._version_warned: bool = False
+
+        # Schema validators (Phase 1: warn-only, no behavior change downstream)
+        self._validator = build_stream_validator()
+
     async def process_json_stream(self, serial_port: str) -> None:
         """Process concatenated JSON from serial port, with multiple trials."""
         # Get reader, pass docs to processor
@@ -93,6 +110,17 @@ class StreamProcessor:
             rprint(f'Serial port error: {type(e).__name__}')
             rprint(f'  with message: {e}')
 
+        except ProtocolValidationError as e:
+            # Unrecoverable wire-format error: stop the stream. If a
+            # pre_start was processed the partial log sits in
+            # latest.json in the current directory; otherwise no log
+            # was ever opened.
+            rprint(f'\nProtocol validation failed:\n{e}')
+            if self._log is not None:
+                rprint('Stopping stream. Log before fail: ./latest.json')
+            else:
+                rprint('Stopping stream. No log was opened.')
+
         finally:
             util.close_log(self._log)
             self._log = None
@@ -120,18 +148,39 @@ class StreamProcessor:
                 'The input log file "%s" is missing.', path
             )
 
+        except ProtocolValidationError as e:
+            # Unrecoverable wire-format error in the input file. No log
+            # is written in file mode, so nothing to point at on disk.
+            rprint(f'\nProtocol validation failed:\n{e}')
+            rprint('Stopping file processing.')
+
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
-        # 'pre_start': Manage user and host data, and log if from serial
+        # Warn once if the incoming doc's protocol version disagrees
+        # with what this host understands.
+        self._check_data_format_version(doc)
+
+        # Phase 2: schema + invariants validation gates dispatch.
+        # Runs before host-replacement of pre_start/post_end so the firmware
+        # contract is what's checked. A failure raises ProtocolValidationError;
+        # the entry-point catches and tells the console user.
+        self._validate_doc(doc)
+
         doc_type = doc.get('type')
+
+        # 'board_boot': Ignore
+        if doc_type == 'board_boot':
+            return
+
+        # 'pre_start': Manage user and host data, and log if from serial
         if doc_type == 'pre_start':
             if self._from_serial:
-                doc = self._start_log_get_host_data()
+                doc = self._start_log_get_host_data(doc)
             else:
                 self._set_user_and_host_data(doc)
 
         if doc_type == 'post_end' and self._from_serial:
-            doc = self._post_end_create_new_doc()
+            doc = self._post_end_create_new_doc(doc)
 
         # Set or update the trial
         self._set_or_update_trial(doc)
@@ -164,16 +213,8 @@ class StreamProcessor:
             self._trial.add_pre_start(doc)
             return
 
-        # Unknown document type, warn
-        if doc_type not in (
-            'start',
-            'ab',
-            'end',
-            'post_end',
-            'queuing test',
-        ):
-            logger.warning('Unknown document type: %s', doc.get('type'))
-            return
+        # Remaining docs should just be: 'start', 'ab', 'end', 'post_end'.
+        # Any others are logged below.
 
         # Data doc before pre_start, warn and return
         if self._trial is None:
@@ -193,34 +234,86 @@ class StreamProcessor:
                 self._trial.add_end(doc)
             case 'post_end':
                 self._trial.add_post_end(doc)
-            case 'queuing test':
-                pass
             case _:
                 logger.warning(
                     'Incomplete match for document type: %s', doc.get('type')
                 )
 
-    def _start_log_get_host_data(self) -> Mapping[str, Any]:
-        """Start log, return new doc with user and host data. During serial."""
+    def _validate_doc(self, doc: Mapping[str, Any]) -> None:
+        """Run the shared validator; raise on any error to abort the stream.
+
+        Phase 2 of the validation plan: validation failure is treated
+        as unrecoverable — firmware/protocol drift, not a transient
+        glitch — so the entry-point catches the raised
+        :class:`ProtocolValidationError`, surfaces a console message,
+        and lets the partial log stand for forensics. Truly unknown
+        types fail the stream ``oneOf`` and raise here; known-but-
+        unhandled types (such as ``board_boot``) pass validation and
+        the dispatcher decides what to do with them.
+        """
+        errors = self._validator.validate(doc)
+        if errors:
+            raise ProtocolValidationError(doc.get('type', '<no-type>'), errors)
+
+    def _check_data_format_version(self, doc: Mapping[str, Any]) -> None:
+        """Warn once if the doc's data_format_version differs from ours.
+
+        Catches firmware/host protocol drift early. Stays a warning rather
+        than an error since pre-release protocol bumps are common; the
+        user can act on the message.
+        """
+        if self._version_warned:
+            return
+        doc_version = doc.get('data_format_version')
+        if doc_version is not None and doc_version != DATA_FORMAT_VERSION:
+            logger.warning(
+                'Protocol version mismatch: doc claims %r, host expects %r. '
+                'Further docs may not parse as intended.',
+                doc_version,
+                DATA_FORMAT_VERSION,
+            )
+            self._version_warned = True
+
+    def _start_log_get_host_data(
+        self, fw_doc: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        """Start log, return new doc with user and host data. During serial.
+
+        Preserves the envelope: data_format_version comes from the host's
+        own constant; device_message_us is copied from the firmware doc
+        being replaced.
+        """
         # Create new log
         self._file_stem = datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
         self._log = util.new_log_and_close_old(self._log, 'latest')
 
-        # Build the new doc
+        # Build the new doc, envelope first
         new_doc: dict[str, Any] = {'type': 'pre_start'}
+        new_doc['data_format_version'] = DATA_FORMAT_VERSION
         new_doc['host_static'] = self._host_static_data
         new_doc['user_input'] = self._user_input
         new_doc['host_dynamic'] = context.host_dynamic_data()
+        # device_message_us is emitted last to match the firmware envelope order
+        new_doc['device_message_us'] = fw_doc['device_message_us']
 
         # Mark beginning of CPU percent collection
         _ = context.cpu_percent_since_last_call()
 
         return new_doc
 
-    def _post_end_create_new_doc(self) -> Mapping[str, Any]:
-        """Return new doc with CPU use during trial."""
+    def _post_end_create_new_doc(
+        self, fw_doc: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        """Return new doc with CPU use during trial.
+
+        Preserves the envelope: data_format_version comes from the host's
+        own constant; device_message_us is copied from the firmware doc
+        being replaced.
+        """
         new_doc: dict[str, Any] = {'type': 'post_end'}
+        new_doc['data_format_version'] = DATA_FORMAT_VERSION
         new_doc['cpu_percent_during'] = context.cpu_percent_since_last_call()
+        new_doc['device_message_us'] = fw_doc['device_message_us']
         return new_doc
 
     def _set_user_and_host_data(self, doc: Mapping[str, Any]) -> None:

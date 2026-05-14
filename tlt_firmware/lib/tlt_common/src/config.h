@@ -183,4 +183,7 @@ constexpr size_t kSamplesExtraTail = 40;
 /// Past the boot stage, keyboards normally use the better report protocol.
 constexpr bool kUseUsbBootProtocol = false;
 
+/// JSON schema protocol version
+constexpr auto kDataFormatVersion = "0.1.0";
+
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_

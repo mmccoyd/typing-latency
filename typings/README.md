@@ -22,6 +22,15 @@ not the full upstream API.
 -   `serial_asyncio.pyi` — single function: `open_serial_connection`,
     typed for the `url` and `baudrate` keyword call shape used in
     `process_stream.py`.
+-   `jsonschema/` — minimal stub for `Draft202012Validator` and the
+    `ValidationError.message` attribute, the surface that
+    `tlt_protocol.validation` uses. `jsonschema` ships no `py.typed`
+    marker upstream; the local stub avoids the `import-untyped`
+    error when mypy follows imports into the protocol package.
+
+`referencing`, the companion package to `jsonschema`, ships
+`py.typed` upstream, so no local stub is needed and `mypy.ini`
+carries no per-module ignore for it.
 
 ## How the stubs are wired
 
