@@ -118,24 +118,22 @@ validation against captures:
 -   [x] `post_end`
 
 A top-level `stream.schema.json` (`oneOf` over the six message
-schemas, discriminated by `type` const) is in place; both
-validation scripts also run every doc through it, so a new
-message schema added without updating the `oneOf` list will fail
-the example check.
-
-Remaining work:
-
--   [ ] Promote `validate_*.py` to pytest tests so CI gates against drift.
+schemas, discriminated by `type` const) is in place; both test
+modules also run every doc through it, so a new message schema
+added without updating the `oneOf` list will fail the example
+check.
 
 ## How to run
 
+The validation tests live under `tlt_protocol/tests/` and run as
+part of the project's pytest suite:
+
 ```bash
-uv run --group dev python3 tlt_protocol/tests/validate_examples.py
-uv run --group dev python3 tlt_protocol/tests/validate_capture.py
+uv run --group dev pytest tlt_protocol/tests/
 ```
 
-`validate_capture.py` reads `/workspace-notes/tlt_protocol/captures/`
-by default; pass `--captures-dir /some/other/path` or set
-`TLT_CAPTURES_DIR` to override.
+`test_capture.py` reads `/workspace-notes/tlt_protocol/captures/`
+by default; set `TLT_CAPTURES_DIR=/some/other/path` to override,
+or omit the dir entirely and the module skips cleanly.
 
-Both scripts return zero failures against the current captures.
+Both modules pass against the current captures.

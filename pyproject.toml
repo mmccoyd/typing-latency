@@ -88,7 +88,11 @@ tlt-protocol = { workspace = true }
 # report zero. Run on demand:
 #   uv run --group dev pytest --cov=typing_latency --cov-report=term
 # Flip --cov on by default once unit tests cover the in-process path.
-testpaths = ["tests"]
+testpaths = ["tests", "tlt_protocol/tests"]
+# importlib import mode lets pytest collect from two same-named
+# `tests/` packages (project root and tlt_protocol) without the
+# legacy mode's module-name collision.
+addopts = "--import-mode=importlib"
 
 
 [tool.ruff]
