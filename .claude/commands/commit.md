@@ -15,16 +15,25 @@ before invocation.
     <type>(<optional scope>): <subject>     # ≤50 chars
 
     Why: <1- or 2-line summary ending in a period.>
-    <Optional details starting on the very next line, capitalized — no blank line.>
+    <Optional details — prose, or bullets when enumerating, capitalized,
+    no blank line.>
 
-    What: <brief factual summary of what was modified>
+    What: <brief factual summary header of what was modified, if needed>
+    - Factual summary notes for area one that wraps to new lines when
+      needed.
+    - Factual summary notes for area two
+    - More bullets at the same level as needed
 
     Co-developed-by: Claude <model> <cli-version>
 
-Body lines wrap at 72. Conventional prefixes: `fix:`, `feat:`, `chore:`,
-`docs:`, `refactor:`, `style:`, `test:`, `perf:`. Scope and staging
-guidance are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives
-in `dev_docs/ai_setup/commit_message_rules.md`.
+Body lines wrap at 72. When a body block enumerates two or more
+parallel items, bullet them with `- item` (one space) rather than
+running them as prose sentences — commit bodies rarely nest, so the
+project's wider `-   item` Markdown convention isn't used here.
+Conventional prefixes: `fix:`, `feat:`, `chore:`, `docs:`,
+`refactor:`, `style:`, `test:`, `perf:`. Scope and staging guidance
+are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives in
+`dev_docs/ai_setup/commit_message_rules.md`.
 
 ## Steps
 
