@@ -77,17 +77,27 @@ def close_log(log: io.TextIOWrapper | None) -> None:
         log.close()
 
 
-def copy_file_or_to_new(src_path: str, dest_path: str) -> None:
-    """Copy a file from src to dest.foo, or to dest_new.foo, if dest exists."""
+def copy_to_unique_path(src_path: str, dest_path: str) -> pathlib.Path:
+    """Copy src to dest, appending _1, _2, ... if dest is taken.
+
+    Returns the path actually written. The numeric suffix grows until
+    a free slot is found, so repeated calls never clobber an earlier
+    copy.
+    """
     src = pathlib.Path(src_path)
     dest = pathlib.Path(dest_path)
-    # If nothing at dest, copy there
+    # Fast path: nothing at dest, copy straight there.
     if not dest.exists():
         shutil.copy(src, dest)
-    else:
-        # Build path as dest_new.foo and copy there
-        dest_dir = pathlib.Path(dest_path).parent
-        dest_stem = pathlib.Path(dest_path).stem
-        dest_suffix = pathlib.Path(dest_path).suffix
-        dest_new = dest_dir / (dest_stem + '_new' + dest_suffix)
-        shutil.copy(src, dest_new)
+        return dest
+    # Walk dest_1, dest_2, ... until a free name appears.
+    parent = dest.parent
+    stem = dest.stem
+    suffix = dest.suffix
+    n = 1
+    while True:
+        candidate = parent / f'{stem}_{n}{suffix}'
+        if not candidate.exists():
+            shutil.copy(src, candidate)
+            return candidate
+        n += 1

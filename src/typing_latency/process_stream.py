@@ -345,7 +345,7 @@ class StreamProcessor:
             )
             # Copy chart 'latest' to <date_time>
             if self._file_stem is not None:
-                util.copy_file_or_to_new('latest.png', self._file_stem + '.png')
+                util.copy_to_unique_path('latest.png', self._file_stem + '.png')
             self._trial = None
         # Close and copy log
         util.close_log(self._log)

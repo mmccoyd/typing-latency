@@ -4,7 +4,7 @@ from .json import write_doc_to_log
 from .util import (
     Range,
     close_log,
-    copy_file_or_to_new,
+    copy_to_unique_path,
     new_log_and_close_old,
     print_welcome_message,
     rolling_mean,
@@ -14,7 +14,7 @@ from .util import (
 __all__ = [
     'Range',
     'close_log',
-    'copy_file_or_to_new',
+    'copy_to_unique_path',
     'new_log_and_close_old',
     'print_welcome_message',
     'rolling_mean',
