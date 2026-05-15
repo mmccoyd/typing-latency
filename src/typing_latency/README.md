@@ -1,18 +1,28 @@
-<example graph>
+<example trial logging>
+<example graph> 
 
 This optional graph and log utility runs on the computer and
-gives a more detailed and readable view of the latency results
-than the bare summary line typed by the tester microcontroller firmware.
+gives a detailed and readable view of the latency results.
+It expands on the bare summary line typed into the editor.
+For each test, it provides
+a live status during the test, a short summary after,
+and a graph and log on disk.
 The brightness vs. time graph provides an important check that the
 summary results are sane and not thrown off by
 sensor movement or noise during the trials.
 
 It:
 
+-   Adds host or user-provided metadata.
+-   Provides a progress and error display to the user of:
+    -   Header showing the serial port used plus the user provided 
+        app and note information.
+    -   Live per test line with latest latency.
+    -   Final per test line with minimum, median, and maximum latency.
+    -   Error dialog reports.
 -   Creates a graph of the latency and of the brightness vs. time,
     saving that to disk.
 -   Logs the data from the serial port to disk for any further analysis.
--   Adds host or user-provided metadata.
 
 In the directory you run it from, it:
 

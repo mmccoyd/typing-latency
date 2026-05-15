@@ -1,4 +1,4 @@
-"""Test creating image file from log file on disk."""
+"""End-to-end: `graph file` against a sample log produces latest.png."""
 
 import os
 import pathlib

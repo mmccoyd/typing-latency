@@ -14,11 +14,11 @@ from typing import Any
 import ijson
 import serial
 import serial_asyncio
-from rich import print as rprint
 
 from tlt_protocol import DATA_FORMAT_VERSION, build_stream_validator
 from typing_latency import context, graph, util
 from typing_latency import trial as m_trial
+from typing_latency.cli.status import StatusUI
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +53,7 @@ class StreamProcessor:
         user_input: context.User | None = None,
         *,
         live_graph: bool = False,
+        status: StatusUI | None = None,
     ) -> None:
         """Initialize, storing user input and setting remaining to empty."""
         # Host machine data - const after start of process_serial
@@ -78,6 +79,9 @@ class StreamProcessor:
         # Schema validators (Phase 1: warn-only, no behavior change downstream)
         self._validator = build_stream_validator()
 
+        # Console UI. None means tests or callers that don't want output.
+        self._status = status
+
     async def process_json_stream(self, serial_port: str) -> None:
         """Process concatenated JSON from serial port, with multiple trials."""
         # Get reader, pass docs to processor
@@ -90,14 +94,15 @@ class StreamProcessor:
                 url=serial_port, baudrate=115200
             )
         except serial.SerialException as e:
-            rprint(f'\nSerial port error: {type(e).__name__}')
-            rprint(f'Error message: {e}')
-            rprint('Run `graph list` or see help for how to list the ports.')
+            if self._status is not None:
+                self._status.serial_open_failed(serial_port, e)
             return
 
         self._host_static_data = context.host_static_data()
 
-        util.print_welcome_message()
+        # Session header + initial waiting spinner.
+        if self._status is not None:
+            self._status.session_start(serial_port, self._user_input)
 
         # Process each document from the stream
         try:
@@ -107,21 +112,32 @@ class StreamProcessor:
                 self._process_doc(doc)
 
         except serial.SerialException as e:
-            rprint(f'Serial port error: {type(e).__name__}')
-            rprint(f'  with message: {e}')
+            # Mid-stream physical fault: log hint depends on whether a
+            # pre_start opened a log.
+            log_hint = (
+                'Partial log: ./latest.json'
+                if self._log is not None
+                else None
+            )
+            if self._status is not None:
+                self._status.serial_lost(e, log_hint)
 
         except ProtocolValidationError as e:
             # Unrecoverable wire-format error: stop the stream. If a
             # pre_start was processed the partial log sits in
             # latest.json in the current directory; otherwise no log
             # was ever opened.
-            rprint(f'\nProtocol validation failed:\n{e}')
-            if self._log is not None:
-                rprint('Stopping stream. Log before fail: ./latest.json')
-            else:
-                rprint('Stopping stream. No log was opened.')
+            log_hint = (
+                'Stopping stream. The logged status before the failure is in: ./latest.json'
+                if self._log is not None
+                else 'Stopping stream. No output log had been opened.'
+            )
+            if self._status is not None:
+                self._status.protocol_error(e.doc_type, e.errors, log_hint)
 
         finally:
+            if self._status is not None:
+                self._status.session_end()
             util.close_log(self._log)
             self._log = None
 
@@ -151,8 +167,16 @@ class StreamProcessor:
         except ProtocolValidationError as e:
             # Unrecoverable wire-format error in the input file. No log
             # is written in file mode, so nothing to point at on disk.
-            rprint(f'\nProtocol validation failed:\n{e}')
-            rprint('Stopping file processing.')
+            if self._status is not None:
+                self._status.protocol_error(
+                    e.doc_type, e.errors, 'Stopping file processing.'
+                )
+
+        finally:
+            # Stop any lingering waiting spinner started after the
+            # in-file trial commit.
+            if self._status is not None:
+                self._status.session_end()
 
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
@@ -192,9 +216,45 @@ class StreamProcessor:
         # Write doc to log, if log exists
         util.write_doc_to_log(self._log, doc)
 
-        # 'end': Write final graph, copy files, close log
+        # On post_end, snapshot trial outcomes for the status line
+        # before the close-out method drops the trial and file stem.
+        commit_snapshot: tuple[int, int, int, str] | None = None
         if doc_type == 'post_end':
+            if self._trial is not None:
+                lat = self._trial.get_latency()
+                commit_snapshot = (
+                    lat.min,
+                    lat.median,
+                    lat.max,
+                    self._file_stem or '',
+                )
             self._post_end_save_copy_close()
+
+        # UI updates reflect completed work for this doc type.
+        self._emit_doc_status(doc_type, doc, commit_snapshot)
+
+    def _emit_doc_status(
+        self,
+        doc_type: str | None,
+        doc: Mapping[str, Any],
+        commit_snapshot: tuple[int, int, int, str] | None,
+    ) -> None:
+        """Mirror just-finished dispatch work into the status UI."""
+        if self._status is None:
+            return
+        # Match on completed phase. trial_commit needs the snapshot
+        # because save_copy_close has already cleared state.
+        match doc_type:
+            case 'pre_start':
+                self._status.trial_begin()
+            case 'start':
+                self._status.trial_baseline_done()
+            case 'ab':
+                self._status.trial_ab(int(doc.get('latency_ms', 0)))
+            case 'post_end' if commit_snapshot is not None:
+                self._status.trial_commit(*commit_snapshot)
+            case _:
+                pass
 
     def _set_or_update_trial(self, doc: Mapping[str, Any]) -> None:
         """Dispatch the update of the current trial based on the document type.

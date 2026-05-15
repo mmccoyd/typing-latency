@@ -5,7 +5,6 @@
 import io
 import pathlib
 import shutil
-import textwrap
 from typing import NamedTuple
 
 import numpy as np
@@ -48,18 +47,6 @@ def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
         res[0] = (2 * arr[0] + arr[1]) / 3
         res[-1] = (2 * arr[-2] + arr[-1]) / 3
     return pa.array(res, type=pa.float32())
-
-
-def print_welcome_message() -> None:
-    """Print a welcome message to the user."""
-    print(  # noqa: T201
-        textwrap.dedent("""\
-            Serial monitor for the typing latency tester
-
-            Move your window focus to the window for the test.
-            Press Ctrl-C here to exit the monitor.
-          """)
-    )
 
 
 def new_log_and_close_old(

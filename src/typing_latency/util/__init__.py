@@ -6,7 +6,6 @@ from .util import (
     close_log,
     copy_to_unique_path,
     new_log_and_close_old,
-    print_welcome_message,
     rolling_mean,
     rolling_mean_with_times,
 )
@@ -16,7 +15,6 @@ __all__ = [
     'close_log',
     'copy_to_unique_path',
     'new_log_and_close_old',
-    'print_welcome_message',
     'rolling_mean',
     'rolling_mean_with_times',
     'write_doc_to_log',

@@ -7,7 +7,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 
 | Module | Purpose |
 |---|---|
-| `cli.py` | Typer CLI: commands `serial <port>`, `file <path>`, `list` |
+| `cli/` | Typer CLI (`__init__.py`) + `StatusUI` console output (`status.py`). See `cli/README.md` |
 | `process_stream.py` | `StreamProcessor` — dispatches JSON docs, manages log/graph lifecycle |
 | `trial.py` | `Trial` accumulates all docs for one test run |
 | `context.py` | `User` input dataclass; `host_static_data()`, `host_dynamic_data()` |

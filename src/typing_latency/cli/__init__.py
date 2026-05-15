@@ -26,14 +26,27 @@ from typing import Annotated
 
 import serial.tools.list_ports
 import typer
+from rich.console import Console
+from rich.logging import RichHandler
 
 from typing_latency import context, process_stream
+from typing_latency.cli.status import StatusUI
 
-# Logger
+# Logger — RichHandler routes warnings and errors through rich on
+# stderr, keeping the styled UI on stdout free of log noise.
 logger = logging.getLogger(__name__)
 logging.basicConfig(
     level=logging.WARNING,
-    format='%(levelname)s - %(message)s',
+    format='%(message)s',
+    handlers=[
+        RichHandler(
+            console=Console(stderr=True),
+            show_time=False,
+            show_path=False,
+            markup=False,
+            rich_tracebacks=False,
+        )
+    ],
 )
 
 # Command line parser
@@ -102,6 +115,8 @@ def cli_serial(
     *   replaces or creates `latest.\[json|png]`
     *   creates `data_time.\[json|png]`
     """
+    # StatusUI: for StreamProcessor and exit message.
+    status = StatusUI()
     # Collect arguments, create processor, run coroutine to do work.
     try:
         user_input = context.User(
@@ -116,13 +131,13 @@ def cli_serial(
         )
 
         serial_port_processor = process_stream.StreamProcessor(
-            user_input, live_graph=live
+            user_input, live_graph=live, status=status
         )
 
         asyncio.run(serial_port_processor.process_json_stream(port))
 
     except KeyboardInterrupt:
-        print('\nExiting')  # noqa: T201
+        status.exiting()
 
 
 @app.command('list')
@@ -143,13 +158,17 @@ def cli_file(
     File should have concatenated JSON data for just one graph
     in the format created by the serial command.
     """
+    # StatusUI: for StreamProcessor and exit message.
+    status = StatusUI()
     # Get file stream, dispatch processing
     try:
-        serial_port_processor = process_stream.StreamProcessor(live_graph=False)
+        serial_port_processor = process_stream.StreamProcessor(
+            live_graph=False, status=status
+        )
         serial_port_processor.process_file(path)
 
     except KeyboardInterrupt:
-        print('\nExiting')  # noqa: T201
+        status.exiting()
 
 
 if __name__ == '__main__':
