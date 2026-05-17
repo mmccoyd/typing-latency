@@ -165,19 +165,19 @@ void PrintArray(TltPrint& out,                             //
 
 template <std::size_t N>
 void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
-  out.print(R"(    "bright" : )");
+  out.print(R"(    "bright_samples" : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
       samples_cnt_);
   out.println(",");
 
-  out.print(R"(    "mad"    : )");
+  out.print(R"(    "mad_samples"    : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
       samples_cnt_);
   out.println(",");
 
-  out.print(R"(    "time_ms": )");
+  out.print(R"(    "time_ms_samples": )");
   PrintArray<uint>(
       out, samples_, "%*u",
       [](const Sample& b) { return b.Time().count() / 1'000; }, samples_cnt_);
