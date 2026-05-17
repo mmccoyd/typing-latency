@@ -36,7 +36,7 @@
                                 "cpus_logical",
                                 "cpu_brand_raw",
                                 "cpus_physical",
-                                "memory_total_gb",
+                                "memory_total_mb",
                                 "uptime",
                                 "python_version"
                             ],
@@ -46,7 +46,11 @@
                                 "cpus_logical": { "type": ["integer", "null"], "minimum": 0 },
                                 "cpu_brand_raw": { "type": "string" },
                                 "cpus_physical": { "type": ["integer", "null"], "minimum": 0 },
-                                "memory_total_gb": { "type": "integer", "minimum": 0 },
+                                "memory_total_mb": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "description": "Total physical memory in MB (1024^2 bytes). Integer MB is human-readable and granular enough that hosts can render GB at one decimal without misleading rounding."
+                                },
                                 "uptime": { "type": "string" },
                                 "python_version": { "type": "string" }
                             },
