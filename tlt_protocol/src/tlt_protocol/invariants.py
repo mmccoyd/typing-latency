@@ -66,7 +66,8 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for start messages.
 
     Checks arrays for A and B base have the same length
-    and the [[min, max], [min, max]] structure of the separation array.
+    and that each per-state separation matches the min/max of its
+    corresponding base brightness array.
     """
     # Error return
     errors: list[str] = []
@@ -80,15 +81,17 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
             f'len(a_base_brights)={len(base_a)}, '
             f'len(b_base_brights)={len(base_b)}',
         )
-    # 2. separation is [[min(base_a), max(base_a)], [min(base_b), max(base_b)]]
-    #    — the firmware derives it from the same arrays it emits
-    sep = doc['separation']
-    expected = [[min(base_a), max(base_a)], [min(base_b), max(base_b)]]
-    if sep != expected:
-        errors.append(
-            f'separation does not match base ranges: '
-            f'separation={sep}, expected={expected}',
-        )
+    # 2. Each per-state separation must be {min, max} of the same state's
+    #    baseline array — the firmware derives it from the array it emits
+    for state in ('a', 'b'):
+        base = doc[f'{state}_base_brights']
+        sep = doc[f'{state}_separation']
+        expected = {'min': min(base), 'max': max(base)}
+        if sep != expected:
+            errors.append(
+                f'{state}_separation does not match {state}_base_brights '
+                f'range: {state}_separation={sep}, expected={expected}',
+            )
     return errors
 
 
