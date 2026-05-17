@@ -30,6 +30,15 @@ Body lines wrap at 72. When a body block enumerates two or more
 parallel items, bullet them with `- item` (one space) rather than
 running them as prose sentences — commit bodies rarely nest, so the
 project's wider `-   item` Markdown convention isn't used here.
+
+When the body needs to point at another commit (a preceding
+companion change, the commit that introduced the bug being fixed,
+and so on), refer to it by its **subject line** in backticks, not
+by SHA. SHAs change under rebase and history rewrites; subjects
+survive. For example:
+
+    Why: match the precision convention from the preceding
+    `chore(proto): spec host_dynamic numeric precision`.
 Conventional prefixes: `fix:`, `feat:`, `chore:`, `docs:`,
 `refactor:`, `style:`, `test:`, `perf:`. Scope and staging guidance
 are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives in
@@ -43,10 +52,44 @@ are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives in
     feedback that led here. Ground the description in the diff, but draw
     the Why from memory of how the change was decided.
 
-2.  Draft per the structure above. If `$ARGUMENTS` is non-empty, treat it
+2.  Decide whether to run `/verify`. Skip outright when:
+
+    -   `$ARGUMENTS` starts with `wip:` or contains `--no-verify`
+        — deliberate work-in-progress.
+    -   No staged path touches the verify surface — `/verify` only
+        exercises Python and protocol schemas/examples, so a
+        docs-only or devcontainer-only commit has nothing for it
+        to validate.
+
+    Compute the second predicate from `git diff --cached --name-only`.
+    A path is on the verify surface if it matches any of:
+
+    -   `*.py` anywhere
+    -   `tlt_protocol/**/*.json` (schemas and examples)
+    -   Python build/config at the repo root: `pyproject.toml`,
+        `uv.lock`, `.python-version`, `mypy.ini`
+    -   `tlt_protocol/pyproject.toml`
+
+    If zero staged paths match, report one line
+    (`verify: skipped — no Python/protocol files staged`) and
+    continue to step 3. Otherwise invoke `/verify` and read its
+    summary:
+
+    -   All pass: continue to step 3 silently.
+    -   Failures: surface the failing checks (one line each) and
+        ask the user how to proceed — fix first, commit anyway, or
+        cancel. Don't auto-fix; the failure may reveal scope drift
+        the user wants to address before the commit lands.
+
+    This step exists because schema/example/fixture drift has
+    bitten us repeatedly: a proto commit lands clean by itself,
+    then a fixture or host consumer fails validation in the next
+    iteration. /verify catches that at commit time instead.
+
+3.  Draft per the structure above. If `$ARGUMENTS` is non-empty, treat it
     as a subject hint or constraint.
 
-3.  Capture the Claude Code version literally:
+4.  Capture the Claude Code version literally:
 
     ```bash
     claude --version
@@ -56,7 +99,7 @@ are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives in
     example, Sonnet 4.6, Opus 4.7), no angle brackets. Never embed
     `$(...)` — it doesn't evaluate inside `git commit -m`.
 
-4.  Validate and revise silently — don't show the user any draft until
+5.  Validate and revise silently — don't show the user any draft until
     gitlint is clean.
 
     Use the **Write tool** to put the draft at `//tmp/commit-msg-draft`.
@@ -81,13 +124,13 @@ are in `.claude/CLAUDE.md` ("Committing"). Rule rationale lives in
 
     On violations, revise and re-run. Cap at three passes. Only surface
     something to the user when:
-    -   gitlint passes — go to step 5 with the clean message
+    -   gitlint passes — go to step 6 with the clean message
     -   the cap hits — surface the remaining errors and stop
 
-5.  Show the validated message exactly once and get approval. The user
+6.  Show the validated message exactly once and get approval. The user
     should see a single polished proposal, not the revision history.
 
-6.  Commit with a HEREDOC so newlines and quoting are preserved:
+7.  Commit with a HEREDOC so newlines and quoting are preserved:
 
     ```bash
     git commit -m "$(cat <<'EOF'
