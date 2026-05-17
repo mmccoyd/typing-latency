@@ -8,7 +8,7 @@
         "cpu_brand_raw": "Example CPU brand string",
         "cpu_count_physical": 4,
         "memory_total_mb": 16384,
-        "uptime": "5d 9h 30m",
+        "uptime": "P9DT5H30M",
         "python_version": "3.14.0.final.0 (64 bit)"
     },
     "user_input": {

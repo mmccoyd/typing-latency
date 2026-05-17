@@ -51,7 +51,11 @@
                                     "minimum": 0,
                                     "description": "Total physical memory in MB (1024^2 bytes). Integer MB is human-readable and granular enough that hosts can render GB at one decimal without misleading rounding."
                                 },
-                                "uptime": { "type": "string" },
+                                "uptime": {
+                                    "type": "string",
+                                    "pattern": "^P[0-9]+DT[0-9]+H[0-9]+M$",
+                                    "description": "Host uptime as ISO 8601 duration limited to days, hours, and minutes (no weeks, no seconds). Always emits all three components — `P<D>DT<H>H<M>M`. Examples: 'P9DT6H18M' (note: not 'P1W2DT6H18M' — weeks not used), 'P0DT2H34M', 'P0DT0H0M'. Days to minute format matches what `uptime`/`top` show; sub-minute precision is dropped."
+                                },
                                 "python_version": { "type": "string" }
                             },
                             "unevaluatedProperties": false
