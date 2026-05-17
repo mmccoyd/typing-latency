@@ -64,12 +64,12 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
   base_a.PrintBright(cdc, "a_base_brights");
   cdc.println(",");
 
+  baseline.SerialPrintA(cdc);
+
   base_b.PrintBright(cdc, "b_base_brights");
   cdc.println(",");
 
-  cdc.print(R"(    "separation": )");
-  baseline.SerialShort(cdc);
-  cdc.println(",");
+  baseline.SerialPrintB(cdc);
 
   cdc.print(R"(    "tester_board": ")");
   cdc.print(kBoardName);

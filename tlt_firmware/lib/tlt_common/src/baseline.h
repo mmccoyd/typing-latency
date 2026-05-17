@@ -27,8 +27,10 @@ struct Baseline {
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)
       : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
 
-  /// Print to USB serial
-  void SerialShort(TltPrint& cdc) const;
+  /// Print baseline A to USB serial
+  void SerialPrintA(TltPrint& cdc, bool trailing_comma = true) const;
+  /// Print baseline B to USB serial
+  void SerialPrintB(TltPrint& cdc, bool trailing_comma = true) const;
   /// Print to keyboard
   void TypeShort(Board& board) const;
 
