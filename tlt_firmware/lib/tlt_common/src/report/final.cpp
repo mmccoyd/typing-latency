@@ -28,7 +28,7 @@ std::array<impl::Milliseconds, kABTransitionsToTime> sorted_lat;
 std::array<unsigned, kHistLen> hist_counts;  /// Latencies per bin
 std::array<char, kHistLen + 1> hist_out;     /// Final output chars hist
 // Buffer for "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1
-std::array<char, 12> range_out;              /// Final output chars range
+std::array<char, 12> range_out;  /// Final output chars range
 }  // namespace
 
 void UpdateCommon(const Sampler& sampler) {
@@ -36,14 +36,30 @@ void UpdateCommon(const Sampler& sampler) {
   sorted_lat = sampler.GetLatencies();
   std::sort(sorted_lat.begin(), sorted_lat.end());
 
+  // Median: average the two middle samples on even N (floored via integer
+  // division), single middle on odd N.
+  // Matches a host `int(np.median(...))`, which truncates toward zero.
+  constexpr auto kN = kABTransitionsToTime;
+  impl::Milliseconds median_lat{0};
+  if constexpr (kN % 2 == 0) {
+    median_lat = (sorted_lat[kN / 2 - 1] + sorted_lat[kN / 2]) / 2;
+  } else {
+    median_lat = sorted_lat[kN / 2];
+  }
+  // Clamp all three to a 3-digit range so the %3u directives can never
+  // overflow the 12-byte buffer. Latencies >=1000 ms are already mangled
+  // by this format (per the comment below); clamping gives clean "999"
+  // displays instead and satisfies -Wformat-truncation.
+  const auto clamp_3u = [](uint32_t v) {
+    return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
+  };
+
   // Format "xxx xxx xxx" null terminated
-  // Latency of one second or higher will truncate the string
+  // Latency of one second or higher displays as "999"
   std::snprintf(
-      range_out.data(), range_out.size(),
-      "%3u %3u %3u",
-      static_cast<unsigned int>(sorted_lat[0].count()),
-      static_cast<unsigned int>(sorted_lat[sorted_lat.size() / 2].count()),
-      static_cast<unsigned int>(sorted_lat[sorted_lat.size() - 1].count()));
+      range_out.data(), range_out.size(), "%3u %3u %3u",
+      clamp_3u(sorted_lat[0].count()), clamp_3u(median_lat.count()),
+      clamp_3u(sorted_lat[sorted_lat.size() - 1].count()));
   range_out[range_out.size() - 1] = 0;
 
   // Histogram bin counts
