@@ -52,7 +52,12 @@ class HostStatic(TypedDict):
     MB rather than GB so 24 GiB and 22 GiB machines doesn't both round to
     23 GiB. The host renders GB at one decimal for display."""
     uptime: str
-    """Uptime as a string, e.g. '5d 4h 23m'."""
+    """Host uptime as ISO 8601 duration, days/hours/minutes only.
+
+    Always all three components, e.g. 'P9DT5H30M', 'P0DT2H34M',
+    'P0DT0H0M'. Weeks and seconds are never used. Days is the
+    norm for other uptime reports. Fixed format also
+    helps any regex parses."""
     python_version: str
     """Python version string, e.g. '3.14.2.final.0 (64 bit)'."""
 
@@ -82,15 +87,23 @@ class HostDynamic(TypedDict):
 
 
 def _build_uptime_str() -> str:
-    """Build uptime string, e.g. '5d 4h 23m'."""
+    """Build uptime as ISO 8601 duration in days/hours/minutes.
+
+    Reads as 'P<D>DT<H>H<M>M' so it's still human-readable in
+    the days/hours/minutes shape that `uptime`/`top` show. The
+    fixed three-component form is a side benefit — one regex
+    parses every value. Weeks and seconds aren't used; minute
+    granularity matches `uptime`/`top`.
+    """
     boot_time_seconds = psutil.boot_time()
     boot_time = datetime.datetime.fromtimestamp(boot_time_seconds)  # noqa: DTZ006
     now = datetime.datetime.now()  # noqa: DTZ005
     uptime = now - boot_time  # local times only; tz irrelevant for duration
-    days, rem = divmod(uptime.total_seconds(), 86400)
+    total_seconds = int(uptime.total_seconds())
+    days, rem = divmod(total_seconds, 86400)
     hours, rem = divmod(rem, 3600)
-    minutes, _ = divmod(rem, 60)
-    return f'{int(days)}d {int(hours)}h {int(minutes)}m'
+    minutes = rem // 60
+    return f'P{days}DT{hours}H{minutes}M'
 
 
 def now_local_str() -> str:
