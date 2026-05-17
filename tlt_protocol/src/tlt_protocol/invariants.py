@@ -25,37 +25,38 @@ InvariantCheck = Callable[[Mapping[str, Any]], list[str]]
 def check_ab(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for ab messages.
 
-    Checks bright-time_ms-mad lengths are the same,
-    each new time_ms value is one more than the prior value,
-    and latency_ms is present in the time_ms array.
+    Checks bright/mad/time_ms sample arrays are the same length,
+    each new time_ms_samples value is one more than the prior,
+    and latency_ms is present in the time_ms_samples array.
     """
     # Error return
     errors: list[str] = []
     # Input arrays
-    bright = doc['bright']
-    mad = doc['mad']
-    time_ms = doc['time_ms']
+    bright = doc['bright_samples']
+    mad = doc['mad_samples']
+    time_ms = doc['time_ms_samples']
     # 1. The three per-sample arrays are co-indexed, so they must agree on length
     if not (len(bright) == len(mad) == len(time_ms)):
         errors.append(
-            f'bright/mad/time_ms unequal length: '
-            f'len(bright)={len(bright)}, len(mad)={len(mad)}, '
-            f'len(time_ms)={len(time_ms)}',
+            f'bright_samples/mad_samples/time_ms_samples unequal length: '
+            f'len(bright_samples)={len(bright)}, '
+            f'len(mad_samples)={len(mad)}, '
+            f'len(time_ms_samples)={len(time_ms)}',
         )
-    # 2. time_ms is sampled every millisecond, so it must be
+    # 2. time_ms_samples is sampled every millisecond, so it must be
     #    [t0, t0+1, ..., t0+n-1] for some starting t0
     if time_ms and time_ms != list(
         range(time_ms[0], time_ms[0] + len(time_ms))
     ):
         errors.append(
-            f'time_ms is not sequential with step 1: '
+            f'time_ms_samples is not sequential with step 1: '
             f'starts {time_ms[:5]}, ends {time_ms[-3:]}',
         )
     # 3. latency_ms is the sample time at which B was detected,
     #    so it must equal one of the recorded sample times
     if doc['latency_ms'] not in time_ms:
         errors.append(
-            f'latency_ms={doc["latency_ms"]} is not in time_ms; '
+            f'latency_ms={doc["latency_ms"]} is not in time_ms_samples; '
             f'must equal one of the recorded sample times',
         )
     return errors
@@ -70,14 +71,14 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
     # Error return
     errors: list[str] = []
     # Baseline arrays
-    base_a = doc['base_a_bright']
-    base_b = doc['base_b_bright']
+    base_a = doc['a_base_brights']
+    base_b = doc['b_base_brights']
     # 1. Both baseline arrays come from the same sweep size, so lengths must agree
     if len(base_a) != len(base_b):
         errors.append(
-            f'base_a_bright/base_b_bright unequal length: '
-            f'len(base_a_bright)={len(base_a)}, '
-            f'len(base_b_bright)={len(base_b)}',
+            f'a_base_brights/b_base_brights unequal length: '
+            f'len(a_base_brights)={len(base_a)}, '
+            f'len(b_base_brights)={len(base_b)}',
         )
     # 2. separation is [[min(base_a), max(base_a)], [min(base_b), max(base_b)]]
     #    — the firmware derives it from the same arrays it emits

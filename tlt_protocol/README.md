@@ -34,7 +34,7 @@ Inside `src/tlt_protocol/`:
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
 -   `invariants.py` — cross-field rules that schemas can't express
-    (for example, `ab.time_ms` increments by one each step). The
+    (for example, `ab.time_ms_samples` increments by one each step). The
     validate scripts run these after schema validation.
 
 Outside the package:

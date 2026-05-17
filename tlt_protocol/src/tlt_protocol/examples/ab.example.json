@@ -9,9 +9,9 @@
     "hid_press_ack_delay_us": 559,
     "hid_release_delay_us": 564,
     "hid_release_ack_delay_us": 1556,
-    "bright": [15, 16, 41, 45],
-    "mad": [0, 1, 0, 0],
-    "time_ms": [8, 9, 10, 11],
+    "bright_samples": [15, 16, 41, 45],
+    "mad_samples": [0, 1, 0, 0],
+    "time_ms_samples": [8, 9, 10, 11],
     "latency_ms": 10,
     "device_message_us": 273944441
 }
