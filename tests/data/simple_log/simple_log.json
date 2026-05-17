@@ -4,9 +4,9 @@
     "host_static": {
         "time": "2026-05-11-205328",
         "cpu_arch": "X86_64",
-        "cpus_logical": 8,
+        "cpu_count_logical": 8,
         "cpu_brand_raw": "Test CPU",
-        "cpus_physical": 4,
+        "cpu_count_physical": 4,
         "memory_total_mb": 16384,
         "uptime": "0d 0h 0m",
         "python_version": "3.14.3.final.0 (64 bit)"

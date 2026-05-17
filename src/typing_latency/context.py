@@ -40,11 +40,11 @@ class HostStatic(TypedDict):
     """Time data was retrieved, e.g. '2026-01-01-142530'."""
     cpu_arch: str
     """CPU architecture, e.g. 'X86_64', 'ARM_9'"""
-    cpus_logical: int | None
+    cpu_count_logical: int | None
     """Number of logical CPU cores, e.g. 8. None if psutil cannot determine."""
     cpu_brand_raw: str
     """CPU brand string, e.g. 'Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz'."""
-    cpus_physical: int | None
+    cpu_count_physical: int | None
     """Number of physical CPU cores, e.g. 4. None if psutil cannot determine."""
     memory_total_mb: int
     """Total physical memory in MB (1024^2 bytes), e.g. 16384.
@@ -113,9 +113,9 @@ def host_static_data() -> HostStatic:
     return HostStatic(
         time=now_local_str(),
         cpu_arch=cpuinfo['arch'],
-        cpus_logical=psutil.cpu_count(logical=True),
+        cpu_count_logical=psutil.cpu_count(logical=True),
         cpu_brand_raw=cpuinfo['brand_raw'],
-        cpus_physical=psutil.cpu_count(logical=False),
+        cpu_count_physical=psutil.cpu_count(logical=False),
         memory_total_mb=psutil.virtual_memory().total // (1024 * 1024),
         uptime=_build_uptime_str(),
         python_version=cpuinfo['python_version'],
