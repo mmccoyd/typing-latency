@@ -35,7 +35,7 @@ class Trial:
         self._assumed_refresh_hz: float | None = None
         # Pretest A and B brightness
         self._pre_ab: data.PreAB = data.PreAB.from_dict(
-            {'base_a_bright': [0], 'base_b_bright': [0]}
+            {'a_base_brights': [0], 'b_base_brights': [0]}
         )
         # Batched bright vs time with: series, time, brightness, and mad
         self._batches: list[pa.RecordBatch] = []
@@ -67,11 +67,15 @@ class Trial:
         """Store series, time, brightness mean of three, mad, and latency."""
         # Parse to arrow, create RecordBatch, append to member batches list
         # Parse input
-        times_ms_np = np.array(doc['time_ms'], dtype=np.int16)
+        times_ms_np = np.array(doc['time_ms_samples'], dtype=np.int16)
         time_ms = pa.array(times_ms_np)
 
-        bright = util.rolling_mean(np.array(doc['bright'], dtype=np.int16))
-        mad = pa.array(np.array(doc['mad'], dtype=np.int16), pa.int16())
+        bright = util.rolling_mean(
+            np.array(doc['bright_samples'], dtype=np.int16)
+        )
+        mad = pa.array(
+            np.array(doc['mad_samples'], dtype=np.int16), pa.int16()
+        )
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
         sub_interval = pa.array(

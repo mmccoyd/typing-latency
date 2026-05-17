@@ -31,8 +31,8 @@ class PreAB(NamedTuple):
     def from_dict(cls, doc: Mapping[str, Any]) -> Self:
         """Create PreAB from dict with base samples of A and B brightness."""
         # parse to np.array, grab min, max, convert to rolling, define cut line
-        a_orig = np.array(doc['base_a_bright'], dtype=np.int16)
-        b_orig = np.array(doc['base_b_bright'], dtype=np.int16)
+        a_orig = np.array(doc['a_base_brights'], dtype=np.int16)
+        b_orig = np.array(doc['b_base_brights'], dtype=np.int16)
         a_range = util.Range(a_orig.min(), a_orig.max())
         b_range = util.Range(b_orig.min(), b_orig.max())
 
