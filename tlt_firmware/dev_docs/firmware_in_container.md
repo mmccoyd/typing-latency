@@ -1,0 +1,100 @@
+# Building device firmware in container
+
+Device firmware **builds** run inside the dev container.
+**Flashing** has to happen on the host — the dev container doesn't pass
+USB devices through, so `pio run --target upload` can't talk to a board
+from inside.
+
+Why each half works the way it does:
+
+-   The container ships PlatformIO (`pio --version` → 6.1.19) and the
+    container firewall allows GitHub. The earlephilhower platform is
+    fetched directly from `github.com/maxgerhardt/platform-raspberrypi.git`
+    (see `platformio.ini`), so the toolchain, framework, and tools all
+    install cleanly on first build.
+-   The dev container's `runArgs` doesn't include `--device` or
+    `--privileged`, and no `/dev/ttyACM*` is exposed. That's an
+    intentional sandbox choice — flashing stays on the host where USB
+    is already wired up.
+
+## Project layout caveat
+
+The container workspace root is `/workspace`, one level *up* from the
+PlatformIO project at `/workspace/tlt_firmware/`. The VSCode PlatformIO
+extension assumes the PlatformIO project sits at the workspace root, so
+its IDE integration (toolbar, env picker, target buttons) doesn't
+activate cleanly when VSCode is attached to this container.
+
+Use the **terminal** inside the container for `pio` commands. clangd
+still works for editing — see the `compile_commands.json` notes in
+`tlt_firmware/CLAUDE.md`.
+
+## Device build: terminal in container
+
+From the container shell:
+
+```bash
+cd tlt_firmware
+pio run -e pimoroni_tiny2040
+```
+
+Env names live in `platformio.ini`. The first build for a given
+environment downloads the platform, toolchain, framework, and libraries
+into `~/.platformio/` (around 1.9 GB for the RP2040 toolchain).
+Subsequent builds are incremental. A clean first build of
+`pimoroni_tiny2040` takes roughly two minutes; incremental builds
+are seconds.
+
+The build produces artifacts under:
+
+```
+tlt_firmware/.pio/build/<env>/
+    firmware.elf
+    firmware.bin
+    firmware.uf2
+```
+
+Because `/workspace` is a bind mount, those files are also visible from
+the host at the same path under the host repo root — which is what
+makes the build-here-flash-there split convenient.
+
+## Native unit tests: also in container
+
+The PlatformIO `native` platform is pre-warmed in the image build,
+so the host-side test environment runs without a device or further
+downloads:
+
+```bash
+cd tlt_firmware
+pio test -e native_test
+```
+
+## Flashing on the host
+
+Two options, depending on what's on the host.
+
+**BOOTSEL drag-and-drop** — no host PlatformIO needed:
+
+1.  Hold `BOOTSEL` on the board while plugging it in. The Pico
+    enumerates as a USB mass-storage volume.
+2.  Copy `tlt_firmware/.pio/build/<env>/firmware.uf2` from the host
+    file system onto that volume. The board reboots into the new
+    firmware automatically.
+
+**Host PlatformIO upload** — if PlatformIO is installed on the host:
+
+```bash
+cd <host repo>/tlt_firmware
+pio run -e pimoroni_tiny2040 --target upload
+```
+
+Host PlatformIO reuses the container's `.pio/build/` artifacts. If
+the host hasn't built before, it might fetch its own copy of the
+platform and toolchain into the host's `~/.platformio/`.
+
+## Debug builds and the `Pi Debug Probe`
+
+The `*-debug` environments use CMSIS-DAP via the Pi Debug Probe (see
+`platformio.ini`). Same split applies: build in container, attach the
+probe to the host, and run upload or debug from the host where the
+probe is enumerated.
