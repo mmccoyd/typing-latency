@@ -46,8 +46,11 @@ class HostStatic(TypedDict):
     """CPU brand string, e.g. 'Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz'."""
     cpus_physical: int | None
     """Number of physical CPU cores, e.g. 4. None if psutil cannot determine."""
-    memory_total_gb: int
-    """Total memory in GB, e.g. 16."""
+    memory_total_mb: int
+    """Total physical memory in MB (1024^2 bytes), e.g. 16384.
+
+    MB rather than GB so 24 GiB and 22 GiB machines doesn't both round to
+    23 GiB. The host renders GB at one decimal for display."""
     uptime: str
     """Uptime as a string, e.g. '5d 4h 23m'."""
     python_version: str
@@ -113,9 +116,7 @@ def host_static_data() -> HostStatic:
         cpus_logical=psutil.cpu_count(logical=True),
         cpu_brand_raw=cpuinfo['brand_raw'],
         cpus_physical=psutil.cpu_count(logical=False),
-        memory_total_gb=round(
-            psutil.virtual_memory().total // (1024 * 1024 * 1024)
-        ),
+        memory_total_mb=psutil.virtual_memory().total // (1024 * 1024),
         uptime=_build_uptime_str(),
         python_version=cpuinfo['python_version'],
     )

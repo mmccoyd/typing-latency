@@ -63,7 +63,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
         else '---'
     )
     memory_total = (
-        f'of {static["memory_total_gb"]:3.0f} GB'
+        f'of {static["memory_total_mb"] / 1024:.1f} GB'
         if static is not None
         else '---'
     )
