@@ -32,7 +32,7 @@
                             "type": "number",
                             "minimum": 0,
                             "maximum": 100,
-                            "description": "Average CPU usage percentage measured on the host during the test run."
+                            "description": "Average CPU usage percentage measured on the host during the test run. One decimal. More is noise, not signal — not enforced by protocol."
                         }
                     }
                 }

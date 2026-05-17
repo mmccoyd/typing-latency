@@ -89,17 +89,32 @@
                                 "time": { "type": "string" },
                                 "cpu_freq": {
                                     "type": "object",
+                                    "description": "CPU frequency in MHz. Rounded to whole MHz. Sub-MHz precision is noise, not signal.",
                                     "required": ["current", "min", "max"],
                                     "properties": {
-                                        "current": { "type": "number" },
-                                        "min": { "type": "number" },
-                                        "max": { "type": "number" }
+                                        "current": { "type": "integer", "minimum": 0 },
+                                        "min": { "type": "integer", "minimum": 0 },
+                                        "max": { "type": "integer", "minimum": 0 }
                                     },
                                     "unevaluatedProperties": false
                                 },
-                                "memory_used_percent": { "type": "number" },
-                                "load_one_minute": { "type": "number" },
-                                "cpu_percent": { "type": "number", "minimum": 0, "maximum": 100 }
+                                "memory_used_percent": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "description": "Memory in use as a percentage of total. One decimal. More is noise, not signal — not enforced by protocol."
+                                },
+                                "load_one_minute": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "description": "One-minute load average, normalized by logical CPU count. Two decimals (one is too coarse for typical idle loads). More is noise, not signal — not enforced by protocol."
+                                },
+                                "cpu_percent": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "description": "Overall CPU usage as a percentage. One decimal. More is noise, not signal — not enforced by protocol."
+                                }
                             },
                             "unevaluatedProperties": false
                         }
