@@ -7,7 +7,7 @@
         "cpus_logical": 8,
         "cpu_brand_raw": "Test CPU",
         "cpus_physical": 4,
-        "memory_total_gb": 16,
+        "memory_total_mb": 16384,
         "uptime": "0d 0h 0m",
         "python_version": "3.14.3.final.0 (64 bit)"
     },
@@ -24,12 +24,12 @@
     "host_dynamic": {
         "time": "2026-05-11-205434",
         "cpu_freq": {
-            "current": 1771.1662499999998,
-            "min": 800.0,
-            "max": 3900.0
+            "current": 1771,
+            "min": 800,
+            "max": 3900
         },
         "memory_used_percent": 76.6,
-        "load_one_minute": 0.0616455078125,
+        "load_one_minute": 0.06,
         "cpu_percent": 23.7
     },
     "device_message_us": 3717839014
