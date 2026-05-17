@@ -59,16 +59,18 @@ class HostDynamic(TypedDict):
 
     time: str
     """Time data was retrieved, e.g. '2026-01-01-142530'."""
-    cpu_freq: dict[str, float]
-    """current, min, and max CPU frequency in MHz.
+    cpu_freq: dict[str, int]
+    """The current, min, and max CPU frequency in MHz, rounded to whole MHz.
 
-    E.g. {'current': 2600.0, 'min': 800.0, 'max': 4500.0}."""
+    E.g. {'current': 2600, 'min': 800, 'max': 4500}"""
     memory_used_percent: float
-    """Memory used as a percentage, e.g. 65.3."""
+    """Memory used as a percentage, one decimal, e.g. 65.3."""
     load_one_minute: float
-    """System load over the last minute, normalized by CPU count, e.g. 0.75."""
+    """One-minute load average normalized by CPU count, two decimals, e.g. 0.08.
+
+    Two decimals because typical idle loads round to 0.0 at one decimal."""
     cpu_percent: float
-    """Overall CPU usage as a percentage, e.g. 45.2."""
+    """Overall CPU usage as a percentage, one decimal, e.g. 45.2."""
 
 
 #
@@ -121,10 +123,18 @@ def host_static_data() -> HostStatic:
 
 def host_dynamic_data() -> HostDynamic:
     """Return dynamic host computer information such as load and cpu percent."""
+    # Round raw psutil floats at the protocol boundary so the wire format
+    # carries only the precision each field can meaningfully support:
+    # -   cpu_freq in whole MHz (sub-MHz is sampling noise),
+    # -   load to two decimals (one decimal collapses typical idle loads to 0.0),
+    # -   cpu and memory percent to one decimal.
+    freq_raw = psutil.cpu_freq()._asdict()
+    cpu_freq = {k: round(v) for k, v in freq_raw.items()}
+    load_normalized = psutil.getloadavg()[0] / (psutil.cpu_count() or 1)
     return HostDynamic(
         time=now_local_str(),
-        cpu_freq=psutil.cpu_freq()._asdict(),
-        memory_used_percent=psutil.virtual_memory().percent,
-        load_one_minute=(psutil.getloadavg()[0] / (psutil.cpu_count() or 1)),
-        cpu_percent=psutil.cpu_percent(interval=0.1),
+        cpu_freq=cpu_freq,
+        memory_used_percent=round(psutil.virtual_memory().percent, 1),
+        load_one_minute=round(load_normalized, 2),
+        cpu_percent=round(psutil.cpu_percent(interval=0.1), 1),
     )

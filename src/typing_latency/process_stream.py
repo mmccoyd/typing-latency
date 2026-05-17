@@ -115,9 +115,7 @@ class StreamProcessor:
             # Mid-stream physical fault: log hint depends on whether a
             # pre_start opened a log.
             log_hint = (
-                'Partial log: ./latest.json'
-                if self._log is not None
-                else None
+                'Partial log: ./latest.json' if self._log is not None else None
             )
             if self._status is not None:
                 self._status.serial_lost(e, log_hint)
@@ -372,7 +370,10 @@ class StreamProcessor:
         """
         new_doc: dict[str, Any] = {'type': 'post_end'}
         new_doc['data_format_version'] = DATA_FORMAT_VERSION
-        new_doc['cpu_percent_during'] = context.cpu_percent_since_last_call()
+        # One decimal matches host_dynamic.cpu_percent; more is just noise.
+        new_doc['cpu_percent_during'] = round(
+            context.cpu_percent_since_last_call(), 1
+        )
         new_doc['device_message_us'] = fw_doc['device_message_us']
         return new_doc
 
