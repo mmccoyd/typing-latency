@@ -85,7 +85,8 @@ Subsequent changes should update both the schema and this list.
 
 ## Microsecond counters
 
-`device_message_us` and `ab.press_us` are microsecond timestamps
+`device_message_us` and `ab.hid_press_que_timestamp_us` are
+microsecond timestamps
 from the firmware's `board.micros()` clock,
 zeroed at device boot.
 On current RP2040 and RP2350 targets

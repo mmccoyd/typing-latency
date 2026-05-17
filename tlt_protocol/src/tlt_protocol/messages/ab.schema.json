@@ -12,11 +12,11 @@
                 "id",
                 "sub_interval",
                 "pass",
-                "press_us",
-                "press_delta_mod_refresh_us",
-                "hid_press_ack_delay_us",
-                "hid_release_delay_us",
-                "hid_release_ack_delay_us",
+                "hid_press_que_timestamp_us",
+                "hid_press_que_from_refresh_us",
+                "hid_press_ack_from_press_us",
+                "hid_release_que_from_press_us",
+                "hid_release_ack_from_press_us",
                 "bright_samples",
                 "mad_samples",
                 "time_ms_samples",
@@ -41,27 +41,27 @@
                     "description": "Index of the pass over all sub-intervals."
                 },
 
-                "press_us": {
+                "hid_press_que_timestamp_us": {
                     "type": "integer",
                     "minimum": 0,
                     "description": "Microsecond timestamp when press was queued, zeroed at device boot. See README for counter-wrap notes."
                 },
-                "press_delta_mod_refresh_us": {
+                "hid_press_que_from_refresh_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "The press-queue offset within the monitor refresh interval, in microseconds."
+                    "description": "Press-queue offset from the start of the monitor refresh interval, in microseconds."
                 },
-                "hid_press_ack_delay_us": {
+                "hid_press_ack_from_press_us": {
                     "type": "integer",
                     "minimum": 0,
                     "description": "Time from press-queue to press-ack, in microseconds."
                 },
-                "hid_release_delay_us": {
+                "hid_release_que_from_press_us": {
                     "type": "integer",
                     "minimum": 0,
                     "description": "Time from press-queue to release-queue, in microseconds."
                 },
-                "hid_release_ack_delay_us": {
+                "hid_release_ack_from_press_us": {
                     "type": "integer",
                     "minimum": 0,
                     "description": "Time from press-queue to release-ack, in microseconds."
