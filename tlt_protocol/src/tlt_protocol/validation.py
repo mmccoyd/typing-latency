@@ -37,8 +37,8 @@ class StreamValidator:
 
     def __init__(
         self,
-        per_type: dict[str, Draft202012Validator],  # ty: ignore[invalid-type-form]
-        stream: Draft202012Validator,  # ty: ignore[invalid-type-form]
+        per_type: dict[str, Draft202012Validator],
+        stream: Draft202012Validator,
     ) -> None:
         """Wrap the per-type validator map and the stream-level validator."""
         # Per-type validators, keyed by the doc's ``type`` field

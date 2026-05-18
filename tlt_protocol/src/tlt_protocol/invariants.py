@@ -22,6 +22,39 @@ from typing import Any
 InvariantCheck = Callable[[Mapping[str, Any]], list[str]]
 
 
+def check_start(doc: Mapping[str, Any]) -> list[str]:
+    """Cross-field invariants for start messages.
+
+    Checks arrays for A and B base have the same length
+    and that each per-state separation matches the min/max of its
+    corresponding base brightness array.
+    """
+    # Error return
+    errors: list[str] = []
+    # Baseline arrays
+    base_a = doc['a_base_brights']
+    base_b = doc['b_base_brights']
+    # 1. Both baseline arrays come from the same sweep size, so lengths must agree
+    if len(base_a) != len(base_b):
+        errors.append(
+            f'a_base_brights/b_base_brights unequal length: '
+            f'len(a_base_brights)={len(base_a)}, '
+            f'len(b_base_brights)={len(base_b)}',
+        )
+    # 2. Each per-state separation must be {min, max} of the same state's
+    #    baseline array — the firmware derives it from the array it emits
+    for state in ('a', 'b'):
+        base = doc[f'{state}_base_brights']
+        sep = doc[f'{state}_separation']
+        expected = {'min': min(base), 'max': max(base)}
+        if sep != expected:
+            errors.append(
+                f'{state}_separation does not match {state}_base_brights '
+                f'range: {state}_separation={sep}, expected={expected}',
+            )
+    return errors
+
+
 def check_ab(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for ab messages.
 
@@ -62,39 +95,6 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     return errors
 
 
-def check_start(doc: Mapping[str, Any]) -> list[str]:
-    """Cross-field invariants for start messages.
-
-    Checks arrays for A and B base have the same length
-    and that each per-state separation matches the min/max of its
-    corresponding base brightness array.
-    """
-    # Error return
-    errors: list[str] = []
-    # Baseline arrays
-    base_a = doc['a_base_brights']
-    base_b = doc['b_base_brights']
-    # 1. Both baseline arrays come from the same sweep size, so lengths must agree
-    if len(base_a) != len(base_b):
-        errors.append(
-            f'a_base_brights/b_base_brights unequal length: '
-            f'len(a_base_brights)={len(base_a)}, '
-            f'len(b_base_brights)={len(base_b)}',
-        )
-    # 2. Each per-state separation must be {min, max} of the same state's
-    #    baseline array — the firmware derives it from the array it emits
-    for state in ('a', 'b'):
-        base = doc[f'{state}_base_brights']
-        sep = doc[f'{state}_separation']
-        expected = {'min': min(base), 'max': max(base)}
-        if sep != expected:
-            errors.append(
-                f'{state}_separation does not match {state}_base_brights '
-                f'range: {state}_separation={sep}, expected={expected}',
-            )
-    return errors
-
-
 def check_end(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for end messages.
 
@@ -115,10 +115,11 @@ def check_end(doc: Mapping[str, Any]) -> list[str]:
     return errors
 
 
-# Dispatch table — extend as more message types gain invariants
+# Dispatch table — wire-arrival order, extend as more message types
+# gain invariants
 CHECKS: Mapping[str, InvariantCheck] = {
-    'ab': check_ab,
     'start': check_start,
+    'ab': check_ab,
     'end': check_end,
 }
 
