@@ -29,7 +29,25 @@ class PreAB(NamedTuple):
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> Self:
-        """Create PreAB from dict with base samples of A and B brightness."""
+        """Create PreAB from dict with base samples of A and B brightness.
+
+        The dict has lists 'a_base_brights' and 'b_base_brights' —
+        raw int16 brightness samples. The goal line sits 2/3 of the
+        way from A toward B. Table time_ms is the sample index.
+
+        Example:
+            a_base_brights:    [9, 12, 15, 12, 9]
+            b_base_brights:    [30, 33, 36, 33, 30]
+            =>
+            a_bright.bright:   [10, 12, 13, 12, 10]
+            a_bright.time_ms:  [ 0,  1,  2,  3,  4]
+            b_bright.bright:   [31, 33, 34, 33, 31]
+            b_bright.time_ms:  [ 0,  1,  2,  3,  4]
+            a_range_original:  Range(9, 15)
+            b_range_original:  Range(30, 36)
+            b_goal:            25
+
+        """
         # parse to np.array, grab min, max, convert to rolling, define cut line
         a_orig = np.array(doc['a_base_brights'], dtype=np.int16)
         b_orig = np.array(doc['b_base_brights'], dtype=np.int16)
