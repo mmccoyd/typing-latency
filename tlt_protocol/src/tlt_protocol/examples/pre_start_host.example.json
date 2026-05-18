@@ -4,8 +4,8 @@
     "host_static": {
         "time": "2026-05-11-183647",
         "cpu_arch": "X86_64",
-        "cpu_count_logical": 8,
         "cpu_brand_raw": "Example CPU brand string",
+        "cpu_count_logical": 8,
         "cpu_count_physical": 4,
         "memory_total_mb": 16384,
         "uptime": "P9DT5H30M",

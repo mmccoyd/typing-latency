@@ -33,8 +33,8 @@
                             "required": [
                                 "time",
                                 "cpu_arch",
-                                "cpu_count_logical",
                                 "cpu_brand_raw",
+                                "cpu_count_logical",
                                 "cpu_count_physical",
                                 "memory_total_mb",
                                 "uptime",
@@ -43,8 +43,8 @@
                             "properties": {
                                 "time": { "type": "string" },
                                 "cpu_arch": { "type": "string" },
-                                "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0 },
                                 "cpu_brand_raw": { "type": "string" },
+                                "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0 },
                                 "cpu_count_physical": { "type": ["integer", "null"], "minimum": 0 },
                                 "memory_total_mb": {
                                     "type": "integer",
