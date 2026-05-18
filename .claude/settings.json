@@ -61,6 +61,22 @@
       "Bash(gitlint --msg-filename /tmp/commit-msg-draft)",
       "Bash(awk 'length > 72 {print NR\": \"length\" chars\"}' /tmp/commit-msg-draft)",
       "Bash(awk 'NR==1 {print \"subject \"length\" chars\"}' /tmp/commit-msg-draft)"
+    ],
+    "deny": [
+      "Write(.claude/settings.local.json)",
+      "Write(.claude/SETTINGS.local.md)",
+      "Edit(.claude/settings.local.json)",
+      "Edit(.claude/SETTINGS.local.md)",
+      "Write(.claude/settings.json)",
+      "Write(.claude/SETTINGS.md)",
+      "Edit(.claude/settings.json)",
+      "Edit(.claude/SETTINGS.md)",
+
+      "Bash(*.claude/settings*)",
+      "Bash(* > .claude/*)",
+      "Bash(* >> .claude/*)",
+      "Bash(tee*.claude/*)",
+      "Bash(sed*-i*.claude/*)"
     ]
   },
   "hooks": {

@@ -104,3 +104,15 @@ validates it, and presents it for approval.
     the 72-char body and 50-char subject conventions. The
     literal-string form (no glob) is required because Bash sees
     the awk script as one quoted argument.
+
+## Changing settings files themselves
+
+Guard settings files and their explanation files from modification,
+including by the "for rest of this session"
+Explanation files are named to mirror setting files.
+README should point to them.
+
+-   Deny direct Write and Edit for each of `.claude/`:
+    `settings.local.json`, `SETTINGS.local.md`,
+    `settings.json`, `SETTINGS.md`.
+-   Deny several Bash command constructs touching `.claude/`.

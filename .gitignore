@@ -21,3 +21,7 @@ coverage.xml
 # Vocabulary dir is project-specific and stays in git.
 # And we need at least bare accept and reject files.
 !.vale/styles/config/
+
+# Claude settings.local
+.claude/settings.local.json
+.claude/SETTINGS.local.md
