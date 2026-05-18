@@ -53,13 +53,18 @@ def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
     if len(arr) == 0:
         msg = 'Array must have at least one value for rolling mean.'
         raise ValueError(msg)
+    # Length 1: no neighbors to average with; pass through as float.
     if len(arr) == 1:
-        res = arr.astype(np.float32)
-    else:
-        res = np.convolve(arr, np.ones(3), 'same').astype(np.float32) / 3.0
+        return pa.array(arr.astype(np.float32), type=pa.float32())
+    # Both endpoints take the 2/3-self + 1/3-neighbor end formula.
+    # At length 2, both elements are ends and there is no interior.
+    res = np.empty(len(arr), dtype=np.float32)
+    res[0] = (2 * arr[0] + arr[1]) / 3
+    res[-1] = (2 * arr[-1] + arr[-2]) / 3
+    # Interior (len >= 3): strict centered 3-window mean. 'valid'
+    # gives len(arr) - 2 outputs — the count of fitting windows.
     if len(arr) > 2:
-        res[0] = (2 * arr[0] + arr[1]) / 3
-        res[-1] = (2 * arr[-2] + arr[-1]) / 3
+        res[1:-1] = np.convolve(arr, np.ones(3), 'valid') / 3.0
     return pa.array(res, type=pa.float32())
 
 

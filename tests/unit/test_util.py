@@ -2,7 +2,10 @@
 
 import pathlib
 
-from typing_latency.util import copy_to_unique_path
+import numpy as np
+import pytest
+
+from typing_latency.util import copy_to_unique_path, rolling_mean
 
 
 def test_copies_to_dest_when_free(tmp_path: pathlib.Path) -> None:
@@ -63,3 +66,31 @@ def test_repeated_calls_stack_distinct_files(tmp_path: pathlib.Path) -> None:
     assert first == dest
     assert second == tmp_path / 'out_1.png'
     assert third == tmp_path / 'out_2.png'
+
+
+# Cases mirror the Examples block in `rolling_mean`'s docstring,
+# so the docstring is the spec and these rows pin behavior to it.
+@pytest.mark.parametrize(
+    ('arr', 'expected'),
+    [
+        ([3, 3, 6, 6, 6, 6, 9], [3, 4, 5, 6, 6, 7, 8]),
+        ([5], [5]),
+        ([3, 9], [5, 7]),
+        ([3, 6, 9], [4, 6, 8]),
+        ([6, 3, 9, 12, 15], [5, 6, 8, 12, 14]),
+        ([1, 2, 3], [4 / 3, 2, 8 / 3]),
+        ([1, 2, 3, 4], [4 / 3, 2, 3, 11 / 3]),
+    ],
+)
+def test_rolling_mean_matches_docstring(
+    arr: list[int], expected: list[float]
+) -> None:
+    """Each row matches a worked example from the docstring."""
+    result = rolling_mean(np.array(arr, dtype=np.int16))
+    assert result.to_pylist() == pytest.approx(expected)
+
+
+def test_rolling_mean_empty_raises() -> None:
+    """Empty array — the docstring promises a ValueError."""
+    with pytest.raises(ValueError, match='at least one value'):
+        rolling_mean(np.array([], dtype=np.int16))
