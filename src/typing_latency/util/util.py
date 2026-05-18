@@ -35,17 +35,36 @@ def rolling_mean_with_times(arr: NDArray[np.int16]) -> pa.Table:
 
 
 def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
-    """Return rolling mean of three. With ends 2/3 of self + 1/3 of neighbor."""
+    """Return rolling mean of three. With ends 2/3 of self + 1/3 of neighbor.
+
+    Array of one returns itself as float. Array of zero raises ValueError.
+
+    Examples:
+        [3, 3, 6, 6, 6, 6, 9] -> [3, 4, 5, 6, 6, 7, 8]
+        []                    -> raises ValueError
+        [5]                   -> [5]
+        [3, 9]                -> [5, 7]
+        [3, 6, 9]             -> [4, 6, 8]
+        [6, 3, 9, 12, 15]     -> [5, 6, 8, 12, 14]
+        [1, 2, 3]             -> [4/3, 2, 8/3]
+        [1, 2, 3, 4]          -> [4/3, 2, 3, 11/3]
+
+    """
     if len(arr) == 0:
         msg = 'Array must have at least one value for rolling mean.'
         raise ValueError(msg)
+    # Length 1: no neighbors to average with; pass through as float.
     if len(arr) == 1:
-        res = arr.astype(np.float32)
-    else:
-        res = np.convolve(arr, np.ones(3), 'same').astype(np.float32) / 3.0
+        return pa.array(arr.astype(np.float32), type=pa.float32())
+    # Both endpoints take the 2/3-self + 1/3-neighbor end formula.
+    # At length 2, both elements are ends and there is no interior.
+    res = np.empty(len(arr), dtype=np.float32)
+    res[0] = (2 * arr[0] + arr[1]) / 3
+    res[-1] = (2 * arr[-1] + arr[-2]) / 3
+    # Interior (len >= 3): strict centered 3-window mean. 'valid'
+    # gives len(arr) - 2 outputs — the count of fitting windows.
     if len(arr) > 2:
-        res[0] = (2 * arr[0] + arr[1]) / 3
-        res[-1] = (2 * arr[-2] + arr[-1]) / 3
+        res[1:-1] = np.convolve(arr, np.ones(3), 'valid') / 3.0
     return pa.array(res, type=pa.float32())
 
 

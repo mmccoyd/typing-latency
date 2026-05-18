@@ -209,7 +209,7 @@ class StreamProcessor:
 
         # Update graph file if live graph
         if self._live_graph:
-            self.live_graph_update(doc)
+            self._live_graph_update(doc)
 
         # Write doc to log, if log exists
         util.write_doc_to_log(self._log, doc)
@@ -382,13 +382,13 @@ class StreamProcessor:
 
         These are set for symmetry with serial mode but not passed to the graph.
         """
-        self._host_static_data = doc.get('host_static', {})
-        self._user_input = doc.get('user_input', {})
+        self._host_static_data = doc.get('host_static')
+        self._user_input = doc.get('user_input')
 
-    def live_graph_update(self, doc: Mapping[str, Any]) -> None:
+    def _live_graph_update(self, doc: Mapping[str, Any]) -> None:
         """Update the live graph if a few more AB documents have arrived."""
         if doc.get('type') == 'ab':
-            self._count = (self._count + 1) % LIVE_UPDATE_INTERVAL
+            self._count += 1
             if (
                 self._count % LIVE_UPDATE_INTERVAL == 0
                 and self._trial is not None

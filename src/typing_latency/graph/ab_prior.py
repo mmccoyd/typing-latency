@@ -69,13 +69,25 @@ def create_brightness_chart(
 def create_goal_line_chart(
     pre_ab: m_data.PreAB, latencies: m_data.Latency, color: str = 'green'
 ) -> alt.Chart:
-    """Return chart of the B goal line within the latencies's span."""
-    data = pa.table(
-        {
-            'x': [latencies.min, latencies.max],
-            'y': [pre_ab.b_goal, pre_ab.b_goal],
-        }
-    )
+    """Return chart of the B goal line within the latencies's span.
+
+    Returns an empty layer when overlap leaves `b_goal` as None.
+    """
+    if pre_ab.b_goal is None:
+        # No threshold to draw; empty layer keeps the `+` composition typed.
+        data = pa.table(
+            {
+                'x': pa.array([], type=pa.int16()),
+                'y': pa.array([], type=pa.int16()),
+            }
+        )
+    else:
+        data = pa.table(
+            {
+                'x': [latencies.min, latencies.max],
+                'y': [pre_ab.b_goal, pre_ab.b_goal],
+            }
+        )
     return (
         alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]
         .mark_line(color=color, size=1)
