@@ -1,10 +1,12 @@
-"""Validation scripts for the tlt_protocol package.
+"""Pytest modules for the tlt_protocol package.
 
-Phase 4 of the protocol validation plan promotes these scripts to
-pytest test modules; until then they run as standalone CLIs via
-``uv run --group dev python3 tlt_protocol/tests/validate_*.py``. The
-package marker exists so the directory is a real subpackage rather
-than an implicit namespace, which keeps lint and future pytest
+`test_examples.py` validates every shipped example against the
+schemas; `test_capture.py` validates real captures on disk when the
+captures directory is reachable. Both run through the shared
+:class:`tlt_protocol.validation.StreamValidator`.
+
+The package marker exists so the directory is a real subpackage
+rather than an implicit namespace, which keeps lint and pytest
 collection straightforward.
 """
 

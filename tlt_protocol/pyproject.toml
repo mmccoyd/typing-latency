@@ -22,9 +22,11 @@ requires = ["uv_build>=0.10.12,<0.11.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-# jsonschema + referencing are only needed by the validate_*.py scripts
-# under tests/. The runtime package itself has no dependencies — it ships
-# schema JSON, an importlib-resources entry point, and the version constant.
+# jsonschema + referencing back the StreamValidator in validation.py
+# and the test modules under tests/. Listed in the dev group rather
+# than as runtime deps because the host already installs them via the
+# workspace dev group; the rest of the package is pure data (schema
+# JSON, examples, the version constant).
 dev = [
     "jsonschema>=4.20.0",
     "referencing>=0.30.0",

@@ -2,7 +2,7 @@
 
 This directory defines the JSON interface between the tester and the computer.
 Generally the tester creates the JSON and the graph utility processes it.
-Thou the graph utility adds some user and host information.
+Though the graph utility adds some user and host information.
 
 It's structured as a separate Python package, `tlt-protocol`,
 with schemas, invariants, and a single source of truth for `data_format_version`.
@@ -73,9 +73,16 @@ themselves stay reachable as plain files for any non-Python consumer.
 
 Inside `src/tlt_protocol/`:
 
--   `__init__.py` — exposes `SCHEMA_DIR` (a `Traversable` rooted at the
+-   `__init__.py` — public surface. Re-exports `SCHEMA_DIR`,
+    `DATA_FORMAT_VERSION`, `StreamValidator`, and `build_stream_validator`
+    so callers import from the top-level package.
+-   `_meta.py` — holds `SCHEMA_DIR` (a `Traversable` rooted at the
     package) and `DATA_FORMAT_VERSION` (the canonical wire-version
-    string the host stamps and compares against).
+    string the host stamps and compares against). Split out from
+    `__init__.py` to avoid a circular import through `validation.py`.
+-   `validation.py` — `StreamValidator` and `build_stream_validator`,
+    the shared per-type + invariants + stream `oneOf` pipeline used by
+    the host parser and the test modules.
 -   `common.schema.json` — shared `$defs`,
     in particular the envelope (`type`, `data_format_version`, `device_message_us`)
     that every firmware-emitted message carries and the shared `tester_board`.
@@ -88,13 +95,16 @@ Inside `src/tlt_protocol/`:
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
 -   `invariants.py` — cross-field rules that schemas can't express
-    (for example, `ab.time_ms_samples` increments by one each step). The
-    validate scripts run these after schema validation.
+    (for example, `ab.time_ms_samples` increments by one each step).
+    `StreamValidator.validate` runs these after schema validation.
+-   `py.typed` — PEP 561 marker so type checkers treat the installed
+    package as typed.
 
 Outside the package:
 
--   `tests/validate_*.py` — scripts that validate examples and captures
-    against the schemas.
+-   `tests/test_examples.py` and `tests/test_capture.py` — pytest
+    modules that validate the shipped examples and any captures on
+    disk against the schemas.
 -   `pyproject.toml` — declares the package as a member of the repo's
     uv workspace.
 
@@ -104,8 +114,8 @@ rather than in this repo. The host grapher deliberately stays shy of heavy
 PII — no hostname, username, or IPs — but the host fingerprint it does
 collect (CPU model in `cpu_brand_raw`, memory size) is enough that
 captures are kept as dev-only fixtures rather than published artifacts.
-Pass `--captures-dir` to `validate_capture.py` to point at a different
-location, or set the `TLT_CAPTURES_DIR` environment variable.
+Set the `TLT_CAPTURES_DIR` environment variable to point `test_capture.py`
+at a different location.
 
 ## Versioning
 

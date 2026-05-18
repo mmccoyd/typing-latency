@@ -1,8 +1,8 @@
 """Shared validator for the firmware-to-host JSON protocol.
 
 Three callers (the host parser in ``typing_latency.process_stream``
-and the two scripts under ``tlt_protocol/tests/``) need the same
-validation pipeline: per-type schema, cross-field invariants on
+and the two pytest modules under ``tlt_protocol/tests/``) need the
+same validation pipeline: per-type schema, cross-field invariants on
 schema-clean docs, then the top-level ``stream.schema.json`` ``oneOf``
 gate. This module wraps that pipeline once so the construction
 isn't reinvented at each callsite.
