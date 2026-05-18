@@ -42,10 +42,8 @@ struct MinMax {
     return Separation(other) == Brightness{0};
   }
 
-  // Prints to a serial as "MinMax[min, max]"
+  /// Prints to a serial as {"min": 15, "max": 20}
   void SerialPrint(TltPrint& output) const;
-  /// Prints to a serial as "[min max]"
-  void SerialShort(TltPrint& output) const;
   // Prints to keyboard
   void TypeShort(Board& board) const;
 };

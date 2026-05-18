@@ -62,12 +62,24 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   Log.traceln("-- Baseline(board, pattern): end --");
 }
 
-void Baseline::SerialShort(TltPrint& cdc) const {
-  cdc.print("[");
-  min_max_a.SerialShort(cdc);
-  cdc.print(", ");
-  min_max_b.SerialShort(cdc);
-  cdc.print("]");
+void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {
+  cdc.print(R"(    "a_separation": )");
+  min_max_a.SerialPrint(cdc);
+  if (trailing_comma) {
+    cdc.println(",");
+  } else {
+    cdc.println();
+  }
+}
+
+void Baseline::SerialPrintB(TltPrint& cdc, bool trailing_comma) const {
+  cdc.print(R"(    "b_separation": )");
+  min_max_b.SerialPrint(cdc);
+  if (trailing_comma) {
+    cdc.println(",");
+  } else {
+    cdc.println();
+  }
 }
 
 void Baseline::TypeShort(Board& board) const {

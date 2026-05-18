@@ -2,9 +2,10 @@
     "type": "start",
     "data_format_version": "0.1.0",
     "pattern": "hash1",
-    "base_a_bright": [15, 16, 15, 16],
-    "base_b_bright": [30, 30, 31, 30],
-    "separation": [[15, 16], [30, 31]],
+    "a_base_brights": [15, 16, 15, 16],
+    "a_separation": {"min": 15, "max": 16},
+    "b_base_brights": [30, 30, 31, 30],
+    "b_separation": {"min": 30, "max": 31},
     "tester_board": "Pimoroni Tiny 2040",
     "monitor_assumed_refresh_hz": 75,
     "device_message_us": 42459603

@@ -1,27 +1,88 @@
 # Firmware-to-host JSON protocol over USB CDC
 
-This directory is the `tlt-protocol` Python package — schemas, invariants,
-and a single source of truth for `data_format_version`.
-The JSON streamed over USB CDC serial from the tester device firmware
-to the computer USB host validates against the schemas in `src/tlt_protocol/`,
-which are the contract.
+This directory defines the JSON interface between the tester and the computer.
+Generally the tester creates the JSON and the graph utility processes it.
+Though the graph utility adds some user and host information.
+
+It's structured as a separate Python package, `tlt-protocol`,
+with schemas, invariants, and a single source of truth for `data_format_version`.
 
 The host parser validates against this,
 but the firmware emitters are still manually crafted.
+
+## Messages
+
+There are six message types, listed in the order they arrive on the wire.
+Each has its own schema in `messages/`; the schema descriptions there
+carry field-level detail. Bullets here are the at-a-glance roster of
+what each message is for.
+
+-   **`board_boot`** — Boot-time greeting from the firmware, emitted
+    once when USB CDC comes up. Carries `tester_board` (hardware) and
+    `product` (project identifier). Catching it depends on a listener
+    being attached before the device finishes bring-up; a listener that
+    abandons a port that isn't yet up, or that connects later in the
+    session, won't see it. Meant to signal the hardware is awake for
+    connect-and-wait listeners, not as a guaranteed per-run marker.
+
+-   **`pre_start`** — Per-run marker before each test. Two shapes on
+    the wire, both carry the full envelope:
+
+    -   *Firmware-emitted (envelope only).* Marks the run boundary and
+        gives the host a hook to finish any latency-affecting work
+        (open the log, sample host context, start CPU% measurement)
+        before the tester starts latency measurements. Emitted
+        explicitly as a placeholder for host replacement.
+    -   *Host-replaced.* In serial mode the host swaps the firmware
+        doc for one that adds `host_static`, `user_input`, and
+        `host_dynamic` capture provenance. The host preserves the
+        firmware's `device_message_us` and stamps its own
+        `data_format_version`.
+
+-   **`start`** — Test-run metadata. Pattern name, A and B baseline
+    brightness samples with their derived min/max separations, tester
+    board name, and monitor refresh-rate assumption. Emitted once
+    after the baseline sweep, before the first `ab`.
+
+-   **`ab`** — One timed A to B brightness transition. HID press,
+    press-ack, release, and release-ack timings; per-sample
+    brightness, MAD, and time-since-press arrays; and the measured
+    `latency_ms` for the transition. Emitted once per transition
+    during the run.
+
+-   **`end`** — Run summary. Structured `latencies` array, histogram
+    `bin_counts`, and the human-readable `min_median_max` and
+    `histogram` strings. Emitted once after the final `ab`.
+
+-   **`post_end`** — Per-run marker after each test. Two shapes on the
+    wire, both carry the full envelope:
+
+    -   *Firmware-emitted (envelope only).* Marks the end of the run.
+        Emitted explicitly as a placeholder for host replacement.
+    -   *Host-replaced.* In serial mode the host swaps the firmware
+        doc for one that adds `cpu_percent_during`. The host preserves
+        the firmware's `device_message_us` and stamps its own
+        `data_format_version`.
 
 ## File layout
 
 The schemas, examples, and invariants ship as a Python package so the
 host and any future Python consumers reach them through
 `importlib.resources` rather than hardcoded paths. The JSON files
-themselves stay reachable as plain files for Rust and any other
-non-Python consumer.
+themselves stay reachable as plain files for any non-Python consumer.
 
 Inside `src/tlt_protocol/`:
 
--   `__init__.py` — exposes `SCHEMA_DIR` (a `Traversable` rooted at the
+-   `__init__.py` — public surface. Re-exports `SCHEMA_DIR`,
+    `DATA_FORMAT_VERSION`, `StreamValidator`, and `build_stream_validator`
+    so callers import from the top-level package.
+-   `_meta.py` — holds `SCHEMA_DIR` (a `Traversable` rooted at the
     package) and `DATA_FORMAT_VERSION` (the canonical wire-version
-    string the host stamps and compares against).
+    string the host stamps and compares against). Split out from
+    `__init__.py` to avoid a circular import through `validation.py`.
+-   `validation.py` — `StreamValidator` and `build_stream_validator`,
+    the shared per-type + invariants + stream `oneOf` pipeline used by
+    the host parser and the test modules.
 -   `common.schema.json` — shared `$defs`,
     in particular the envelope (`type`, `data_format_version`, `device_message_us`)
     that every firmware-emitted message carries and the shared `tester_board`.
@@ -34,47 +95,42 @@ Inside `src/tlt_protocol/`:
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
 -   `invariants.py` — cross-field rules that schemas can't express
-    (for example, `ab.time_ms` increments by one each step). The
-    validate scripts run these after schema validation.
+    (for example, `ab.time_ms_samples` increments by one each step).
+    `StreamValidator.validate` runs these after schema validation.
+-   `py.typed` — PEP 561 marker so type checkers treat the installed
+    package as typed.
 
 Outside the package:
 
--   `tests/validate_*.py` — scripts that validate examples and captures
-    against the schemas.
+-   `tests/test_examples.py` and `tests/test_capture.py` — pytest
+    modules that validate the shipped examples and any captures on
+    disk against the schemas.
 -   `pyproject.toml` — declares the package as a member of the repo's
     uv workspace.
 
 Captures (raw concatenated-JSON streams from real test runs) live in
 the maintainer's notes repo at `/workspace-notes/tlt_protocol/captures/`
-rather than in this repo. The grapher deliberately stays shy of heavy
+rather than in this repo. The host grapher deliberately stays shy of heavy
 PII — no hostname, username, or IPs — but the host fingerprint it does
 collect (CPU model in `cpu_brand_raw`, memory size) is enough that
 captures are kept as dev-only fixtures rather than published artifacts.
-Pass `--captures-dir` to `validate_capture.py` to point at a different
-location, or set the `TLT_CAPTURES_DIR` environment variable.
+Set the `TLT_CAPTURES_DIR` environment variable to point `test_capture.py`
+at a different location.
 
 ## Versioning
 
-`data_format_version` is semver:
+`data_format_version` is semver, but we're still at pre 1.0 `0.x.y` versions.
 
--   Major bump on field renames, removals, or type changes.
+-   *Minor* bump on field renames, removals, or type changes.
 -   Minor bump on new fields or new message types.
 -   Patch bump on documentation-only changes.
 
-The version is in prerelease (`0.x.y`);
-shape changes during this phase happen *within* `0.1.0`
-rather than bumping minor.
-The first non-prerelease bump comes at the first public tagged release.
-
-## Locked decisions
-
-These prior decisions drive the schema shape.
-Subsequent changes should update both the schema and this list.
+## Design choices
 
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
 -   Message-type names use `snake_case`.
--   Property names use `snake_case` to mirror Python data consumption.
+-   Property names use `snake_case` to mirror Python naming.
 -   `tester_board` and `pattern` are user-extensible strings, not enums.
 -   `end.min_median_max` and `end.histogram` stay as human-readable summary strings.
     The structured arrays next to them (`latencies`, `bin_counts`)
@@ -85,7 +141,8 @@ Subsequent changes should update both the schema and this list.
 
 ## Microsecond counters
 
-`device_message_us` and `ab.press_us` are microsecond timestamps
+`device_message_us` and `ab.hid_press_que_timestamp_us` are
+microsecond timestamps
 from the firmware's `board.micros()` clock,
 zeroed at device boot.
 On current RP2040 and RP2350 targets
@@ -94,36 +151,18 @@ so the value wraps to zero after roughly 71 minutes
 (2^32 µs ≈ 4295 s).
 Treat the field as a monotonic offset that may wrap,
 not as a linear time.
-The note lives here, not in the schema descriptions,
+This note lives here, not in the schema descriptions,
 since the wrap interval is a property of the firmware target
 rather than of the protocol contract.
-The latency time deltas needed are from press to brightness,
+The latency time deltas are from press to brightness,
 and the firmware handles one timer wrap during that.
 Passing the raw microsecond timestamp to the host is more
 documentation of the data provenance than for the core
 computation.
-If press to brightness reaches 71 minutes,
-there are likely larger issues at play.
+Press to brightness exceeding 71 minutes is outside the
+intended use case.
 
-## Status
-
-All six in-scope message types have schemas, examples, and clean
-validation against captures:
-
--   [x] `board_boot`
--   [x] `pre_start`
--   [x] `start`
--   [x] `ab`
--   [x] `end`
--   [x] `post_end`
-
-A top-level `stream.schema.json` (`oneOf` over the six message
-schemas, discriminated by `type` const) is in place; both test
-modules also run every doc through it, so a new message schema
-added without updating the `oneOf` list will fail the example
-check.
-
-## How to run
+## How to test against the schema
 
 The validation tests live under `tlt_protocol/tests/` and run as
 part of the project's pytest suite:

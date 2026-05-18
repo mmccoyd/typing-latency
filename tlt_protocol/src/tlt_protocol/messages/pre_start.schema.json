@@ -33,21 +33,29 @@
                             "required": [
                                 "time",
                                 "cpu_arch",
-                                "cpus_logical",
                                 "cpu_brand_raw",
-                                "cpus_physical",
-                                "memory_total_gb",
+                                "cpu_count_logical",
+                                "cpu_count_physical",
+                                "memory_total_mb",
                                 "uptime",
                                 "python_version"
                             ],
                             "properties": {
                                 "time": { "type": "string" },
                                 "cpu_arch": { "type": "string" },
-                                "cpus_logical": { "type": ["integer", "null"], "minimum": 0 },
                                 "cpu_brand_raw": { "type": "string" },
-                                "cpus_physical": { "type": ["integer", "null"], "minimum": 0 },
-                                "memory_total_gb": { "type": "integer", "minimum": 0 },
-                                "uptime": { "type": "string" },
+                                "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0 },
+                                "cpu_count_physical": { "type": ["integer", "null"], "minimum": 0 },
+                                "memory_total_mb": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "description": "Total physical memory in MB (1024^2 bytes). Integer MB is human-readable and granular enough that hosts can render GB at one decimal without misleading rounding."
+                                },
+                                "uptime": {
+                                    "type": "string",
+                                    "pattern": "^P[0-9]+DT[0-9]+H[0-9]+M$",
+                                    "description": "Host uptime as ISO 8601 duration limited to days, hours, and minutes (no weeks, no seconds). Always emits all three components — `P<D>DT<H>H<M>M`. Examples: 'P9DT6H18M' (note: not 'P1W2DT6H18M' — weeks not used), 'P0DT2H34M', 'P0DT0H0M'. Days to minute format matches what `uptime`/`top` show; sub-minute precision is dropped."
+                                },
                                 "python_version": { "type": "string" }
                             },
                             "unevaluatedProperties": false
@@ -89,17 +97,32 @@
                                 "time": { "type": "string" },
                                 "cpu_freq": {
                                     "type": "object",
+                                    "description": "CPU frequency in MHz. Rounded to whole MHz. Sub-MHz precision is noise, not signal.",
                                     "required": ["current", "min", "max"],
                                     "properties": {
-                                        "current": { "type": "number" },
-                                        "min": { "type": "number" },
-                                        "max": { "type": "number" }
+                                        "current": { "type": "integer", "minimum": 0 },
+                                        "min": { "type": "integer", "minimum": 0 },
+                                        "max": { "type": "integer", "minimum": 0 }
                                     },
                                     "unevaluatedProperties": false
                                 },
-                                "memory_used_percent": { "type": "number" },
-                                "load_one_minute": { "type": "number" },
-                                "cpu_percent": { "type": "number", "minimum": 0, "maximum": 100 }
+                                "memory_used_percent": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "description": "Memory in use as a percentage of total. One decimal. More is noise, not signal — not enforced by protocol."
+                                },
+                                "load_one_minute": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "description": "One-minute load average, normalized by logical CPU count. Two decimals (one is too coarse for typical idle loads). More is noise, not signal — not enforced by protocol."
+                                },
+                                "cpu_percent": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 100,
+                                    "description": "Overall CPU usage as a percentage. One decimal. More is noise, not signal — not enforced by protocol."
+                                }
                             },
                             "unevaluatedProperties": false
                         }

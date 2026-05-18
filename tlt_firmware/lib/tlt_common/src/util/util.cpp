@@ -13,19 +13,11 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
 }
 
 void MinMax::SerialPrint(TltPrint& output) const {
-  output.print("MinMax[");
+  output.print(R"({ "min": )");
   output.print(min.value());
-  output.print(", ");
+  output.print(R"(, "max": )");
   output.print(max.value());
-  output.print("]");
-}
-
-void MinMax::SerialShort(TltPrint& output) const {
-  output.print("[");
-  output.print(min.value());
-  output.print(", ");
-  output.print(max.value());
-  output.print("]");
+  output.print(R"( })");
 }
 
 void MinMax::TypeShort(Board& board) const {

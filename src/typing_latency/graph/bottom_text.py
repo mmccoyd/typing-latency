@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
+import re
 from typing import Literal
 
 import altair as alt
@@ -12,6 +13,29 @@ from typing_latency import context
 from typing_latency import trial as m_trial
 
 _NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
+
+# Matches the fixed P<D>DT<H>H<M>M ISO 8601 form host_static.uptime
+# is guaranteed to emit; schema enforces the same pattern.
+_UPTIME_RE = re.compile(r'^P(\d+)DT(\d+)H(\d+)M$')
+
+
+def _format_uptime(iso_uptime: str) -> str:
+    """Render `P<D>DT<H>H<M>M` as `top`/`uptime` style for display.
+
+    Returns the input unchanged if it doesn't match the fixed
+    pattern, so a malformed value falls through visibly instead
+    of being silently mis-rendered.
+    """
+    m = _UPTIME_RE.fullmatch(iso_uptime)
+    if m is None:
+        return iso_uptime
+    days, hours, minutes = (int(x) for x in m.groups())
+    hm = f'{hours}:{minutes:02d}'
+    if days == 0:
+        return hm
+    if days == 1:
+        return f'1 day, {hm}'
+    return f'{days} days, {hm}'
 
 
 def _prefixed_user_note(
@@ -63,7 +87,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
         else '---'
     )
     memory_total = (
-        f'of {static["memory_total_gb"]:3.0f} GB'
+        f'of {static["memory_total_mb"] / 1024:.1f} GB'
         if static is not None
         else '---'
     )
@@ -72,9 +96,9 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     tester_board = trial.get_tester_board()
 
     # Data: line 4
-    uptime = f'{static["uptime"]}' if static is not None else '---'
+    uptime = _format_uptime(static['uptime']) if static is not None else '---'
     cores = (
-        f'{static["cpus_logical"] or "---"}' if static is not None else '---'
+        f'{static["cpu_count_logical"] or "---"}' if static is not None else '---'
     )
     cpu_ghz = (
         f'@ {dynamic["cpu_freq"]["max"] / 1000.0:.1f} GHz' if dynamic else '---'

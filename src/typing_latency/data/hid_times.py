@@ -51,13 +51,13 @@ class HidTimes:
     ) -> None:
         """Append HID times to the respective lists."""
         self.sub_interval.append(doc['sub_interval'])
-        self.press_us.append(doc['press_us'])
+        self.press_us.append(doc['hid_press_que_timestamp_us'])
         self.press_delta_mod_refresh_us.append(
-            doc['press_delta_mod_refresh_us']
+            doc['hid_press_que_from_refresh_us']
         )
-        self.press_ack_delay_us.append(doc['hid_press_ack_delay_us'])
-        self.release_delay_us.append(doc['hid_release_delay_us'])
-        self.release_ack_delay_us.append(doc['hid_release_ack_delay_us'])
+        self.press_ack_delay_us.append(doc['hid_press_ack_from_press_us'])
+        self.release_delay_us.append(doc['hid_release_que_from_press_us'])
+        self.release_ack_delay_us.append(doc['hid_release_ack_from_press_us'])
 
     def as_table(self) -> pa.Table:
         """Return press and ack times from first transitions press in ms."""

@@ -1,8 +1,8 @@
 """Shared validator for the firmware-to-host JSON protocol.
 
 Three callers (the host parser in ``typing_latency.process_stream``
-and the two scripts under ``tlt_protocol/tests/``) need the same
-validation pipeline: per-type schema, cross-field invariants on
+and the two pytest modules under ``tlt_protocol/tests/``) need the
+same validation pipeline: per-type schema, cross-field invariants on
 schema-clean docs, then the top-level ``stream.schema.json`` ``oneOf``
 gate. This module wraps that pipeline once so the construction
 isn't reinvented at each callsite.
@@ -37,8 +37,8 @@ class StreamValidator:
 
     def __init__(
         self,
-        per_type: dict[str, Draft202012Validator],  # ty: ignore[invalid-type-form]
-        stream: Draft202012Validator,  # ty: ignore[invalid-type-form]
+        per_type: dict[str, Draft202012Validator],
+        stream: Draft202012Validator,
     ) -> None:
         """Wrap the per-type validator map and the stream-level validator."""
         # Per-type validators, keyed by the doc's ``type`` field
