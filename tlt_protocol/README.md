@@ -9,6 +9,60 @@ which are the contract.
 The host parser validates against this,
 but the firmware emitters are still manually crafted.
 
+## Messages
+
+Six message types, listed in the order they arrive on the wire.
+Each has its own schema in `messages/`; the schema descriptions there
+carry field-level detail. Bullets here are the at-a-glance roster of
+what each message is for.
+
+-   **`board_boot`** — Boot-time greeting from the firmware, emitted
+    once when USB CDC comes up. Carries `tester_board` (hardware) and
+    `product` (project identifier). Catching it depends on a listener
+    being attached before the device finishes bring-up; a listener that
+    abandons a port that isn't yet up, or that connects later in the
+    session, won't see it. Treat it as a session-start identifier for
+    connect-and-wait listeners, not a guaranteed per-run marker.
+
+-   **`pre_start`** — Per-run marker before each test. Two shapes on
+    the wire, both carrying the full envelope:
+
+    -   *Firmware-emitted (envelope only).* Marks the run boundary and
+        gives the host a hook to finish any latency-affecting work
+        (open the log, sample host context, start CPU% measurement)
+        before `start` arrives. Emitted explicitly as a placeholder
+        for host replacement.
+    -   *Host-replaced.* In serial mode the host swaps the firmware
+        doc for one that adds `host_static`, `user_input`, and
+        `host_dynamic` capture provenance. The host preserves the
+        firmware's `device_message_us` and stamps its own
+        `data_format_version`.
+
+-   **`start`** — Test-run metadata. Pattern name, A and B baseline
+    brightness samples with their derived min/max separations, tester
+    board name, and monitor refresh-rate assumption. Emitted once
+    after the baseline sweep, before the first `ab`.
+
+-   **`ab`** — One timed A to B brightness transition. HID press,
+    press-ack, release, and release-ack timings; per-sample
+    brightness, MAD, and time-since-press arrays; and the measured
+    `latency_ms` for the transition. Emitted once per transition
+    during the run.
+
+-   **`end`** — Run summary. Structured `latencies` array, histogram
+    `bin_counts`, and the human-readable `min_median_max` and
+    `histogram` strings. Emitted once after the final `ab`.
+
+-   **`post_end`** — Per-run marker after each test. Two shapes on the
+    wire, both carrying the full envelope:
+
+    -   *Firmware-emitted (envelope only).* Marks the end of the run.
+        Emitted explicitly as a placeholder for host replacement.
+    -   *Host-replaced.* In serial mode the host swaps the firmware
+        doc for one that adds `cpu_percent_during`. The host preserves
+        the firmware's `device_message_us` and stamps its own
+        `data_format_version`.
+
 ## File layout
 
 The schemas, examples, and invariants ship as a Python package so the
