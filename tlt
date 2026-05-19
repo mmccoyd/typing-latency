@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# tlt — host-side wrapper around `docker compose` for this project.
+#
+# Stacks the right `-f` files so callers don't have to type
+# `.devcontainer/compose.yaml` (and optionally the bind-mount
+# override) on every invocation.
+#
+# Bind vs named-volume mode is decided at invocation time. If
+# either TLT_NOTES_DIR + TLT_UTIL_DIR are exported in the calling
+# shell, OR `.devcontainer/.env` exists, the override file is
+# stacked and compose resolves the two paths through its usual
+# interpolation. Otherwise the base file's named-volume defaults
+# apply — useful for clean-room runs without local config.
+#
+# Run on the host, not inside the container.
+
+set -euo pipefail
+
+# Guard against accidental invocation from inside the dev container,
+# where `docker` isn't installed and this wrapper would just error
+# cryptically.
+if [ -f /.dockerenv ]; then
+    echo "tlt: run on the host, not inside the container" >&2
+    exit 1
+fi
+
+# Bare invocation prints usage rather than passing an empty arg list
+# to `docker compose`, which would produce a generic help dump.
+if [ $# -eq 0 ]; then
+    cat >&2 << 'EOF'
+usage: tlt <docker-compose-subcommand> [args...]
+
+Host-side wrapper around `docker compose`
+
+Common forms:
+    tlt up -d           start the dev container
+    tlt exec dev zsh    enter the running container
+    tlt down            stop and remove the container
+    tlt logs -f         tail container logs
+    tlt ps              status
+
+Bind vs named-volume mode is driven by host config:
+    TLT_NOTES_DIR + TLT_UTIL_DIR in shell env  → bind via override
+    .devcontainer/.env present                 → bind via override
+    Neither                                    → named-volume defaults
+EOF
+    exit 64
+fi
+
+# Resolve repo root so the wrapper works from any cwd inside the tree
+# (subdirs like src/, docs/, .devcontainer/ all just work).
+ROOT="$(git rev-parse --show-toplevel 2> /dev/null)" || {
+    echo "tlt: not inside the project git tree" >&2
+    exit 1
+}
+
+# Base compose file is always present and tracked.
+files=(-f "$ROOT/.devcontainer/compose.yaml")
+
+# Decide whether to stack the bind-mount override. Either trigger
+# means the user has bind-path config ready for compose to find.
+# Compose's own `${VAR:?}` guards in the override file will surface
+# the specific missing var if the source it picks is incomplete.
+want_override=0
+if [ -n "${TLT_NOTES_DIR:-}" ] && [ -n "${TLT_UTIL_DIR:-}" ]; then
+    want_override=1
+elif [ -f "$ROOT/.devcontainer/.env" ]; then
+    want_override=1
+fi
+
+# The override file itself is gitignored; a fresh clone won't have
+# it. Print exactly how to instantiate it rather than letting `-f`
+# fail with a cryptic message.
+override="$ROOT/.devcontainer/compose.override.yaml"
+if [ "$want_override" = 1 ]; then
+    if [ -f "$override" ]; then
+        files+=(-f "$override")
+    else
+        cat >&2 << EOF
+tlt: bind-mount config detected (shell env or .devcontainer/.env)
+     but the override file is missing. Create it from the template:
+
+       cp .devcontainer/compose.override.yaml.example \\
+          .devcontainer/compose.override.yaml
+
+     The instantiated file is gitignored.
+EOF
+        exit 1
+    fi
+fi
+
+exec docker compose "${files[@]}" "$@"
