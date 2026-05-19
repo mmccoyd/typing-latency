@@ -34,6 +34,19 @@ Language smarts
 
 Container tools
 
+The project's dev container is run from a host terminal via the
+`tlt` wrapper around `docker compose`. VSCode no longer reaches
+into the container — `.devcontainer/devcontainer.json` has been
+removed so VSCode doesn't offer "Reopen in Container." If
+VSCode still offers it for any reason, **decline**: opening a
+server inside the container is the bridge the compose decouple
+was built to remove. See `dev_docs/container_use.md` for the
+daily flow.
+
+The extensions below are useful for general container work or
+remote development; for this project's dev container they're not
+required.
+
 -   Dev Containers (MS): use container as dev environment
 -   Container Tools (MS): manage containers
 -   Remote-SSH (MS): use remote machine as dev environment

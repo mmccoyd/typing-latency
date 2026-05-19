@@ -1,10 +1,22 @@
 # Developer Setup
 
-## Recommended: devcontainer
+## Recommended: dev container via docker compose
 
-Open the repo in VS Code with the Remote Containers extension. The devcontainer
-handles the full environment automatically — compiler toolchain, Python deps,
-PlatformIO, firewall, and git hooks.
+The dev container ships the full environment — compiler toolchain,
+Python deps, PlatformIO, firewall, and git hooks. Start it from the
+host with the `./tlt` wrapper around `docker compose`:
+
+```bash
+./tlt up -d           # start the container detached
+./tlt exec dev zsh    # enter the container
+```
+
+Open the repo in your host editor (VS Code, Neovim, or any other)
+as a plain folder on the host filesystem. Edits cross via the
+`/workspace` bind mount; no editor server runs inside the
+container. See `dev_docs/container_use.md` for the daily flow and
+the rationale behind keeping the host editor outside the
+container.
 
 ## Python in the terminal
 

@@ -2,9 +2,7 @@
 
 **Scope:** how the project's dev container relates to the host,
 what runs where, and how to start and use the container day to
-day. This document describes the intended end state. The
-companion `container_use_planning.md` covers the in-flight
-migration from the VSCode Dev Containers flow.
+day.
 
 ## Goals
 
@@ -69,23 +67,46 @@ Additional mounts inside the container:
 One-time build (run on the host):
 
 ```bash
-docker compose -f .devcontainer/docker-compose.yml build
+# Build: Create the container.
+./tlt build
 ```
 
 Daily start and entry (run on the host):
 
 ```bash
-# Start the container detached. Firewall comes up here.
-docker compose -f .devcontainer/docker-compose.yml up -d
+# Up: Start the container detached, with firewall up.
+./tlt up -d
 
-# Enter the container. Repeat from any terminal, tmux pane, or
-# editor split — they all attach to the same running container.
-docker compose -f .devcontainer/docker-compose.yml exec dev zsh
+# Exec: Enter the container.
+./tlt exec dev zsh
 ```
 
 The container is long-running by design, so multiple desktop
 entry points share one warm environment without paying repeated
 startup costs.
+
+To bring the container down:
+
+```bash
+# Down: Bring the container down.
+./tlt down
+```
+
+`./tlt` is a host-side wrapper around `docker compose` that
+supplies the `-f .devcontainer/compose.yaml` path automatically
+and stacks `compose.override.yaml` for bind-mounting
+`/workspace-notes` and `/workspace-util` to host paths. The
+override loads when either `TLT_NOTES_DIR` and `TLT_UTIL_DIR`
+are exported in the calling shell, or `.devcontainer/.env`
+exists. Without either trigger, the named-volume defaults from
+`compose.yaml` apply — useful for clean-room runs.
+
+See `.devcontainer/.env.example` and
+`.devcontainer/compose.override.yaml.example` for the templates;
+both instantiated files are gitignored.
+
+Plain `docker compose -f .devcontainer/compose.yaml ...` works
+too if you'd rather not use the wrapper.
 
 On the host, the editor opens the repository folder directly:
 
@@ -94,15 +115,12 @@ code  /path/to/typing_latency_tester
 nvim  /path/to/typing_latency_tester
 ```
 
-VSCode's Dev Containers extension may notice the `.devcontainer/`
-directory and offer "Reopen in Container." **Decline it.** That
-would launch a VSCode server inside the container and reintroduce
-the bridge this setup is built to remove. The
-`.devcontainer/devcontainer.json` file is renamed to
-`.devcontainer/devcontainer.json.disabled` so the prompt stops
-appearing. The disabled file is kept as a fossil for now; the
-population of users who want VSCode-in-container is small enough
-that the file is on track for full removal.
+The `.devcontainer/devcontainer.json` file has been removed so
+VSCode's Dev Containers extension no longer offers "Reopen in
+Container." If a future VSCode or extension change makes the
+prompt appear anyway, **decline it** — launching a VSCode
+server inside the container reintroduces the bridge this setup
+was built to remove.
 
 ## Worktrees
 

@@ -9,10 +9,10 @@ Claude Code's listener receives the code and exchanges it for an access token.
 On that happy path the browser shows an auth complete message once it has finished
 talking with Claude Code.
 
-But in a dev container, VS Code only forwards fixed ports — not the dynamic port Claude
-Code chose. The redirect fails with "connection refused."
-But the code is still visible in the browser's URL bar.
-Hence, the below manual fallback path.
+But the listener is inside the container and the browser is on
+the host — there's no port forwarding, so the redirect can't
+reach it. The browser shows "connection refused," and the code
+is still visible in the URL bar. Hence the manual fallback below.
 
 Sometimes the browser hangs on sending the second URL,
 and sometimes it moves to a "here is the code" fallback display.
@@ -34,22 +34,27 @@ internally and doesn't need you to supply it.
 
 ## After first login
 
-The auth token is written into `~/.claude`, which is mounted as a named Docker volume:
+The auth token is written into `~/.claude`, which is mounted
+as a named Docker volume declared in `compose.yaml`:
 
-```
-source=claude-code-config-${devcontainerId},target=/home/dev/.claude,type=volume
+```yaml
+- type: volume
+  source: tlt-claude-config
+  target: /home/dev/.claude
 ```
 
-This volume persists across container rebuilds. On every subsequent start, Claude Code
-finds the token and skips the OAuth flow entirely — no manual paste required.
+The name `tlt-claude-config` is stable, so the volume persists
+across container rebuilds and `compose down && up`. On every
+subsequent start, Claude Code finds the token and skips the
+OAuth flow entirely — no manual paste required.
 
 ## When you'll need to log in again
 
-A new `devcontainerId` means a new empty volume and a new first-login. This happens
-when the dev container is created from scratch (e.g., on a different machine, or after
-explicitly removing the volume). Build failures that produced a new container ID were
-a previous source of repeated first-login pain — with the build stable, this should
-be a one-time event per dev container lifetime.
+A fresh, empty `tlt-claude-config` means a new first-login.
+That only happens when you explicitly remove the volume (for
+example a different machine, an account switch, or the
+"clean slate" recipe below), so for normal use this is a
+one-time event per host.
 
 ## Forcing a fresh login
 
@@ -84,33 +89,25 @@ The next Claude Code start sees no token and runs OAuth.
 
 **How — clean slate (wipes all history).** When the goal is a fully
 fresh state — corrupt config, or you want transcripts gone too —
-remove the whole volume on the host.
-
-The `<id>` suffix is opaque, so when several `claude-code-config-*`
-volumes exist, list candidates with creation dates first:
+remove the whole volume on the host. Bring the container down
+first so nothing has the volume held open:
 
 ```bash
-docker volume ls --filter name=claude-code-config -q \
-  | xargs docker volume inspect --format '{{.Name}}  {{.CreatedAt}}'
+./tlt down
+docker volume rm tlt-claude-config
 ```
 
-To confirm before removing, open the volume in Docker Desktop's
-**Volumes** view (or `cd` to the `Mountpoint` reported by
-`docker volume inspect` on Linux) and look under
-`projects/-workspace/`. The lines with `promptId` in any `*.jsonl`
-transcript contain your past message prompts; reading a few is
-usually enough to recognize which project the container worked on.
-File modification times in the same directory also show how
-recently the volume was used.
+The next `./tlt up -d` creates an empty volume and triggers the
+OAuth flow on first run of `claude`.
 
-Then remove it:
+If older, devcontainerId-suffixed volumes are still on the host
+from the pre-compose flow (`claude-code-config-<id>`), list and
+remove them the same way once you no longer need their history:
 
 ```bash
+docker volume ls --filter name=claude-code-config -q
 docker volume rm claude-code-config-<id>
 ```
-
-The next container start creates an empty volume and triggers the
-OAuth flow.
 
 ## Related issues
 

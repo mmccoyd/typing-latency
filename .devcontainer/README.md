@@ -30,23 +30,28 @@ See the repo root `README_DEV.md` for Python usage, type checking, and venv deta
 | Path | Source | Contents |
 |------|--------|----------|
 | `/workspace` | Host bind mount | Main project repo |
-| `/workspace-notes` | Docker volume (default) | Working notes — see below for persistent setup |
-| `/workspace-util` | Docker volume (default) | Utility tools — see below for persistent setup |
-| `/home/dev/.claude` | Named volume | Claude auth and config (persists across rebuilds) |
-| `/commandhistory` | Named volume | Shell history (persists across rebuilds) |
+| `/workspace-notes` | `tlt-notes` volume (default) | Working notes — bind to a host folder via `.env` (see below) |
+| `/workspace-util` | `tlt-util` volume (default) | Utility code — bind to a host folder via `.env` (see below) |
+| `/home/dev/.claude` | `tlt-claude-config` volume | Claude auth and config (persists across rebuilds) |
+| `/commandhistory` | `tlt-commandhistory` volume | Shell history (persists across rebuilds) |
 
-VSCode opens `/workspace` by default. To see `/workspace-notes` in the sidebar,
-use File > Add Folder to Workspace (or command palette: "Workspaces: Add Folder
-to Workspace"). VSCode may prompt to save a `.code-workspace` file.
+The container runs through `docker compose`, entered from a host
+terminal via the `./tlt` wrapper at the repo root (`./tlt up -d`,
+`./tlt exec dev zsh`). The host editor — VSCode, Neovim, or
+otherwise — opens the project folder directly, with no server
+inside the container. See `dev_docs/container_use.md` for the full
+daily flow.
 
 ## Companion notes or utility folder
 
 `/workspace-notes` is for working notes, research, and issue analysis shared
-with AI agents during development. By default, it uses a Docker volume —
-functional but ephemeral (lost on container removal).
-`/workspace-util` is for any utility code not in the repo.
+with AI agents during development. By default, it uses a `tlt-notes` named
+volume — functional but ephemeral (lost when you `docker volume rm` it).
+`/workspace-util` is for any utility code not in the repo, with the same
+default.
 
-For a persistent setup with its own git history:
+For a persistent setup backed by a host folder (with its own git history,
+editable from the host):
 
 1. Create a folder on your host and initialize it:
    ```bash
@@ -62,7 +67,7 @@ For a persistent setup with its own git history:
    # Project notes
 
    Working notes for the Typing Latency Tester project, shared between
-   the developer and AI agents in the devcontainer.
+   the developer and AI agents in the dev container.
 
    See AGENTS.md for structure and guidelines.
    ```
@@ -84,7 +89,7 @@ For a persistent setup with its own git history:
 
    ## This repository
 
-   Mounts at `/workspace-notes` inside the devcontainer.
+   Mounts at `/workspace-notes` inside the dev container.
    ```
 
    **CLAUDE.md:**
@@ -94,21 +99,36 @@ For a persistent setup with its own git history:
    Read AGENTS.md in this directory for project context and guidelines.
    ```
 
-3. Set `TLT_NOTES_DIR` in your host shell profile (e.g., `~/.zshrc`):
+3. Tell `docker compose` about the host path. Two equivalent options:
+
+   - Set `TLT_NOTES_DIR` (and optionally `TLT_UTIL_DIR`) in your host
+     shell profile (for example, `~/.zshrc`):
+     ```bash
+     export TLT_NOTES_DIR=/path/to/your/notes-folder
+     ```
+   - Or write the same values to `.devcontainer/.env` (gitignored;
+     auto-loaded by compose):
+     ```bash
+     cp .devcontainer/.env.example .devcontainer/.env
+     # then edit .env and uncomment the two TLT_*_DIR lines
+     ```
+
+4. Activate the bind-mount override (also gitignored):
    ```bash
-   export TLT_NOTES_DIR=/path/to/your/notes-folder
+   cp .devcontainer/compose.override.yaml.example \
+      .devcontainer/compose.override.yaml
    ```
 
-4. In `devcontainer.json`, replace the volume mount with the commented-out
-   bind mount alternative, then tell git to ignore the local edit:
+5. Bring the container down and back up so compose re-reads the mounts:
    ```bash
-   git update-index --skip-worktree .devcontainer/devcontainer.json
+   ./tlt down && ./tlt up -d
    ```
+   The host folder now appears at `/workspace-notes` inside the container.
 
-5. Rebuild the dev container. The folder appears at `/workspace-notes`.
-
-See `DEVCONTAINER.md` for details on using and undoing git `skip-worktree`
-   if you would like git to ignore that change.
+`./tlt` only stacks the override when either trigger above is in place,
+so a clean-room checkout (no `.env`, no shell env) keeps the named-volume
+default with no extra steps. See `DEVCONTAINER.md` for the underlying
+compose plumbing.
 
 ## Documentation in this directory
 
@@ -116,7 +136,7 @@ See `DEVCONTAINER.md` for details on using and undoing git `skip-worktree`
 |------|-----------|
 | `README.md` | This file — developer orientation |
 | `CLAUDE.md` | Dev environment overview for AI agents |
-| `DEVCONTAINER.md` | `devcontainer.json` settings reference |
+| `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
 | `FIREWALL.md` | Firewall rules, domain allowlist, start up sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | Design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |

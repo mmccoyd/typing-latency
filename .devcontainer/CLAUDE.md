@@ -1,7 +1,7 @@
 # Dev container
 
 **Scope:** Dockerfile, scripts, hooks, lifecycle commands, and
-`devcontainer.json` settings.
+`compose.yaml` settings.
 
 ## Purpose
 
@@ -15,9 +15,9 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - Claude Code is installed via the native installer (`curl -fsSL https://claude.ai/install.sh | bash`), not `npm install -g`
 - C++ toolchain added: `clang`, `clangd`, `cmake`, `ninja`, `gdb`, `lldb`, `valgrind`, `ccache`, `bear`
 - Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap
-- VSCode extensions configured for clangd, CMake Tools, and Python/Pylance/Ruff
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
+- Lifecycle moved from VSCode Dev Containers to plain `docker compose`; `devcontainer.json` was removed so VSCode no longer offers "Reopen in Container." Daily entry is via the `tlt` wrapper at the repo root. See `dev_docs/container_use.md`.
 
 ## Toolchain stance
 
@@ -61,7 +61,7 @@ these docs need updating and suggest the change:
 | Doc | Describes |
 |-----|-----------|
 | `README.md` | developer orientation — workspace layout, notes folder setup |
-| `DEVCONTAINER.md` | `devcontainer.json` settings reference |
+| `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
 | `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, start up sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |
@@ -77,5 +77,5 @@ these docs need updating and suggest the change:
 | Git | git, gh, git-delta, git-absorb, gitlint (commit-msg hook) |
 | Docs | vale, harper-ls, ltex-ls-plus (prose linters) |
 | Shell + Dockerfile linting | shellcheck, shfmt, hadolint (pre-commit + Claude PostToolUse hooks) |
-| Editor | vim (default), Neovim, VSCode with clangd + CMake + Python + Vale extensions |
+| Editor | vim (default), Neovim (light-duty in-container; host VSCode/Neovim edits via the bind mount) |
 | Network | nftables firewall, allowlist only egress |
