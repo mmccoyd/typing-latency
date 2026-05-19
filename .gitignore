@@ -25,3 +25,8 @@ coverage.xml
 # Claude settings.local
 .claude/settings.local.json
 .claude/SETTINGS.local.md
+
+# Dev container compose locals
+# Instantiated from the .example templates in .devcontainer/.
+.devcontainer/compose.override.yaml
+.devcontainer/.env

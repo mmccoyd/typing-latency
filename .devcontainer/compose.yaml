@@ -1,0 +1,115 @@
+# .devcontainer/compose.yaml
+#
+# Base compose definition for the project's AI sandbox container.
+# Mirrors the runtime config that the VSCode Dev Containers
+# extension previously read from devcontainer.json. The
+# `customizations.vscode` block does not appear here — host-side
+# editor concerns live on the host now.
+#
+# Companion files in this directory:
+#
+#   compose.override.yaml             Optional bind-mount swap-ins.
+#                                     Auto-loaded by compose when
+#                                     present. Gitignored. Create
+#                                     from compose.override.yaml.example.
+#   .env                              Optional env var file.
+#                                     Gitignored. Documented by .env.example.
+#
+# Typical invocation (from repo root):
+#
+#   docker compose -f .devcontainer/compose.yaml build
+#   docker compose -f .devcontainer/compose.yaml up -d
+#   docker compose -f .devcontainer/compose.yaml exec dev zsh
+#
+# See dev_docs/container_use.md for the daily flow and the
+# rationale behind the host↔container channels.
+
+name: tlt
+
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        # Build-time timezone, default matches devcontainer.json.
+        TZ: ${TZ:-America/Los_Angeles}
+
+    # NET_ADMIN + NET_RAW let init-firewall.sh program nftables.
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+    # The Dockerfile sets USER=dev and WORKDIR=/workspace, so
+    # neither needs redeclaration here.
+
+    volumes:
+      # Repo bind — the only host↔container content channel.
+      - type: bind
+        source: ..
+        target: /workspace
+        consistency: delegated
+
+      # Working notes shared with the AI. Named volume by
+      # default; compose.override.yaml swaps in a bind on
+      # TLT_NOTES_DIR when present.
+      - type: volume
+        source: tlt-notes
+        target: /workspace-notes
+
+      # Ad-hoc utility mount. Same default/override pattern.
+      - type: volume
+        source: tlt-util
+        target: /workspace-util
+
+      # Claude Code OAuth state and config. Survives rebuilds.
+      - type: volume
+        source: tlt-claude-config
+        target: /home/dev/.claude
+
+      # Shell history. Survives rebuilds.
+      - type: volume
+        source: tlt-commandhistory
+        target: /commandhistory
+
+    environment:
+      # Container-side defaults (formerly devcontainer.json
+      # `containerEnv`).
+      CLAUDE_CONFIG_DIR: /home/dev/.claude
+      DISABLE_AUTOUPDATER: "1"
+      ENABLE_PROMPT_CACHING_1H: "1"
+
+      # Host→container passthrough (formerly `remoteEnv`). Empty
+      # defaults stop compose erroring when the host hasn't set
+      # these.
+      GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-}
+      GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:-}
+      GIT_COMMITTER_NAME: ${GIT_AUTHOR_NAME:-}
+      GIT_COMMITTER_EMAIL: ${GIT_AUTHOR_EMAIL:-}
+
+    # Firewall first, then idle. nftables rules persist past the
+    # configuring process, so chaining into `sleep infinity`
+    # keeps the container alive with the rules in effect.
+    #
+    # NOTE: post-create.sh wiring is deferred to plan step 2.
+    # For now, run it manually after the first `up`:
+    #
+    #   docker compose -f .devcontainer/compose.yaml exec dev \
+    #       .devcontainer/scripts/post-create.sh
+    command:
+      - bash
+      - -c
+      - sudo /usr/local/bin/init-firewall.sh && exec sleep infinity
+
+volumes:
+  # `name:` pins the literal volume name. Without it compose
+  # prefixes with the project name, producing tlt_tlt-notes,
+  # which doubles the prefix.
+  tlt-notes:
+    name: tlt-notes
+  tlt-util:
+    name: tlt-util
+  tlt-claude-config:
+    name: tlt-claude-config
+  tlt-commandhistory:
+    name: tlt-commandhistory
