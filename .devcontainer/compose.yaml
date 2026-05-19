@@ -30,7 +30,13 @@ services:
   dev:
     build:
       context: ..
-      dockerfile: Dockerfile
+      # Compose resolves `dockerfile:` relative to `context:`, not
+      # to the compose file's directory. With context at the repo
+      # root the Dockerfile path needs the `.devcontainer/` prefix.
+      # (Dev Containers used the same context/dockerfile fields but
+      # resolved dockerfile against the devcontainer.json location;
+      # plain compose does not.)
+      dockerfile: .devcontainer/Dockerfile
       args:
         # Build-time timezone, default matches devcontainer.json.
         TZ: ${TZ:-America/Los_Angeles}
@@ -87,19 +93,13 @@ services:
       GIT_COMMITTER_NAME: ${GIT_AUTHOR_NAME:-}
       GIT_COMMITTER_EMAIL: ${GIT_AUTHOR_EMAIL:-}
 
-    # Firewall first, then idle. nftables rules persist past the
-    # configuring process, so chaining into `sleep infinity`
-    # keeps the container alive with the rules in effect.
-    #
-    # NOTE: post-create.sh wiring is deferred to plan step 2.
-    # For now, run it manually after the first `up`:
-    #
-    #   docker compose -f .devcontainer/compose.yaml exec dev \
-    #       .devcontainer/scripts/post-create.sh
+    # Entrypoint runs the firewall every start, then post-create
+    # once per container instance (sentinel-gated), then idles.
+    # See entrypoint.sh for the sentinel semantics and the
+    # post-create failure-handling behavior.
     command:
       - bash
-      - -c
-      - sudo /usr/local/bin/init-firewall.sh && exec sleep infinity
+      - .devcontainer/scripts/entrypoint.sh
 
 volumes:
   # `name:` pins the literal volume name. Without it compose

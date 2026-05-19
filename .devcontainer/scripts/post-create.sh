@@ -1,6 +1,7 @@
 #!/bin/bash
-# Run the devcontainer's postCreate steps once after the workspace mounts.
-# Invoked by devcontainer.json postCreateCommand; runs as user dev.
+# Run the container's post-create setup once after the workspace mounts.
+# Invoked by scripts/entrypoint.sh (from compose.yaml's `command:`)
+# on first start of each container instance; runs as user dev.
 set -euo pipefail
 
 # Wire the repo's .githooks/ directory as git's active hooks path.

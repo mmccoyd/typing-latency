@@ -3,7 +3,7 @@
 # Safe to run repeatedly for the settings
 # — merges rather than replaces existing settings.
 # Silently overwrites any existing hook, though preserves old timestamp.
-# Called from devcontainer.json postCreateCommand after workspace mounts.
+# Called from scripts/post-create.sh after workspace mounts.
 
 SETTINGS="$HOME/.claude/settings.json"
 HOOK_DIR="$HOME/.claude/hooks"
