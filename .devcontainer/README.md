@@ -31,7 +31,7 @@ See the repo root `README_DEV.md` for Python usage, type checking, and venv deta
 |------|--------|----------|
 | `/workspace` | Host bind mount | Main project repo |
 | `/workspace-notes` | `tlt-notes` volume (default) | Working notes — bind to a host folder via `.env` (see below) |
-| `/workspace-util` | `tlt-util` volume (default) | Utility code — bind to a host folder via `.env` (see below) |
+| `/workspace-util` | `tlt-util` volume (default) | Utility code — bind to a host folder via `.env` (read-only when bound; see below) |
 | `/home/dev/.claude` | `tlt-claude-config` volume | Claude auth and config (persists across rebuilds) |
 | `/commandhistory` | `tlt-commandhistory` volume | Shell history (persists across rebuilds) |
 

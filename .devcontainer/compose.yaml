@@ -78,7 +78,6 @@ services:
       - type: bind
         source: ..
         target: /workspace
-        consistency: delegated
 
       # Agent-control surfaces, mounted read-only on top of the
       # /workspace bind so the container can't modify what governs
