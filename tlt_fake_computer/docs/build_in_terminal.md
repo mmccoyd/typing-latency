@@ -1,6 +1,9 @@
 # Build and flash in terminal
 
-Can build in container but flash needs to be on host.
+The firmware can be built with the VSCode PlatformIO extension,
+if firmware subproject is opened as the root project in VSCode.
+You can also build in the container, if you'd like.
+But flashing must be done from the host.
 
 ## Build in the container
 
@@ -54,20 +57,6 @@ To watch the port:
 ```bash
 tio /dev/ttyACM0
 ```
-
-## Why this way
-
-VS Code's dev-containers extension opens this repo at `/workspace`,
-which is the multi-project repo root—not a PlatformIO project
-root. The PlatformIO sidebar's build and upload buttons expect the
-workspace to *be* a project, so they can't see this project's
-`platformio.ini`. Drive the build from the integrated terminal
-instead.
-
-Flashing from inside the container doesn't work either: the
-devcontainer doesn't pass USB devices through. The build output is
-bind-mounted to the host, though, so you flash from the host shell
-using `BOOTSEL`.
 
 ## Why not flash from the container?
 

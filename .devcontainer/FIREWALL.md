@@ -87,19 +87,8 @@ git remotes are needed.
 | `api.anthropic.com`                 | Claude API                         |
 | `sentry.io`                         | Error reporting (Claude Code)      |
 | `statsig.com`                       | Feature flags (Claude Code)        |
-| `marketplace.visualstudio.com`      | VS Code extension installs         |
-| `vscode.blob.core.windows.net`      | VS Code extension downloads (CDN)  |
-| `main.vscode-cdn.net`               | VS Code marketplace.json (CDN)     |
-| `ms-vscode.gallerycdn.vsassets.io`  | Extension manifests (Akamai CDN)   |
-| `ms-vscode.gallery.vsassets.io`     | Extension gallery API (MS Edge)    |
 | `pypi.org`                          | Python package index               |
 | `files.pythonhosted.org`            | Python package downloads (CDN)     |
-
-The two `vsassets.io` entries use a publisher-prefixed hostname
-(`ms-vscode.…`) as a stable representative — each extension publisher
-gets its own subdomain (`anthropic.gallerycdn.…`, `ms-python.gallery.…`,
-and so on), but every publisher shares the same upstream CDN /24, so
-one resolution covers them all via the script's /24 collapse.
 
 GitHub is handled separately: IP ranges are fetched from
 `https://api.github.com/meta` (`.web`, `.api`, `.git` ranges) and
@@ -116,12 +105,16 @@ window opens 443 to any IP and a `firewall WARN` line lands in
 (`chmod 700`) so unprivileged users can't pre-plant data that a
 future run would pick up.
 
-**Omitted: `update.code.visualstudio.com`** — present in the Anthropic
-upstream default but excluded here. VS Code updates are managed by the
-host; the container server doesn't need to reach the update endpoint.
-The domain also has TTL 0 (Azure Front Door) making DNS resolution
-unreliable at container startup, which caused spurious firewall
-failures.
+**Omitted: VS Code marketplace and update domains.** The Anthropic
+upstream allowlists `marketplace.visualstudio.com`,
+`update.code.visualstudio.com`, and the matching extension CDNs
+because its default flow runs VS Code's server inside the container.
+This project decouples that: the host editor opens the workspace as
+a plain folder over the bind mount, and no VS Code server runs in
+the container. Removing these entries also drops the
+`update.code.visualstudio.com` TTL-0 DNS flake that previously
+caused spurious firewall failures at container startup. See
+`dev_docs/container_use.md` for the decouple rationale.
 
 Non-GitHub domains are resolved at startup via `dig` and added as /24
 CIDR blocks. The `allowed-domains` set uses `flags interval`, which

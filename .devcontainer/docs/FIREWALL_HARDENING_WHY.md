@@ -125,9 +125,9 @@ domain once via `dig` and adds the exact IPs returned. This is the
 most restrictive approach and works because the script reruns on
 every container start (`postStartCommand`), refreshing IPs each time.
 
-**Why we broadened to /24:** CDN-backed services (pypi.org,
-files.pythonhosted.org, vscode.blob.core.windows.net) rotate IPs
-constantly. A `dig` at startup captures one set of IPs, but the CDN
+**Why we broadened to /24:** CDN-backed services
+(pypi.org and files.pythonhosted.org) rotate IPs constantly.
+A `dig` at startup captures one set of IPs, but the CDN
 may route subsequent requests to different IPs within the same
 session, breaking downloads mid-session. Expanding to /24 covers the
 CDN provider's nearby allocation block. This broadens each domain's
@@ -241,6 +241,34 @@ rather than hardcoded, so it works for both Docker Desktop
 port 53 are allowed — TCP is needed for large DNS responses (DNSSEC,
 large zone replies).
 
+### VS Code domain removal
+
+**What changed:** Removed the VS Code marketplace, extension CDN,
+and update domains from the per-domain allowlist —
+`marketplace.visualstudio.com`,
+`vscode.blob.core.windows.net`,
+`main.vscode-cdn.net`,
+`ms-vscode.gallerycdn.vsassets.io`,
+`ms-vscode.gallery.vsassets.io`,
+and the already-omitted `update.code.visualstudio.com`.
+
+**Why the original had them:** Anthropic's default flow runs a
+VS Code server inside the container. The server needs marketplace
+and CDN reachability to install and update extensions, and the
+update endpoint to check for VS Code itself. Without those
+allowances, every container start triggers a long extension-install
+failure path with `EHOSTUNREACH` retries.
+
+**Why we removed them:** This project decouples the editor from the
+container. The host editor opens the workspace as a plain folder
+over the bind mount; no VS Code server runs inside the container,
+so marketplace and extension CDNs are unreachable destinations the
+container has no reason to call. Removing them also drops the
+`update.code.visualstudio.com` TTL-0 DNS flake that previously
+caused spurious firewall failures at container startup. See
+`dev_docs/container_use.md` for the decouple rationale and the
+host↔container channels that remain.
+
 ### SSH blanket rule removal
 
 **What changed:** Removed the unconditional `OUTPUT -p tcp --dport 22
@@ -271,7 +299,7 @@ GitHub SSH destinations.
 -   **`aggregate` for CIDR deduplication** — reduces set entries and
     handles overlapping ranges
 -   **Domain allowlist** — same set of domains (Anthropic services,
-    VS Code marketplace, PyPI)
+    PyPI)
 -   **Reject with `icmpx admin-prohibited`** — gives immediate
     feedback instead of silent timeout
 -   **`set -euo pipefail` and input validation** — strict error
