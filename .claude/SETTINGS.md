@@ -116,3 +116,35 @@ README should point to them.
     `settings.local.json`, `SETTINGS.local.md`,
     `settings.json`, `SETTINGS.md`.
 -   Deny several Bash command constructs touching `.claude/`.
+
+## Protecting per-user Claude config
+
+`/home/dev/.claude/` (set as `CLAUDE_CONFIG_DIR` in
+`compose.yaml`) is Claude Code's per-user state directory. Most
+of it is runtime-writable by design — sessions, history, todos,
+project memory — so it can't be blanket-denied. A handful of
+files inside, though, are high-value tamper targets: changing
+them changes what Claude does on every invocation.
+
+Deny `Write` and `Edit` for those specific paths, using Claude
+Code's `//` prefix for system-absolute paths.
+
+-   `//home/dev/.claude/settings.json` — per-user permissions,
+    hooks, and behavior. Modified at post-create by
+    `.devcontainer/scripts/install-claude-hooks.sh`, not at
+    runtime.
+-   `//home/dev/.claude/.credentials.json` — OAuth token.
+    Rotated by Claude's internal mechanisms, not the `Edit`
+    or `Write` tools.
+-   `//home/dev/.claude/statusline-command.sh` — runs on every
+    prompt render. Edited from the host, not at runtime.
+-   `//home/dev/.claude/hooks/**` — installed hook scripts
+    (for example `check-commit-subject.sh`), which run on
+    matched tool calls. Deployed at post-create from
+    `.devcontainer/hooks/` and not touched at runtime.
+
+Existing `Bash(*.claude/*)` patterns match the absolute path via
+substring, so no new Bash denies are needed for these files.
+Bash pattern denies are unsound regardless — the path-specific
+`Write`/`Edit` denies above plus the read-only mount on
+`/workspace/.claude/` are the actual boundary.

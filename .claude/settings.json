@@ -72,6 +72,15 @@
       "Edit(.claude/settings.json)",
       "Edit(.claude/SETTINGS.md)",
 
+      "Write(//home/dev/.claude/settings.json)",
+      "Edit(//home/dev/.claude/settings.json)",
+      "Write(//home/dev/.claude/.credentials.json)",
+      "Edit(//home/dev/.claude/.credentials.json)",
+      "Write(//home/dev/.claude/statusline-command.sh)",
+      "Edit(//home/dev/.claude/statusline-command.sh)",
+      "Write(//home/dev/.claude/hooks/**)",
+      "Edit(//home/dev/.claude/hooks/**)",
+
       "Bash(*.claude/settings*)",
       "Bash(* > .claude/*)",
       "Bash(* >> .claude/*)",
