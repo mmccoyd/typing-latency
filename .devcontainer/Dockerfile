@@ -22,6 +22,7 @@ ARG GIT_VERSION=2.51.0
 ARG GIT_COMMIT=c44beea485f0f2feaf460e2ac87fdd5608d63cf0
 ARG GIT_TARBALL_SHA256=a49ab9dd92d8be18f3fd88b6929ada799eb285219db9192ca9277fe666731398
 ARG GIT_DELTA_VERSION=0.18.2
+ARG LAZYGIT_VERSION=0.61.1
 ARG LLVM_VERSION=22
 # pikchr is pinned by COMMIT SHA + per-source-file SHA256 in install-pikchr.sh;
 # this ARG is the human-readable label passed to the script for build-log
@@ -70,7 +71,7 @@ apt-get update
 
 # Shell and basic tools
 apt-get install -y --no-install-recommends \
-  curl wget ca-certificates less git git-absorb lazygit procps sudo tzdata locales \
+  curl wget ca-certificates less git-absorb procps sudo tzdata locales \
   zsh fzf man-db unzip gnupg2 jq ranger \
   nano vim ripgrep fd-find gh
 
@@ -115,6 +116,17 @@ ln -s "$(which fdfind)" /usr/local/bin/fd
 sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
+
+# Lazygit: Terminal Git UI.
+# Manual install for recent version and to avoid pulling in apt-get git.
+# Same trust model as git-delta and vale —
+# HTTPS to github.com, no per-object verification. Lazygit publishes
+# a checksums.txt; not used yet.
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
+RUN LAZYGIT_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "arm64") && \
+    wget "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz" && \
+    tar -xzf "lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz" -C /usr/local/bin lazygit && \
+    rm "lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz"
 
 # LLVM: Add apt.llvm.org repo and install the pinned clang toolchain. Sole source
 # of clang in the image — Debian trixie's default v19 is intentionally not installed.
@@ -273,18 +285,6 @@ RUN mkdir -p /home/dev/.config/vim && \
   ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
 COPY --chown=dev:dev .devcontainer/home_skel/vimrc /home/dev/.config/vim/vimrc
 
-# Git-delta: For easy change viewing in terminal
-# core.checkStat=minimal: drop ctime/inode/dev/uid/gid from the working-tree
-# stat comparison, leaving mtime/size/type/exec-bit. Bind-mounted /workspace
-# is the use case the `minimal` setting was added for — fakeowner mounts can
-# return different stat values across the boundary, which otherwise drives
-# spurious index refreshes. See git-host-container-index-divergence.md.
-RUN git config --global core.pager delta && \
-    git config --global interactive.diffFilter "delta --color-only" && \
-    git config --global delta.navigate true && \
-    git config --global delta.side-by-side true && \
-    git config --global core.checkStat minimal
-
 # uv: Python package manager. Install uv via pip
 # PyPI enforces wheel checksums, avoiding the pipe-to-shell
 # trust model of the astral.sh installer. --break-system-packages is required
@@ -433,3 +433,22 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
 
 ######
 USER dev
+
+# Log: Gits installed
+RUN printf 'git which versions [final]: which=%s /usr/bin/git=%s /usr/local/bin/git=%s\n' \
+      "$(command -v git || echo none)" \
+      "$([ -x /usr/bin/git ]       && /usr/bin/git --version       | awk '{print $3}' || echo absent)" \
+      "$([ -x /usr/local/bin/git ] && /usr/local/bin/git --version | awk '{print $3}' || echo absent)"
+
+# Git-delta: For easy change viewing in terminal
+# core.checkStat=minimal: drop ctime/inode/dev/uid/gid from the working-tree
+# stat comparison, leaving mtime/size/type/exec-bit. Bind-mounted /workspace
+# is the use case the `minimal` setting was added for — fakeowner mounts can
+# return different stat values across the boundary, which otherwise drives
+# spurious index refreshes. See git-host-container-index-divergence.md.
+RUN git config --global core.pager delta && \
+    git config --global interactive.diffFilter "delta --color-only" && \
+    git config --global delta.navigate true && \
+    git config --global delta.side-by-side true && \
+    git config --global core.checkStat minimal
+
