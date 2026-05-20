@@ -41,10 +41,34 @@ services:
         # Build-time timezone, default matches devcontainer.json.
         TZ: ${TZ:-America/Los_Angeles}
 
-    # NET_ADMIN + NET_RAW let init-firewall.sh program nftables.
+    # Deny-by-default capability posture: drop the full Docker
+    # default set, then re-add only what's actually needed. If the
+    # default set grows in a future Docker release, this container
+    # doesn't silently inherit the new capabilities.
+    cap_drop:
+      - ALL
     cap_add:
+      # nftables programming in init-firewall.sh
       - NET_ADMIN
+      # raw sockets — kept for dig/ping debugging inside the
+      # container; nft itself only needs NET_ADMIN
       - NET_RAW
+      # sudo (setuid root) switches uid via setresuid/setresgid
+      # when running init-firewall.sh on container start
+      - SETUID
+      - SETGID
+      # sudo logs to the kernel audit subsystem; without this it
+      # prints a warning each invocation and continues
+      - AUDIT_WRITE
+      # defensive — sudo's PAM stack occasionally needs to read
+      # files outside the strict DAC path
+      - DAC_OVERRIDE
+
+    # Cap process count so a runaway loop or fork bomb can't
+    # exhaust the host's pid namespace. 2048 is well above the
+    # steady-state count (a few dozen) with headroom for parallel
+    # builds and the Claude agent's subprocess fan-out.
+    pids_limit: 2048
 
     # The Dockerfile sets USER=dev and WORKDIR=/workspace, so
     # neither needs redeclaration here.

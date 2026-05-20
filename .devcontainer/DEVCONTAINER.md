@@ -44,11 +44,25 @@ Reproducibility pins (bump in lockstep when the upstream is upgraded):
 This is required so the Dockerfile can `COPY` files from `.devcontainer/scripts/`,
 `.devcontainer/home_skel/`, and project root (`pyproject.toml`, `uv.lock`).
 
-## Required capabilities
+## Capabilities and resource limits
 
-`NET_ADMIN` and `NET_RAW` are required by `init-firewall.sh` to
-configure `nftables` at container startup. They're granted via
-the `cap_add:` block in `compose.yaml`.
+`compose.yaml` drops the full Docker default capability set
+(`cap_drop: [ALL]`) and re-adds only what's required, so a
+future Docker release that widens the default doesn't silently
+grant new capabilities to this container.
+
+| Capability | Why |
+|------------|-----|
+| `NET_ADMIN` | `init-firewall.sh` programs `nftables` at container start. |
+| `NET_RAW` | Raw sockets for ad-hoc `dig`/`ping` debugging; `nft` itself only needs `NET_ADMIN`. |
+| `SETUID`, `SETGID` | `sudo init-firewall.sh` switches uid via `setresuid`/`setresgid`. |
+| `AUDIT_WRITE` | sudo logs to the kernel audit subsystem; absent, it warns on every invocation. |
+| `DAC_OVERRIDE` | Defensive — sudo's PAM stack occasionally reads files outside the strict DAC path. |
+
+`pids_limit: 2048` caps process count so a runaway loop or fork
+bomb can't exhaust the host's pid namespace. Steady-state count
+is a few dozen, so 2048 leaves headroom for parallel builds and
+the agent's subprocess fan-out.
 
 ## Named volumes
 
