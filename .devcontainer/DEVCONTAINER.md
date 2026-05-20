@@ -67,6 +67,33 @@ requires an explicit `docker volume rm`. See `OAUTH_LOGIN.md`
 for what removing `tlt-claude-config` means for
 re-authentication.
 
+## Read-only agent-control mounts
+
+Two narrower bind mounts stack on top of the `/workspace` bind
+with `read_only: true`, keeping the running agent from
+modifying the files that govern its own behavior:
+
+| Mount | Covers |
+|-------|--------|
+| `/workspace/.claude` | settings, permission denylist, slash commands, agent `CLAUDE.md` |
+| `/workspace/.devcontainer/hooks` | scripts wired into Claude `PreToolUse` / `PostToolUse` and git's commit-msg |
+
+Read-only applies only at the container's mount point. Host
+edits work as before. Inside the container, writes fail with
+`EROFS` regardless of path or tooling — the boundary is a
+filesystem property, not a pattern-match on command strings.
+
+The `/workspace/.claude` mount has no functional cost: Claude
+Code's runtime-writable state (OAuth token, todos, project
+memory) lives at `CLAUDE_CONFIG_DIR=/home/dev/.claude`, the
+`tlt-claude-config` named volume above.
+
+`.devcontainer/hooks/` is scoped narrowly on purpose. Mounting
+all of `.devcontainer/` read-only would block in-container
+pre-commit formatters (`shfmt` on `scripts/*.sh`, for example)
+from rewriting their targets. Revisit if the pre-commit set
+is ever audited and confirmed to leave `.devcontainer/` alone.
+
 ## Companion notes — persistent setup
 
 `/workspace-notes` and `/workspace-util` default to the

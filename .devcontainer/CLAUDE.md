@@ -47,6 +47,7 @@ If the image is more than two weeks old, suggest rebuilding the container to pic
 
 - Don't introduce npm packages or Node scripts to solve problems that have native solutions
 - Don't assume this is a JavaScript/TypeScript project
+- Don't attempt runtime edits to `/workspace/.claude/` or `/workspace/.devcontainer/hooks/` — both are mounted read-only by `compose.yaml`. Edit from the host instead.
 
 ## Agent conventions
 

@@ -56,6 +56,29 @@ services:
         target: /workspace
         consistency: delegated
 
+      # Agent-control surfaces, mounted read-only on top of the
+      # /workspace bind so the container can't modify what governs
+      # its own behavior (settings, denylist, slash commands, hooks,
+      # CLAUDE.md). Host edits still work — RO is enforced only at
+      # the container's mount point. Claude's runtime-writable state
+      # lives at CLAUDE_CONFIG_DIR=/home/dev/.claude (separate
+      # volume below), so RO here costs nothing functionally.
+      #
+      # .devcontainer/hooks/ holds scripts wired into Claude's
+      # PreToolUse / PostToolUse and git's commit-msg path — anything
+      # that fires automatically on file edits is a high-value target
+      # for an AI tricked into self-modification. .devcontainer/
+      # as a whole is not RO yet: pre-commit formatters (shfmt on
+      # scripts/, etc.) would fail; revisit after auditing those.
+      - type: bind
+        source: ../.claude
+        target: /workspace/.claude
+        read_only: true
+      - type: bind
+        source: ../.devcontainer/hooks
+        target: /workspace/.devcontainer/hooks
+        read_only: true
+
       # Working notes shared with the AI. Named volume by
       # default; compose.override.yaml swaps in a bind on
       # TLT_NOTES_DIR when present.
