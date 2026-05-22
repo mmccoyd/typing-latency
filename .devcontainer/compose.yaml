@@ -38,7 +38,7 @@ services:
       # plain compose does not.)
       dockerfile: .devcontainer/Dockerfile
       args:
-        # Build-time timezone, default matches devcontainer.json.
+        # Build-time timezone
         TZ: ${TZ:-America/Los_Angeles}
 
     # Deny-by-default capability posture: drop the full Docker
@@ -74,7 +74,8 @@ services:
     # neither needs redeclaration here.
 
     volumes:
-      # Repo bind — the only host↔container content channel.
+      # Repo bind — kernel bind, uid 1000 == uid 1000.
+      # host↔container content channel.
       - type: bind
         source: ..
         target: /workspace
