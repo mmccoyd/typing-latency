@@ -442,10 +442,12 @@ RUN printf 'git which versions [final]: which=%s /usr/bin/git=%s /usr/local/bin/
 
 # Git-delta: For easy change viewing in terminal
 # core.checkStat=minimal: drop ctime/inode/dev/uid/gid from the working-tree
-# stat comparison, leaving mtime/size/type/exec-bit. Bind-mounted /workspace
-# is the use case the `minimal` setting was added for — fakeowner mounts can
-# return different stat values across the boundary, which otherwise drives
-# spurious index refreshes. See git-host-container-index-divergence.md.
+# stat comparison, leaving mtime/size/type/exec-bit. The original driver was
+# Docker Desktop's fakeowner bind returning different stat values across the
+# boundary, which forced spurious index refreshes. The rootful kernel bind
+# shares one inode host↔container, so that should no longer bite; this stays
+# as a precaution during the post-move observation window. Revisit and likely
+# drop once the index stays stable. See git-host-container-index-divergence.md.
 RUN git config --global core.pager delta && \
     git config --global interactive.diffFilter "delta --color-only" && \
     git config --global delta.navigate true && \

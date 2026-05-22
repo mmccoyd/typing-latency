@@ -125,8 +125,9 @@ die() {
 # ============================================================
 
 # Detect every resolver in /etc/resolv.conf so the Phase 3/5 DNS rules
-# can pin to all of them (closes the DNS-tunneling vector). Works on
-# Docker Desktop (192.168.x.x) and Docker Engine (127.0.0.11) alike.
+# can pin to all of them (closes the DNS-tunneling vector). The resolver is
+# Docker Engine's embedded DNS (127.0.0.11); detection is dynamic rather than
+# hardcoded so it adapts if that ever changes.
 # Reading every `nameserver` line — not just the first — keeps DNS
 # working if the host configured a secondary and the primary fails
 # mid-session. Responses ride the conntrack established/related rule.

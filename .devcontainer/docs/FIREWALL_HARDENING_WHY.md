@@ -236,8 +236,8 @@ affecting normal operation. Every `nameserver` line in
 nftables anonymous set in the DNS rule. Reading every line — not
 just the first — keeps DNS working if the host configured a
 secondary and the primary fails mid-session. Detection is dynamic
-rather than hardcoded, so it works for both Docker Desktop
-(`192.168.x.x`) and Docker Engine (`127.0.0.11`). Both UDP and TCP
+rather than hardcoded, so it adapts to whatever resolver the host
+exposes — Docker Engine's embedded DNS is `127.0.0.11`. Both UDP and TCP
 port 53 are allowed — TCP is needed for large DNS responses (DNSSEC,
 large zone replies).
 

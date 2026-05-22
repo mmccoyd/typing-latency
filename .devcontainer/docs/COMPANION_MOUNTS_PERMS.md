@@ -76,18 +76,13 @@ See `.devcontainer/README.md` for the full step-by-step.
 When the override is active, Docker mounts the host
 directory's contents directly,
 preserving its host ownership.
-On Linux,
-the host user is typically uid 1000,
-which maps to `dev` inside the container,
+The host user is uid 1000 under the project's rootful Docker CE setup,
+which maps directly to `dev` inside the container,
 so the bind mount is writable out of the box.
-On macOS,
-Docker Desktop mediates filesharing
-and presents files as the container user regardless of host uid,
-so this also works.
 
-The unusual case is a Linux host
-where the directory pointed at by `TLT_NOTES_DIR` or
-`TLT_UTIL_DIR` is owned by some other uid
+The unusual case is a directory
+pointed at by `TLT_NOTES_DIR` or `TLT_UTIL_DIR`
+owned by some other uid
 (a uid other than 1000,
 or a uid 1000 that doesn't map to the host user
 because of subordinate uid mapping).
