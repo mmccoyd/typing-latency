@@ -4,7 +4,7 @@ IFS=$'\n\t'
 
 # init-firewall.sh — devcontainer outbound allowlist firewall (nftables).
 #
-# Runs as postStartCommand on every container start. Builds an nftables
+# Runs from entrypoint.sh on every container start. Builds an nftables
 # inet filter table that restricts outbound traffic to a known set of
 # services, then blocks everything else.
 #

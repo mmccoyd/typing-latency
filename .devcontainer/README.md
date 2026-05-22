@@ -118,6 +118,10 @@ See the repo root `README_DEV.md` for Python usage, type checking, and venv deta
 | `/home/dev/.claude` | `tlt-claude-config` volume | Claude auth and config (persists across rebuilds) |
 | `/commandhistory` | `tlt-commandhistory` volume | Shell history (persists across rebuilds) |
 
+Two paths under `/workspace` are re-mounted read-only on top of the bind —
+`.claude/` and `.devcontainer/hooks/` — so the container can't rewrite what
+governs it. See [Container security](#container-security) above.
+
 The container runs through `docker compose`, entered from a host
 terminal via the `./tlt` wrapper at the repo root (`./tlt up -d`,
 `./tlt exec dev zsh`). The host editor — VSCode, Neovim, or
@@ -220,6 +224,7 @@ compose plumbing.
 | `README.md` | This file — developer orientation |
 | `CLAUDE.md` | Dev environment overview for AI agents |
 | `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
-| `FIREWALL.md` | Firewall rules, domain allowlist, start up sequence |
+| `FIREWALL.md` | Firewall rules, domain allowlist, startup sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | Design rationale vs. Anthropic upstream |
+| `docs/COMPANION_MOUNTS_PERMS.md` | Companion mount ownership (uid) and the chown fallback |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |

@@ -172,7 +172,7 @@ RUN NVIM_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "arm64") &&
   ln -sf "/opt/nvim-linux-${NVIM_ARCH}/bin/nvim" /usr/local/bin/nvim && \
   rm "nvim-linux-${NVIM_ARCH}.tar.gz"
 
-# Shell history: Persist /commandhistory mounted as a named volume in devcontainer.json
+# Shell history: Persist /commandhistory mounted as a named volume in compose.yaml
 # so history survives container rebuilds.
 RUN mkdir /commandhistory \
   && touch /commandhistory/.zsh_history \
@@ -293,7 +293,7 @@ RUN pip3 install --user --break-system-packages --no-cache-dir uv==${UV_VERSION}
 
 # Claude: Install (native installer, not npm). No checksum verification — the installer
 # content changes with each release, so the trust boundary is HTTPS to claude.ai.
-# Auto-update is disabled (DISABLE_AUTOUPDATER in devcontainer.json) to avoid churn
+# Auto-update is disabled (DISABLE_AUTOUPDATER in compose.yaml) to avoid churn
 # in short-lived containers; rebuild the image to pick up new versions.
 RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers

@@ -6,11 +6,13 @@ AWG
 Adafruit
 BOOTSEL
 Bockes
+CE
 CSRF
 D10
 D2
 D8
 D9
+DAC
 DigiKey
 Fatin
 Fatin's
@@ -34,6 +36,7 @@ MCU
 MyST
 NVIDIA
 NotebookLM
+PID
 Pavel
 PiShop
 Pico
@@ -41,6 +44,7 @@ Pikchr
 Pimoroni
 Pimoroni's
 PlatformIO
+Podman
 ProMicro
 Py
 PyData
@@ -52,6 +56,8 @@ SAMD21
 SAMD51
 SCK
 SDW
+SETGID
+SETUID
 STEMMA
 STM32
 SWD
@@ -62,6 +68,7 @@ SparkFun
 Teensy
 Teensy's
 TinyUSB
+UID
 VBUS
 VSCode
 Waveshare
@@ -72,6 +79,7 @@ allowlist
 breadboarding
 clangd
 earlephilhower
+entrypoint
 iptables
 latencies
 mypy
@@ -87,6 +95,8 @@ protoboards
 pyright
 pytest
 redish
+rootful
+sudo
 ty
 venv
 zsh

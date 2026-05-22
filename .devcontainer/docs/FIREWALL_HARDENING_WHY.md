@@ -123,7 +123,7 @@ and so on) are resolved to /24 CIDR blocks instead of individual IPs.
 **Why the original used individual IPs:** Anthropic resolves each
 domain once via `dig` and adds the exact IPs returned. This is the
 most restrictive approach and works because the script reruns on
-every container start (`postStartCommand`), refreshing IPs each time.
+every container start (from `entrypoint.sh`), refreshing IPs each time.
 
 **Why we broadened to /24:** CDN-backed services
 (pypi.org and files.pythonhosted.org) rotate IPs constantly.
@@ -199,8 +199,8 @@ and records the gap in `/run/container-degraded`.
 script itself can't reach the GitHub API or resolve domains over
 HTTPS without temporary outbound access. The bootstrap apply opens
 443 for the fetch window; the final apply replaces it with the
-allowed-domains set match. The window is small and runs during
-`postStartCommand` before user code executes.
+allowed-domains set match. The window is small and runs early in
+`entrypoint.sh`, before user code executes.
 
 **Why narrow it with the cache:** Phase 4's only outbound HTTPS
 request is `curl https://api.github.com/meta` — the per-domain digs
