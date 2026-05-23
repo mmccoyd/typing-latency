@@ -44,11 +44,25 @@ Reproducibility pins (bump in lockstep when the upstream is upgraded):
 This is required so the Dockerfile can `COPY` files from `.devcontainer/scripts/`,
 `.devcontainer/home_skel/`, and project root (`pyproject.toml`, `uv.lock`).
 
-## Required capabilities
+## Capabilities and resource limits
 
-`NET_ADMIN` and `NET_RAW` are required by `init-firewall.sh` to
-configure `nftables` at container startup. They're granted via
-the `cap_add:` block in `compose.yaml`.
+`compose.yaml` drops the full Docker default capability set
+(`cap_drop: [ALL]`) and re-adds only what's required, so a
+future Docker release that widens the default doesn't silently
+grant new capabilities to this container.
+
+| Capability | Why |
+|------------|-----|
+| `NET_ADMIN` | `init-firewall.sh` programs `nftables` at container start. |
+| `NET_RAW` | Raw sockets for ad-hoc `dig`/`ping` debugging; `nft` itself only needs `NET_ADMIN`. |
+| `SETUID`, `SETGID` | `sudo init-firewall.sh` switches uid via `setresuid`/`setresgid`. |
+| `AUDIT_WRITE` | sudo logs to the kernel audit subsystem; absent, it warns on every invocation. |
+| `DAC_OVERRIDE` | Defensive — sudo's PAM stack occasionally reads files outside the strict DAC path. |
+
+`pids_limit: 2048` caps process count so a runaway loop or fork
+bomb can't exhaust the host's pid namespace. Steady-state count
+is a few dozen, so 2048 leaves headroom for parallel builds and
+the agent's subprocess fan-out.
 
 ## Named volumes
 
@@ -66,6 +80,33 @@ survive `compose down && up` and image rebuilds. Removing one
 requires an explicit `docker volume rm`. See `OAUTH_LOGIN.md`
 for what removing `tlt-claude-config` means for
 re-authentication.
+
+## Read-only agent-control mounts
+
+Two narrower bind mounts stack on top of the `/workspace` bind
+with `read_only: true`, keeping the running agent from
+modifying the files that govern its own behavior:
+
+| Mount | Covers |
+|-------|--------|
+| `/workspace/.claude` | settings, permission denylist, slash commands, agent `CLAUDE.md` |
+| `/workspace/.devcontainer/hooks` | scripts wired into Claude `PreToolUse` / `PostToolUse` and git's commit-msg |
+
+Read-only applies only at the container's mount point. Host
+edits work as before. Inside the container, writes fail with
+`EROFS` regardless of path or tooling — the boundary is a
+filesystem property, not a pattern-match on command strings.
+
+The `/workspace/.claude` mount has no functional cost: Claude
+Code's runtime-writable state (OAuth token, todos, project
+memory) lives at `CLAUDE_CONFIG_DIR=/home/dev/.claude`, the
+`tlt-claude-config` named volume above.
+
+`.devcontainer/hooks/` is scoped narrowly on purpose. Mounting
+all of `.devcontainer/` read-only would block in-container
+pre-commit formatters (`shfmt` on `scripts/*.sh`, for example)
+from rewriting their targets. Revisit if the pre-commit set
+is ever audited and confirmed to leave `.devcontainer/` alone.
 
 ## Companion notes — persistent setup
 

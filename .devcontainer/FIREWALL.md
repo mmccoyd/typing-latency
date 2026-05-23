@@ -1,6 +1,6 @@
 # Container firewall
 
-`init-firewall.sh` runs as `postStartCommand` on every container start.
+`init-firewall.sh` runs from `entrypoint.sh` on every container start.
 It builds an nftables allowlist that restricts outbound traffic to a
 known set of services, then blocks everything else. This document
 describes what it does and how to extend it.

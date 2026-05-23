@@ -22,9 +22,8 @@ services:
       - type: bind
         source: ${TLT_NOTES_DIR:?TLT_NOTES_DIR must be set when compose.override.yaml is in use}
         target: /workspace-notes
-        consistency: delegated
 
       - type: bind
         source: ${TLT_UTIL_DIR:?TLT_UTIL_DIR must be set when compose.override.yaml is in use}
         target: /workspace-util
-        consistency: delegated
+        read_only: true

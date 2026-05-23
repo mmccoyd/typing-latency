@@ -69,3 +69,10 @@ ty
 pyright
 pytest
 mypy
+entrypoint
+SETUID
+SETGID
+rootful
+init
+Rootful
+Podman

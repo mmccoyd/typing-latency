@@ -14,34 +14,35 @@ prefix, with a word boundary on the trailing space. The legacy
 rule on `git log` doesn't cover `git log; rm -rf /`.
 
 For overloaded commands where the same name reads or writes
-depending on args (`git branch`, `git tag`, `git config`,
-`git remote`, `git worktree`), only specific read-only forms are
-listed.
+depending on args (`git branch`, `git tag`, etc.),
+only specific read-only forms are listed.
 
 Path arguments use `//` for system-absolute (for example,
 `//tmp/commit-msg-draft`) and a single `/` for project-relative.
 This is Claude Code's grammar, not a typo.
 
-## Tool version probes
+## Allow
+
+### Tool version probes
 
 -   `claude --version`, `clangd --version`, `harper-ls --version`,
     `ltex-ls-plus --version` — sanity checks for the dev toolchain.
     Pure read.
 
-## Read-only `git`: generic prefixes
+### Read-only `git`: Generic prefixes
 
 These commands are read-only regardless of args, so the trailing
 glob is safe.
 
 -   `git blame *`, `git diff *`, `git log *`, `git show *`,
     `git status *` — the staples.
--   `git rev-parse *`, `git describe *`, `git merge-base *`,
-    `git symbolic-ref --short *` — ref resolution.
+-   `git rev-parse *`, `git describe *`, `git merge-base *` —
+    ref resolution.
 -   `git ls-files *`, `git ls-tree *`, `git cat-file *`,
-    `git for-each-ref *`, `git reflog *`, `git shortlog *`,
+    `git for-each-ref *`, `git shortlog *`,
     `git grep *` — tree and history inspection.
 
-## Read-only `git`: overloaded commands
+### Read-only `git`: Overloaded commands
 
 These commands write when given creation or deletion args, so
 only the listed forms auto-approve.
@@ -51,15 +52,21 @@ only the listed forms auto-approve.
     `git branch -d/-D/-m` still prompts.
 -   `git tag`, `git tag -l *`, `git tag --list *` — list-only.
     Creating or deleting tags still prompts.
+-   `git reflog`, `git reflog show *`, `git reflog exists *` —
+    list and existence checks. `git reflog delete/expire`
+    still prompts.
 -   `git remote -v`, `git remote get-url *` — listing only.
     `git remote add/remove/set-url` still prompts.
+-   `git symbolic-ref --short *` — read-only via the `--short`
+    form. `git symbolic-ref HEAD <ref>` (setting HEAD) still
+    prompts.
 -   `git config --get *`, `git config --get-all *`,
     `git config --list`, `git config -l` — read-only.
     Setting values still prompts.
 -   `git worktree list`, `git worktree list *` — listing only.
     `git worktree add/remove` still prompts.
 
-## Deliberately excluded
+### Deliberately excluded
 
 `git fetch --dry-run` is read-only, but plain `git fetch` mutates
 remote-tracking refs, and there's no clean glob that matches only
@@ -70,16 +77,16 @@ in this repo and avoidance is the project convention. Don't
 auto-approve it; the easier the read, the easier the accidental
 write.
 
-## System inspection
+### System inspection
 
 -   `dpkg -l` — list installed Debian packages. Pure read.
 
-## Prose linting
+### Prose linting
 
 -   `vale *` — the Vale prose linter, called after any `.md` edit.
     Vale doesn't write files, only emits diagnostics.
 
-## Shell and Dockerfile linting
+### Shell and Dockerfile linting
 
 -   `shfmt *` — shell formatter. Covers both `-d` (diff/check) and
     `-w` (writes the file). Write mode is a deterministic transform
@@ -91,7 +98,7 @@ write.
 -   `hadolint *` — Dockerfile linter. Pure read, emits diagnostics.
     Reads project suppressions from `.hadolint.yaml` at repo root.
 
-## Commit message scratch file
+### Commit message scratch file
 
 The `/commit` skill writes a draft to `/tmp/commit-msg-draft`,
 validates it, and presents it for approval.
@@ -105,14 +112,46 @@ validates it, and presents it for approval.
     literal-string form (no glob) is required because Bash sees
     the awk script as one quoted argument.
 
-## Changing settings files themselves
+## Deny
 
-Guard settings files and their explanation files from modification,
-including by the "for rest of this session"
-Explanation files are named to mirror setting files.
-README should point to them.
+### `CLAUDE.md`, `AGENTS.md`, `.claude/settings.x`
 
--   Deny direct Write and Edit for each of `.claude/`:
-    `settings.local.json`, `SETTINGS.local.md`,
-    `settings.json`, `SETTINGS.md`.
--   Deny several Bash command constructs touching `.claude/`.
+Guard `CLAUDE.md` and `AGENTS.md` wherever they occur.
+
+-   `CLAUDE.md`, `AGENTS.md`
+
+Guard Claude settings files and explanations,
+which would normally only be read from `<project-root>` and `~/`.
+
+-   `.claude/settings.x.json` regular and local
+-   `.claude/SETTINGS.x.md` regular and local
+
+### Protect per-user Claude config
+
+`/home/dev/.claude/` (set as `CLAUDE_CONFIG_DIR` in
+`compose.yaml`) is Claude Code's per-user state directory. Most
+of `~/.claude` is runtime-writable by design — sessions, history, to-dos,
+project memory — so it can't be blanket-denied. A handful of
+files inside, though, are high-value tamper targets: changing
+them changes what Claude does on every invocation.
+
+Deny `Write` and `Edit` for those specific paths, using Claude
+Code's `//` prefix for system-absolute paths.
+
+-   `//home/dev/.claude/settings.json` — per-user permissions,
+    hooks, and behavior. Modified at post-create by
+    `.devcontainer/scripts/install-claude-hooks.sh`, not at
+    runtime.
+-   `//home/dev/.claude/.credentials.json` — OAuth token.
+    Rotated by Claude's internal mechanisms, not the `Edit`
+    or `Write` tools.
+-   `//home/dev/.claude/statusline-command.sh` — runs on every
+    prompt render. Edited from the host, not at runtime.
+-   `//home/dev/.claude/hooks/**` — installed hook scripts
+    (for example `check-commit-subject.sh`), which run on
+    matched tool calls. Deployed at post-create from
+    `.devcontainer/hooks/` and not touched at runtime.
+
+Bash pattern denies are unsound — the path-specific `Write`/`Edit`
+denies above, plus the read-only mount on `/workspace/.claude/`,
+are the actual boundary.

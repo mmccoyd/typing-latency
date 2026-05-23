@@ -45,3 +45,4 @@
 {"rule":"EN_REPEATEDWORDS","sentence":"^\\QThis doesn't affect the results beyond giving a slightly more uniform sampling, but we'll mostly use the larger, more stable-clocked microcontroller board in the examples, as it makes understanding the graphs for the first time easier.\\E$"}
 {"rule":"EN_REPEATEDWORDS","sentence":"^\\QThis doesn't affect the results beyond giving a slightly more uniform sampling, but we'll mostly use the larger, stable-clocked microcontroller board in the examples, as it makes understanding the graphs for the first time easier.\\E$"}
 {"rule":"EN_REPEATEDWORDS","sentence":"^\\QIt doesn't resolve the latency, but it accurately measures and reports it, which is often a great first step for understanding and improving things.\\E$"}
+{"rule":"PLURAL_VERB_AFTER_THIS","sentence":"^\\Q!CAUTION This Docker Compose development environment is only best suited for use on a dedicated development host as described below.\\E$"}
