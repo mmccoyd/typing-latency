@@ -38,4 +38,4 @@ vale README_DEV.md
 
 ## Dependencies
 
--   Pikchr: see `.devcontainer/scripts/install_pikchr.sh`
+-   Pikchr: see `docker/scripts/install-pikchr.sh`

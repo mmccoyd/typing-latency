@@ -8,7 +8,7 @@ and similar.
 Each can be backed by either a Docker named volume
 (the released default)
 or a host bind mount
-(opt-in via `.devcontainer/compose.override.yaml`
+(opt-in via `docker/compose.override.yaml`
 plus the `TLT_NOTES_DIR` and `TLT_UTIL_DIR` host paths).
 
 The container runs as user `dev` (uid 1000),
@@ -23,7 +23,7 @@ without granting any standing root privilege to dev.
 
 ## Released default — named volumes
 
-`.devcontainer/compose.yaml` declares two named volumes,
+`docker/compose.yaml` declares two named volumes,
 `tlt-notes` and `tlt-util`,
 mounted at `/workspace-notes` and `/workspace-util` respectively.
 The names are stable —
@@ -63,15 +63,15 @@ To swap the named-volume defaults for host directories,
 copy the override template and supply the host paths:
 
 ```bash
-cp .devcontainer/compose.override.yaml.example \
-   .devcontainer/compose.override.yaml
+cp docker/compose.override.yaml.example \
+   docker/compose.override.yaml
 ```
 
 Then either export `TLT_NOTES_DIR` and `TLT_UTIL_DIR` in
-your shell, or write them into `.devcontainer/.env`
+your shell, or write them into `docker/.env`
 (template at `.env.example`).
 Both instantiated files are gitignored.
-See `.devcontainer/README.md` for the full step-by-step.
+See `docker/docs/notes_folder_setup.md` for the full step-by-step.
 
 When the override is active, Docker mounts the host
 directory's contents directly,

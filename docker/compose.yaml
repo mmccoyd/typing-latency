@@ -1,4 +1,4 @@
-# .devcontainer/compose.yaml
+# docker/compose.yaml
 #
 # Base compose definition for the project's AI sandbox container.
 # Mirrors the runtime config that the VSCode Dev Containers
@@ -17,11 +17,11 @@
 #
 # Typical invocation (from repo root):
 #
-#   docker compose -f .devcontainer/compose.yaml build
-#   docker compose -f .devcontainer/compose.yaml up -d
-#   docker compose -f .devcontainer/compose.yaml exec dev zsh
+#   docker compose -f docker/compose.yaml build
+#   docker compose -f docker/compose.yaml up -d
+#   docker compose -f docker/compose.yaml exec dev zsh
 #
-# See dev_docs/container_use.md for the daily flow and the
+# See docker/CONTAINER_USE.md for the daily flow and the
 # rationale behind the host↔container channels.
 
 name: tlt
@@ -32,11 +32,11 @@ services:
       context: ..
       # Compose resolves `dockerfile:` relative to `context:`, not
       # to the compose file's directory. With context at the repo
-      # root the Dockerfile path needs the `.devcontainer/` prefix.
+      # root the Dockerfile path needs the `docker/` prefix.
       # (Dev Containers used the same context/dockerfile fields but
       # resolved dockerfile against the devcontainer.json location;
       # plain compose does not.)
-      dockerfile: .devcontainer/Dockerfile
+      dockerfile: docker/Dockerfile
       args:
         # Build-time timezone
         TZ: ${TZ:-America/Los_Angeles}
@@ -88,10 +88,10 @@ services:
       # lives at CLAUDE_CONFIG_DIR=/home/dev/.claude (separate
       # volume below), so RO here costs nothing functionally.
       #
-      # .devcontainer/hooks/ holds scripts wired into Claude's
+      # docker/hooks/ holds scripts wired into Claude's
       # PreToolUse / PostToolUse and git's commit-msg path — anything
       # that fires automatically on file edits is a high-value target
-      # for an AI tricked into self-modification. .devcontainer/
+      # for an AI tricked into self-modification. docker/
       # as a whole is not RO yet: pre-commit formatters (shfmt on
       # scripts/, etc.) would fail; revisit after auditing those.
       - type: bind
@@ -99,8 +99,8 @@ services:
         target: /workspace/.claude
         read_only: true
       - type: bind
-        source: ../.devcontainer/hooks
-        target: /workspace/.devcontainer/hooks
+        source: ../docker/hooks
+        target: /workspace/docker/hooks
         read_only: true
 
       # Working notes shared with the AI. Named volume by
@@ -146,7 +146,7 @@ services:
     # post-create failure-handling behavior.
     command:
       - bash
-      - .devcontainer/scripts/entrypoint.sh
+      - docker/scripts/entrypoint.sh
 
 volumes:
   # `name:` pins the literal volume name. Without it compose

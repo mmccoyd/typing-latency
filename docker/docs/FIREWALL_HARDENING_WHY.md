@@ -266,7 +266,7 @@ so marketplace and extension CDNs are unreachable destinations the
 container has no reason to call. Removing them also drops the
 `update.code.visualstudio.com` TTL-0 DNS flake that previously
 caused spurious firewall failures at container startup. See
-`dev_docs/container_use.md` for the decouple rationale and the
+`docker/CONTAINER_USE.md` for the decouple rationale and the
 host↔container channels that remain.
 
 ### SSH blanket rule removal

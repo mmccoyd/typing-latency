@@ -93,19 +93,19 @@ To bring the container down:
 ```
 
 `./tlt` is a host-side wrapper around `docker compose` that
-supplies the `-f .devcontainer/compose.yaml` path automatically
+supplies the `-f docker/compose.yaml` path automatically
 and stacks `compose.override.yaml` for bind-mounting
 `/workspace-notes` and `/workspace-util` to host paths. The
 override loads when either `TLT_NOTES_DIR` and `TLT_UTIL_DIR`
-are exported in the calling shell, or `.devcontainer/.env`
+are exported in the calling shell, or `docker/.env`
 exists. Without either trigger, the named-volume defaults from
 `compose.yaml` apply — useful for clean-room runs.
 
-See `.devcontainer/.env.example` and
-`.devcontainer/compose.override.yaml.example` for the templates;
+See `docker/.env.example` and
+`docker/compose.override.yaml.example` for the templates;
 both instantiated files are gitignored.
 
-Plain `docker compose -f .devcontainer/compose.yaml ...` works
+Plain `docker compose -f docker/compose.yaml ...` works
 too if you'd rather not use the wrapper.
 
 On the host, the editor opens the repository folder directly:
@@ -115,7 +115,7 @@ code  /path/to/typing_latency_tester
 nvim  /path/to/typing_latency_tester
 ```
 
-The `.devcontainer/devcontainer.json` file has been removed so
+The `devcontainer.json` file has been removed so
 VSCode's Dev Containers extension no longer offers "Reopen in
 Container." If a future VSCode or extension change makes the
 prompt appear anyway, **decline it** — launching a VSCode
@@ -157,5 +157,5 @@ the current shape.
 
 `init-firewall.sh` runs from the container's startup sequence
 before any other process inside the container. It denies egress
-except to the project allowlist. See `.devcontainer/FIREWALL.md`
+except to the project allowlist. See `docker/FIREWALL.md`
 for the allowlist and rationale.

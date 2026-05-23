@@ -33,7 +33,7 @@ edits and avoids year-flip churn each January.
 
 Documentation in this repo follows the **Google developer documentation
 style guide**, enforced by Vale via `.vale.ini` at the repo root. The
-rules apply to every `.md` file in the repo—top-level READMEs, AGENTS.md,
+rules apply to every `.md` file in the repo—top-level READMEs, CLAUDE.md,
 devcontainer docs, and so on—not just `docs/source/`.
 
 Mechanical rules to follow on first draft:

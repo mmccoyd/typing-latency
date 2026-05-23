@@ -17,7 +17,7 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
-- Lifecycle moved from VSCode Dev Containers to plain `docker compose`; `devcontainer.json` was removed so VSCode no longer offers "Reopen in Container." Daily entry is via the `tlt` wrapper at the repo root. See `dev_docs/container_use.md`.
+- Lifecycle moved from VSCode Dev Containers to plain `docker compose`; `devcontainer.json` was removed so VSCode no longer offers "Reopen in Container." Daily entry is via the `tlt` wrapper at the repo root. See `docker/CONTAINER_USE.md`.
 - Host Docker daemon moved from Docker Desktop to `rootful` `docker-ce`;
   the container's `dev` user shares `uid` 1000 with the host user,
   so bind mounts are writable from both sides without `idmap` or chown workarounds.
@@ -33,7 +33,7 @@ git is built from source at the host's pinned version
 to avoid bind-mount index divergence),
 and the rest are reproducibility pins frozen for deterministic rebuilds.
 The full pin set lives in the `ARG` block at the top of the `Dockerfile`,
-with parity reasons enumerated in `DEVCONTAINER.md`.
+with parity reasons enumerated in `docs/container_config_setup.md`.
 
 ## Claude Code versioning
 
@@ -51,7 +51,7 @@ If the image is more than two weeks old, suggest rebuilding the container to pic
 
 - Don't introduce npm packages or Node scripts to solve problems that have native solutions
 - Don't assume this is a JavaScript/TypeScript project
-- Don't attempt runtime edits to `/workspace/.claude/` or `/workspace/.devcontainer/hooks/` — both are mounted read-only by `compose.yaml`. Edit from the host instead.
+- Don't attempt runtime edits to `/workspace/.claude/` or `/workspace/docker/hooks/` — both are mounted read-only by `compose.yaml`. Edit from the host instead.
 
 ## Agent conventions
 
@@ -59,14 +59,14 @@ Commit format, rebasing rules, and the before-committing checklist live in `.cla
 
 ## Documentation files
 
-The `.devcontainer/` directory contains documentation that must stay in sync with
+The `docker/` directory contains documentation that must stay in sync with
 the config and scripts it describes. When modifying a file, check whether any of
 these docs need updating and suggest the change:
 
 | Doc | Describes |
 |-----|-----------|
 | `README.md` | developer orientation — workspace layout, notes folder setup |
-| `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
+| `docs/container_config_setup.md` | `compose.yaml` / Dockerfile config reference |
 | `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, start up sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |

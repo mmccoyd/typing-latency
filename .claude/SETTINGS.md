@@ -117,6 +117,7 @@ validates it, and presents it for approval.
 ### `CLAUDE.md`, `AGENTS.md`, `.claude/settings.x`
 
 Guard `CLAUDE.md` and `AGENTS.md` wherever they occur.
+We don't use `AGENTS.md`, but guard its creation.
 
 -   `CLAUDE.md`, `AGENTS.md`
 
@@ -140,7 +141,7 @@ Code's `//` prefix for system-absolute paths.
 
 -   `//home/dev/.claude/settings.json` — per-user permissions,
     hooks, and behavior. Modified at post-create by
-    `.devcontainer/scripts/install-claude-hooks.sh`, not at
+    `docker/scripts/install-claude-hooks.sh`, not at
     runtime.
 -   `//home/dev/.claude/.credentials.json` — OAuth token.
     Rotated by Claude's internal mechanisms, not the `Edit`
@@ -150,7 +151,7 @@ Code's `//` prefix for system-absolute paths.
 -   `//home/dev/.claude/hooks/**` — installed hook scripts
     (for example `check-commit-subject.sh`), which run on
     matched tool calls. Deployed at post-create from
-    `.devcontainer/hooks/` and not touched at runtime.
+    `docker/hooks/` and not touched at runtime.
 
 Bash pattern denies are unsound — the path-specific `Write`/`Edit`
 denies above, plus the read-only mount on `/workspace/.claude/`,

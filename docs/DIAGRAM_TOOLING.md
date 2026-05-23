@@ -68,7 +68,7 @@ Most of the extra code would be needed even if not packaged in an extension.
 | `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
 | `docs/scripts/install_pikchr.sh` | Builds the pikchr CLI from source |
 | `.readthedocs.yaml` | Calls install script before sphinx-build |
-| `.devcontainer/Dockerfile` | Installs pikchr at image build time |
+| `docker/Dockerfile` | Installs pikchr at image build time |
 
 ### Directive usage
 

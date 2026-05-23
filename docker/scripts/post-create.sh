@@ -8,7 +8,7 @@ set -euo pipefail
 git config core.hooksPath .githooks
 
 # Deploy the Claude Code PreToolUse hooks into ~/.claude/.
-.devcontainer/scripts/install-claude-hooks.sh
+docker/scripts/install-claude-hooks.sh
 
 # Pull the Vale style packages configured in docs/.vale.ini.
 (cd docs && vale sync)

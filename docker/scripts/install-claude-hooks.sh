@@ -11,7 +11,7 @@ HOOK_CMD="$HOOK_DIR/check-commit-subject.sh"
 
 # Deploy hook script from hooks/ into ~/.claude/hooks/
 mkdir -p "$HOOK_DIR"
-cp -p /workspace/.devcontainer/hooks/check-commit-subject.sh "$HOOK_CMD"
+cp -p /workspace/docker/hooks/check-commit-subject.sh "$HOOK_CMD"
 chmod +x "$HOOK_CMD"
 
 # Ensure settings file exists with at least an empty object
