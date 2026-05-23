@@ -15,6 +15,9 @@
 # Vim home skel
 !.devcontainer/home_skel/vimrc
 
+# GitHub fetch-verified
+!.devcontainer/scripts/fetch-verified.sh
+
 # Pikchr install
 !.devcontainer/scripts/install-pikchr.sh
 

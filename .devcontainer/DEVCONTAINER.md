@@ -29,14 +29,24 @@ Host-parity pins:
 
 Reproducibility pins (bump in lockstep when the upstream is upgraded):
 
+Tools fetched from GitHub releases are verified at download against per-arch
+`<TOOL>_SHA256_AMD64/_ARM64` pins by `scripts/fetch-verified.sh`,
+so a force-moved tag or tampered asset fails the build.
+Bumping one means changing its `_VERSION` and refreshing both hashes —
+from the tool's published checksums file where one exists (lazygit, vale),
+otherwise by hashing the downloaded asset.
+`pikchr` and `googletest` aren't GitHub-release binaries and carry their own
+integrity pins, noted below.
+
 | ARG | Notes |
 |-----|-------|
-| `GIT_DELTA_VERSION` | Single binary from GitHub releases. |
+| `LAZYGIT_VERSION` | Terminal Git UI; tarball from GitHub releases. |
+| `GIT_DELTA_VERSION` | `.deb` from GitHub releases. |
 | `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
 | `VALE_VERSION`, `HARPER_VERSION`, `LTEX_LS_PLUS_VERSION` | Prose linters from GitHub releases. |
-| `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time. |
+| `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
 | `TREE_SITTER_VERSION`, `NVIM_VERSION` | Editor support. |
-| `SHFMT_VERSION`, `HADOLINT_VERSION` (with per-arch `HADOLINT_SHA256_*`) | Shell and Dockerfile linters; hadolint pins per-arch SHA256s in the same `ARG` block. |
+| `SHFMT_VERSION`, `HADOLINT_VERSION` | Shell and Dockerfile linters. |
 
 ## Build context
 

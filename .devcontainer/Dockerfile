@@ -21,25 +21,45 @@ ENV TZ="$TZ"
 ARG GIT_VERSION=2.51.0
 ARG GIT_COMMIT=c44beea485f0f2feaf460e2ac87fdd5608d63cf0
 ARG GIT_TARBALL_SHA256=a49ab9dd92d8be18f3fd88b6929ada799eb285219db9192ca9277fe666731398
+# Per-arch download pins: each GitHub-release tool below carries a
+# <TOOL>_SHA256_AMD64/_ARM64 pair that scripts/fetch-verified.sh checks at
+# download time, so a force-moved tag or tampered asset fails the build.
+# To bump a tool: change its _VERSION, then refetch both arch assets and
+# recompute (sha256sum, or read a published checksums file where one exists).
 ARG GIT_DELTA_VERSION=0.18.2
+ARG GIT_DELTA_SHA256_AMD64=1658c7b61825d411b50734f34016101309e4b6e7f5799944cf8e4ac542cebd7f
+ARG GIT_DELTA_SHA256_ARM64=937781aa7788e1510858743fff6c9a8b4a69fe0a22a7c8a69493e633227939a9
 ARG LAZYGIT_VERSION=0.61.1
+ARG LAZYGIT_SHA256_AMD64=1b91e660700f2332696726b635202576b543e2bc49b639830dccd26bc5160d5d
+ARG LAZYGIT_SHA256_ARM64=20b1abb2bee5dfd46173b9047353eb678bc51a23839e821958d0b1863ab1655e
 ARG LLVM_VERSION=22
 # pikchr is pinned by COMMIT SHA + per-source-file SHA256 in install-pikchr.sh;
 # this ARG is the human-readable label passed to the script for build-log
 # clarity. Bump in lockstep with the COMMIT update.
 ARG PIKCHR_VERSION=1.0.0
 ARG VALE_VERSION=3.14.1
+ARG VALE_SHA256_AMD64=ff2b49ffaa9dcd246fd5008f03ff67746d2790b75bf4d3657e2fb9530fb96db3
+ARG VALE_SHA256_ARM64=6a442a4ff1e67ff0beb08b608b039a38ab1f5bd6170afef903130a63831d1b2b
 ARG HARPER_VERSION=2.0.0
+ARG HARPER_SHA256_AMD64=9fb5d73d66e07db0efc76f124e7ea253512d2b947dbba4636f95c32e8c1c647b
+ARG HARPER_SHA256_ARM64=8ed3d68ff1fbfa1244982393aff917c9b1126dcaee8ba5f8bc5957c56ebc5adb
 ARG LTEX_LS_PLUS_VERSION=18.6.1
+ARG LTEX_LS_PLUS_SHA256_AMD64=32ca6ac29fcfa58bf037cc4f1c8609fe72f690597a25faa1dbcf4909b73aec63
+ARG LTEX_LS_PLUS_SHA256_ARM64=fe8f92e8b341fee667faa891e31bea38fee7237c1181e99ae09db24bf9a22766
 ARG GOOGLETEST_VERSION=1.17.0
 ARG UV_VERSION=0.10.12
 ARG TREE_SITTER_VERSION=0.26.8
+ARG TREE_SITTER_SHA256_AMD64=9754a32800f0b970152782df177b4a47c711e34e651a7aceb384d8bd29fa136e
+ARG TREE_SITTER_SHA256_ARM64=e339d6533b20830dd1666fe320aff85d301b3f59964a3836870b77f4827f9a17
 ARG NVIM_VERSION=0.12.2
+ARG NVIM_SHA256_AMD64=31cf85945cb600d96cdf69f88bc68bec814acbff50863c5546adef3a1bcef260
+ARG NVIM_SHA256_ARM64=f697d4e4582b6e4b5c3c26e76e06ce26efa08ba1768e03fd2733fcc422bb0490
 ARG SHFMT_VERSION=3.13.1
+ARG SHFMT_SHA256_AMD64=fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
+ARG SHFMT_SHA256_ARM64=32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
 ARG HADOLINT_VERSION=2.14.0
-# Per-arch SHA256s pinned in this file (stronger trust model than fetching
-# upstream's .sha256 alongside the binary). To bump: download both
-# release assets, recompute with sha256sum, paste here.
+# hadolint also publishes its own per-asset .sha256, but pinning here is
+# stronger: a tampered binary fails the build even if its .sha256 moves with it.
 ARG HADOLINT_SHA256_AMD64=6bf226944684f56c84dd014e8b979d27425c0148f61b3bd99bcc6f39e9dc5a47
 ARG HADOLINT_SHA256_ARM64=331f1d3511b84a4f1e3d18d52fec284723e4019552f4f47b19322a53ce9a40ed
 
@@ -117,16 +137,21 @@ sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
 
+# Download helper: `fetch-verified <prefix> <amd64-slug> <arm64-slug> <dest> <url>`
+# fetches a release asset and verifies it against the per-arch SHA-256 pins
+# in the ARG block (read from the build env as <prefix>_SHA256_AMD64/_ARM64).
+# Kept on PATH so every GitHub-release install below shares one verify path.
+COPY --chmod=755 .devcontainer/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
+
 # Lazygit: Terminal Git UI.
-# Manual install for recent version and to avoid pulling in apt-get git.
-# Same trust model as git-delta and vale —
-# HTTPS to github.com, no per-object verification. Lazygit publishes
-# a checksums.txt; not used yet.
+# Manual install for a recent version and to avoid pulling in apt-get git.
+# SHA-256 verified by fetch-verified against LAZYGIT_SHA256_* — the pins are
+# read from lazygit's published checksums.txt.
 # Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
-RUN LAZYGIT_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "arm64") && \
-    wget "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz" && \
-    tar -xzf "lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz" -C /usr/local/bin lazygit && \
-    rm "lazygit_${LAZYGIT_VERSION}_linux_${LAZYGIT_ARCH}.tar.gz"
+RUN fetch-verified LAZYGIT x86_64 arm64 /tmp/lazygit.tar.gz \
+        "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_@ARCH@.tar.gz" && \
+    tar -xzf /tmp/lazygit.tar.gz -C /usr/local/bin lazygit && \
+    rm /tmp/lazygit.tar.gz
 
 # LLVM: Add apt.llvm.org repo and install the pinned clang toolchain. Sole source
 # of clang in the image — Debian trixie's default v19 is intentionally not installed.
@@ -163,14 +188,17 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
 RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
     || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
-# Neovim: Prebuilt release binary, symlinked onto PATH.
-# Architecture mapping: dpkg 'amd64' → nvim 'x86_64'; 'arm64' stays 'arm64'.
-RUN NVIM_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "arm64") && \
-  curl -fsSL -O "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-${NVIM_ARCH}.tar.gz" && \
-  rm -rf /opt/nvim-linux-* && \
-  tar -C /opt -xzf "nvim-linux-${NVIM_ARCH}.tar.gz" && \
-  ln -sf "/opt/nvim-linux-${NVIM_ARCH}/bin/nvim" /usr/local/bin/nvim && \
-  rm "nvim-linux-${NVIM_ARCH}.tar.gz"
+# Neovim: Prebuilt release binary, extracted to /opt and symlinked onto PATH.
+# No upstream checksum file, so NVIM_SHA256_* are computed from the tarball.
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'. The extracted
+# dir embeds the arch slug; the rm -rf before extraction leaves exactly one
+# nvim-linux-* dir, so the symlink glob resolves unambiguously.
+RUN fetch-verified NVIM x86_64 arm64 /tmp/nvim.tar.gz \
+        "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-@ARCH@.tar.gz" && \
+    rm -rf /opt/nvim-linux-* && \
+    tar -C /opt -xzf /tmp/nvim.tar.gz && \
+    ln -sf /opt/nvim-linux-*/bin/nvim /usr/local/bin/nvim && \
+    rm /tmp/nvim.tar.gz
 
 # Shell history: Persist /commandhistory mounted as a named volume in compose.yaml
 # so history survives container rebuilds.
@@ -187,82 +215,78 @@ RUN mkdir -p /workspace /home/dev/.claude && \
 
 WORKDIR /workspace
 
-# Git-delta: Install. No checksum verification — delta does not publish a SHA256SUMS
-# file with its releases (releases roughly every 1-3 months). Trust boundary is HTTPS
-# to github.com, which is already an unconditional trust boundary for this image
-# (GitHub IP ranges are in the firewall allowlist and git itself fetches from
-# github.com without per-object verification).
-RUN wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
-  dpkg -i "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb" && \
-  rm "git-delta_${GIT_DELTA_VERSION}_${TARGETARCH}.deb"
+# Git-delta: nicer diffs in the terminal. Delta publishes no checksum file
+# (releases every 1-3 months), so GIT_DELTA_SHA256_* are computed from the
+# downloaded .deb; fetch-verified checks them before dpkg installs. The asset
+# names use TARGETARCH unchanged ('amd64', 'arm64').
+RUN fetch-verified GIT_DELTA amd64 arm64 /tmp/git-delta.deb \
+        "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_@ARCH@.deb" && \
+    dpkg -i /tmp/git-delta.deb && \
+    rm /tmp/git-delta.deb
 
-# Tree-sitter CLI: Parser development and debugging tool.
-# Same trust model as other GitHub releases. The release asset is a plain gzipped
-# binary (not a tarball). Architecture mapping: 'amd64' → 'x64'; 'arm64' stays.
-RUN TS_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x64" || echo "$TARGETARCH") && \
-    wget "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-${TS_ARCH}.gz" && \
-    gunzip "tree-sitter-linux-${TS_ARCH}.gz" && \
-    chmod +x "tree-sitter-linux-${TS_ARCH}" && \
-    mv "tree-sitter-linux-${TS_ARCH}" /usr/local/bin/tree-sitter
+# Tree-sitter CLI: Parser development and debugging tool. The release asset is
+# a plain gzipped binary (not a tarball). No upstream checksum file, so
+# TREE_SITTER_SHA256_* are computed from the asset. Arch: 'amd64' → 'x64'.
+RUN fetch-verified TREE_SITTER x64 arm64 /tmp/tree-sitter.gz \
+        "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-@ARCH@.gz" && \
+    gunzip /tmp/tree-sitter.gz && \
+    install -m 755 /tmp/tree-sitter /usr/local/bin/tree-sitter && \
+    rm /tmp/tree-sitter
 
 # Vale: Prose linter for documentation (spell, grammar, style).
-# Same trust model as git-delta — HTTPS to github.com, no checksum file published.
+# SHA-256 verified by fetch-verified against VALE_SHA256_* — the pins are
+# read from vale's published <version>_checksums.txt.
 # Architecture mapping: 'amd64' → Vale '64-bit'; 'arm64' stays 'arm64'.
-RUN VALE_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "64-bit" || echo "$TARGETARCH") && \
-    wget "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" && \
-    tar -xzf "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz" -C /usr/local/bin vale && \
-    rm "vale_${VALE_VERSION}_Linux_${VALE_ARCH}.tar.gz"
+RUN fetch-verified VALE 64-bit arm64 /tmp/vale.tar.gz \
+        "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_@ARCH@.tar.gz" && \
+    tar -xzf /tmp/vale.tar.gz -C /usr/local/bin vale && \
+    rm /tmp/vale.tar.gz
 
 # Harper-ls: Language-aware prose linter (LSP server, plus a CLI mode).
-# Same trust model as git-delta and vale — HTTPS to github.com, no checksum
-# file published. Architecture mapping: 'amd64' → harper 'x86_64';
-# 'arm64' → 'aarch64'. Project config lives in /.harper-ls.json; this
-# image only ships the binary.
-RUN HARPER_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x86_64" || echo "aarch64") && \
-    wget "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" && \
-    tar -xzf "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz" -C /usr/local/bin harper-ls && \
-    rm "harper-ls-${HARPER_ARCH}-unknown-linux-gnu.tar.gz"
+# No upstream checksum file, so HARPER_SHA256_* are computed from the asset.
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' → 'aarch64'. Project
+# config lives in /.harper-ls.json; this image only ships the binary.
+RUN fetch-verified HARPER x86_64 aarch64 /tmp/harper-ls.tar.gz \
+        "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-@ARCH@-unknown-linux-gnu.tar.gz" && \
+    tar -xzf /tmp/harper-ls.tar.gz -C /usr/local/bin harper-ls && \
+    rm /tmp/harper-ls.tar.gz
 
-# hadolint: Dockerfile linter. Single static binary release.
-# Stronger trust model than vale/harper/tree-sitter: hadolint publishes
-# per-asset .sha256 files; we pin those checksums in this Dockerfile so a
-# tampered binary fails the build even if the .sha256 file moves with it.
+# hadolint: Dockerfile linter. Single static binary release. Verified by
+# fetch-verified against HADOLINT_SHA256_* like the other GitHub-release tools.
 # Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays. Project rules
 # live at /workspace/.hadolint.yaml (suppressions are documented there).
-RUN HADOLINT_BIN=$([ "$TARGETARCH" = "amd64" ] && echo "hadolint-linux-x86_64" || echo "hadolint-linux-arm64") && \
-    HADOLINT_SHA=$([ "$TARGETARCH" = "amd64" ] && echo "$HADOLINT_SHA256_AMD64" || echo "$HADOLINT_SHA256_ARM64") && \
-    wget -O /tmp/hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/${HADOLINT_BIN}" && \
-    echo "${HADOLINT_SHA}  /tmp/hadolint" | sha256sum -c && \
+RUN fetch-verified HADOLINT x86_64 arm64 /tmp/hadolint \
+        "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-@ARCH@" && \
     install -m 755 /tmp/hadolint /usr/local/bin/hadolint && \
     rm /tmp/hadolint
 
-# shfmt: Shell formatter (mvdan/sh). Single static binary release.
-# Same trust model as tree-sitter and the prose tools — HTTPS to github.com,
-# no checksum file published. Architecture mapping is direct: shfmt's release
-# names use TARGETARCH unchanged ('amd64', 'arm64'). Pairs with shellcheck —
-# format first to remove style noise, then lint for real bugs. See
-# dev_docs/editor_vscode.md for the foxundermoon.shell-format wiring.
-RUN wget -O /usr/local/bin/shfmt \
-      "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${TARGETARCH}" && \
-    chmod +x /usr/local/bin/shfmt
+# shfmt: Shell formatter (mvdan/sh). Single static binary release; arch names
+# use TARGETARCH unchanged. No upstream checksum file, so SHFMT_SHA256_* are
+# computed from the binary — verified in /tmp before install lands it on PATH.
+# Pairs with shellcheck — format first to remove style noise, then lint for
+# real bugs. See dev_docs/editor_vscode.md for the foxundermoon.shell-format wiring.
+RUN fetch-verified SHFMT amd64 arm64 /tmp/shfmt \
+        "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_@ARCH@" && \
+    install -m 755 /tmp/shfmt /usr/local/bin/shfmt && \
+    rm /tmp/shfmt
 
 # LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls).
-# Same trust model as the other GitHub releases. Tarball bundles its own
-# JRE — no separate Java install needed. Architecture mapping:
-# 'amd64' → ltex 'x64'; 'arm64' → 'aarch64'. Extracted into a dedicated
-# /usr/local/share/ltex-ls-plus/ to avoid stomping on a shared parent —
-# the upstream tarball has a top-level './' entry with restrictive
-# perms (uid 1001, mode 0700) that tar will apply to whatever dir it
-# extracts into. A symlink in /usr/local/bin puts the binary on $PATH.
-# ~200 MB on disk; that's the JRE bundle. Project rules live in docs/.ltex/.
-RUN LTEX_ARCH=$([ "$TARGETARCH" = "amd64" ] && echo "x64" || echo "aarch64") && \
-    wget "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${LTEX_LS_PLUS_VERSION}/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz" && \
+# Tarball bundles its own JRE — no separate Java install needed. No upstream
+# checksum file, so LTEX_LS_PLUS_SHA256_* are computed from the ~180 MB
+# tarball. Architecture mapping: 'amd64' → 'x64'; 'arm64' → 'aarch64'.
+# Extracted into a dedicated /usr/local/share/ltex-ls-plus/ to avoid stomping
+# on a shared parent — the upstream tarball has a top-level './' entry with
+# restrictive perms (uid 1001, mode 0700) that tar would apply to whatever dir
+# it extracts into. A symlink in /usr/local/bin puts the binary on $PATH.
+# Project rules live in docs/.ltex/.
+RUN fetch-verified LTEX_LS_PLUS x64 aarch64 /tmp/ltex.tar.gz \
+        "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${LTEX_LS_PLUS_VERSION}/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-@ARCH@.tar.gz" && \
     mkdir -p /usr/local/share/ltex-ls-plus && \
-    tar -xzf "ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz" -C /usr/local/share/ltex-ls-plus && \
+    tar -xzf /tmp/ltex.tar.gz -C /usr/local/share/ltex-ls-plus && \
     chown -R root:root /usr/local/share/ltex-ls-plus && \
     chmod -R a+rX /usr/local/share/ltex-ls-plus && \
     ln -s "/usr/local/share/ltex-ls-plus/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}/bin/ltex-ls-plus" /usr/local/bin/ltex-ls-plus && \
-    rm "ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-${LTEX_ARCH}.tar.gz"
+    rm /tmp/ltex.tar.gz
 
 ######
 USER dev
