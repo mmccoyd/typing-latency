@@ -21,12 +21,6 @@
 # Pikchr install
 !docker/scripts/install-pikchr.sh
 
-# Notes directory permissions script
-!docker/scripts/fix-notes-perms.sh
-
-# Python type checking script
-!docker/scripts/python-check-strict.sh
-
 # Python dependency files (needed for py-warmup COPY)
 !pyproject.toml
 !uv.lock
