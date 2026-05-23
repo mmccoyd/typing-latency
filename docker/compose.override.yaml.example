@@ -1,4 +1,4 @@
-# .devcontainer/compose.override.yaml.example
+# docker/compose.override.yaml.example
 #
 # Optional override. Copy this file to compose.override.yaml in
 # the same directory to enable host bind mounts for
@@ -12,7 +12,7 @@
 # volume defaults get swapped for binds.
 #
 # Requires the matching env vars to be set, typically via
-# .devcontainer/.env (see .env.example). The `:?` syntax errors
+# docker/.env (see .env.example). The `:?` syntax errors
 # loudly if a var is unset so you don't silently bind an empty
 # path.
 

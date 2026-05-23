@@ -141,7 +141,7 @@ EOF
 # fetches a release asset and verifies it against the per-arch SHA-256 pins
 # in the ARG block (read from the build env as <prefix>_SHA256_AMD64/_ARM64).
 # Kept on PATH so every GitHub-release install below shares one verify path.
-COPY --chmod=755 .devcontainer/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
+COPY --chmod=755 docker/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
 
 # Lazygit: Terminal Git UI.
 # Manual install for a recent version and to avoid pulling in apt-get git.
@@ -296,8 +296,8 @@ ENV SHELL=/bin/zsh
 
 # Zsh: Configure ~/.zshenv sets ZDOTDIR; config lives in ~/.config/zsh/
 RUN mkdir -p /home/dev/.config/zsh
-COPY --chown=dev:dev .devcontainer/home_skel/zshenv /home/dev/.zshenv
-COPY --chown=dev:dev .devcontainer/home_skel/zshrc /home/dev/.config/zsh/.zshrc
+COPY --chown=dev:dev docker/home_skel/zshenv /home/dev/.zshenv
+COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 
 # Vim: Set the default editor and visual
 ENV EDITOR=vim
@@ -307,7 +307,7 @@ ENV VISUAL=vim
 # COPY layer would require a separate RUN anyway, adding an extra layer.
 RUN mkdir -p /home/dev/.config/vim && \
   ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
-COPY --chown=dev:dev .devcontainer/home_skel/vimrc /home/dev/.config/vim/vimrc
+COPY --chown=dev:dev docker/home_skel/vimrc /home/dev/.config/vim/vimrc
 
 # uv: Python package manager. Install uv via pip
 # PyPI enforces wheel checksums, avoiding the pipe-to-shell
@@ -371,7 +371,7 @@ RUN mkdir -p /tmp/git-src /tmp/git-out && \
 # with SHA-256 sums. The artefact lands in /tmp/pikchr-out and is moved to
 # /usr/local/bin by the root block below; staying out of root for the build
 # is the whole point of splitting the step.
-COPY --chown=dev:dev .devcontainer/scripts/install-pikchr.sh /tmp/install-pikchr.sh
+COPY --chown=dev:dev docker/scripts/install-pikchr.sh /tmp/install-pikchr.sh
 RUN PIKCHR_VERSION=${PIKCHR_VERSION} bash /tmp/install-pikchr.sh /tmp/pikchr-out && \
     rm /tmp/install-pikchr.sh
 
@@ -451,7 +451,7 @@ RUN install -m 755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
     rm -rf /tmp/pikchr-out
 
 # Firewall: Copy setup script (root-owned, sudo-allowed)
-COPY .devcontainer/scripts/init-firewall.sh /usr/local/bin/
+COPY docker/scripts/init-firewall.sh /usr/local/bin/
 # `visudo -c` validates the final file at build time. Currently the
 # entry is a static literal so a syntax error is unlikely, but a
 # future edit that introduces a build-arg or typo could break sudo

@@ -1,5 +1,5 @@
 #!/bin/bash
-# .devcontainer/scripts/entrypoint.sh
+# docker/scripts/entrypoint.sh
 #
 # Container entrypoint for the docker compose flow. Invoked from
 # compose.yaml's `command:` on every container start.
@@ -41,11 +41,11 @@ DEGRADED=/run/container-degraded
 sudo /usr/local/bin/init-firewall.sh
 
 # Post-create once per container instance. cd into /workspace so
-# the script's relative paths (.devcontainer/scripts/..., docs/,
+# the script's relative paths (docker/scripts/..., docs/,
 # uv invocations) resolve from the repo root as designed.
 if [ ! -f "$SENTINEL" ]; then
     cd /workspace
-    if .devcontainer/scripts/post-create.sh; then
+    if docker/scripts/post-create.sh; then
         touch "$SENTINEL"
     else
         # Surface via stderr (docker compose logs) and the

@@ -50,9 +50,9 @@ integrity pins, noted below.
 
 ## Build context
 
-`"context": ".."` sets the build context to the repo root (not `.devcontainer/`).
-This is required so the Dockerfile can `COPY` files from `.devcontainer/scripts/`,
-`.devcontainer/home_skel/`, and project root (`pyproject.toml`, `uv.lock`).
+`"context": ".."` sets the build context to the repo root (not `docker/`).
+This is required so the Dockerfile can `COPY` files from `docker/scripts/`,
+`docker/home_skel/`, and project root (`pyproject.toml`, `uv.lock`).
 
 ## Capabilities and resource limits
 
@@ -100,7 +100,7 @@ modifying the files that govern its own behavior:
 | Mount | Covers |
 |-------|--------|
 | `/workspace/.claude` | settings, permission denylist, slash commands, agent `CLAUDE.md` |
-| `/workspace/.devcontainer/hooks` | scripts wired into Claude `PreToolUse` / `PostToolUse` and git's commit-msg |
+| `/workspace/docker/hooks` | scripts wired into Claude `PreToolUse` / `PostToolUse` and git's commit-msg |
 
 Read-only applies only at the container's mount point. Host
 edits work as before. Inside the container, writes fail with
@@ -112,21 +112,21 @@ Code's runtime-writable state (OAuth token, todos, project
 memory) lives at `CLAUDE_CONFIG_DIR=/home/dev/.claude`, the
 `tlt-claude-config` named volume above.
 
-`.devcontainer/hooks/` is scoped narrowly on purpose. Mounting
-all of `.devcontainer/` read-only would block in-container
+`docker/hooks/` is scoped narrowly on purpose. Mounting
+all of `docker/` read-only would block in-container
 pre-commit formatters (`shfmt` on `scripts/*.sh`, for example)
 from rewriting their targets. Revisit if the pre-commit set
-is ever audited and confirmed to leave `.devcontainer/` alone.
+is ever audited and confirmed to leave `docker/` alone.
 
 ## Companion notes — persistent setup
 
 `/workspace-notes` and `/workspace-util` default to the
 `tlt-notes` and `tlt-util` named volumes declared in
 `compose.yaml`. To bind them to host folders instead, create
-`.devcontainer/compose.override.yaml` (from the committed
+`docker/compose.override.yaml` (from the committed
 `.example` template) and supply the host paths via
 `TLT_NOTES_DIR` / `TLT_UTIL_DIR` — either exported in your
-shell or written into `.devcontainer/.env` (also from the
+shell or written into `docker/.env` (also from the
 `.example` template).
 
 Both instantiated files are gitignored, so there's no
@@ -209,7 +209,7 @@ both active in this container:
     working in this project.
     It currently registers a `PostToolUse` hook on
     `Edit | Write | MultiEdit`
-    that runs `.devcontainer/hooks/lint-on-edit.sh` —
+    that runs `docker/hooks/lint-on-edit.sh` —
     a dispatching wrapper that runs `shfmt` plus `shellcheck`
     on `*.sh` files and `hadolint` on `Dockerfile*` files,
     surfacing findings back to the model on exit code 2.
@@ -222,7 +222,7 @@ both active in this container:
     Per-user because the target file lives in the
     `tlt-claude-config` named volume,
     not the workspace.
-    The hook script lives at `.devcontainer/hooks/check-commit-subject.sh`.
+    The hook script lives at `docker/hooks/check-commit-subject.sh`.
 
 The split is deliberate:
 project-committed for things every agent in this repo should run

@@ -55,7 +55,7 @@ After that, no processes run as root in normal operation.
 Linux capabilities begin with `cap_drop: ALL`
 and add only what's needed for the init:
 NET_ADMIN, NET_RAW, SETUID, SETGID, AUDIT_WRITE, and DAC_OVERRIDE.
-For the details, see `.devcontainer/compose.yaml`.
+For the details, see `docker/compose.yaml`.
 Dropping all first prevents future Docker default-set
 additions from leaking in.
 
@@ -63,7 +63,7 @@ Containment comes from four layers, not from the container alone:
 
 1)  Capability minimization and running unprivileged by default.
 2)  Read-only bind mounts over the agent's own control surfaces
-    (`.claude/`, `.devcontainer/hooks/`)
+    (`.claude/`, `docker/hooks/`)
     plus tool use Edit/Write blocks within `/home/dev/.claude/`
     to respectively prevent or limit the container's ability to
     rewrite what governs it.
@@ -119,7 +119,7 @@ See the repo root `README_DEV.md` for Python usage, type checking, and venv deta
 | `/commandhistory` | `tlt-commandhistory` volume | Shell history (persists across rebuilds) |
 
 Two paths under `/workspace` are re-mounted read-only on top of the bind —
-`.claude/` and `.devcontainer/hooks/` — so the container can't rewrite what
+`.claude/` and `docker/hooks/` — so the container can't rewrite what
 governs it. See [Container security](#container-security) above.
 
 The container runs through `docker compose`, entered from a host
@@ -170,7 +170,7 @@ editable from the host):
    ## Sibling repository
 
    The main project is expected at `/workspace` (host folder `typing-latency`).
-   Read `/workspace/AGENTS.md` and `/workspace/.devcontainer/AGENTS.md` for
+   Read `/workspace/AGENTS.md` and `/workspace/docker/AGENTS.md` for
    project overview, commit conventions, and development guidelines — they
    apply here too.
 
@@ -193,17 +193,17 @@ editable from the host):
      ```bash
      export TLT_NOTES_DIR=/path/to/your/notes-folder
      ```
-   - Or write the same values to `.devcontainer/.env` (gitignored;
+   - Or write the same values to `docker/.env` (gitignored;
      auto-loaded by compose):
      ```bash
-     cp .devcontainer/.env.example .devcontainer/.env
+     cp docker/.env.example docker/.env
      # then edit .env and uncomment the two TLT_*_DIR lines
      ```
 
 4. Activate the bind-mount override (also gitignored):
    ```bash
-   cp .devcontainer/compose.override.yaml.example \
-      .devcontainer/compose.override.yaml
+   cp docker/compose.override.yaml.example \
+      docker/compose.override.yaml
    ```
 
 5. Bring the container down and back up so compose re-reads the mounts:

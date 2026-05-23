@@ -161,7 +161,7 @@ To test an allowlist change without waiting for a container rebuild,
 run the script directly and inspect the marker file:
 
 ```bash
-sudo bash .devcontainer/scripts/init-firewall.sh
+sudo bash docker/scripts/init-firewall.sh
 cat /run/container-degraded   # empty on a fully clean run
 ```
 
