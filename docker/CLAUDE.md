@@ -51,7 +51,7 @@ If the image is more than two weeks old, suggest rebuilding the container to pic
 
 - Don't introduce npm packages or Node scripts to solve problems that have native solutions
 - Don't assume this is a JavaScript/TypeScript project
-- Don't attempt runtime edits to `/workspace/.claude/` or `/workspace/.devcontainer/hooks/` — both are mounted read-only by `compose.yaml`. Edit from the host instead.
+- Don't attempt runtime edits to `/workspace/.claude/` or `/workspace/docker/hooks/` — both are mounted read-only by `compose.yaml`. Edit from the host instead.
 
 ## Agent conventions
 
@@ -59,7 +59,7 @@ Commit format, rebasing rules, and the before-committing checklist live in `.cla
 
 ## Documentation files
 
-The `.devcontainer/` directory contains documentation that must stay in sync with
+The `docker/` directory contains documentation that must stay in sync with
 the config and scripts it describes. When modifying a file, check whether any of
 these docs need updating and suggest the change:
 

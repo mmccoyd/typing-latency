@@ -96,7 +96,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": ".devcontainer/hooks/lint-on-edit.sh"
+            "command": "docker/hooks/lint-on-edit.sh"
           }
         ]
       }

@@ -23,10 +23,10 @@ tlt_protocol/        Schemas + tlt-protocol Python package (uv workspace member)
 docs/                Sphinx documentation (MyST markdown, PyData theme)
 ```
 
-See `tlt_firmware/AGENTS.md` and `src/AGENTS.md` for details on each.
-See `.devcontainer/AGENTS.md` for details on the devcontainer, including
-**commit conventions** — read that file before making any commits, even if
-another agent is actively working in `.devcontainer/`.
+See `tlt_firmware/CLAUDE.md` and `src/CLAUDE.md` for details on each.
+See `docker/CLAUDE.md` for details on the Docker development container,
+including **commit conventions** — read that file before making any commits,
+even if another agent is actively working in `docker/`.
 
 ## Firmware → host JSON protocol
 
