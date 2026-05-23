@@ -414,6 +414,13 @@ USER root
 RUN cp -a /tmp/git-out/usr/local/. /usr/local/ && rm -rf /tmp/git-out && \
     /usr/local/bin/git --version
 
+# git-absorb: apt drops the helper into Debian's git exec-path
+# (/usr/lib/git-core/), which the source-built git above doesn't search —
+# its exec-path is /usr/local/libexec/git-core, and /usr/local/bin shadows
+# /usr/bin on PATH. Symlink onto PATH so `git absorb` resolves again.
+RUN ln -s /usr/lib/git-core/git-absorb /usr/local/bin/git-absorb && \
+    git absorb --version
+
 # Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
 # this step is a trusted file copy with no compilation, so root is safe here.
 RUN install -m 755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
@@ -434,23 +441,9 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
 ######
 USER dev
 
-# Log: Gits installed
-RUN printf 'git which versions [final]: which=%s /usr/bin/git=%s /usr/local/bin/git=%s\n' \
-      "$(command -v git || echo none)" \
-      "$([ -x /usr/bin/git ]       && /usr/bin/git --version       | awk '{print $3}' || echo absent)" \
-      "$([ -x /usr/local/bin/git ] && /usr/local/bin/git --version | awk '{print $3}' || echo absent)"
-
 # Git-delta: For easy change viewing in terminal
-# core.checkStat=minimal: drop ctime/inode/dev/uid/gid from the working-tree
-# stat comparison, leaving mtime/size/type/exec-bit. The original driver was
-# Docker Desktop's fakeowner bind returning different stat values across the
-# boundary, which forced spurious index refreshes. The rootful kernel bind
-# shares one inode host↔container, so that should no longer bite; this stays
-# as a precaution during the post-move observation window. Revisit and likely
-# drop once the index stays stable. See git-host-container-index-divergence.md.
 RUN git config --global core.pager delta && \
     git config --global interactive.diffFilter "delta --color-only" && \
     git config --global delta.navigate true && \
-    git config --global delta.side-by-side true && \
-    git config --global core.checkStat minimal
+    git config --global delta.side-by-side true
 
