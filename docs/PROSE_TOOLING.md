@@ -134,10 +134,10 @@ add the offending rule ID to `.ltex/disabledRules.en-US.txt`.
 
 | Tool | In container | On host | Why |
 |---|---|---|---|
-| `vale` (CLI) | yes | optional | Pinned in `.devcontainer/Dockerfile` (`VALE_VERSION`); used by the editing process |
+| `vale` (CLI) | yes | optional | Pinned in `docker/Dockerfile` (`VALE_VERSION`); used by the editing process |
 | `vale-ls` | not yet | optional | Convenience for editor diagnostics; install if you want them |
-| `harper-ls` | yes | optional | Pinned in `.devcontainer/Dockerfile` (`HARPER_VERSION`); also has a CLI mode for batch checks |
-| `ltex-ls-plus` | yes | optional | Pinned in `.devcontainer/Dockerfile` (`LTEX_LS_PLUS_VERSION`); the release tarball bundles its own JRE, so no separate Java install |
+| `harper-ls` | yes | optional | Pinned in `docker/Dockerfile` (`HARPER_VERSION`); also has a CLI mode for batch checks |
+| `ltex-ls-plus` | yes | optional | Pinned in `docker/Dockerfile` (`LTEX_LS_PLUS_VERSION`); the release tarball bundles its own JRE, so no separate Java install |
 
 All three servers run in the container so that an editor or agent
 working inside it can get the same diagnostics as a host-side setup.

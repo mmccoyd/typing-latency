@@ -36,7 +36,7 @@ Container tools
 
 The project's dev container is run from a host terminal via the
 `tlt` wrapper around `docker compose`. VSCode no longer reaches
-into the container — `.devcontainer/devcontainer.json` has been
+into the container — `devcontainer.json` has been
 removed so VSCode doesn't offer "Reopen in Container." If
 VSCode still offers it for any reason, **decline**: opening a
 server inside the container is the bridge the compose decouple

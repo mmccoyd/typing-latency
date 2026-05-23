@@ -5,27 +5,27 @@
 **
 
 # Dockerfile and scripts
-!.devcontainer/Dockerfile
-!.devcontainer/scripts/init-firewall.sh
+!docker/Dockerfile
+!docker/scripts/init-firewall.sh
 
 # Zsh home skel
-!.devcontainer/home_skel/zshenv
-!.devcontainer/home_skel/zshrc
+!docker/home_skel/zshenv
+!docker/home_skel/zshrc
 
 # Vim home skel
-!.devcontainer/home_skel/vimrc
+!docker/home_skel/vimrc
 
 # GitHub fetch-verified
-!.devcontainer/scripts/fetch-verified.sh
+!docker/scripts/fetch-verified.sh
 
 # Pikchr install
-!.devcontainer/scripts/install-pikchr.sh
+!docker/scripts/install-pikchr.sh
 
 # Notes directory permissions script
-!.devcontainer/scripts/fix-notes-perms.sh
+!docker/scripts/fix-notes-perms.sh
 
 # Python type checking script
-!.devcontainer/scripts/python-check-strict.sh
+!docker/scripts/python-check-strict.sh
 
 # Python dependency files (needed for py-warmup COPY)
 !pyproject.toml

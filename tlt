@@ -2,12 +2,12 @@
 # tlt — host-side wrapper around `docker compose` for this project.
 #
 # Stacks the right `-f` files so callers don't have to type
-# `.devcontainer/compose.yaml` (and optionally the bind-mount
+# `docker/compose.yaml` (and optionally the bind-mount
 # override) on every invocation.
 #
 # Bind vs named-volume mode is decided at invocation time. If
 # either TLT_NOTES_DIR + TLT_UTIL_DIR are exported in the calling
-# shell, OR `.devcontainer/.env` exists, the override file is
+# shell, OR `docker/.env` exists, the override file is
 # stacked and compose resolves the two paths through its usual
 # interpolation. Otherwise the base file's named-volume defaults
 # apply — useful for clean-room runs without local config.
@@ -41,21 +41,21 @@ Common forms:
 
 Bind vs named-volume mode is driven by host config:
     TLT_NOTES_DIR + TLT_UTIL_DIR in shell env  → bind via override
-    .devcontainer/.env present                 → bind via override
+    docker/.env present                 → bind via override
     Neither                                    → named-volume defaults
 EOF
     exit 64
 fi
 
 # Resolve repo root so the wrapper works from any cwd inside the tree
-# (subdirs like src/, docs/, .devcontainer/ all just work).
+# (subdirs like src/, docs/, docker/ all just work).
 ROOT="$(git rev-parse --show-toplevel 2> /dev/null)" || {
     echo "tlt: not inside the project git tree" >&2
     exit 1
 }
 
 # Base compose file is always present and tracked.
-files=(-f "$ROOT/.devcontainer/compose.yaml")
+files=(-f "$ROOT/docker/compose.yaml")
 
 # Decide whether to stack the bind-mount override. Either trigger
 # means the user has bind-path config ready for compose to find.
@@ -64,24 +64,24 @@ files=(-f "$ROOT/.devcontainer/compose.yaml")
 want_override=0
 if [ -n "${TLT_NOTES_DIR:-}" ] && [ -n "${TLT_UTIL_DIR:-}" ]; then
     want_override=1
-elif [ -f "$ROOT/.devcontainer/.env" ]; then
+elif [ -f "$ROOT/docker/.env" ]; then
     want_override=1
 fi
 
 # The override file itself is gitignored; a fresh clone won't have
 # it. Print exactly how to instantiate it rather than letting `-f`
 # fail with a cryptic message.
-override="$ROOT/.devcontainer/compose.override.yaml"
+override="$ROOT/docker/compose.override.yaml"
 if [ "$want_override" = 1 ]; then
     if [ -f "$override" ]; then
         files+=(-f "$override")
     else
         cat >&2 << EOF
-tlt: bind-mount config detected (shell env or .devcontainer/.env)
+tlt: bind-mount config detected (shell env or docker/.env)
      but the override file is missing. Create it from the template:
 
-       cp .devcontainer/compose.override.yaml.example \\
-          .devcontainer/compose.override.yaml
+       cp docker/compose.override.yaml.example \\
+          docker/compose.override.yaml
 
      The instantiated file is gitignored.
 EOF
