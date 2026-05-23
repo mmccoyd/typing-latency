@@ -1,22 +1,67 @@
-# Developer Setup
+# Developer setup
 
-## Recommended: dev container via docker compose
+How you work with this project depends on how deep your change goes,
+from a few lines edited in the browser to full AI-assisted development
+inside the container. Pick the path that matches your change.
 
-The dev container ships the full environment — compiler toolchain,
-Python deps, PlatformIO, firewall, and git hooks. Start it from the
-host with the `./tlt` wrapper around `docker compose`:
+## Simple edits with the GitHub web interface
+
+The lightest path, with nothing to install.
+It fits the most common change:
+configuring the firmware for one of the 100+ microcontroller boards
+that can be used,
+but that isn't provided as prebuilt firmware.
+You fork the repo,
+edit two template blocks through the GitHub web editor,
+and let continuous integration build a firmware image to flash.
+
+The blocks to copy and edit are the `[env:my_<board>]` board
+environment in `tlt_firmware/platformio.ini` and the matching
+`ARDUINO_<BOARD>` pin block in
+`tlt_firmware/lib/tlt_common/src/config.h`.
+
+> **TODO (after this branch):** step-by-step — fork, edit the two
+> template blocks, then download and flash the firmware image. This
+> path depends on the firmware CI build, in progress on another
+> branch. The detailed board walkthrough lives in the build docs,
+> `docs/source/02_build/others.md`.
+
+## Simple edits with VS Code (no AI)
+
+A richer path for the same board configuration with a local
+build-and-flash loop, or for tweaking the Python graphing
+or the firmware refresh-rate options.
+It suits anyone comfortable with VS Code who'd rather work locally than
+in the browser. No AI agent and no container are involved.
+
+Clone the repo, open it on the host, and edit firmware or Python
+directly: PlatformIO handles firmware builds and uploads, and `uv`
+runs the Python utility. Activate the git hooks once after cloning —
+see [Manual setup (non-container)](#manual-setup-non-container).
+
+> **TODO (after this branch):** flesh out the firmware (PlatformIO
+> build and upload) and Python (`uv run`) loops, linking
+> `tlt_firmware/README.md` and the build docs.
+
+## Deep edits in the container with AI
+
+The full development environment, and the path for substantial work
+across firmware, the host utility, and the docs. Claude Code runs in a
+sandboxed container with the complete toolchain, an egress firewall,
+and read-only governance mounts that bound what the agent can change.
+In practice that's the maintainer, and the occasional brave soul.
+
+Start it from the host with the `./tlt` wrapper around `docker compose`:
 
 ```bash
 ./tlt up -d           # start the container detached
 ./tlt exec dev zsh    # enter the container
 ```
 
-Open the repo in your host editor (VS Code, Neovim, or any other)
-as a plain folder on the host filesystem. Edits cross via the
-`/workspace` bind mount; no editor server runs inside the
-container. See `docker/CONTAINER_USE.md` for the daily flow and
-the rationale behind keeping the host editor outside the
-container.
+The host editor opens `/workspace` as a plain folder over the bind
+mount; no editor server runs inside the container. See
+`docker/README.md` for the security posture and
+`docker/CONTAINER_USE.md` for the daily flow.
 
 ## Python in the terminal
 
@@ -49,9 +94,9 @@ uv run --group dev ty check src/   # Astral's Rust-based checker (fast)
 uv run --group dev mypy src/       # mypy strict mode (thorough)
 ```
 
-VS Code uses Pylance (pyright-based) for inline squiggles. `pyright` is not
+VS Code uses Pylance (pyright-based) for inline squiggles. `pyright` isn't
 installed as a separate CLI tool — the Python package requires Node.js which
-is not in the container. `ty` covers the same ground and is faster.
+isn't in the container. `ty` covers the same ground and is faster.
 
 ## Manual setup (non-container)
 
