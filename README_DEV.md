@@ -14,7 +14,7 @@ host with the `./tlt` wrapper around `docker compose`:
 Open the repo in your host editor (VS Code, Neovim, or any other)
 as a plain folder on the host filesystem. Edits cross via the
 `/workspace` bind mount; no editor server runs inside the
-container. See `dev_docs/container_use.md` for the daily flow and
+container. See `docker/CONTAINER_USE.md` for the daily flow and
 the rationale behind keeping the host editor outside the
 container.
 

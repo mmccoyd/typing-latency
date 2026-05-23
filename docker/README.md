@@ -126,7 +126,7 @@ The container runs through `docker compose`, entered from a host
 terminal via the `./tlt` wrapper at the repo root (`./tlt up -d`,
 `./tlt exec dev zsh`). The host editor — VSCode, Neovim, or
 otherwise — opens the project folder directly, with no server
-inside the container. See `dev_docs/container_use.md` for the full
+inside the container. See `docker/CONTAINER_USE.md` for the full
 daily flow.
 
 ## Companion notes or utility folder

@@ -17,7 +17,7 @@ This started as [Anthropic's default Node-based Claude Code devcontainer](https:
 - Python toolchain added: `uv` (package/venv manager), system `python3` as bootstrap
 - `git-delta` installed natively from GitHub releases (not npm)
 - Firewall (`init-firewall.sh`) restricts outbound network access to an allowlist
-- Lifecycle moved from VSCode Dev Containers to plain `docker compose`; `devcontainer.json` was removed so VSCode no longer offers "Reopen in Container." Daily entry is via the `tlt` wrapper at the repo root. See `dev_docs/container_use.md`.
+- Lifecycle moved from VSCode Dev Containers to plain `docker compose`; `devcontainer.json` was removed so VSCode no longer offers "Reopen in Container." Daily entry is via the `tlt` wrapper at the repo root. See `docker/CONTAINER_USE.md`.
 - Host Docker daemon moved from Docker Desktop to `rootful` `docker-ce`;
   the container's `dev` user shares `uid` 1000 with the host user,
   so bind mounts are writable from both sides without `idmap` or chown workarounds.

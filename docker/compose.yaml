@@ -21,7 +21,7 @@
 #   docker compose -f docker/compose.yaml up -d
 #   docker compose -f docker/compose.yaml exec dev zsh
 #
-# See dev_docs/container_use.md for the daily flow and the
+# See docker/CONTAINER_USE.md for the daily flow and the
 # rationale behind the host↔container channels.
 
 name: tlt

@@ -114,7 +114,7 @@ a plain folder over the bind mount, and no VS Code server runs in
 the container. Removing these entries also drops the
 `update.code.visualstudio.com` TTL-0 DNS flake that previously
 caused spurious firewall failures at container startup. See
-`dev_docs/container_use.md` for the decouple rationale.
+`docker/CONTAINER_USE.md` for the decouple rationale.
 
 Non-GitHub domains are resolved at startup via `dig` and added as /24
 CIDR blocks. The `allowed-domains` set uses `flags interval`, which
