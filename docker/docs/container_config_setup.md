@@ -1,4 +1,4 @@
-# Dev container config notes
+# Container configuration and setup
 
 This file documents the non-obvious settings in `compose.yaml`,
 its companion `compose.override.yaml.example`, and the
@@ -17,7 +17,7 @@ static constants in the `ARG` block at the top of the
 The pin set is a mix of host-parity pins
 (where a mismatch with the host caused real friction)
 and reproducibility pins (frozen for deterministic rebuilds).
-See `CLAUDE.md` for the broader stance.
+See `docker/CLAUDE.md` for the broader stance.
 
 Host-parity pins:
 
@@ -82,12 +82,12 @@ Four named volumes persist across container rebuilds:
 |--------|-------|---------|
 | `tlt-commandhistory` | `/commandhistory` | zsh history |
 | `tlt-claude-config` | `/home/dev/.claude` | Claude auth token and config |
-| `tlt-notes` | `/workspace-notes` | Working notes (default; swap to host bind via override — see `README.md`) |
-| `tlt-util` | `/workspace-util` | Utility code (default; swap to host bind via override — see `README.md`) |
+| `tlt-notes` | `/workspace-notes` | Working notes (default; swap to host bind via override — see `docker/README.md`) |
+| `tlt-util` | `/workspace-util` | Utility code (default; swap to host bind via override — see `docker/README.md`) |
 
 Volume names are stable — no per-build suffix — so volumes
 survive `compose down && up` and image rebuilds. Removing one
-requires an explicit `docker volume rm`. See `OAUTH_LOGIN.md`
+requires an explicit `docker volume rm`. See `docker/OAUTH_LOGIN.md`
 for what removing `tlt-claude-config` means for
 re-authentication.
 
@@ -120,19 +120,10 @@ is ever audited and confirmed to leave `docker/` alone.
 
 ## Companion notes — persistent setup
 
-`/workspace-notes` and `/workspace-util` default to the
-`tlt-notes` and `tlt-util` named volumes declared in
-`compose.yaml`. To bind them to host folders instead, create
-`docker/compose.override.yaml` (from the committed
-`.example` template) and supply the host paths via
-`TLT_NOTES_DIR` / `TLT_UTIL_DIR` — either exported in your
-shell or written into `docker/.env` (also from the
-`.example` template).
-
-Both instantiated files are gitignored, so there's no
-`skip-worktree` dance. The `./tlt` wrapper picks up the
-override automatically when either trigger is in place. See
-`README.md` in this directory for the full step-by-step.
+`/workspace-notes` and `/workspace-util` default to the `tlt-notes`
+and `tlt-util` named volumes and can be bound to host folders
+instead. See `docker/docs/notes_folder_setup.md` for the full
+walkthrough.
 
 ## Container environment
 
@@ -159,13 +150,9 @@ commits to carry your identity.
 ## Companion mount ownership
 
 `/workspace-notes` and `/workspace-util` are pre-created in the image
-owned by `dev:dev`,
-so a fresh named volume inherits that ownership on first mount
-and a bind mount works whenever the host directory's uid is 1000
-(the common case on Linux).
-No runtime root chown is needed.
-For the rare uid-mismatch case,
-see `docs/companion_mounts_perms.md`.
+owned by `dev:dev`, so a fresh named volume or a uid-1000 host bind
+(the common case on Linux) needs no runtime chown. See
+`docker/docs/companion_mounts_perms.md` for the rare uid-mismatch case.
 
 ## Lifecycle
 
@@ -173,7 +160,7 @@ see `docs/companion_mounts_perms.md`.
 `scripts/entrypoint.sh`, which runs three phases in order:
 
 - **Every start:** `sudo /usr/local/bin/init-firewall.sh`
-  rebuilds the nftables allowlist (see `FIREWALL.md`). Fatal
+  rebuilds the nftables allowlist (see `docker/FIREWALL.md`). Fatal
   on failure — the firewall's ERR trap leaves a deny-all
   ruleset before exiting non-zero, so "firewall broken"
   never means "firewall absent."

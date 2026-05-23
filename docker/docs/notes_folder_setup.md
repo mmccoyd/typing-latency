@@ -76,5 +76,5 @@ editable from the host):
 
 `./tlt` only stacks the override when either trigger above is in place,
 so a clean-room checkout (no `.env`, no shell env) keeps the named-volume
-default with no extra steps. See `../DEVCONTAINER.md` for the underlying
-compose plumbing.
+default with no extra steps. See `docker/docs/container_config_setup.md`
+for the underlying compose plumbing.

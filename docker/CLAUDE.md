@@ -33,7 +33,7 @@ git is built from source at the host's pinned version
 to avoid bind-mount index divergence),
 and the rest are reproducibility pins frozen for deterministic rebuilds.
 The full pin set lives in the `ARG` block at the top of the `Dockerfile`,
-with parity reasons enumerated in `DEVCONTAINER.md`.
+with parity reasons enumerated in `docs/container_config_setup.md`.
 
 ## Claude Code versioning
 
@@ -66,7 +66,7 @@ these docs need updating and suggest the change:
 | Doc | Describes |
 |-----|-----------|
 | `README.md` | developer orientation — workspace layout, notes folder setup |
-| `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
+| `docs/container_config_setup.md` | `compose.yaml` / Dockerfile config reference |
 | `FIREWALL.md` | `init-firewall.sh` rules, domain allowlist, start up sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | design rationale vs. Anthropic upstream |
 | `OAUTH_LOGIN.md` | Claude Code OAuth login flow and token persistence |

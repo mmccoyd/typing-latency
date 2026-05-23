@@ -142,7 +142,7 @@ host — see `docs/notes_folder_setup.md`.
 |------|-----------|
 | `README.md` | This file — developer orientation |
 | `CLAUDE.md` | Dev environment overview for AI agents |
-| `DEVCONTAINER.md` | `compose.yaml` / Dockerfile config reference |
+| `docs/container_config_setup.md` | `compose.yaml` / Dockerfile config reference |
 | `FIREWALL.md` | Firewall rules, domain allowlist, startup sequence |
 | `docs/FIREWALL_HARDENING_WHY.md` | Design rationale vs. Anthropic upstream |
 | `docs/companion_mounts_perms.md` | Companion mount ownership (uid) and the chown fallback |
