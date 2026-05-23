@@ -76,7 +76,7 @@ RUN groupadd --gid 1000 dev && \
 # image directory's contents and metadata into an empty volume. This
 # removes the need for a runtime root chown on the released-default
 # config. Bind-mount setups still rely on the host directory's uid
-# matching dev (uid 1000) — see docs/COMPANION_MOUNTS_PERMS.md for the
+# matching dev (uid 1000) — see docs/companion_mounts_perms.md for the
 # rare mismatch case and a manual fallback recipe.
 RUN mkdir -p /workspace-notes /workspace-util && \
   chown dev:dev /workspace-notes /workspace-util

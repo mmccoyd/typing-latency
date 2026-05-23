@@ -117,6 +117,7 @@ validates it, and presents it for approval.
 ### `CLAUDE.md`, `AGENTS.md`, `.claude/settings.x`
 
 Guard `CLAUDE.md` and `AGENTS.md` wherever they occur.
+We don't use `AGENTS.md`, but guard its creation.
 
 -   `CLAUDE.md`, `AGENTS.md`
 

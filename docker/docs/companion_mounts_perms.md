@@ -71,7 +71,7 @@ Then either export `TLT_NOTES_DIR` and `TLT_UTIL_DIR` in
 your shell, or write them into `docker/.env`
 (template at `.env.example`).
 Both instantiated files are gitignored.
-See `docker/README.md` for the full step-by-step.
+See `docker/docs/notes_folder_setup.md` for the full step-by-step.
 
 When the override is active, Docker mounts the host
 directory's contents directly,

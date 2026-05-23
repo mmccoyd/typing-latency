@@ -165,7 +165,7 @@ and a bind mount works whenever the host directory's uid is 1000
 (the common case on Linux).
 No runtime root chown is needed.
 For the rare uid-mismatch case,
-see `docs/COMPANION_MOUNTS_PERMS.md`.
+see `docs/companion_mounts_perms.md`.
 
 ## Lifecycle
 
