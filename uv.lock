@@ -1274,7 +1274,7 @@ requires-dist = [
     { name = "pyserial-asyncio", specifier = ">=0.6" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "tlt-protocol", editable = "tlt_protocol" },
-    { name = "typer", specifier = ">=0.21.0" },
+    { name = "typer", specifier = ">=0.25.1" },
     { name = "vl-convert-python", specifier = ">=1.8.0" },
 ]
 
