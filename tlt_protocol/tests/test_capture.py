@@ -74,8 +74,7 @@ CAPTURE_FILES = (
 if not CAPTURE_FILES:
     pytestmark = pytest.mark.skip(
         reason=(
-            f'No captures in {CAPTURES_DIR}; '
-            f'set TLT_CAPTURES_DIR to override.'
+            f'No captures in {CAPTURES_DIR}; set TLT_CAPTURES_DIR to override.'
         ),
     )
 
@@ -103,7 +102,5 @@ def test_capture_validates(validator, cap_path: Path) -> None:
             continue
         errors = validator.validate(doc)
         if errors:
-            failures.append(
-                f'doc[{idx}] type={doc_type}: ' + '; '.join(errors)
-            )
+            failures.append(f'doc[{idx}] type={doc_type}: ' + '; '.join(errors))
     assert not failures, '\n'.join(failures)

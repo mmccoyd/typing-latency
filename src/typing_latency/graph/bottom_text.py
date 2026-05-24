@@ -98,7 +98,9 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     # Data: line 4
     uptime = _format_uptime(static['uptime']) if static is not None else '---'
     cores = (
-        f'{static["cpu_count_logical"] or "---"}' if static is not None else '---'
+        f'{static["cpu_count_logical"] or "---"}'
+        if static is not None
+        else '---'
     )
     cpu_ghz = (
         f'@ {dynamic["cpu_freq"]["max"] / 1000.0:.1f} GHz' if dynamic else '---'
