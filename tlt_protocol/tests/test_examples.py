@@ -15,10 +15,11 @@ failure rather than being quietly filtered.
 # SPDX-License-Identifier: MIT
 
 import json
+from pathlib import Path
 
 import pytest
 
-from tlt_protocol import SCHEMA_DIR, build_stream_validator
+from tlt_protocol import SCHEMA_DIR, StreamValidator, build_stream_validator
 
 # Discover examples at collection time so pytest reports one
 # parametrized case per file; a regression points at the exact
@@ -30,13 +31,13 @@ EXAMPLES = sorted(
 
 
 @pytest.fixture(scope='module')
-def validator():
+def validator() -> StreamValidator:
     """Build the shared validator once per test module."""
     return build_stream_validator()
 
 
 @pytest.mark.parametrize('path', EXAMPLES, ids=lambda p: p.name)
-def test_example_validates(validator, path) -> None:
+def test_example_validates(validator: StreamValidator, path: Path) -> None:
     """Each example doc passes schema, invariants, and the stream oneOf."""
     doc = json.loads(path.read_text())
     errors = validator.validate(doc)

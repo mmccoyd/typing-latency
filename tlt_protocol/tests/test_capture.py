@@ -25,7 +25,7 @@ from typing import Any
 
 import pytest
 
-from tlt_protocol import build_stream_validator
+from tlt_protocol import StreamValidator, build_stream_validator
 
 # Default points at the maintainer's notes-repo mount; override
 # via TLT_CAPTURES_DIR to redirect for a contributor or CI.
@@ -80,13 +80,13 @@ if not CAPTURE_FILES:
 
 
 @pytest.fixture(scope='module')
-def validator():
+def validator() -> StreamValidator:
     """Build the shared validator once per test module."""
     return build_stream_validator()
 
 
 @pytest.mark.parametrize('cap_path', CAPTURE_FILES, ids=lambda p: p.name)
-def test_capture_validates(validator, cap_path: Path) -> None:
+def test_capture_validates(validator: StreamValidator, cap_path: Path) -> None:
     """Each recognized doc in the capture passes validation.
 
     Failure messages name the doc index and the validator's error
