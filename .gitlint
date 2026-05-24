@@ -13,4 +13,4 @@ line-length=72
 
 # Restrict to the prefixes the project uses; reject anything else.
 [contrib-title-conventional-commits]
-types=fix,feat,chore,docs,refactor,style,test,perf
+types=fix,feat,chore,docs,refactor,style,test,perf,ci
