@@ -73,9 +73,7 @@ class Trial:
         bright = util.rolling_mean(
             np.array(doc['bright_samples'], dtype=np.int16)
         )
-        mad = pa.array(
-            np.array(doc['mad_samples'], dtype=np.int16), pa.int16()
-        )
+        mad = pa.array(np.array(doc['mad_samples'], dtype=np.int16), pa.int16())
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
         sub_interval = pa.array(

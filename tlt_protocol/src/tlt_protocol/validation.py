@@ -105,8 +105,6 @@ def build_stream_validator() -> StreamValidator:
         for name, schema in message_schemas.items()
     }
     # Stream validator: top-level oneOf gating across all message types
-    stream_schema = json.loads(
-        (SCHEMA_DIR / 'stream.schema.json').read_text()
-    )
+    stream_schema = json.loads((SCHEMA_DIR / 'stream.schema.json').read_text())
     stream = Draft202012Validator(stream_schema, registry=registry)
     return StreamValidator(per_type, stream)
