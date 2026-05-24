@@ -203,7 +203,7 @@ suppress-none-returning = true
 
 [tool.ruff.lint.per-file-ignores]
 # Suppress some warnings in test case code
-"tests/**" = [
+"**/tests/**" = [
     "D",  # no docstring
     "T201", # print
     "S101", # assert
