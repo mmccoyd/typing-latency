@@ -93,7 +93,7 @@ apt-get update
 apt-get install -y --no-install-recommends \
   curl wget ca-certificates less git-absorb procps sudo tzdata locales \
   zsh fzf man-db unzip gnupg2 jq ranger \
-  nano vim ripgrep fd-find gh
+  nano vim ripgrep fd-find
 
 # Shell linting — shellcheck is a static analyzer for sh/bash scripts.
 # Picked up automatically by the VS Code timonwong.shellcheck extension and

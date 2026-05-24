@@ -79,7 +79,7 @@ these docs need updating and suggest the change:
 | Shell | zsh, fzf, ripgrep, fd, ranger |
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
-| Git | git, gh, git-delta, git-absorb, gitlint (commit-msg hook) |
+| Git | git, git-delta, git-absorb, gitlint (commit-msg hook) |
 | Docs | vale, harper-ls, ltex-ls-plus (prose linters) |
 | Shell + Dockerfile linting | shellcheck, shfmt, hadolint (pre-commit + Claude PostToolUse hooks) |
 | Editor | vim (default), Neovim (light-duty in-container; host VSCode/Neovim edits via the bind mount) |

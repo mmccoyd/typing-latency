@@ -92,7 +92,7 @@ filtering is a likely future evolution.
 
 - **C++ toolchain:** clang, clangd, cmake, ninja, gdb, lldb, valgrind, ccache, PlatformIO
 - **Python toolchain:** uv (package/venv manager), Python 3.14+
-- **Git:** git, gh, git-delta (side-by-side diffs), commit hooks
+- **Git:** git, git-delta (side-by-side diffs), commit hooks
 - **Shell:** zsh, fzf, ripgrep, fd
 - **Network:** nftables firewall with allowlist only egress
 - **Claude Code:** preinstalled, auto-update off (rebuild to update)
