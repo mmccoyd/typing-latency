@@ -1,18 +1,51 @@
-# Smoke-test build: compile the default board on every push, PR, or
-# manual dispatch. No board matrix and no release publishing yet.
+# Smoke build: discover the env set, then compile each board on every
+# push, PR, or manual dispatch. Matrix over default_envs plus any my_*.
 ---
 name: PlatformIO CI
 
-# Smoke on every push and PR; workflow_dispatch allows a manual re-run.
 on: [push, pull_request, workflow_dispatch]
 
 env:
-  # The PlatformIO project lives in tlt_firmware/ (renamed from firmware/).
   pio_root: ./tlt_firmware
 
 jobs:
-  smoke:
+  # Enumerate smoke envs (default_envs + my_*) and a shared build stamp.
+  # Standalone so a later release matrix can reuse it with another filter.
+  discover:
     runs-on: ubuntu-latest
+    outputs:
+      envs: ${{ steps.list.outputs.envs }}
+      stamp: ${{ steps.list.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # default_envs + any my_* env, emitted as a JSON array for the matrix.
+      - id: list
+        name: List smoke envs + build stamp
+        run: |
+          echo "stamp=$(date -u +%Y-%m-%d-%H%M%SZ)" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import configparser, json, os
+          cfg = configparser.ConfigParser(interpolation=None)
+          cfg.read(os.path.join("${{ env.pio_root }}", "platformio.ini"))
+          # Default env(s) from [platformio]; may be comma/space separated.
+          default = []
+          if cfg.has_option("platformio", "default_envs"):
+              default = cfg.get("platformio", "default_envs").replace(",", " ").split()
+          # All [env:NAME] sections, minus the env: prefix.
+          envs = [s[4:] for s in cfg.sections() if s.startswith("env:")]
+          # Smoke set: the default env(s) plus any my_* env.
+          smoke = sorted({e for e in envs if e in default or e.startswith("my_")})
+          print("envs=" + json.dumps(smoke))
+          PY
+
+  smoke:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false   # one board failing shouldn't cancel the others
+      matrix:
+        env: ${{ fromJSON(needs.discover.outputs.envs) }}
     steps:
       - uses: actions/checkout@v6
 
@@ -32,14 +65,23 @@ jobs:
       - name: Install PlatformIO Core
         run: pip install --upgrade platformio
 
-      # No -e: builds only default_envs (pimoroni_tiny2040). pico-core
-      # emits the .uf2 directly, so no uf2conv conversion step is needed.
-      - name: Build default firmware
-        run: pio run --project-dir ${{ env.pio_root }}
+      # pico-core emits the .uf2 directly; build just this matrix env.
+      - name: Build ${{ matrix.env }}
+        run: pio run --project-dir ${{ env.pio_root }} -e ${{ matrix.env }}
 
-      # Publish the default board's ready-to-flash .uf2 to the run.
+      # Self-describing asset: tlt-<env>-<UTC stamp>.uf2 (shared run stamp).
+      - name: Name the artifact
+        id: name
+        run: |
+          src=${{ env.pio_root }}/.pio/build/${{ matrix.env }}/firmware.uf2
+          dst=tlt-${{ matrix.env }}-${{ needs.discover.outputs.stamp }}.uf2
+          cp "$src" "$dst"
+          echo "path=$dst" >> "$GITHUB_OUTPUT"
+
+      # archive: false serves the raw .uf2 (browser download isn't zipped).
       - name: Upload firmware artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: tlt-firmware-default
-          path: ${{ env.pio_root }}/.pio/build/*/firmware.uf2
+          name: tlt-${{ matrix.env }}
+          path: ${{ steps.name.outputs.path }}
+          archive: false
