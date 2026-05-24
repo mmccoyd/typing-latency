@@ -28,6 +28,7 @@
 /// Alias for pin numbers.
 using Pin = int;
 
+// Default board, with provided firmware
 #ifdef ARDUINO_PIMORONI_TINY2040
 constexpr auto kBoardName = "Pimoroni Tiny 2040";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
@@ -35,6 +36,31 @@ constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 #endif
+
+// === User custom board (my_foo_board)
+//
+// Custom board code constants
+//
+// ifdef guarded by an earlephilhower define matching
+// the specific board desired.
+//
+// Edit for your board details and pin use.
+//
+// Pairs with an environment to build from in
+// `tlt_firmware/platformio.ini`
+//
+// For more details, see
+// ReadTheDocs  typing-latency  /02_build/others.html
+//
+#ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
+constexpr auto kBoardName = "Pimoroni Tiny 2040";
+constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
+constexpr Pin kButtonMainPin = 4;
+constexpr Pin kButtonSecondPin = 6;
+constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
+#endif
+
+// Remaining boards with provided firmware
 
 #ifdef ARDUINO_PIMORONI_TINY2350
 constexpr auto kBoardName = "Pimoroni Tiny 2350";
