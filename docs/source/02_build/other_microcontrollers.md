@@ -9,7 +9,7 @@ and have a solid C++ framework in earlephilhower's
 ## Recommended
 
 To keep the tester accessible to those without soldering skills or gear,
-we've focused on common boards that allow a no-solder build.
+it focuses on common boards that allow a no-solder build.
 The tester has precompiled firmware for these boards,
 which range in price from \$4 to \$12:
 
@@ -44,12 +44,14 @@ SAMD21, SAMD51: These would need some library changes,
 and the RP2040 and RP2350 are generally more capable.
 
 STM32: Many of these would be well suited with firmware changes,
-but we haven't looked at them.
+but haven't been looked.
 
 ESP32: These weren't examined, as they seem unnecessary for USB latency.
 
-nRF52: We looked at one briefly for Bluetooth,
-but have focused on the Raspberry Pi microcontrollers.
+nRF52: These would likely work well with effort,
+and testing Bluetooth would be nice.
+But the Raspberry Pi microcontrollers better support the
+simpler wired testing use case.
 
 Teensy: The [Teensy 4.0](https://www.pjrc.com/store/teensy40.html)
 is a very fast microcontroller which supports High Speed USB 2.0

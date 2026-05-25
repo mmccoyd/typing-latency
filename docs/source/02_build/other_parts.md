@@ -16,9 +16,10 @@ short of needing expert-level sensor performance.
 A cylindrical sensor that heat-shrink tubing fits over makes
     creating the light shield much easier.
 
-We've used the HW5P-1 photo-transistor with a 2 μs rise and fall time.
-It has a nice response time, but any sub millisecond response
-would likely work fine, it does add a small amount to the latency.
+We've used the HW5P-1 phototransistor with a 2 μs rise and fall time.
+It has a nice response time,
+but any sub-millisecond response would likely work fine,
+though it does add a small amount to the latency.
 The faster photodiodes are much faster than needed.
 
 For the light shield,

@@ -2,6 +2,8 @@
 
 # XIAO RP2350 and RP2040
 
+<!-- vale Google.Headings = YES -->
+
 ```{image} /_static/building/xiao_2040_wired.jpeg
 :class: dark-light
 :width: 300px
@@ -76,5 +78,4 @@ and two columns free to its left.
 
 
 
-[Seeed Studio XIAO RP2350]: https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2350-Pre-Soldered-p-6336.html
 [PiHut XIAO RP2350]: https://thepihut.com/products/xiao-rp2350-raspberry-pi-rp2350?variant=53975452156289

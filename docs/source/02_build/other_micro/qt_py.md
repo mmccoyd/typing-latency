@@ -1,6 +1,6 @@
 <!-- vale Google.Headings = NO -->
 
-# QT Py 2040
+# QT Py RP2040
 
 <!-- vale Google.Headings = YES -->
 
@@ -17,7 +17,7 @@ The latter two don't matter for the latency tester,
 but are good for broader usability.
 
 For embedded development,
-the QT Py 2040 doesn't provide access to the SWD pins
+the QT Py RP2040 doesn't provide access to the SWD pins
 on the processor.
 
 

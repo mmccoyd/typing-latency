@@ -16,7 +16,7 @@ This build uses the [Pimoroni Tiny 2350] for its
 buttons, size, low noise power supply, and no-solder availability.
 For other options, see <project:other_microcontrollers.md>.
 
-Most visible-light photo transistors should work fine.
+Most any visible-light phototransistor should work fine.
 A cylindrical one is handy when fitting the light shield around it.
 
 Adafruit stocks all the below parts except for the
@@ -36,7 +36,7 @@ The core parts
 | Part              | Type                           | Num | Cost | Shop                    |
 | ---               | ---                            | ---:| ---: | ---                     |
 | Light shield      | Heat shrink 1/4" (optionally also 3/16", 3/32") |   1 |  \$5 | [Adafruit: pack][Adafruit: heat shrink] |
-| Light sensor      | Photo transistor               |   1 |  \$1 | [Adafruit: sensor HW5P-1]       |
+| Light sensor      | Phototransistor                |   1 |  \$1 | [Adafruit: sensor HW5P-1]       |
 | Resistor          | 47 kΩ                          |   1 |  \$1 | [Adafruit][Adafruit: resistor] |
 | Microcontroller   | Pimoroni Tiny 2350             |   1 | \$11 | [Adafruit][Adafruit: Tiny 2350], [Pimoroni][Pimoroni Tiny 2350], [PiShop]|
 |                   |                                |     | \$18 | Total pretax and ship  |

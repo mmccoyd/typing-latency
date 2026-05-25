@@ -58,7 +58,6 @@ power (red), signal (green), and ground (black).
    wire_breadboard
    firmware
 
-Alternatives
 
 .. toctree::
    :maxdepth: 2
@@ -67,4 +66,4 @@ Alternatives
    other_parts
    other_microcontrollers
    other_micro/index
-   others.md
+   others

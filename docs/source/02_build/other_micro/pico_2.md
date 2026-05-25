@@ -9,11 +9,11 @@
 
 The [Raspberry Pi Pico 2] is a larger board
 with a micro-USB connector.
-Their buck boost switching power supply (RT6150B-33GQW)
+Its buck-boost switching power supply (RT6150B-33GQW)
 is more efficient, but creates more signal noise.
 
 For embedded development,
-the Pico 2 has through-hole pins to add a debug SDW header.
+the Pico 2 has through-hole pins to add a debug SWD header.
 
 ## Board specs and pinout
 
@@ -31,9 +31,9 @@ On the left side, the buttons go between:
 The wires and rows on the right connect:
 
 -   Power 3.3 volts (row 5) to
-    row 27 for the plug and wire to the photo transistor power lead (long).
+    row 27 for the plug and wire to the phototransistor power lead (long).
 -   Row 26 joins:
-    -   The plug and wire from the photo transistor return lead (short),
+    -   The plug and wire from the phototransistor return lead (short),
     -   To the analog input `ADC1` (row 9), and
     -   One end of the resistor.
 -   Row 22 links the other end of the resistor to the ADC specific ground

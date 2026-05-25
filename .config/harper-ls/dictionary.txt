@@ -50,6 +50,7 @@ Py
 PyData
 Pylance
 QTPy
+Qwiic
 RP2040
 RP2350
 SAMD21

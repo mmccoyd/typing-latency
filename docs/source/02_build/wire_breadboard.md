@@ -22,8 +22,8 @@ and putting the third button on the left creates a tighter layout.
 ## Schematic
 
 ```{figure} /_static/tlt_schematic.svg
- :class: dark-light
- :width: 100%
- :alt: The schematic shows the light sensor and resistor on the left, the microcontroller in the center, and the buttons on the right.
+:class: dark-light
+:width: 100%
+:alt: The schematic shows the light sensor and resistor on the left, the microcontroller in the center, and the buttons on the right.
 ```
 

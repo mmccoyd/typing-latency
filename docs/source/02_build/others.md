@@ -266,7 +266,7 @@ for those pins to fill in the sensor and button pin assignment lines
 for your board.
 
 For example,
-if, from looking at the Adafruit QT Py 2040
+if, from looking at the Adafruit QT Py RP2040
 [pinout](https://learn.adafruit.com/adafruit-qt-py-2040/pinouts),
 you decided to use the same physical wiring plan as the XIAO boards,
 you would pick pins of

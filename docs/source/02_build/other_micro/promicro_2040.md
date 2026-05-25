@@ -11,25 +11,25 @@
 :alt: The breadboard fully wired.
 ```
 
-This [SparkFun
-]( https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html)
+This [SparkFun](
+https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html)
 board is popular with keyboard enthusiasts
 for creating real keyboards to type on.
 It creates a nice clean sensor signal
 and appears to use an LDO linear power regulator.
 
-Similar ProMicro 2040 variants from other companies likely work
-just as well, but we've not tried them.
+Similar ProMicro footprint 2040 variants from other companies likely work
+just as well, but haven't been tested.
 
 For embedded development,
-the Pro Micro RP2040 has solder pads on the back for debug SDW wires.
+the Pro Micro RP2040 has solder pads on the back for debug SWD wires.
 
 ## Board specs and pinout
 
--   [Guide
-](https://learn.sparkfun.com/tutorials/pro-micro-rp2040-hookup-guide)
--   [Pinout
-](https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf)
+-   [Guide](
+https://learn.sparkfun.com/tutorials/pro-micro-rp2040-hookup-guide)
+-   [Pinout](
+https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf)
 
 ## Wiring
 

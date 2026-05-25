@@ -76,3 +76,5 @@ rootful
 init
 Rootful
 Podman
+STEMMA
+Qwiic
