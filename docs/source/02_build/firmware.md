@@ -1,20 +1,18 @@
 # Flash firmware
 
-## Download release files
+## Download firmware `.uf2` file
 
-Download the latest release files from
-[GitHub release](https://github.com/mmccoyd/typing-latency-tester/releases)
-and uncompress the release archive.
-
-The download contains firmware files for several microcontroller boards.
-Select the file named for your board.
+From the Assets of the latest stable or preview
+[GitHub release](https://github.com/mmccoyd/typing-latency/releases),
+download the `.uf2` file named for your microcontroller board.
 
 ## Drag the `.uf2` file onto the device
 
 -   Put the microcontroller into boot mode by
     holding down the `BOOTSEL` button on the microcontroller board
     while plugging it into the computer, and then releasing the button.
--   A drive with the board name should appear on your computer with a virtual filesystem.
+-   A drive named `RPI-RP2` (on RP2040 boards) or `RP2350` (on RP2350 boards)
+    should appear on your computer with a small virtual filesystem.
 -   Drag the firmware `.uf2` file onto that drive.
 -   The microcontroller should then reboot automatically, removing that drive.
 -   The tester should then be ready for use.
