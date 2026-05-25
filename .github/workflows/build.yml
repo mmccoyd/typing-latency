@@ -1,27 +1,34 @@
-# Smoke build: discover the env set, then compile each board on every
-# push, PR, or manual dispatch. Matrix over default_envs plus any my_*.
+# Build firmware in two modes from one workflow. A branch push or PR runs the
+# smoke matrix (default_envs + my_*); a v* tag or manual dispatch runs the
+# release matrix (every prebuilt board). A tag push also publishes a draft
+# GitHub Release with the .uf2s, a debug-symbols zip, and a checksum manifest.
 ---
 name: PlatformIO CI
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 env:
   pio_root: ./tlt_firmware
 
 jobs:
-  # Enumerate smoke envs (default_envs + my_*) and a shared build stamp.
-  # Standalone so a later release matrix can reuse it with another filter.
+  # Enumerate both env sets and a shared build stamp in one place, so the
+  # smoke and release matrices read a single consistent view of the .ini.
   discover:
     runs-on: ubuntu-latest
     outputs:
-      envs: ${{ steps.list.outputs.envs }}
+      smoke_envs: ${{ steps.list.outputs.smoke_envs }}
+      release_envs: ${{ steps.list.outputs.release_envs }}
       stamp: ${{ steps.list.outputs.stamp }}
     steps:
       - uses: actions/checkout@v6
 
-      # default_envs + any my_* env, emitted as a JSON array for the matrix.
       - id: list
-        name: List smoke envs + build stamp
+        name: List env sets + build stamp
         run: |
           echo "stamp=$(date -u +%Y-%m-%d-%H%M%SZ)" >> "$GITHUB_OUTPUT"
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
@@ -36,21 +43,31 @@ jobs:
           envs = [s[4:] for s in cfg.sections() if s.startswith("env:")]
           # Smoke set: the default env(s) plus any my_* env.
           smoke = sorted({e for e in envs if e in default or e.startswith("my_")})
-          print("envs=" + json.dumps(smoke))
+          # Release set: every prebuilt board. Drop debug, native, base, my_*.
+          def prebuilt(e):
+              return not (e.endswith("-debug") or e.startswith("native_")
+                          or e.endswith("_common") or e.startswith("my_"))
+          release = sorted(e for e in envs if prebuilt(e))
+          print("smoke_envs=" + json.dumps(smoke))
+          print("release_envs=" + json.dumps(release))
           PY
 
+  # Smoke build for ordinary branch pushes and PRs; skipped on a tag or
+  # dispatch, which take the release path instead.
   smoke:
     needs: discover
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false   # one board failing shouldn't cancel the others
       matrix:
-        env: ${{ fromJSON(needs.discover.outputs.envs) }}
+        env: ${{ fromJSON(needs.discover.outputs.smoke_envs) }}
     steps:
       - uses: actions/checkout@v6
 
-      # Reuse the PlatformIO toolchain and pip wheels across runs so the
-      # pico-core platform isn't re-downloaded on every build.
+      # Reuse the PlatformIO toolchain and pip wheels across runs.
       - uses: actions/cache@v5
         with:
           path: |
@@ -65,11 +82,10 @@ jobs:
       - name: Install PlatformIO Core
         run: pip install --upgrade platformio
 
-      # pico-core emits the .uf2 directly; build just this matrix env.
       - name: Build ${{ matrix.env }}
         run: pio run --project-dir ${{ env.pio_root }} -e ${{ matrix.env }}
 
-      # Self-describing asset: tlt-<env>-<UTC stamp>.uf2 (shared run stamp).
+      # Self-describing asset: tlt-<env>-<UTC stamp>.uf2, shared run stamp.
       - name: Name the artifact
         id: name
         run: |
@@ -85,3 +101,103 @@ jobs:
           name: tlt-${{ matrix.env }}
           path: ${{ steps.name.outputs.path }}
           archive: false
+
+  # Release build: every prebuilt board, on a v* tag or manual dispatch.
+  # Emits a .uf2 plus renamed .bin/.elf per board for publish to gather.
+  release:
+    needs: discover
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.discover.outputs.release_envs) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11" # for PIO core
+
+      - name: Install PlatformIO Core
+        run: pip install --upgrade platformio
+
+      # Same build as smoke; the .elf already carries -Os debug symbols.
+      - name: Build ${{ matrix.env }}
+        run: pio run --project-dir ${{ env.pio_root }} -e ${{ matrix.env }}
+
+      # Version names the assets: the tag for a release, the stamp on dispatch.
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ "${GITHUB_REF}" != "${GITHUB_REF#refs/tags/}" ]; then
+            echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ needs.discover.outputs.stamp }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # End-user .uf2 named tlt-<env>-<version>.uf2; the .bin/.elf pair is
+      # renamed per board so files don't collide when publish merges legs.
+      - name: Stage release files
+        run: |
+          build=${{ env.pio_root }}/.pio/build/${{ matrix.env }}
+          ver=${{ steps.ver.outputs.version }}
+          cp "$build/firmware.uf2" "tlt-${{ matrix.env }}-${ver}.uf2"
+          cp "$build/firmware.bin" "${{ matrix.env }}.bin"
+          cp "$build/firmware.elf" "${{ matrix.env }}.elf"
+
+      # Pass this board's files to publish; default (zipped) upload is fine
+      # since publish downloads and re-attaches them, not a browser grab.
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.env }}
+          path: |
+            tlt-${{ matrix.env }}-*.uf2
+            ${{ matrix.env }}.bin
+            ${{ matrix.env }}.elf
+
+  # Publish a draft Release on a v* tag: gather every board's files, fold the
+  # debug pairs into one zip, write a checksum manifest, and attach the lot.
+  # Draft so the maintainer writes the notes and reviews before publishing.
+  publish:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the Release and upload its assets
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      # One debug-symbols zip keeps the Release page uncluttered, then a
+      # single SHA256SUMS over everything that ships.
+      - name: Bundle symbols + checksums
+        working-directory: dist
+        run: |
+          ver=${GITHUB_REF#refs/tags/}
+          zip "debug-symbols-${ver}.zip" *.bin *.elf
+          rm -- *.bin *.elf
+          sha256sum tlt-*.uf2 debug-symbols-*.zip > SHA256SUMS
+
+      - name: Publish draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true   # maintainer reviews + writes notes before publishing
+          files: |
+            dist/tlt-*.uf2
+            dist/debug-symbols-*.zip
+            dist/SHA256SUMS
