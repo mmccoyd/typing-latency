@@ -110,6 +110,13 @@ jobs:
       startsWith(github.ref, 'refs/tags/v') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # Attestation permissions, disabled with the Attest step below:
+    # build-provenance isn't available for user-owned private repos
+    # (it fails to persist). Re-enable both when the repo goes public.
+    # permissions:
+    #   id-token: write       # OIDC token the attestation is minted against
+    #   attestations: write   # write the build-provenance attestation
+    #   contents: read        # checkout the source
     strategy:
       fail-fast: false
       matrix:
@@ -154,6 +161,16 @@ jobs:
           cp "$build/firmware.uf2" "tlt-${{ matrix.env }}-${ver}.uf2"
           cp "$build/firmware.bin" "${{ matrix.env }}.bin"
           cp "$build/firmware.elf" "${{ matrix.env }}.elf"
+
+      # Build-provenance attestation, disabled: GitHub doesn't offer it for
+      # user-owned private repos (the step fails to persist). Re-enable this
+      # and the release job's permissions block when the repo goes public.
+      # Verify a published .uf2 with:
+      #   gh attestation verify <file> --repo mmccoyd/typing-latency
+      # - name: Attest build provenance
+      #   uses: actions/attest-build-provenance@v4
+      #   with:
+      #     subject-path: tlt-${{ matrix.env }}-*.uf2
 
       # Pass this board's files to publish; default (zipped) upload is fine
       # since publish downloads and re-attaches them, not a browser grab.
