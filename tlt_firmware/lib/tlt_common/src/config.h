@@ -29,8 +29,8 @@
 using Pin = int;
 
 // Default board, with provided firmware
-#ifdef ARDUINO_PIMORONI_TINY2040
-constexpr auto kBoardName = "Pimoroni Tiny 2040";
+#ifdef ARDUINO_PIMORONI_TINY2350
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
@@ -50,10 +50,10 @@ constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 // `tlt_firmware/platformio.ini`
 //
 // For more details, see
-// ReadTheDocs  typing-latency  /02_build/others.html
+// typing-latency.ReadTheDocs.io | Build | Adapting to other boards
 //
 #ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
-constexpr auto kBoardName = "Pimoroni Tiny 2040";
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
@@ -62,8 +62,8 @@ constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 
 // Remaining boards with provided firmware
 
-#ifdef ARDUINO_PIMORONI_TINY2350
-constexpr auto kBoardName = "Pimoroni Tiny 2350";
+#ifdef ARDUINO_PIMORONI_TINY2040
+constexpr auto kBoardName = "Pimoroni Tiny 2040";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
@@ -101,7 +101,7 @@ constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
 constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
 constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
 constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                               // ARDUINO_SEED_XIAO_RP2040
+#endif                               // ARDUINO_SEEED_XIAO_RP2040
 
 #ifdef ARDUINO_SEEED_XIAO_RP2350
 constexpr auto kBoardName = "Seeed Studio XIAO RP2350";
@@ -109,7 +109,7 @@ constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
 constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
 constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
 constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                               // ARDUINO_SEED_XIAO_RP2350
+#endif                               // ARDUINO_SEEED_XIAO_RP2350
 
 // Native build, for testing on the native host computer.
 #ifndef ARDUINO

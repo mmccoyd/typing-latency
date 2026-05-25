@@ -41,8 +41,8 @@ lib/
 
 | PlatformIO env | Board |
 |---|---|
-| `pimoroni_tiny2040` | Pimoroni Tiny 2040 (default) |
-| `pimoroni_tiny2350` | Pimoroni Tiny 2350 |
+| `pimoroni_tiny2350` | Pimoroni Tiny 2350 (default) |
+| `pimoroni_tiny2040` | Pimoroni Tiny 2040 |
 | `rpipico2` | Raspberry Pi Pico 2 |
 | `seeed_xiao_rp2040` | Seeed Studio XIAO RP2040 |
 | `seeed_xiao_rp2350` | Seeed Studio XIAO RP2350 |
@@ -86,7 +86,7 @@ pio run -e native_test --target compiledb
 ## Commands
 
 ```bash
-# Build (default: pimoroni_tiny2040)
+# Build (default: pimoroni_tiny2350)
 pio run
 
 # Build for a specific board

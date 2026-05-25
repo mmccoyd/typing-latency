@@ -20,13 +20,13 @@ The file sections start out as:
 ; === User custom board: env template (my_foo_board)
 ; [env:my_foo_board]                   ; name as my_<something>
 ; extends = env:earlephilhower_common  ; leave as is
-; board = pimoroni_tiny2040-But-what-platformio-needs-for-your-board
+; board = pimoroni_tiny2350-But-what-platformio-needs-for-your-board
 ```
 
 ```C
 // === User custom board (my_foo_board)
 #ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
-constexpr auto kBoardName = "Pimoroni Tiny 2040";
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
@@ -118,7 +118,7 @@ In your fork's `platformio.ini` file is the template section you'll edit
 ;
 ; [env:my_foo_board]                   ; name as my_<something>
 ; extends = env:earlephilhower_common  ; leave as is
-; board = pimoroni_tiny2040-But-what-platformio-needs-for-your-board
+; board = pimoroni_tiny2350-But-what-platformio-needs-for-your-board
 
 ```
 
@@ -132,16 +132,16 @@ To do that:
 -   Click the pencil edit icon in the top right of the file view
     to edit this file in place.
 -   Paste an uncommented copy of the last three lines after it
--   Trim down the board name to just the `pimoroni_tiny2040` part.
+-   Trim down the board name to just the `pimoroni_tiny2350` part.
 
 ```ini
 ; [env:my_foo_board]                   ; name as my_<something>
 ; extends = env:earlephilhower_common  ; leave as is
-; board = pimoroni_tiny2040-But-what-platformio-needs-for-your-board
+; board = pimoroni_tiny2350-But-what-platformio-needs-for-your-board
 
 [env:my_foo_board]                   ; name as my_<something>
 extends = env:earlephilhower_common  ; leave as is
-board = pimoroni_tiny2040
+board = pimoroni_tiny2350
 
 ```
 
@@ -214,7 +214,7 @@ You need to edit that for your board and your wiring plan.
 // ... <description that mirrors the discussion here> ...
 //
 #ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
-constexpr auto kBoardName = "Pimoroni Tiny 2040";
+constexpr auto kBoardName = "Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
