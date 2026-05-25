@@ -47,7 +47,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
-    board_.Type("Not enough brightness separation between A and B: ");
+    board_.Type("Not enough AB brightness separation: ");
     baseline_.TypeShort(board_);
     board_.Type("\n");
     return tl::unexpected(false);
