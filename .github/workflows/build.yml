@@ -67,23 +67,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # Reuse the PlatformIO toolchain and pip wheels across runs.
-      - uses: actions/cache@v5
+      # Shared toolchain + build; see .github/actions/pio-build.
+      - name: Build firmware
+        uses: ./.github/actions/pio-build
         with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11" # for PIO core
-
-      - name: Install PlatformIO Core
-        run: pip install --upgrade platformio
-
-      - name: Build ${{ matrix.env }}
-        run: pio run --project-dir ${{ env.pio_root }} -e ${{ matrix.env }}
+          env: ${{ matrix.env }}
+          pio_root: ${{ env.pio_root }}
 
       # Self-describing asset: tlt-<env>-<UTC stamp>.uf2, shared run stamp.
       - name: Name the artifact
@@ -124,23 +113,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/cache@v5
+      # Same shared toolchain + build as smoke; the .elf carries -Os symbols.
+      - name: Build firmware
+        uses: ./.github/actions/pio-build
         with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11" # for PIO core
-
-      - name: Install PlatformIO Core
-        run: pip install --upgrade platformio
-
-      # Same build as smoke; the .elf already carries -Os debug symbols.
-      - name: Build ${{ matrix.env }}
-        run: pio run --project-dir ${{ env.pio_root }} -e ${{ matrix.env }}
+          env: ${{ matrix.env }}
+          pio_root: ${{ env.pio_root }}
 
       # Version names the assets: the tag for a release, the stamp on dispatch.
       - name: Resolve version

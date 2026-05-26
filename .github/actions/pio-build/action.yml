@@ -1,0 +1,37 @@
+# Build one PlatformIO env with the shared toolchain setup: restore the
+# pip + PlatformIO cache, install PlatformIO Core, and run the build.
+# Checkout stays in the calling job — a local action must already be on disk.
+name: PlatformIO build
+description: Cache, set up Python, install PlatformIO Core, and build one env.
+
+inputs:
+  env:
+    description: PlatformIO environment to build.
+    required: true
+  pio_root:
+    description: Path to the PlatformIO project directory.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Reuse the PlatformIO toolchain and pip wheels across runs.
+    - uses: actions/cache@v5
+      with:
+        path: |
+          ~/.cache/pip
+          ~/.platformio/.cache
+        key: ${{ runner.os }}-pio
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.11" # for PIO core
+
+    # Composite run steps must declare their shell.
+    - name: Install PlatformIO Core
+      shell: bash
+      run: pip install --upgrade platformio
+
+    - name: Build ${{ inputs.env }}
+      shell: bash
+      run: pio run --project-dir ${{ inputs.pio_root }} -e ${{ inputs.env }}
