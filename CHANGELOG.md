@@ -1,6 +1,91 @@
 # Changelog
 
-All notable changes to the Typing Latency Tester project.
+Notable changes to the Typing Latency Tester project.
+
+
+## [v0.1.0-alpha.8] — 2026-05-26
+
+The firmware-to-host JSON transport is a formal, versioned protocol.
+Users can build firmware from GitHub, and the Python graph utility shows
+live measurement feedback and has a more spec-tested core.
+
+### Added
+
+- **JSON protocol** with a published JSON Schema and an importable
+  `tlt-protocol` package, so downstream tools consume the stream on a stable
+  contract. Adds a `board_boot` message.
+- **Users can build firmware from GitHub**: a version tag builds the prebuilt
+  boards and stages a draft release; custom `my_*` boards build on every push.
+  A fork can download its own firmware without a local toolchain,
+  starting from the `my_foo_board` env template.
+- **Live status UI** in the host utility during latency measurement.
+- Backspace one and three typing patterns, for light to dark AB shift.
+
+### Changed
+
+- **Protocol messages reshaped**: a shared envelope (`data_format_version`,
+  `device_message_us`) now wraps every message, and `ab` adopts a less confusing
+  naming schema.
+- **Stream validation**: the host checks each message against the schema, from a
+  version-mismatch warning up to stopping the run.
+- User documentation improvements.
+- Default board is now the Pimoroni Tiny 2350.
+- The AI development environment moves to a bare rootful Docker container
+  instead of a host VSCode connected dev container to tighten security.
+- Library dependencies bumped to more recent versions.
+
+### Fixed
+
+- Duplicate graph output files are no longer overwritten.
+- `rolling_mean` corrected for the two-element case.
+- The firmware's typed median now matches the host's `np.median`.
+
+### AI use
+
+Built with the container's AI-assisted workflow,
+with pinned dependencies and bounded network egress for more confidence that
+the release was committed and built as intended.
+Now with a `/verify` test validation step gating commits before they're drafted.
+The AI environment was hardened further,
+including by disconnecting it from VSCode IPC.
+The protocol, host, and CI work were AI-drafted and human-reviewed.
+This release broadens the AI-use disclosure.
+
+
+## [v0.1.0-alpha.7] — 2026-05-11
+
+Development moves to AI-assisted in a VSCode dev container.
+Some measurement math is fixed and user documentation improved.
+
+### Added
+
+- **Documentation site** in Sphinx (Read the Docs) with a system 
+  operation overview diagram, board-neutral firmware and other-board
+  wiring guidance, and data-safety guidance up front.
+- Code and prose checkers: Pylance, ty, MyPy, gitlint, shellcheck, shfmt,
+  hadolint, Typos, Harper, CSpell, Vale, and LTeX.
+- Test: C++ test cases for sampling code.
+- Test: Initial fake-computer to check latency measurements on.
+- Move to **AI-assisted** VSCode dev container and tighten its security
+  and code setup.
+
+### Fixed
+
+- Timing is stored in microseconds rather than milliseconds.
+- `SampleArray` aligns on elapsed time, with an off-by-one corrected.
+- HID timestamps initialize to zero.
+- Python host-utility quality pass corrected bugs, graph-module imports,
+  and type errors.
+- User documentation grammar and spelling fixes.
+
+### AI use
+
+The first release built with substantial AI assistance.
+Alpha.6 was the last light-assist version.
+Much of the work in this phase was groundwork to do AI-assisted development
+safely: a pinned container with some network egress controls, commit-message
+gates, agent guidance and permission limits, and a review workflow.
+More of the changes and commits are AI-drafted with human-review.
 
 
 ## [v0.1.0-alpha.6] — 2026-03-18
