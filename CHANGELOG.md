@@ -12,19 +12,19 @@ The last version created with more limited AI assist.
 
 ### Added
 
-- **User documentation** for ReadTheDocs in Sphinx
+- **User documentation** in Sphinx (MyST, PyData theme) for future ReadTheDocs
 - **Graphing utility** for host shows latency histogram and brightness vs time.
   Based on JSON from microcontroller. Installable as a Python package.
-- **Refresh-rate sync**: first key queuing covers the monitor interval;
+- **Board support**: Adafruit QT Py RP2040; Raspberry Pi Pico 2, not Pico 2W
 - **Multi-pass sampling** with sub-intervals for reduced noise
 - **Button selectable monitor Hz** for assumed refresh rate
 - **Host load reporting** of load prior and CPU during
-- **HID timing**: reports queue and ack timestamps per A→B transition
-- **Strong types**: `Brightness`, `Milliseconds`, `Microseconds`,
-  `Pin`; chrono duration aliases with `_ms`/`_us` suffixes
-- **JSON data protocol** `post_end` message for host-side reporting
-- **JSON data protocol** version field; sub-interval and pass IDs in reports
+- **Strong types**: `Brightness`, `Pin`, chrono duration aliases with
+  `_ms`/`_us` suffixes
+- **Data transport as JSON** `post_end` message for host-side reporting
+- **Data transport as JSON** version field; sub-interval and pass IDs in reports
 - **Error handling**: adopted `tl::expected` instead of our hand rolled version
+- **Platform abstraction**: `TltPrint` replaces direct `Serial.print`
 - README, CONTRIBUTING, and issue templates
 - AI use disclosure
 
@@ -32,17 +32,18 @@ The last version created with more limited AI assist.
 
 - **C++17 Modernization** : `constexpr`, `[[nodiscard]]`, nested namespaces,
   digit separators, type templates
-- **JSON data format** field names changed to snake_case
-- Clearer class names:  `Baseline` not `Probe`, `KeySeq`  not `Keys` 
-     `RefreshDelay` not `DelayUntil`
+- **Refresh delay** avoids drift within the interval
+- JSON field names clarified
+- Clearer class names: `KeySeq` not `Keys`, `RefreshDelay` not `DelayUntil`
+- Outer library renamed `tlt_micro/` → `tlt_device/`
 - Report code moved into `report/` subdirectory
 - Board types `Key` sequences directly, not `Pattern`, reducing linkage
 - `Pattern` simplified to struct; `PatternList` uses vector construction
+- HID ack timestamp recorded sooner, within the callback
 
 ### Fixed
 
 - CDC flush before next typing cycle
-- Fixed elapsed time offset calculation to reduce drift
 
 ### AI use
 
@@ -58,23 +59,24 @@ which Opus generated the details of.
 
 Shifted to PlatformIO, dropping Arduino IDE support.
 Hardware dependencies abstracted and injected to ease testing.
-JSON data protocol. Library reorganization.
+JSON data transport. Library reorganization.
 
 ### Added
 
-- **PlatformIO build system** replacing the Arduino IDE
+- **PlatformIO build system** replacing and dropping the Arduino IDE.
 - **Native unit test** environment using GoogleTest
 - **CI**: Initial GitHub Actions workflow to build board's firmware
 - **Board support**: Pimoroni Tiny 2040/2350,
-  Adafruit QT Py RP2040, Seeed Studio XIAO 2040/2350,
-  Raspberry Pi Pico 2, with debug probe variants
-- **JSON data protocol** (v2) over USB CDC serial, replacing YAML —
-  message types: `pre_start`, `start`, `ab`, `end`, `post_end`,
-  `queuing test`
+  Seeed Studio XIAO 2040/2350,
+  Raspberry Pi Pico 2W, with Pi debug probe variants
+- **Data transport as JSON** over USB CDC serial, replacing YAML —
+  message types: `pre_start`, `start`, `ab`, `end`
+- **HID timing**: reports queue and ack timestamps per A→B transition
+- **Refresh-rate sync**: first key queuing covers the monitor interval
 - **Dependency injection**: injectable `Sensor`, `IKeyboard` interface,
   `BoardFake` for testing with fake clock
-- **Platform abstraction layer** (`pal/`): `TltPrint`, `Board`,
-  `RgbLed`, isolating Arduino/TinyUSB dependencies
+- **Platform abstraction layer** (`pal/`): `Board`, `RgbLed`,
+  isolating Arduino/TinyUSB dependencies
 - **Hardware metrics** reported as structured JSON over UART0
 - **Debug builds** with Pi Debug Probe (CMSIS-DAP)
 - License file and SPDX headers
@@ -82,12 +84,13 @@ JSON data protocol. Library reorganization.
 
 ### Changed
 
-- Arduino IDE dropped as a build platform
 - Firmware renamed from `typing_latency/` → `firmware/` → `tlt_firmware/`
-- Libraries reorganized into `tlt_common/`, `tlt_device/`, `tlt_native/`
+- Libraries reorganized into `tlt_common/`, `tlt_micro/`, `tlt_native/`
 - Keyboard merged into `Board`; sensor merged into `Board`
-- Logging moved to ArduinoLog; `TltPrint` replaces direct `Serial.print`
+- Logging moved to ArduinoLog
 - `Print&` used throughout for output destinations (CDC, UART)
+- JSON data format field names changed to snake_case
+- `Baseline` renamed from `Probe`
 - Arduino namespace references removed; `SerialTinyUSB` used directly
 
 ### Fixed
@@ -95,6 +98,7 @@ JSON data protocol. Library reorganization.
 - Static `keycode[]` for HID (was incorrectly local)
 - `snprintf` format specifier mismatches
 - TinyUSB flush before message sends
+- Elapsed time offset calculation corrected to reduce drift
 
 
 ## [v0.1.0-alpha.4] — 2025-11-17
