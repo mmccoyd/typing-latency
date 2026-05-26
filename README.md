@@ -1,4 +1,16 @@
-<image: use> <image: graphical report>
+<!-- Images of tester use and graph result.
+    Absolute URLs (raw.githubusercontent) used so they render on PyPI, not just GitHub.
+    -->
+<p align="center">
+  <img align="middle"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/laptop_use.png"
+       width="48%"
+       alt="Typing Latency Tester below a laptop screen, its light sensor over a line in the editor, plugged into the laptop over USB">
+  <img align="middle"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/test_4.png"
+       width="48%"
+       alt="Graphical report from the most recent test run">
+</p>
 
 The Typing Latency Tester measures how long it takes for
 a keypress leaving your keyboard to
