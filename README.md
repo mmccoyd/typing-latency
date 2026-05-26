@@ -1,32 +1,33 @@
 <image: use> <image: graphical report>
 
-
-This is the repository for the Typing Latency Tester,
-which measures how long it takes for
+The Typing Latency Tester measures how long it takes for
 a keypress leaving your keyboard to
 appear as a physical brightness change on screen in your editor.
 
 -   The [user documentation](
-    todo)
-    describes why, with what, and how in detail.
+    https://typing-latency.readthedocs.io)
+    describes why you might want it, what it does,
+    and how to build and use it.
+    The [Change Log](CHANGELOG.md) has its evolution details.
 -   The tester requires a light sensor and a small microcontroller.
 -   The microcontroller firmware creates a custom USB keyboard
     that types and deletes a few characters in your editor
     and then types a short summary report line.
-    The firmware is available in the release files
-    or can be built from the C++17 source in `tlt_firmware/`.
--   A graphical or log report can be created with the optional utility
+    Prebuilt firmware for a few boards is provided with the release
+    or can be built for many RP2040/RP2350 boards from the
+    C++17 source in `tlt_firmware/`.
+-   A graphical report can be created with the optional utility
     that listens to data from the microcontroller over a
     USB serial port.
-    The utility can be installed as a Python package
-    or run directly from the source in `src/typing_latency`.
+    The utility can be installed as a package
+    or run directly from the Python source in `src/typing_latency`.
 
 ## Project structure
 
 -   `/`: Tooling setup for the Python graph and log utility
 -   `docs/`: User documentation source
--   `src/`: Graphing and logging Python source
--   `tlt_firmware/`: Firmware C++ source as a PlatformIO project
+-   [`src/`](src/): Graphing and logging Python utility
+-   [`tlt_firmware/`](tlt_firmware/): Firmware C++ as a PlatformIO project
 
 ## AI use disclosure
 
@@ -57,14 +58,14 @@ GPT-5 mini assisted with:
 
 ### Current: Claude Code assistance and features
 
-We currently use Claude Code for small tasks, review,
-and phased small feature creation.
+We currently use Claude Code for phased feature creation, small tasks,
+and review.
 The use is co-development with strong human action, guidance, and review,
 not a setup for orchestrated multi-agent auto generation.
 
 ### Web AI search
 
-Web based AI search with Gemini 3 has helped throughout
+Web-based AI search with Gemini 3 has helped throughout
 with queries such as:
 "How to do X in Altair" or "What are current JSON parsing options."
 As have NotebookLM and Perplexity.
