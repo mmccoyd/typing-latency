@@ -57,7 +57,5 @@ which is a great first step to understanding and improving things.
    02_build/index
    04_use/index
    06_examples/index
-   10_customize/index
    20_background/index
-
 
