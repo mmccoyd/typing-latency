@@ -39,7 +39,9 @@ So they may require a high screen contrast, very exact and narrow sensor
 positioning, or large font.
 
 The pattern `space1` is the second one-character pattern,
-    and it works well with a block cursor.
+it works well with a block cursor.
+The `backspace1` pattern was introduced earlier
+and is the third one-character pattern.
 
 ```text
   █       cursor: before starting
@@ -56,6 +58,8 @@ If the on-screen situation is challenging,
 `Hash3` is the default pattern and with good screen contrast and font size
     can work well with any cursor.
 `Space3` is for the block cursor and adds spaces instead of hashes.
+`Backspace3` is generally the inverse of `Hash3`, it times removing
+three hash characters.
 
 ```text
 xx_       cursor: existing position before starting (with existing xx)
@@ -120,3 +124,9 @@ These are some recommendations.
             sensor:    ^
             ```
 
+Currently, the backspace patterns are just brightness inverses of the hash patterns.
+In the future, they will make it easier to detect that `A` has been returned to.
+That the sensor hasn't moved away from its starting position.
+But that detection isn't implemented yet.
+Detecting that you're back at something to delete is feasible.
+Detecting that you're at the same spot in the uniform background, isn't.

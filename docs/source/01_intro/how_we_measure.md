@@ -9,9 +9,9 @@ From
 the starting cursor location and text
 to
 (B) the new text and cursor location.
-An example of going from `A` to `B` would be using backspace to delete the '#'
+An example of going from `A` to `B` would be using backspace to remove the '#'
 in '#▏' to get to '▏'.
-It reports latencies in milliseconds,
+The tester reports latencies in milliseconds,
 as a meaningful resolution when discussing typing latency.
 Much courser misses nuance, and finer don't match the scale of typical values.
 
@@ -25,7 +25,7 @@ and the sensor location.
 Below,
 the line with `A` shows '#' at the sensor location
 and the text cursor '▏' next to it.
-The test deletes the '#' to reach `B`,
+The test removes the '#' to reach `B`,
 which shows just the cursor '▏' at the sensor location.
 
 ```text
@@ -37,8 +37,8 @@ In your editor or text field.
    Sensor location                            - Hopefully not moving.
 ```
 
-Deleting text is less intuitive than adding it from `A` to `B`,
-but typing might add or delete text.
+Removing text is less intuitive than adding it from `A` to `B`,
+but typing might add or remove text.
 
 The separate views of `A` and `B` below may help,
 and there are more examples of A-to-B patterns
@@ -85,8 +85,8 @@ To measure the `A` to `B` latency, the tester first
 returns the screen text to `A`,
 waits a bit,
 and then _types_ to create `B`.
-The clock starts with the start of the initial HID _key press queuing_
-within the microcontroller.
+The latency clock for `B` begins with the start of its initial
+HID _key press queuing_ within the microcontroller.
 
 The brightness is over sampled with nine samples per millisecond,
 every 50 microseconds apart over the first part of the millisecond,
@@ -108,15 +108,21 @@ The detail graph shows the `B` goal line where the AB traces cross it.
 Once the `B` brightness goal line is satisfied, a few extra samples are taken
 to capture the `B` brightness tail.
 Then the tester types to return to the `A` text and gives it some time to settle.
-The summary graph shows each AB latency with labels for the minimum, median,
+The top summary graph shows each AB latency with labels for the minimum, median,
 and maximum latency.
 
-The first keypress of each AB transition is timed so that together
-those keypresses span the width of the configured monitor refresh interval.
-The lowest graph shows the queue and acknowledgment times of those
+The first keypress of each AB transition is planned so that together
+those first keypresses span the width of the configured monitor refresh
+interval.
+For example, typing `###` involves three presses and three releases,
+while typing `#` involves one press and one release.
+The moment when the first press is queued is planned.
+The releases and any remaining presses are queued as soon as the
+USB hardware is ready again.
+The bottom graph shows the queue and acknowledgment times of those
 first keypresses within the refresh interval.
 
-```{image} /_static/demo_simple/latest.png
+```{image} /_static/demo_simple/test_4.png
 :width: 600px
 :align: center
 :class: dark-light

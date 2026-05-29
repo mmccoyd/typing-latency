@@ -59,24 +59,29 @@ uneven length leads sticking out. That's what you want.
 
 ## Pairing jumper wires
 
-Make more convenient two-pin jumper wires using heat shrink tubing or tape.
+A two wire bundle is more convenient than two wires going all over.
+Make two-pin jumper wires using heat shrink tubing or tape.
 Take two jumper wires and join them at the ends and the middle.
 
 To keep straight what wire means what,
 it helps if these are colored something
-reddish and something not-red not-black.
+reddish (for the power) and something
+not-red not-black (for the return signal).
 Ideally matching the third wire color you have for the breadboarding.
 
 At the ends, align the exposed metal tab bits so they sit side-by-side
 on the same face of the constructed two-pin end.
-That puts them 0.1" apart, as expected by the breadboard.
+That puts the pins 0.1" apart, as expected by the breadboard.
 
 The 3/16" heat shrink should just slide over the ends pressed
 against each other.
 
-Slide one section in for the middle and then one section onto each
-end, leaving the very end outside ends of the socket and pin housings
-free from the tubing to not interfere with using them.
+Slide one section into the middle of the two wires, to keep them tidy.
+And then one section onto each end,
+leaving the very outside ends of the socket and pin housings
+bare of tubing.
+This is to not interfere with plugging the pins into the breadboard
+or into other wire sockets.
 
 Untwist the wires as you can while doing this.
 

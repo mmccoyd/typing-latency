@@ -16,14 +16,14 @@ This build uses the [Pimoroni Tiny 2350] for its
 buttons, size, low noise power supply, and no-solder availability.
 For other options, see <project:other_microcontrollers.md>.
 
-Most any visible-light phototransistor should work fine.
+Almost any visible-light phototransistor should work fine.
 A cylindrical one is handy when fitting the light shield around it.
 
-Adafruit stocks all the below parts except for the
+Adafruit stocks all the parts except for the
 pre-soldered variant of the Tiny 2350.
-If you want a one-shop no-solder order,
-they do have the pre-soldered Pi Pico 2.
 For the pre-soldered Tiny 2350, the shop options are Pimoroni and PiShop.
+If you want a one-shop no-solder order,
+Adafruit does have the pre-soldered Pi Pico 2, though that needs a 1/2 sized breadboard.
 For the other parts, similar versions can be had at various other shops such as
 SparkFun, DigiKey, Mouser, and Amazon.
 

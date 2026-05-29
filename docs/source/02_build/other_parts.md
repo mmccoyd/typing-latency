@@ -2,7 +2,7 @@
 
 <!-- spellchecker:ignore protoboards  -->
 
-Here is a bit more discussion of other part options,
+Here is a bit more discussion of the parts and some other part options,
     following the order in the example no-solder parts list.
 
 ## Core parts

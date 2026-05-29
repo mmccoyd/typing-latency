@@ -7,8 +7,8 @@ An overview of how the latency tester and USB typing operate may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
-This overview types a '#' to add it to the screen (and later deletes it);
-other examples type backspace to delete a '#' from the screen.
+This overview measures the latency of typing a '#'.
+Later examples measure typing backspace to remove a '#'.
 
 ## Overview assumptions and simplification
 
@@ -87,11 +87,11 @@ Measure and report
 sees the changing brightness of the display's photons.
 
 11. The tester decides that 
-    the typing has reached the display.
+    the expected brightness change has reached the display.
 
 12. The tester computes the latency
 from when it added the keypress to its outgoing USB buffer
-until that key reached the display.
+until that brightness change reached the display.
 
 13. The tester sends a report of that latency,
 by typing to remove the original keypress and then typing

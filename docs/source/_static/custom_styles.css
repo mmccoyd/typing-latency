@@ -42,3 +42,10 @@
     margin: 2px !important;
     gap: 4px !important;
 }
+
+/* Pikchr line diagram */
+.pikchr-three-line svg {
+    height: 100px;
+    width: auto;
+}
+

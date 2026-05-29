@@ -37,10 +37,12 @@ constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
 
 ## Plan
 
-The boards supported by the earlephilhower core are those that have folder names
-in
+First check that the board you want to use is supported by the
+[Arduino-pico](https://github.com/earlephilhower/arduino-pico)
+Arduino core.
+Their README lists what they support.
+Though the more definitive list is the folder names in the
 [arduino-pico/variants](https://github.com/earlephilhower/arduino-pico/tree/master/variants).
-So check there first to see if your board is supported.
 
 Then you need to find your boards
 [pinout](https://en.wikipedia.org/wiki/Pinout)
@@ -50,8 +52,8 @@ how to set that up if needed.
 
 Then plan how you want to wire up the latency tester
 {doc}`circuit <../02_build/index>`
-using your board,
-picking the pins you want for the buttons and sensor.
+using your board and
+pick the pins you want for the buttons and sensor.
 The firmware pages for the recommended boards may be useful
 examples.
 
@@ -66,7 +68,7 @@ This walkthrough uses the GitHub web interface code editor.
 
 After editing those files, GitHub can build the firmware for you,
 with no local toolchain to install.
-A GitHub Actions run hands back a ready-to-flash `.uf2`.
+The GitHub Actions result page provides a ready-to-flash `.uf2`.
 
 ### Setup
 

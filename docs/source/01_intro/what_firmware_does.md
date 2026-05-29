@@ -27,10 +27,10 @@ The tester microcontroller firmware:
     The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
-    `firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
+    `tlt_firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
     After alternating between `A` and `B` several times,
     the firmware types a report of how long it took for the brightness
-    seen by its light sensor to change after typing to get from `A to `B`.
+    seen by its light sensor to change after typing to get from `A` to `B`.
 -   **Switches pattern on user request**:
     When you press the second tester button,
     the firmware internally changes the pattern used for the next

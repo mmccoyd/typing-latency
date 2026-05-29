@@ -31,17 +31,18 @@ and drag the firmware
 onto the microcontroller drive.
 If the microcontroller board has pre-soldered headers
 then no soldering is needed.
-Pre-compiled firmware is provided for the recommended boards.
+`Pre-compiled firmware <https://github.com/mmccoyd/typing-lacency/releases>`__
+is provided for the recommended boards.
 For other boards,
 you need to configure and compile the firmware for your board,
 which can be done directly on GitHub.
 
-The circuit lets the microcontroller
-read the brightness sensor through a
+The circuit creates a
 `voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__
+for the microcontroller to read the brightness sensor
 and provides four buttons for user control and reset.
-Using colored wires helps to keep straight the connections for
-power (red), signal (green), and ground (black).
+Using colored wires in your build helps to keep straight the connections
+for power (red), signal (green), and ground (black).
 
 
 .. image:: /_static/tlt_schematic.svg

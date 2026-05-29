@@ -19,7 +19,7 @@ It then continues through the USB connection,
     and finally physical panel brightness change.
 While much work focuses on mouse-to-display latency,
 with a gaming focus,
-less as addressed keyboard input.
+less has addressed keyboard input.
 
 Pavel Fatin's 2015
 "[Typing with pleasure](https://pavelfatin.com/typing-with-pleasure/)"
@@ -52,8 +52,8 @@ Dan Luu's 2017
 "[Keyboard latency](https://danluu.com/keyboard-latency/)"
 measurements.
 Luu measured from the physical start of the key travel
-to the keypress appearing in a USB analyzer, 
-and report key travel delay as a major source of latency,
+to the keypress appearing in a USB analyzer,
+and reports key travel delay as a major source of latency,
 with key travel distance a key determinant of that delay.
 The keyboard with the shortest travel length had a
 physical delay less than 4 milliseconds,
@@ -78,13 +78,13 @@ key switch on the keyboard
 and use a Raspberry Pi to trigger that switch to close.
 They measure how long it takes for that triggered keypress to reach
 the Raspberry Pi,
-using the 
-[LagBox](https://hci.ur.de/publications/bockes_2018_lagbox) 
+using the
+[LagBox](https://hci.ur.de/publications/bockes_2018_lagbox)
 measurement circuit.
 These measurements start after the physical key travel would
 normally occur.
 
-The first study, 
+The first study,
 "[On the Latency of USB-Connected Input Devices](
 https://dl.acm.org/doi/10.1145/3290605.3300650)"
 by Wimmer, Schmid, and Bockes, 2019,
@@ -108,7 +108,7 @@ Joel Spadin's 2023
 "[keyboard-latency-tester](https://github.com/joelspadin/keyboard-latency-tester)"
 reflects wider use of faster USB polling and eager debounce.
 It again uses LagBox for measurement.
-They report USB boards as low as 1 millisecond with 1 millisecond USB polling, 
+They report USB boards as low as 1 millisecond with 1 millisecond USB polling,
 and Bluetooth LE boards as low as 8 milliseconds.
 But they also report a board with 1 millisecond USB polling that has
 23 ms latency, and a Bluetooth board with 50 milliseconds latency.
@@ -116,13 +116,13 @@ Their work, as the above, doesn't include the physical key travel.
 The keyboards they examine include a mix of commercial keyboards
 as well as hobbyist boards based on common open source firmware.
 
-Together, these results and trends mean that if you care about latency,
+Together, these results and trends suggest that if you care about latency,
 electrical-contact to USB-arrival latency
 in the 1 to 2 milliseconds range
 is readily available.
 Unless total system latency is similarly low,
 pushing the keyboard latency below this range is of marginal benefit.
-Although boards taking much longer are also on the market,
+Although boards with much longer latencies are still sold,
 partly because low latency takes a faster than minimal microcontroller.
 The wide availability of fast keyboards, at moderate cost,
 influenced our choice to focus on the rest of the latency chain.
@@ -135,7 +135,7 @@ and optical or magnetic switches.
 ### Application latency
 
 To measure application latency,
-Pavel Fatin's 
+Pavel Fatin's
 ["Typing with pleasure"](https://pavelfatin.com/typing-with-pleasure/) (2015),
 presents a Java program
 [Typometer](https://pavelfatin.com/typometer/)
@@ -183,7 +183,7 @@ trigger a mouse click, and use a microcontroller to detect
 when the sensor sees an in-game light change.
 
 For understanding display latency,
-Adam Simmons' 
+Adam Simmons'
 "[Factors Affecting PC Monitor Responsiveness](
 https://pcmonitors.info/articles/factors-affecting-pc-monitor-responsiveness/)"
 (2025) was helpful for us and is a good read.
@@ -196,13 +196,13 @@ But these don't help as much with latency in our editor of choice.
 For a focus of typing in an editor,
 the closest work to ours is Tristan Hume's
 "[keyboard-to-photon latency tester](https://thume.ca/2020/05/20/making-a-latency-tester/)."
-They measure from
-USB keyboard events out at the microcontroller
+They measure the same boundary points as we do:
+from the USB keyboard events out at the microcontroller
 to the photon brightness changing on screen in an editor.
 Their typed output histogram is the format we copied for our work.
-Our work adds options to switch the test pattern,
-graphs, and logs,
-and evenly spans the monitor refresh interval.
+Our work adds options to change the typed test pattern,
+evenly spans the assumed switchable monitor refresh interval,
+and creates summary graphs.
 
 ## Human factors
 
@@ -213,10 +213,10 @@ How much does latency matter?
 One result that reductions down to 1 millisecond matter
 comes from
 [Albert Ng and Paul Dietz at Microsoft Research](
-https://www.youtube.com/watch?v=vOvQCPLkPt4)
-with a 2012 experimental tablet experiment
-to examine how much better the tablet pointer tracking experience
-is as the delay
+https://www.youtube.com/watch?v=vOvQCPLkPt4).
+Their 2012 experimental
+looked at what the experience of using a finger based
+tablet is like as the delay
 between the finger motion and the screen painting response
 is decreased.
 They found that a 100 ms delay was very clear and

@@ -14,10 +14,10 @@
 The Seeed Studio XIAO boards are tiny and low cost.
 They have one fewer row of through-hole pins than the Pimoroni Tiny boards.
 But the buttons on the XIAO 2040 are very small,
-while those on the 2350 are even smaller.
+while those on the 2350 are best pressed with a tool not finger tips.
 
 For embedded development,
-both of these have solder pads on the bottom for SWD,
+both have solder pads on the bottom for SWD,
 but you would want to use their
 [expansion base](https://wiki.seeedstudio.com/Seeeduino-XIAO-Expansion-Board/)
 with its pogo pins to access them.

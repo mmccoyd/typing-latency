@@ -19,11 +19,10 @@ You then know the action worked.
 Your brain can move on.
 If the feedback loop works well,
 the typing can become and stay automatic.
-If it takes a long time for the key you pressed to reach the screen
-or if that time varies too much,
+If the key reaching the screen takes too long or too variable a delay,
 it's much harder for typing to become and stay an automatic subtask.
 
-If you worry your keyboard isn't responding properly
+If you're worried your keyboard isn't acting properly
 or is very slow, you're no longer thinking about what you were working on.
 Instead, you're wondering if your keyboard or computer might not
 be working as it should or as it normally does.

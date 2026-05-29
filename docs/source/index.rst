@@ -9,7 +9,7 @@ Typing Latency Tester
 .. vale Google.We = NO
 
 Typing is a large part of many people's day.
-But sometimes the characters we typed
+But sometimes the keys we type
 are slower getting to the screen
 than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
@@ -28,26 +28,30 @@ which is a great first step to understanding and improving things.
 
    .. grid-item-card::
       :shadow: none
-      :text-align: center
+      :text-align: left
 
-      .. image:: /_static/demo_simple/hardware_use.png
+      .. image:: /_static/demo_simple/laptop_use.png
+         :target: /_static/demo_simple/laptop_use.png
          :alt: Typing Latency Tester sitting below a laptop screen
               with its light sensor over a line in a text
               editor on screen and the tester plugged into the
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      Typed report and test
+      | Top: Optional utility with summary results
+      | Middle: Editor with typed latency reports
+      | Bottom: Tester that types and watches brightness
 
    .. grid-item-card::
       :shadow: none
-      :text-align: center
+      :text-align: left
 
-      .. image:: /_static/demo_simple/latest.png
+      .. image:: /_static/demo_simple/test_4.png
+         :target: /_static/demo_simple/test_4.png
          :alt: Graphical report from the most recent test run
                 in the image on the left.
 
-      Graphical report
+      Graphical report for test four, with a few higher latencies
 
 
 .. toctree::
