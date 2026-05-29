@@ -19,35 +19,45 @@ quote> ' >> typing_latency_log
 
 ### Install graph dependencies
 
-For graphing the latencies,
-you need to install a few Python libraries that the graph utility uses.
+The graph utility is a small Python program. The simplest way to
+install it is with the popular Python package and project manager
+[`uv`](https://docs.astral.sh/uv/), which also fetches a matching
+Python interpreter so you don't have to install one yourself.
 
-The simplest method is with the popular
-Python package and project manager
-[`uv`](https://docs.astral.sh/uv/).
-If you don't have that, use the command on the
-[`uv` home page](https://docs.astral.sh/uv/)
-to download and run an install script for it.
-Or see their
-[install page](https://docs.astral.sh/uv/getting-started/installation/)
-for more install methods including with `pip` or `homebrew`.
+If you don't have `uv` yet, follow its
+[install page](https://docs.astral.sh/uv/getting-started/installation/) —
+the one-line shell installer is the quickest, and the same page
+covers `pip` and `homebrew` alternatives.
 
-```sh
-Use one of the uv install methods
-```
-
-Then install the needed Python dependencies by
-running `uv` from within the project folder
-and giving it the name of the graph app, `graph`.
+Then install the graph utility from a release tag:
 
 ```sh
-cd typing-latency
-uv run graph
+uv tool install git+https://github.com/mmccoyd/typing-latency.git@<tag>
 ```
 
-If that finishes without problems, and you see the main
-graph app help
-screen, then you should be ready.
+Replace `<tag>` with the release tag you want — see the
+[releases page](https://github.com/mmccoyd/typing-latency/releases)
+for the current one. Once the project is published to PyPI, this
+simplifies to `uv tool install typing-latency`. For more install
+details, see
+[INSTALL_PYTHON.md](https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md)
+at the repo root.
+
+This puts a `tlt-graph` command on your PATH. Confirm:
+
+```sh
+tlt-graph --help
+```
+
+If your shell can't find `tlt-graph`, the uv tools `bin` directory
+isn't on PATH yet. `uv tool dir --bin` prints where it is, and
+`uv tool install` itself prints a one-time hint with the line to
+add to your shell's startup file.
+
+The rest of this page writes commands as `tlt-graph ...`. If
+you'd rather not install, substitute
+`uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph ...`
+everywhere you see it.
 
 ## Set up test
 
@@ -78,11 +88,10 @@ cd typing_latency_tester/local_results
 Next you need to connect to the USB serial port data from the tester.
 The graph utility uses that to graph and log the test data.
 
-From within the results folder,
-point `uv` at the project folder `..` and call the `graph list` command.
+From within the results folder, list the serial ports:
 
 ```sh
-uv run --project .. graph list
+tlt-graph list
 ```
 
 The tester should be in the list, though the output differs by platform.
@@ -93,10 +102,10 @@ The tester should be in the list, though the output differs by platform.
 ...
 ```
 
-Start the `graph serial` command on that serial port.
+Start the `tlt-graph serial` command on that serial port.
 
 ```sh
-uv run --project .. graph serial /dev/ttyXXX
+tlt-graph serial /dev/ttyXXX
 ```
 ### Set the assumed monitor Hz rate
 
