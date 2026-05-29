@@ -1,59 +1,198 @@
-# Build firmware with current settings
+# Build firmware in two modes from one workflow. A branch push or PR runs the
+# smoke matrix (default_envs + my_*); a v* tag or manual dispatch runs the
+# release matrix (every prebuilt board). A tag push also publishes a draft
+# GitHub Release with the .uf2s, a debug-symbols zip, and a checksum manifest.
 ---
 name: PlatformIO CI
 
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 
 env:
-  pio_root: ./firmware
+  pio_root: ./tlt_firmware
 
 jobs:
-  build:
+  # Enumerate both env sets and a shared build stamp in one place, so the
+  # smoke and release matrices read a single consistent view of the .ini.
+  discover:
     runs-on: ubuntu-latest
-
+    outputs:
+      smoke_envs: ${{ steps.list.outputs.smoke_envs }}
+      release_envs: ${{ steps.list.outputs.release_envs }}
+      stamp: ${{ steps.list.outputs.stamp }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cache/pip
-            ~/.platformio/.cache
-          key: ${{ runner.os }}-pio
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
-      - name: Checkout utils/uf2conv.py from uf2 repo
-        uses: actions/checkout@v6
-        with:
-          repository: microsoft/uf2
-          sparse-checkout: |
-            utils
-          path: ms_uf2
-
-      - name: Debug - list root tree
-        run: tree -L 3
-
-      - name: Install PlatformIO Core
-        run: pip install --upgrade platformio
-
-      - name: Build PlatformIO Project
-        run: pio run --project-dir ${{ env.pio_root }}
-
-      - name: Debug - list build tree
-        run: tree -L 2 ${{ env.pio_root }}/.pio/build/
-
-      - name: Convert QT PY .bin to .uf2
+      - id: list
+        name: List env sets + build stamp
         run: |
-          QT_FILE=${{ env.pio_root }}/.pio/build/adafruit_qt_py_m0/firmware
-          CONV="python ./ms_uf2/utils/uf2conv.py"
-          # QT Py M0 (SAMD21) has base address 0x2000 (8k bootloader offset)
-          ${CONV} ${QT_FILE}.bin --convert \
-              --base 0x2000 --family SAMD21 --output ${QT_FILE}.uf2
+          echo "stamp=$(date -u +%Y-%m-%d-%H%M%SZ)" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import configparser, json, os
+          cfg = configparser.ConfigParser(interpolation=None)
+          cfg.read(os.path.join("${{ env.pio_root }}", "platformio.ini"))
+          # Default env(s) from [platformio]; may be comma/space separated.
+          default = []
+          if cfg.has_option("platformio", "default_envs"):
+              default = cfg.get("platformio", "default_envs").replace(",", " ").split()
+          # All [env:NAME] sections, minus the env: prefix.
+          envs = [s[4:] for s in cfg.sections() if s.startswith("env:")]
+          # Smoke set: the default env(s) plus any my_* env.
+          smoke = sorted({e for e in envs if e in default or e.startswith("my_")})
+          # Release set: every prebuilt board. Drop debug, native, base, my_*.
+          def prebuilt(e):
+              return not (e.endswith("-debug") or e.startswith("native_")
+                          or e.endswith("_common") or e.startswith("my_"))
+          release = sorted(e for e in envs if prebuilt(e))
+          print("smoke_envs=" + json.dumps(smoke))
+          print("release_envs=" + json.dumps(release))
+          PY
 
-      - name: Upload firmware artifact
-        uses: actions/upload-artifact@v4
+  # Smoke build for ordinary branch pushes and PRs; skipped on a tag or
+  # dispatch, which take the release path instead.
+  smoke:
+    needs: discover
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/'))
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false   # one board failing shouldn't cancel the others
+      matrix:
+        env: ${{ fromJSON(needs.discover.outputs.smoke_envs) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # Shared toolchain + build; see .github/actions/pio-build.
+      - name: Build firmware
+        uses: ./.github/actions/pio-build
         with:
-          name: latency-firmware
+          env: ${{ matrix.env }}
+          pio_root: ${{ env.pio_root }}
+
+      # Self-describing asset: tlt-<env>-<UTC stamp>.uf2, shared run stamp.
+      - name: Name the artifact
+        id: name
+        run: |
+          src=${{ env.pio_root }}/.pio/build/${{ matrix.env }}/firmware.uf2
+          dst=tlt-${{ matrix.env }}-${{ needs.discover.outputs.stamp }}.uf2
+          cp "$src" "$dst"
+          echo "path=$dst" >> "$GITHUB_OUTPUT"
+
+      # archive: false serves the raw .uf2 (browser download isn't zipped).
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: tlt-${{ matrix.env }}
+          path: ${{ steps.name.outputs.path }}
+          archive: false
+
+  # Release build: every prebuilt board, on a v* tag or manual dispatch.
+  # Emits a .uf2 plus renamed .bin/.elf per board for publish to gather.
+  release:
+    needs: discover
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # Attestation permissions, disabled with the Attest step below:
+    # build-provenance isn't available for user-owned private repos
+    # (it fails to persist). Re-enable both when the repo goes public.
+    # permissions:
+    #   id-token: write       # OIDC token the attestation is minted against
+    #   attestations: write   # write the build-provenance attestation
+    #   contents: read        # checkout the source
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.discover.outputs.release_envs) }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # Same shared toolchain + build as smoke; the .elf carries -Os symbols.
+      - name: Build firmware
+        uses: ./.github/actions/pio-build
+        with:
+          env: ${{ matrix.env }}
+          pio_root: ${{ env.pio_root }}
+
+      # Version names the assets: the tag for a release, the stamp on dispatch.
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ "${GITHUB_REF}" != "${GITHUB_REF#refs/tags/}" ]; then
+            echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ needs.discover.outputs.stamp }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      # End-user .uf2 named tlt-<env>-<version>.uf2; the .bin/.elf pair is
+      # renamed per board so files don't collide when publish merges legs.
+      - name: Stage release files
+        run: |
+          build=${{ env.pio_root }}/.pio/build/${{ matrix.env }}
+          ver=${{ steps.ver.outputs.version }}
+          cp "$build/firmware.uf2" "tlt-${{ matrix.env }}-${ver}.uf2"
+          cp "$build/firmware.bin" "${{ matrix.env }}.bin"
+          cp "$build/firmware.elf" "${{ matrix.env }}.elf"
+
+      # Build-provenance attestation, disabled: GitHub doesn't offer it for
+      # user-owned private repos (the step fails to persist). Re-enable this
+      # and the release job's permissions block when the repo goes public.
+      # Verify a published .uf2 with:
+      #   gh attestation verify <file> --repo mmccoyd/typing-latency
+      # - name: Attest build provenance
+      #   uses: actions/attest-build-provenance@v4
+      #   with:
+      #     subject-path: tlt-${{ matrix.env }}-*.uf2
+
+      # Pass this board's files to publish; default (zipped) upload is fine
+      # since publish downloads and re-attaches them, not a browser grab.
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.env }}
           path: |
-            ${{ env.pio_root }}/.pio/build/*/*.uf2
+            tlt-${{ matrix.env }}-*.uf2
+            ${{ matrix.env }}.bin
+            ${{ matrix.env }}.elf
+
+  # Publish a draft Release on a v* tag: gather every board's files, fold the
+  # debug pairs into one zip, write a checksum manifest, and attach the lot.
+  # Draft so the maintainer writes the notes and reviews before publishing.
+  publish:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the Release and upload its assets
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      # One debug-symbols zip keeps the Release page uncluttered, then a
+      # single SHA256SUMS over everything that ships.
+      - name: Bundle symbols + checksums
+        working-directory: dist
+        run: |
+          ver=${GITHUB_REF#refs/tags/}
+          zip "debug-symbols-${ver}.zip" *.bin *.elf
+          rm -- *.bin *.elf
+          sha256sum tlt-*.uf2 debug-symbols-*.zip > SHA256SUMS
+
+      - name: Publish draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true   # maintainer reviews + writes notes before publishing
+          files: |
+            dist/tlt-*.uf2
+            dist/debug-symbols-*.zip
+            dist/SHA256SUMS

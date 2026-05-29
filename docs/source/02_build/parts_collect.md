@@ -60,11 +60,8 @@ The wiring for a no-solder setup
 [Adafruit: wire black]: https://www.adafruit.com/product/290
 [Adafruit: wire red]: https://www.adafruit.com/product/288
 [Adafruit: wire green]: https://www.adafruit.com/product/2988
-[Adafruit: breadboard half]: https://www.adafruit.com/product/64
 [Adafruit: breadboard tiny]: https://www.adafruit.com/product/65
 [Adafruit: buttons]: https://www.adafruit.com/product/1489
-[Adafruit: Pico 2W]: https://www.adafruit.com/product/6315
-[Spark: Pico 2W]: https://www.sparkfun.com/raspberry-pi-pico-2-w-with-headers.html
 
 
 [Pimoroni Tiny 2350]: https://shop.pimoroni.com/products/tiny-2350?variant=54898719490427
