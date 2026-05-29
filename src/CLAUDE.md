@@ -18,7 +18,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 
 - **Language**: Python 3.14+
 - **Package manager**: `uv` (build backend: `uv_build`)
-- **CLI**: `typer` — entry point is the `graph` script
+- **CLI**: `typer` — entry point is the `tlt-graph` script
 - **Serial**: `pyserial-asyncio` (async reads), `pyserial` (port listing)
 - **JSON streaming**: `ijson` (handles concatenated/newline-delimited docs)
 - **Data**: `pyarrow`
@@ -29,10 +29,10 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 
 ```bash
 # Run from project root
-uv run graph list                        # List serial ports
-uv run graph serial /dev/ttyACM1        # Monitor serial, log and graph each test
-uv run graph serial /dev/ttyACM1 --live # Also update graph every 5 AB docs
-uv run graph file path/to/log.json      # Graph a saved log file
+uv run tlt-graph list                       # List serial ports
+uv run tlt-graph serial /dev/ttyACM1        # Monitor serial, log and graph each test
+uv run tlt-graph serial /dev/ttyACM1 --live # Also update graph every 5 AB docs
+uv run tlt-graph file path/to/log.json      # Graph a saved log file
 
 # Development (require --group dev)
 uv run --group dev ruff check src/      # Lint

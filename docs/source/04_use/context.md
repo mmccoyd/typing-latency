@@ -16,7 +16,7 @@ so it's left for you to provide as desired.
 ## How to add
 
 The optional `--app` and `--note*` string arguments of
-`graph serial` let you add context.
+`tlt-graph serial` let you add context.
 
 These strings are placed in the graph and stored in the `.json` file.
 

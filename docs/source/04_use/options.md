@@ -35,5 +35,5 @@ The raw serial data can still reasonably be checked by hand
 as each `A` to `B` transition has
 dedicated column aligned lines in the logfile for the brightness
 and elapsed times.
-The logged data can still be graphed later using the `graph file` command
+The logged data can still be graphed later using the `tlt-graph file` command
 though it won't have user and host context information.

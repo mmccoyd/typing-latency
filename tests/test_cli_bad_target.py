@@ -11,7 +11,7 @@ def test_bad_serial_port_name() -> None:
     bad_serial_port = 'our_bad_serial_port'
 
     result = subprocess.run(  # noqa: S603
-        [UV_PATH, 'run', 'graph', 'serial', bad_serial_port],
+        [UV_PATH, 'run', 'tlt-graph', 'serial', bad_serial_port],
         check=True,
         capture_output=True,
     )
@@ -29,7 +29,7 @@ def test_bad_log_file_name() -> None:
     bad_file_name = 'our_bad_file_name.yaml'
 
     result = subprocess.run(  # noqa: S603
-        [UV_PATH, 'run', 'graph', 'file', bad_file_name],
+        [UV_PATH, 'run', 'tlt-graph', 'file', bad_file_name],
         check=True,
         capture_output=True,
     )

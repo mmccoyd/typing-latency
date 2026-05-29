@@ -1,6 +1,6 @@
 # cli/ — typer entry point and console status UI
 
-This package wires the `graph` command and owns the interactive
+This package wires the `tlt-graph` command and owns the interactive
 console output for one host-utility session. User-facing usage docs
 live in the parent `README.md`; this file is dev-facing reference.
 
@@ -34,7 +34,7 @@ The session has two independent console channels:
     the handler routes them through rich for consistent visuals.
 
 Keeping the two channels independent means redirecting one (such as
-`graph serial /dev/ttyACM1 2> errors.log`) won't muddy the other.
+`tlt-graph serial /dev/ttyACM1 2> errors.log`) won't muddy the other.
 
 ## Lifecycle
 

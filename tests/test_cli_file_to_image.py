@@ -1,4 +1,4 @@
-"""End-to-end: `graph file` against a sample log produces latest.png."""
+"""End-to-end: `tlt-graph file` against a sample log produces latest.png."""
 
 import os
 import pathlib
@@ -27,7 +27,7 @@ def test_log_creates_image_file(tmp_path: pathlib.Path) -> None:
 
     # Run from command line
     subprocess.run(  # noqa: S603
-        [UV_PATH, 'run', 'graph', 'file', INPUT_LOG_FILE],
+        [UV_PATH, 'run', 'tlt-graph', 'file', INPUT_LOG_FILE],
         check=True,
     )
 

@@ -35,7 +35,7 @@ def _shorten(text: str, cap: int, empty_label: str) -> str:
 
 
 class StatusUI:
-    """Console output for one ``graph serial`` (or ``graph file``) session.
+    """Console output for one `tlt-graph` serial or file command session.
 
     Owns a stdout :class:`Console` for the interactive UI and an
     independent stderr :class:`Console` reserved for the :mod:`logging`
@@ -202,7 +202,7 @@ class StatusUI:
         self._stop_active()
         body = (
             f'{type(exc).__name__}: {exc}\n\n'
-            f'Run `graph list` or see help for how to list the ports.'
+            f'Run `tlt-graph list` or see help for how to list the ports.'
         )
         self._console.print(
             Panel.fit(
