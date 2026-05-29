@@ -7,6 +7,8 @@ An overview of how the latency tester and USB typing operate may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
+This overview types a '#' to add it to the screen (and later deletes it);
+other examples type backspace to delete a '#' from the screen.
 
 ## Overview assumptions and simplification
 
@@ -77,7 +79,7 @@ picture.
 8. Every 100th of a second (every 10 milliseconds),
 an update goes to the display.
 
-9. The display does stuff changes its hardware panel's brightness.
+9. The display does stuff and changes the hardware panel's brightness.
 
 Measure and report
 
@@ -143,3 +145,7 @@ A bit of what was left out:
     to the computer to store or to show in the graphical report.
     But this is over the separate USB CDC channel, not one that shows
     up as typing.
+-   *Graph utility live status line*:
+    The graphing utility maintains a live status line during each test.
+    During the test it shows the recent latency, and after the test it
+    shows the minimum, median, and maximum latencies.

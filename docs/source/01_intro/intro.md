@@ -33,8 +33,8 @@ Being able to quantify the latency is useful in decided between those.
 ## Our tool
 
 The Typing Latency Tester
-measures most of the latency between you pressing a key
-and the screen brightness changing under the light sensor,
+measures most of the latency between when you press a key
+and when the screen brightness changes under the light sensor,
 as photons that you and it can see.
 It types a quick summary report,
 and a Python utility app can produce a better summary
