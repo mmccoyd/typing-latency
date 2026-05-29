@@ -40,6 +40,42 @@ const std::vector<Pattern> patterns{
         },                                            // A from B
         {Base(HID_KEY_SPACE), Base(HID_KEY_SPACE)}},  // sensor from A
 
+    // backspace1: delete one character the pattern places under the sensor
+    // pre: assumes and adds nothing to right
+    // '▏<CR>'   -- Assumed start of cursor and sensor, in line area
+    // '▏<CR>'   Clear and at sensor  - from initial (noop)
+    // '#▏CR>'   A - from sensor
+    // '▏<CR>'   B - from A
+    // '#▏<CR>'  A - from B
+    // '▏<CR>'   sensor - from A finishing
+    Pattern{"backspace1",                               //
+            "inverts the brightness change of hash1.",  //
+            {},                                         // clear and at sensor
+            {Shift(HID_KEY_3)},                         // A from sensor
+            {Base(HID_KEY_BACKSPACE)},                  // B from A
+            {Shift(HID_KEY_3)},                         // A from B
+            {Base(HID_KEY_BACKSPACE)}},                 // sensor from A
+
+    // backspace3: delete three characters the pattern places under the sensor
+    // pre: assumes and adds nothing to right
+    // '.▏<CR>'     -- Assumed start of cursor and sensor, in line area
+    // ' ▏<CR>'     Clear and at sensor  - from initial
+    // '###▏CR>'    A - from sensor
+    // '▏<CR>'      B - from A
+    // '###▏<CR>'   A - from B
+    // ' ▏<CR>'     sensor - from A finishing
+    Pattern{
+        "backspace3",                                    //
+        "inverts the brightness change of hash3.",       //
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_SPACE)},  // clear and at sensor
+        {Base(HID_KEY_BACKSPACE), Shift(HID_KEY_3), Shift(HID_KEY_3),
+         Shift(HID_KEY_3)},  // A from sensor
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
+         Base(HID_KEY_BACKSPACE)},                               // B from A
+        {Shift(HID_KEY_3), Shift(HID_KEY_3), Shift(HID_KEY_3)},  // A from B
+        {Base(HID_KEY_BACKSPACE), Base(HID_KEY_BACKSPACE),
+         Base(HID_KEY_BACKSPACE), Base(HID_KEY_SPACE)}},  // sensor from A
+
     // hash1: simplest, one char, nothing after it
     // pre: assumes and adds nothing to right
     // '|<CR>'   -- Assumed start of cursor and sensor, in line area used
@@ -91,9 +127,9 @@ const std::vector<Pattern> patterns{
 
     // drag3: Drag block characters in front of sensor by deleting
     // pre: assumes we manually added some block chars past the cursor
-    // 'xxx_ ███<CR>'   -- Assumed start of cursor and sensor, in line area
-    // '   _ ███<CR>'   Clear and at sensor  - from initial
-    // '   _ ███<CR>'   A - from sensor (noop)
+    // 'xxx_ ███<CR>'   -- Assumed start of cursor and sensor, in line
+    // area '   _ ███<CR>'   Clear and at sensor  - from initial '   _
+    // ███<CR>'   A - from sensor (noop)
     // '_ ███<CR>'      B - from A
     // '   _ ███<CR>'   A - from B
     // '   _ ███<CR>'   sensor - from A finishing (noop)
