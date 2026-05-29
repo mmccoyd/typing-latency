@@ -21,8 +21,9 @@ the screen is using,
 as that helps in evenly spreading the samples out
 across the refresh interval.
 But that's only possible with fixed refresh rates.
-The third tester button cycles through a list of refresh rates,
-and that list can be tailored in `lib/tlt_common/src/config.h`.
+The list that the `change Hz` button cycles through
+can be edited in `lib/tlt_common/src/config.h`,
+and the firmware rebuilt with it.
 
 ## Use simpler logging options
 

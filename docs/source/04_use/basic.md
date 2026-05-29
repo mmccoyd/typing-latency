@@ -98,6 +98,30 @@ Start the `graph serial` command on that serial port.
 ```sh
 uv run --project .. graph serial /dev/ttyXXX
 ```
+### Set the assumed monitor Hz rate
+
+The tester assumes a monitor refresh Hz rate, defaulting to 60 Hz.
+It uses the rate to space out the AB repetitions within a test,
+so the initial queuing times are spread evenly across the
+monitor refresh interval.
+Press the `Change Hz` button to cycle through the configured common
+values until you see the one for your monitor.
+A message is typed identifying each new option as it's selected.
+Less common Hz values can be [added](options.md).
+
+### Set the AB pattern to type
+
+By default, the tester types and deletes `###`,
+as that's more difficult for the sensor to miss.
+But other [patterns](patterns.md)
+have advantages as well.
+Press the `Change pattern` button to cycle to the one you would
+like to use.
+A message is typed identifying each new option as it's selected.
+
+In this example,
+we use the `delete1` pattern, which places a `#` in the editor
+and then measures the latency for backspace to remove it.
 
 ### Position your cursor
 
@@ -130,11 +154,13 @@ its test.
 For a block cursor, positioning is easy,
 cover the cursor with the sensor.
 For the other cursors, cover where typing would next place a character.
+Though you can also bias toward the cursor-area edge that will cause
+the clearest brightness change.
 
 ```text
-       █   block
-       ▁   underscore
-text...▏   bar      <- Sensor goes on this line,
+       ▁   underscore cursor
+text...▏   bar cursor   <- Sensor goes on this line,
+       █   block cursor
        ^               aligned left to right with the caret.
 ```
 
