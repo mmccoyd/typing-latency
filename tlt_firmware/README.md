@@ -1,33 +1,41 @@
 # Firmware for the tester microcontroller
 
-This outlines building and using the firmware as is,
-    with the configuration changes to match a new microcontroller board.
+Embedded C++17 for RP2040 and RP2350 boards, built with PlatformIO.
+The firmware enumerates as a USB HID keyboard,
+types and deletes test characters in the user's editor or text field,
+samples brightness with a light sensor,
+and streams JSON results over a second USB CDC serial
+port.
 
--   The `.ino` file has the pin setting that need to be updated
-    for your microprocessor board and how you wire it to sensor and button.
--   Most people likely don't need to change the code in `src/`
-    or even most of the `.ino` file.
-    The internals of `src` are covered in [readme_dev](./readme_dev).
+Most adaptations to a new board only edit two blocks: the
+`[env:my_*]` template in `platformio.ini` and the matching `my_*`
+`#ifdef` block in `lib/tlt_common/src/config.h`.
+The user docs at
+[`docs/source/02_build/others.md`](../docs/source/02_build/others.md)
+walk through that with a GitHub Actions build path that needs no
+local toolchain.
 
+## Related documents
 
+-   [`README_DEV.md`](README_DEV.md) — host PlatformIO setup,
+    common commands, and clangd notes.
+-   [`dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md)
+    — building inside the dev container, flashing on the host.
+-   [`CLAUDE.md`](CLAUDE.md) — library layout, supported boards,
+    and the full env list.
 
+## Libraries used
 
-### Example board configurations
-
-`config.h` has a some example pin configurations for suitable boards.
-
-### Libraries and C++ version used
-
--   [ArduinoLog](https://github.com/thijse/Arduino-Log)
-    to log errors over the serial port and for debugging.
--   [AUnit](https://github.com/bxparks/AUnit)
-    for unit testing. The tests in typing_latency/test/
-    are run on the microcontroller with results visible in the
-    serial console.
--   [Bounce2](https://github.com/thomasfredericks/Bounce2)
-    to simplify reading the buttons.
+-   [ArduinoLog](https://github.com/thijse/Arduino-Log) — serial
+    logging for errors and debugging.
+-   [Bounce2](https://github.com/thomasfredericks/Bounce2) — button
+    debouncing.
 -   [Adafruit TinyUSB](https://github.com/adafruit/Adafruit_TinyUSB_Arduino)
+    — USB HID keyboard and CDC serial.
+-   [`tl::expected`](https://github.com/TartanLlama/expected) —
+    error propagation without exceptions.
+-   [GoogleTest](https://github.com/google/googletest) — native
+    unit tests in `test/`, run via `pio test -e native_test`.
 
-We've used C++17 as the arduino-pico core defaults to that.
-
-### Monitoring
+C++17 throughout, as the earlephilhower arduino-pico core defaults
+to it.
