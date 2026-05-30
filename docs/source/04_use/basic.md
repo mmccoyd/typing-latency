@@ -15,47 +15,46 @@ quote>  ... typing latency test
 quote> ' >> typing_latency_log
 ```
 
-## If graphing: Set up graph utility
+## If graphing: Install graph utility
 
-### Install graph dependencies
-
-The graph utility is a small Python program. The simplest way to
-install it is with the popular Python package and project manager
+The simplest way to the graph utility
+is with the popular Python package and project manager
 [`uv`](https://docs.astral.sh/uv/), which also fetches a matching
-Python interpreter so you don't have to install one yourself.
+Python interpreter if you don't have that.
 
-If you don't have `uv` yet, follow its
-[install page](https://docs.astral.sh/uv/getting-started/installation/) —
-the one-line shell installer is the quickest, and the same page
+Ensure you have `uv`. If you don't, follow its
+[install page](https://docs.astral.sh/uv/getting-started/installation/).
+The one-line shell installer is the quickest, and the same page
 covers `pip` and `homebrew` alternatives.
 
-Then install the graph utility from a release tag:
+Then install the typing-latency graph utility from a release tag:
 
 ```sh
 uv tool install git+https://github.com/mmccoyd/typing-latency.git@<tag>
 ```
 
-Replace `<tag>` with the release tag you want — see the
+Replace `<tag>` with the release you want; see the
 [releases page](https://github.com/mmccoyd/typing-latency/releases)
-for the current one. Once the project is published to PyPI, this
-simplifies to `uv tool install typing-latency`. For more install
-details, see
-[INSTALL_PYTHON.md](https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md)
-at the repo root.
+for the current ones. Once the project is published to PyPI, this
+simplifies to `uv tool install typing-latency`.
+For more install details, see [INSTALL_PYTHON.md](
+https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md)
+in the repository.
 
-This puts a `tlt-graph` command on your PATH. Confirm:
+Confirm that `tlt-graph` is now on your PATH by running its help:
 
 ```sh
 tlt-graph --help
 ```
 
-If your shell can't find `tlt-graph`, the uv tools `bin` directory
-isn't on PATH yet. `uv tool dir --bin` prints where it is, and
-`uv tool install` itself prints a one-time hint with the line to
+If your shell can't find `tlt-graph`, the `uv` tools `bin` directory
+isn't on PATH yet. Use `uv tool dir --bin` to see where it is. Running
+`uv tool install` prints a one-time hint with the line to
 add to your shell's startup file.
 
-The rest of this page writes commands as `tlt-graph ...`. If
-you'd rather not install, substitute
+The rest of this page writes commands as `tlt-graph ...`, for an installed
+`tlt-graph`.
+If you'd rather not install, substitute
 `uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph ...`
 everywhere you see it.
 
@@ -75,20 +74,19 @@ The tester won't type anything unless you press a button.
 
 ### If graphing: Pick a folder and listen to the serial port
 
-The graph utility creates files in the folder it's run from.
-A convenient spot is the `local_results` folder within
-the typing latency project, though you may want a spot outside
-the repo tree for longer-term use.
-`cd` into that folder, as:
+The graph utility stores log and graph files in the folder it's run from.
+If you're measuring latency in a few applications,
+splitting those results into subfolders can help with organization.
+
+Create and `cd` into the folder you want:
 
 ```sh
-cd typing_latency_tester/local_results
+mkdir my_latency_results
+cd my_latency_results
 ```
 
 Next you need to connect to the USB serial port data from the tester.
 The graph utility uses that to graph and log the test data.
-
-From within the results folder, list the serial ports:
 
 ```sh
 tlt-graph list
@@ -102,7 +100,8 @@ The tester should be in the list, though the output differs by platform.
 ...
 ```
 
-Start the `tlt-graph serial` command on that serial port.
+From within your results folder, 
+start the `tlt-graph serial` command on that serial port.
 
 ```sh
 tlt-graph serial /dev/ttyXXX
@@ -235,8 +234,7 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 If the positioning isn't working well, use the `hash3` pattern.
 It measures adding `###` to the line,
 so its `A` and `B` transition changes a wide area around the cursor's start position.
-With all the typing it does, the `hash3` pattern's brightness vs. time graph
-is much busier,
+Its disadvantage is that the brightness vs. time graph is much busier,
 with the multiple `#` press and releases percolating through the system.
 
 ```{pikchr}
@@ -322,4 +320,20 @@ The raw data is stored in [`latest.json`](/_static/demo_simple/test_1.json)
 using
 [concatenated JSON](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
 Copies are stored in `DATA_TIME.[json|png]`.
+
+
+If your machine is doing things while you type,
+you're likely to get results closer to this.
+Here, some typing appearing on-screen is
+delayed by extra computer processing
+until a later monitor refresh interval.
+In this case, caused by waving the mouse around in the editor window
+during the last few `AB` transitions.
+
+```{image} /_static/demo_simple/test_4.png
+:width: 500px
+:align: center
+:class: dark-light
+:alt: Two graphs: The top, titled "Typing latency", plots the millisecond latency of each A to B transition. The bottom, titled "Brightness vs time after typing", plots each of those transitions by millisecond. Machine and test details are shown below the bottom graph. The latencies shown match the quick typed results above.
+```
 
