@@ -38,7 +38,7 @@ which is a great first step to understanding and improving things.
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      | Top: Optional utility with summary results
+      | Top: Optional graph utility with summary results
       | Middle: Editor with typed latency reports
       | Bottom: Tester that types and watches brightness
 
