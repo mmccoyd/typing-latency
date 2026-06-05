@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 # Truncation caps for the start-line app and note fields.
 # App is the typed-into application name; note is the freeform subtitle.
-APP_CAP = 20
+APP_CAP = 30
 NOTE_CAP = 40
 
 # Single-character ellipsis used when a label is truncated.
@@ -80,7 +80,7 @@ class StatusUI:
         self._console.print(
             f'Graph Utility for Typing Latency Tester [dim]· {port}[/]'
         )
-        # Line 2: User App | Note. Truncated if either field exceeds its cap.
+        # Line 2: User App | Note. Each truncated if it exceeds its cap.
         app = _shorten(user['app_name'] if user else '', APP_CAP, '(no app)')
         note = _shorten(user['note'] if user else '', NOTE_CAP, '(no note)')
         self._console.print(f'{app}  |  {note}')
@@ -92,7 +92,7 @@ class StatusUI:
         self._console.print(
             'Move focus to where the latency tester should type.'
         )
-        self._console.print('[dim]Ctrl-C here to exit.[/]')
+        self._console.print('[dim]Ctrl-C here to exit the graph utility.[/]')
         self._console.print()  # Visual white space gap
         # First-test spinner sits in the live slot until trial_begin.
         self._start_waiting('waiting for first test…')
