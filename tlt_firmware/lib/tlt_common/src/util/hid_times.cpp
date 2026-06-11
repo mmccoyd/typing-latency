@@ -19,7 +19,7 @@ void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(press_ack_delay_us.count());
   out.println(",");
 
-  out.print(R"(    "hid_release_que_from_press_us":      )");  // same
+  out.print(R"(    "hid_release_que_from_press_us":  )");  // same
   out.print(release_delay_us.count());
   out.println(",");
 
