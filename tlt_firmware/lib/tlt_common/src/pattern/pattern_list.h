@@ -8,17 +8,19 @@
 
 #include <tl/expected.h>
 
-#include <vector>
-
 #include "pattern.h"
 
 namespace typing_latency_tester {
 
 /// The available typable testing patterns. Provides current, advances to next.
+///
+/// The pattern table itself lives as a function-local static in the .cpp,
+/// so it's constructed on first use rather than at global-static time —
+/// see the commentary there. A compile-time check guarantees the table is
+/// non-empty, so Current() and Next() can't actually fail.
 class PatternList {
  public:
-  /// Construct with fixed list of patterns
-  PatternList();
+  PatternList() = default;
 
   /// Return current pattern
   [[nodiscard]] tl::expected<Pattern, bool> Current() const;
@@ -27,8 +29,7 @@ class PatternList {
   tl::expected<Pattern, bool> Next();
 
  private:
-  const std::vector<Pattern> patterns_;
-  int current_;
+  int current_ = 0;
 };
 
 }  // namespace typing_latency_tester
