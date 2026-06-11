@@ -116,7 +116,7 @@ aborting a test if returning to A doesn't restore its expected brightness.
 
 
 
-## Tangled longer pattern
+## Longer tangled pattern
 
 Patterns that type several keys have more going on,
 which can show up in the brightness graph.

@@ -1,12 +1,6 @@
 
 # Options
 
-## Add context
-
-To add notes to the graph to describe the editor or computer,
-see [adding context](./context.md).
-
-
 ## Change test pattern
 
 Sometimes the default test pattern isn't the best for the circumstances
@@ -22,10 +16,10 @@ as that helps in evenly spreading the samples out
 across the refresh interval.
 But that's only possible with fixed refresh rates.
 The list that the `change Hz` button cycles through
-can be edited in `lib/tlt_common/src/config.h`,
+can be edited in `tlt_firmware/lib/tlt_common/src/config.h`,
 and the firmware rebuilt with it.
 
-## Use simpler logging options
+## Use simpler logger
 
 You can also log the serial port data with a
 standard serial port monitor,
@@ -37,3 +31,18 @@ dedicated column aligned lines in the logfile for the brightness
 and elapsed times.
 The logged data can still be graphed later using the `tlt-graph file` command
 though it won't have user and host context information.
+
+An example of using a simple logger and later graphing the result is
+
+```sh
+cd raw_latency_captures
+tio --list
+tio --log --log-directory . /dev/ttyFOO
+
+# Run one latency test
+# <ctrl-t> q  to exit tio
+
+tlt-graph file tio_ttyFOO_DATETIME.log
+imv tio_ttyFOO_DATETIME.log.png
+imv latest.png
+```

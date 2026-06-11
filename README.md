@@ -40,6 +40,7 @@ appear as a physical brightness change on screen in your editor.
 -   `docs/`: User documentation source
 -   [`src/`](src/): Graphing and logging Python utility
 -   [`tlt_firmware/`](tlt_firmware/): Firmware C++ as a PlatformIO project
+-   [`tlt_protocol/`](tlt_protocol/): JSON sent from tester to host
 
 ## AI use disclosure
 

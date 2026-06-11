@@ -1,4 +1,4 @@
-# Adding context
+# Add context
 
 
 Some context is added automatically for each test
@@ -24,7 +24,7 @@ These strings are placed in the graph and stored in the `.json` file.
 -   The `--note` string follows the app string in the subtitle.
 -   The `--note-b1`, `--note-b2`, `--note-b3`, and `--note-b4` strings
     append to those bottom lines.
--   The `--note-b-extra` creates a fourth bottom line.
+-   The `--note-b-extra` creates a fifth bottom line.
 
 The `--note-log` string only gets stored in the `.json` file and is
     not shown in the graph.

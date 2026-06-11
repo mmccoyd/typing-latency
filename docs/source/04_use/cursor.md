@@ -7,8 +7,8 @@ trying to detect a typing initiated brightness change.
 With a decent
 combination of ambient light and screen brightness and contrast,
 all the non-blinking standard cursors
-work well,
-though the block cursor █ provides the best contrast.
+work well.
+Though the block cursor █ provides the best contrast, when that's needed.
 
 Most applications have a preferences item to set a non-blinking cursor style.
 Below are options for a few terminals and editors.
@@ -18,21 +18,21 @@ Below are options for a few terminals and editors.
 
 In the macOS Terminal,
 use `printf` to change to a solid cursor.
-To restore to a blinking cursor, use the matching odd values.
+To restore to a blinking cursor, use the corresponding odd value.
 
 ```sh
-printf '\e[2 q'  # block
-printf '\e[4 q'  # underscore
-printf '\e[6 q'  # bar
+printf '\e[6 q'  # bar         (blink: 5)
+printf '\e[4 q'  # underscore  (blink: 3)
+printf '\e[2 q'  # block       (blink: 1)
 ```
 
 In the Vim or Neovim GUI applications,
 use `:set guicursor=i:STYLE`
 
 ```vim
-:set guicursor=i:block
-:set guicursor=i:hor10
 :set guicursor=i:ver10
+:set guicursor=i:hor10
+:set guicursor=i:block
 ```
 
 
@@ -42,9 +42,9 @@ In a graphical terminal,
 the standard `printf` commands should set the cursor.
 
 ```sh
-printf '\e[2 q'  # block
-printf '\e[4 q'  # underscore
 printf '\e[6 q'  # bar
+printf '\e[4 q'  # underscore
+printf '\e[2 q'  # block
 ```
 
 In the bare console, use `echo` to turn off the blink

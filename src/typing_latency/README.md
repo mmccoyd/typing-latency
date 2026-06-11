@@ -1,5 +1,16 @@
-<example trial logging>
-<example graph> 
+<!-- Images of tester use and graph result.
+    Absolute URLs (raw.githubusercontent) used so they render on PyPI, not just GitHub.
+    -->
+<p align="center">
+  <img align="middle"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/laptop_use.png"
+       width="48%"
+       alt="Typing Latency Tester below a laptop screen, its light sensor over a line in the editor, plugged into the laptop over USB">
+  <img align="middle"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/test_4.png"
+       width="48%"
+       alt="Graphical report from the most recent test run">
+</p>
 
 This optional graph and log utility runs on the computer and
 gives a detailed and readable view of the latency results.
@@ -30,7 +41,7 @@ In the directory you run it from, it:
     and a plot of brightness vs. time for each AB transition within the test.
     It can update that after every five AB transitions, if desired.
 -   Copies that to `<date_time>.png` when the test ends.
--   Stores the serial port data in `<date_time>.yaml`.
+-   Stores the serial port data in `<date_time>.json`.
 
 Running involves:
 
@@ -58,5 +69,5 @@ chosen as a compromise between machine and human readability.
 -   `numpy`: for array storage and string parsing
 -   `pyarrow`: to accumulate data in batches
 -   `pyserial`: to read serial port data from the microcontroller
--   `pyyaml`: to parse that data
+-   `ijson`: to parse that data
 -   `typer`: for the command-line interface

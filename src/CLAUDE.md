@@ -10,7 +10,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 | `cli/` | Typer CLI (`__init__.py`) + `StatusUI` console output (`status.py`). See `cli/README.md` |
 | `process_stream.py` | `StreamProcessor` — dispatches JSON docs, manages log/graph lifecycle |
 | `trial.py` | `Trial` accumulates all docs for one test run |
-| `context.py` | `User` input dataclass; `host_static_data()`, `host_dynamic_data()` |
+| `context.py` | `User` input dictionary; `host_static_data()`, `host_dynamic_data()` |
 | `graph/main.py` | `create_chart(trial)` composes all sub-charts |
 | `data/latency.py` | Latency calculation from AB docs |
 

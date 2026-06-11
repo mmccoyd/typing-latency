@@ -19,9 +19,9 @@ for more detailed results and a human sanity check.
 :maxdepth: 2
 
 basic
+context
 options
 cursor
 patterns
-context
 issues
 ```

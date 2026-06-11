@@ -18,9 +18,14 @@ reads that stream, logs it, and produces Altair graphs.
 
 ```
 tlt_firmware/        Embedded C++ firmware (PlatformIO project)
-src/typing_latency/  Python host utility
 tlt_protocol/        Schemas + tlt-protocol Python package (uv workspace member)
-docs/                Sphinx documentation (MyST markdown, PyData theme)
+src/typing_latency/  Python host utility
+docs/                User documentation in Sphinx (MyST markdown, PyData theme)
+
+dev_docs/            Developer overview documents
+docker/              Containerized AI-assisted development environment
+tests/               Test code for Python utility
+tlt_fake_computer/   Known latency "computer" from microcontroller and LED for tests
 ```
 
 See `tlt_firmware/CLAUDE.md` and `src/CLAUDE.md` for details on each.
@@ -34,7 +39,8 @@ Documents are concatenated JSON streamed over USB CDC serial at 115200 baud.
 
 | `type` field  | When sent |
 |---|---|
-| `pre_start`   | Before each test run |
+| `board_boot`  | When microcontroller tester board is started |
+| `pre_start`   | Before each test run (host adds context info in serial mode) |
 | `start`       | Test start metadata |
 | `ab`          | Each timed A→B brightness transition result |
 | `end`         | Test completion |

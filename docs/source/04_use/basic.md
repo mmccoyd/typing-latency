@@ -2,11 +2,10 @@
 
 You can use the tester by itself or with the graph and log utility.
 
-## Safety
-
+````{warning}
 If you use the tester to measure your terminal's latency,
-be sure to redirect its typing to some benign file,
-so your shell doesn't try to interpret it as commands.
+redirect the tester's typing to some benign file,
+so your shell doesn't interpret it as commands.
 For example, with an echo command appended to a log or abandoned.
 
 ```sh
@@ -14,6 +13,7 @@ echo '
 quote>  ... typing latency test
 quote> ' >> typing_latency_log
 ```
+````
 
 ## If graphing: Install graph utility
 
@@ -47,10 +47,12 @@ Confirm that `tlt-graph` is now on your PATH by running its help:
 tlt-graph --help
 ```
 
+```{note}
 If your shell can't find `tlt-graph`, the `uv` tools `bin` directory
 isn't on PATH yet. Use `uv tool dir --bin` to see where it is. Running
 `uv tool install` prints a one-time hint with the line to
 add to your shell's startup file.
+```
 
 The rest of this page writes commands as `tlt-graph ...`, for an installed
 `tlt-graph`.
@@ -60,7 +62,7 @@ everywhere you see it.
 
 ## Set up test
 
-### Plug the tester in like any keyboard
+### Plug the tester in like any USB keyboard
 
 <!-- vale Google.Will = NO -->
 
@@ -74,9 +76,7 @@ The tester won't type anything unless you press a button.
 
 ### If graphing: Pick a folder and listen to the serial port
 
-The graph utility stores log and graph files in the folder it's run from.
-If you're measuring latency in a few applications,
-splitting those results into subfolders can help with organization.
+The graph utility stores its output in the folder it's run from.
 
 Create and `cd` into the folder you want:
 
@@ -120,7 +120,7 @@ Less common Hz values can be [added](options.md).
 ### Set the AB pattern to type
 
 By default, the tester types and deletes `###`,
-as that's difficult for the sensor to miss.
+as that's a pattern that's difficult for the sensor to miss.
 But other [patterns](patterns.md)
 have advantages as well.
 Press the `Change pattern` button to cycle to the one you would
@@ -153,7 +153,7 @@ font.
 ```{literalinclude} /_static/demo_simple/editor_0_pre.txt
 :class: editor-block
 :language: text
-:start-at: In
+:start-at: Your
 ```
 
 Keep focus on that editor window.
@@ -181,15 +181,6 @@ text...▏   bar cursor   <- Sensor goes on this line,
 
 You want the light sensor to be over the part of the line
 that changes the most in the `A` to `B` transition.
-
-```txt
-Laptop with:
-CLI waiting for first
-Editor with "In your ... "
-"..."
-test sensor positioned.
-```
-
 
 ```{image} /_static/demo_simple/laptop_use.png
 :width: 500px

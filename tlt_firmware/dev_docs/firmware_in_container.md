@@ -12,18 +12,21 @@ Why each half works the way it does:
     fetched directly from `github.com/maxgerhardt/platform-raspberrypi.git`
     (see `platformio.ini`), so the toolchain, framework, and tools all
     install cleanly on first build.
--   The dev container's `runArgs` doesn't include `--device` or
-    `--privileged`, and no `/dev/ttyACM*` is exposed. That's an
-    intentional sandbox choice — flashing stays on the host where USB
-    is already wired up.
+-   The development container doesn't include host device access, so no
+    `/dev/ttyACM*` is exposed.
+    That's an intentional sandbox choice,
+    flashing stays on the host where USB is already wired up.
 
 ## Project layout caveat
 
 The container workspace root is `/workspace`, one level *up* from the
-PlatformIO project at `/workspace/tlt_firmware/`. The VSCode PlatformIO
-extension assumes the PlatformIO project sits at the workspace root, so
-its IDE integration (toolbar, env picker, target buttons) doesn't
-activate cleanly when VSCode is attached to this container.
+PlatformIO project at `/workspace/tlt_firmware/`.
+The VSCode PlatformIO extension assumes the PlatformIO project
+sits at the workspace root,
+thus the PlatformIO IDE integration (toolbar, env picker, target buttons)
+doesn't activate cleanly when VSCode is opened at the top-level
+typing-latency folder. You can do other project work at that level,
+just not PlatformIO integration mediated work.
 
 Use the **terminal** inside the container for `pio` commands. clangd
 still works for editing — see the `compile_commands.json` notes in

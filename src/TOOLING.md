@@ -52,7 +52,7 @@ Pylance extension bundles its own Node runtime. Neovim doesn't run a
 Pyright-family checker; ty alone covers the type-check role there.
 
 -   AI / CLI
-    -   ruff > ruff > ty, mypy
+    -   ruff → ruff → ty, mypy
     -   Command sequence
 
     ```bash
@@ -73,14 +73,14 @@ Pyright-family checker; ty alone covers the type-check role there.
     ```
 
 -   Neovim (host)
-    -   ruff > ruff > ty
+    -   ruff → ruff → ty
     -   Primary editor
     -   Format / lint: Ruff LSP (`ruff server`)
     -   Type check: ty
     -   Tool installs managed by Mason
 
 -   VS Code (container)
-    -   ruff > ruff > Pylance
+    -   ruff → ruff → Pylance
 
     -   Primary all-included editor
     -   Format / lint: Ruff via the official Ruff VS Code extension,
@@ -110,7 +110,7 @@ All Python tool configs live at the repo root:
     -   Kept outside `pyproject.toml` so the VS Code Pylance
         extension finds it
     -   `typeCheckingMode` is `strict`; the same setting in
-        `.vscode/settings.json` is commented out so this file
+        `.vscode/settings.json` is commented out, so this file
         is the single source of truth across every consumer
 -   `.vscode/settings.json`
     -   editor wiring: interpreter path, default formatter

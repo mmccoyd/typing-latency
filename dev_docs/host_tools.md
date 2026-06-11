@@ -1,6 +1,6 @@
 # Host setup outside of editors
 
-This descipes terminal tools useful on the host.
+This describes terminal tools useful on the host.
 Tools within editors are discussed in the editor files.
 
 ## Tools that should stay in sync with the container
@@ -12,7 +12,7 @@ in the other.
 
 -   `git`
 
-Synlink pointers
+Symlink pointers
 
 -   `clangd` → `clangd-22`
 -   `clang-format` → `clang-format-22`

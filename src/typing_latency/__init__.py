@@ -12,7 +12,7 @@ if it is kept visible in an image viewer that auto-refreshes.
 
 It creates timestamped log and image files for each test run.
 
-It reads from a serial port, processes its YAML documents, saves to them to a log file,
+It reads from a serial port, processes its JSON documents, saves them to a log file,
 and creates and saves an Altair chart of each testing run.
 
 

@@ -28,7 +28,6 @@ docs/
     02_build/       Build instructions
     04_use/         Usage guide
     06_examples/    Examples
-    10_customize/   Customization
     20_background/  Background and theory
     _static/        CSS, images, and other static assets
   build/            Local build output (gitignored)

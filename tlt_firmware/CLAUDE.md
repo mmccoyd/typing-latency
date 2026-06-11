@@ -10,6 +10,7 @@ lib/
   tlt_common/    Platform-independent core logic
   tlt_device/    Arduino/RP2040 device-specific code (main entry point)
   tlt_native/    Native host stubs for unit testing
+  tlt_native_arduino/    Fakes of some Arduino libs to simplify testing
   tl-expected/   Third-party: tl::expected error handling
 ```
 
