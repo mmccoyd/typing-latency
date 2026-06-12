@@ -6,8 +6,6 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 
-#include <tl/expected.h>
-
 #include "pattern.h"
 
 namespace typing_latency_tester {
@@ -16,17 +14,17 @@ namespace typing_latency_tester {
 ///
 /// The pattern table itself lives as a function-local static in the .cpp,
 /// so it's constructed on first use rather than at global-static time —
-/// see the commentary there. A compile-time check guarantees the table is
-/// non-empty, so Current() and Next() can't actually fail.
+/// see the commentary there. The returned references point into that
+/// static array, so they remain valid for the lifetime of the program.
 class PatternList {
  public:
   PatternList() = default;
 
   /// Return current pattern
-  [[nodiscard]] tl::expected<Pattern, bool> Current() const;
+  [[nodiscard]] const Pattern& Current() const;
 
   /// Cycle to and return next pattern
-  tl::expected<Pattern, bool> Next();
+  const Pattern& Next();
 
  private:
   int current_ = 0;

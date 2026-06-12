@@ -105,34 +105,25 @@ void Setup() {
 
 void ButtonMainPressed() {
   Log.traceln("--Button main: start --");
-  auto pattern = pattern_list.Current();
-  if (pattern) {
-    Sampler sampler = Sampler(board, refresh_hz.Current(), *pattern);
-    auto run_result = sampler.Run(serial_cdc);
-    if (run_result) {
-      report::UpdateCommon(sampler);
-      report::SendTypedReport(board, sampler);
-      report::SendSerialReport(board, serial_cdc, sampler);
-      SendPostEndMsg(board, serial_cdc);
-    }
+  const Pattern& pattern = pattern_list.Current();
+  Sampler sampler = Sampler(board, refresh_hz.Current(), pattern);
+  auto run_result = sampler.Run(serial_cdc);
+  if (run_result) {
+    report::UpdateCommon(sampler);
+    report::SendTypedReport(board, sampler);
+    report::SendSerialReport(board, serial_cdc, sampler);
+    SendPostEndMsg(board, serial_cdc);
   }
   Log.traceln("-- Button main: end --");
 }
 
 void ButtonSecondPressed() {
   Log.traceln("-- Button second: start --");
-  // Switch pattern
-  auto next_pattern = pattern_list.Next();
-
-  if (!next_pattern) {
-    // No patterns, so report that.
-    board.Type("No patterns available.\n");
-  } else {
-    // Tell user what the new one is
-    board.Type("Pattern '");
-    board.Type((*next_pattern).name);
-    board.Type("' selected.\n");  // No \r, as this is typed as a key.
-  }
+  // Switch pattern and tell user what the new one is.
+  const Pattern& next_pattern = pattern_list.Next();
+  board.Type("Pattern '");
+  board.Type(next_pattern.name);
+  board.Type("' selected.\n");  // No \r, as this is typed as a key.
 
   Log.traceln("-- Button second: end --");
 }

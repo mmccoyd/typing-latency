@@ -166,19 +166,15 @@ inline const auto& Patterns() {
 
 // Compile-time guarantee: there is at least one pattern in the pattern list.
 // So runtime empty-list guards aren't needed in Current()/Next().
-// They return tl::expected only because callers haven't been migrated off the
-// API yet.
 static_assert(std::tuple_size_v<std::remove_reference_t<decltype(Patterns())>> >
                   0,
               "Pattern list must not be empty");
 
 }  // namespace
 
-tl::expected<Pattern, bool> PatternList::Current() const {
-  return Patterns()[current_];
-}
+const Pattern& PatternList::Current() const { return Patterns()[current_]; }
 
-tl::expected<Pattern, bool> PatternList::Next() {
+const Pattern& PatternList::Next() {
   // Advance to next, wrapping at the end.
   current_ = (current_ + 1) % Patterns().size();
   return Current();
