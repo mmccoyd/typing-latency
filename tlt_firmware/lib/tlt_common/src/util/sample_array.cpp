@@ -46,7 +46,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       break;
     }
   }
-  samples_cnt_ = i + 1;
+  // Clamp count to max array size. Otherwise never finished sets to n + 1.
+  samples_cnt_ = std::min<std::size_t>(i + 1, samples_.max_size());
 }
 
 template <std::size_t N>
