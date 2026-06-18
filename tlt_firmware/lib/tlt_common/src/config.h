@@ -130,7 +130,10 @@ constexpr Pin kButtonThirdPin = 3;
 // Ten passes gives good repetition.
 
 /// Sub intervals of the refresh interval to use in latency timing.
-constexpr size_t kSubIntervals = 4;  // >= 1
+/// Sub internals spread any sudden latency spikes across the refresh window.
+/// They get different colors in the UI, so very many just blend together.
+/// Using at least three makes the progression of the start times clearer.
+constexpr size_t kSubIntervals = 3;  // >= 1
 /// Passes to use in latency timing.
 /// 40 total transitions is a good quick test.
 /// 160 total transitions is enough for a smooth frequency distribution
