@@ -8,6 +8,8 @@ import pyarrow as pa
 
 from typing_latency.trial import Trial
 
+from .theme import BLUES_SCALE
+
 TITLE = 'USB queue and acknowledge of the press of each first key'
 X_AXIS_TITLE = 'Milliseconds'
 y_axis_title_template = 'Within the assumed {}monitor refresh interval'
@@ -97,7 +99,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
                 alt.Color(
                     'sub_interval:N',
                     legend=None,
-                    scale=alt.Scale(scheme='blues'),
+                    scale=BLUES_SCALE,
                 ),
                 alt.value('lightgray'),
             ),

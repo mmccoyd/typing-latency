@@ -7,6 +7,8 @@ import altair as alt
 
 from typing_latency import trial as m_trial
 
+from .theme import BLUES_SCALE
+
 BRIGHTNESS_TITLE = 'Brightness vs. time after device queues first key press'
 BRIGHTNESS_Y_AXIS_TITLE = 'Rolling mean of three'
 
@@ -44,8 +46,11 @@ def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
             ),
             detail='series:N',
             color=alt.Color(
-                'sub_interval', title='Subinterval', legend=None
-            ).scale(scheme='blues'),
+                'sub_interval',
+                title='Subinterval',
+                legend=None,
+                scale=BLUES_SCALE,
+            ),
             tooltip=['series'],
         )
         .properties(
