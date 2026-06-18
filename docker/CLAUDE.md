@@ -82,5 +82,5 @@ these docs need updating and suggest the change:
 | Git | git, git-delta, git-absorb, gitlint (commit-msg hook) |
 | Docs | vale, harper-ls, ltex-ls-plus (prose linters) |
 | Shell + Dockerfile linting | shellcheck, shfmt, hadolint (pre-commit + Claude PostToolUse hooks) |
-| Editor | vim (default), Neovim (light-duty in-container; host VSCode/Neovim edits via the bind mount) |
+| Editor | Neovim (in-container checks); host VSCode/Neovim edits (via the bind mount) |
 | Network | nftables firewall, allowlist only egress |

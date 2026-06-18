@@ -1,43 +1,43 @@
 # Container use
 
-**Scope:** how the project's dev container relates to the host,
-what runs where, and how to start and use the container day to
-day.
+**Scope:** how the project's development container relates to the host,
+what runs where, and how to start and use the container day to day.
 
 ## Goals
 
-The development setups are supported:
+Development can be host or container based:
 
--   Host based development with no AI, for simpler tasks,
-    with VSCode or Neovim.
--   Container based AI assisted development with limited
+-   Host based with no AI, for simpler tasks or more
+    traditionally, assuming VSCode or Neovim.
+-   Container based with AI assist with limited
     host connection beyond filesystem sharing,
     and explicitly no container to VSCode connection for security
     reasons.
 
-The dev container is the sandbox for the AI-assisted development. The
-repository is bind-mounted in, Claude Code runs inside, and the
-firewall plus capability limits the scope of what the agent can do.
+The development container is the sandbox for the AI-assisted development.
+The repository is bind-mounted in, Claude Code runs inside, and the
+agent's scope is constrained by Linux capabilities and the firewall.
 
 Two design choices follow from that:
 
--   The host editor (VSCode or Neovim) opens the repository as a
-    plain folder on the host filesystem. It doesn't reach into
+-   A host editor opens the repository as a plain folder
+    on the host filesystem. It doesn't reach into
     the container and doesn't run a server inside it.
+    VSCode and Neovim are the anticipated host editors.
 -   The container has Claude Code itself and a copy of the project
-    toolchain (clang, uv, pytest, and so on). Editing inside the
-    container uses Neovim (or vim etc.), kept intentionally light per
-    the project's nvim split policy.
+    toolchain (clang, uv, pytest, and so on). 
+    Neovim is the anticipated in-container editor,
+    often with minimal config for light checks or edits,
+    but able to load a full config via a manual symlink to the utility mount.
 
 Removing the editor↔container bridge narrows the host↔container
-channels to two: file contents through the bind mount, and a TTY
-through `docker exec` when entering the container. Extension RPC,
+channels to two: file contents through the bind mounts, and a TTY
+through `docker exec` when entering the container. VSCode extension RPC,
 language server traffic, and file watcher events no longer cross.
-Terminal IO does cross — that's the docker exec TTY, the
-deliberate entry point — but through a narrow, well-understood
-docker channel rather than the wide multiplexed bridge a VSCode
-server provides. The container becomes auditable in a way it
-isn't when a VSCode server runs inside it.
+Terminal IO crosses, as the docker exec TTY, but through a narrow,
+well-understood docker channel rather than the wide bridge a VSCode
+server provides.
+This way the bounds of the container are more clearly defined.
 
 ## Architecture sketch
 
@@ -45,12 +45,12 @@ isn't when a VSCode server runs inside it.
 Host                                  Container
 ─────────────────────────────         ─────────────────────────────
 VS Code ─┐                             ┌─ Claude Code (AI agent)
-Neovim  ─┼── edits files on host       ├─ Neovim (in-container)
+Neovim  ─┼── edit files on host        ├─ Neovim (in-container)
 git     ─┘                             ├─ uv, clang, pytest, ...
                                        └─ nftables firewall (egress)
-        │                                          │
-        └────────── bind mount /workspace ─────────┘
-                  (only host↔container channel)
+       │                                           │
+       └─ bind mounts /workspace[, -notes, -util] ─┘
+              (only host↔container channels)
 ```
 
 Additional mounts inside the container:
@@ -62,7 +62,7 @@ Additional mounts inside the container:
     OAuth state and config; survives rebuilds.
 -   `/commandhistory` — named volume for shell history.
 
-## Basic use workflow
+## Basic container use workflow
 
 One-time build (run on the host):
 
@@ -99,7 +99,7 @@ and stacks `compose.override.yaml` for bind-mounting
 override loads when either `TLT_NOTES_DIR` and `TLT_UTIL_DIR`
 are exported in the calling shell, or `docker/.env`
 exists. Without either trigger, the named-volume defaults from
-`compose.yaml` apply — useful for clean-room runs.
+`compose.yaml` apply, which is useful for clean-config runs.
 
 See `docker/.env.example` and
 `docker/compose.override.yaml.example` for the templates;
@@ -108,36 +108,40 @@ both instantiated files are gitignored.
 Plain `docker compose -f docker/compose.yaml ...` works
 too if you'd rather not use the wrapper.
 
-On the host, the editor opens the repository folder directly:
+On the host, editors open the repository folder directly:
 
 ```bash
-code  /path/to/typing_latency_tester
-nvim  /path/to/typing_latency_tester
+code  /path/to/typing-latency
+nvim  /path/to/typing-latency
 ```
 
-The `devcontainer.json` file has been removed so
-VSCode's Dev Containers extension no longer offers "Reopen in
+There is no `devcontainer.json` file so that
+VSCode's Dev Containers extension will no longer offer "Reopen in
 Container." If a future VSCode or extension change makes the
 prompt appear anyway, **decline it** — launching a VSCode
 server inside the container reintroduces the bridge this setup
 was built to remove.
 
-## Worktrees
-
-Multi-agent git worktrees live at `/workspace/.worktrees/<branch>/`
-under the bound mount, so a single container sees every worktree.
-Each agent shell `cd`s into its worktree. No per-worktree
-container is needed.
-
 ## What lives where
 
-| Host                            | Container                          |
-|---------------------------------|------------------------------------|
-| Repository files (source truth) | Pinned project toolchain           |
-| VSCode + extensions             | Claude Code (AI agent)             |
-| Host nvim and LSPs              | neovim (light-duty editing)        |
-| Host git, gh                    | uv venv, pytest, mypy, ty, ruff    |
-| Browser, GUI clients            | Container git (built from source)  |
+| What           | Host                            | Container                          |
+|----------------|---------------------------------|------------------------------------|
+| Git repository | Local repository (source truth) | Same repository (via bind mount)   |
+| Git binary     | Host version                    | Container version (to match host)  |
+| Editor: VSCode | + extensions                    | —                                  |
+| Editor: Neovim | + packages + LSPs               | Config: bare or via bind mount     |
+| AI             | —                               | Claude Code (AI agent)             |
+| Toolchain      | Host toolset                    | Pinned project toolchain           |
+| Host only      | Browser, GUI clients            | —                                  |
+
+The git repository history holds the results of the development work.
+It is accessed and changed by the other tools, both on-host and in-container.
+The `.git/` directory lives in the workspace bind mount, so host git
+and container git operate on the same repository state.
+The container's git binary is built from the host's pinned source
+to avoid index-format divergence on the shared `.git/`.
+Splitting the git stacks (separate state per side) is a future goal,
+not the current shape.
 
 Host editor LSPs (clangd, Python language servers, Vale, and so
 on) read host-installed tools. They don't see the container's
@@ -145,13 +149,12 @@ pinned versions. Treat the two surfaces as independent. The
 container's toolchain is the one that backs tests, lints, and
 CI parity.
 
-Git is a current exception to the host/container split. The
-`.git/` directory lives in the workspace bind mount, so host git
-and container git operate on the same repository state. The
-container's git binary is built from the host's pinned source to
-avoid index-format divergence on the shared `.git/`. Splitting
-the git stacks (separate state per side) is a future goal, not
-the current shape.
+## Worktrees
+
+Multi-agent git worktrees live at `/workspace/.worktrees/<branch>/`
+under the bound mount, so a single container sees every worktree.
+Each agent shell `cd`s into its worktree. No per-worktree
+container is needed.
 
 ## Firewall startup
 

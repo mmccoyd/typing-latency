@@ -98,7 +98,7 @@ apt-get install -y --no-install-recommends \
 # Shell linting — shellcheck is a static analyzer for sh/bash scripts.
 # Picked up automatically by the VS Code timonwong.shellcheck extension and
 # by Neovim's bash-language-server, both of which find it on PATH. See
-# dev_docs/editor_vscode.md and dev_docs/editor_nvim.md.
+# dev_docs/editor_vscode.md and dev_docs/editor_nvim_*.md.
 apt-get install -y --no-install-recommends \
   shellcheck
 

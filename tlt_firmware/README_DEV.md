@@ -10,6 +10,15 @@ generation for both host and container work.
 -   For the container side, see
     [`dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md).
 
+## Most common need
+
+`compiledb` needs to exist and reflect current changes.
+Otherwise, LSP results will be incomplete.
+
+```sh
+pio run -e native_test --target compiledb  # regen compile_commands.json
+```
+
 ## Where things run
 
 | Task                              | Host | Container               |
@@ -58,3 +67,16 @@ clangd and Neovim LSPs read the same file. The "same-file
 references only" symptom that comes up when a host-generated
 `compile_commands.json` is reused inside the container is
 documented in [`CLAUDE.md`](CLAUDE.md).
+
+`compile_commands.json` lives at the PlatformIO project root and
+is shared between host and container via the bind mount. PlatformIO
+writes a single file per project, so a `--target compiledb` run on
+either side replaces whatever the other side last generated. Plain
+`pio run`, `pio test`, and `--target upload` don't touch the file —
+only `--target compiledb` writes it. If "Find References" suddenly
+goes quiet, check which env the file was last generated for:
+
+    head -1 tlt_firmware/compile_commands.json   # quick eyeball
+    jq '.[0].command' tlt_firmware/compile_commands.json  # if jq is around
+
+and regenerate for the env you're actually editing against.
