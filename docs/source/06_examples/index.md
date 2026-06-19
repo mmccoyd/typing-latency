@@ -48,15 +48,39 @@ This doesn't affect the results,
 but it makes a clearer graph for understanding the device queuing vs.
 computer acknowledging part of the typing process.
 
-If the acknowledgment times plot tightly on top of each other,
-as in the graph here,
-it also suggests that the microcontroller clock is fairly accurate.
-The acknowledgments are spaced apart on the computer's USB clock, but
-are recorded and plotted on the microcontroller's clock.
-If those plots don't drift, it suggests that the clocks share a common
-rate.
-As USB requires an accurate clock, the tight clustering seen here suggests
-that the microcontroller's clock rate is accurate.
+### Clock drift (optional details)
+
+You can also often judge how much the microcontroller and USB clocks
+are drifting from just looking at the queue and acknowledgments graph.
+Reliable USB requires an accurate clock,
+so the USB clock is a reasonable measure of real elapsed time.
+The acknowledgments on the graph
+are spaced apart by the computer's USB clock,
+but are recorded and plotted on the microcontroller's clock.
+
+With only a few sub intervals (colors in the press times line),
+most of the presses in the graph occur near in time to their neighbors,
+for those neighbors that are within the same sub interval (color).
+As all that happens between two same-sub-interval neighbors
+is one sample in each of the other sub intervals.
+So between two presses colored light-blue,
+there would be only one medium-blue and one dark-blue press.
+So little real time will have elapsed for much clock drift to build up.
+
+But this changes between sub intervals.
+The first and last samples of a sub interval (color) occur
+next to the first or last sample of the neighboring sub interval.
+But one of them is near the very start of the total test run,
+and the other is near the very end of the total test run.
+
+If they plot in the same area of the queue and acknowledgment graph,
+the difference between those `ack` times is the total clock drift
+between the USB and microcontroller clocks over that period.
+So that provides an easy slight underestimate of the clock drift
+over the full test run.
+Here, that's in the 100–200 microseconds range,
+not enough to affect latency result validity,
+which is measured in milliseconds.
 
 ## Busier machine
 
