@@ -47,6 +47,10 @@ class Board {
   virtual void delayMicroseconds(impl::Microseconds us) = 0;
   /// Pause for argument milliseconds
   virtual void delay(impl::Milliseconds ms) = 0;
+
+  /// Pause a uniform-random time in [0, max).
+  /// Used to decorrelate later timing from the host's USB poll phase.
+  virtual void DelayRandomMicros(impl::Microseconds max) = 0;
 };
 
 }  // namespace typing_latency_tester

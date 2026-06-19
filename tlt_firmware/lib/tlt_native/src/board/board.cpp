@@ -22,4 +22,10 @@ void BoardFake::delay(impl::Milliseconds ms) {
   milli_ += ms;
 }
 
+void BoardFake::DelayRandomMicros(impl::Microseconds max) {
+  // Deterministic stand-in for the hardware RNG: advance by half the span so
+  // the fake clock stays reproducible across test runs.
+  delayMicroseconds(impl::Microseconds(max.count() / 2));
+}
+
 }  // namespace typing_latency_tester

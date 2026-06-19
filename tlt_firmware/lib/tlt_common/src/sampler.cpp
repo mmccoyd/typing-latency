@@ -71,6 +71,11 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto refresh_delay =
       RefreshDelay(board_, refresh_hz_, kPasses, kSubIntervals);
 
+  // Decorrelate the press schedule from the recent USB ack
+  // that the run's timing is otherwise anchored to,
+  // so the acknowledgment pattern is not identical run to run.
+  board_.DelayRandomMicros(impl::Microseconds(kPreStartJitterMaxUs));
+
   refresh_delay.SetStart();
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {

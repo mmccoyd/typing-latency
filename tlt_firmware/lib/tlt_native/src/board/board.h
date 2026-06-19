@@ -50,6 +50,9 @@ class BoardFake : public Board {
   /// Increment time by argument milliseconds
   void delay(impl::Milliseconds ms) override;
 
+  /// Increment time by a deterministic half of max, keeping tests reproducible.
+  void DelayRandomMicros(impl::Microseconds max) override;
+
  private:
   impl::Microseconds micro_{0};
   impl::Milliseconds milli_{0};

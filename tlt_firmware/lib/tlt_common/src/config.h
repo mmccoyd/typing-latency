@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 // spellchecker:ignore BBBBXXXXX, SPARKFUN
 
@@ -163,7 +164,8 @@ static_assert(
 constexpr std::array kMonitorHzOptions{
     60.0,  // office basic
     // 59.94,  // older, TVs, and compatibility (not a default)
-    75.0,  // office budget
+    59.95,  // older, TVs, and compatibility (not a default)
+    75.0,   // office budget
     // 90.0,   // tablets (not a default)
     100.0,  // office
     120.0,  // office
@@ -211,6 +213,28 @@ constexpr size_t kSamplesExtraTail = 40;
 /// on simple host software, such as the BIOS or the boot loader.
 /// Past the boot stage, keyboards normally use the better report protocol.
 constexpr bool kUseUsbBootProtocol = false;
+
+/// Maximum random wait, in microseconds, before the first timed transition.
+///
+/// We want to start the first transition at a random time with respect to
+/// the USB polling interval, just like any normal keypress would.
+///
+/// We generally use whole millisecond delays to split test phases apart, and
+/// the host polls the HID endpoint once per 1 ms USB frame.
+/// So any sync we pick up from a prior ack persists.
+/// This breaks that sync, specifically between the pre-test AB measures
+/// and the first timed AB transition.
+///
+/// Otherwise, the first press, and every press after it,
+/// would sit at the same phase relative to the host's ack timing.
+/// The same pattern would repeat across all runs,
+/// instead of sampling the 0-1 ms poll delay randomly.
+/// Not a big difference in real latency, but a random delay better represents
+/// real use, and starts to matter for very low latency.
+///
+/// A uniform wait spanning two poll frames randomizes that phase per run.
+/// See the timing dev notes.
+constexpr uint32_t kPreStartJitterMaxUs = 2'000;  // two 1 ms USB poll frames
 
 /// JSON schema protocol version
 constexpr auto kDataFormatVersion = "0.1.0";

@@ -253,4 +253,11 @@ void BoardArduino::delayMicroseconds(impl::Microseconds us) {
 }
 void BoardArduino::delay(impl::Milliseconds ms) { ::delay(ms.count()); }
 
+void BoardArduino::DelayRandomMicros(impl::Microseconds max) {
+  // A hardware ring-oscillator RNG gives a fresh value each run.
+  const uint32_t span = max.count();
+  const uint32_t jitter = (span == 0) ? 0 : rp2040.hwrand32() % span;
+  ::delayMicroseconds(jitter);
+}
+
 }  // namespace typing_latency_tester
