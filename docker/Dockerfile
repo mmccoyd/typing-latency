@@ -18,9 +18,9 @@ ENV TZ="$TZ"
 # so the build is immune to force-moved tags. GIT_VERSION is the tag's human
 # label, used only to seed the `version` file GIT-VERSION-GEN reads. To bump:
 # resolve the new tag's commit, refetch tarball, recompute SHA-256.
-ARG GIT_VERSION=2.51.0
-ARG GIT_COMMIT=c44beea485f0f2feaf460e2ac87fdd5608d63cf0
-ARG GIT_TARBALL_SHA256=a49ab9dd92d8be18f3fd88b6929ada799eb285219db9192ca9277fe666731398
+ARG GIT_VERSION=2.53.0
+ARG GIT_COMMIT=67ad42147a7acc2af6074753ebd03d904476118f
+ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90b6218cf
 # Per-arch download pins: each GitHub-release tool below carries a
 # <TOOL>_SHA256_AMD64/_ARM64 pair that scripts/fetch-verified.sh checks at
 # download time, so a force-moved tag or tampered asset fails the build.
@@ -51,9 +51,9 @@ ARG UV_VERSION=0.11.16
 ARG TREE_SITTER_VERSION=0.26.8
 ARG TREE_SITTER_SHA256_AMD64=9754a32800f0b970152782df177b4a47c711e34e651a7aceb384d8bd29fa136e
 ARG TREE_SITTER_SHA256_ARM64=e339d6533b20830dd1666fe320aff85d301b3f59964a3836870b77f4827f9a17
-ARG NVIM_VERSION=0.12.2
-ARG NVIM_SHA256_AMD64=31cf85945cb600d96cdf69f88bc68bec814acbff50863c5546adef3a1bcef260
-ARG NVIM_SHA256_ARM64=f697d4e4582b6e4b5c3c26e76e06ce26efa08ba1768e03fd2733fcc422bb0490
+ARG NVIM_VERSION=0.12.3
+ARG NVIM_SHA256_AMD64=c441b547142860bf01bcce39e36cbed185c41112813e15443b16e5237750724d
+ARG NVIM_SHA256_ARM64=e055af73fa9c72b37456da8d204fa5c09850bc07e80e9176fe3b87d4afb7a3fc
 ARG SHFMT_VERSION=3.13.1
 ARG SHFMT_SHA256_AMD64=fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
 ARG SHFMT_SHA256_ARM64=32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
@@ -117,7 +117,7 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   python3 python3-pip python3-venv python3-dev
 
-# Git source-build deps — feed the version-2.51 build later in the
+# Git source-build deps — feed the version-2.53 build later in the
 # Dockerfile. Apt's git (above) handles every build-time `git` invocation;
 # the source build is for runtime host-container .git/ sync only. Kept
 # resident in the image (not purged) — they're general C dev headers and
@@ -327,7 +327,7 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 RUN date -Iseconds > /home/dev/.container-build-date
 
 # ── Project-specific: git built from source for host parity ─────────────────
-# Debian trixie ships git 2.47; this project's host runs 2.51, and the version
+# Debian trixie ships git 2.47; this project's host runs 2.53, and the version
 # skew across the bind-mounted .git/ produced divergent index views — see
 # /workspace-notes/issues/git-host-container-index-divergence.md.
 # /usr/local/bin precedes /usr/bin in PATH, so this shadows the apt-installed

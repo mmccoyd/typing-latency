@@ -64,14 +64,14 @@ Additional mounts inside the container:
 
 ## Basic container use workflow
 
-One-time build (run on the host):
+Build: One-time (run on the host):
 
 ```bash
 # Build: Create the container.
 ./tlt build
 ```
 
-Daily start and entry (run on the host):
+Daily: start and entry (run on the host):
 
 ```bash
 # Up: Start the container detached, with firewall up.

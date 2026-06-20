@@ -24,7 +24,7 @@ Host-parity pins:
 | ARG | Reason |
 |-----|--------|
 | `LLVM_VERSION` | Match the host VS Code's bundled clangd. Trixie's default LLVM 19 lags. |
-| `GIT_VERSION` (with `GIT_COMMIT` and `GIT_TARBALL_SHA256`) | Avoid 2.47-vs-2.51 bind-mount index divergence; pinned by content hash, not tag. |
+| `GIT_VERSION` (with `GIT_COMMIT` and `GIT_TARBALL_SHA256`) | Avoid 2.47-vs-2.53 bind-mount index divergence; pinned by content hash, not tag. |
 | `UV_VERSION` | uv bootstraps Python 3.14, the project's intentional Python pin. |
 
 Reproducibility pins (bump in lockstep when the upstream is upgraded):
