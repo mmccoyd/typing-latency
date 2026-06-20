@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/start.schema.json",
     "title": "start — test run metadata, emitted once per run.",
-    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the raw A and B baseline samples, the derived min/max separation per state, the tester board name, and the user-selected monitor refresh-rate assumption. Cross-field invariants enforced by a separate Python check (not by this schema): (1) a_base_brights and b_base_brights are equal length (both come from the same baseline sweep size); (2) a_separation and b_separation are the min/max of the corresponding <state>_base_brights array.",
+    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the raw A and B baseline samples, the derived min/max separation per state, the B goal brightness the device measured latency against, the tester board name, and the user-selected monitor refresh-rate assumption. Cross-field invariants enforced by a separate Python check (not by this schema): (1) a_base_brights and b_base_brights are equal length (both come from the same baseline sweep size); (2) a_separation and b_separation are the min/max of the corresponding <state>_base_brights array; (3) when the A and B ranges don't overlap, b_goal lies between them, on the B side of the gap.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -14,6 +14,7 @@
                 "a_separation",
                 "b_base_brights",
                 "b_separation",
+                "b_goal",
                 "tester_board",
                 "monitor_assumed_refresh_hz"
             ],
@@ -58,6 +59,12 @@
                     },
                     "additionalProperties": false,
                     "description": "Min and max of b_base_brights. min ≤ max (the cross-field invariant check confirms the values match the baseline samples)."
+                },
+
+                "b_goal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Brightness threshold the device watched for to mark the A→B transition complete, in raw sensor units. The same value the firmware measured latency_ms against, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation (floored) inside the B range edge that faces A; at separations of 0–2 the padding floors to 0, leaving b_goal on that edge."
                 },
 
                 "tester_board": {
