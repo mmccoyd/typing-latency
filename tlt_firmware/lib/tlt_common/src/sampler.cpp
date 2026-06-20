@@ -62,7 +62,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // Sample the AB transitions
 
-  const Brightness target_padding{baseline_.separation_ * 0.3333333f};
+  // Brightness goal the sampler watches for; also sent to host in 'start'.
+  const Brightness b_goal = baseline_.BGoal();
 
   /// Cache logging level
   auto log_level = Log.getLevel();
@@ -97,14 +98,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
           refresh_delay.OffsetOf(hid_times.press_us);
 
       // Collect brightness, stopping if transition completion detected
-      auto samp_array =
-          (baseline_.direction_ == Direction::kIncrease)
-              ? SampleArrayLarge(board_, type_pre_us,
-                                 baseline_.min_max_b.min - target_padding,
-                                 Direction::kIncrease)
-              : SampleArrayLarge(board_, type_pre_us,
-                                 baseline_.min_max_b.max + target_padding,
-                                 Direction::kDecrease);
+      auto samp_array = SampleArrayLarge(board_, type_pre_us, b_goal,
+                                         baseline_.direction_);
 
       // Log loop inner lag
       if (log_level >= LOG_LEVEL_TRACE) {
