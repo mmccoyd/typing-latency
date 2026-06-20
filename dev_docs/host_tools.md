@@ -2,7 +2,8 @@
 
 This describes terminal tools useful on the host.
 Tools within editors are discussed in the editor files.
-
+Host Docker is discussed in its own file.
+    
 ## Tools that should stay in sync with the container
 
 The tools here should be kept in sync version wise
@@ -10,29 +11,67 @@ with those in the Dockerfile
 so that settings created on the host or container still work
 in the other.
 
--   `git`
+### Git
 
-Symlink pointers
+-   Ubuntu 26.04 default: 2.53
+-   Container current: 2.53.0
+-   Host and container need to match.
 
--   `clangd` → `clangd-22`
--   `clang-format` → `clang-format-22`
--   `clang-tidy` → `clang-tidy-22`
--   `clang` → `clang-22`
--   `clang++` → `clang++-22`
-
-Check with
+Check status
 
 ```sh
+which git
+git --version
+```
+
+### Clang suite
+
+-   Host default: 21 (in Ubuntu 26.04)
+-   Container uses 22.
+-   Host needs to match.
+-   Ubuntu has 22 in universe, so install is simple.
+
+These steps assume a clean Ubuntu 26.04 with no clang.
+
+Check status
+
+```sh
+apt-cache policy clangd               # Check default version available in repo
+apt-cache policy clang-22 clangd-22 clang-format-22 clang-tidy-22  # 22 in repo?
+update-alternatives --display clangd  # Check current alt setup
+```
+
+Install `clang-22` on host and point unversioned tool names to it.
+
+```sh
+sudo apt install clang-22 clangd-22 clang-format-22 clang-tidy-22
+sudo update-alternatives \
+    --install /usr/bin/clangd     clangd       /usr/bin/clangd-22 220 \
+    --slave /usr/bin/clang        clang        /usr/bin/clang-22 \
+    --slave /usr/bin/clang++      clang++      /usr/bin/clang++-22 \
+    --slave /usr/bin/clang-format clang-format /usr/bin/clang-format-22 \
+    --slave /usr/bin/clang-tidy   clang-tidy   /usr/bin/clang-tidy-22
+```
+
+Verify
+
+```sh
+clangd --version        # expect 22.x.y
+clang-format --version  # expect 22.x.y
 update-alternatives --display clangd
 ```
 
 ## Tools that need not be in sync
+
+### Serial port
 
 For microcontroller serial port traffic
 
 ```sh
 sudo apt install tio
 ```
+
+### Shell lint and format
 
 For shell script linting on the host
 (optional; only needed when editing `.sh` files
@@ -45,9 +84,10 @@ sudo apt install shellcheck
 
 For shell script formatting on the host
 (optional; same caveat as `shellcheck`).
-`shfmt` isn't packaged for Debian trixie;
-install from the upstream release if needed.
+Install from the upstream release if needed.
 The container ships `shfmt` via the Dockerfile.
+
+### Docker linting
 
 For Dockerfile linting on the host
 (optional; only needed when editing the Dockerfile
@@ -55,3 +95,4 @@ in a host editor outside the dev container).
 `hadolint` isn't packaged for Debian trixie;
 install from the upstream release if needed.
 The container ships `hadolint` via the Dockerfile.
+
