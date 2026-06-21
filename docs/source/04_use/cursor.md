@@ -50,9 +50,9 @@ printf '\e[2 q'  # block
 In the bare console, use `echo` to turn off the blink
 and `printf` to choose the thickness from underscore
 through full block.
+Unfortunately, there's no bar option.
 For more information, see
 [Cursor Appearance in the Linux Console](https://linuxgazette.net/137/anonymous.html).
-
 
 ```sh
 echo 0 | sudo tee /sys/class/graphics/fbcon/cursor_blink
@@ -60,7 +60,7 @@ echo 0 | sudo tee /sys/class/graphics/fbcon/cursor_blink
 printf '\e[?2c'  # underscore
 printf '\e[?6c'  # block
 
-printf '\e[?0c'  # default
+printf '\e[?0c'  # default (underscore)
 printf '\e[?1c'  # invisible
 ```
 

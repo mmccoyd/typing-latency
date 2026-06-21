@@ -90,7 +90,9 @@ HID _key press queuing_ within the microcontroller.
 
 The brightness is over sampled with nine samples per millisecond,
 every 50 microseconds apart over the first part of the millisecond,
-with the tester reporting the median and the median absolute deviation
+with the tester reporting the median and the
+[median absolute deviation](
+https://en.wikipedia.org/wiki/Median_absolute_deviation)
 (MAD) of those nine samples.
 The detail graph shows the per-millisecond brightness and MAD
 for each _AB transition trace_.
