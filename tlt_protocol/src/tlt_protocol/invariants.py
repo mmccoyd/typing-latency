@@ -25,9 +25,10 @@ InvariantCheck = Callable[[Mapping[str, Any]], list[str]]
 def check_start(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for start messages.
 
-    Checks arrays for A and B base have the same length
-    and that each per-state separation matches the min/max of its
-    corresponding base brightness array.
+    Checks arrays for A and B base have the same length,
+    that each per-state separation matches the min/max of its
+    corresponding base brightness array, and that b_goal sits in the
+    gap between the ranges when they don't overlap.
     """
     # Error return
     errors: list[str] = []
@@ -52,6 +53,30 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
                 f'{state}_separation does not match {state}_base_brights '
                 f'range: {state}_separation={sep}, expected={expected}',
             )
+    # 3. b_goal is the device's transition threshold. When the ranges are
+    #    separated it sits in the gap on the B side; bounds are inclusive
+    #    of the B edge because a separation of 1-2 floors the padding to 0,
+    #    leaving b_goal exactly on that edge. Overlap (an aborted run)
+    #    makes b_goal meaningless, so skip the check there.
+    #    This is a deliberately loose sanity bound, not a re-derivation of
+    #    the firmware's padding formula, so it stays valid if that changes.
+    b_goal = doc['b_goal']
+    a_sep = doc['a_separation']
+    b_sep = doc['b_separation']
+    # Gap bounds as (low, high) so the check holds regardless of direction;
+    # None when ranges overlap.
+    gap: tuple[int, int] | None = None
+    if a_sep['max'] < b_sep['min']:
+        # B brighter than A: goal between A's top and B's bottom edge.
+        gap = (a_sep['max'], b_sep['min'])
+    elif b_sep['max'] < a_sep['min']:
+        # B darker than A: goal between B's top edge and A's bottom.
+        gap = (b_sep['max'], a_sep['min'])
+    if gap is not None and not gap[0] <= b_goal <= gap[1]:
+        errors.append(
+            f'b_goal outside A-B gap: b_goal={b_goal}, '
+            f'expected {gap[0]} <= b_goal <= {gap[1]}',
+        )
     return errors
 
 

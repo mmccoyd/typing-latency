@@ -17,7 +17,7 @@ namespace typing_latency_tester {
 /// Send 'pre_start' to host. The message is mostly empty.
 void SendPreStartMsg(Board& board, TltPrint& cdc);
 
-/// Send 'start' to host, with pattern, base A and B samples and separation.
+/// Send 'start' to host: pattern, base A and B samples, separation, B goal.
 void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
                   const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline);

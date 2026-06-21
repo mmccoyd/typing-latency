@@ -41,8 +41,9 @@ what each message is for.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
     brightness samples with their derived min/max separations, tester
-    board name, and monitor refresh-rate assumption. Emitted once
-    after the baseline sweep, before the first `ab`.
+    board name, `B` goal line the device is using,
+    and monitor refresh-rate assumption.
+    Emitted once after the baseline sweep, before the first `ab`.
 
 -   **`ab`** — One timed A to B brightness transition. HID press,
     press-ack, release, and release-ack timings; per-sample

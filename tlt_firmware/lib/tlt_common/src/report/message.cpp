@@ -71,6 +71,10 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
 
   baseline.SerialPrintB(cdc);
 
+  cdc.print(R"(    "b_goal": )");
+  cdc.print(baseline.BGoal().value());
+  cdc.println(",");
+
   cdc.print(R"(    "tester_board": ")");
   cdc.print(kBoardName);
   cdc.println(R"(",)");

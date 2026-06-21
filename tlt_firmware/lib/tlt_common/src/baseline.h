@@ -25,7 +25,17 @@ struct Baseline {
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)
-      : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {}
+      : valid(true), min_max_a(min_max_a), min_max_b(min_max_b) {
+    ComputeRelations();
+  }
+
+  /// Brightness goal the sampler treats as completing the A->B transition.
+  ///
+  /// The single source of truth for the threshold: the sampler watches
+  /// for it and the host receives it in the start message.
+  /// The host might do other things,
+  /// but this is what the device measured latency against.
+  [[nodiscard]] Brightness BGoal() const;
 
   /// Print baseline A to USB serial
   void SerialPrintA(TltPrint& cdc, bool trailing_comma = true) const;
@@ -46,6 +56,11 @@ struct Baseline {
   Direction direction_{
       Direction::kIncrease};  /// Direction of change from A to B
   Brightness separation_{0};  /// Size of range between A and B
+
+ private:
+  /// Derive overlap, separation, and direction from the A and B ranges.
+  /// Both constructors call this so every Baseline is fully consistent.
+  void ComputeRelations();
 };
 
 }  // namespace typing_latency_tester

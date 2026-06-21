@@ -39,11 +39,14 @@ class PreAB(NamedTuple):
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> Self:
-        """Create PreAB from dict with base samples of A and B brightness.
+        """Create PreAB from a start doc's A and B brightness data.
 
         The dict has lists 'a_base_brights' and 'b_base_brights' —
-        raw int16 brightness samples. The goal line sits 2/3 of the
-        way from A toward B. Table time_ms is the sample index.
+        raw int16 brightness samples — and 'b_goal', the brightness
+        threshold the device measured latency against. The goal is
+        taken from the device, not re-derived here, so the plotted line
+        matches the level latency was measured against. Table time_ms
+        is the sample index.
 
         Overlap (A and B sharing at least one integer value) leaves
         `b_goal` as None and flags `overlap = True`; the rest is
@@ -52,6 +55,7 @@ class PreAB(NamedTuple):
         Example:
             a_base_brights:    [9, 12, 15, 12, 9]
             b_base_brights:    [30, 33, 36, 33, 30]
+            b_goal:            26
             =>
             a_bright.bright:   [10, 12, 13, 12, 10]
             a_bright.time_ms:  [ 0,  1,  2,  3,  4]
@@ -59,11 +63,11 @@ class PreAB(NamedTuple):
             b_bright.time_ms:  [ 0,  1,  2,  3,  4]
             a_range_original:  Range(9, 15)
             b_range_original:  Range(30, 36)
-            b_goal:            25
+            b_goal:            26
             overlap:           false
 
         """
-        # parse to np.array, grab min, max, convert to rolling, define cut line
+        # parse to np.array, grab min, max, convert to rolling
         a_orig = np.array(doc['a_base_brights'], dtype=np.int16)
         b_orig = np.array(doc['b_base_brights'], dtype=np.int16)
         a_range = util.Range(a_orig.min(), a_orig.max())
@@ -74,19 +78,10 @@ class PreAB(NamedTuple):
         overlap = bool(
             a_range.max >= b_range.min and b_range.max >= a_range.min
         )
-        b_goal: int | None
-        if overlap:
-            b_goal = None
-
-        elif a_range.max < b_range.min:
-            # B is greater than A; goal sits 2/3 of the way toward B.
-            b_slack = int((b_range.min - a_range.max) / 3)
-            b_goal = int(b_range.min - b_slack)
-
-        else:
-            # B is less than A; goal sits 2/3 of the way toward B.
-            b_slack = int((a_range.min - b_range.max) / 3)
-            b_goal = int(b_range.max + b_slack)
+        # The device measured latency against b_goal and sends it, so use
+        # that value verbatim. Overlap (an aborted run) has no meaningful
+        # threshold, so drop the line.
+        b_goal: int | None = None if overlap else int(doc['b_goal'])
 
         return cls(
             util.rolling_mean_with_times(a_orig),

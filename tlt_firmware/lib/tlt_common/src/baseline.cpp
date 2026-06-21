@@ -44,7 +44,11 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   auto base_b = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b.ToMinMax();
 
-  // Send base A B brightness and separation to host
+  // Derive relations before reporting so the start message can carry the
+  // B goal the sampler will use.
+  ComputeRelations();
+
+  // Send base A B brightness, separation, and B goal to host
   SendStartMsg(board, cdc, refresh_hz, pat, base_a, base_b, *this);
 
   // A - so we can exit
@@ -54,12 +58,24 @@ Baseline::Baseline(Board& board, TltPrint& cdc, float refresh_hz,
   board.Type(pat.sensor_from_a);
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
 
-  // Set attributes based on ranges
+  Log.traceln("-- Baseline(board, pattern): end --");
+}
+
+void Baseline::ComputeRelations() {
   overlap_ = min_max_a.Overlap(min_max_b);
   separation_ = min_max_a.Separation(min_max_b);
   direction_ =
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
-  Log.traceln("-- Baseline(board, pattern): end --");
+}
+
+Brightness Baseline::BGoal() const {
+  // Padding of one third the separation, floored toward zero
+  // by Brightness's * operator.
+  // At separation 0-2 this is 0, so the goal sits on the B range edge.
+  const Brightness padding{separation_ * 0.3333333f};
+  // The goal sits one padding into the gap, from the inner B range edge.
+  return direction_ == Direction::kIncrease ? min_max_b.min - padding
+                                            : min_max_b.max + padding;
 }
 
 void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {

@@ -6,6 +6,7 @@
     "a_separation": {"min": 15, "max": 16},
     "b_base_brights": [30, 30, 31, 30],
     "b_separation": {"min": 30, "max": 31},
+    "b_goal": 26,
     "tester_board": "Pimoroni Tiny 2040",
     "monitor_assumed_refresh_hz": 75,
     "device_message_us": 42459603
