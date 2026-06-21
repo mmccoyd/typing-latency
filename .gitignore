@@ -30,3 +30,6 @@ coverage.xml
 # Instantiated from the .example templates in docker/.
 docker/compose.override.yaml
 docker/.env
+
+# Worktrees root folder
+.worktrees/
