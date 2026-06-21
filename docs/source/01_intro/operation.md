@@ -63,9 +63,9 @@ The computer sees the pressed '#'
 and acknowledges to the keyboard that the
 computer has retrieved that pressed state.
 
-4. The tester starts watching the brightness values from its sensor,
+4. The tester starts recording the brightness values from its sensor,
 as it now knows that the computer has the pressed key.
-It keeps watching until it sees the brightness that indicates
+It keeps recording until it sees the brightness that indicates
 that the typing has reached the display.
 
 5. The computer's operating system gets the keypress state,

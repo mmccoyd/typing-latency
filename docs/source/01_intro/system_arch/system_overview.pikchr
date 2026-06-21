@@ -45,8 +45,8 @@ clr_software_fill  = 0xd8d8e8
 clr_software_stroke = 0x666688
 clr_gpu_fill       = 0xd0d0dc
 clr_gpu_stroke     = 0x555577
-clr_usb_fill       = 0xf4f4f4
-clr_usb_stroke     = 0x446644
+clr_usb_fill       = 0xeeeeee
+clr_usb_stroke     = 0x444444
 clr_output_fill    = 0xf0f0f0
 clr_output_stroke  = 0x888888
 clr_keystroke      = 0x4466aa
@@ -116,18 +116,20 @@ arrow dotted color clr_sensor_stroke from Display.w to Sensor.e
 # Tester (left side)
 # -------------------------------------------------------------------
 
-Tester: box width 0.8 height 1.8 rad 0.08 fill clr_tester_fill \
+Tester: box width 0.8 height 1.4 rad 0.08 fill clr_tester_fill \
     color clr_tester_stroke at (Display.x - 3.6, Display.y - 1.3)
 "Tester" bold at 0.15 below Tester.n
 "(Keyboard)" bold at 0.12 below last text
 "RP2040/" at 0.12 below last text
 "RP2350" at 0.12 below last text
 
-"Buttons:" ljust at (Tester.w.x + 0.08, Tester.y + 0.1)
+"Buttons:" ljust at (Tester.w.x + 0.08, Tester.y - 0.1)
 "-  Test" ljust at 0.15 below last text
 "-  Pattern" ljust at 0.15 below last text
 "-  Hz" ljust at 0.15 below last text
 # Note: The ljust create unwanted left whitespace, which we trim off later
+
+
 
 # -------------------------------------------------------------------
 # Step markers (numbered callouts matching operation.md)
@@ -141,8 +143,8 @@ clr_step_b      = 0xccccff   # blue
 # --- Tester right side (top to bottom) ---
 
 # Step 4: start watching brightness — top right
-S4:  oval "4: watch brightness" fit fill clr_step_a thickness 0 \
-     with .w at (Tester.e.x + 0.05, Tester.n.y - .1)
+S4:  oval "4: record brightness" fit fill clr_step_a thickness 0 \
+     with .w at (Tester.n.x + 0.32, Tester.n.y + .15)
 
 # Step 10: sensor detects change — just under sensor oval
 S10: box "10: see change" fit fill clr_step_b thickness 0 \
@@ -154,23 +156,56 @@ S1:  oval "1: press test" fit fill clr_step_a thickness 0 \
 
 # Step 11: decide typing reached display
 S11: box "11: decide seen" fit fill clr_step_b thickness 0 \
-     with .w at (Tester.e.x + 0.05, S4.y - 0.25)
+     with .w at (Tester.e.x + 0.05, S4.y - 0.4)
 
 # Step 12: calculate latency — under 11
 S12: box "12: calculate latency" fit fill clr_step_b thickness 0 \
      with .w at (Tester.e.x + 0.05, S1.y - 0.25)
 
 # Step 2: outgoing USB — bottom edge, just right of down-arrow
-S2:  oval "2: queue input to USB" fit fill clr_step_a thickness 0 \
-     with .w at (Tester.e.x + 0.05, Tester.s.y + 0.1)
+S2:  oval "2: queue keypress for USB" fit fill clr_step_a thickness 0 \
+     with .w at (Tester.s.x + 0.32, Tester.s.y - 0.15)
 
 # Step 13: latency report — under 2
 S13: box "13: typed report" fit fill clr_step_b thickness 0 \
-     with .w at (Tester.s.x + 0.1, Tester.s.y - 0.25)
+     with .w at (Tester.s.x + 0.1, Tester.s.y - 0.55)
 
 # Step 15: result data — under S13
 S15: box "15: detailed report" fit fill clr_step_b thickness 0 \
      with .w at (Tester.s.x + 0.1, S13.y - 0.25)
+
+# -----------------------------------------------------------------
+# Clocks
+# -----------------------------------------------------------------
+
+# Clock face and hand sizes
+cl_rad = 0.13
+cl_h_len = cl_rad * .5
+cl_m_len = cl_rad * .8
+cl_h_thick = 0.022
+cl_m_thick = 0.015
+
+# USB enqueue clock at 10:10
+# Outer ring and center post
+Cl1: circle radius cl_rad fill clr_tester_fill at S2.w + (-0.15, 0)
+circle at Cl1 radius (cl_h_thick / 2) thickness 0 fill black # inner post
+# Hour hand
+line from Cl1.c go cl_h_len heading 305 thickness cl_h_thick
+dot rad (cl_h_thick / 2) thickness 0 at last line.end
+# Minute hand
+line from Cl1.c go cl_m_len heading 60 thickness cl_m_thick
+dot rad (cl_m_thick / 2) thickness 0 at last line.end
+
+# Record brightness clock at 10:30
+# Outer ring and center post
+Cl2: circle radius cl_rad fill clr_tester_fill at S4.w + (-0.15, 0)
+circle at Cl2 radius 0.011 thickness 0 fill black # inner post
+# Hour hand
+line from Cl2.c go cl_h_len heading 315 thickness cl_h_thick
+dot rad (cl_h_thick / 2) thickness 0 at last line.end
+# Minute hand
+line from Cl2.c go cl_m_len heading 180 thickness cl_m_thick
+dot rad (cl_m_thick / 2) thickness 0 at last line.end
 
 # -------------------------------------------------------------------
 # Connection 3: Sensor -> Tester (brightness signal over wire)
@@ -186,7 +221,7 @@ arrow color clr_sensor_stroke from last line.end down to Tester.n
 # -------------------------------------------------------------------
 
 USBCable: box width 1.0 height 0.7 rad 0.1 fill clr_usb_fill \
-    color clr_usb_stroke thick with .n at (Tester.x + 1.1, Tester.s.y -0.7)
+    color clr_usb_stroke thick with .n at (Tester.x + 1.1, Tester.s.y -1.0)
 "USB cable" bold at 0.08 below USBCable.n
 "keystrokes →" with .w at (USBCable.w.x, USBCable.y + 0.05)
 "detailed data →" with .w at (USBCable.w.x , USBCable.y - 0.12)
@@ -208,7 +243,7 @@ line color clr_usb_stroke thick from USBCable.e to (Computer.w.x, USBCable.e.y)
 
 # Connection 5: USB -> Editor (internal, dashed)
 EdProc: box width 0.5 height 0.4 rad 0.04 fill clr_software_fill \
-    color clr_software_stroke at (Computer.x - 0.5, Computer.y + 0.5)
+    color clr_software_stroke at (Computer.x - 0.4, Computer.y + 0.5)
 "editor" at EdProc
 
 # Connection 6: USB -> Graph utility (internal, dashed)
@@ -217,7 +252,7 @@ GraphUtil: box width 0.7 height 0.4 rad 0.04 fill clr_software_fill \
 "graph & log" at GraphUtil
 
 # Graphics card (inside computer, above software)
-GPU: box width 2.2 height 0.4 rad 0.04 fill clr_gpu_fill \
+GPU: box width 2.4 height 0.4 rad 0.04 fill clr_gpu_fill \
     color clr_gpu_stroke at (Computer.x, Computer.n.y + 0.1)
 "graphics card" at GPU
 
@@ -244,7 +279,7 @@ arrow dashed color clr_result from (Computer.w.x, GraphUtil.y) to GraphUtil.w
 # -------------------------------------------------------------------
 
 Output: box width 0.6 height 0.4 rad 0.04 fill clr_output_fill \
-    color clr_output_stroke with .w at (GraphUtil.e.x + 0.2, GraphUtil.y)
+    color clr_output_stroke with .w at (GraphUtil.e.x + 0.3, GraphUtil.y)
 ".png .json" at Output
 
 FileBrowser: box width 0.8 height 0.4 rad 0.04 fill clr_software_fill \
@@ -265,11 +300,11 @@ arrow dashed color clr_result from FileBrowser.n to (Output.x, GPU.s.y)
 # -------------------------------------------------------------------
 
 # Step 3: USB query — attached to left of Computer box
-S3:  oval "3: query USB" fit fill clr_step_a thickness 0 \
+S3:  oval "3: ← query USB" fit fill clr_step_a thickness 0 \
      with .w at (Computer.w.x + 0.05, USBCable.e.y)
 
 # Step 5: get key — just inside left of Computer box
-S5:  oval "5: get key" fit fill clr_step_a thickness 0 \
+S5:  oval "5: → get key" fit fill clr_step_a thickness 0 \
      with .w at (Computer.w.x + 0.05, EdProc.y - .3)
 
 # Step 6: edit — near EdProc
