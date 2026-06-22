@@ -1,7 +1,6 @@
 # Typing latency tester
 
-**Scope:** what the project does, repo layout, and the firmware-host
-JSON protocol.
+Covers what the project does, repo layout, and the firmware-host JSON protocol.
 
 ## Project overview
 
@@ -9,10 +8,11 @@ Typing Latency Tester measures most of the latency experienced while typing
 by measuring the time from a microcontroller queuing a keypress for USB until
 a light sensor detects a physical brightness change on screen.
 
-The microcontroller acts as a USB keyboard, types and deletes characters in the
-editor under test, samples brightness with a light sensor, and streams results
-as concatenated JSON over a second USB serial port. The Python host utility
-reads that stream, logs it, and produces Altair graphs.
+The microcontroller acts as a USB keyboard,
+types and deletes characters in the editor under test,
+samples brightness with a light sensor,
+and streams results as concatenated JSON over a second USB serial port.
+The Python host utility reads that stream, logs it, and produces Altair graphs.
 
 ## Repository structure
 
@@ -30,8 +30,9 @@ tlt_fake_computer/   Known latency "computer" from microcontroller and LED for t
 
 See `tlt_firmware/CLAUDE.md` and `src/CLAUDE.md` for details on each.
 See `docker/CLAUDE.md` for details on the Docker development container,
-including **commit conventions** — read that file before making any commits,
-even if another agent is actively working in `docker/`.
+including **commit conventions**.
+Read that file before making any commits, even if another agent is actively
+working in `docker/`.
 
 ## Firmware → host JSON protocol
 

@@ -1,6 +1,6 @@
 # Dev container
 
-**Scope:** Dockerfile, scripts, hooks, lifecycle commands, and
+Covers the Dockerfile, scripts, hooks, lifecycle commands, and
 `compose.yaml` settings.
 
 ## Purpose

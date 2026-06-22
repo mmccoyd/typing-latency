@@ -1,7 +1,7 @@
 # Documentation site
 
-**Scope:** the **public-facing documentation website** — Sphinx
-(MyST Markdown, PyData theme), hosted on Read the Docs.
+The public-facing documentation website: Sphinx (MyST Markdown, PyData
+theme), hosted on Read the Docs.
 
 ## What belongs here
 

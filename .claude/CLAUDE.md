@@ -1,16 +1,21 @@
 # Agent conventions
 
-**Scope:** code comments, prose style, committing, and rebasing.
+Conventions for code comments, prose style, committing, and rebasing in
+this repo.
+Each section below is mechanical enough to apply on a first
+draft without further judgment calls.
 
-Avoid filler affirmations ("great question", "excellent work", etc.) — direct feedback is more useful.
+Avoid filler affirmations ("great question," "excellent work," etc.).
+Direct feedback is more useful.
 
 ## Code comments
 
-Annotate code generously with short orienting comments above meaningful blocks
-— roughly one line per ~5 lines of code, scaled to block boundaries rather than
-a strict cadence. The comment should say *why* the block exists or what it
-accomplishes, not restate the syntax. This applies to all languages, including
-shell, Lua, Python, and C++.
+Annotate code generously with short orienting comments above meaningful blocks.
+Roughly one line per ~5 lines of code, scaled to block boundaries
+rather than a strict cadence.
+The comment should say *why* the block exists or what it accomplishes,
+not restate the syntax.
+This applies to all languages, including shell, Lua, Python, and C++.
 
 ## File headers
 
@@ -24,16 +29,34 @@ immediately after the module docstring:
 # SPDX-License-Identifier: MIT
 ```
 
-The year is **the year the file was first written**, not the
-current year. Don't bump it on edits. When adding a new file,
-use the current year. This rule keeps headers stable across
-edits and avoids year-flip churn each January.
+The year is **the year the file was first written**, not the current year.
+Don't bump it on edits.
+When adding a new file, use the current year.
+This rule keeps headers stable across edits and avoids year-flip churn
+each January.
+
+## Document intros
+
+Open every document with an orienting intro: a summary prose sentence,
+one or two lines, that says what the document is and covers.
+Continue on the next line, with no blank line between,
+for any details a reader needs before the first heading.
+Often the intro briefly covers the document's scope.
+The intro to this file is the pattern to follow.
+
+Don't open with a bolded `**Scope:**` or `**Status:**` tag.
+They read as glaring, and the bolding doesn't aid comprehension.
+Fold the scope into the summary sentence instead.
+
+For a genuine work-in-progress doc,
+append a plain status line as the last line of the intro paragraph,
+`Status: rough draft.`, not bolded, no blank line before it.
 
 ## Prose style (Markdown files)
 
 Documentation in this repo follows the **Google developer documentation
-style guide**, enforced by Vale via `.vale.ini` at the repo root. The
-rules apply to every `.md` file in the repo—top-level READMEs, CLAUDE.md,
+style guide**, enforced by Vale via `.vale.ini` at the repo root.
+The rules apply to every `.md` file in the repo—top-level READMEs, CLAUDE.md,
 devcontainer docs, and so on—not just `docs/source/`.
 
 Mechanical rules to follow on first draft:
@@ -42,8 +65,9 @@ Mechanical rules to follow on first draft:
   `## Before Committing`. Proper nouns and acronyms stay capitalized.
 - **Second person or imperative, not first-person plural.** Write
   "you can run" or "run the script," not "we run" or "our script."
-  Avoid `I`, `me`, `my` in docs prose. (Commit messages and
-  conversational replies are exempt; this rule is about `.md` files.)
+  Avoid `I`, `me`, `my` in docs prose.
+  (Commit messages and conversational replies are exempt;
+  this rule is about `.md` files.)
 - **Use contractions:** `it's`, `don't`, `isn't`, `we're`.
 - **Prefer `for example` / `that is`** over `e.g.` / `i.e.`.
 - **Punctuation inside quotation marks:** `"done."` not `"done".`
@@ -52,32 +76,44 @@ Mechanical rules to follow on first draft:
   "command-line tool" even though Google.WordList suggests it.
 - **Semantic line breaks.** Break lines at meaningful clause or
   phrase boundaries and keep each line roughly under 80 characters.
-  A blank line starts a new paragraph; a plain newline inside a
-  paragraph is just a readability break, not a paragraph boundary.
+  A blank line starts a new paragraph;
+  a plain newline inside a paragraph is just a readability break,
+  not a paragraph boundary.
   This keeps git diffs small and focused when prose is edited later.
   Don't merge semantically broken lines into long wrapped paragraphs
-  unless the user asks. See `docs/PROSE_TOOLING.md` for the LTeX
-  configuration that makes this play nicely with grammar checking.
+  unless the user asks.
+  See `docs/PROSE_TOOLING.md` for the LTeX configuration that makes
+  this play nicely with grammar checking.
+  The breaks don't need to be strictly semantic, especially in a short
+  two line intro, where any clean wrap is fine.
 - **List indents use four spaces.** Write bullets as `-   item`
-  (hyphen, three spaces, content at column 4), and indent continuation
-  lines and nested bullets to column 4 as well. This keeps single-
-  and multi-level lists visually consistent and makes code blocks
-  inside list items work without surprises. The top-level README.md
-  is the reference. Apply this convention only when already editing
-  a file for other reasons—don't do standalone indent-normalization
-  sweeps, as they create churn on files whose content isn't changing.
+  (hyphen, three spaces, content at column 4),
+  and indent continuation lines and nested bullets to column 4 as well.
+  This keeps single- and multi-level lists visually consistent
+  and makes code blocks inside list items work without surprises.
+  The top-level README.md is the reference.
+  Apply this convention only when already editing a file for other reasons.
+  Don't do standalone indent-normalization sweeps,
+  as they create churn on files whose content isn't changing.
+- **Em dashes sparingly.** Vale's `EmDash` rule is off, so em dashes
+  aren't flagged, but don't scatter them through the prose.
+  A comma or a new sentence usually reads better.
+  Keep em dashes for where they earn their place:
+  a sharp aside, an abrupt turn, or a parenthetical that itself
+  contains commas, where more commas would be ambiguous.
 
 On passive voice: Vale's `Google.Passive` fires on every passive
-construction, but passive voice is often the right choice—when the
-actor is genuinely unimportant, or when the object of the action is
-the subject of the paragraph. Use active voice by default, but don't
-mechanically rewrite passive where it reads better. A triggered
-`Google.Passive` suggestion isn't automatically a bug.
+construction, but passive voice is often the right choice,
+when the actor is genuinely unimportant or when the object of the action
+is the subject of the paragraph.
+Use active voice by default, but don't mechanically rewrite passive where
+it reads better.
+A triggered `Google.Passive` suggestion isn't automatically a bug.
 
 Project acronyms (HID, CDC, USB, CLI, DNS, and so on) are in
-`.vale/styles/config/vocabularies/Project/accept.txt`. If Vale flags
-a new acronym you consider project vocabulary, add it there rather
-than expanding it in every doc.
+`.vale/styles/config/vocabularies/Project/accept.txt`.
+If Vale flags a new acronym you consider project vocabulary,
+add it there rather than expanding it in every doc.
 
 Some Google style rules are turned off as burning too many tokens
 for a style benefit: `Will`, `EmDash`, and `Colons`.
@@ -89,9 +125,9 @@ repo root:
 vale path/to/changed.md
 ```
 
-Fix any new errors or warnings the edit introduced. Pre-existing
-alerts in the file are fair game but not required. Harper and LTeX
-run only as editor LSPs; there's no CLI step for them.
+Fix any new errors or warnings the edit introduced.
+Pre-existing alerts in the file are fair game but not required.
+Harper and LTeX run only as editor LSPs; there's no CLI step for them.
 
 ## Committing
 
@@ -105,12 +141,14 @@ Invoke it explicitly or naturally ("commit those").
 The choice of what to stage *together* is made before the `/commit` call.
 
 -   **Staging is the scoping decision.** One commit equals one coherent
-    change. If the user says "commit those" with mixed changes, propose a
+    change.
+    If the user says "commit those" with mixed changes, propose a
     split before invoking `/commit`.
 -   **Scope tag** comes from the staged area:
-    -   add `(scope)` when it adds context: `fix(board):`, `feat(host):`
-    -   omit when redundant (`docs(docs):` adds nothing)
-    -   the devcontainer scope is `dev`: `chore(dev):`, `docs(dev):`
+    -   Add `(scope)` when it adds context: `fix(board):`, `feat(host):`.
+    -   Omit when redundant (`docs(docs):` adds nothing).
+    -   The container scope is `dev`: `chore(dev):`, `docs(dev):`.
+    -   AI guidance and tooling use `ai`: `docs(ai):`, `chore(ai):`.
 
 ## Rebasing
 
@@ -120,6 +158,7 @@ Always use `--committer-date-is-author-date` when rebasing:
 git rebase --committer-date-is-author-date -i <base>
 ```
 
-Reason: rebase updates committer date to "now" by default, but author date is the
-meaningful one (when the work happened). Many tools display committer date, so without
-this flag, rebased commits appear newer than they are.
+Reason: rebase updates committer date to "now" by default,
+but author date is the meaningful one (when the work happened).
+Many tools display committer date, so without this flag, rebased commits
+appear newer than they are.
