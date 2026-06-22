@@ -17,7 +17,8 @@ void BoardFake::delayMicroseconds(impl::Microseconds us) {
   milli_ += impl::Milliseconds(us.count() / 1'000);
 }
 void BoardFake::delay(impl::Milliseconds ms) {
-  assert(ms.count() < 0xFFFF'FFFF / 1'000);  // Avoid overflow in microseconds
+  // Avoid overflow when scaling to the 64-bit microsecond clock.
+  assert(ms.count() < 0xFFFF'FFFF'FFFF'FFFFull / 1'000);
   micro_ += impl::Microseconds(ms.count() * 1'000);
   milli_ += ms;
 }

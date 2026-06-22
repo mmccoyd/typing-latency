@@ -1,8 +1,8 @@
-// Test sample times when micros() wraps for SampleArray
+// Test sample times at high uptime for SampleArray
 //
 // Really a test of Sample's reference-relative timing, but observed through
-// SampleArray. Microseconds is a uint32_t; subtracting reference from a wrapped
-// micros() must still yield the correct elapsed duration via modular arith.
+// SampleArray. With a 64-bit clock, subtracting reference from a micros() far
+// past the 32-bit range still yields the correct elapsed duration.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -22,18 +22,18 @@ using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
-/// Test: Sample times remain correct when micros() wraps mid-array.
-TEST(WrapDuringSampling, SampleTimesAreCorrectAcrossMicrosWrap) {
-  // Place the wrap point between sample 3 (board ends at start + 4000 us) and
-  // sample 4. Pre-advance by (UINT32_MAX + 1) - 4000 us so sample 4 starts at
-  // board.micros() == 0. BoardFake's Read() returns Brightness{10}, so samples
-  // are constant
+/// Test: Sample times remain correct when sampling runs above the 32-bit range.
+TEST(SamplingAtHighUptime, SampleTimesAreCorrectAboveMicrosWrap) {
+  // Start the clock just past the 32-bit range. BoardFake's Read() returns
+  // Brightness{10}, so samples are constant
   BoardFake board{5};
-  board.delayMicroseconds(Microseconds(0xFFFF'FFFFull - 4'000 + 1));
+  board.delayMicroseconds(Microseconds(0x1'0000'0000ull));
 
   // Capture reference after advancing the clock; it matches "now" so sample
-  // 0's Time() is zero before the wrap
+  // 0's Time() is zero
   const auto reference = board.micros();
+  ASSERT_GT(reference.count(), 0xFFFF'FFFFull)
+      << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 
   // Target 100 with rising direction; brightness is constant 10, never
   // satisfies
@@ -46,10 +46,8 @@ TEST(WrapDuringSampling, SampleTimesAreCorrectAcrossMicrosWrap) {
   EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
   EXPECT_EQ(arr.latency_, Milliseconds(kSamplesSmall - 1));
 
-  // Sample 0..3 are pre-wrap; sample 4 straddles the wrap and is the key
-  // case — its uint32_t Time = (small post-wrap micros) - (large reference)
-  // must still resolve to 4 ms via modular subtraction. Sample 19 confirms
-  // the constructor's elapsed-time alignment keeps cadence after the wrap
+  // Each sample's reference-relative Time() advances 1 ms, well above the
+  // 32-bit range — correct only if the elapsed subtraction is 64-bit wide
   EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
   EXPECT_EQ(arr.samples_[3].Time(), Microseconds(3'000));
   EXPECT_EQ(arr.samples_[4].Time(), Microseconds(4'000));

@@ -54,23 +54,22 @@ TEST(Board, TimeAdvances) {
   EXPECT_EQ(board.millis(), Milliseconds(10));
 }
 
-/// Test: Board microseconds wrap like real board.
-TEST(Board, MicrosWrap) {
+/// Test: Board microseconds count past the 32-bit boundary without wrapping.
+TEST(Board, MicrosDoNotWrapAt32Bits) {
   BoardFake board = BoardFake(2);
 
   // Initial microseconds is 0
   EXPECT_EQ(board.micros(), Microseconds(0));
 
-  // Delay to max uint32 microseconds
-  auto max_microseconds = 0xFFFFFFFFull;
-  board.delayMicroseconds(Microseconds(max_microseconds));
-  EXPECT_EQ(board.micros(), Microseconds(max_microseconds));
+  // Delay to the 32-bit max microseconds
+  auto max_uint32 = 0xFFFFFFFFull;
+  board.delayMicroseconds(Microseconds(max_uint32));
+  EXPECT_EQ(board.micros(), Microseconds(max_uint32));
 
-  // Delay 1 microsecond to wrap
+  // One more microsecond crosses 2^32, and the 64-bit clock keeps counting
+  // rather than wrapping back to 0.
   board.delayMicroseconds(Microseconds(1));
-  EXPECT_EQ(board.micros(), Microseconds(0));
-
-  // Delay 1 microsecond to get 1
-  board.delayMicroseconds(Microseconds(1));
-  EXPECT_EQ(board.micros(), Microseconds(1));
+  EXPECT_EQ(board.micros(), Microseconds(max_uint32 + 1));
+  EXPECT_GT(board.micros().count(), 0xFFFFFFFFull)
+      << "clock wrapped at 2^32 — Microseconds is not 64-bit";
 }

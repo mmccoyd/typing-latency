@@ -11,28 +11,32 @@ using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;
 using typing_latency_tester::impl::Microseconds;
 
-/// Test: Delay works even when board.micros() wraps around.
-TEST(DelayWrap, SubIntervalAcrossMicrosWrap) {
+/// Test: Delay lands correctly when the clock runs above the 32-bit range.
+///
+/// Starting above 2^32 only behaves correctly if Microseconds is genuinely
+/// 64-bit end to end.
+TEST(DelayHighUptime, SubIntervalAtHighUptime) {
   // 100 Hz fixture inlined: a single test at this Hz, no setup reuse
   BoardFake board{5};
   RefreshDelay delay{board, 100, 4, 10};
 
-  // Move clock to 1200 us before the uint32 wrap point and start the delay
-  const auto start_delay = Microseconds(0xFFFF'FFFFull - 1'200 + 1);
-  const auto expected_end_micros = Microseconds(800);
-  board.delayMicroseconds(start_delay);
+  // Start the clock above the 32-bit range and begin the delay
+  const auto start_uptime = Microseconds(0x1'0000'0000ull + 3'000);
+  board.delayMicroseconds(start_uptime);
   delay.SetStart();
+  ASSERT_GT(board.micros().count(), 0xFFFF'FFFFull)
+      << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 
   // First sub interval target is 1,000, lands 1,000 us after start
   auto target = delay.DelayUntil(0, 1);
   EXPECT_EQ(target.count(), 1'000) << "DelayUntil target is not 1000";
   Microseconds sub_0 = board.micros();
-  EXPECT_EQ(sub_0.count(), start_delay.count() + 1'000);
+  EXPECT_EQ(sub_0.count(), start_uptime.count() + 1'000);
 
-  // Third sub interval target wraps the clock to 800
+  // Second sub interval target, one interval-tenth later, lands at 2,000 us
   auto target2 = delay.DelayUntil(0, 2);
   EXPECT_EQ(target2.count(), 2'000) << "DelayUntil target is not 2000";
   Microseconds end_micros = board.micros();
-  EXPECT_EQ(end_micros.count(), expected_end_micros.count())
-      << "DelayUntil did not get us to the expected time after wrap";
+  EXPECT_EQ(end_micros.count(), start_uptime.count() + 2'000)
+      << "DelayUntil did not land at the expected time at high uptime";
 }
