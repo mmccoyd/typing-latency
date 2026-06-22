@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 #include <class/hid/hid.h>
+#include <pico/time.h>  // time_us_64, sleep_us: 64-bit-native clock and delay
 
 #include <array>
 #include <charconv>
@@ -206,8 +207,12 @@ HidTimes BoardArduino::Type(const Key& key) {
   while (!report_ack) {
     TinyUSBDevice.task();
   }
+  // report_ack_time_us is 32-bit (atomic volatile, written in the HID ISR),
+  // so take the delta modulo 2^32 against the low half of press_us. The ack
+  // lands microseconds after the press, so the modular delta is always correct.
   times.press_ack_delay_us =
-      impl::Microseconds(report_ack_time_us) - times.press_us;
+      impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
+                         static_cast<uint32_t>(times.press_us.count()));
   report_ack = false;
 
   // Release
@@ -221,8 +226,10 @@ HidTimes BoardArduino::Type(const Key& key) {
   while (!report_ack) {
     TinyUSBDevice.task();
   }
+  // Same 32-bit modular delta as the press ack (see note above).
   times.release_ack_delay_us =
-      impl::Microseconds(report_ack_time_us) - times.press_us;
+      impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
+                         static_cast<uint32_t>(times.press_us.count()));
   report_ack = false;
 
   return times;
@@ -243,13 +250,17 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 Brightness BoardArduino::Read() const { return Brightness{analogRead(pin_)}; }
 
 impl::Microseconds BoardArduino::micros() const {
-  return impl::Microseconds(::micros());
+  // 64-bit hardware counter (low 32 bits are Arduino's wrapping ::micros()).
+  return impl::Microseconds(time_us_64());
 }
 impl::Milliseconds BoardArduino::millis() const {
-  return impl::Milliseconds(::millis());
+  // Recompute from the 64-bit base so ms is wrap-free too, rather than the
+  // 32-bit Arduino ::millis() that wraps at ~49 days.
+  return impl::Milliseconds(time_us_64() / 1'000);
 }
 void BoardArduino::delayMicroseconds(impl::Microseconds us) {
-  ::delayMicroseconds(us.count());
+  // sleep_us takes uint64_t natively, so no narrowing of the 64-bit count.
+  sleep_us(us.count());
 }
 void BoardArduino::delay(impl::Milliseconds ms) { ::delay(ms.count()); }
 

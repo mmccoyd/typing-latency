@@ -33,7 +33,7 @@ void SendHeader(TltPrint& cdc, const char* type) {
 /// host time more predictable.
 void SendFooter(Board& board, TltPrint& cdc) {
   cdc.print(R"(    "device_message_us": )");
-  cdc.print(board.micros().count());
+  cdc.print(static_cast<uint32_t>(board.micros().count()));
   cdc.println();
   cdc.println("}");
 
@@ -119,7 +119,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(R"(    "latencies": [)");
   constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
-    serial_cdc.print(sampler.GetLatencies()[i].count());
+    serial_cdc.print(static_cast<uint32_t>(sampler.GetLatencies()[i].count()));
     if (i < last) {
       serial_cdc.print(", ");
     }
