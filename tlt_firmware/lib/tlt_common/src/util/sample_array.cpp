@@ -18,15 +18,10 @@ const auto kPrintDataWidth = 4;
 }  // namespace
 
 // All three SampleArray constructors below keep samples 1 ms apart by aligning
-// each new sample's start to the same sub-ms phase as `reference`. The phase
-// is derived from elapsed time `micros() - reference`, not from the absolute
-// `micros()` value. micros() is uint32_t and 2^32 % 1000 = 296, so each wrap
-// shifts absolute-micros phase by 296 us; aligning on elapsed time keeps the
-// 1 ms cadence intact across a wrap. The subtraction itself wraps modularly
-// the same way Sample::Time() does, so elapsed is the true distance from
-// reference. Anything beyond one wrap (~71 minutes between reference and the
-// constructor running) still aliases — that's a uint32_t-wide assumption we
-// don't try to lift here.
+// each new sample's start to the same sub-ms phase as `reference`. 
+// The phase is derived from elapsed time `micros() - reference`, not from
+// the absolute `micros()` value.
+// As our microseconds are 64-bit, we don't have to worry about wrapping.
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
