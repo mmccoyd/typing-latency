@@ -53,8 +53,8 @@ void UpdateCommon(const Sampler& sampler) {
   // overflow the 12-byte buffer. Latencies >=1000 ms are already mangled
   // by this format (per the comment below); clamping gives clean "999"
   // displays instead and satisfies -Wformat-truncation.
-  const auto clamp_3u = [](uint32_t v) {
-    return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
+  const auto clamp_3u = [](uint64_t v) {
+    return static_cast<unsigned int>(std::min<uint64_t>(v, 999u));
   };
 
   // Format "xxx xxx xxx" null terminated
