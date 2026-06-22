@@ -58,28 +58,30 @@ inline Brightness abs(const Brightness& brightness) {
 
 namespace impl {
 
-/// Milliseconds duration specialization of std::chrono::duration as int32
+/// Milliseconds duration specialization of std::chrono::duration as uint64
 ///
-/// Matching Arduino milliseconds int32 instead of normal C++ int45
-using Milliseconds = std::chrono::duration<uint32_t, std::milli>;
+/// 64-bit to ride the RP2350 native 64-bit microsecond counter and so be
+/// wrap-free, rather than the 32-bit Arduino milliseconds that wrap at ~49 days.
+using Milliseconds = std::chrono::duration<uint64_t, std::milli>;
 
-/// Microseconds duration specialization of std::chrono::duration as int32
+/// Microseconds duration specialization of std::chrono::duration as uint64
 ///
-/// Matching Arduino microseconds int32 instead of normal C++ int55
-using Microseconds = std::chrono::duration<uint32_t, std::micro>;
+/// 64-bit to ride the RP2350 native 64-bit microsecond counter (time_us_64),
+/// rather than the 32-bit Arduino microseconds that wrap every ~71.6 minutes.
+using Microseconds = std::chrono::duration<uint64_t, std::micro>;
 
 }  // namespace impl
 
 /// Suffix of _ms on literals to create Milliseconds: 22_ms
 constexpr impl::Milliseconds operator""_ms(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::Milliseconds(static_cast<uint32_t>(value));
+  return impl::Milliseconds(static_cast<uint64_t>(value));
 }
 
 /// Suffix of _us on literals to create Microseconds: 12_us
 constexpr impl::Microseconds operator""_us(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::Microseconds(static_cast<uint32_t>(value));
+  return impl::Microseconds(static_cast<uint64_t>(value));
 }
 
 }  // namespace typing_latency_tester

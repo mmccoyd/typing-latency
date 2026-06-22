@@ -103,8 +103,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
       // Log loop inner lag
       if (log_level >= LOG_LEVEL_TRACE) {
-        Log.traceln("HID press delta from refresh start:     %u",
-                    hid_times.press_us - refresh_delay.GetStartTime());
+        Log.traceln("HID press delta from refresh start:     %llu",
+                    static_cast<unsigned long long>(
+                        (hid_times.press_us - refresh_delay.GetStartTime())
+                            .count()));
       }
 
       // Send log of Sample vs time to host

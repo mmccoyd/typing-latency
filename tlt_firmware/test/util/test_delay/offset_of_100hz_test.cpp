@@ -40,20 +40,22 @@ TEST_F(DelayOffsetOf100HzTest, SecondInterval) {
       << "OffsetOf is not 600 us at 13,600 us";
 }
 
-/// Test: Wrapped Offsets
-TEST_F(DelayOffsetOf100HzTest, ThroughWrap) {
-  // Set time to just before wrap, and start
-  const Microseconds start{0xFFFF'FFFF - 3'000 + 1};
-  board.delayMicroseconds(Microseconds(start));
+/// Test: Offsets at high uptime, above the 32-bit range
+TEST_F(DelayOffsetOf100HzTest, HighUptime) {
+  // Start the clock above the 32-bit range
+  const Microseconds start{0x1'0000'0000ull + 3'000};
+  board.delayMicroseconds(start);
   delay.SetStart();
+  ASSERT_GT(board.micros().count(), 0xFFFF'FFFFull)
+      << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 
-  // Check offset before wrap
+  // Offset partway into the interval
   EXPECT_EQ(delay.OffsetOf(start + Microseconds(300)).count(), 300)
       << "OffsetWithin is not 300 us at start + 300 us";
 
-  // Check offset after wrap
+  // Offset further into the interval
   EXPECT_EQ(delay.OffsetOf(start + Microseconds(3'600)).count(), 3'600)
-      << "OffsetWithin is not 600 us at start + 3,600 us";
+      << "OffsetWithin is not 3,600 us at start + 3,600 us";
 }
 
 /// Test: Fourth interval, three intervals later.

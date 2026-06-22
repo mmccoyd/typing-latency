@@ -81,7 +81,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
 //
 // Call sample array some time after that.
 // The constructor captures elapsed = micros - reference
-// as a uint32_t, so reference must be
+// as an unsigned value, so reference must be
 // at or before "now" — otherwise the elapsed value wraps to a huge number
 TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   // Board: Timeline anchored at the reference, with the rising edge 5 ms later

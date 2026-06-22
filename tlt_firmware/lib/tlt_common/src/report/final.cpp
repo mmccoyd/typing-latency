@@ -16,7 +16,10 @@ namespace {
 // Parameters
 
 /// Latency span in ms of each bin
-constexpr auto kHistBinSize = 10lu;
+///
+/// uint64_t to divide the 64-bit latency count without a width mismatch,
+/// despite the 32-bit platform.
+constexpr uint64_t kHistBinSize = 10;
 /// Characters to represent heights of histogram within each bin
 constexpr std::array<char, 10> kHistLevelChars{
     ' ', '1', '2', '3', '4',
@@ -50,8 +53,8 @@ void UpdateCommon(const Sampler& sampler) {
   // overflow the 12-byte buffer. Latencies >=1000 ms are already mangled
   // by this format (per the comment below); clamping gives clean "999"
   // displays instead and satisfies -Wformat-truncation.
-  const auto clamp_3u = [](uint32_t v) {
-    return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
+  const auto clamp_3u = [](uint64_t v) {
+    return static_cast<unsigned int>(std::min<uint64_t>(v, 999u));
   };
 
   // Format "xxx xxx xxx" null terminated
@@ -65,6 +68,7 @@ void UpdateCommon(const Sampler& sampler) {
   // Histogram bin counts
   std::fill(hist_counts.begin(), hist_counts.end(), 0);
   for (auto& latency : sampler.GetLatencies()) {
+    // Bin the latency, clamping anything past the last bin into it.
     auto bin = std::min(latency.count() / kHistBinSize, kHistLen - 1);
     ++hist_counts[bin];
   }

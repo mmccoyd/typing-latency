@@ -53,9 +53,10 @@ int StartUsbSerial() {
                            R"("data_format_version": "%s",  )"
                            R"("product": "Typing latency tester",  )"
                            R"("tester_board": "%s",  )"
-                           R"("device_message_us": %9lu )"
+                           R"("device_message_us": %9u )"
                            "}\r\n",
-                           kDataFormatVersion, kBoardName, micros);
+                           kDataFormatVersion, kBoardName,
+                           static_cast<uint32_t>(micros));
 
       return got_serial_ms;
     }

@@ -7,24 +7,24 @@ namespace typing_latency_tester {
 
 void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "hid_press_que_timestamp_us": )");
-  out.print(press_us.count());
+  out.print(static_cast<uint32_t>(press_us.count()));
   out.println(",");
 
   out.print(R"(    "hid_press_que_from_refresh_us": )");
-  out.print(press_delta_mod_refresh_us.count());
+  out.print(static_cast<uint32_t>(press_delta_mod_refresh_us.count()));
   out.println(",");
 
   out.print(
       R"(    "hid_press_ack_from_press_us":    )");  // likely three digits
-  out.print(press_ack_delay_us.count());
+  out.print(static_cast<uint32_t>(press_ack_delay_us.count()));
   out.println(",");
 
   out.print(R"(    "hid_release_que_from_press_us":  )");  // same
-  out.print(release_delay_us.count());
+  out.print(static_cast<uint32_t>(release_delay_us.count()));
   out.println(",");
 
   out.print(R"(    "hid_release_ack_from_press_us": )");  // likely four digits
-  out.print(release_ack_delay_us.count());
+  out.print(static_cast<uint32_t>(release_ack_delay_us.count()));
 
   if (trailing_comma) {
     out.println(",");

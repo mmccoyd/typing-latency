@@ -43,7 +43,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
 
   // Milliseconds now
   out.print(R"(    "Clock now, ms": )");
-  out.print(board.millis().count());
+  out.print(static_cast<uint32_t>(board.millis().count()));
   out.println(",");
 
   // Microsecond calls
@@ -59,7 +59,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     auto total_micros = (micro_samples.back() - micro_samples.front()).count();
     // Average micros per call
     out.print(R"(    "Microseconds call and store avg over 100 times, ns": )");
-    out.print(total_micros * 10);
+    out.print(static_cast<uint32_t>(total_micros * 10));
     out.println(",");
   }
 
@@ -76,7 +76,8 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     }
     auto end_micros = board.micros();
     out.print(R"(    "Static print line, μs": )");
-    out.print((end_micros - start_micros).count() / kRepeatCount);
+    out.print(static_cast<uint32_t>((end_micros - start_micros).count() /
+                                    kRepeatCount));
     out.println(",");
   }
 
@@ -92,13 +93,13 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     auto start_micros = board.micros();
     for (auto& header : headers) {
       out.print(header);
-      out.print(board.micros().count());
+      out.print(static_cast<uint32_t>(board.micros().count()));
       out.println(",");
     }
     auto end_micros = board.micros();
     auto average = (end_micros - start_micros).count() / kRepeatCount;
     out.print("    \"Dynamic print line, μs\": ");
-    out.print(average);
+    out.print(static_cast<uint32_t>(average));
     out.println(",");
   }
 
@@ -115,7 +116,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     auto total_time = end_micros - start_micros;
     const auto average = total_time.count() / kReadingCount;
     out.print("    \"Sensor read and store, μs\": ");
-    out.print(average);
+    out.print(static_cast<uint32_t>(average));
     out.println(",");
 
     // Readings
