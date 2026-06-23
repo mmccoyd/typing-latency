@@ -1,5 +1,5 @@
 {
-    "name": "FakeArduinoLibs",
+    "name": "tlt_native_arduino",
     "version": "0.1.0",
     "description": "A fake Arduino library to allow testing on the native platform.",
     "keywords": [
