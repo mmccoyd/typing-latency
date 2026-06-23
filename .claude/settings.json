@@ -86,7 +86,19 @@
       "Write(//home/dev/.claude/statusline-command.sh)",
       "Edit(//home/dev/.claude/statusline-command.sh)",
       "Write(//home/dev/.claude/hooks/**)",
-      "Edit(//home/dev/.claude/hooks/**)"
+      "Edit(//home/dev/.claude/hooks/**)",
+
+      "Bash(git push)",
+      "Bash(git push *)",
+
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(git push *--force*)",
+      "Bash(twine upload *)",
+      "Bash(uv publish *)",
+      "Bash(gh repo edit *--visibility*)",
+      "Bash(gh release create *)"
+      
     ]
   },
   "hooks": {

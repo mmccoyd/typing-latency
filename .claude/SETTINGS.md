@@ -156,3 +156,40 @@ Code's `//` prefix for system-absolute paths.
 Bash pattern denies are unsound — the path-specific `Write`/`Edit`
 denies above, plus the read-only mount on `/workspace/.claude/`,
 are the actual boundary.
+
+
+### Outward, irreversible commands
+
+Guard the boundary-crossing actions git and the container can't
+reverse: pushes, a PyPI publish (version numbers are permanent),
+a force-push that rewrites remote history, and flipping the repo
+public.
+These aren't a security boundary, the same caveat as below applies,
+just a guardrail so an agent or a stray command doesn't cross a
+one-way door without a checkpoint.
+
+Two severity levels, kept as separate entries on purpose:
+
+-   `git push` and `git push *` — the general guard.
+    Both forms are needed: `git push *` doesn't match a bare
+    `git push` with no trailing argument.
+-   `git push --force*`, `git push -f *`, `git push *--force*` —
+    history rewrites, a strictly worse blast radius than a plain
+    push.
+    Redundant against the general deny while it's in place, but
+    they document the distinct severity and survive if the general
+    push guard is ever relaxed.
+
+Publish and visibility, each a permanent or wide-reach action:
+
+-   `twine upload *`, `uv publish *` — PyPI publish.
+-   `gh repo edit *--visibility*` — toggle repo public.
+-   `gh release create *` — cut a public release.
+
+`gh` and `twine` aren't installed in the container today, so those
+three are pre-positioned rules rather than active guards.
+As with the path denies above, these Bash-pattern denies are
+unsound on their own; treat them as a speed bump, not a lock.
+
+Also on git, the container doesn't have githost login keys.
+So these are partly documentation, not the real stopper.
