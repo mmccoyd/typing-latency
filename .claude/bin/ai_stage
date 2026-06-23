@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# ai_stage — stage the named paths and surface the staged scope.
+#
+# It stages exactly the paths given, then prints a --stat so the
+# agent can confirm the add matched intent.
+# It does not commit; message drafting and the commit stay with /commit,
+# which re-reads the staged diff.
+#
+# === Safety ===
+#
+# Keep this ask-only:
+# the per-call args glance is the safety check, not a burden to remove.
+# A `:*` rule would discard that glance, and the allow form
+# can't constrain arguments anyway.
+# Pattern and threat detail: see ./README.md and the ai_bin developer notes.
+#
+# What makes a quick check at the prompt enough (this verb's invariants):
+#   - Args reach git as literal pathspecs: `git add -- "$@"`.
+#     The `--` keeps a leading-`-` arg from being read as an option,
+#     and the quoting keeps args from being re-split or expanded inside the script.
+#   - git confines `add` to the worktree, so no path outside the repo is reached.
+#   - The only effect an arg can still have is over-staging a broad pathspec,
+#     which is reversible and shown in the --stat below.
+#
+# === Example approval prompt ===
+#
+# Example permission prompt for an un-allowlisted invocation.
+# Invoked (always by absolute path) as:
+#   /workspace/.claude/bin/ai_stage tlt_firmware/foo.cpp
+#
+#   Bash command
+#     /workspace/.claude/bin/ai_stage tlt_firmware/foo.cpp
+#     Stage the foo file via ai_stage (text varies by that the AI puts there)
+#
+#   Do you want to proceed?
+#   > 1. Yes
+#     2. Yes, and don't ask again for "/workspace/.claude/bin/ai_stage" *
+#     3. No
+#
+# === Context ===
+#
+# One of the approved verbs in this directory, a RO mount.
+# See ./README.md for the pattern, the allowlisting model,
+# and the general safety rationale.
+
+set -euo pipefail
+
+# A path list is required; with no args there's nothing to stage.
+if [ "$#" -eq 0 ]; then
+  echo "usage: ai_stage <path> [<path> ...]" >&2
+  exit 2
+fi
+
+# Report which repo and branch the staging lands in,
+# as the same verb serves both /workspace and /workspace-notes.
+root=$(git rev-parse --show-toplevel)
+branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo "(detached)")
+echo "=== repo: $root  branch: $branch ==="
+
+# Stage exactly the given paths.
+# The `--` stops a path beginning with `-` from being read as an option,
+# holding the verb's effect to staging alone.
+git add -- "$@"
+
+# Report just enough for the AI to confirm the add matched intent:
+# the stat lists the staged paths and their magnitude.
+# The full diff is /commit's job, not a second copy here.
+echo "=== staged (diff --cached --stat) ==="
+git diff --cached --stat
+
+# The prep ends here; the commit is the /commit skill's job.
+echo "=== next: run /commit ==="
+
