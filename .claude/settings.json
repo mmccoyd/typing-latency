@@ -9,16 +9,21 @@
       "Bash(git blame *)",
       "Bash(git cat-file *)",
       "Bash(git describe *)",
+      
+      "Bash(git diff)",
       "Bash(git diff *)",
       "Bash(git for-each-ref *)",
       "Bash(git grep *)",
+      "Bash(git log)",
       "Bash(git log *)",
       "Bash(git ls-files *)",
       "Bash(git ls-tree *)",
       "Bash(git merge-base *)",
       "Bash(git rev-parse *)",
       "Bash(git shortlog *)",
+      "Bash(git show)",
       "Bash(git show *)",
+      "Bash(git status)",
       "Bash(git status *)",
 
       "Bash(git branch)",
@@ -48,6 +53,11 @@
       "Bash(shfmt *)",
       "Bash(shellcheck *)",
       "Bash(hadolint *)",
+
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(cut *)",
 
       "Bash(uv pip list)",
       "Bash(uv pip show *)",
