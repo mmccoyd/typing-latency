@@ -13,6 +13,20 @@ prefix, with a word boundary on the trailing space. The legacy
 `||`, `|`, and similar) are split and matched per segment, so a
 rule on `git log` doesn't cover `git log; rm -rf /`.
 
+Splitting stops at operators, though: the matcher doesn't evaluate
+command substitution or variable expansion inside an argument.
+A `$(…)` or backtick substitution is part of the argument string,
+so it matches the trailing glob as literal text and then runs when
+Bash executes the line. `head $(rm -rf /)` matches `Bash(head *)`,
+and the inner `rm -rf /` fires anyway. So a globbed rule trusts the
+command name, not its arguments: it bounds what runs first, never
+what a substitution smuggles in.
+
+## Framing
+
+-   "Locked co-dev tool," not "approved"/"pre-approved" (those imply auto-approve).
+-   Ask-only by design; the win is fatigue reduction, not auto-approval.
+
 For overloaded commands where the same name reads or writes
 depending on args (`git branch`, `git tag`, etc.),
 only specific read-only forms are listed.
@@ -77,6 +91,13 @@ in this repo and avoidance is the project convention. Don't
 auto-approve it; the easier the read, the easier the accidental
 write.
 
+`head`, `tail`, and `cut` were deliberately left off this list.
+File reads go through the `Read` tool, which lands content in
+context but can't pipe or redirect it onward the way a Bash command
+can. Routing reads through `Read` also keeps the prompt on
+out-of-workspace paths, which an allowlisted `head *` would have
+skipped.
+
 ### System inspection
 
 -   `dpkg -l` — list installed Debian packages. Pure read.
@@ -112,6 +133,12 @@ validates it, and presents it for approval.
     literal-string form (no glob) is required because Bash sees
     the awk script as one quoted argument.
 
+### File counting
+
+-   `wc *` — line, word, and byte counts.
+    `wc` emits only counts, never file contents, so unlike
+    `head`, `tail`, and `cut` it can't surface a file's data.
+
 ## Deny
 
 ### `CLAUDE.md`, `AGENTS.md`, `.claude/settings.x`
@@ -146,6 +173,13 @@ Code's `//` prefix for system-absolute paths.
 -   `//home/dev/.claude/.credentials.json` — OAuth token.
     Rotated by Claude's internal mechanisms, not the `Edit`
     or `Write` tools.
+    This path also denies `Read`, the only one here that does:
+    it's the one genuine secret, so confidentiality matters, not
+    just integrity. Claude Code reads the token at the OS level,
+    outside the permission system, so the `Read` deny costs nothing
+    and only removes it as an exfil target for the agent's tools.
+    The `Read` tool has no built-in secret protection, so without
+    this the token reads like any other file.
 -   `//home/dev/.claude/statusline-command.sh` — runs on every
     prompt render. Edited from the host, not at runtime.
 -   `//home/dev/.claude/hooks/**` — installed hook scripts
@@ -193,3 +227,23 @@ unsound on their own; treat them as a speed bump, not a lock.
 
 Also on git, the container doesn't have githost login keys.
 So these are partly documentation, not the real stopper.
+
+### Reads deliberately left open
+
+Only `.credentials.json` gets a `Read` deny. The other protected
+paths above (`settings.json`, `statusline-command.sh`, and the
+`hooks/**` scripts) keep `Write`/`Edit` denies but no `Read` deny,
+on purpose.
+
+-   They aren't secrets. The threat is tampering, an integrity
+    concern the `Write`/`Edit` denies and the read-only mount
+    already cover. Reading them leaks nothing.
+-   The hook scripts are version-controlled in `docker/hooks/`
+    (`check-commit-subject.sh`, `lint-on-edit.sh`) and installed
+    from there. A `Read` deny on the deployed copy would shield
+    nothing the source tree and git history don't already show,
+    so it'd be obscurity with no payoff.
+-   These hooks are quality gates, not barriers the agent gains
+    from evading. Knowing what they check makes the agent comply,
+    which is the point.
+

@@ -54,10 +54,7 @@
       "Bash(shellcheck *)",
       "Bash(hadolint *)",
 
-      "Bash(head *)",
-      "Bash(tail *)",
       "Bash(wc *)",
-      "Bash(cut *)",
 
       "Bash(uv pip list)",
       "Bash(uv pip show *)",
@@ -84,6 +81,7 @@
       "Write(.claude/SETTINGS.local.md)",
       "Edit(.claude/settings.local.json)",
       "Edit(.claude/SETTINGS.local.md)",
+
       "Write(.claude/settings.json)",
       "Write(.claude/SETTINGS.md)",
       "Edit(.claude/settings.json)",
@@ -93,6 +91,7 @@
       "Edit(//home/dev/.claude/settings.json)",
       "Write(//home/dev/.claude/.credentials.json)",
       "Edit(//home/dev/.claude/.credentials.json)",
+      "Read(//home/dev/.claude/.credentials.json)",
       "Write(//home/dev/.claude/statusline-command.sh)",
       "Edit(//home/dev/.claude/statusline-command.sh)",
       "Write(//home/dev/.claude/hooks/**)",
