@@ -108,6 +108,15 @@
       "Bash(gh repo edit *--visibility*)",
       "Bash(gh release create *)"
       
+    ],    
+    "ask": [
+      "Write(//workspace-notes/**)",
+      "Edit(//workspace-notes/**)",
+      "MultiEdit(//workspace-notes/**)",
+
+      "Write(//workspace-util/**)",
+      "Edit(//workspace-util/**)",
+      "MultiEdit(//workspace-util/**)"
     ]
   },
   "hooks": {

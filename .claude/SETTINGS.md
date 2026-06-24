@@ -139,6 +139,36 @@ validates it, and presents it for approval.
     `wc` emits only counts, never file contents, so unlike
     `head`, `tail`, and `cut` it can't surface a file's data.
 
+## Ask
+
+Rules here force a prompt even when an allow rule or the session's
+edit mode would otherwise auto-approve the call. Ask beats allow;
+deny still beats ask.
+
+### Writes to `/workspace-notes`
+
+`/workspace-notes` is a separate, shared git repo mounted alongside
+the project. Writing there crosses out of this repo into shared
+state, so each write gets a checkpoint instead of auto-approval.
+
+-   `Write(//workspace-notes/**)`, `Edit(//workspace-notes/**)`,
+    `MultiEdit(//workspace-notes/**)` — prompt before any write to
+    the notes repo. A plain deny would block the agent's legitimate
+    note-taking; the prompt keeps the human in the loop instead.
+
+### Writes to `/workspace-util`
+
+`/workspace-util` holds editor and tool config mounted from the
+host. It defaults to read-write so it works out of the box, but
+nothing guarantees a read-only mount, and host editor config can
+execute. Guard writes the same way; reads stay open, since reading
+that config is useful for suggesting setup changes.
+
+-   `Write(//workspace-util/**)`, `Edit(//workspace-util/**)`,
+    `MultiEdit(//workspace-util/**)` — prompt before any write to
+    the util mount. Reads aren't gated; only writes get the
+    checkpoint.
+
 ## Deny
 
 ### `CLAUDE.md`, `AGENTS.md`, `.claude/settings.x`
