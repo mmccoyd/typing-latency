@@ -7,6 +7,7 @@
 # Dockerfile and scripts
 !docker/Dockerfile
 !docker/scripts/init-firewall.sh
+!docker/scripts/security-guard.sh
 
 # Zsh home skel
 !docker/home_skel/zshenv

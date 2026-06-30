@@ -494,3 +494,9 @@ RUN git config --global core.pager delta && \
     git config --global delta.navigate true && \
     git config --global delta.side-by-side true
 
+# Final security check: a regression test, not bullet-proof.
+# Run last and as `dev`, so each of the script's checks sees what the real
+# user can do after every install. See the script header for the invariant
+# and per-check rationale.
+COPY --chown=dev:dev docker/scripts/security-guard.sh /tmp/security-guard.sh
+RUN bash /tmp/security-guard.sh && rm /tmp/security-guard.sh
