@@ -472,10 +472,18 @@ COPY docker/scripts/init-firewall.sh /usr/local/bin/
 # future edit that introduces a build-arg or typo could break sudo
 # container-wide; failing the image build is preferable to shipping a
 # broken sudoers config.
-RUN chmod +x /usr/local/bin/init-firewall.sh && \
+# chmod 0755, not the source's 0775: drop the needless group-write bit on the
+# sudo'd script.
+RUN chmod 0755 /usr/local/bin/init-firewall.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
   chmod 0440 /etc/sudoers.d/dev-firewall && \
   visudo -c -f /etc/sudoers.d/dev-firewall
+
+# Reclaim /usr/local/bin to root, even though the base image ships it root:root.
+# Directory write, not the file's mode, is what lets dev replace a root-owned
+# sudo'd script there, so the directory's owner is the real control. Pinning it
+# fails the build closed if a later step (or a dev-run CLI packager) chowns it.
+RUN chown root:root /usr/local/bin && chmod 755 /usr/local/bin
 
 ######
 USER dev
