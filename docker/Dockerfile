@@ -150,8 +150,9 @@ COPY --chmod=755 docker/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
 # Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
 RUN fetch-verified LAZYGIT x86_64 arm64 /tmp/lazygit.tar.gz \
         "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_@ARCH@.tar.gz" && \
-    tar -xzf /tmp/lazygit.tar.gz -C /usr/local/bin lazygit && \
-    rm /tmp/lazygit.tar.gz
+    tar -xzf /tmp/lazygit.tar.gz -C /tmp lazygit && \
+    install -m 755 -o root -g root /tmp/lazygit /usr/local/bin/ && \
+    rm /tmp/lazygit.tar.gz /tmp/lazygit
 
 # LLVM: Add apt.llvm.org repo and install the pinned clang toolchain. Sole source
 # of clang in the image — Debian trixie's default v19 is intentionally not installed.
@@ -190,13 +191,18 @@ RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
 
 # Neovim: Prebuilt release binary, extracted to /opt and symlinked onto PATH.
 # No upstream checksum file, so NVIM_SHA256_* are computed from the tarball.
-# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'. The extracted
-# dir embeds the arch slug; the rm -rf before extraction leaves exactly one
-# nvim-linux-* dir, so the symlink glob resolves unambiguously.
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
+# The extracted dir embeds the arch slug;
+# `rm -rf` before extraction leaves exactly one nvim-linux-* dir,
+# so the symlink glob resolves unambiguously.
+# The `tar -x` with --no-same-owner installs as root owned.
+# The `chmod a+rX,a-s` lets dev read and run the tree
+# and strips any setuid/setgid the archive carried.
 RUN fetch-verified NVIM x86_64 arm64 /tmp/nvim.tar.gz \
         "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-@ARCH@.tar.gz" && \
     rm -rf /opt/nvim-linux-* && \
-    tar -C /opt -xzf /tmp/nvim.tar.gz && \
+    tar --no-same-owner -C /opt -xzf /tmp/nvim.tar.gz && \
+    chmod -R a+rX,a-s /opt/nvim-linux-* && \
     ln -sf /opt/nvim-linux-*/bin/nvim /usr/local/bin/nvim && \
     rm /tmp/nvim.tar.gz
 
@@ -230,7 +236,7 @@ RUN fetch-verified GIT_DELTA amd64 arm64 /tmp/git-delta.deb \
 RUN fetch-verified TREE_SITTER x64 arm64 /tmp/tree-sitter.gz \
         "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-@ARCH@.gz" && \
     gunzip /tmp/tree-sitter.gz && \
-    install -m 755 /tmp/tree-sitter /usr/local/bin/tree-sitter && \
+    install -m 755 -o root -g root /tmp/tree-sitter /usr/local/bin/tree-sitter && \
     rm /tmp/tree-sitter
 
 # Vale: Prose linter for documentation (spell, grammar, style).
@@ -239,8 +245,9 @@ RUN fetch-verified TREE_SITTER x64 arm64 /tmp/tree-sitter.gz \
 # Architecture mapping: 'amd64' → Vale '64-bit'; 'arm64' stays 'arm64'.
 RUN fetch-verified VALE 64-bit arm64 /tmp/vale.tar.gz \
         "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_@ARCH@.tar.gz" && \
-    tar -xzf /tmp/vale.tar.gz -C /usr/local/bin vale && \
-    rm /tmp/vale.tar.gz
+    tar -xzf /tmp/vale.tar.gz -C /tmp/ vale && \
+    install -m 755 -o root -g root /tmp/vale /usr/local/bin/ && \
+    rm /tmp/vale.tar.gz /tmp/vale
 
 # Harper-ls: Language-aware prose linter (LSP server, plus a CLI mode).
 # No upstream checksum file, so HARPER_SHA256_* are computed from the asset.
@@ -248,8 +255,9 @@ RUN fetch-verified VALE 64-bit arm64 /tmp/vale.tar.gz \
 # config lives in /.harper-ls.json; this image only ships the binary.
 RUN fetch-verified HARPER x86_64 aarch64 /tmp/harper-ls.tar.gz \
         "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-@ARCH@-unknown-linux-gnu.tar.gz" && \
-    tar -xzf /tmp/harper-ls.tar.gz -C /usr/local/bin harper-ls && \
-    rm /tmp/harper-ls.tar.gz
+    tar -xzf /tmp/harper-ls.tar.gz -C /tmp/ harper-ls && \
+    install -m 755 -o root -g root /tmp/harper-ls /usr/local/bin/ && \
+    rm /tmp/harper-ls.tar.gz /tmp/harper-ls
 
 # hadolint: Dockerfile linter. Single static binary release. Verified by
 # fetch-verified against HADOLINT_SHA256_* like the other GitHub-release tools.
@@ -257,7 +265,7 @@ RUN fetch-verified HARPER x86_64 aarch64 /tmp/harper-ls.tar.gz \
 # live at /workspace/.hadolint.yaml (suppressions are documented there).
 RUN fetch-verified HADOLINT x86_64 arm64 /tmp/hadolint \
         "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-@ARCH@" && \
-    install -m 755 /tmp/hadolint /usr/local/bin/hadolint && \
+    install -m 755 -o root -g root /tmp/hadolint /usr/local/bin/hadolint && \
     rm /tmp/hadolint
 
 # shfmt: Shell formatter (mvdan/sh). Single static binary release; arch names
@@ -267,7 +275,7 @@ RUN fetch-verified HADOLINT x86_64 arm64 /tmp/hadolint \
 # real bugs. See dev_docs/editor_vscode.md for the foxundermoon.shell-format wiring.
 RUN fetch-verified SHFMT amd64 arm64 /tmp/shfmt \
         "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_@ARCH@" && \
-    install -m 755 /tmp/shfmt /usr/local/bin/shfmt && \
+    install -m 755 -o root -g root /tmp/shfmt /usr/local/bin/shfmt && \
     rm /tmp/shfmt
 
 # LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls).
@@ -277,14 +285,18 @@ RUN fetch-verified SHFMT amd64 arm64 /tmp/shfmt \
 # Extracted into a dedicated /usr/local/share/ltex-ls-plus/ to avoid stomping
 # on a shared parent — the upstream tarball has a top-level './' entry with
 # restrictive perms (uid 1001, mode 0700) that tar would apply to whatever dir
-# it extracts into. A symlink in /usr/local/bin puts the binary on $PATH.
+# it extracts into.
+# The tar --no-same-owner installs as root owned.
+# The `chmod a+rX,a-s` reopens read+traverse
+# (the 0700 top-level entry would otherwise leave the tree unreadable to dev)
+# and strips any setuid/setgid the archive carried.
+# A symlink in /usr/local/bin puts the binary on $PATH.
 # Project rules live in docs/.ltex/.
 RUN fetch-verified LTEX_LS_PLUS x64 aarch64 /tmp/ltex.tar.gz \
         "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${LTEX_LS_PLUS_VERSION}/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-@ARCH@.tar.gz" && \
     mkdir -p /usr/local/share/ltex-ls-plus && \
-    tar -xzf /tmp/ltex.tar.gz -C /usr/local/share/ltex-ls-plus && \
-    chown -R root:root /usr/local/share/ltex-ls-plus && \
-    chmod -R a+rX /usr/local/share/ltex-ls-plus && \
+    tar --no-same-owner -xzf /tmp/ltex.tar.gz -C /usr/local/share/ltex-ls-plus && \
+    chmod -R a+rX,a-s /usr/local/share/ltex-ls-plus && \
     ln -s "/usr/local/share/ltex-ls-plus/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}/bin/ltex-ls-plus" /usr/local/bin/ltex-ls-plus && \
     rm /tmp/ltex.tar.gz
 
@@ -435,7 +447,10 @@ USER root
 # merge-copy — no compilation, no path collisions with earlier installs
 # (git lays down bin/git and friends, libexec/git-core/, share/git-core/,
 # share/gitweb/).
-RUN cp -a /tmp/git-out/usr/local/. /usr/local/ && rm -rf /tmp/git-out && \
+# `tar --no-preserve=ownership` installs as root owned, instead of the builds
+# dev:dev, a security hole.
+RUN cp -a --no-preserve=ownership /tmp/git-out/usr/local/. /usr/local/ && \
+    rm -rf /tmp/git-out && \
     /usr/local/bin/git --version
 
 # git-absorb: apt drops the helper into Debian's git exec-path
@@ -447,7 +462,7 @@ RUN ln -s /usr/lib/git-core/git-absorb /usr/local/bin/git-absorb && \
 
 # Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
 # this step is a trusted file copy with no compilation, so root is safe here.
-RUN install -m 755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
+RUN install -m 755 -o root -g root /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
     rm -rf /tmp/pikchr-out
 
 # Firewall: Copy setup script (root-owned, sudo-allowed)
@@ -457,10 +472,18 @@ COPY docker/scripts/init-firewall.sh /usr/local/bin/
 # future edit that introduces a build-arg or typo could break sudo
 # container-wide; failing the image build is preferable to shipping a
 # broken sudoers config.
-RUN chmod +x /usr/local/bin/init-firewall.sh && \
+# chmod 0755, not the source's 0775: drop the needless group-write bit on the
+# sudo'd script.
+RUN chmod 0755 /usr/local/bin/init-firewall.sh && \
   echo "dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/dev-firewall && \
   chmod 0440 /etc/sudoers.d/dev-firewall && \
   visudo -c -f /etc/sudoers.d/dev-firewall
+
+# Reclaim /usr/local/bin to root, even though the base image ships it root:root.
+# Directory write, not the file's mode, is what lets dev replace a root-owned
+# sudo'd script there, so the directory's owner is the real control. Pinning it
+# fails the build closed if a later step (or a dev-run CLI packager) chowns it.
+RUN chown root:root /usr/local/bin && chmod 755 /usr/local/bin
 
 ######
 USER dev
@@ -471,3 +494,9 @@ RUN git config --global core.pager delta && \
     git config --global delta.navigate true && \
     git config --global delta.side-by-side true
 
+# Final security check: a regression test, not bullet-proof.
+# Run last and as `dev`, so each of the script's checks sees what the real
+# user can do after every install. See the script header for the invariant
+# and per-check rationale.
+COPY --chown=dev:dev docker/scripts/security-guard.sh /tmp/security-guard.sh
+RUN bash /tmp/security-guard.sh && rm /tmp/security-guard.sh
