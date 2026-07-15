@@ -1,1 +1,4 @@
 export ZDOTDIR="$HOME/.config/zsh"
+
+# Visual editor for Claude's <Ctrl-G> "edit in" option
+export VISUAL="nvim --clean"
