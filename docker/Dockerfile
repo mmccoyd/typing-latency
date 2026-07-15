@@ -93,6 +93,11 @@ ARG HADOLINT_VERSION=2.14.0
 ARG HADOLINT_SHA256_AMD64=6bf226944684f56c84dd014e8b979d27425c0148f61b3bd99bcc6f39e9dc5a47
 ARG HADOLINT_SHA256_ARM64=331f1d3511b84a4f1e3d18d52fec284723e4019552f4f47b19322a53ce9a40ed
 
+# Yazi: terminal file manager
+ARG YAZI_VERSION=26.5.6
+ARG YAZI_SHA256_AMD64=1c9096f0a83b8102c194385f644cdeff93cc8269426163c9d033041ebd537bd2
+ARG YAZI_SHA256_ARM64=c38b07961e7fc4c76503fd0f4a1b4bd0b379a99835b818cd899b0315c728e1e1
+
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
 ARG TARGETARCH
@@ -122,8 +127,17 @@ apt-get update
 # Shell and basic tools
 apt-get install -y --no-install-recommends \
   curl wget ca-certificates less git-absorb procps sudo tzdata locales \
-  zsh fzf man-db unzip gnupg2 jq ranger \
+  zsh fzf man-db unzip gnupg2 jq \
   nano vim ripgrep fd-find
+
+# Yazi preview and navigation helpers, not already above:
+# -   file (MIME detection that routes previews)
+# -   zoxide (directory jumping)
+# -   7zip (archive browsing).
+# The heavier helpers are skipped:
+# ffmpeg, imagemagick, poppler-utils, and the X/Wayland clipboard tools.
+apt-get install -y --no-install-recommends \
+  file zoxide 7zip
 
 # Shell linting — shellcheck is a static analyzer for sh/bash scripts.
 # Picked up automatically by the VS Code timonwong.shellcheck extension and
@@ -256,6 +270,16 @@ RUN fetch-verified GIT_DELTA amd64 arm64 /tmp/git-delta.deb \
         "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_@ARCH@.deb" && \
     dpkg -i /tmp/git-delta.deb && \
     rm /tmp/git-delta.deb
+
+# Yazi: terminal file manager for previewing result graphs with sixel/kitty.
+# The zip carries just the yazi + ya binaries (glibc-only);
+# its preview helpers are runtime shell-outs, allowing selective install.
+# The .deb is avoided: it hard-depends several heavy helpers we don't need.
+RUN fetch-verified YAZI x86_64 aarch64 /tmp/yazi.zip \
+        "https://github.com/sxyazi/yazi/releases/download/v${YAZI_VERSION}/yazi-@ARCH@-unknown-linux-gnu.zip" && \
+    unzip -q /tmp/yazi.zip -d /tmp/yazi && \
+    install -m 755 -o root -g root /tmp/yazi/*/yazi /tmp/yazi/*/ya /usr/local/bin/ && \
+    rm -rf /tmp/yazi.zip /tmp/yazi
 
 # Tree-sitter CLI: Parser development and debugging tool. The release asset is
 # a plain gzipped binary (not a tarball). Arch: 'amd64' → 'x64'.

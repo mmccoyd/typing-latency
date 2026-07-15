@@ -47,6 +47,7 @@ integrity pins, noted below.
 | `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
 | `TREE_SITTER_VERSION`, `NVIM_VERSION` | Editor support. |
 | `SHFMT_VERSION`, `HADOLINT_VERSION` | Shell and Dockerfile linters. |
+| `YAZI_VERSION` | Terminal file manager; zip from GitHub releases. |
 
 ## Build context
 

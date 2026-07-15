@@ -3,7 +3,7 @@
 This describes terminal tools useful on the host.
 Tools within editors are discussed in the editor files.
 Host Docker is discussed in its own file.
-    
+
 ## Tools that should stay in sync with the container
 
 The tools here should be kept in sync version wise
@@ -95,4 +95,35 @@ in a host editor outside the dev container).
 `hadolint` isn't packaged for Debian trixie;
 install from the upstream release if needed.
 The container ships `hadolint` via the Dockerfile.
+
+### File manager
+
+[Yazi](https://github.com/sxyazi/yazi)
+is the in-container file manager,
+which is lightweight, fast, and has built-in image preview.
+It's also a powerful choice for the host.
+Void, Gentoo Guru, and Arch have it.
+Ubuntu and Debian don't, except for snaps.
+
+For Ubuntu/Debian, the non-snap option is to
+download the `.deb` and have apt install it,
+pulling in any missing helper apps as dependencies.
+Yazi doesn't provide an attestation or checksum on GitHub,
+so a first download is trust-on-first-use.
+
+```sh
+VER=26.5.6
+wget https://github.com/sxyazi/yazi/releases/download/v${VER}/\
+yazi-x86_64-unknown-linux-gnu.deb
+sudo apt install ./yazi-x86_64-unknown-linux-gnu.deb
+```
+
+For Void
+
+```sh
+# With just core optional extras
+sudo xbps-install -S yazi jq fd ripgrep fzf zoxide
+# More extras
+sudo xbps-install ffmpeg7 p7zip poppler ImageMagick
+```
 

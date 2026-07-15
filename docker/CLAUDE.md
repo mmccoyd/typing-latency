@@ -76,7 +76,7 @@ these docs need updating and suggest the change:
 
 | Layer | Tools |
 |---|---|
-| Shell | zsh, fzf, ripgrep, fd, ranger |
+| Shell | zsh, fzf, ripgrep, fd, yazi |
 | C++ | clang/clangd, cmake, ninja, gdb, lldb, valgrind, ccache, bear, clang-format, clang-tidy, platformio |
 | Python | uv, python3 (system bootstrap) |
 | Git | git, git-delta, git-absorb, gitlint (commit-msg hook) |
