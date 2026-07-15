@@ -16,6 +16,11 @@
 # Vim home skel
 !docker/home_skel/vimrc
 
+# Yazi home skel: theme config + vendored catppuccin-frappe flavor (a tree, so
+# re-include the dir and its contents recursively)
+!docker/home_skel/yazi
+!docker/home_skel/yazi/**
+
 # GitHub fetch-verified
 !docker/scripts/fetch-verified.sh
 

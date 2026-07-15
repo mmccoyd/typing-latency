@@ -368,6 +368,10 @@ RUN mkdir -p /home/dev/.config/vim && \
   ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
 COPY --chown=dev:dev docker/home_skel/vimrc /home/dev/.config/vim/vimrc
 
+# Yazi: theme config + the vendored catppuccin-frappe flavor (softer than the
+# default). Just data files (flavor.toml + tmtheme.xml + licenses), copied whole.
+COPY --chown=dev:dev docker/home_skel/yazi /home/dev/.config/yazi
+
 # uv: Python package manager. Install uv via pip
 # PyPI enforces wheel checksums, avoiding the pipe-to-shell
 # trust model of the astral.sh installer. --break-system-packages is required

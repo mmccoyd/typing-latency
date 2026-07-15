@@ -1,0 +1,4 @@
+# Color theme, as the built in is harsh 16 bit colors.
+# The theme is vendored under flavors/.
+[flavor]
+dark = "catppuccin-frappe"
