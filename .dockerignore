@@ -14,7 +14,8 @@
 !docker/home_skel/zshrc
 
 # Vim home skel
-!docker/home_skel/vimrc
+!docker/home_skel/vim
+!docker/home_skel/vim/**
 
 # Yazi home skel: theme config + vendored catppuccin-frappe flavor (a tree, so
 # re-include the dir and its contents recursively)

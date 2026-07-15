@@ -1,0 +1,49 @@
+" Vim config: A simple but effective config for low frills editing
+
+" This part as one short file to keep clear the very essentials.
+" Beyond that is sourced from `vimrc_extras`, which also covers slow machines.
+" Comment prefixes mean: (nv) NeoVim-default, (sl) slower features.
+
+" == Core ==
+
+" Cursor shape and ESC handling in TUI
+let &t_EI.="\e[2 q"        "nv: NORMAL: block solid
+let &t_SI.="\e[6 q"        "nv: INSERT: bar solid
+let &t_SR.="\e[4 q"        "nv: REPLACE: underline solid
+set ttimeoutlen=50         "nv: TUI wait ms for <ESC> key sequence completion
+
+" Indent - Four spaces, no tab
+set autoindent             "nv: current indent copied when starting a new line
+set smarttab               "nv: <Tab> in front of a line inserts shiftwidth
+set shiftwidth=4           " spaces used for each (auto)indent
+set expandtab              " inserting a <Tab> inserts spaces instead
+set softtabstop=-1         " # of spaces added by a <Tab>. -1 = shiftwidth
+" tabstop default (# spaces a <Tab> in file counts for) as we have no tabs..
+
+" Search
+set hlsearch               "nv: highlight all matches of pattern
+set incsearch              "nv: next search match shows incrementally
+set ignorecase             " ignore case in search patterns
+set smartcase              " use case if pattern contains upper case
+packadd nohlsearch         " Search highlights disappear after search. 3ms on Pi
+
+" Beyond buffer
+set hidden                 "nv: can switch from unsaved buffer
+let g:netrw_liststyle=3    " File browser: tree view
+let g:netrw_banner=0       " File browser: disable banner
+
+" == Nice ==
+
+" Color
+set background=dark        "nv:
+set termguicolors          "nv: blindly assume terminal has a good color set
+
+" Status layout, mouse
+set laststatus=2           "nv: Show status line even if only one buffer
+set mouse=nvi              "nv: Mouse in normal, visual, insert modes
+
+if empty($VIM_SLOW)        " Reading env takes < 1 ms on Pi Zero
+    silent! colorscheme retrobox " loading takes ~2 ms.
+end
+
+source ~/.config/vim/vimrc_extra.vim

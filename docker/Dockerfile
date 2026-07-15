@@ -358,15 +358,14 @@ RUN mkdir -p /home/dev/.config/zsh
 COPY --chown=dev:dev docker/home_skel/zshenv /home/dev/.zshenv
 COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 
-# Vim: Set the default editor and visual
+# Vim: Set the editor and visual editor system wide default
+# home_skel overrides this for dev
 ENV EDITOR=vim
 ENV VISUAL=vim
-# Vim: Config — ~/.config/vim/vimrc; ~/.vimrc symlinks to it (legacy path)
-# Symlink is created first (dangling until the COPY below); merging into the
-# COPY layer would require a separate RUN anyway, adding an extra layer.
-RUN mkdir -p /home/dev/.config/vim && \
-  ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
-COPY --chown=dev:dev docker/home_skel/vimrc /home/dev/.config/vim/vimrc
+# Vim config
+# Config in ~/.config/vim/, sym link to it from (legacy) ~/.vimrc 
+COPY --chown=dev:dev docker/home_skel/vim /home/dev/.config/vim
+RUN ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
 
 # Yazi: theme config + the vendored catppuccin-frappe flavor (softer than the
 # default). Just data files (flavor.toml + tmtheme.xml + licenses), copied whole.
