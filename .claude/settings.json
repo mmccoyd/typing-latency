@@ -112,17 +112,15 @@
     "ask": [
       "Write(//workspace-notes/**)",
       "Edit(//workspace-notes/**)",
-      "MultiEdit(//workspace-notes/**)",
 
       "Write(//workspace-util/**)",
-      "Edit(//workspace-util/**)",
-      "MultiEdit(//workspace-util/**)"
+      "Edit(//workspace-util/**)"
     ]
   },
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
