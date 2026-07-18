@@ -50,15 +50,8 @@ ARG LLVM_VERSION=22
 # Bump in lockstep with the COMMIT update.
 ARG PIKCHR_VERSION=1.0.0
 
-# Vale: prose linter
-ARG VALE_VERSION=3.14.1
-ARG VALE_SHA256_AMD64=ff2b49ffaa9dcd246fd5008f03ff67746d2790b75bf4d3657e2fb9530fb96db3
-ARG VALE_SHA256_ARM64=6a442a4ff1e67ff0beb08b608b039a38ab1f5bd6170afef903130a63831d1b2b
-
-# Harper-ls: grammar linter
-ARG HARPER_VERSION=2.0.0
-ARG HARPER_SHA256_AMD64=9fb5d73d66e07db0efc76f124e7ea253512d2b947dbba4636f95c32e8c1c647b
-ARG HARPER_SHA256_ARM64=8ed3d68ff1fbfa1244982393aff917c9b1126dcaee8ba5f8bc5957c56ebc5adb
+# Tool installs factored out to scripts/tool_installs/, where pins live:
+# vale, tree-sitter, harper, hadolint, shfmt. See that dir's README.
 
 # Ltex-ls-plus: grammar and spell-check LSP
 ARG LTEX_LS_PLUS_VERSION=18.6.1
@@ -71,27 +64,10 @@ ARG GOOGLETEST_VERSION=1.17.0
 # uv: Python package and venv manager
 ARG UV_VERSION=0.11.16
 
-# Tree-sitter: parser CLI
-ARG TREE_SITTER_VERSION=0.26.8
-ARG TREE_SITTER_SHA256_AMD64=9754a32800f0b970152782df177b4a47c711e34e651a7aceb384d8bd29fa136e
-ARG TREE_SITTER_SHA256_ARM64=e339d6533b20830dd1666fe320aff85d301b3f59964a3836870b77f4827f9a17
-
 # Neovim: in-container editor
 ARG NVIM_VERSION=0.12.3
 ARG NVIM_SHA256_AMD64=c441b547142860bf01bcce39e36cbed185c41112813e15443b16e5237750724d
 ARG NVIM_SHA256_ARM64=e055af73fa9c72b37456da8d204fa5c09850bc07e80e9176fe3b87d4afb7a3fc
-
-# Shfmt: shell formatter
-ARG SHFMT_VERSION=3.13.1
-ARG SHFMT_SHA256_AMD64=fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
-ARG SHFMT_SHA256_ARM64=32d92acaa5cd8abb29fc49dac123dc412442d5713967819d8af2c29f1b3857c7
-
-# Hadolint: Dockerfile linter
-# Also publishes its own per-asset .sha256, but pinning here is stronger:
-# a tampered binary fails the build even if its .sha256 moves with it.
-ARG HADOLINT_VERSION=2.14.0
-ARG HADOLINT_SHA256_AMD64=6bf226944684f56c84dd014e8b979d27425c0148f61b3bd99bcc6f39e9dc5a47
-ARG HADOLINT_SHA256_ARM64=331f1d3511b84a4f1e3d18d52fec284723e4019552f4f47b19322a53ce9a40ed
 
 # Yazi: terminal file manager
 ARG YAZI_VERSION=26.5.6
@@ -281,52 +257,34 @@ RUN fetch-verified YAZI x86_64 aarch64 /tmp/yazi.zip \
     install -m 755 -o root -g root /tmp/yazi/*/yazi /tmp/yazi/*/ya /usr/local/bin/ && \
     rm -rf /tmp/yazi.zip /tmp/yazi
 
-# Tree-sitter CLI: Parser development and debugging tool. The release asset is
-# a plain gzipped binary (not a tarball). Arch: 'amd64' → 'x64'.
-RUN fetch-verified TREE_SITTER x64 arm64 /tmp/tree-sitter.gz \
-        "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-@ARCH@.gz" && \
-    gunzip /tmp/tree-sitter.gz && \
-    install -m 755 -o root -g root /tmp/tree-sitter /usr/local/bin/tree-sitter && \
-    rm /tmp/tree-sitter
+# ── Tool installs via scripts/tool_installs/ ────────────────────────────────
+# These tools each install from their own script, bind-mounted (no COPY layer)
+# and mounted individually so editing one invalidates only that tool's layer.
+# Pins live in each script; see scripts/tool_installs/README.md for the pattern.
 
-# Vale: Prose linter for documentation (spell, grammar, style).
-# SHA-256 verified by fetch-verified against VALE_SHA256_* — the pins are
-# read from vale's published <version>_checksums.txt.
-# Architecture mapping: 'amd64' → Vale '64-bit'; 'arm64' stays 'arm64'.
-RUN fetch-verified VALE 64-bit arm64 /tmp/vale.tar.gz \
-        "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_@ARCH@.tar.gz" && \
-    tar -xzf /tmp/vale.tar.gz -C /tmp/ vale && \
-    install -m 755 -o root -g root /tmp/vale /usr/local/bin/ && \
-    rm /tmp/vale.tar.gz /tmp/vale
+# Tree-sitter: parser CLI.
+RUN --mount=type=bind,source=docker/scripts/tool_installs/tree-sitter.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
-# Harper-ls: Language-aware prose linter (LSP server, plus a CLI mode).
-# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' → 'aarch64'. Project
-# config lives in /.harper-ls.json; this image only ships the binary.
-RUN fetch-verified HARPER x86_64 aarch64 /tmp/harper-ls.tar.gz \
-        "https://github.com/Automattic/harper/releases/download/v${HARPER_VERSION}/harper-ls-@ARCH@-unknown-linux-gnu.tar.gz" && \
-    tar -xzf /tmp/harper-ls.tar.gz -C /tmp/ harper-ls && \
-    install -m 755 -o root -g root /tmp/harper-ls /usr/local/bin/ && \
-    rm /tmp/harper-ls.tar.gz /tmp/harper-ls
+# Vale: prose linter.
+RUN --mount=type=bind,source=docker/scripts/tool_installs/vale.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# Harper-ls: language-aware prose linter (LSP, plus CLI).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/harper.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 # hadolint: Dockerfile linter.
-# Single static binary release.
-# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays.
-# Project rules live at /workspace/.hadolint.yaml (suppressions are documented there).
-RUN fetch-verified HADOLINT x86_64 arm64 /tmp/hadolint \
-        "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-@ARCH@" && \
-    install -m 755 -o root -g root /tmp/hadolint /usr/local/bin/hadolint && \
-    rm /tmp/hadolint
+RUN --mount=type=bind,source=docker/scripts/tool_installs/hadolint.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
-# shfmt: Shell formatter (mvdan/sh). Single static binary release; arch names
-# use TARGETARCH unchanged.
-# Pairs with shellcheck — format first to remove style noise, then lint for
-# real bugs. See dev_docs/editor_vscode.md for the foxundermoon.shell-format wiring.
-RUN fetch-verified SHFMT amd64 arm64 /tmp/shfmt \
-        "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_@ARCH@" && \
-    install -m 755 -o root -g root /tmp/shfmt /usr/local/bin/shfmt && \
-    rm /tmp/shfmt
+# shfmt: shell formatter.
+RUN --mount=type=bind,source=docker/scripts/tool_installs/shfmt.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
-# LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls).
+# LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls). Still
+# inline, not yet a tool_installs/ script — its dir-extract and perms fix are
+# quirk-heavy; factor it later.
 # Tarball bundles its own JRE — no separate Java install needed.
 # Architecture mapping: 'amd64' → 'x64'; 'arm64' → 'aarch64'.
 # Extracted into a dedicated /usr/local/share/ltex-ls-plus/ to avoid stomping
