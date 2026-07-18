@@ -15,21 +15,18 @@ it's best to think of this as a base
 on which you could make local modifications to
 fit specific needs.
 For that personal development,
-an AI is likely a good tool that can show you how to do that
+an AI can be a good tool that can show you how to do that
 and can help with learning the coding behind that if desired.
-Current AIs are capable of adding or adjusting features
-and some framework for them is included in the project.
+AI setups differ, so we'll leave choosing any AI, and its setup,
+to you.
+The AI setup in the project is for a very specific hardware
+isolation setup and isn't recommended beyond that.
+
+For now, we've not opened up patch request (PR) submissions
+as a guard against being spammed by automated submissions.
+We have an AI that we can use to create lots of code or issues with.
+If we wanted to do just that.
 
 The tester will evolve to fit its use,
 but that will be gradual.
-
-For now, we've not opened up PR submissions.
-Both because we're still figuring out the project structure
-and as a guard against being spammed by automated submissions.
-We have an AI that we can create lots of code, or issues, with
-if we wanted to do just that.
-
-If issues are a repetitive flood, they will be deleted.
-As will first post, me too, or plus one such issues or comments,
-to keep the feedback organized.
 
