@@ -35,6 +35,7 @@ MB
 MCU
 MyST
 NVIDIA
+Nano
 NotebookLM
 PID
 Pavel
@@ -99,5 +100,6 @@ redish
 rootful
 sudo
 ty
+unversioned
 venv
 zsh

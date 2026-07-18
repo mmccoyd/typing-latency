@@ -46,3 +46,10 @@
 {"rule":"EN_REPEATEDWORDS","sentence":"^\\QThis doesn't affect the results beyond giving a slightly more uniform sampling, but we'll mostly use the larger, stable-clocked microcontroller board in the examples, as it makes understanding the graphs for the first time easier.\\E$"}
 {"rule":"EN_REPEATEDWORDS","sentence":"^\\QIt doesn't resolve the latency, but it accurately measures and reports it, which is often a great first step for understanding and improving things.\\E$"}
 {"rule":"PLURAL_VERB_AFTER_THIS","sentence":"^\\Q!CAUTION This Docker Compose development environment is only best suited for use on a dedicated development host as described below.\\E$"}
+{"rule":"PIN_NUMBER","sentence":"^\\QThe \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Dummy\\+|Dummy's\\+)[0-9]+\\Q file is internal to the firmware and sets the pin numbers that connect to the buttons and the sensor.\\E$"}
+{"rule":"PIN_NUMBER","sentence":"^\\QIf the build fails, open the red step in the run log: it usually points to a typo or a pin number in the \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Dummy\\+|Dummy's\\+)[0-9]+\\Q.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QFor example, the QT Py RP2040 from Adafruit has the folder name in variants  of \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Dummy\\+|Dummy's\\+)[0-9]+\\Q.\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\Q(Which is what was decided for the already prebuilt Adafruit QT Py firmware.)\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QQT Py RP2040\\E$"}
+{"rule":"MORFOLOGIK_RULE_EN_US","sentence":"^\\QFor embedded development, the QT Py RP2040 doesn't provide access to the SWD pins on the processor.\\E$"}
+{"rule":"POSSESSIVE_APOSTROPHE","sentence":"^\\QFrom within your results folder, start the \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Dummy\\+|Dummy's\\+)[0-9]+\\Q command on that serial port.\\E$"}
