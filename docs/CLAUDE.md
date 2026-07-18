@@ -9,6 +9,7 @@ theme), hosted on Read the Docs.
 - Sphinx source files (`.md`, `.rst`), static assets, and `conf.py`
 - Build configuration (`.readthedocs.yaml` at repo root)
 - Set up notes (`READTHEDOCS_SETUP.md`)
+- Notes on capturing any images used.
 
 ## What doesn't belong here
 
@@ -36,12 +37,13 @@ docs/
 
 ## Tone and style
 
-This is documentation for end users of the typing latency tester—hobbyists,
-developers, and researchers. Keep language clear, direct, and accessible.
+This is documentation for end users of the typing latency tester:
+hobbyists, developers, and researchers.
+Keep language clear, direct, and accessible.
 Avoid jargon that isn't defined in context.
 
 ## Building locally
 
 ```bash
-uv run sphinx-build -b html docs/source /tmp/docs_out
+uv run sphinx-build docs/source /tmp/docs_out
 ```
