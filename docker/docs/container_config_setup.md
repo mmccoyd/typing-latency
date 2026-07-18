@@ -42,16 +42,14 @@ integrity pins, noted below.
 
 | ARG | Notes |
 |-----|-------|
-| `LAZYGIT_VERSION` | Terminal Git UI; tarball from GitHub releases. |
-| `GIT_DELTA_VERSION` | `.deb` from GitHub releases. |
 | `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
 | `LTEX_LS_PLUS_VERSION` | Prose linter (LanguageTool LSP) from GitHub releases. |
 | `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
 | `NVIM_VERSION` | Editor support (in-container Neovim). |
-| `YAZI_VERSION` | Terminal file manager; zip from GitHub releases. |
 
 Factored into `scripts/tool_installs/` (pins in each `<tool>.sh`, no `ARG`):
-`vale`, `tree-sitter`, `harper`, `hadolint`, `shfmt`.
+`vale`, `tree-sitter`, `harper`, `hadolint`, `shfmt`, `lazygit`, `git-delta`,
+`yazi`.
 
 ## Build context
 

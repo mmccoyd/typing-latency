@@ -30,16 +30,6 @@ ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90
 # To bump a tool: change its _VERSION, then refetch both arch assets and
 # recompute (sha256sum, or read a published checksums file where one exists).
 
-# Git-delta: nicer terminal diffs
-ARG GIT_DELTA_VERSION=0.18.2
-ARG GIT_DELTA_SHA256_AMD64=1658c7b61825d411b50734f34016101309e4b6e7f5799944cf8e4ac542cebd7f
-ARG GIT_DELTA_SHA256_ARM64=937781aa7788e1510858743fff6c9a8b4a69fe0a22a7c8a69493e633227939a9
-
-# Lazygit: terminal git UI
-ARG LAZYGIT_VERSION=0.61.1
-ARG LAZYGIT_SHA256_AMD64=1b91e660700f2332696726b635202576b543e2bc49b639830dccd26bc5160d5d
-ARG LAZYGIT_SHA256_ARM64=20b1abb2bee5dfd46173b9047353eb678bc51a23839e821958d0b1863ab1655e
-
 # LLVM/clang: compiler
 # Pinned to 22 for host clangd parity (installed from apt.llvm.org)
 ARG LLVM_VERSION=22
@@ -51,7 +41,8 @@ ARG LLVM_VERSION=22
 ARG PIKCHR_VERSION=1.0.0
 
 # Tool installs factored out to scripts/tool_installs/, where pins live:
-# vale, tree-sitter, harper, hadolint, shfmt. See that dir's README.
+# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi.
+# See that dir's README.
 
 # Ltex-ls-plus: grammar and spell-check LSP
 ARG LTEX_LS_PLUS_VERSION=18.6.1
@@ -68,11 +59,6 @@ ARG UV_VERSION=0.11.16
 ARG NVIM_VERSION=0.12.3
 ARG NVIM_SHA256_AMD64=c441b547142860bf01bcce39e36cbed185c41112813e15443b16e5237750724d
 ARG NVIM_SHA256_ARM64=e055af73fa9c72b37456da8d204fa5c09850bc07e80e9176fe3b87d4afb7a3fc
-
-# Yazi: terminal file manager
-ARG YAZI_VERSION=26.5.6
-ARG YAZI_SHA256_AMD64=1c9096f0a83b8102c194385f644cdeff93cc8269426163c9d033041ebd537bd2
-ARG YAZI_SHA256_ARM64=c38b07961e7fc4c76503fd0f4a1b4bd0b379a99835b818cd899b0315c728e1e1
 
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
@@ -163,16 +149,9 @@ EOF
 # Kept on PATH so every GitHub-release install below shares one verify path.
 COPY --chmod=755 docker/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
 
-# Lazygit: Terminal Git UI.
-# Manual install for a recent version and to avoid pulling in apt-get git.
-# SHA-256 verified by fetch-verified against LAZYGIT_SHA256_* — the pins are
-# read from lazygit's published checksums.txt.
-# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
-RUN fetch-verified LAZYGIT x86_64 arm64 /tmp/lazygit.tar.gz \
-        "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_linux_@ARCH@.tar.gz" && \
-    tar -xzf /tmp/lazygit.tar.gz -C /tmp lazygit && \
-    install -m 755 -o root -g root /tmp/lazygit /usr/local/bin/ && \
-    rm /tmp/lazygit.tar.gz /tmp/lazygit
+# Lazygit: terminal Git UI. Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/lazygit.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 # LLVM: Add apt.llvm.org repo and install the pinned clang toolchain. Sole source
 # of clang in the image — Debian trixie's default v19 is intentionally not installed.
@@ -240,27 +219,18 @@ RUN mkdir -p /workspace /home/dev/.claude && \
 
 WORKDIR /workspace
 
-# Git-delta: nicer diffs in the terminal.
-# Asset names use TARGETARCH unchanged ('amd64', 'arm64').
-RUN fetch-verified GIT_DELTA amd64 arm64 /tmp/git-delta.deb \
-        "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_@ARCH@.deb" && \
-    dpkg -i /tmp/git-delta.deb && \
-    rm /tmp/git-delta.deb
-
-# Yazi: terminal file manager for previewing result graphs with sixel/kitty.
-# The zip carries just the yazi + ya binaries (glibc-only);
-# its preview helpers are runtime shell-outs, allowing selective install.
-# The .deb is avoided: it hard-depends several heavy helpers we don't need.
-RUN fetch-verified YAZI x86_64 aarch64 /tmp/yazi.zip \
-        "https://github.com/sxyazi/yazi/releases/download/v${YAZI_VERSION}/yazi-@ARCH@-unknown-linux-gnu.zip" && \
-    unzip -q /tmp/yazi.zip -d /tmp/yazi && \
-    install -m 755 -o root -g root /tmp/yazi/*/yazi /tmp/yazi/*/ya /usr/local/bin/ && \
-    rm -rf /tmp/yazi.zip /tmp/yazi
+# Git-delta: nicer terminal diffs. Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/git-delta.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 # ── Tool installs via scripts/tool_installs/ ────────────────────────────────
 # These tools each install from their own script, bind-mounted (no COPY layer)
 # and mounted individually so editing one invalidates only that tool's layer.
 # Pins live in each script; see scripts/tool_installs/README.md for the pattern.
+
+# Yazi: terminal file manager (previews result graphs via sixel/kitty).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/yazi.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 # Tree-sitter: parser CLI.
 RUN --mount=type=bind,source=docker/scripts/tool_installs/tree-sitter.sh,target=/tmp/install.sh \
