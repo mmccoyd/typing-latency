@@ -41,8 +41,8 @@ ARG LLVM_VERSION=22
 ARG PIKCHR_VERSION=1.0.0
 
 # Tool installs factored out to scripts/tool_installs/, where pins live:
-# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi.
-# See that dir's README.
+# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
+# nvim. See that dir's README.
 
 # Ltex-ls-plus: grammar and spell-check LSP
 ARG LTEX_LS_PLUS_VERSION=18.6.1
@@ -54,11 +54,6 @@ ARG GOOGLETEST_VERSION=1.17.0
 
 # uv: Python package and venv manager
 ARG UV_VERSION=0.11.16
-
-# Neovim: in-container editor
-ARG NVIM_VERSION=0.12.3
-ARG NVIM_SHA256_AMD64=c441b547142860bf01bcce39e36cbed185c41112813e15443b16e5237750724d
-ARG NVIM_SHA256_ARM64=e055af73fa9c72b37456da8d204fa5c09850bc07e80e9176fe3b87d4afb7a3fc
 
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
 # — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
@@ -188,21 +183,9 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
 RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
     || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
-# Neovim: Prebuilt release binary, extracted to /opt and symlinked onto PATH.
-# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' stays 'arm64'.
-# The extracted dir embeds the arch slug;
-# `rm -rf` before extraction leaves exactly one nvim-linux-* dir,
-# so the symlink glob resolves unambiguously.
-# The `tar -x` with --no-same-owner installs as root owned.
-# The `chmod a+rX,a-s` lets dev read and run the tree
-# and strips any setuid/setgid the archive carried.
-RUN fetch-verified NVIM x86_64 arm64 /tmp/nvim.tar.gz \
-        "https://github.com/neovim/neovim/releases/download/v${NVIM_VERSION}/nvim-linux-@ARCH@.tar.gz" && \
-    rm -rf /opt/nvim-linux-* && \
-    tar --no-same-owner -C /opt -xzf /tmp/nvim.tar.gz && \
-    chmod -R a+rX,a-s /opt/nvim-linux-* && \
-    ln -sf /opt/nvim-linux-*/bin/nvim /usr/local/bin/nvim && \
-    rm /tmp/nvim.tar.gz
+# Neovim: in-container editor. Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/nvim.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 # Shell history: Persist /commandhistory mounted as a named volume in compose.yaml
 # so history survives container rebuilds.
