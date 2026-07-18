@@ -4,7 +4,9 @@ This is a non-exhaustive list of issues, limitations,
 and possible future features.
 GitHub tracks a subset of them for easier community upvoting.
 
-## Core
+## Features that are missing
+
+### Core
 
 -   Abort testing if A brightness range isn't returned to.
 -   Read a config file instead of requiring a recompile.
@@ -12,9 +14,10 @@ GitHub tracks a subset of them for easier community upvoting.
 -   More tests.
 -   Better developer documentation.
 
-## Augments
+### Augments
 
 -   Handle strobe backlight monitors—keep the max, not the median.
+-   Finer reporting resolution for very low latency setups.
 
 -   Use the host clock to limit device timestamp drift.
 -   Verify end-to-end accuracy with mock host firmware and an LED
