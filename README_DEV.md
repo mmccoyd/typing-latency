@@ -1,10 +1,21 @@
 # Developer setup
 
-How you work with this project depends on how deep your change goes,
-from a few lines edited in the browser to full AI-assisted development
-inside the container. Pick the path that matches your change.
+GitHub's built-in web-based editors likely suffice for
+configuration tweaks and firmware rebuilds;
+which is what most people would need.
 
-## Simple edits with the GitHub web interface
+For deeper or broader edits, two more involved options are available:
+
+-   VS Code on a local clone of the repository provides a richer
+    environment, though with no AI preconfigured.
+    It's likely the easiest for tweaking the Python graphing code.
+-   AI assistance for deeper co-development is configured in
+    a Docker container with the full build and test chain plus Neovim.
+    But is intended for a dedicated host machine.
+
+## Edit depth
+
+### Simple edits in the GitHub web based editors
 
 The lightest path, with nothing to install.
 It fits the most common change:
@@ -20,36 +31,45 @@ environment in `tlt_firmware/platformio.ini` and the matching
 `ARDUINO_<BOARD>` pin block in
 `tlt_firmware/lib/tlt_common/src/config.h`.
 
-> **TODO (after this branch):** step-by-step — fork, edit the two
-> template blocks, then download and flash the firmware image. This
-> path depends on the firmware CI build, in progress on another
-> branch. The detailed board walkthrough lives in the build docs,
-> `docs/source/02_build/others.md`.
-
-## Simple edits with VS Code (no AI)
+### Edits with VS Code locally (no AI)
 
 A richer path for the same board configuration with a local
-build-and-flash loop, or for tweaking the Python graphing
-or the firmware refresh-rate options.
-It suits anyone comfortable with VS Code who'd rather work locally than
-in the browser. No AI agent and no container are involved.
+build-and-flash loop,
+or for tweaking the graphing or firmware code.
+It suits anyone comfortable with VS Code who'd rather
+work locally than in the browser.
+For ongoing changes,
+this has a more streamlined workflow than the web editors for
+seeing the changes live on the device or in the graphing utility.
+No AI agent nor Docker container are involved.
 
-Clone the repo, open it on the host, and edit firmware or Python
-directly: PlatformIO handles firmware builds and uploads, and `uv`
-runs the Python utility. Activate the git hooks once after cloning —
-see [Manual setup (non-container)](#manual-setup-non-container).
+Clone the repo, open it on the host, and edit firmware or graphing
+code directly.
+PlatformIO handles firmware builds and flashing;
+while `uv` runs the Python utility.
 
-> **TODO (after this branch):** flesh out the firmware (PlatformIO
-> build and upload) and Python (`uv run`) loops, linking
-> `tlt_firmware/README.md` and the build docs.
+### Edits on a dedicated machine in the container with AI
 
-## Deep edits in the container with AI
+The full development environment, and the path for substantial 
+AI-assisted work across the firmware, the host utility, and the docs. 
+In practice that's the maintainer.
 
-The full development environment, and the path for substantial work
-across firmware, the host utility, and the docs. Claude Code runs in a
-sandboxed container with the complete toolchain, an egress firewall,
+> [!WARNING]
+> The Docker development container
+> is only designed for use on a
+> *dedicated isolated physical machine*,
+> used just for working on the latency tester
+> and as the host for the Docker development container
+> with the AI agent.
+> The container protections, against an AI-agent gone rogue,
+> are decent for that use.
+> The container protections aren't designed for use on a machine
+> where leaks, contamination, or destruction would matter.
+
+Claude Code runs in a
+rootful sandboxed container with the complete toolchain,
+an egress firewall,
 and read-only governance mounts that bound what the agent can change.
-In practice that's the maintainer, and the occasional brave soul.
 
 Start it from the host with the `./tlt` wrapper around `docker compose`:
 
@@ -98,12 +118,3 @@ VS Code uses Pylance (pyright-based) for inline squiggles. `pyright` isn't
 installed as a separate CLI tool — the Python package requires Node.js which
 isn't in the container. `ty` covers the same ground and is faster.
 
-## Manual setup (non-container)
-
-If not using the devcontainer, activate the git hooks after cloning:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-This wires up the `commit-msg` hook that enforces the 50-character subject line limit.
