@@ -32,15 +32,16 @@ The tester microcontroller firmware, when built from our source:
     they get treated like those from any other connected keyboard,
     and the operating system generally sends them
     to whatever app has the current text cursor focus.
--   **Collects brightness with its light sensor**:
-    During a test, the brightness seen by the light sensor is recorded,
-    analyzed, and sent to the computer.
--   **Types repetitive patterns and latency reports**:
+-   **Types repetitive patterns on user request, creating a brightness warning
+    or a latency report**:
     When you press the microcontroller main tester button,
     the firmware sends a sequence of key press and key releases.
     The sequence causes the text around the cursor on the current line
     to alternate between some text `A` and some text `B`.
-    It also records the brightness over time as seen by its light sensor.
+    If there isn't enough brightness separation, it types a
+    "Not enough AB brightness separation: " message.
+    Otherwise, the full test runs,
+    recording the brightness over time as seen by its light sensor.
     The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
@@ -48,10 +49,17 @@ The tester microcontroller firmware, when built from our source:
     After alternating between `A` and `B` several times,
     the firmware types a report of how long it took for the brightness
     seen by its light sensor to change after typing to get from `A` to `B`.
+-   **Collects brightness with its light sensor**:
+    During a test, the brightness seen by the light sensor is recorded,
+    analyzed, and sent to the computer.
 -   **Switches pattern on user request**:
     When you press the second tester button,
     the firmware internally changes the pattern used for the next
     test and types the name of the new pattern.
+-   **Switches assumed monitor Hz on user request**:
+    When you press the third tester button,
+    the firmware internally changes the Hz used for the next
+    test and types the new Hz rate.
 -   **Sends brightness vs. time data as a serial device over USB**:
     Over the USB port, it registers itself as a serial port.
     After each AB transition it sends a time vs. brightness
@@ -75,7 +83,10 @@ The tester microcontroller firmware, when built from our source:
     using two hardware pins on the microcontroller, those for UART0.
     To get the signal from those, you need to connect wires to the pins
     for that UART0, it's not sent over the USB connection.
-    By default, it sends a short "I woke up" message on that.
+    On startup, it sends a short banner and a "hardware metrics" report on
+    that port: device-side numbers such as board name, free memory, clock
+    rate, and timing benchmarks.
+    None of it comes from or identifies the host computer.
     If something fails internally, it can send more detailed messages
     about its execution state. Or if enabled at compile time,
     it can send trace messages
@@ -89,6 +100,9 @@ The tester microcontroller firmware, when built from our source:
 -   **Uses neither Bluetooth nor Wi-Fi**:
     Some board hardware that the firmware can run on provides means other
     than USB to communicate. This firmware doesn't use those abilities.
+-   **Receives but doesn't process host's keyboard LED status output report**:
+    This is sent from the host in any standard HID exchange.
+    The tester never reads it.
 
 The graph and logging utility program:
 
