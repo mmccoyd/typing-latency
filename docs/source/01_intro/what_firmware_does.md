@@ -1,12 +1,17 @@
 # Computer and data safety
 
 The firmware turns a suitable microcontroller
-into a rather boring but very repetitive and instrumented USB keyboard.
+into a
+boringly repetitive but instrumented USB keyboard.
 As the firmware is a program whose typing the computer treats as your own,
 the following describes what the tester does and doesn't do.
 
-The tester microcontroller firmware:
+The tester microcontroller firmware, when built from our source:
 
+-   **Never types Return or Tab**:
+    These are avoided as they could submit a text field or command,
+    or change where the typing focus is.
+    The patterns and messages we type don't include those keys.
 -   **Registers as a keyboard**:
     When plugged in to a computer USB port,
     the microcontroller gets registered as a 

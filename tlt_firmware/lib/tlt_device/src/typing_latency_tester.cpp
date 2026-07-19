@@ -121,10 +121,10 @@ void ButtonMainPressed() {
 void ButtonSecondPressed() {
   Log.traceln("-- Button second: start --");
   // Switch pattern and tell user what the new one is.
+  // Briefly, as with no `\n` these can stack up on a line.
   const Pattern& next_pattern = pattern_list.Next();
-  board.Type("Pattern '");
   board.Type(next_pattern.name);
-  board.Type("' selected.\n");  // No \r, as this is typed as a key.
+  board.Type(" set, "); 
 
   Log.traceln("-- Button second: end --");
 }
@@ -133,10 +133,10 @@ void ButtonThirdPressed() {
   Log.traceln("-- Button third: start --");
 
   // Change refresh index and inform user of new Hz
+  // Briefly, as with no `\n` these can stack up on a line.
   refresh_hz.Next();
-  board.Type("Refresh ");
   board.FormatFloatAndType(refresh_hz.Current());
-  board.Type(" Hz selected.\n");
+  board.Type(" Hz set, ");
 
   Log.traceln("-- Button third: end --");
 }

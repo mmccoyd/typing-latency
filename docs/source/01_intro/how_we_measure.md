@@ -15,7 +15,8 @@ The tester reports latencies in milliseconds,
 as a meaningful resolution when discussing typing latency.
 Much courser misses nuance, and finer don't match the scale of typical values.
 
-The changes are intended to remain on one screen line.
+The changes are intended to remain on one screen line,
+and, for safety, the tester never types enter (or tab).
 But for illustration,
 it helps to lay out multiple copies of that line
 to show how the line changes throughout the test.

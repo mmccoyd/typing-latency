@@ -51,7 +51,8 @@ Type
 
 1. You press the Test button. (The tester does stuff that we're omitting.)
 
-2. The tester adds a keypress for '#' (shift '3'),
+2. The tester records the time from its clock and
+adds a keypress for '#' (shift '3'),
 the input,
 to its outgoing USB queue.
 
@@ -64,6 +65,7 @@ and acknowledges to the keyboard that the
 computer has retrieved that pressed state.
 
 4. The tester starts recording the brightness values from its sensor,
+with time stamps,
 as it now knows that the computer has the pressed key.
 It keeps recording until it sees the brightness that indicates
 that the typing has reached the display.

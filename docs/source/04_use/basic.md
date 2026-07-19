@@ -17,7 +17,7 @@ quote> ' >> typing_latency_log
 
 ## If graphing: Install graph utility
 
-The simplest way to the graph utility
+The simplest way to install the graph utility
 is with the popular Python package and project manager
 [`uv`](https://docs.astral.sh/uv/), which also fetches a matching
 Python interpreter if you don't have that.
@@ -114,7 +114,8 @@ so the initial queuing times are spread evenly across the
 monitor refresh interval.
 Press the `Change Hz` button to cycle through the configured common
 values until you see the one for your monitor.
-A message is typed identifying each new option as it's selected.
+A message is typed identifying each new option as it's selected,
+appending to the current line.
 Less common Hz values can be [added](options.md).
 
 ### Set the AB pattern to type
@@ -125,7 +126,8 @@ But other [patterns](patterns.md)
 have advantages as well.
 Press the `Change pattern` button to cycle to the one you would
 like to use.
-A message is typed identifying each new option as it's selected.
+A message is typed identifying each new option as it's selected,
+appending to the current line.
 
 In this example,
 we use the `backspace1` pattern, which places a `#` in the editor

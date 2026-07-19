@@ -6,7 +6,10 @@
 Sometimes the default test pattern isn't the best for the circumstances
 or the cursor type.
 The second tester button cycles through alternate test patterns,
-typing the name of each new one as it's selected.
+typing the name of each new one as it's selected,
+appended to the current line.
+The tester doesn't type the return or tab keys as a safety measure to prevent
+it from submitting a form or a command.
 
 ## Change assumed monitor refresh rate
 
