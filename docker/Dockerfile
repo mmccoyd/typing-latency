@@ -1,5 +1,30 @@
 # syntax=docker/dockerfile:1
-FROM debian:trixie-slim
+
+# Pinned versions — global ARGs so each build stage can bring the ones it needs
+# into scope with a bare `ARG NAME` re-declaration (which inherits the default
+# below). Kept together here as the one place to bump.
+#
+# Git: pinned by commit SHA + tarball SHA-256 (the URL is content-addressed at
+# GitHub) so the build is immune to force-moved tags. GIT_VERSION is the tag's
+# human label, used only to seed the `version` file GIT-VERSION-GEN reads. To
+# bump: resolve the new tag's commit, refetch tarball, recompute SHA-256.
+ARG GIT_VERSION=2.53.0
+ARG GIT_COMMIT=67ad42147a7acc2af6074753ebd03d904476118f
+ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90b6218cf
+# LLVM/clang: pinned to 22 for host clangd parity (installed from apt.llvm.org).
+ARG LLVM_VERSION=22
+# Googletest: C++ unit-test framework.
+ARG GOOGLETEST_VERSION=1.17.0
+# uv: Python package and venv manager.
+ARG UV_VERSION=0.11.16
+
+# ═══════════════════════════════════════════════════════════════════════════
+# base — shared foundation: dev user, companion mounts, OS packages, and the
+# C/C++ build toolchain the source-build stages compile against. The final
+# image and both build stages all derive from this layer, so the apt work
+# (including the resident git build deps) happens exactly once.
+# ═══════════════════════════════════════════════════════════════════════════
+FROM debian:trixie-slim AS base
 
 # Default shell for RUN: bash with -o pipefail so a piped step that
 # fails (curl | bash, gpg --dearmor, etc.) fails the build instead of
@@ -13,35 +38,9 @@ ENV TZ="$TZ"
 
 # apt-using RUNs clean up with apt; tarball RUNs don't.
 
-# Versions: Pinned tool dependencies — update here when bumping
-
-# Git: version control system
-# pinned by commit SHA + tarball SHA-256 (URL is content-addressed at GitHub)
-# so the build is immune to force-moved tags. GIT_VERSION is the tag's human
-# label, used only to seed the `version` file GIT-VERSION-GEN reads. To bump:
-# resolve the new tag's commit, refetch tarball, recompute SHA-256.
-ARG GIT_VERSION=2.53.0
-ARG GIT_COMMIT=67ad42147a7acc2af6074753ebd03d904476118f
-ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90b6218cf
-
-# LLVM/clang: compiler
-# Pinned to 22 for host clangd parity (installed from apt.llvm.org)
-ARG LLVM_VERSION=22
-
-# Tool installs factored out to scripts/tool_installs/, where pins live:
-# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
-# nvim, ltex (release binaries), and pikchr (built from source).
-# See that dir's README.
-
-# Googletest: C++ unit-test framework
-ARG GOOGLETEST_VERSION=1.17.0
-
-# uv: Python package and venv manager
-ARG UV_VERSION=0.11.16
-
 # Architecture: BuildKit auto-populates TARGETARCH (amd64, arm64, etc.)
-# — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH.
-ARG TARGETARCH
+# — same values as dpkg --print-architecture. Available in any RUN as $TARGETARCH
+# once re-declared with a bare `ARG TARGETARCH` in the stage that reads it.
 
 # Dev user: Create (uid/gid 1000)
 RUN groupadd --gid 1000 dev && \
@@ -102,11 +101,10 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   python3 python3-pip python3-venv python3-dev
 
-# Git source-build deps — feed the version-2.53 build later in the
-# Dockerfile. Apt's git (above) handles every build-time `git` invocation;
-# the source build is for runtime host-container .git/ sync only. Kept
-# resident in the image (not purged) — they're general C dev headers and
-# fit a C/C++ container's posture.
+# Git source-build deps — consumed by the git-build stage below. Apt's git
+# (above) handles every build-time `git` invocation; the source build is for
+# runtime host-container .git/ sync only. Kept resident in the image (not
+# purged) — they're general C dev headers and fit a C/C++ container's posture.
 apt-get install -y --no-install-recommends \
   libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
 
@@ -122,9 +120,86 @@ sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen
 EOF
 
+# End of base with core OS (deb) packages
+
+# ═══════════════════════════════════════════════════════════════════════════
+# git-build — compile git 2.53 from source for host parity.
+# Debian trixie ships git 2.47; this project's host runs 2.53, and the version
+# skew across the bind-mounted .git/ produced divergent index views (see
+# /workspace-notes/issues/git-host-container-index-divergence.md). The apt `git`
+# package is deliberately left uninstalled, avoiding any ambiguity over which
+# git is active: the copied-in 2.53 is the image's only git, matching the host.
+#
+# Integrity rests on the pin, not the uid: the tarball URL is content-addressed
+# by commit SHA and the download is checked against GIT_TARBALL_SHA256 before
+# make runs. Isolation rests on the stage: this whole stage is discarded, and
+# only the explicitly copied, root-owned tree reaches the final image (see the
+# COPY --from=git-build below). USER dev is defense-in-depth on top of those two
+# controls, keeping a tampered build unprivileged within the stage.
+#
+# NO_GETTEXT skips translations; NO_TCLTK skips gitk/git-gui. The `version` file
+# seeds GIT-VERSION-GEN so the binary reports the pinned tag without a .git/
+# tree. prefix=/usr/local is baked in at compile time (drives sysconfdir for
+# `git config --system`, libexec, share paths); DESTDIR stages the install tree
+# under /tmp/git-out, isolated from base's own /usr/local, so the COPY grafts
+# only git's files into place.
+FROM base AS git-build
+# SHELL doesn't carry across FROM; re-assert bash + pipefail so the
+# sha256sum pipe below fails the build on a bad download.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ARG GIT_VERSION
+ARG GIT_COMMIT
+ARG GIT_TARBALL_SHA256
+USER dev
+RUN mkdir -p /tmp/git-src /tmp/git-out && \
+    wget -O /tmp/git.tar.gz "https://github.com/git/git/archive/${GIT_COMMIT}.tar.gz" && \
+    echo "${GIT_TARBALL_SHA256}  /tmp/git.tar.gz" | sha256sum -c && \
+    tar -xzf /tmp/git.tar.gz -C /tmp/git-src --strip-components=1 && \
+    rm /tmp/git.tar.gz && \
+    cd /tmp/git-src && \
+    echo "${GIT_VERSION}" > version && \
+    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 \
+        prefix=/usr/local DESTDIR=/tmp/git-out all install && \
+    cd / && rm -rf /tmp/git-src
+
+# ═══════════════════════════════════════════════════════════════════════════
+# pikchr-build — compile the pikchr diagram CLI from source (used by
+# docs/source/_ext/pikchr_directive.py). Built from drhsqlite/pikchr on GitHub
+# because pikchr.org's Fossil repo isn't on the firewall allowlist. Same trust
+# split as git-build: the source is pinned by commit SHA and SHA-256-verified
+# inside the script, the stage is discarded, and only the built binary reaches
+# the final image (root-owned) via the COPY --from=pikchr-build below. USER dev
+# keeps a tampered lemon.c unprivileged within the stage.
+FROM base AS pikchr-build
+# SHELL doesn't carry across FROM; re-assert bash + pipefail for parity
+# with the other stages' RUN contract.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+USER dev
+RUN --mount=type=bind,source=docker/scripts/tool_installs/pikchr.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh /tmp/pikchr-out
+
+# ═══════════════════════════════════════════════════════════════════════════
+# final — the shipped image: dev tooling, the project layer (uv/PlatformIO/
+# gitlint warmups), the source-build artifacts, then the security coda.
+# ═══════════════════════════════════════════════════════════════════════════
+# Building on base, and ultimately adding the git and pikchr build stage results
+FROM base AS final
+# SHELL doesn't carry across FROM; re-assert bash + pipefail so the piped
+# RUNs below (LLVM key import, Claude installer) fail closed.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ARG LLVM_VERSION
+ARG GOOGLETEST_VERSION
+ARG UV_VERSION
+ARG TARGETARCH
+
+# Tool installs factored out to scripts/tool_installs/, where pins live:
+# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
+# nvim, ltex (release binaries), and pikchr (built in the stage above).
+# See that dir's README.
+
 # Download helper: `fetch-verified <prefix> <amd64-slug> <arm64-slug> <dest> <url>`
 # fetches a release asset and verifies it against the per-arch SHA-256 pins
-# in the ARG block (read from the build env as <prefix>_SHA256_AMD64/_ARM64).
+# in each tool's script (read from the build env as <prefix>_SHA256_AMD64/_ARM64).
 # Kept on PATH so every GitHub-release install below shares one verify path.
 COPY --chmod=755 docker/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
 
@@ -239,7 +314,7 @@ COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 ENV EDITOR=vim
 ENV VISUAL=vim
 # Vim config
-# Config in ~/.config/vim/, sym link to it from (legacy) ~/.vimrc 
+# Config in ~/.config/vim/, sym link to it from (legacy) ~/.vimrc
 COPY --chown=dev:dev docker/home_skel/vim /home/dev/.config/vim
 RUN ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
 
@@ -263,54 +338,6 @@ ENV PATH="/home/dev/.local/bin:${PATH}"
 
 # Build timestamp: So Claude can detect stale images
 RUN date -Iseconds > /home/dev/.container-build-date
-
-# ── Project-specific: git built from source for host parity ─────────────────
-# Debian trixie ships git 2.47; this project's host runs 2.53, and the version
-# skew across the bind-mounted .git/ produced divergent index views — see
-# /workspace-notes/issues/git-host-container-index-divergence.md.
-# /usr/local/bin precedes /usr/bin in PATH, so this shadows the apt-installed
-# git for the user's interactive work after install.
-#
-# Role split: apt's git stays in the image as the build-time tool — anything
-# running `git` during image construction (including the steps before this
-# one finishes) uses /usr/bin/git 2.47, which is fine because nothing at
-# image-build time cares about host-sync version. Source git's intent is
-# narrowly the runtime host-container .git/ sync during active editing of
-# project code.
-#
-# Build runs as `dev` (mirroring pikchr below): a tampered tarball can't
-# escalate at image-build time, the URL is content-addressed by commit SHA,
-# and the tarball is verified against the embedded SHA-256 before make runs.
-# Build deps live in the OS-packages block above. NO_GETTEXT skips
-# translations; NO_TCLTK skips gitk/git-gui. The `version` file seeds
-# GIT-VERSION-GEN so the binary reports the pinned tag without a .git/ tree.
-#
-# prefix is baked into the binary at compile time (drives sysconfdir for
-# `git config --system`, libexec, share paths). Build with the runtime
-# prefix `/usr/local` and stage the install tree under DESTDIR=/tmp/git-out
-# so the root step below can copy it into place without the binary holding
-# a dangling reference to /tmp/git-out after that directory is removed.
-RUN mkdir -p /tmp/git-src /tmp/git-out && \
-    wget -O /tmp/git.tar.gz "https://github.com/git/git/archive/${GIT_COMMIT}.tar.gz" && \
-    echo "${GIT_TARBALL_SHA256}  /tmp/git.tar.gz" | sha256sum -c && \
-    tar -xzf /tmp/git.tar.gz -C /tmp/git-src --strip-components=1 && \
-    rm /tmp/git.tar.gz && \
-    cd /tmp/git-src && \
-    echo "${GIT_VERSION}" > version && \
-    make -j"$(nproc)" NO_GETTEXT=1 NO_TCLTK=1 \
-        prefix=/usr/local DESTDIR=/tmp/git-out all install && \
-    cd / && rm -rf /tmp/git-src
-
-# ── Project-specific: pikchr docs CLI ────────────────────────────────────────
-# Diagram language by D. Richard Hipp, used by docs/source/_ext/pikchr_directive.py.
-# Built from source (drhsqlite/pikchr on GitHub; pikchr.org's Fossil repo isn't
-# on the firewall allowlist). Build runs as `dev` so a tampered lemon.c can't
-# escalate at image-build time — source is pinned by commit SHA and verified
-# with SHA-256 sums. The artefact lands in /tmp/pikchr-out and is moved to
-# /usr/local/bin by the root block below; staying out of root for the build
-# is the whole point of splitting the step.
-RUN --mount=type=bind,source=docker/scripts/tool_installs/pikchr.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh /tmp/pikchr-out
 
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache `~/.cache/uv/` so uv run works offline
@@ -366,17 +393,16 @@ RUN uv tool install gitlint-core
 ######
 USER root
 
-# Git: Install the dev-built tree system-wide. Build ran as `dev` above with
-# prefix=/usr/local DESTDIR=/tmp/git-out, so the staged tree mirrors the
-# final layout under /tmp/git-out/usr/local/. This step is a trusted
-# merge-copy — no compilation, no path collisions with earlier installs
-# (git lays down bin/git and friends, libexec/git-core/, share/git-core/,
-# share/gitweb/).
-# `tar --no-preserve=ownership` installs as root owned, instead of the builds
-# dev:dev, a security hole.
-RUN cp -a --no-preserve=ownership /tmp/git-out/usr/local/. /usr/local/ && \
-    rm -rf /tmp/git-out && \
-    /usr/local/bin/git --version
+# Git: graft the source-built 2.53 tree from the git-build stage into place.
+# --chown=root:root forces root ownership (the stage built it as dev) — the
+# security-critical bit, since /usr/local/bin is root-controlled. It's also the
+# image's only git: the apt `git` package isn't installed, and this is the first
+# `git` to reach PATH, so no build step before this COPY relies on it. The
+# staged tree is git's own files only (bin/git
+# and friends, libexec/git-core/, share/git-core/, share/gitweb/) — DESTDIR kept
+# it isolated in the build stage, so this grafts cleanly with no path collisions.
+COPY --from=git-build --chown=root:root /tmp/git-out/usr/local/ /usr/local/
+RUN /usr/local/bin/git --version
 
 # git-absorb: apt drops the helper into Debian's git exec-path
 # (/usr/lib/git-core/), which the source-built git above doesn't search —
@@ -385,10 +411,10 @@ RUN cp -a --no-preserve=ownership /tmp/git-out/usr/local/. /usr/local/ && \
 RUN ln -s /usr/lib/git-core/git-absorb /usr/local/bin/git-absorb && \
     git absorb --version
 
-# Pikchr: Install the dev-built binary system-wide. Build ran as `dev` above;
-# this step is a trusted file copy with no compilation, so root is safe here.
-RUN install -m 755 -o root -g root /tmp/pikchr-out/pikchr /usr/local/bin/pikchr && \
-    rm -rf /tmp/pikchr-out
+# Pikchr: install the binary built in the pikchr-build stage. --chown=root:root
+# + --chmod=755 land it root-owned and executable in the root-controlled bin,
+# replacing the old build-as-dev + root install(1) handoff.
+COPY --from=pikchr-build --chown=root:root --chmod=755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr
 
 # Firewall: Copy setup script (root-owned, sudo-allowed)
 COPY docker/scripts/init-firewall.sh /usr/local/bin/
