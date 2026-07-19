@@ -32,8 +32,9 @@ Several tools are pinned for parity with the host
 git is built from source at the host's pinned version
 to avoid bind-mount index divergence),
 and the rest are reproducibility pins frozen for deterministic rebuilds.
-The full pin set lives in the `ARG` block at the top of the `Dockerfile`,
-with parity reasons enumerated in `docs/container_config_setup.md`.
+Most pins live in the `ARG` block at the top of the `Dockerfile` (tools
+factored into `scripts/tool_installs/` carry their own pins in that script),
+
 
 ## Claude Code versioning
 

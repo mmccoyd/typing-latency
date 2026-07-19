@@ -10,7 +10,9 @@ Only `TZ` is passed as a build argument — it's host-dependent.
 `compose.yaml` reads it from the calling shell with a fallback
 (`${TZ:-America/Los_Angeles}`). All other tool versions are
 static constants in the `ARG` block at the top of the
-`Dockerfile`, which is the source of truth.
+`Dockerfile`, which is the source of truth. The exception is tools factored
+into `scripts/tool_installs/`, which carry their version and hash pins in that
+tool's script (listed under the pin table below).
 
 ### Tool versions and why
 
@@ -35,19 +37,17 @@ so a force-moved tag or tampered asset fails the build.
 Bumping one means changing its `_VERSION` and refreshing both hashes —
 from the tool's published checksums file where one exists (lazygit, vale),
 otherwise by hashing the downloaded asset.
-`pikchr` and `googletest` aren't GitHub-release binaries and carry their own
-integrity pins, noted below.
+`googletest` isn't a GitHub-release binary and carries its own integrity
+pin, noted below. `pikchr` builds from source, with its pins in
+`scripts/tool_installs/pikchr.sh`.
 
 | ARG | Notes |
 |-----|-------|
-| `LAZYGIT_VERSION` | Terminal Git UI; tarball from GitHub releases. |
-| `GIT_DELTA_VERSION` | `.deb` from GitHub releases. |
-| `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
-| `VALE_VERSION`, `HARPER_VERSION`, `LTEX_LS_PLUS_VERSION` | Prose linters from GitHub releases. |
 | `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
-| `TREE_SITTER_VERSION`, `NVIM_VERSION` | Editor support. |
-| `SHFMT_VERSION`, `HADOLINT_VERSION` | Shell and Dockerfile linters. |
-| `YAZI_VERSION` | Terminal file manager; zip from GitHub releases. |
+
+Factored into `scripts/tool_installs/` (pins in each `<tool>.sh`, no `ARG`):
+`vale`, `tree-sitter`, `harper`, `hadolint`, `shfmt`, `lazygit`, `git-delta`,
+`yazi`, `nvim`, `ltex`, `pikchr`.
 
 ## Build context
 
