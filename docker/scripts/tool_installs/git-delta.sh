@@ -3,19 +3,23 @@
 #
 # For the tool-install pattern, see the README.md in this directory.
 #
-# Shipped as a .deb and installed with dpkg (unlike the other tools, which are
-# plain binaries). To bump: change GIT_DELTA_VERSION, then refetch both arch
-# assets and recompute their SHA-256 sums.
+# Installed from the release tarball, not the published .deb: dpkg would run the
+# package's maintainer scripts as root, and all this needs is the single `delta`
+# binary. To bump: change GIT_DELTA_VERSION, then refetch both arch assets and
+# recompute their SHA-256 sums.
 
 set -euo pipefail
 
 # Pins — exported so fetch-verified resolves GIT_DELTA_SHA256_AMD64/_ARM64.
 export GIT_DELTA_VERSION=0.18.2
-export GIT_DELTA_SHA256_AMD64=1658c7b61825d411b50734f34016101309e4b6e7f5799944cf8e4ac542cebd7f
-export GIT_DELTA_SHA256_ARM64=937781aa7788e1510858743fff6c9a8b4a69fe0a22a7c8a69493e633227939a9
+export GIT_DELTA_SHA256_AMD64=99607c43238e11a77fe90a914d8c2d64961aff84b60b8186c1b5691b39955b0f
+export GIT_DELTA_SHA256_ARM64=adf7674086daa4582f598f74ce9caa6b70c1ba8f4a57d2911499b37826b014f9
 
-# Asset names use TARGETARCH unchanged ('amd64', 'arm64').
-fetch-verified GIT_DELTA amd64 arm64 /tmp/git-delta.deb \
-    "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_@ARCH@.deb"
-dpkg -i /tmp/git-delta.deb
-rm /tmp/git-delta.deb
+# Architecture mapping: 'amd64' → 'x86_64'; 'arm64' → 'aarch64'.
+fetch-verified GIT_DELTA x86_64 aarch64 /tmp/git-delta.tar.gz \
+    "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/delta-${GIT_DELTA_VERSION}-@ARCH@-unknown-linux-gnu.tar.gz"
+# Tarball wraps the binary in a versioned dir; extract all, install just delta.
+mkdir -p /tmp/git-delta
+tar -xzf /tmp/git-delta.tar.gz -C /tmp/git-delta
+install -m 755 -o root -g root /tmp/git-delta/*/delta /usr/local/bin/
+rm -rf /tmp/git-delta.tar.gz /tmp/git-delta
