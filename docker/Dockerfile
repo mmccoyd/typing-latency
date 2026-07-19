@@ -24,12 +24,6 @@ ARG GIT_VERSION=2.53.0
 ARG GIT_COMMIT=67ad42147a7acc2af6074753ebd03d904476118f
 ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90b6218cf
 
-# Per-arch download pins: each GitHub-release tool below carries a
-# <TOOL>_SHA256_AMD64/_ARM64 pair that scripts/fetch-verified.sh checks at
-# download time, so a force-moved tag or tampered asset fails the build.
-# To bump a tool: change its _VERSION, then refetch both arch assets and
-# recompute (sha256sum, or read a published checksums file where one exists).
-
 # LLVM/clang: compiler
 # Pinned to 22 for host clangd parity (installed from apt.llvm.org)
 ARG LLVM_VERSION=22
@@ -42,12 +36,7 @@ ARG PIKCHR_VERSION=1.0.0
 
 # Tool installs factored out to scripts/tool_installs/, where pins live:
 # vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
-# nvim. See that dir's README.
-
-# Ltex-ls-plus: grammar and spell-check LSP
-ARG LTEX_LS_PLUS_VERSION=18.6.1
-ARG LTEX_LS_PLUS_SHA256_AMD64=32ca6ac29fcfa58bf037cc4f1c8609fe72f690597a25faa1dbcf4909b73aec63
-ARG LTEX_LS_PLUS_SHA256_ARM64=fe8f92e8b341fee667faa891e31bea38fee7237c1181e99ae09db24bf9a22766
+# nvim, ltex. See that dir's README.
 
 # Googletest: C++ unit-test framework
 ARG GOOGLETEST_VERSION=1.17.0
@@ -235,28 +224,9 @@ RUN --mount=type=bind,source=docker/scripts/tool_installs/hadolint.sh,target=/tm
 RUN --mount=type=bind,source=docker/scripts/tool_installs/shfmt.sh,target=/tmp/install.sh \
     bash /tmp/install.sh
 
-# LTeX-ls-plus: LanguageTool LSP server (community fork of ltex-ls). Still
-# inline, not yet a tool_installs/ script — its dir-extract and perms fix are
-# quirk-heavy; factor it later.
-# Tarball bundles its own JRE — no separate Java install needed.
-# Architecture mapping: 'amd64' → 'x64'; 'arm64' → 'aarch64'.
-# Extracted into a dedicated /usr/local/share/ltex-ls-plus/ to avoid stomping
-# on a shared parent — the upstream tarball has a top-level './' entry with
-# restrictive perms (uid 1001, mode 0700) that tar would apply to whatever dir
-# it extracts into.
-# The tar --no-same-owner installs as root owned.
-# The `chmod a+rX,a-s` reopens read+traverse
-# (the 0700 top-level entry would otherwise leave the tree unreadable to dev)
-# and strips any setuid/setgid the archive carried.
-# A symlink in /usr/local/bin puts the binary on $PATH.
-# Project rules live in docs/.ltex/.
-RUN fetch-verified LTEX_LS_PLUS x64 aarch64 /tmp/ltex.tar.gz \
-        "https://github.com/ltex-plus/ltex-ls-plus/releases/download/${LTEX_LS_PLUS_VERSION}/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}-linux-@ARCH@.tar.gz" && \
-    mkdir -p /usr/local/share/ltex-ls-plus && \
-    tar --no-same-owner -xzf /tmp/ltex.tar.gz -C /usr/local/share/ltex-ls-plus && \
-    chmod -R a+rX,a-s /usr/local/share/ltex-ls-plus && \
-    ln -s "/usr/local/share/ltex-ls-plus/ltex-ls-plus-${LTEX_LS_PLUS_VERSION}/bin/ltex-ls-plus" /usr/local/bin/ltex-ls-plus && \
-    rm /tmp/ltex.tar.gz
+# LTeX-ls-plus: LanguageTool LSP server. Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/ltex.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
 
 ######
 USER dev

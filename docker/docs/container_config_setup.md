@@ -43,12 +43,11 @@ integrity pins, noted below.
 | ARG | Notes |
 |-----|-------|
 | `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
-| `LTEX_LS_PLUS_VERSION` | Prose linter (LanguageTool LSP) from GitHub releases. |
 | `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
 
 Factored into `scripts/tool_installs/` (pins in each `<tool>.sh`, no `ARG`):
 `vale`, `tree-sitter`, `harper`, `hadolint`, `shfmt`, `lazygit`, `git-delta`,
-`yazi`, `nvim`.
+`yazi`, `nvim`, `ltex`.
 
 ## Build context
 
