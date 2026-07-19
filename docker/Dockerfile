@@ -88,9 +88,13 @@ apt-get install -y --no-install-recommends \
   zsh fzf man-db unzip gnupg2 jq \
   ripgrep fd-find
 
-# Basic human tools                                         (base-human)
+# Shell linting                                             (base-all)
+# Shellcheck is a static analyzer for sh/bash scripts.
+# Picked up automatically by the VS Code timonwong.shellcheck extension and
+# by Neovim's bash-language-server, both of which find it on PATH. See
+# dev_docs/editor_vscode.md and dev_docs/editor_nvim_*.md.
 apt-get install -y --no-install-recommends \
-  nano vim
+  shellcheck
 
 # Preview and navigation helpers, Yazi, not already above:  (base-all)
 # -   file (MIME detection that routes previews)
@@ -101,13 +105,17 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   file zoxide 7zip
 
-# Shell linting                                             (base-all)
-# Shellcheck is a static analyzer for sh/bash scripts.
-# Picked up automatically by the VS Code timonwong.shellcheck extension and
-# by Neovim's bash-language-server, both of which find it on PATH. See
-# dev_docs/editor_vscode.md and dev_docs/editor_nvim_*.md.
+# Git source-build deps —                                   (base-all)
+# consumed by the git-build stage below. Apt's git
+# (above) handles every build-time `git` invocation; the source build is for
+# runtime host-container .git/ sync only. Kept resident in the image (not
+# purged) — they're general C dev headers and fit a C/C++ container's posture.
 apt-get install -y --no-install-recommends \
-  shellcheck
+  libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
+
+# Basic human tools                                         (base-human)
+apt-get install -y --no-install-recommends \
+  nano vim
 
 # Networking and firewall                                   (base-ai-ext)
 apt-get install -y --no-install-recommends \
@@ -125,14 +133,6 @@ apt-get install -y --no-install-recommends \
 apt-get install -y --no-install-recommends \
   python3 python3-pip python3-venv python3-dev
 
-# Git source-build deps —                                   (base-all)
-# consumed by the git-build stage below. Apt's git
-# (above) handles every build-time `git` invocation; the source build is for
-# runtime host-container .git/ sync only. Kept resident in the image (not
-# purged) — they're general C dev headers and fit a C/C++ container's posture.
-apt-get install -y --no-install-recommends \
-  libcurl4-openssl-dev libssl-dev zlib1g-dev libexpat1-dev
-
 # Cleanup
 apt-get clean
 rm -rf /var/lib/apt/lists/*
@@ -148,7 +148,7 @@ EOF
 # End of base with core OS (deb) packages
 
 # ═══════════════════════════════════════════════════════════════════════════
-# git-build — compile git 2.53 from source for host parity.         (base-all)
+# git-build — compile git 2.53 from source for host parity.     (base-all)
 # Git is the transport layer that moves work in and out of the machine.
 #
 # Debian trixie ships git 2.47; this project's host runs 2.53, and the version
@@ -190,7 +190,7 @@ RUN mkdir -p /tmp/git-src /tmp/git-out && \
     cd / && rm -rf /tmp/git-src
 
 # ═══════════════════════════════════════════════════════════════════════════
-# pikchr-build — compile the pikchr diagram CLI from source         (proj-all)
+# pikchr-build — compile the pikchr diagram CLI from source     (proj-all)
 # (used by docs/source/_ext/pikchr_directive.py).
 # Built from drhsqlite/pikchr on GitHub
 # because pikchr.org's Fossil repo isn't on the firewall allowlist. Same trust
@@ -220,11 +220,6 @@ ARG GOOGLETEST_VERSION
 ARG UV_VERSION
 ARG TARGETARCH
 
-# Tool installs factored out to scripts/tool_installs/, where pins live:
-# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
-# nvim, ltex (release binaries), and pikchr (built in the stage above).
-# See that dir's README.
-
 # Download helper:                                              (base-all)
 # `fetch-verified <prefix> <amd64-slug> <arm64-slug> <dest> <url>`
 # fetches a release asset and verifies it against the per-arch SHA-256 pins
@@ -232,10 +227,73 @@ ARG TARGETARCH
 # Kept on PATH so every GitHub-release install below shares one verify path.
 COPY --chmod=755 docker/scripts/fetch-verified.sh /usr/local/bin/fetch-verified
 
+# Several tools each install from their own script in scripts/tool_installs/
+# bind-mounted (no COPY layer) and mounted individually
+# so editing one invalidates only that tool's layer.
+# Pins live in each script; see scripts/tool_installs/README.md for the pattern.
+# These are:
+# vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
+# nvim, ltex (release binaries), and pikchr (built in the stage above).
+
+# Shell history: Persist /commandhistory                        (base-all)
+# mounted as a named volume in compose.yaml
+# so history survives container rebuilds.
+RUN mkdir /commandhistory \
+  && touch /commandhistory/.zsh_history \
+  && chown -R dev /commandhistory
+
+# Git-delta: nicer terminal diffs.                              (base-all)
+# Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/git-delta.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# shfmt: shell formatter.                                       (base-all)
+RUN --mount=type=bind,source=docker/scripts/tool_installs/shfmt.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# hadolint: Dockerfile linter.                                  (base-all)
+RUN --mount=type=bind,source=docker/scripts/tool_installs/hadolint.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# Harper-ls: language-aware prose linter (LSP, plus CLI).       (base-all)
+RUN --mount=type=bind,source=docker/scripts/tool_installs/harper.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
 # Lazygit: terminal Git UI.                                     (base-human)
 # Installs from a script (see scripts/tool_installs/).
 RUN --mount=type=bind,source=docker/scripts/tool_installs/lazygit.sh,target=/tmp/install.sh \
     bash /tmp/install.sh
+
+# Yazi: terminal file manager (also good for image preview)     (base-human)
+RUN --mount=type=bind,source=docker/scripts/tool_installs/yazi.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# Neovim: in-container editor.                                  (base-human)
+# Installs from a script (see scripts/tool_installs/).
+RUN --mount=type=bind,source=docker/scripts/tool_installs/nvim.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# Tree-sitter: parser CLI.                                      (base-human)
+RUN --mount=type=bind,source=docker/scripts/tool_installs/tree-sitter.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh
+
+# Set `DEVCONTAINER` environment variable to help orientation   (base-ai)
+ENV DEVCONTAINER=true
+
+# Mount points: Create workspace/ and config/ directories       (base-ai)
+RUN mkdir -p /workspace /home/dev/.claude && \
+  chown -R dev:dev /workspace /home/dev/.claude
+
+WORKDIR /workspace
+
+# Network: Prefer IPv4                                          (base-ai-ext)
+# — runtime firewall has no ip6tables rules so IPv6 out is blocked.
+# Without this, tools like uv pick IPv6 from DNS and time out.
+# `grep -qF || echo` keeps the append idempotent in case this RUN
+# is reordered or split in a future edit; layer caching already makes
+# it usually fire once, but the guard is cheap and robust.
+RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
+    || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
 
 # LLVM: Add apt.llvm.org repo and install pinned clang toolchain. (proj-all)
 # Sole source of clang in the image:
@@ -265,68 +323,8 @@ RUN curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Network: Prefer IPv4                                          (base-ai-ext)
-# — runtime firewall has no ip6tables rules so IPv6 out is blocked.
-# Without this, tools like uv pick IPv6 from DNS and time out.
-# `grep -qF || echo` keeps the append idempotent in case this RUN
-# is reordered or split in a future edit; layer caching already makes
-# it usually fire once, but the guard is cheap and robust.
-RUN grep -qF 'precedence ::ffff:0:0/96 100' /etc/gai.conf \
-    || echo 'precedence ::ffff:0:0/96 100' >> /etc/gai.conf
-
-# Neovim: in-container editor.                                  (base-human)
-# Installs from a script (see scripts/tool_installs/).
-RUN --mount=type=bind,source=docker/scripts/tool_installs/nvim.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# Shell history: Persist /commandhistory                        (base-all)
-# mounted as a named volume in compose.yaml
-# so history survives container rebuilds.
-RUN mkdir /commandhistory \
-  && touch /commandhistory/.zsh_history \
-  && chown -R dev /commandhistory
-
-# Set `DEVCONTAINER` environment variable to help orientation   (base-ai)
-ENV DEVCONTAINER=true
-
-# Mount points: Create workspace/ and config/ directories       (base-ai)
-RUN mkdir -p /workspace /home/dev/.claude && \
-  chown -R dev:dev /workspace /home/dev/.claude
-
-WORKDIR /workspace
-
-# Git-delta: nicer terminal diffs.                              (base-all)
-# Installs from a script (see scripts/tool_installs/).
-RUN --mount=type=bind,source=docker/scripts/tool_installs/git-delta.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# ── Tool installs via scripts/tool_installs/ ────────────────────────────────
-# These tools each install from their own script, bind-mounted (no COPY layer)
-# and mounted individually so editing one invalidates only that tool's layer.
-# Pins live in each script; see scripts/tool_installs/README.md for the pattern.
-
-# Yazi: terminal file manager (also good for image preview)         (base-human)
-RUN --mount=type=bind,source=docker/scripts/tool_installs/yazi.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# Tree-sitter: parser CLI.                                          (base-human)
-RUN --mount=type=bind,source=docker/scripts/tool_installs/tree-sitter.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
 # Vale: prose linter.                                               (proj-all)
 RUN --mount=type=bind,source=docker/scripts/tool_installs/vale.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# Harper-ls: language-aware prose linter (LSP, plus CLI).           (base-all)
-RUN --mount=type=bind,source=docker/scripts/tool_installs/harper.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# hadolint: Dockerfile linter.                                      (base-all)
-RUN --mount=type=bind,source=docker/scripts/tool_installs/hadolint.sh,target=/tmp/install.sh \
-    bash /tmp/install.sh
-
-# shfmt: shell formatter.                                           (base-all)
-RUN --mount=type=bind,source=docker/scripts/tool_installs/shfmt.sh,target=/tmp/install.sh \
     bash /tmp/install.sh
 
 # LTeX-ls-plus: LanguageTool LSP server.                            (proj-all)
@@ -339,12 +337,6 @@ USER dev
 
 # Zsh: Default user shell, not sh
 ENV SHELL=/bin/zsh
-
-# Zsh: Configure ~/.zshenv sets ZDOTDIR;                            (base-ai)
-# config lives in ~/.config/zsh/
-RUN mkdir -p /home/dev/.config/zsh
-COPY --chown=dev:dev docker/home_skel/zshenv /home/dev/.zshenv
-COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 
 # Vim: Set the editor and visual editor system wide default         (base-human)
 # home_skel overrides this for dev
@@ -360,11 +352,14 @@ RUN ln -s /home/dev/.config/vim/vimrc /home/dev/.vimrc
 # Just data files (flavor.toml + tmtheme.xml + licenses), copied whole.
 COPY --chown=dev:dev docker/home_skel/yazi /home/dev/.config/yazi
 
-# uv: Python package manager. Install uv via pip                    (proj-all)
-# PyPI enforces wheel checksums, avoiding the pipe-to-shell
-# trust model of the astral.sh installer. --break-system-packages is required
-# (PEP 668) even for --user installs; safe in a container context.
-RUN pip3 install --user --break-system-packages --no-cache-dir uv==${UV_VERSION}
+# Zsh: Configure ~/.zshenv sets ZDOTDIR;                            (base-ai)
+# config lives in ~/.config/zsh/
+RUN mkdir -p /home/dev/.config/zsh
+COPY --chown=dev:dev docker/home_skel/zshenv /home/dev/.zshenv
+COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
+
+# Build timestamp: So Claude can detect stale images                (base-ai)
+RUN date -Iseconds > /home/dev/.container-build-date
 
 # Claude: Install (native installer, not npm).                      (base-ai)
 # No checksum verification — the installer content changes with each release,
@@ -375,8 +370,11 @@ RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
-# Build timestamp: So Claude can detect stale images                (base-ai)
-RUN date -Iseconds > /home/dev/.container-build-date
+# uv: Python package manager. Install uv via pip                    (proj-all)
+# PyPI enforces wheel checksums, avoiding the pipe-to-shell
+# trust model of the astral.sh installer. --break-system-packages is required
+# (PEP 668) even for --user installs; safe in a container context.
+RUN pip3 install --user --break-system-packages --no-cache-dir uv==${UV_VERSION}
 
 # ── Project-specific: pre-warm project's Python dependencies ────  (proj-all)
 # Pre-warm Python dependency cache `~/.cache/uv/` so uv run works offline
@@ -423,7 +421,7 @@ RUN pio pkg install --global --library "google/googletest @ ^${GOOGLETEST_VERSIO
 ENV PLATFORMIO_DISABLE_AUTO_INSTALLATION=1
 ENV PLATFORMIO_SETTING_CHECK_PLATFORMIO_INTERVAL=99999
 
-# ── gitlint commit-message validator ──────────────────────        (base-all)
+# ── gitlint commit-message validator ─────────────────────────     (proj-all)
 # Installed as a uv tool (separate venv) so it stays off the project's
 # pyproject.toml and uv.lock — the commit-msg hook just calls `gitlint`
 # directly off PATH. Rules live in .gitlint and .gitlint-rules/ at repo root.
@@ -455,6 +453,8 @@ RUN ln -s /usr/lib/git-core/git-absorb /usr/local/bin/git-absorb && \
 # + --chmod=755 land it root-owned and executable in the root-controlled bin,
 # replacing the old build-as-dev + root install(1) handoff.
 COPY --from=pikchr-build --chown=root:root --chmod=755 /tmp/pikchr-out/pikchr /usr/local/bin/pikchr
+
+# Final security (last in group)
 
 # Firewall: Copy setup script (root-owned, sudo-allowed)            (base-ai-ext)
 COPY docker/scripts/init-firewall.sh /usr/local/bin/
