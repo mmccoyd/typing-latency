@@ -37,17 +37,17 @@ so a force-moved tag or tampered asset fails the build.
 Bumping one means changing its `_VERSION` and refreshing both hashes —
 from the tool's published checksums file where one exists (lazygit, vale),
 otherwise by hashing the downloaded asset.
-`pikchr` and `googletest` aren't GitHub-release binaries and carry their own
-integrity pins, noted below.
+`googletest` isn't a GitHub-release binary and carries its own integrity
+pin, noted below. `pikchr` builds from source, with its pins in
+`scripts/tool_installs/pikchr.sh`.
 
 | ARG | Notes |
 |-----|-------|
-| `PIKCHR_VERSION` | Human-readable label; the actual integrity pin is the COMMIT SHA plus per-source-file SHA256 in `install-pikchr.sh`. |
 | `GOOGLETEST_VERSION` | C++ unit-test framework, vendored at build time via PlatformIO. |
 
 Factored into `scripts/tool_installs/` (pins in each `<tool>.sh`, no `ARG`):
 `vale`, `tree-sitter`, `harper`, `hadolint`, `shfmt`, `lazygit`, `git-delta`,
-`yazi`, `nvim`, `ltex`.
+`yazi`, `nvim`, `ltex`, `pikchr`.
 
 ## Build context
 

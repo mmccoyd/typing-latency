@@ -28,15 +28,10 @@ ARG GIT_TARBALL_SHA256=89b73762be55037144c92eaf5d0657b644330770f66c584c1ba2e7b90
 # Pinned to 22 for host clangd parity (installed from apt.llvm.org)
 ARG LLVM_VERSION=22
 
-# Pikchr: diagram renderer
-# Pinned by COMMIT SHA + per-source-file SHA256 in install-pikchr.sh;
-# This ARG is the human-readable label passed to the script for build-log clarity.
-# Bump in lockstep with the COMMIT update.
-ARG PIKCHR_VERSION=1.0.0
-
 # Tool installs factored out to scripts/tool_installs/, where pins live:
 # vale, tree-sitter, harper, hadolint, shfmt, lazygit, git-delta, yazi,
-# nvim, ltex. See that dir's README.
+# nvim, ltex (release binaries), and pikchr (built from source).
+# See that dir's README.
 
 # Googletest: C++ unit-test framework
 ARG GOOGLETEST_VERSION=1.17.0
@@ -314,9 +309,8 @@ RUN mkdir -p /tmp/git-src /tmp/git-out && \
 # with SHA-256 sums. The artefact lands in /tmp/pikchr-out and is moved to
 # /usr/local/bin by the root block below; staying out of root for the build
 # is the whole point of splitting the step.
-COPY --chown=dev:dev docker/scripts/install-pikchr.sh /tmp/install-pikchr.sh
-RUN PIKCHR_VERSION=${PIKCHR_VERSION} bash /tmp/install-pikchr.sh /tmp/pikchr-out && \
-    rm /tmp/install-pikchr.sh
+RUN --mount=type=bind,source=docker/scripts/tool_installs/pikchr.sh,target=/tmp/install.sh \
+    bash /tmp/install.sh /tmp/pikchr-out
 
 # ── Project-specific: pre-warm this project's Python dependencies ────────────
 # Pre-warm Python dependency cache `~/.cache/uv/` so uv run works offline

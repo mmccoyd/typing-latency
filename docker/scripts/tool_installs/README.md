@@ -6,8 +6,8 @@ Factoring the installs out here keeps the Dockerfile's core readable and puts a
 tool's version, checksums, architecture quirks, and install steps in one
 auditable place.
 
-Status: migration in progress — `vale.sh` is the first tool moved; the rest
-still install inline in the `Dockerfile`.
+Every release-binary tool now lives here, plus `pikchr.sh` — the one exception
+to the fetch-verified pattern below, which compiles from pinned source instead.
 
 ## How a script is invoked
 

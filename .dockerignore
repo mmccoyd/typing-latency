@@ -25,9 +25,6 @@
 # GitHub fetch-verified
 !docker/scripts/fetch-verified.sh
 
-# Pikchr install
-!docker/scripts/install-pikchr.sh
-
 # Per-tool install scripts, bind-mounted individually by the Dockerfile
 !docker/scripts/tool_installs
 !docker/scripts/tool_installs/**
