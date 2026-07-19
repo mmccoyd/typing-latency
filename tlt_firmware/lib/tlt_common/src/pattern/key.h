@@ -64,6 +64,14 @@ tl::expected<int, bool> GetDelta(Key key);
 /// Used by testing code to verify pattern is internally consistent.
 tl::expected<int, bool> GetDelta(const KeySeq& keys);
 
+/// True if keycode is one the tester must never send: enter or tab.
+///
+/// Covers the three enter usage IDs and tab.
+/// Pressing enter could submit a form or run a typed command;
+/// tab could move focus to another field.
+/// Refusing them at the send site bounds what the emulated keyboard can do.
+bool IsBlocked(uint8_t keycode);
+
 }  // namespace key
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_

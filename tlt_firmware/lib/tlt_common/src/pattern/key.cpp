@@ -60,5 +60,12 @@ tl::expected<int, bool> GetDelta(const KeySeq& keys) {
   return cursor_delta;
 }
 
+bool IsBlocked(uint8_t keycode) {
+  // Enter in its three HID forms (0x28 main, 0x58 keypad, 0x9E legacy),
+  // plus tab (0x2B).
+  return keycode == HID_KEY_ENTER || keycode == HID_KEY_KEYPAD_ENTER ||
+         keycode == HID_KEY_RETURN || keycode == HID_KEY_TAB;
+}
+
 }  // namespace key
 }  // namespace typing_latency_tester

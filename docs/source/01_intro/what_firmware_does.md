@@ -8,10 +8,22 @@ the following describes what the tester does and doesn't do.
 
 The tester microcontroller firmware, when built from our source:
 
--   **Never types Return or Tab**:
+-   **Never types Enter/Return or Tab**:
     These are avoided as they could submit a text field or command,
     or change where the typing focus is.
+    Specifically, the three Enter/Return variants (0x28, 0x58, and 0x9E)
+    and Tab (0x2B).
     The patterns and messages we type don't include those keys.
+    Additionally, the methods that all typing is sent through
+    (`tlt_firmware/lib/tlt_device/src/board/board.cpp` `TypeFromAscii()`
+    and `Type()`)
+    check against that list, then log and drop any
+    requests that would type those banned keys.
+    Both the lack of them in the prebuilt patterns and the send-guards
+    can be checked easily in the source.
+    But, it would be much harder to formally verify that nothing in the code,
+    or libraries used,
+    sends any of those keys' byte patterns over the wire.
 -   **Registers as a keyboard**:
     When plugged in to a computer USB port,
     the microcontroller gets registered as a 

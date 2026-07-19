@@ -97,9 +97,22 @@ void log_missed_ack() {
 
 /// Press and release key for char, waiting for ack of each.
 ///
-/// Set keycode[0] to key_code for ascii input and send to HID.
-/// '\n' becomes HID_KEY_ENTER
+/// Maps ASCII to its keycode and sends it, unless the mapping is a blocked
+/// key (enter or tab, for example from '\n' or '\t'), which is dropped.
 void TypeFromAscii(char ascii) {
+  // Map ASCII to keycode up front, so we can screen it before any USB work.
+  const uint8_t code = conv_table[uint8_t{ascii}][1];
+
+  // Safety guard: the tester never presses enter or tab.
+  // If the char maps to one (for example '\n' -> enter, '\t' -> tab),
+  // drop it and log. Bail before the handshake below, which would otherwise
+  // wait forever on an ack for a report we never send.
+  if (key::IsBlocked(code)) {
+    Log.errorln("BLOCKED type of 0x%02X: keycode %d is enter or tab.",
+                uint8_t{ascii}, code);
+    return;
+  }
+
   // Log if we missed clearing a prior typing ack, and clear flag
   if (report_ack) {
     log_missed_ack();
@@ -109,7 +122,7 @@ void TypeFromAscii(char ascii) {
 
   // Set keycode and modifier
   memset(keycode, 0, sizeof(keycode));
-  keycode[0] = conv_table[uint8_t{ascii}][1];
+  keycode[0] = code;
   const uint8_t modifier =
       (conv_table[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
 
@@ -174,6 +187,14 @@ size_t BoardArduino::FormatFloatAndType(float val) {
 HidTimes BoardArduino::Type(const Key& key) {
   // Store queue and ack times for press and release
   HidTimes times;
+
+  // Safety guard: the tester never presses enter or tab.
+  // Skip a blocked key and return empty times.
+  // Bail before the handshake, which would hang on an ack we never trigger.
+  if (key::IsBlocked(key.keycode)) {
+    Log.errorln("BLOCKED key: keycode %d is enter or tab.", key.keycode);
+    return times;
+  }
 
   // Log if we missed clearing a prior typing ack, and clear flag
   if (report_ack) {
