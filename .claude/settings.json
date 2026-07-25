@@ -72,29 +72,19 @@
       "Bash(awk 'NR==1 {print \"subject \"length\" chars\"}' /tmp/commit-msg-draft)"
     ],
     "deny": [
-      "Write(CLAUDE.md)",
       "Edit(CLAUDE.md)",
-      "Write(AGENTS.md)",
       "Edit(AGENTS.md)",
 
-      "Write(.claude/settings.local.json)",
-      "Write(.claude/SETTINGS.local.md)",
       "Edit(.claude/settings.local.json)",
       "Edit(.claude/SETTINGS.local.md)",
 
-      "Write(.claude/settings.json)",
-      "Write(.claude/SETTINGS.md)",
       "Edit(.claude/settings.json)",
       "Edit(.claude/SETTINGS.md)",
 
-      "Write(//home/dev/.claude/settings.json)",
       "Edit(//home/dev/.claude/settings.json)",
-      "Write(//home/dev/.claude/.credentials.json)",
       "Edit(//home/dev/.claude/.credentials.json)",
       "Read(//home/dev/.claude/.credentials.json)",
-      "Write(//home/dev/.claude/statusline-command.sh)",
       "Edit(//home/dev/.claude/statusline-command.sh)",
-      "Write(//home/dev/.claude/hooks/**)",
       "Edit(//home/dev/.claude/hooks/**)",
 
       "Bash(git push)",
@@ -110,10 +100,7 @@
       
     ],    
     "ask": [
-      "Write(//workspace-notes/**)",
       "Edit(//workspace-notes/**)",
-
-      "Write(//workspace-util/**)",
       "Edit(//workspace-util/**)"
     ]
   },
