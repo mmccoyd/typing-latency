@@ -1,5 +1,24 @@
 # Claude Code login with OAuth
 
+
+## Auth crib sheet
+
+To authorize on a machine you want to limit credentials on:
+
+-   On isolated machine
+    -   Open browser with URL Claude Code produces.
+    -   Pick "Login with email"
+    -   Enter email address, just need the address not to log in to it.
+    -   Anthropic sends email to that address.
+-   On machine with access to that email
+    -   View email asking "do you want to authorize?"
+    -   Use that email to auth.
+    -   Get a short code.
+-   On isolated machine
+    -   Type short code in originating browser.
+    -   Which will ask if you want to authorize
+    -   Which will then give a code to copy into Claude code.
+
 ## How it works
 
 Claude Code opens a listener on a random local port (e.g., `localhost:45227`) and
