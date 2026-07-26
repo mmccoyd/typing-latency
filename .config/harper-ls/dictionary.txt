@@ -52,8 +52,10 @@ PyData
 Pylance
 QTPy
 Qwiic
+RO
 RP2040
 RP2350
+RW
 SAMD21
 SAMD51
 SCK
@@ -82,6 +84,8 @@ breadboarding
 clangd
 earlephilhower
 entrypoint
+exfil
+exfiltration
 iptables
 latencies
 mypy
