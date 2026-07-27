@@ -4,8 +4,8 @@
 # For the tool-install pattern, see the README.md in this directory.
 #
 # Tarball bundles its own JRE — no separate Java install needed. Project rules
-# live in docs/.ltex/. To bump: change LTEX_LS_PLUS_VERSION, then refetch both
-# arch assets and recompute their SHA-256 sums.
+# live in .ltex/ at the repo root. To bump: change LTEX_LS_PLUS_VERSION, then
+# refetch both arch assets and recompute their SHA-256 sums.
 
 set -euo pipefail
 
