@@ -10,7 +10,9 @@ build:
     # imports the typing_latency Typer app to generate CLI reference docs.
     - pip install uv
     - uv sync --group docs
-    # Pikchr: build the diagram CLI from source (~2 s, needs gcc from base image)
+    # Pikchr: build the diagram CLI from source (~2 s, needs gcc from base image).
+    # An installer copy is kept in this repo, not shared with the development
+    # container, so the docs build depends on no other repository.
     - bash docs/scripts/install-pikchr.sh "$HOME/.local/bin"
-    # Sphinx: run the build, using the added path    
+    # Sphinx: run the build, using the added path
     - PATH="$HOME/.local/bin:$PATH" uv run sphinx-build -b html docs/source $READTHEDOCS_OUTPUT/html
