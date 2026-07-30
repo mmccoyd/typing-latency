@@ -3,7 +3,8 @@
   "linters": {
     "UseTitleCase": false,
     "SentenceCapitalization": true,
-    "ExpandTimeShorthands": false
+    "ExpandTimeShorthands": false,
+    "ExpandMemoryShorthands": false
   },
   "markdown": {
     "IgnoreLinkTitle": true
