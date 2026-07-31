@@ -19,7 +19,7 @@ coverage.xml
 # Sync-downloaded style packages are reproducible.
 .vale/styles/*/
 # Vocabulary dir is project-specific and stays in git.
-# And we need at least bare accept and reject files.
+# accept.txt is the file that's read; a reject.txt needs Vale.Avoid on.
 !.vale/styles/config/
 
 # Claude settings.local
