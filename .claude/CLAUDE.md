@@ -110,10 +110,13 @@ Use active voice by default, but don't mechanically rewrite passive where
 it reads better.
 A triggered `Google.Passive` suggestion isn't automatically a bug.
 
-Project acronyms (HID, CDC, USB, CLI, DNS, and so on) are in
+Project terms and acronyms (HID, CDC, USB, CLI, DNS, and so on) are in
 `.vale/styles/config/vocabularies/Project/accept.txt`.
-If Vale flags a new acronym you consider project vocabulary,
-add it there rather than expanding it in every doc.
+It's a term list, not a spelling list:
+`Google.Headings`, `WordList`, and `WordListCase` read it as an exception
+list, while spelling belongs to harper's dictionary.
+If Vale rewrites a term you consider project vocabulary,
+add it there rather than reshaping the sentence in every doc.
 
 Some Google style rules are turned off as burning too many tokens
 for a style benefit: `Will`, `EmDash`, and `Colons`.
