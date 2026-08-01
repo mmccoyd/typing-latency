@@ -38,6 +38,7 @@ NVIDIA
 Nano
 NotebookLM
 PID
+PascalCase
 Pavel
 PiShop
 Pico
@@ -102,6 +103,7 @@ pyright
 pytest
 redish
 rootful
+subtest
 sudo
 ty
 unversioned
