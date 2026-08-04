@@ -1,8 +1,8 @@
 # Tooling for Python
 
-This sketches the format, lint, and type check
-tools the project is configured around,
-and how they might be used by the AI or in a terminal or editor.
+These are the tools configured for the Python code (format, lint, type check,
+and test) and the layout for AI, terminal, or editor.
+They should be provided by the host or container.
 
 The core tools are
 
@@ -13,11 +13,92 @@ The core tools are
     -   `ty` — fast; CLI, AI, and Neovim primary; Rust based
     -   Pyright — VS Code: Pylance. Others: `basedpyright` as option.
 
-The core tools are installed in the container and others can be added.
+The core tools are installed in the accompanying container and others can be added.
 The same root-level config files drive every use method,
 so each tool behaves the same no matter where it's run from.
 
-## Editors, CLI, and AI
+## Tools
+
+These are the tools meant to be used on the source.
+Not all are set up for all dev environments: editor, CLI, AI.
+Unless noted, they're dev-group dependencies in the root `pyproject.toml`,
+so `uv run --group dev <tool>` installs and runs them.
+
+Tooling base
+
+-   `uv` — package manager, interpreter selection, and tool runner.
+    -   Config: `pyproject.toml` — `[tool.uv]`
+
+Core
+
+-   `ruff` — format and lint.
+    -   The one tool every environment runs.
+    -   Config: `pyproject.toml` — `[tool.ruff]` with
+        line length 80, single quotes, and a wide rule selection,
+-   `ty` — primary type check.
+    -   Fast. The one CLI, AI, and Neovim all use.
+    -   Config: `pyproject.toml` — `[tool.ty.environment]`.
+-   `mypy` — type check strict-mode.
+    -   Slow, secondary
+    -   CLI only. Catches what `ty` doesn't.
+    -   Config: `mypy.ini` — `strict = True` on Python 3.14,
+
+Optional, run on demand
+
+-   `pylint` — the non-type checks the others skip.
+    -   CLI only.
+    -   Config: `pylintrc`, legacy format, at the repo root.
+-   Pyright — type check: strict.
+    -   The `Pylance` version is run continuously by VS Code.
+    -   The `basedpyright` version runs from the CLI.
+        Install is ~270 MB (`basedpyright` \~70 MB + Node \~200 MB).
+        Not installed by default.
+        Optional for the AI or human.
+    -   It isn't in the dev group; run it with `uv run --with basedpyright`.
+    -   It's a way to get Pyright diagnostics in CLI / AI where the VS Code
+        extension isn't accessible.
+        Not wired into Neovim — it duplicates `ty`'s coverage.
+    -   Mainly used on the local stubs in `typings/`, whose
+        pyright diagnostics `ty` and mypy don't emit. See `typings/README.md`.
+    -   Config: `pyrightconfig.json`, shared by both.
+
+Testing
+
+-   `pytest` — Test runner.
+    -   Config: `pyproject.toml` `[tool.pytest.ini_options]` — `testpaths`
+    -   Coverage is installed but off by default, since the current tests
+        are subprocess-only and would report zero. Add `--cov` on demand.
+
+Supporting, in the dev group but optional
+
+-   `snakeviz` — profile viewer, run ad hoc.
+
+The tools `ruff` and `ty` are installed via `uv`
+as dev-group dependencies in `pyproject.toml` `[dependency-groups].dev`.
+
+### Configuration files
+
+All Python tool configs live at the repo root:
+
+-   `pyproject.toml`
+    -   `ruff` (`[tool.ruff*]`)
+    -   `ty` (`[tool.ty.*]`)
+    -   project metadata, dependency groups
+-   `pyrightconfig.json`
+    -   `pyright` / Pylance / `basedpyright`
+    -   Kept outside `pyproject.toml` so the VS Code Pylance
+        extension finds it
+    -   `typeCheckingMode` is `strict`; the same setting in
+        `.vscode/settings.json` is commented out, so this file
+        is the single source of truth across every consumer
+-   `pylintrc`
+    -   `pylint` settings (legacy, CLI only)
+-   `mypy.ini`
+    -   strict settings
+    -   Per-package overrides for untyped third-party packages
+
+
+## Use environments: editors, CLI, and AI
 
 We look at these use environments
 
@@ -27,25 +108,7 @@ We look at these use environments
 -   Neovim on host (primary editor)
 -   Neovim in container (light-duty, not the full stack)
 
-## Tools
-
-The tools `ruff` and `ty` are installed via `uv`
-as dev-group dependencies in `pyproject.toml` `[dependency-groups].dev`.
-Pylance is installed by VS Code.
-
-Extra options:
-
--   `basedpyright` — Pyright fork shipped as a Python wheel; pulls
-    `nodejs-wheel-binaries`, so no system Node needed.
-    Install footprint ~270 MB (`basedpyright` \~70 MB + Node \~200 MB).
-    Reads the same `pyrightconfig.json` as Pylance, so it's a way
-    to get Pyright diagnostics in CLI / AI checks where the VS Code
-    extension isn't accessible. 
-    Not wired into Neovim — it duplicates ty's coverage.
--   `mypy` — typing: strict mode, slower, second opinion; CLI
--   `pylint` — adds a few deeper type checks, CLI only.
-
-## Tool use per environment
+### Tool use per environment
 
 VS Code runs the same setup on host and in the container, since the
 Pylance extension bundles its own Node runtime. Neovim doesn't run a
@@ -79,46 +142,18 @@ Pyright-family checker; ty alone covers the type-check role there.
     -   Type check: ty
     -   Tool installs managed by Mason
 
--   VS Code (container)
-    -   ruff → ruff → Pylance
-
-    -   Primary all-included editor
-    -   Format / lint: Ruff via the official Ruff VS Code extension,
-    -   Type check: Pylance 
-    -   Extensions: Python, Pylance, Ruff.
-        Bundles its own Node runtime inside the extension, so it
-        works in the container even though the container has no
-        system Node. 
-
--   Neovim (container Docker)
-    -   Deliberately minimal
-    -   Config linked from /workspace-util when needed
 -   VS Code (host)
-    -   Same as container, 
-    -   Ruff behaves identically to the container
+    -   ruff → ruff → Pylance
+    -   The more mainstream host editor
+    -   Format / lint: Ruff via the official Ruff VS Code extension,
+    -   Type check: Pylance
+    -   Extensions: Python, Pylance, Ruff.
+    -   `.vscode/settings.json`
+        -   editor wiring: interpreter path, default formatter
+        -   `python.analysis.typeCheckingMode` is commented out;
+            `pyrightconfig.json` is the source of truth
 
-## Configuration files
-
-All Python tool configs live at the repo root:
-
--   `pyproject.toml`
-    -   `ruff` (`[tool.ruff*]`)
-    -   `ty` (`[tool.ty.*]`)
-    -   project metadata, dependency groups
--   `pyrightconfig.json`
-    -   `pyright` / Pylance / `basedpyright`
-    -   Kept outside `pyproject.toml` so the VS Code Pylance
-        extension finds it
-    -   `typeCheckingMode` is `strict`; the same setting in
-        `.vscode/settings.json` is commented out, so this file
-        is the single source of truth across every consumer
--   `.vscode/settings.json`
-    -   editor wiring: interpreter path, default formatter
-    -   `python.analysis.typeCheckingMode` is commented out;
-        `pyrightconfig.json` is the source of truth
--   `pylintrc`
-    -   `pylint` settings (legacy, CLI only)
--   `mypy.ini`
-    -   strict settings
-    -   Per-package overrides for untyped third-party packages
+-   Neovim (container)
+    -   Deliberately minimal defaults
+    -   Config linked from /workspace/util when needed
 

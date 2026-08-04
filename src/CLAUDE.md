@@ -47,8 +47,8 @@ uv run --group dev pytest               # Run tests
 - **Formatter/linter**: Ruff (line length 80, single quotes); config in `pyproject.toml`
 - **Type checking**: `ty` (Astral, Rust-based, fast) + `mypy` (strict mode, `mypy.ini`)
   - `ty` and `mypy` are the CLI tools; they catch different things — run both
-  - VSCode uses Pylance (pyright-based) for inline checking; pyright is not installed
-    separately because the Python package requires Node.js (not in the container)
+  - VSCode uses Pylance (pyright-based) for inline checking;
+    pyright can be run in container, but isn't installed by default.
 - **All public functions need type annotations** (Ruff ANN rules enforced)
 - **No `print()` in production code** — use logging (Ruff T20 enforced)
 - **Pathlib preferred** over `os.path` (Ruff PTH enforced)
