@@ -5,7 +5,7 @@ diagrams.
 Diagrams are rendered automatically at Sphinx build time by the
 `pikchr_directive` extension—no manual render-and-copy step is needed.
 
-See `docs/DIAGRAM_TOOLING.md` for the full tooling rationale and build
+See `docs/TOOLING_DIAGRAMS.md` for the full tooling rationale and build
 pipeline.
 
 ## Files

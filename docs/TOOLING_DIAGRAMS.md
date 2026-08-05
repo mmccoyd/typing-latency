@@ -1,10 +1,10 @@
-# Diagram tooling
+# Tooling for diagrams
 
-This project uses **pikchr** for technical diagrams in the documentation.
+This project uses **Pikchr** for technical diagrams in the documentation.
 This file records the choice, the alternatives considered, and the build
 pipeline.
 
-## Why pikchr
+## Why Pikchr
 
 The documentation diagrams show the **physical layout** of the tester
 system — where devices sit, how cables connect, which software runs where.
@@ -16,24 +16,24 @@ Pikchr gives explicit control over every coordinate, anchor, and offset.
 That makes it a natural fit for diagrams where **geometry matters**, not
 just topology.
 
-Pikchr is a descendant of Brian Kernighan's PIC language, maintained by
-D. Richard Hipp (author of SQLite).  It compiles to a single C file with
+Pikchr is a descendant of the PIC language by Brian Kernighan, maintained by
+Richard Hipp (author of SQLite). It compiles to a single C file with
 no runtime dependencies.
-
+ 
 ## Alternatives considered
 
 | Tool | Strength | Why not (for our use) |
 |------|----------|----------------------|
-| Mermaid | Quick flowcharts, sequence diagrams | Auto-layout fights precise spatial arrangement |
+| Mermaid | Quick flowcharts, sequence diagrams | The autolayout fights precise spatial arrangement |
 | PlantUML | UML, sequence diagrams | Same; Java dependency |
-| D2 | Clean auto-layout, good styling | Layout hints are limited; can't pin positions |
+| D2 | Clean autolayout, good styling | Control of layout is limited; can't pin positions |
 | Graphviz/DOT | Graph layout | `pos=` overrides exist but are painful for complex diagrams |
 | TikZ/LaTeX | Full control, publication quality | LaTeX dependency; verbose syntax; overkill for our needs |
 
-**When to reach for an auto-layout tool:** If a future diagram is about
+**When to reach for an autolayout tool:** If a future diagram is about
 message flow, state transitions, or entity relationships — where topology
 matters more than spatial layout — Mermaid or D2 would be the better
-choice.  Different diagram, different tool.
+choice. Different diagram, different tool.
 
 ## Build pipeline
 
@@ -55,7 +55,7 @@ No pre-rendered SVGs need to be committed.
 
 ## Why an extension
 
-A sphinx extension simplifies the development auto re-build chain.
+A sphinx extension simplifies the development auto rebuild chain.
 Though at the cost of building the small extension, 
 but that seems small given what else the docs build does.
 Most of the extra code would be needed even if not packaged in an extension. 
@@ -66,9 +66,9 @@ Most of the extra code would be needed even if not packaged in an extension.
 |------|---------|
 | `docs/source/01_intro/system_arch/*.pikchr` | Diagram source files |
 | `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
-| `docs/scripts/install_pikchr.sh` | Builds the pikchr CLI from source |
+| `docs/scripts/install_pikchr.sh` | Builds the Pikchr CLI from source |
 | `.readthedocs.yaml` | Calls install script before sphinx-build |
-| `docker/Dockerfile` | Installs pikchr at image build time |
+| `docker/Dockerfile` | Installs Pikchr at image build time |
 
 ### Directive usage
 
@@ -95,7 +95,7 @@ The path is relative to `docs/source/`.
 ## Adding a new diagram
 
 1. Create a `.pikchr` file in the appropriate content directory
-   (e.g. `docs/source/01_intro/system_arch/new_diagram.pikchr`)
+   (e.g., `docs/source/01_intro/system_arch/new_diagram.pikchr`)
 2. Reference it from a `.md` file with the `{pikchr}` directive
 3. Run `uv run sphinx-build -b html docs/source /tmp/docs_out` to verify
 4. Commit only the `.pikchr` source — no SVGs needed
