@@ -211,7 +211,12 @@ suppress-none-returning = true
 
 [tool.ty.rules]
 [tool.ty.environment]
+# The two root Python trees (see the others below)
 root = ["./src", "./tests"]
+# `tlt_protocol/` already reaches ty through the workspace path file installed
+#   in the venv (site-packages/tlt_protocol.pth -> ./tlt_protocol/src)
 # Local stubs for third-party packages with partial type info; see typings/README.md
+# `typings/` reaches ty here rather than through root above; listing it in
+#   root instead finds the same stubs and changes no diagnostic.
 extra-paths = ["./typings"]
 
