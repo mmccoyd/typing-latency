@@ -1,8 +1,18 @@
 # Tooling for Python
 
-These are the tools configured for the Python code (format, lint, type check,
-and test) and the layout for AI, terminal, or editor.
+This describes the Python tools and config assumed within typing-latency; 
+`pyproject.toml` and `uv` manage the packages and tools, creating `.venv/bin`.
 They should be provided by the host or container.
+Tools for the documentation are described in `/docs/`.
+
+This also touches on tool setup for AI, terminal, or editor.
+
+Four folders within this repo use Python, all within the one Python project:
+
+-   `src/`: the host graphing and logging utility.
+-   `tests/`: test code for that
+-   `tlt_protocol/`: the JSON protocol definition
+-   `typing/`: type stubs of some third party libraries.
 
 The core tools are
 
@@ -19,8 +29,8 @@ so each tool behaves the same no matter where it's run from.
 
 ## Tools
 
-These are the tools meant to be used on the source.
-Not all are set up for all dev environments: editor, CLI, AI.
+These tools are meant to be used on the Python source.
+But not all are set up for all dev environments: editor, CLI, AI.
 Unless noted, they're dev-group dependencies in the root `pyproject.toml`,
 so `uv run --group dev <tool>` installs and runs them.
 
