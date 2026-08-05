@@ -23,8 +23,12 @@ GP4
 GP6
 GP7
 GP9
+Graphviz
 HW5P
+Hipp
+JRE
 JST
+Kernighan
 LDO
 LE
 LTeX
@@ -45,6 +49,7 @@ Pico
 Pikchr
 Pimoroni
 Pimoroni's
+PlantUML
 PlatformIO
 Podman
 ProMicro
@@ -65,6 +70,7 @@ SETGID
 SETUID
 STEMMA
 STM32
+SVGs
 SWD
 Schmid
 Seeed
@@ -72,8 +78,10 @@ Spadin's
 SparkFun
 Teensy
 Teensy's
+TikZ
 TinyUSB
 UID
+UML
 VBUS
 VSCode
 Waveshare
@@ -81,6 +89,7 @@ Wi-Fi
 Wimmer
 XIAO
 allowlist
+autolayout
 breadboarding
 clangd
 earlephilhower

@@ -80,3 +80,11 @@ STEMMA
 Qwiic
 Yazi
 exfil
+PlantUML
+Graphviz
+TikZ
+Autolayout
+autolayout
+LTeX-plus
+LTeX
+PascalCase
