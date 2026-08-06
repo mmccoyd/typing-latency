@@ -1,6 +1,6 @@
 # Tooling for Python
 
-This describes the Python tools and config assumed within typing-latency; 
+This describes the Python tools and config assumed within typing-latency;
 `pyproject.toml` and `uv` manage the packages and tools, creating `.venv/bin`.
 They should be provided by the host or container.
 Tools for the documentation are described in `/docs/`.
@@ -12,7 +12,7 @@ Four folders within this repo use Python, all within the one Python project:
 -   `src/`: the host graphing and logging utility.
 -   `tests/`: test code for that
 -   `tlt_protocol/`: the JSON protocol definition
--   `typing/`: type stubs of some third party libraries.
+-   `typings/`: type stubs of some third party libraries.
 
 The core tools are
 
@@ -23,7 +23,8 @@ The core tools are
     -   `ty` — fast; CLI, AI, and Neovim primary; Rust based
     -   Pyright — VS Code: Pylance. Others: `basedpyright` as option.
 
-The core tools are installed in the accompanying container and others can be added.
+The core tools are installed in the accompanying container
+and others can be added.
 The same root-level config files drive every use method,
 so each tool behaves the same no matter where it's run from.
 
@@ -39,7 +40,7 @@ Tooling base
 -   `uv` — package manager, interpreter selection, and tool runner.
     -   Config: `pyproject.toml` — `[tool.uv]`
 
-Core
+Core source verification
 
 -   `ruff` — format and lint.
     -   The one tool every environment runs.
@@ -48,9 +49,15 @@ Core
 -   `ty` — primary type check.
     -   Fast. The one CLI, AI, and Neovim all use.
     -   Config: `pyproject.toml` — `[tool.ty.environment]`.
+    -   No `ignore_missing_imports` equivalent, so an untyped import
+        may need a stub in `typings/`, not a config exception.
 -   `mypy` — type check strict-mode.
     -   Slow, secondary
-    -   CLI only. Catches what `ty` doesn't.
+    -   CLI only. The pair miss different things, so run both.
+        `mypy.ini` ignores untyped imports, leaving `ijson` and
+        `cpuinfo` fully `Any`,
+        while `ty` reads their source and still catches a
+        misspelled attribute.
     -   Config: `mypy.ini` — `strict = True` on Python 3.14,
 
 Optional, run on demand
@@ -105,8 +112,9 @@ All Python tool configs live at the repo root:
     -   `pylint` settings (legacy, CLI only)
 -   `mypy.ini`
     -   strict settings
-    -   Per-package overrides for untyped third-party packages
-
+    -   Per-package overrides for untyped third-party packages.
+        Each override buys a green run by dropping that module to
+        `Any`, so `ty` is what still checks it.
 
 ## Use environments: editors, CLI, and AI
 
