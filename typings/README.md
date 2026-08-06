@@ -27,9 +27,15 @@ not the full upstream API.
     `process_stream.py`.
 -   `jsonschema/` — minimal stub for `Draft202012Validator` and the
     `ValidationError.message` attribute, the surface that
-    `tlt_protocol.validation` uses. `jsonschema` ships no `py.typed`
-    marker upstream; the local stub avoids the `import-untyped`
-    error when mypy follows imports into the protocol package.
+    `tlt_protocol.validation` uses.
+    `jsonschema` ships no `py.typed` marker upstream.
+    ty is the checker that needs this stub: without it,
+    `validation.py` fails with `invalid-type-form` on the two
+    `Draft202012Validator` parameter annotations.
+    mypy passes either way, since `mypy.ini` ignores the missing
+    import, but it resolves the class to `Any` unless the stub is
+    here. So this is the one stub that types a tree outside
+    `src/`, and mypy won't report its loss.
 
 `referencing`, the companion package to `jsonschema`, ships
 `py.typed` upstream, so no local stub is needed and `mypy.ini`
