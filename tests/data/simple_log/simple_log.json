@@ -44,6 +44,7 @@
     "b_separation": {"min": 26, "max": 27},
     "b_goal": 24,
     "tester_board": "Pimoroni Tiny 2040",
+    "firmware_version": "0.1.0-alpha.9",
     "monitor_assumed_refresh_hz": 75,
     "device_message_us": 3719120046
 }

@@ -75,8 +75,15 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
   cdc.print(baseline.BGoal().value());
   cdc.println(",");
 
+  // Tester identity, repeated per run so a capture carries its own
+  // provenance. 'board_boot' has the same pair, but a host that attaches
+  // after bring-up never sees it.
   cdc.print(R"(    "tester_board": ")");
   cdc.print(kBoardName);
+  cdc.println(R"(",)");
+
+  cdc.print(R"(    "firmware_version": ")");
+  cdc.print(kFirmwareVersion);
   cdc.println(R"(",)");
 
   cdc.print(R"(    "monitor_assumed_refresh_hz": )");

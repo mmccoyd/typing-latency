@@ -53,9 +53,10 @@ int StartUsbSerial() {
                            R"("data_format_version": "%s",  )"
                            R"("product": "Typing latency tester",  )"
                            R"("tester_board": "%s",  )"
+                           R"("firmware_version": "%s",  )"
                            R"("device_message_us": %9u )"
                            "}\r\n",
-                           kDataFormatVersion, kBoardName,
+                           kDataFormatVersion, kBoardName, kFirmwareVersion,
                            static_cast<uint32_t>(micros));
 
       return got_serial_ms;
@@ -124,7 +125,7 @@ void ButtonSecondPressed() {
   // Briefly, as with no `\n` these can stack up on a line.
   const Pattern& next_pattern = pattern_list.Next();
   board.Type(next_pattern.name);
-  board.Type(" set, "); 
+  board.Type(" set, ");
 
   Log.traceln("-- Button second: end --");
 }

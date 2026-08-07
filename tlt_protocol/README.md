@@ -18,12 +18,14 @@ carry field-level detail. Bullets here are the at-a-glance roster of
 what each message is for.
 
 -   **`board_boot`** — Boot-time greeting from the firmware, emitted
-    once when USB CDC comes up. Carries `tester_board` (hardware) and
-    `product` (project identifier). Catching it depends on a listener
-    being attached before the device finishes bring-up; a listener that
-    abandons a port that isn't yet up, or that connects later in the
-    session, won't see it. Meant to signal the hardware is awake for
-    connect-and-wait listeners, not as a guaranteed per-run marker.
+    once when USB CDC comes up.
+    Carries `product` (project identifier), `tester_board` (hardware),
+    and `firmware_version`.
+    Catching it depends on a listener being attached before the device
+    finishes bring-up; a listener that abandons a port that isn't yet up,
+    or that connects later in the session, won't see it.
+    Meant to signal the hardware is awake for connect-and-wait listeners,
+    not as a guaranteed per-run marker.
 
 -   **`pre_start`** — Per-run marker before each test. Two shapes on
     the wire, both carry the full envelope:
@@ -41,7 +43,7 @@ what each message is for.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
     brightness samples with their derived min/max separations, tester
-    board name, `B` goal line the device is using,
+    board name, firmware version, `B` goal line the device is using,
     and monitor refresh-rate assumption.
     Emitted once after the baseline sweep, before the first `ab`.
 
@@ -126,10 +128,15 @@ at a different location.
 -   Minor bump on new fields or new message types.
 -   Patch bump on documentation-only changes.
 
+`firmware_version` tracks firmware changes, independent of protocol
+changes.
+
 ## Design choices
 
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
+-   `firmware_version` appears in `board_boot` and `start`, 
+    as often clients attach after the `board_boot`.
 -   Message-type names use `snake_case`.
 -   Property names use `snake_case` to mirror Python naming.
 -   `tester_board` and `pattern` are user-extensible strings, not enums.

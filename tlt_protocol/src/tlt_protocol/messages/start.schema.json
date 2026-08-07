@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/start.schema.json",
     "title": "start — test run metadata, emitted once per run.",
-    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the raw A and B baseline samples, the derived min/max separation per state, the B goal brightness the device measured latency against, the tester board name, and the user-selected monitor refresh-rate assumption. Cross-field invariants enforced by a separate Python check (not by this schema): (1) a_base_brights and b_base_brights are equal length (both come from the same baseline sweep size); (2) a_separation and b_separation are the min/max of the corresponding <state>_base_brights array; (3) when the A and B ranges don't overlap, b_goal lies between them, on the B side of the gap.",
+    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the raw A and B baseline samples, the derived min/max separation per state, the B goal brightness the device measured latency against, the tester board name, the firmware version, and the user-selected monitor refresh-rate assumption. The tester_board and firmware_version pair repeats what board_boot already sent, so a run carries its own provenance: a host that attaches after bring-up never sees board_boot. Cross-field invariants enforced by a separate Python check (not by this schema): (1) a_base_brights and b_base_brights are equal length (both come from the same baseline sweep size); (2) a_separation and b_separation are the min/max of the corresponding <state>_base_brights array; (3) when the A and B ranges don't overlap, b_goal lies between them, on the B side of the gap.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -16,6 +16,7 @@
                 "b_separation",
                 "b_goal",
                 "tester_board",
+                "firmware_version",
                 "monitor_assumed_refresh_hz"
             ],
             "properties": {
@@ -69,6 +70,10 @@
 
                 "tester_board": {
                     "$ref": "../common.schema.json#/$defs/tester_board"
+                },
+
+                "firmware_version": {
+                    "$ref": "../common.schema.json#/$defs/firmware_version"
                 },
 
                 "monitor_assumed_refresh_hz": {

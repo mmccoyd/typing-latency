@@ -27,6 +27,11 @@
             "type": "string",
             "minLength": 1,
             "description": "Human-readable name of the microcontroller board acting as the tester. Open string, user-extensible — never an enum."
+        },
+        "firmware_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+            "description": "Version of the firmware build that produced the stream, so a capture carries the identity of the build behind it. Distinct from data_format_version, which versions the wire shape: firmware bumps on its own schedule, independently of the protocol and the host utility. Full semver including an optional pre-release, such as 0.1.0-alpha.9, since firmware ships pre-release builds; the same string names the .uf2 release assets."
         }
     }
 }
