@@ -16,21 +16,37 @@ env:
   pio_root: ./tlt_firmware
 
 jobs:
-  # Enumerate both env sets and a shared build stamp in one place, so the
-  # smoke and release matrices read a single consistent view of the .ini.
+  # Enumerate both env sets, a shared build stamp, and the firmware version in
+  # one place, so the smoke and release matrices read a single consistent view
+  # of the .ini and of config.h.
   discover:
     runs-on: ubuntu-latest
     outputs:
       smoke_envs: ${{ steps.list.outputs.smoke_envs }}
       release_envs: ${{ steps.list.outputs.release_envs }}
       stamp: ${{ steps.list.outputs.stamp }}
+      fw_version: ${{ steps.list.outputs.fw_version }}
     steps:
       - uses: actions/checkout@v6
 
       - id: list
-        name: List env sets + build stamp
+        name: List env sets, build stamp, firmware version
         run: |
           echo "stamp=$(date -u +%Y-%m-%d-%H%M%SZ)" >> "$GITHUB_OUTPUT"
+
+          # Firmware's own version, from its single source of truth in config.h.
+          # It names every .uf2 this workflow produces, so a failed read has to
+          # stop the build rather than quietly ship `tlt-<env>-.uf2`.
+          # Match the constant by name: a looser pattern also catches
+          # kDataFormatVersion two lines above it.
+          fw_version=$(sed -n \
+            's/^constexpr auto kFirmwareVersion = "\(.*\)";.*/\1/p' \
+            "${{ env.pio_root }}/lib/tlt_common/src/config.h")
+          if [ -z "$fw_version" ]; then
+            echo "::error::kFirmwareVersion not found in config.h"
+            exit 1
+          fi
+          echo "fw_version=$fw_version" >> "$GITHUB_OUTPUT"
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import configparser, json, os
           cfg = configparser.ConfigParser(interpolation=None)
@@ -74,12 +90,15 @@ jobs:
           env: ${{ matrix.env }}
           pio_root: ${{ env.pio_root }}
 
-      # Self-describing asset: tlt-<env>-<UTC stamp>.uf2, shared run stamp.
+      # Self-describing asset: tlt-<env>-<firmware version>-<UTC stamp>.uf2.
+      # A long name, but a smoke artifact is worth identifying fully: the
+      # version says which firmware it is, and the shared run stamp separates
+      # the many pushes that share one version.
       - name: Name the artifact
         id: name
         run: |
           src=${{ env.pio_root }}/.pio/build/${{ matrix.env }}/firmware.uf2
-          dst=tlt-${{ matrix.env }}-${{ needs.discover.outputs.stamp }}.uf2
+          dst=tlt-${{ matrix.env }}-${{ needs.discover.outputs.fw_version }}-${{ needs.discover.outputs.stamp }}.uf2
           cp "$src" "$dst"
           echo "path=$dst" >> "$GITHUB_OUTPUT"
 
@@ -120,22 +139,19 @@ jobs:
           env: ${{ matrix.env }}
           pio_root: ${{ env.pio_root }}
 
-      # Version names the assets: the tag for a release, the stamp on dispatch.
-      - name: Resolve version
-        id: ver
-        run: |
-          if [ "${GITHUB_REF}" != "${GITHUB_REF#refs/tags/}" ]; then
-            echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${{ needs.discover.outputs.stamp }}" >> "$GITHUB_OUTPUT"
-          fi
-
-      # End-user .uf2 named tlt-<env>-<version>.uf2; the .bin/.elf pair is
-      # renamed per board so files don't collide when publish merges legs.
+      # End-user .uf2 named tlt-<env>-<firmware version>.uf2, from the
+      # firmware's own version rather than the tag. The tag marks the release
+      # event, which may ship no firmware change at all; naming from the tag
+      # fake-bumped the firmware whenever a sibling artifact shipped alone.
+      # A release that doesn't touch firmware now reuses the previous name,
+      # which is correct: same version, same bytes. The Release page and the
+      # debug-symbols zip still carry the tag.
+      # The .bin/.elf pair is renamed per board so files don't collide when
+      # publish merges legs.
       - name: Stage release files
         run: |
           build=${{ env.pio_root }}/.pio/build/${{ matrix.env }}
-          ver=${{ steps.ver.outputs.version }}
+          ver=${{ needs.discover.outputs.fw_version }}
           cp "$build/firmware.uf2" "tlt-${{ matrix.env }}-${ver}.uf2"
           cp "$build/firmware.bin" "${{ matrix.env }}.bin"
           cp "$build/firmware.elf" "${{ matrix.env }}.elf"
