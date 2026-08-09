@@ -8,6 +8,7 @@ BOOTSEL
 Bockes
 CE
 CSRF
+Cutover
 D10
 D2
 D8
@@ -96,6 +97,7 @@ earlephilhower
 entrypoint
 exfil
 exfiltration
+footgun
 iptables
 latencies
 mypy
@@ -111,6 +113,9 @@ protoboards
 pyright
 pytest
 redish
+repoint
+repointing
+repoints
 rootful
 subtest
 sudo
