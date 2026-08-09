@@ -14,6 +14,13 @@ samples brightness with a light sensor,
 and streams results as concatenated JSON over a second USB serial port.
 The Python host utility reads that stream, logs it, and produces Altair graphs.
 
+Building and testing the project depends on the tools described in
+`TOOLING_*.md` files.
+
+The project has an accompanying co-development Docker container,
+but needs to remain self-contained without that container,
+for use with a non-container development environment or building on GitHub.
+
 ## Repository structure
 
 ```
