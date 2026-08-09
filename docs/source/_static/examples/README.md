@@ -15,9 +15,9 @@ but we kept it to just its core for the simple examples.
 
 -   Ubuntu 26.04 with Wayland and Sway, on an old workstation.
 -   100 Hz monitor, to simplify the graph's HID timing display, holding
-    -   The file manager Yazi for image preview in a Foot terminal
-    -   The graphing app in a Foot terminal
-    -   The editor-under-test `neovim -u NONE scratch` in a Foot terminal
+    -   Foot terminal: Yazi file manager for image preview
+    -   Foot terminal: Graphing app
+    -   Foot terminal: Editor-under-test `nvim -u NONE scratch`
         -   Editing a scratch text file
         -   Timing capture at the last line of that buffer.
 -   Usually only a few other busy processes.
