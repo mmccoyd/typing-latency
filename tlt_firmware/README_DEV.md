@@ -10,7 +10,7 @@ generation for both host and container work.
 -   For the container side, see
     [`dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md).
 
-## Most common need
+## Commonly needed
 
 `compiledb` needs to exist and reflect current changes.
 Otherwise, LSP results will be incomplete.
@@ -19,7 +19,7 @@ Otherwise, LSP results will be incomplete.
 pio run -e native_test --target compiledb  # regen compile_commands.json
 ```
 
-## Where things run
+## Where things can be done
 
 | Task                              | Host | Container               |
 |---                                |---   |---                      |
