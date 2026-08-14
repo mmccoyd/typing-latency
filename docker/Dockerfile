@@ -361,12 +361,14 @@ COPY --chown=dev:dev docker/home_skel/zshrc /home/dev/.config/zsh/.zshrc
 # Build timestamp: So Claude can detect stale images                (base-ai)
 RUN date -Iseconds > /home/dev/.container-build-date
 
-# Claude: Install (native installer, not npm).                      (base-ai)
+# Claude Code: Install (native installer, not npm).                 (base-ai)
 # No checksum verification — the installer content changes with each release,
 # so the trust boundary is HTTPS to claude.ai.
 # Auto-update is disabled (DISABLE_AUTOUPDATER in compose.yaml) to avoid churn
 # in short-lived containers; rebuild the image to pick up new versions.
-RUN curl -fsSL https://claude.ai/install.sh | bash -s stable
+# ARG CLAUDE_CODE_VERSION stable
+ARG CLAUDE_CODE_VERSION=2.1.220
+RUN curl -fsSL https://claude.ai/install.sh | bash -s ${CLAUDE_CODE_VERSION}
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
 
