@@ -367,7 +367,7 @@ RUN date -Iseconds > /home/dev/.container-build-date
 # Auto-update is disabled (DISABLE_AUTOUPDATER in compose.yaml) to avoid churn
 # in short-lived containers; rebuild the image to pick up new versions.
 # ARG CLAUDE_CODE_VERSION stable
-ARG CLAUDE_CODE_VERSION=2.1.220
+ARG CLAUDE_CODE_VERSION=stable
 RUN curl -fsSL https://claude.ai/install.sh | bash -s ${CLAUDE_CODE_VERSION}
 # Installer adds to shell profile; this ENV makes the binary available in Docker image layers
 ENV PATH="/home/dev/.local/bin:${PATH}"
