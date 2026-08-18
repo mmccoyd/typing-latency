@@ -158,8 +158,8 @@ The choice of what to stage *together* is made before the `/commit` call.
 
 Run git as `git <subcommand> …` from the repo root.
 Don't insert global flags before the subcommand (`-C /workspace`,
-`--no-pager`, `-c color.ui=…`): the shell already starts in
-`/workspace`.
+`--no-pager`, `-c color.ui=…`): the shell is already in
+the repo root, or should be before the command.
 The harness is non-tty so git disables pager and
 color on its own, and a pre-subcommand flag also misses the
 read-only allow-list match and forces a needless prompt.
