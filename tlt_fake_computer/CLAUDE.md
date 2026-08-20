@@ -52,10 +52,9 @@ The reverse arrangement is preserved in
     A purely cosmetic pass doesn't need its own log entry.
 -   Open questions live in `docs/issues.md`.
 -   Build and flash workflow on a Linux host is in
-    `docs/build_in_terminal.md`. The PlatformIO sidebar in the
-    devcontainer doesn't see this project (workspace root is the
-    multi-project repo, not a project), so drive `pio` from the
-    terminal and flash from the host via BOOTSEL.
+    `docs/build_in_terminal.md`.
+    Drive `pio` from the terminal.
+    The user will flash from the host via BOOTSEL.
 
 Before suggesting docs edits, read `README.md`, `DEV_PHASES.md`,
 `docs/architecture.md`, and the latest `dev_log/` entry.
