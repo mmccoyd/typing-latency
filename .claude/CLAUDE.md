@@ -150,26 +150,10 @@ The choice of what to stage *together* is made before the `/commit` call.
 -   **Scope tag** comes from the staged area:
     -   Add `(scope)` when it adds context: `fix(board):`, `feat(host):`.
     -   Omit when redundant (`docs(docs):` adds nothing).
-    -   The container scope is `dev`: `chore(dev):`, `docs(dev):`.
-    -   AI guidance and tooling use `ai`: `docs(ai):`, `chore(ai):`.
+    -   AI orientation and guidance uses `ai`: `docs(ai)`.
 
-
-## Git command form
-
-Run git as `git <subcommand> …` from the repo root.
-Don't insert global flags before the subcommand (`-C /workspace`,
-`--no-pager`, `-c color.ui=…`): the shell is already in
-the repo root, or should be before the command.
-The harness is non-tty so git disables pager and
-color on its own, and a pre-subcommand flag also misses the
-read-only allow-list match and forces a needless prompt.
-
-If color suppression is genuinely needed, use the per-command form
-after the subcommand (`git diff --no-color`).
-The wrapper flags `--no-pager`, `-C`, and `-c` have no valid
-after-form (they error or change meaning), but you won't need them:
-the pager's already off, and `-C`/`-c` only apply to a different
-repo, where a prompt is fine.
+Agent commit conventions are in the `tl-codev` co-development container,
+so if you're an agent reading this, you should have already loaded them.
 
 ## Rebasing
 

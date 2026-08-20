@@ -62,4 +62,4 @@ Before suggesting docs edits, read `README.md`, `DEV_PHASES.md`,
 The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
 em dashes without spaces, four-space list indents, contractions)
-are in `/workspace/.claude/CLAUDE.md`.
+are in `/.claude/CLAUDE.md`.

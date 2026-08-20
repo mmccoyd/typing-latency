@@ -30,16 +30,13 @@ src/typing_latency/  Python host utility
 docs/                User documentation in Sphinx (MyST markdown, PyData theme)
 
 dev_docs/            Developer overview documents
-docker/              Containerized AI-assisted development environment
 tests/               Test code for Python utility
 tlt_fake_computer/   Known latency "computer" from microcontroller and LED for tests
+
+.claude/             More detailed agent conventions
 ```
 
 See `tlt_firmware/CLAUDE.md` and `src/CLAUDE.md` for details on each.
-See `docker/CLAUDE.md` for details on the Docker development container,
-including **commit conventions**.
-Read that file before making any commits, even if another agent is actively
-working in `docker/`.
 
 ## Firmware → host JSON protocol
 
