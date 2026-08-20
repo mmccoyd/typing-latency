@@ -1,14 +1,14 @@
 # Firmware development notes
 
-Firmware-specific companion to the top-level `README_DEV.md`.
-Covers PlatformIO commands and `compile_commands.json`
-generation for both host and container work.
+This is a Firmware-specific companion to the top-level `README_DEV.md`,
+covering PlatformIO commands and the `compile_commands.json`
+generation for both host and companion `tl-codev` container work.
 
 -   For adapting to a new board via GitHub Actions, with no local
     toolchain at all, see the user docs at
-    [`docs/source/02_build/others.md`](../docs/source/02_build/others.md).
+    [`typing-latency/docs/source/02_build/others.md`](../docs/source/02_build/others.md).
 -   For the container side, see
-    [`dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md).
+    [`tlt_firmware/dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md).
 
 ## Commonly needed
 
@@ -62,11 +62,8 @@ The full env list — boards and `-debug` variants — is in
 ## `clangd`
 
 Regenerate `compile_commands.json` after any library or
-build-flag change; clangd picks it up automatically. Both VS Code
-clangd and Neovim LSPs read the same file. The "same-file
-references only" symptom that comes up when a host-generated
-`compile_commands.json` is reused inside the container is
-documented in [`CLAUDE.md`](CLAUDE.md).
+build-flag change; clangd picks it up automatically.
+Both VS Code clangd and Neovim LSPs read the same file.
 
 `compile_commands.json` lives at the PlatformIO project root and
 is shared between host and container via the bind mount. PlatformIO

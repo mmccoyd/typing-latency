@@ -137,14 +137,16 @@ run through different channels.
 The docs use [semantic line breaks][semlb] — one clause per line, line
 breaks at meaningful boundaries. LTeX needs to be told to treat these
 soft breaks as spaces, otherwise it sees the second line as the start
-of a new sentence and reports spurious capitalization issues. The Neovim
-config in `process_notes/nvim/lsp/ltex_plus.lua` sets:
+of a new sentence and reports spurious capitalization issues.
+
+For a Neovim configuration, the setting (likely in your `lsp/ltex_plus.lua`)
+would be:
 
 ```lua
 markdown = { nodes = { SoftBreak = "default" } }
 ```
 
-If you observe LTeX still flagging line-continuation issues after this,
+If you observe LTeX still flagging line-continuation issues after that,
 add the offending rule ID to `.ltex/ltex.disabledRules.en-US.txt`.
 
 [semlb]: https://sembr.org/
@@ -154,24 +156,6 @@ add the offending rule ID to `.ltex/ltex.disabledRules.en-US.txt`.
 We use Neovim 0.12+ with the built-in LSP. VSCode isn't currently
 supported for prose linting because the Vale extension is broken at
 the time of writing; revisit when upstream fixes land.
-
-Reference Neovim configs live in `docs/process_notes/nvim/`:
-
-```
-process_notes/nvim/
-  init_snippet.lua            -- vim.lsp.enable() and diagnostic setup
-  lua/plugins/prose.lua       -- lazy.nvim spec (ltex_extra.nvim)
-  lsp/
-    vale_ls.lua
-    harper_ls.lua
-    ltex_plus.lua
-```
-
-These files are **reference**, not auto-installed. Copy them into your
-host `~/.config/nvim/` and adjust to fit your existing setup. The
-intent is that the per-server `lsp/*.lua` files stay thin, and the
-substance lives in the project config files listed above — so updating
-a project rule benefits everyone, not just one editor.
 
 ## Adding a new project word
 

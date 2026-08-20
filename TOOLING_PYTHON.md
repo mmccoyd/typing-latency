@@ -5,9 +5,15 @@ This describes the Python tools and config assumed within typing-latency;
 They should be provided by the host or container.
 Tools for the documentation are described in `/docs/`.
 
+The companion container, `tl-codev`, provides `uv`, its Python interpreter,
+and `ruff`.
+Syncing the `dev` group provides most of the remaining tools.
+`tl-codev` also carries AI guidance for running several of them.
+
 This also touches on tool setup for AI, terminal, or editor.
 
-Four folders within this repo use Python, all within the one Python project:
+Four main folders within this repo use Python,
+all within the one Python project:
 
 -   `src/`: the host graphing and logging utility.
 -   `tests/`: test code for that
@@ -23,8 +29,6 @@ The core tools are
     -   `ty` — fast; CLI, AI, and Neovim primary; Rust based
     -   Pyright — VS Code: Pylance. Others: `basedpyright` as option.
 
-The core tools are installed in the accompanying container
-and others can be added.
 The same root-level config files drive every use method,
 so each tool behaves the same no matter where it's run from.
 
@@ -45,7 +49,7 @@ Core source verification
 -   `ruff` — format and lint.
     -   The one tool every environment runs.
     -   Config: `pyproject.toml` — `[tool.ruff]` with
-        line length 80, single quotes, and a wide rule selection,
+        line length 80, single quotes, and a wide rule selection.
 -   `ty` — primary type check.
     -   Fast. The one CLI, AI, and Neovim all use.
     -   Config: `pyproject.toml` — `[tool.ty.environment]`.
@@ -58,7 +62,7 @@ Core source verification
         `cpuinfo` fully `Any`,
         while `ty` reads their source and still catches a
         misspelled attribute.
-    -   Config: `mypy.ini` — `strict = True` on Python 3.14,
+    -   Config: `mypy.ini` — `strict = True` on Python 3.14.
 
 Optional, run on demand
 
@@ -68,7 +72,7 @@ Optional, run on demand
 -   Pyright — type check: strict.
     -   The `Pylance` version is run continuously by VS Code.
     -   The `basedpyright` version runs from the CLI.
-        Install is ~270 MB (`basedpyright` \~70 MB + Node \~200 MB).
+        Install is \~270 MB (`basedpyright` \~70 MB + Node \~200 MB).
         Not installed by default.
         Optional for the AI or human.
     -   It isn't in the dev group; run it with `uv run --with basedpyright`.
@@ -90,12 +94,9 @@ Supporting, in the dev group but optional
 
 -   `snakeviz` — profile viewer, run ad hoc.
 
-The tools `ruff` and `ty` are installed via `uv`
-as dev-group dependencies in `pyproject.toml` `[dependency-groups].dev`.
-
 ### Configuration files
 
-All Python tool configs live at the repo root:
+All Python tool configurations live at the repo root:
 
 -   `pyproject.toml`
     -   `ruff` (`[tool.ruff*]`)
@@ -121,16 +122,15 @@ All Python tool configs live at the repo root:
 We look at these use environments
 
 -   CLI: AI agents and human checks; the canonical invocation path
--   VS Code on host (secondary all-in-editor)
--   VS Code in container
 -   Neovim on host (primary editor)
+-   VS Code on host (secondary all-in-editor)
 -   Neovim in container (light-duty, not the full stack)
 
 ### Tool use per environment
 
-VS Code runs the same setup on host and in the container, since the
-Pylance extension bundles its own Node runtime. Neovim doesn't run a
-Pyright-family checker; ty alone covers the type-check role there.
+Neovim doesn't run a Pyright-family checker;
+`ty` alone covers the type-check role in Neovim.
+VS Code on the host runs the Pylance extension.
 
 -   AI / CLI
     -   ruff → ruff → ty, mypy
@@ -146,7 +146,7 @@ Pyright-family checker; ty alone covers the type-check role there.
     Plus `basedpyright` ad-hoc, for a pyright-family check that
     AI and CLI flows can reach (the VS Code Pylance extension
     isn't externally invokable). Run via `uv run --with`, not in
-    the dev group — first run lands ~270 MB into the uv cache,
+    the dev group — first run lands \~270 MB into the uv cache,
     subsequent runs are cached.
 
     ```bash
@@ -157,13 +157,13 @@ Pyright-family checker; ty alone covers the type-check role there.
     -   ruff → ruff → ty
     -   Primary editor
     -   Format / lint: Ruff LSP (`ruff server`)
-    -   Type check: ty
+    -   Type check: `ty`
     -   Tool installs managed by Mason
 
 -   VS Code (host)
     -   ruff → ruff → Pylance
     -   The more mainstream host editor
-    -   Format / lint: Ruff via the official Ruff VS Code extension,
+    -   Format / lint: Ruff via the official Ruff VS Code extension
     -   Type check: Pylance
     -   Extensions: Python, Pylance, Ruff.
     -   `.vscode/settings.json`
@@ -173,5 +173,6 @@ Pyright-family checker; ty alone covers the type-check role there.
 
 -   Neovim (container)
     -   Deliberately minimal defaults
-    -   Config linked from /workspace/util when needed
+    -   Configuration linked from the `tl-codev` container's
+        `/workspace/util` when needed
 

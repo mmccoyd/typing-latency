@@ -2,10 +2,10 @@
 
 The firmware can be built with the VSCode PlatformIO extension,
 if firmware subproject is opened as the root project in VSCode.
-You can also build in the container, if you'd like.
+You can also build in the companion `tl-codev` container, if you'd like.
 But flashing must be done from the host.
 
-## Build in the container
+## Build in the `tl-codev` container
 
 Bootstrap earlephilhower: first time only as platform not pre-warmed in image.
 
@@ -17,13 +17,13 @@ pio pkg install --global --platform \
 Build
 
 ```bash
-cd /workspace/tlt_fake_computer
+cd /workspace/project/tlt_fake_computer
 pio run -e pimoroni_tiny2350
 ```
 
 Creates `tlt_fake_computer/.pio/build/pimoroni_tiny2350/firmware.uf2`,
 visible on the host at the same path under your workspace,
-as `/workspace` is bind-mounted.
+as `/workspace/project` is bind-mounted.
 
 ## Flash from the host
 
@@ -60,8 +60,8 @@ tio /dev/ttyACM0
 
 ## Why not flash from the container?
 
-`devcontainer.json` doesn't add `--device=` or `/dev/bus/usb` to
-`runArgs`, so the container can't see USB devices. USB passthrough
+The `tl-codev` Docker doesn't add host USB access.
+USB passthrough
 would let `pio run -t upload` work end-to-end inside the container,
 but the host-side `BOOTSEL` drag is the standard Linux dev-loop and
 doesn't need any container reconfiguration. Revisit if it gets old.

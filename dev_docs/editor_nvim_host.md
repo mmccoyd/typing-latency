@@ -22,6 +22,8 @@ This isn't a full setup guide.
     or an `efm-langserver` LSP entry.
     Project formatting flags are `-i 4 -ci -sr`.
 
+If also editing the `tl-codev` container,
+
 -   `hadolint` Dockerfile linter — `mfussenegger/nvim-lint`
     has built-in `hadolint` support; configure it for the
     `dockerfile` filetype. Project suppressions live in
