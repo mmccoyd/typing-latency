@@ -1,8 +1,8 @@
 #!/bin/bash
 # Pre-commit: shfmt + shellcheck on staged *.sh files (any path).
-# Wired via core.hooksPath=.githooks (set by post-create.sh).
+# Wire this via .git/config: core.hooksPath=.githooks.
 #
-# Required tools: shfmt and shellcheck. The dev container ships
+# Required tools: shfmt and shellcheck. The tl-codev container ships
 # both of them. Skips gracefully if either is missing so host-side commits
 # don't get blocked by missing tools — see dev_docs/host_tools.md.
 set -euo pipefail

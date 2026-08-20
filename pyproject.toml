@@ -69,7 +69,7 @@ docs = [
 [tool.uv]
 # Pin the uv major so a mismatched uv — most likely a host-side one
 # operating on the bind-mounted repo — can't silently rewrite uv.lock.
-# The exact version is set by the host or container.
+# The exact version is set by the host or the tl-codev container.
 # This range is the guard rail across host, container, and CI.
 required-version = ">=0.11,<0.12"
 
