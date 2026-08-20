@@ -82,7 +82,7 @@ Mechanical rules to follow on first draft:
   This keeps git diffs small and focused when prose is edited later.
   Don't merge semantically broken lines into long wrapped paragraphs
   unless the user asks.
-  See `docs/PROSE_TOOLING.md` for the LTeX configuration that makes
+  See `docs/TOOLING_PROSE.md` for the LTeX configuration that makes
   this play nicely with grammar checking.
   The breaks don't need to be strictly semantic, especially in a short
   two line intro, where any clean wrap is fine.
@@ -176,7 +176,10 @@ repo, where a prompt is fine.
 Always use `--committer-date-is-author-date` when rebasing:
 
 ```bash
-git rebase --committer-date-is-author-date -i <base>
+git rebase --committer-date-is-author-date <base>
+
+git commit --fixup=<sha>
+git rebase --autosquash --committer-date-is-author-date <base>
 ```
 
 Reason: rebase updates committer date to "now" by default,
