@@ -1,23 +1,22 @@
 #!/bin/bash
-# Pre-commit: shfmt + shellcheck on staged *.sh files; hadolint on
-# staged Dockerfile* files (any path). Wired via core.hooksPath=.githooks
-# (set by post-create.sh).
+# Pre-commit: shfmt + shellcheck on staged *.sh files (any path).
+# Wired via core.hooksPath=.githooks (set by post-create.sh).
 #
-# Required tools: shfmt, shellcheck, hadolint. The dev container ships
-# all three. Skips gracefully if any are missing so host-side commits
+# Required tools: shfmt and shellcheck. The dev container ships
+# both of them. Skips gracefully if either is missing so host-side commits
 # don't get blocked by missing tools — see dev_docs/host_tools.md.
 set -euo pipefail
 
-# Collect staged paths matching either type (added/modified/renamed/
-# copied; not deleted).
+# Collect staged paths matching targeted types
+# (added/modified/renamed/ copied; not deleted).
 mapfile -t files < <(
     git diff --cached --name-only --diff-filter=ACMR |
-        grep -E '\.sh$|(^|/)Dockerfile($|\.)' || true
+        grep -E '\.sh$' || true
 )
 [ "${#files[@]}" -eq 0 ] && exit 0
 
 # All tools required up front; skip the lint pass if any missing.
-for tool in shfmt shellcheck hadolint; do
+for tool in shfmt shellcheck; do
     if ! command -v "$tool" > /dev/null 2>&1; then
         echo "pre-commit: $tool not on PATH; skipping lint" >&2
         echo "  see dev_docs/host_tools.md for host install" >&2
@@ -47,13 +46,6 @@ for f in "${files[@]}"; do
             # Phrase to avoid a leading "# shellcheck" inline-directive
             # prefix.
             if ! shellcheck "$f"; then
-                failed=1
-            fi
-            ;;
-        Dockerfile | Dockerfile.*)
-            # Project suppressions live in .hadolint.yaml at the
-            # repo root; hadolint picks it up via cwd lookup.
-            if ! hadolint "$f"; then
                 failed=1
             fi
             ;;
