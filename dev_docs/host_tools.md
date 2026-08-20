@@ -2,12 +2,23 @@
 
 This describes terminal tools useful on the host.
 Tools within editors are discussed in the editor files.
-Host Docker is discussed in its own file.
+Setting up Docker on the host is in the `tl-codev`
+co-development container repository.
 
-## Tools that should stay in sync with the container
+The tool versions derive from two things,
+which we've kept in sync:
 
-The tools here should be kept in sync version wise
-with those in the Dockerfile
+-   We used them and they work.
+    Though others might as well.
+-   The `tl-codev` container uses them.
+    So if you use that container, staying in sync with it
+    for some tools will make life easier.
+
+## Tools where a container version sync would matter
+
+If you're using the container,
+the tools here should be kept in sync version wise
+with those in the `tl-codev` container
 so that settings created on the host or container still work
 in the other.
 
@@ -76,7 +87,7 @@ sudo apt install tio
 For shell script linting on the host
 (optional; only needed when editing `.sh` files
 in a host editor outside the dev container).
-The container ships its own `shellcheck` for in-container editing.
+The container ships `shellcheck`.
 
 ```sh
 sudo apt install shellcheck
@@ -86,15 +97,6 @@ For shell script formatting on the host
 (optional; same caveat as `shellcheck`).
 Install from the upstream release if needed.
 The container ships `shfmt` via the Dockerfile.
-
-### Docker linting
-
-For Dockerfile linting on the host
-(optional; only needed when editing the Dockerfile
-in a host editor outside the dev container).
-`hadolint` isn't packaged for Debian trixie;
-install from the upstream release if needed.
-The container ships `hadolint` via the Dockerfile.
 
 ### File manager
 

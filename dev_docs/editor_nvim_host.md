@@ -25,4 +25,4 @@ This isn't a full setup guide.
 -   `hadolint` Dockerfile linter — `mfussenegger/nvim-lint`
     has built-in `hadolint` support; configure it for the
     `dockerfile` filetype. Project suppressions live in
-    `/workspace/.hadolint.yaml`.
+    the `tl-codev` repo's `.hadolint.yaml`.

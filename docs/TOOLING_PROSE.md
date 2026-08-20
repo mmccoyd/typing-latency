@@ -149,22 +149,6 @@ add the offending rule ID to `.ltex/ltex.disabledRules.en-US.txt`.
 
 [semlb]: https://sembr.org/
 
-## What's installed where
-
-| Tool | In container | On host | Why |
-|---|---|---|---|
-| `harper-ls` | yes | optional | Pinned in `docker/Dockerfile` (`HARPER_VERSION`); also has a CLI mode for batch checks |
-| `vale` (CLI) | yes | optional | Pinned in `docker/Dockerfile` (`VALE_VERSION`); used by the editing process |
-| `vale-ls` | not yet | optional | Convenience for editor diagnostics; install if you want them |
-| `ltex-ls-plus` | yes | optional | Pinned in `docker/Dockerfile` (`LTEX_LS_PLUS_VERSION`); the release tarball bundles its own JRE, so no separate Java install |
-
-All three servers run in the container so that an editor or agent
-working inside it can get the same diagnostics as a host-side setup.
-The biggest contributor to image size is `ltex-ls-plus` (~200 MB,
-mostly the bundled JRE) — worth knowing if image size becomes a
-concern, but the convenience of in-container debugging outweighs it
-for now.
-
 ## Editor integration
 
 We use Neovim 0.12+ with the built-in LSP. VSCode isn't currently

@@ -22,7 +22,7 @@ local toolchain.
 -   [`README_DEV.md`](README_DEV.md) — host PlatformIO setup,
     common commands, and clangd notes.
 -   [`dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md)
-    — building inside the dev container, flashing on the host.
+    — building inside the development container, flashing on the host.
 -   [`CLAUDE.md`](CLAUDE.md) — library layout, supported boards,
     and the full env list.
 -   [`limitations.md`](limitations.md) — a brief list of some shortfalls.
