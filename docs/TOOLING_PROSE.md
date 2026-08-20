@@ -34,6 +34,9 @@ worth a look.
 | Vale | `.vale.ini`, `.vale/styles/Google/` | `vale sync` restores the `gitignored` Google styles |
 | LTeX-plus | `.ltex/ltex.dictionary.en-US.txt`, `.ltex/ltex.disabledRules.en-US.txt`, `.ltex/ltex.hiddenFalsePositives.en-US.txt` | Loaded by `ltex_extra.nvim` (or any LTeX integration that respects the convention) |
 
+The `ltex-ls-plus` release tarball bundles its own JRE, so a host
+install needs no separate Java.
+
 The Harper config disables the `UseTitleCase` linter, because Vale's
 Google style enforces sentence-case headings — having both flag the same
 text in opposite directions would be noise. The `harper-ls` JSON shape is:
@@ -51,26 +54,29 @@ text in opposite directions would be noise. The `harper-ls` JSON shape is:
 Rule keys inside `linters` are **PascalCase** — that's the canonical
 rule-name form in Harper `v2.0` `harper-core`, and `harper-ls` silently
 drops unknown keys, so a snake-case `use_title_case` entry is ignored,
-and the linter runs with its default (`true`). 
+and the linter runs with its default (`true`).
 
-There is a separate `harper-cli` debugging tool, not a full CI tool.
-It can be used as `harper-cli config`
-to list every rule with its default value, or `harper-cli lint --ignore
-<RuleName> <file>` to verify a rule name is recognized — it warns
-`Cannot disable unknown rule` if not. The `markdown.IgnoreLinkTitle`
-subkey is also PascalCase; see `harper-ls/src/config.rs` for the full
-schema.
+These settings take effect only when the editor sends them wrapped in a
+`harper-ls` section key. Sent bare they're ignored in full, with no error
+and no log line, a second silent failure beside the PascalCase one.
 
-The project's per-workspace dictionary lives at the repo root as
-`.harper-dictionary.txt`. That path is the `harper-ls` built-in
-`workspaceDictPath` default (resolved against the LSP workspace root),
-so no explicit path is set in `.harper-ls.json` — `harper-ls` finds it
-automatically.
+There's a separate `harper-cli`, not installed here, and not much use if
+it were: `harper-cli lint` takes no config option, so it can't tell you
+whether this repo's Harper config is in effect. What it would add is
+rule-name discovery, listing every rule with its default value.
 
-The LTeX rule files use the standard `ltex-ls` layout. Add a project word
-to `dictionary.en-US.txt`, silence a noisy rule by ID in
-`disabledRules.en-US.txt`, and pin a per-sentence false positive in
-`hiddenFalsePositives.en-US.txt` as a JSON line:
+The `markdown.IgnoreLinkTitle` subkey is also PascalCase; see
+`harper-ls/src/config.rs` for the full schema.
+
+The project's per-workspace dictionary lives at
+`.config/harper-ls/dictionary.txt`. That isn't the `harper-ls` built-in
+default, so `.config/harper-ls/harper-ls.json` sets `workspaceDictPath`
+to it explicitly, alongside `fileDictPath` and `ignoredLintsPath`.
+
+The LTeX rule files use the prefixed `ltex-ls` layout. Add a project word
+to `ltex.dictionary.en-US.txt`, silence a noisy rule by ID in
+`ltex.disabledRules.en-US.txt`, and pin a per-sentence false positive in
+`ltex.hiddenFalsePositives.en-US.txt` as a JSON line:
 
 ```
 {"rule":"<RULE_ID>","sentence":".*install script.*"}
@@ -80,6 +86,11 @@ The `sentence` field is a Java regex matched against the full sentence.
 A plain `.*<phrase>.*` substring works without escaping headaches and is
 the recommended form unless you actually need anchors or word
 boundaries.
+
+`.ltex/` also holds an unprefixed `disabledRules.en-US.txt` and
+`hiddenFalsePositives.en-US.txt`, untouched since May 2026 and read by
+nothing found so far. The prefixed set is the live one; treat the
+unprefixed pair as abandoned until someone confirms it either way.
 
 ### Finding a rule ID
 
@@ -91,7 +102,8 @@ from the message. The fastest way to discover one:
    (or whatever your "show diagnostic" mapping is). The rule ID appears
    in the diagnostic source/code field.
 3. Easier still: trigger the "Hide false positive" code action — it
-   writes the correct line into `hiddenFalsePositives.en-US.txt` for you.
+   writes the correct line into `ltex.hiddenFalsePositives.en-US.txt`
+   for you.
 
 Common pitfall: **`MORFOLOGIK_RULE_EN_US` is the spell-checker.** It
 only fires on misspelled words, never on grammar/usage issues. If you
@@ -110,6 +122,13 @@ different uses:
 - **`vale-ls` is a convenience.** It surfaces the same diagnostics in
   the editor as you type, so you catch issues earlier.
 
+Two things to know before wiring the CLI into a gate. It exits non-zero
+for errors only, so a file carrying nothing but warnings exits 0, and a
+check reading exit status alone would pass nearly everything. It also
+resolves `.vale.ini` by walking up from the working directory, never
+from the file being linted, so an invocation from outside the repo finds
+no configuration and exits 2.
+
 Neither one is better than the other; they're the same checks
 run through different channels.
 
@@ -126,7 +145,7 @@ markdown = { nodes = { SoftBreak = "default" } }
 ```
 
 If you observe LTeX still flagging line-continuation issues after this,
-add the offending rule ID to `.ltex/disabledRules.en-US.txt`.
+add the offending rule ID to `.ltex/ltex.disabledRules.en-US.txt`.
 
 [semlb]: https://sembr.org/
 
@@ -175,7 +194,7 @@ a project rule benefits everyone, not just one editor.
 | Tool | Where | Format |
 |---|---|---|
 | Vale | `.vale/styles/config/vocabularies/Project/accept.txt` | one word per line |
-| Harper | `/.harper-dictionary.txt` | one word per line |
+| Harper | `.config/harper-ls/dictionary.txt` | one word per line |
 | LTeX | `.ltex/ltex.dictionary.en-US.txt` | one word per line |
 
 If a word is genuinely project-specific (e.g., `Pikchr`, `SAMD21`), add
@@ -186,15 +205,15 @@ known to one tool but not the others, add it just where it's missing.
 
 When a tool flags something we don't want to change:
 
-1. **Harper** — turn off the responsible linter in `/.harper-ls.json`,
-   or add the word to `/.harper-dictionary.txt` if it's a vocabulary
-   issue.
+1. **Harper** — turn off the responsible linter in
+   `.config/harper-ls/harper-ls.json`, or add the word to
+   `.config/harper-ls/dictionary.txt` if it's a vocabulary issue.
 2. **Vale** — narrow it: tighten the rule's `exceptions:` list, or use
    a Vale comment marker (`<!-- vale Google.Quotes = NO -->`) for a
    one-off case in the source file.
 3. **LTeX-plus** — for a class of cases, add the rule ID to
    `.ltex/ltex.disabledRules.en-US.txt`. For a specific sentence, add
-   a JSON line to `.ltex/hiddenFalsePositives.en-US.txt`.
+   a JSON line to `.ltex/ltex.hiddenFalsePositives.en-US.txt`.
 
 Prefer narrow exemptions over disabling entire rules. The point of the
 linters is to surface things worth thinking about; broad disables
