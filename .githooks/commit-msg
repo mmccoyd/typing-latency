@@ -12,15 +12,16 @@ fi
 
 # Backstop: 50-char subject limit, also caught by gitlint's title-max-length.
 # Kept as a no-Python check so the hook works on the host (outside the
-# devcontainer) where gitlint may not be installed.
+# tl-codev container) where gitlint may not be installed.
 if [ "$len" -gt 50 ]; then
     echo "ERROR: Commit subject is $len chars (max 50):"
     echo "  $subject"
     exit 1
 fi
 
-# Full validation via gitlint when available; the devcontainer Dockerfile
-# installs it as a uv tool. Outside the container, the backstop above is all.
+# Full validation via gitlint when available;
+# the tl-codev container Dockerfile installs it as a uv tool.
+# Outside the container, the backstop above is all that runs.
 if command -v gitlint > /dev/null 2>&1; then
     exec gitlint --msg-filename "$1"
 fi

@@ -14,7 +14,7 @@ theme), hosted on Read the Docs.
 ## What doesn't belong here
 
 - Working notes, research drafts, or review notes—those go in the
-  companion repo (`/workspace-notes` in the container)
+  maintainer's companion notes repository.
 - Internal dev issues or architecture exploration
 - Anything not intended for the published website
 

@@ -50,12 +50,12 @@ while `uv` runs the Python utility.
 
 ### Edits on a dedicated machine in the container with AI
 
-The full development environment, and the path for substantial 
-AI-assisted work across the firmware, the host utility, and the docs. 
+The full development environment, and the path for substantial
+AI-assisted work across the firmware, the host utility, and the docs.
 In practice that's the maintainer.
 
 > [!WARNING]
-> The Docker development container
+> The Docker development container in the `tl-codev` repository
 > is only designed for use on a
 > *dedicated isolated physical machine*,
 > used just for working on the latency tester
@@ -70,18 +70,12 @@ Claude Code runs in a
 rootful sandboxed container with the complete toolchain,
 an egress firewall,
 and read-only governance mounts that bound what the agent can change.
+The container bind mounts this repo, and the host editor opens the
+repo directly as a plain folder;
+no editor server runs inside the container.
 
-Start it from the host with the `./tlt` wrapper around `docker compose`:
-
-```bash
-./tlt up -d           # start the container detached
-./tlt exec dev zsh    # enter the container
-```
-
-The host editor opens `/workspace` as a plain folder over the bind
-mount; no editor server runs inside the container. See
-`docker/README.md` for the security posture and
-`docker/CONTAINER_USE.md` for the daily flow.
+See the `tl-codev` repository for the security posture, the daily flow,
+and how to run it.
 
 ## Python in the terminal
 

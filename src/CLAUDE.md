@@ -48,7 +48,8 @@ uv run --group dev pytest               # Run tests
 - **Type checking**: `ty` (Astral, Rust-based, fast) + `mypy` (strict mode, `mypy.ini`)
   - `ty` and `mypy` are the CLI tools; they catch different things — run both
   - VSCode uses Pylance (pyright-based) for inline checking;
-    pyright can be run in container, but isn't installed by default.
+    pyright can be run in the `tl-codev` container,
+    but isn't installed there by default.
 - **All public functions need type annotations** (Ruff ANN rules enforced)
 - **No `print()` in production code** — use logging (Ruff T20 enforced)
 - **Pathlib preferred** over `os.path` (Ruff PTH enforced)

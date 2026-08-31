@@ -42,4 +42,9 @@ vale README_DEV.md
 
 ## Dependencies
 
--   Pikchr: see `docker/scripts/install-pikchr.sh`
+-   Pikchr: see `docs/scripts/install-pikchr.sh`, which
+    `.readthedocs.yaml` runs before the Sphinx build.
+    The `tl-codev` container bakes pikchr from its own copy of the same
+    installer; the duplication is deliberate, and
+    `READTHEDOCS_SETUP.md` says why.
+

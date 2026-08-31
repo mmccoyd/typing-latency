@@ -29,7 +29,7 @@ from tlt_protocol import StreamValidator, build_stream_validator
 
 # Default points at the maintainer's notes-repo mount; override
 # via TLT_CAPTURES_DIR to redirect for a contributor or CI.
-DEFAULT_CAPTURES_DIR = Path('/workspace-notes/tlt_protocol/captures')
+DEFAULT_CAPTURES_DIR = Path('/workspace/notes/tlt_protocol/captures')
 
 
 def _captures_dir() -> Path:

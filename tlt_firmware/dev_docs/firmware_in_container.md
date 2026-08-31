@@ -1,7 +1,7 @@
 # Building device firmware in container
 
-Device firmware **builds** run inside the dev container.
-**Flashing** has to happen on the host — the dev container doesn't pass
+Device firmware **builds** run inside the co-development container.
+**Flashing** has to happen on the host — the container doesn't pass
 USB devices through, so `pio run --target upload` can't talk to a board
 from inside.
 
@@ -12,15 +12,19 @@ Why each half works the way it does:
     fetched directly from `github.com/maxgerhardt/platform-raspberrypi.git`
     (see `platformio.ini`), so the toolchain, framework, and tools all
     install cleanly on first build.
--   The development container doesn't include host device access, so no
+-   The container doesn't include host device access, so no
     `/dev/ttyACM*` is exposed.
     That's an intentional sandbox choice,
     flashing stays on the host where USB is already wired up.
 
+These notes are here instead of in the co-development container
+as co-development is a core setup these days,
+and these notes belong near the code they're about.
+
 ## Project layout caveat
 
-The container workspace root is `/workspace`, one level *up* from the
-PlatformIO project at `/workspace/tlt_firmware/`.
+The container workspace root is `/workspace`, two levels *up* from the
+PlatformIO project at `/workspace/project/tlt_firmware/`.
 The VSCode PlatformIO extension assumes the PlatformIO project
 sits at the workspace root,
 thus the PlatformIO IDE integration (toolbar, env picker, target buttons)
@@ -57,9 +61,9 @@ tlt_firmware/.pio/build/<env>/
     firmware.uf2
 ```
 
-Because `/workspace` is a bind mount, those files are also visible from
-the host at the same path under the host repo root — which is what
-makes the build-here-flash-there split convenient.
+Because `/workspace/project` is a bind mount of this repo, those files are
+also visible from the host at the same path under the host repo root —
+which is what makes the build-here-flash-there split convenient.
 
 ## Native unit tests: also in container
 

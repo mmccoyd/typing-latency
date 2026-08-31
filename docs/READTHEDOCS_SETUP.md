@@ -1,7 +1,7 @@
 # Read the Docs setup notes
 
-How the hosted documentation build is configured, what it needs on the build
-machine, and how to reproduce it locally.
+Describes how the Read the Docs build is configured,
+what it needs on the build machine, and how to reproduce it locally.
 Read the Docs clones this repo alone and builds it in its own VM, with none of
 the project's development container tooling, so everything the docs build
 touches has to be bootstrappable from this repo.
@@ -29,15 +29,15 @@ Key choices:
     `docs/source/_ext/` shells out to that binary, and pikchr isn't installable
     from PyPI. RTD's `ubuntu-24.04` image supplies the gcc the build needs.
 
-## Why the pikchr installer lives in this repo
+## Why the `pikchr` installer lives in this repo
 
-The development container bakes pikchr in from its own copy of the same
-installer, at `scripts/tool_installs/pikchr.sh` in the container's tree, so a
-container build never runs the copy under `docs/scripts/`.
-This repo keeps its own copy anyway, because the RTD build has no container.
-A docs build that reached into the container repo for a tool would couple the
-published documentation to a repository that has nothing to do with the
-product, and would break the moment that repository moved.
+This repository supplies the RTD servers with the `pikchr` install,
+as the RTD servers get only this repository as their input.
+
+The companion `tl-codev` development container bakes `pikchr` in
+from its own copy of the same installer,
+in that repository's `/scripts/tool_installs/pikchr.sh`,
+so `tl-codev` never runs the copy under `docs/scripts/`.
 
 The two copies are identical apart from their header comments.
 When bumping the pinned commit or its checksums, change both.

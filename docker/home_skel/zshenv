@@ -1,6 +1,0 @@
-export ZDOTDIR="$HOME/.config/zsh"
-
-# Editor and visual editor, use clean Neovim
-# Including for Claude's <Ctrl-G> "edit in" option
-export EDITOR="nvim --clean"
-export VISUAL="nvim --clean"

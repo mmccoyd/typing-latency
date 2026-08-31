@@ -104,6 +104,7 @@ mypy
 nbsp
 nftables
 nvim
+passthrough
 photodiodes
 photoresistor
 phototransistor

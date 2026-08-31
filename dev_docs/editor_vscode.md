@@ -1,14 +1,25 @@
 # VSCode on host
 
-Some VSCode setting and core extensions for working with the code base
-or its development container.
+Some VSCode setting and core extensions for working with the codebase
+on the host, or with its development container.
 This isn't a full setup guide.
+
+The project's development container, in the `tl-codev` repository,
+is run from a host terminal via the
+`codev` wrapper around `docker compose`.
+VSCode no longer reaches into the container
+— `devcontainer.json` has been
+removed so VSCode doesn't offer "Reopen in Container."
+If VSCode still offers it for any reason, **decline**: opening a
+server inside the container is the bridge the compose decouple
+was built to remove.
+See the `tl-codev` repository for the daily container flow.
 
 ## Settings
 
 VSCode *host*, not workspace, settings
 
-We want the `clangd` extension to use the system `clangd`.
+You want the `clangd` extension to use the system `clangd`.
 The `clangd` extension defaults to downloading its own `clangd` into
   `globalStorage`.
 
@@ -32,20 +43,11 @@ Language smarts
 -   `clangd` (LLVM): code navigate and refactor
     -   Requires `clangd` in path or accessible.
 
-Container tools
-
-The project's dev container is run from a host terminal via the
-`tlt` wrapper around `docker compose`. VSCode no longer reaches
-into the container — `devcontainer.json` has been
-removed so VSCode doesn't offer "Reopen in Container." If
-VSCode still offers it for any reason, **decline**: opening a
-server inside the container is the bridge the compose decouple
-was built to remove. See `docker/CONTAINER_USE.md` for the
-daily flow.
 
 The extensions below are useful for general container work or
-remote development; for this project's dev container they're not
-required.
+remote development.
+For this project's development container they're
+not required, and may not be of much use.
 
 -   Dev Containers (MS): use container as dev environment
 -   Container Tools (MS): manage containers
@@ -72,10 +74,3 @@ Linting and formatting
     (four-space indent, indent switch cases,
     space after redirect operators).
 
--   `exiasr.hadolint` (optional on host;
-    pre-installed in the dev container).
-    Lints `Dockerfile*` files inline as you edit, calling the
-    `hadolint` binary on PATH. Project suppressions live in
-    `/workspace/.hadolint.yaml`. Inside the dev container the
-    binary is installed by the Dockerfile; on the host, install
-    it from the upstream release (see `host_tools.md`).

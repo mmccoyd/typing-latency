@@ -21,16 +21,16 @@ Plugins and Mason tools will be downloaded on first use
 after a container rebuild.
 
 ```sh
-ln -s /workspace-util/ ~/.config/nvim
+ln -s /workspace/util/ ~/.config/nvim
 nvim
 ```
 
-This assumes `compose.override.yaml` binds `/workspace-util`
+This assumes `compose.override.yaml` binds `/workspace/util`
 to the host's Neovim config.
 With the default named-volume mount the symlink resolves to an
 empty directory and Neovim falls back to stock.
 
-A defensive `RO` mount of `/workspace-util` is advised for security,
+A defensive `RO` mount of `/workspace/util` is advised for security,
 as the AI shouldn't need to directly change the editor config.
 But that complicates the configuration.
 Plugin managers that write back next to the config will fail.
@@ -46,7 +46,7 @@ local lazy_opts = {
 }
 
 -- If this config directory is read-only, redirect lockfile
--- (the case in the dev container's bind-mounted /workspace-util).
+-- (the case in the dev container's bind-mounted /workspace/util).
 if vim.fn.filewritable(vim.fn.stdpath("config")) ~= 2 then
     lazy_opts.lockfile = vim.fn.stdpath("data") .. "/lazy-lock.json"
 end
