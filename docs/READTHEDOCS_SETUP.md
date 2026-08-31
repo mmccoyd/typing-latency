@@ -36,7 +36,7 @@ as the RTD servers get only this repository as their input.
 
 The companion `tl-codev` development container bakes `pikchr` in
 from its own copy of the same installer,
-in that repository's `/scripts/tool_installs/pikchr.sh`,
+in that repository's `/container/scripts/tool_installs/pikchr.sh`,
 so `tl-codev` never runs the copy under `docs/scripts/`.
 
 The two copies are identical apart from their header comments.

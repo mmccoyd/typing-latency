@@ -8,10 +8,10 @@
 # this script; see docs/READTHEDOCS_SETUP.md for how it fits the RTD build.
 #
 # A structurally identical copy lives in the co-development container repo, as
-# scripts/tool_installs/pikchr.sh, which bakes pikchr into the image. Both are
-# deliberate: this repo has to build its docs without that container. Keep the
-# COMMIT and SHA256SUMS below in step with that copy; everything outside this
-# header comment is meant to stay diff-clean against it.
+# container/scripts/tool_installs/pikchr.sh, which bakes pikchr into the image.
+# Both are deliberate: this repo has to build its docs without that container.
+# Keep the COMMIT and SHA256SUMS below in step with that copy; everything
+# outside this header comment is meant to stay diff-clean against it.
 # Crucially, the ReadTheDocs build servers need `pikchr`
 # and get only this repo as input;
 # this installs `pikchr` for those servers.

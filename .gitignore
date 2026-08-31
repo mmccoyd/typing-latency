@@ -26,11 +26,5 @@ coverage.xml
 .claude/settings.local.json
 .claude/SETTINGS.local.md
 
-# Staged for removal with the co-development container.
-# Compose locals, instantiated from the .example templates that
-# moved to the tl-codev repo.
-old_docker/compose.override.yaml
-old_docker/.env
-
 # Worktrees root folder
 .worktrees/

@@ -25,8 +25,8 @@ ln -s /workspace/util/ ~/.config/nvim
 nvim
 ```
 
-This assumes `compose.override.yaml` binds `/workspace/util`
-to the host's Neovim config.
+This assumes the `tl-codev` repo's `compose.override.yaml`
+binds `/workspace/util` to the host's Neovim config.
 With the default named-volume mount the symlink resolves to an
 empty directory and Neovim falls back to stock.
 
