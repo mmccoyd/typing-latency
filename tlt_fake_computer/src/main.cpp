@@ -9,13 +9,14 @@
 // -   SPACE = LED off in dark mode—the default until the mode flag
 //     lands in phase 7.
 // -   USB enumerates as a CDC device named "tlt fake computer".
-// -   HID host, scheduler, and CDC pass-through come in later phases.
+// -   Later stages add: HID host, scheduler, and CDC pass-through.
 
 #include <Arduino.h>
-// Pulls Adafruit_TinyUSB into the link so the core's auto-instantiated
-// `SerialTinyUSB` CDC enumerates. Don't drop this include "because
-// nothing uses it"—without it the device flashes but the host sees no
-// class descriptors and never enumerates.
+// Pull Adafruit_TinyUSB into the link so the core's auto-instantiated
+// `SerialTinyUSB` CDC enumerates.
+// Don't drop this include "because nothing uses it".
+// Without it the device flashes
+// but the host sees no class descriptors and never enumerates.
 #include <Adafruit_TinyUSB.h>
 
 // Tiny 2350 on-board RGB LED. Pins are active-low.
@@ -39,7 +40,7 @@ static void ledOnly(uint8_t pin) {
 }
 
 void setup() {
-    // LED pins and off
+    // LED: off and pin config
     pinMode(kRedPin, OUTPUT);
     pinMode(kGreenPin, OUTPUT);
     pinMode(kBluePin, OUTPUT);
