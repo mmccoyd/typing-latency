@@ -33,7 +33,7 @@ Before any code, settle these in `docs/architecture.md`:
 
 Output: `docs/architecture.md`.
 
-## 2. Project skeleton and native USB device
+## 2. Project skeleton and native USB device (done)
 
 First code lands.
 

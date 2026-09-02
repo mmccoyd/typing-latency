@@ -1,15 +1,17 @@
-# Build and flash in terminal
+# How to build and flash in the terminal
 
 The firmware can be built with the VSCode PlatformIO extension,
-if firmware subproject is opened as the root project in VSCode.
+if the firmware sub project is opened as the root project in VSCode.
 You can also build in the companion `tl-codev` container, if you'd like.
 But flashing must be done from the host.
 
 ## Build in the `tl-codev` container
 
-Bootstrap earlephilhower: first time only as platform not pre-warmed in image.
+Bootstrap earlephilhower:
+The first time only as platform isn't pre-warmed in the image.
 
 ```bash
+cd tlt_fake_computer
 pio pkg install --global --platform \
     "https://github.com/maxgerhardt/platform-raspberrypi.git"
 ```
@@ -17,7 +19,7 @@ pio pkg install --global --platform \
 Build
 
 ```bash
-cd /workspace/project/tlt_fake_computer
+cd tlt_fake_computer
 pio run -e pimoroni_tiny2350
 ```
 
@@ -60,9 +62,10 @@ tio /dev/ttyACM0
 
 ## Why not flash from the container?
 
-The `tl-codev` Docker doesn't add host USB access.
-USB passthrough
-would let `pio run -t upload` work end-to-end inside the container,
-but the host-side `BOOTSEL` drag is the standard Linux dev-loop and
-doesn't need any container reconfiguration. Revisit if it gets old.
+The `tl-codev` container doesn't have access to the host USB ports
+so as to not add to the container host connection.
+The host-side `BOOTSEL` drag is the standard Linux dev-loop.
+USB passthrough would let `pio run -t upload` work end-to-end
+inside the container.
+Revisit if it gets old.
 
