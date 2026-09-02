@@ -40,7 +40,7 @@ realistic computer.
 The native-as-device, PIO-as-host arrangement was driven by
 flashing ergonomics.
 The reverse arrangement is preserved in
-`docs/using_native_for_host.md` in case it has to come back.
+`docs/deferred/native_connector_as_usb_host.md` in case it has to come back.
 
 ## How to work in this directory
 
