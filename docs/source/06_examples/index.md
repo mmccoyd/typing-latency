@@ -1,16 +1,16 @@
 # Examples
 
-Here are a few example graphs showing
+Here are a few example graphs showing:
 clean results,
 a busier machine with a cursor brightness boost mid-typing, and
 sensor movement.
-For cleaner examples and as a baseline,
+For clean examples and as a baseline,
 these use Neovim but with no plugins nor user config,
-so `neovim -u NONE scratch`.
+specifically `neovim -u NONE scratch`.
 
 <!-- vale Google.Headings = NO -->
 
-## Clean graph
+## Tidy latency
 
 <!-- vale Google.Headings = YES -->
 
@@ -18,18 +18,18 @@ Most laptop screens have a 60 Hz refresh interval as seen in the
 [basic use](../04_use/basic) walkthrough.
 But a 100 Hz refresh interval lets us illustrate two things.
 
-```{image} /_static/examples/backspace1.png
+```{image} /_static/examples/tidy.png
 :width: 600px
 :align: center
 :class: dark-light
-:alt: Graph result showing tight 28 to 38 ms range of latencies.
+:alt: Graph result showing tight 21 to 31 ms range of latencies.
 ```
 
 First, the shorter monitor refresh interval
 reduces the average latency contribution from the refresh interval to
 5 ms from 8.4 ms.
-The band that the early to arrive latencies fall in is narrower
-at 10 ms (one second divided by 100) instead of 16.7 ms.
+The band that the early to arrive latencies fall in is
+10 ms (one second divided by 100) instead of 16.7 ms.
 
 Second,
 the bottom USB queue and acknowledgment graph is less cluttered
@@ -39,8 +39,8 @@ to show where the keypress queuing and acknowledgments occur
 relative to the monitor refresh interval.
 With a 60 Hz monitor, the monitor refresh interval is 16.67 ms,
 which doesn't combine cleanly with a USB polling interval of 1 ms.
-The USB polling occurs three times in every overlaid millisecond of the
-monitor refresh intervals.
+At 60 Hz, the USB polling occurs three times
+in every overlaid millisecond of the monitor refresh intervals.
 
 With a 100 Hz monitor, the monitor refresh interval is 10.00 ms,
 so we get only one USB polling event per millisecond of the overlaid graph.
@@ -69,7 +69,7 @@ So little real time will have elapsed for much clock drift to build up.
 
 But this changes between sub intervals.
 The first and last samples of a sub interval (color) occur
-next to the first or last sample of the neighboring sub interval.
+next to the last or first sample of the neighboring sub interval.
 But one of them is near the very start of the total test run,
 and the other is near the very end of the total test run.
 
@@ -78,36 +78,60 @@ the difference between those `ack` times is the total clock drift
 between the USB and microcontroller clocks over that period.
 So that provides an easy slight underestimate of the clock drift
 over the full test run.
-Here, that's in the 100–200 microseconds range,
-not enough to affect latency result validity,
-which is measured in milliseconds.
+Here, seen around 7 ms, that drift's around 0.2 ms,
+not enough to affect the latency result validity.
 
-## Busier machine
+## Latency tail 
 
-Changing to the `backspace3` pattern, but leaving everything else the same,
-concentrates a little more work for the computer
-at the time when it's trying to display the typing.
+Expanded input processing, such as checking spelling or grammar,
+or other machine activity
+can stretch out the latency distribution.
+This is more realistic than the artificially tidy one above,
+but its extent depends on the system stack and tools being used.
 
-This pattern covers a wider typed area,
-so the deletions start further away from the sensor
-and take longer to reach it.
+Here we show a modest latency expansion from
+a normal editor configuration editing a Markdown file.
+Repeatedly making the same `backspace1` change to a line (`add#|` -> `add|`)
+doesn't vary the conditions like typing a variety of characters would.
+But the expanded software stack drags out the latency distribution,
+not just moves its center.
+
+```{image} /_static/examples/tail_from_markdown.png
+:width: 600px
+:align: center
+:class: dark-light
+:alt: Graph result showing a tail of latencies shifted to longer values.
+```
+
+## Multi-key patterns
+
+Using a multi-key pattern,
+such as `delete3` `"###▏" -> "▏"`,
+adds a latency artifact from the pattern setup, not the system.
+Multi-key patterns will give results with a less careful sensor
+placement,
+but those results likely don't measure where the first change appeared,
+the first key's latency.
+The default multi-key patterns cover a wider typed area,
+with the change starting at the beginning or the end.
+So if the sensor is placed at the center of the pattern,
+the change takes longer to reach the sensor.
 That adds some initial delay.
-The update window here is 10 ms wide, yet the latencies span 25 ms.
-So some get extra delays that others don't.
-The brightness trace sub-interval coloring of
-white to light blue to dark blue,
-helps in separating out the two sets of delay groups.
-On the brightness values,
+
+The update window here is still 10 ms wide, yet the latencies span 26 ms.
+One update get luck,
+appearing early and at the end of the normal latency range.
+From the brightness values,
 it looks as if the cursor's brightness entered into the sensor's field,
 thus raising the brightness,
 before the next keypress deleted the character under the sensor,
 thus dropping the brightness toward the final expected brightness.
 
-```{image} /_static/examples/backspace3.png
+```{image} /_static/examples/multikey_patterns.png
 :width: 600px
 :align: center
 :class: dark-light
-:alt: Graph result showing many latencies shifted to longer values.
+:alt: Graph result showing brightness rising before falling, creating longer reported latencies.
 ```
 
 ## Sensor movement
@@ -160,7 +184,7 @@ Small sensor jitter that oscillates around the established spot,
 from holding the sensor mostly but not fully steady,
 will show up as noise.
 As long as there is enough brightness separation between `A` and `B`,
-they won't significantly affect the latency results.
+such jitter won't significantly affect the latency results.
 
 If you get very low or very high latency, check the graph view for sanity.
 Bogus results are fairly obvious,
