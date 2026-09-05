@@ -1,10 +1,11 @@
 {
-  "_comment": "Project-level Harper config. Loaded by editor LSP integrations and merged into harper-ls initialization options. See docs/TOOLING_PROSE.md. Rule keys are PascalCase — harper v2.0 rejects snake_case and silently falls back to defaults.",
+  "_comment": "Project-level Harper config. Loaded by editor LSP integrations and merged into harper-ls initialization options. See docs/TOOLING_PROSE.md. Rule keys are PascalCase — harper v2 rejects snake_case and silently falls back to defaults.",
   "linters": {
     "UseTitleCase": false,
     "SentenceCapitalization": true,
     "ExpandTimeShorthands": false,
-    "ExpandMemoryShorthands": false
+    "ExpandMemoryShorthands": false,
+    "ExpandConfiguration": false
   },
   "markdown": {
     "IgnoreLinkTitle": true
