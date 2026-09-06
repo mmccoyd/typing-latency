@@ -8,8 +8,8 @@ Build
     :margin: 0
     :shadow: none
     :text-align: center
-    :img-top: /_static/parts/parts_pre.png
-    :link: /_static/parts/parts_pre.png
+    :img-top: /_static/parts/parts_pre.jpeg
+    :link: /_static/parts/parts_pre.jpeg
     :link-alt: The parts spread out before assembly: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, USB cable, wire strippers, and three spools of red, green, and black wire.
 
     Parts and tool
