@@ -44,7 +44,7 @@ Their README lists what they support.
 Though the more definitive list is the folder names in the
 [arduino-pico/variants](https://github.com/earlephilhower/arduino-pico/tree/master/variants).
 
-Then you need to find your boards
+Then you need to find your board's
 [pinout](https://en.wikipedia.org/wiki/Pinout)
 diagram and reference.
 The reference describes what each pin on your board can do and
@@ -151,7 +151,7 @@ Click "Commit changes…" in the top right and give a brief description
 of your change.
 GitHub will run a new build
 and the Actions tab should show a new workflow run in progress.
-Click on the workflow run's title link to open a run details page.
+Click the workflow run's title link to open a run details page.
 After about three minutes it should show two `.uf2` firmware files
 in the Artifacts section.
 Though you may need to refresh the page.

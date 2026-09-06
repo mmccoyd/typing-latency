@@ -94,7 +94,7 @@ Which `A` to `B` patterns work best depends on the screen contrast, cursor,
 These are some recommendations.
 
 -   With an easy on-screen situation
-    -   hash3 (or hash1)
+    -   `hash3` (or `hash1`)
         -   Good easy pattern that often works fine
 
             ```text
@@ -104,7 +104,7 @@ These are some recommendations.
             ```
 
 -   Block cursor
-    -   space3, space1
+    -   `space3`, `space1`
         -   Easy highest contrast
 
             ```text
@@ -114,7 +114,7 @@ These are some recommendations.
             ```
 
 -   Pipe or bar cursor
-    -   drag3
+    -   `drag3`
         -   Highest contrast, but more work to set up
         -   Requires adding block characters, █, to the right of the cursor.
 
@@ -124,7 +124,8 @@ These are some recommendations.
             sensor:    ^
             ```
 
-Currently, the backspace patterns are just brightness inverses of the hash patterns.
+The `backspace1` and `backspace3` patterns are just
+brightness inverses of the hash patterns.
 In the future, they will make it easier to detect that `A` has been returned to.
 That the sensor hasn't moved away from its starting position.
 But that detection isn't implemented yet.

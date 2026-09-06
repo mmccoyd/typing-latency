@@ -17,7 +17,8 @@ injecting details about typing into what we were really trying to do.
 This tester measures most of the latency between you pressing a key 
 and the change appearing on-screen.
 The tester itself has no system dependencies
-as it's an input-to-photon tester that the computer sees as just another keyboard.
+as it's an input-to-photon tester that the computer treats as just another keyboard.
+It's easy to build from $27 of parts with a $7 wire stripper.
 It doesn't resolve the latency, but accurately measures and reports it,
 which is a great first step to understanding and improving things.
 
@@ -30,28 +31,28 @@ which is a great first step to understanding and improving things.
       :shadow: none
       :text-align: left
 
-      .. image:: /_static/demo_simple/laptop_use.png
-         :target: /_static/demo_simple/laptop_use.png
+      .. image:: /_static/demo_simple/laptop_test3_pre.jpeg
+         :target: /_static/demo_simple/laptop_test3_pre.jpeg
          :alt: Typing Latency Tester sitting below a laptop screen
               with its light sensor over a line in a text
               editor on screen and the tester plugged into the
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      | Top: Optional graph utility with summary results
-      | Middle: Editor with typed latency reports
-      | Bottom: Tester that types and watches brightness
+      | Screen top: Optional graph utility with summary results
+      | Screen bottom: Editor typing in, with typed results
+      | Breadboard: Tester that types while watching screen brightness
 
    .. grid-item-card::
       :shadow: none
       :text-align: left
 
-      .. image:: /_static/demo_simple/test_4.png
-         :target: /_static/demo_simple/test_4.png
+      .. image:: /_static/demo_simple/test_2.png
+         :target: /_static/demo_simple/test_2.png
          :alt: Graphical report from the most recent test run
                 in the image on the left.
 
-      Graphical report for test four, with a few higher latencies
+      Graphical report for test two, showing some longer latencies
 
 
 .. toctree::

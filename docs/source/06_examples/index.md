@@ -5,8 +5,9 @@ clean results,
 a busier machine with a cursor brightness boost mid-typing, and
 sensor movement.
 For clean examples and as a baseline,
-these use Neovim but with no plugins nor user config,
+most of these use Neovim but with no plugins nor user config,
 specifically `neovim -u NONE scratch`.
+These are from a responsive, but not latency tuned, machine.
 
 <!-- vale Google.Headings = NO -->
 
@@ -86,14 +87,15 @@ not enough to affect the latency result validity.
 Expanded input processing, such as checking spelling or grammar,
 or other machine activity
 can stretch out the latency distribution.
-This is more realistic than the artificially tidy one above,
+This is more realistic than the carefully tidy one above,
 but its extent depends on the system stack and tools being used.
 
 Here we show a modest latency expansion from
-a normal editor configuration editing a Markdown file.
-Repeatedly making the same `backspace1` change to a line (`add#|` -> `add|`)
-doesn't vary the conditions like typing a variety of characters would.
-But the expanded software stack drags out the latency distribution,
+a normal editor configuration editing a Markdown file,
+specifically `neovim scratch.md`.
+Repeatedly making the same `backspace1` change to a line (`foo#|` → `foo|`)
+doesn't vary the conditions the way typing a variety of characters would.
+But the expanded software stack still drags out the latency distribution,
 not just moves its center.
 
 ```{image} /_static/examples/tail_from_markdown.png
@@ -163,9 +165,8 @@ spread of the latency range while that extra process was running.
 If some typing is randomly delayed, but others aren't,
 we should get a decent spread of the latencies both with and without
 the extra delay.
-If it matters,
-the display coloring by sub interval helps to tease out which results belong in
-which set.
+The brightness trace coloring by sub interval
+helps to tease out which results belong in which set.
 
 ```{image} /_static/examples/moved_sensor.png
 :width: 600px

@@ -17,7 +17,7 @@ quote> ' >> typing_latency_log
 
 ## If graphing: Install graph utility
 
-The simplest way to install the graph utility
+A simple way to install the graph utility
 is with the popular Python package and project manager
 [`uv`](https://docs.astral.sh/uv/), which also fetches a matching
 Python interpreter if you don't have that.
@@ -54,11 +54,12 @@ isn't on PATH yet. Use `uv tool dir --bin` to see where it is. Running
 add to your shell's startup file.
 ```
 
-The rest of this page writes commands as `tlt-graph ...`, for an installed
-`tlt-graph`.
-If you'd rather not install, substitute
+The rest of this page writes commands as `tlt-graph ...`, to use
+the utility as an installed `uv` tool.
+If you'd rather not install the graphing utility, yet still use it,
+substitute\
 `uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph ...`
-everywhere you see it.
+everywhere you see `tlt-graph ...`.
 
 ## Set up test
 
@@ -184,7 +185,7 @@ text...▏   bar cursor   <- Sensor goes on this line,
 You want the light sensor to be over the part of the line
 that changes the most in the `A` to `B` transition.
 
-```{image} /_static/demo_simple/laptop_use.png
+```{image} /_static/demo_simple/laptop_test1_pre.jpeg
 :width: 500px
 :align: center
 :class: dark-light
@@ -288,7 +289,7 @@ It shows the minimum, median, and maximum latencies,
 and a latency histogram with ten millisecond wide bins,
 using 9 for many in a bin, 1 few, and _ almost none.
 
-```{literalinclude} /_static/demo_simple/editor_5_post.txt
+```{literalinclude} /_static/demo_simple/editor_t1_post.txt
 :class: editor-block
 :language: text
 :start-at: In
@@ -323,7 +324,13 @@ until a later monitor refresh interval.
 In this case, caused by waving the mouse around in the editor window
 during the last few `AB` transitions.
 
-```{image} /_static/demo_simple/test_4.png
+```{literalinclude} /_static/demo_simple/editor_t2_post.txt
+:class: editor-block
+:language: text
+:start-at: In
+```
+
+```{image} /_static/demo_simple/test_2.png
 :width: 500px
 :align: center
 :class: dark-light

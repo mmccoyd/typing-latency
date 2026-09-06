@@ -19,7 +19,7 @@ Tape can be used for this, but the heat shrink is tidier.
 <!-- vale Google.Colons = NO -->
 
 **1/4"**: The 1/4" tubing does the main work of narrowing where the
-sensor sees light from.
+sensor measures light from.
 
 Cut a length of 1/4" heat shrink tubing so it extends about
 1 cm past the main body of the light sensor at each end.

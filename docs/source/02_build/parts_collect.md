@@ -1,7 +1,7 @@
 # Collect parts
 
 
-```{image} /_static/parts/parts_pre.png
+```{image} /_static/parts/parts_pre.jpeg
 :width: 500px
 :align: center
 :class: dark-light
@@ -35,22 +35,22 @@ The core parts
 
 | Part              | Type                           | Num | Cost | Shop                    |
 | ---               | ---                            | ---:| ---: | ---                     |
-| Light shield      | Heat shrink 1/4" (optionally also 3/16", 3/32") |   1 |  \$5 | [Adafruit: pack][Adafruit: heat shrink] |
+| Light shield      | Heat shrink 1/4" <br>(optionally also 3/16", 3/32")<br>or some tape |   1 | \$0–\$5 | [Adafruit: pack][Adafruit: heat shrink] |
 | Light sensor      | Phototransistor                |   1 |  \$1 | [Adafruit: sensor HW5P-1]       |
 | Resistor          | 47 kΩ                          |   1 |  \$1 | [Adafruit][Adafruit: resistor] |
-| Microcontroller   | Pimoroni Tiny 2350             |   1 | \$11 | [Adafruit][Adafruit: Tiny 2350], [Pimoroni][Pimoroni Tiny 2350], [PiShop]|
-|                   |                                |     | \$18 | Total pretax and ship  |
-| USB data cable    | To the computer                | 1 |  |  |
+| Microcontroller   | Pimoroni Tiny 2350             |   1 | \$11 | Pre-soldered: [Pimoroni][Pimoroni Tiny 2350], [PiShop]<br> Requires soldering: [Adafruit][Adafruit: Tiny 2350] |
+|                   |                                |     | \$13–\$18 | Total before tax and ship  |
+| USB data cable    | To the computer                | 1 | -  | - |
 
 The wiring for a no-solder setup
 
 | Part             | Type                              | Num | Cost | Adafruit                  |
 | ---              | ---                               | ---:| ----: | ---                    |
-| Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2-\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
+| Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2–\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
 | Breadboard       | 1/4 size                          |   1 |  \$4 | [tiny breadboard][Adafruit: breadboard tiny] |
-| Buttons          | Tactile breadboard friendly       |   3 |  \$5 | [pack 20x][Adafruit: buttons] |
-| Solid wire       | 22 AWG (black, red, and green)    | 1-3 |  \$3-\$9 | [black][Adafruit: wire black], [red][Adafruit: wire red], and [green][Adafruit: wire green]|
-|                  |                                   |     | \$14-\$28 | Total pretax and ship  |
+| Buttons          | Tactile breadboard friendly       |   3 |  \$5 | [pack 20x][Adafruit: buttons]<br> (or DigiKey 3/$1)|
+| Solid wire       | 22 AWG (black, red, and green)    | 1–3 |  \$3–\$9 | [black][Adafruit: wire black], [red][Adafruit: wire red], and [green][Adafruit: wire green]|
+|                  |                                   |     | \$14–\$28 | Total before tax and ship  |
 
 [Adafruit: sensor HW5P-1]:https://www.adafruit.com/product/2831
 [Adafruit: heat shrink]: https://www.adafruit.com/product/344
@@ -74,7 +74,7 @@ Wire strippers are recommended.
 
 | Tool              | Cost | Adafruit                   |
 | ---               | ---: | ---                    |
-| Wire strippers    | \$7-\$18 | [basic][Adafruit basic strippers] or [pro][Adafruit wirestrippers]  |
+| Wire strippers    | \$7–\$18 | [basic][Adafruit basic strippers] or [pro][Adafruit wirestrippers]  |
 
 [Adafruit basic strippers]: https://www.adafruit.com/product/147
 [Adafruit wirestrippers]: https://www.adafruit.com/product/527

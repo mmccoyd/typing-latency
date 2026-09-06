@@ -35,8 +35,10 @@ the detailed results.
 
 There are two broad phases, labeled in the diagram and outlined below it.
 
--   Type: The tester sends the keypress, and the computer processes it, shown in red.
--   Measure: The tester sees the brightness change and reports the latency, shown in blue.
+-   Type: The tester sends the keypress, and the computer processes it,
+    shown in red.
+-   Measure: The tester detects the brightness change and reports the latency,
+    shown in blue.
 
 
 ```{pikchr} 01_intro/system_arch/system_overview.pikchr
@@ -51,23 +53,24 @@ Type
 
 1. You press the Test button. (The tester does stuff that we're omitting.)
 
-2. The tester records the time from its clock and
+2. The tester records the time on the microcontroller's clock and
 adds a keypress for '#' (shift '3'),
 the input,
 to its outgoing USB queue.
 
-3. Every 1,000th of a second (every millisecond),
+3. Every 1,000th of a second (every millisecond)
 the computer's USB subsystem
 checks with the keyboard (the tester)
-to see what keys are currently pressed.
-The computer sees the pressed '#'
+to learn what keys are held down.
+The computer is sent the '#' as down (pressed),
 and acknowledges to the keyboard that the
-computer has retrieved that pressed state.
+computer has retrieved that down state.
+The cadence is from the host USB controller's frame timer.
 
 4. The tester starts recording the brightness values from its sensor,
-with time stamps,
+with time stamps, from the microcontroller's clock,
 as it now knows that the computer has the pressed key.
-It keeps recording until it sees the brightness that indicates
+It keeps recording until it detects the brightness that shows
 that the typing has reached the display.
 
 5. The computer's operating system gets the keypress state,
@@ -79,14 +82,15 @@ picture.
 7. The graphics card does stuff.
 
 8. Every 100th of a second (every 10 milliseconds),
-an update goes to the display.
+an update goes to the display,
+based on the host's GPU clock.
 
 9. The display does stuff and changes the hardware panel's brightness.
 
 Measure and report
 
-10. The tester's light sensor
-sees the changing brightness of the display's photons.
+10. The change in display brightness changes the voltage
+    of the light sensor circuit.
 
 11. The tester decides that 
     the expected brightness change has reached the display.
@@ -135,7 +139,7 @@ A bit of what was left out:
     and sends one final report.
     The diagram shows results from a prior test with five repetitions
     of the test sequence
-    to illustrate reporting min, median, and max latencies
+    to illustrate reporting minimum, median, and maximum latencies
     and showing brightness traces for each repetition.
 -   *Display update*:
     The "every 10 milliseconds" is for a 100 Hz display.

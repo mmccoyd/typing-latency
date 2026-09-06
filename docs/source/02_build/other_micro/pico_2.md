@@ -9,7 +9,7 @@
 
 The [Raspberry Pi Pico 2] is a larger board
 with a micro-USB connector.
-Its buck-boost switching power supply (RT6150B-33GQW)
+Its buck-boost switching power supply (`RT6150B-33GQW`)
 is more efficient, but creates more signal noise.
 
 For embedded development,
@@ -48,7 +48,7 @@ Pre-soldered:
 
 If getting a board that you need to solder on the headers
 yourself,
-you typically need to order two 1x20 headers as well.
+you typically need to order two `1x20` headers as well.
 
 [Raspberry Pi Pico 2]: https://www.raspberrypi.com/products/raspberry-pi-pico-2/
 [Pi Pico docs]:

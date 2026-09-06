@@ -151,7 +151,7 @@ and how that's organized within the app.
 
 ## Input to photon
 
-How fast various graphics cards and displays are is a heavy
+The speed of various graphics cards and displays is a heavy
 focus of the gaming community, and can be intricate.
 We just point to some entry points.
 Most of the efforts measure click-to-photon latency
@@ -163,7 +163,7 @@ a 60 Hz display updates every 16.7 ms, so it adds on average
 8.3 ms before adding the physical panel change time.
 A 100 Hz display, now common for office use,
 updates every 10 ms, so its update interval adds 5 ms on average.
-A gaming 240 Hz display update interval adds 2.1 ms on average.
+A 240 Hz display update interval adds 2.1 ms on average.
 
 In terms of the total typing system latency:
 a low-latency keyboard isn't that expensive or complex,
@@ -175,9 +175,7 @@ NVIDIA Latency and Display Analysis Tool
 https://developer.nvidia.com/nvidia-latency-display-analysis-tool
 ))
 and an open source similar
-[Open-Source-LDAT](
-https://github.com/S4N-T0S/Open-Source-LDAT
-).
+[Open-Source-LDAT](https://github.com/S4N-T0S/Open-Source-LDAT).
 Both put a light sensor over the display,
 trigger a mouse click, and use a microcontroller to detect
 when the sensor sees an in-game light change.
@@ -212,8 +210,7 @@ How much does latency matter?
 
 One result that reductions down to 1 millisecond matter
 comes from
-[Albert Ng and Paul Dietz at Microsoft Research](
-https://www.youtube.com/watch?v=vOvQCPLkPt4).
+[Albert Ng and Paul Dietz at Microsoft Research](https://www.youtube.com/watch?v=vOvQCPLkPt4).
 Their 2012 experimental
 looked at what the experience of using a finger based
 tablet is like as the delay
@@ -230,8 +227,8 @@ the ink is coming from the tip of your
 finger, and it's perceptually very, very
 different."
 
-Pavel Fatin's ["Typing with pleasure"
-    ](https://pavelfatin.com/typing-with-pleasure/)
+Pavel Fatin's
+["Typing with pleasure"](https://pavelfatin.com/typing-with-pleasure/)
 walks through how latency interacts with human perception
 and skill use and points to further resources.
 

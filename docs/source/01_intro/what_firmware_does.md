@@ -11,8 +11,8 @@ The tester microcontroller firmware, when built from our source:
 -   **Never types Enter/Return or Tab**:
     These are avoided as they could submit a text field or command,
     or change where the typing focus is.
-    Specifically, the three Enter/Return variants (0x28, 0x58, and 0x9E)
-    and Tab (0x2B).
+    Specifically, the three Enter/Return variants and Tab
+    (`0x28`, `0x58`, `0x9E`, and `0x2B`).
     The patterns and messages we type don't include those keys.
     Additionally, the methods that all typing is sent through
     (`tlt_firmware/lib/tlt_device/src/board/board.cpp` `TypeFromAscii()`
@@ -21,7 +21,7 @@ The tester microcontroller firmware, when built from our source:
     requests that would type those banned keys.
     Both the lack of them in the prebuilt patterns and the send-guards
     can be checked easily in the source.
-    But, it would be much harder to formally verify that nothing in the code,
+    But, it would be harder to formally verify that nothing in the code,
     or libraries used,
     sends any of those keys' byte patterns over the wire.
 -   **Registers as a keyboard**:
@@ -80,9 +80,9 @@ The tester microcontroller firmware, when built from our source:
     found.
 -   **Sends program execution status over a hardware serial port**:
     For program debugging, the firmware creates a second serial port
-    using two hardware pins on the microcontroller, those for UART0.
+    using two hardware pins on the microcontroller, those for `UART0`.
     To get the signal from those, you need to connect wires to the pins
-    for that UART0, it's not sent over the USB connection.
+    for that `UART0`, it's not sent over the USB connection.
     On startup, it sends a short banner and a "hardware metrics" report on
     that port: device-side numbers such as board name, free memory, clock
     rate, and timing benchmarks.

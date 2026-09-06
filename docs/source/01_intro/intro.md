@@ -19,7 +19,7 @@ You then know the action worked.
 Your brain can move on.
 If the feedback loop works well,
 the typing can become and stay automatic.
-If the key reaching the screen takes too long or too variable a delay,
+But if the key reaching the screen takes too long or too variable a delay,
 it's much harder for typing to become and stay an automatic subtask.
 
 If you're worried your keyboard isn't acting properly

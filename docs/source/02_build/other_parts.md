@@ -23,7 +23,7 @@ though it does add a small amount to the latency.
 The faster photodiodes are much faster than needed.
 
 For the light shield,
-heat shrink tubing is the tidiest way to limit the area the sensor sees,
+heat shrink tubing is the tidiest way to limit the area the sensor measures,
     but some tape also works.
 You need the size of tubing that shrinks nicely over your sensor.
 Smaller sizes that shrink nicely over the sensor leads or over

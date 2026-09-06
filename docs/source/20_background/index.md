@@ -29,10 +29,10 @@ to make this easier to read.
 
 Reading by polling interval, in this visualization:
 
--   1: Shift and "i" are down.
--   2: "_ran" are down in that order, everything else is released.
+-   1: Shift and `i` are down.
+-   2: `_ran` are down in that order, everything else is released.
 -   3: Everything is released. (Nothing new as we need to repeat '_' next.)
--   4: "_web" are down in that order, everything else is released.
+-   4: `_web` are down in that order, everything else is released.
 -   5: Everything is released.
 
 That's the fastest way to type this using this protocol.
@@ -49,9 +49,9 @@ and press and release of a key being in separate polling intervals.
 
 ## Real human typing
 
-Typing some semantically meaningful string, like `bool foo== 'a'`,
+Typing a semantically meaningful string, like `bool foo== 'a'`,
 could take up to two polling intervals per character.
-And that would be a more accurate way to present it to the
+And that's a more accurate way to present it to the
 host computer and any editor software we're typing in.
 
 Humans have occasional overlap of pressing some new keys
