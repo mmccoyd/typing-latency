@@ -1,42 +1,68 @@
 # Fake computer for testing
 
-This creates a fake computer and display using an RP2350 and LED.
+This creates a fake computer and display using an RP2350 and LED
+as a reliably timed "computer" to validate the tester's accuracy.
 Typing '#' or backspace changes the microcontroller LED brightness.
+Status: It's just started, with only a few phases built.
 
-It allows hardware checks for delays in the brightness sensing circuit
-and confirmation of the final latency results.
+The microcontroller-based "computer" allows checking for
+delays in the brightness sensing circuit
+and confirming the final latency results.
 The time for an onboard LED brightness to ramp up or down is very brief.
 So any measured slowness to the brightness increase or decrease,
 once a change starts, is from the sensing circuit.
 
-The fake connects as a USB host to the Typing Latency Tester,
-which is pretending to be an HID keyboard,
-and as a USB device to a real computer,
-where tester results are forwarded for analysis.
+## Terms
 
-The host port provided to the tester
+Physical hardware
+
+-   `native-connector`: USB connector on the Pimoroni Tiny 2350,
+    that the Tiny solders to the RP2350 silicon's native USB pins.
+-   `PIO-connector`: USB connector on the breadboard,
+    that the fake creates a PIO-based USB on.
+
+USB role
+
+-   `host port`: Fake's connection as a USB:host, to the tester.
+-   `device port`: Fake's connection as a USB:device, to the real computer.
+
+## Overview
+
+The fake connects as a USB:host to the Typing Latency Tester,
+so the tester can type on the fake,
+and as a USB:device to a real computer,
+so the fake can forward the tester's results.
+
+The fake is implemented with a Pimoroni Tiny 2350
+wired on a breadboard to a PIO-connector for the USB:host.
+
+The native-connector is used for the USB:device, to the real computer,
+as doing otherwise complicates flashing the fake board's firmware.
+The PIO-connector is used for the USB:host, to the tester,
+which should have low HID volume.
+
+The USB:host provided to the tester
 is a Full-Speed USB with 1 kHz polling,
 as that's expected for low latency typing
 and is what the tester tries to use.
 
-PIO is used for the USB host port as the HID volume should be low.
-This leaves the native USB as the device port,
-which simplifies flashing the fake board's firmware.
-
-The fake is implemented with a Pimoroni Tiny 2350
-wired on a breadboard to a USB connector for the host port.
-
 For simplicity,
 while processing existing host port data or waiting to update its LED,
-the fake can pause its host port HID and CDC polling for additional data.
+the fake can pause its USB:host HID and CDC polling for additional data.
 
 ## LED
 
 To allow testing with increasing or decreasing brightness,
 the fake has a dark mode and a light mode.
-For each, there is a `SPACE` and a `CHAR` color.
+
+The fake's job is to manage what's under the tester's sensor, the LED.
+On a real computer, under the sensor is a bit of screen text.
+For simplicity all we care about is if that bit of text
+is empty `SPACE` or has something `CHAR`.
+
 `SPACE` is the normal "no character has been typed" state.
 `CHAR` is the "a character has been typed" state.
+For each, there is a `SPACE` and a `CHAR` color.
 
 Dark mode has:
 
