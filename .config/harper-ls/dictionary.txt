@@ -27,6 +27,7 @@ GP9
 Graphviz
 HW5P
 Hipp
+IO
 JRE
 JST
 Kernighan
@@ -62,6 +63,7 @@ Qwiic
 RO
 RP2040
 RP2350
+RP2350's
 RW
 SAMD21
 SAMD51
@@ -81,6 +83,7 @@ Teensy
 Teensy's
 TikZ
 TinyUSB
+UF2
 UID
 UML
 VBUS

@@ -181,6 +181,6 @@ uv run --group dev pytest tlt_protocol/tests/
 
 `test_capture.py` reads `/workspace/notes/tlt_protocol/captures/`
 by default; set `TLT_CAPTURES_DIR=/some/other/path` to override,
-or omit the dir entirely and the module skips cleanly.
+or omit the directory entirely and the module skips cleanly.
 
 Both modules pass against the current captures.

@@ -42,12 +42,12 @@ From the container shell:
 
 ```bash
 cd tlt_firmware
-pio run -e pimoroni_tiny2040
+pio run -e pimoroni_tiny2350
 ```
 
 Env names live in `platformio.ini`. The first build for a given
 environment downloads the platform, toolchain, framework, and libraries
-into `~/.platformio/` (around 1.9 GB for the RP2040 toolchain).
+into `~/.platformio/` (around 1.9 GB for the RP2350 toolchain).
 Subsequent builds are incremental. A clean first build of
 `pimoroni_tiny2040` takes roughly two minutes; incremental builds
 are seconds.
@@ -92,7 +92,7 @@ Two options, depending on what's on the host.
 
 ```bash
 cd <host repo>/tlt_firmware
-pio run -e pimoroni_tiny2040 --target upload
+pio run -e pimoroni_tiny2350 --target upload
 ```
 
 Host PlatformIO reuses the container's `.pio/build/` artifacts. If
