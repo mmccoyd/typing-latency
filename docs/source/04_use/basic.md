@@ -187,10 +187,14 @@ You want the light sensor to be over the part of the line
 that changes the most in the `A` to `B` transition.
 
 ```{image} /_static/demo_simple/laptop_test1_pre.jpeg
-:width: 500px
-:align: center
-:class: dark-light
-:alt: The tester is plugged into USB with the light sensor covering the text cursor in the text editor.
+---
+width: 500px
+align: center
+class: dark-light
+alt: >-
+  The tester is plugged into USB with the light sensor covering the text
+  cursor in the text editor.
+---
 ```
 
 
@@ -207,9 +211,14 @@ moves back to the left.
 
 
 ```{pikchr}
-:class: pikchr-three-line
-:align: left
-:alt: Three lines of Pre, A, and B text lines with a common sensor circle along them. The sensor circle is just the size to cover the A to B difference. The lines are: "Pre ...▏", "A   ...#▏", and "B   ...▏".
+---
+class: pikchr-three-line
+align: left
+alt: >-
+  Three lines of Pre, A, and B text lines with a common sensor circle
+  along them. The sensor circle is just the size to cover the A to B
+  difference. The lines are: "Pre ...▏", "A   ...#▏", and "B   ...▏".
+---
 
 T1a: text "Pre ...▏" ljust mono
 circle radius 0.05 at T1a.c + (0.52, 0.00) thin   # sensor outer body
@@ -233,9 +242,14 @@ Its disadvantage is that the brightness vs. time graph is much busier,
 with the multiple `#` press and releases percolating through the system.
 
 ```{pikchr}
-:class: pikchr-three-line
-:align: left
-:alt: Three lines of Pre, A, and B text lines with a common sensor circle along them. The A and B lines are very different around the sensor. The lines are: "Pre ...▏", "A   .▏", and "B   . ###▏".
+---
+class: pikchr-three-line
+align: left
+alt: >-
+  Three lines of Pre, A, and B text lines with a common sensor circle
+  along them. The A and B lines are very different around the sensor. The
+  lines are: "Pre ...▏", "A   .▏", and "B   . ###▏".
+---
 
 T1a: text "Pre ...▏" ljust mono
 circle radius 0.05 at T1a.c + (0.52, 0.00) thin   # sensor outer body
@@ -258,6 +272,8 @@ Press the main button on the tester.
 The tester repeatedly types the few keystrokes it needs
 to make and then reverse its AB change
 around the starting cursor position on that line.
+Typically, the patterns contain only '#', space, backspace,
+and motion of the cursor itself.
 It first leaves a long delay between the pattern's `A` and `B` parts
 to judge what brightness it should expect from each.
 Then it alternates between the `A` and `B` parts more rapidly.
@@ -275,8 +291,6 @@ see <project:../01_intro/how_we_measure.md>.
 
 If the microcontroller can't distinguish between the initial brightness
 of parts `A` and `B`, it prints that and stops the test.
-Typically, the patterns contain only '#', space, backspace,
-and motion of the cursor itself.
 
 To stop the test early, press reset on the microcontroller or unplug it
 from the computer.
@@ -304,11 +318,27 @@ weren't thrown off by sensor movement or too bright an
 environment.
 Use your system's image viewer or file manager to view the graph.
 
-```{image} /_static/demo_simple/test_1.png
-:width: 500px
-:align: center
-:class: dark-light
-:alt: Two graphs: The top, titled "Typing latency", plots the millisecond latency of each A to B transition. The bottom, titled "Brightness vs time after typing", plots each of those transitions by millisecond. Machine and test details are shown below the bottom graph. The latencies shown match the quick typed results above.
+```{include} /01_intro/_graph_structure.md
+```
+
+
+```{figure} /_static/demo_simple/test_1.png
+---
+width: 500px
+align: center
+name: fig-basic-quiet
+class: dark-light
+alt: >-
+  The histogram is one cluster, labeled 23, 32, and 40 milliseconds for
+  the minimum, median, and maximum. The brightness traces fall as a single
+  group between about 23 and 40 milliseconds. The bottom panel spreads the
+  presses across a 17 millisecond interval.
+---
+
+A quiet machine with a 60 Hz screen:
+latencies run from 23 to 40 ms,
+a 17 ms range matching the 60 Hz refresh interval's width,
+and the brightness traces fall as one group.
 ```
 
 The raw data is stored in [`latest.json`](/_static/demo_simple/test_1.json)
@@ -331,10 +361,22 @@ during the last few `AB` transitions.
 :start-at: In
 ```
 
-```{image} /_static/demo_simple/test_2.png
-:width: 500px
-:align: center
-:class: dark-light
-:alt: Two graphs: The top, titled "Typing latency", plots the millisecond latency of each A to B transition. The bottom, titled "Brightness vs time after typing", plots each of those transitions by millisecond. Machine and test details are shown below the bottom graph. The latencies shown match the quick typed results above.
+```{figure} /_static/demo_simple/test_2.png
+---
+width: 500px
+align: center
+name: fig-basic-busy
+class: dark-light
+alt: >-
+  The histogram runs from 24 to 51 milliseconds, labeled 24, 33, and 51
+  for the minimum, median, and maximum, with a gap before two bars past
+  45. Most brightness traces fall between about 25 and 40 milliseconds,
+  with a few falling late, near 45 to 50.
+---
+
+The same setup as {numref}`Fig. %s <fig-basic-quiet>`,
+but with the mouse moved during the last few transitions:
+the median holds near 33 ms,
+while the slowest transitions stretch to 51 ms.
 ```
 

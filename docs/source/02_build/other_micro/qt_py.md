@@ -5,10 +5,21 @@
 <!-- vale Google.Headings = YES -->
 
 ```{image} /_static/building/qt_py_2040.jpeg
-:class: dark-light
-:width: 300px
-:align: center
-:alt: The breadboard fully wired.
+---
+class: dark-light
+width: 300px
+align: center
+alt: >-
+  The Adafruit QT Py RP2040 sits across the center channel of a
+  quarter-size breadboard, USB connector at the top, with three buttons
+  down the right side. The analog wires run in the outer two columns on
+  the left and the outer column on the right, to one row above the
+  resistor. The power wire runs from inside the buttons on the right
+  across to above the resistor on the left. The ground wires run from
+  outside the buttons at the top to inside them at the resistor. The
+  resistor lies five rows below the board pins, spanning from the left
+  side to the right.
+---
 ```
 
 The QT Py RP2040 has the same pin layout as the XIAO
@@ -38,11 +49,11 @@ though the internal 2040 pins used differ.
 -   Left:
     -   Analog A2: 3rd pin down, sensor return lead (short)
 -   Right:
-    -   Ground: 2nd pin down
+    -   Ground GND: 2nd pin down
     -   Power 3V: 3rd pin down, sensor power lead (long)
-    -   Button @ MO: 4th pin down, Third button
-    -   Button @ MI: 5th pin down, Main button
-    -   Button @ SCK: 6th pin down, Second button
+    -   Button MO: 4th pin down, Third button
+    -   Button MI: 5th pin down, Main button
+    -   Button SCK: 6th pin down, Second button
 
 ## Shops
 

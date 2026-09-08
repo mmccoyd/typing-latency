@@ -9,8 +9,9 @@ Build
     :shadow: none
     :text-align: center
     :img-top: /_static/parts/parts_pre.jpeg
-    :link: /_static/parts/parts_pre.jpeg
-    :link-alt: The parts spread out before assembly: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microprocessor, buttons, USB cable, wire strippers, and three spools of red, green, and black wire.
+    :link: ../_static/parts/parts_pre.jpeg
+    :img-alt: The parts spread out before assembly: light sensor, shrink tubing, two jumper wires, resistor, breadboard, microcontroller, buttons, USB cable, wire strippers, and three spools of red, green, and black wire.
+    :link-alt: Full-size photo of the parts
 
     Parts and tool
 
@@ -19,8 +20,9 @@ Build
     :shadow: none
     :text-align: center
     :img-top: /_static/building/tiny_2350_with_usb.jpeg
-    :link: /_static/building/tiny_2350_with_usb.jpeg
-    :link-alt: The assembled tester with sensor and USB wires.
+    :link: ../_static/building/tiny_2350_with_usb.jpeg
+    :img-alt: The assembled tester with sensor and USB wires.
+    :link-alt: Full-size photo of the assembled tester
 
     Tester
 

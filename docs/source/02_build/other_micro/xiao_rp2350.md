@@ -5,10 +5,21 @@
 <!-- vale Google.Headings = YES -->
 
 ```{image} /_static/building/xiao_2040_wired.jpeg
-:class: dark-light
-:width: 300px
-:align: center
-:alt: The breadboard fully wired.
+---
+class: dark-light
+width: 300px
+align: center
+alt: >-
+  The Seeed Studio XIAO RP2040 sits across the center channel of a
+  quarter-size breadboard, USB connector at the top, with three buttons
+  down the right side. The analog wires run in the outer two columns on
+  the left and the outer column on the right, to one row above the
+  resistor. The power wire runs from inside the buttons on the right
+  across to above the resistor on the left. The ground wires run from
+  outside the buttons at the top to inside them at the resistor. The
+  resistor lies five rows below the board pins, spanning from the left
+  side to the right.
+---
 ```
 
 The Seeed Studio XIAO boards are tiny and low cost.
@@ -44,21 +55,19 @@ one row of breadboard pins
 left unused just under the USB connector.
 That will give an easier experience for plugging and unplugging
 the USB cable.
-
-With the USB port pointing up and away from you,
-leave three columns free to the right of the microcontroller
-and two columns free to its left.
+Leave two columns free to the left of the microcontroller
+and three columns free to its right.
 
 <!-- vale Google.Ordinal = NO -->
 
 -   Left:
-    -   Analog A2 at D2: 3rd pin down, sensor return lead (short)
+    -   Analog A2 at D2: 3rd pin down, Sensor return lead (short)
 -   Right:
     -   Ground: 2nd pin down
-    -   Power 3V: 3rd pin down, sensor power lead (long)
-    -   D10: 4th pin down, Third button
-    -   D9: 5th pin down, Main button
-    -   D8: 6th pin down, Second button
+    -   Power 3V: 3rd pin down, Sensor power lead (long)
+    -   Button D10: 4th pin down, Third button
+    -   Button D9: 5th pin down, Main button
+    -   Button D8: 6th pin down, Second button
 
 ## Shops
 

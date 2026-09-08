@@ -9,6 +9,11 @@ most of these use Neovim but with neither plugins nor user config,
 specifically `nvim -u NONE scratch`.
 These are from a responsive, but not latency-tuned, machine.
 
+All the graphs have the same structure:
+
+```{include} /01_intro/_graph_structure.md
+```
+
 <!-- vale Google.Headings = NO -->
 
 ## Tidy latency
@@ -19,11 +24,24 @@ Most laptop screens have a 60 Hz refresh interval as seen in the
 [basic use](../04_use/basic) walkthrough.
 But a 100 Hz refresh interval lets us illustrate two things.
 
-```{image} /_static/examples/tidy.png
-:width: 600px
-:align: center
-:class: dark-light
-:alt: Graph result showing tight 21 to 31 ms range of latencies.
+```{figure} /_static/examples/tidy.png
+---
+width: 600px
+align: center
+name: fig-tidy
+class: dark-light
+alt: >-
+  Latencies form one tight cluster, labeled 21, 25, and 31 milliseconds
+  for the minimum, median, and maximum. The brightness traces fall
+  together between about 21 and 31 milliseconds. In the bottom panel the
+  presses spread evenly across the 10 millisecond interval, with adjacent
+  press plots sharing a single ack plot.
+---
+
+With a 100 Hz screen, the minimal latency span is tighter, at 10 ms.
+The ack graph is also tidier,
+with only one USB poll plot per millisecond of the overlaid refresh intervals,
+except where the clock drift shows.
 ```
 
 First, the shorter monitor refresh interval
@@ -103,11 +121,22 @@ doesn't vary the conditions the way typing a variety of characters would.
 But the expanded software stack still drags out the latency distribution,
 not just moves its center.
 
-```{image} /_static/examples/tail_from_markdown.png
-:width: 600px
-:align: center
-:class: dark-light
-:alt: Graph result showing a tail of latencies shifted to longer values.
+```{figure} /_static/examples/tail_from_markdown.png
+---
+width: 600px
+align: center
+name: fig-tail
+class: dark-light
+alt: >-
+  The histogram peaks near 29 milliseconds, labeled 21, 29, and 47 for the
+  minimum, median, and maximum, with a thin tail of bars past 40. Most
+  brightness traces fall between about 21 and 37 milliseconds, with two
+  stragglers falling near 44 and 47.
+---
+
+With a full editor configuration editing a Markdown file,
+most latencies still bunch between 21 and 31 ms,
+but a latency tail stretches to 47 ms.
 ```
 
 ## Multi-key patterns
@@ -125,7 +154,7 @@ So if the sensor is placed at the center of the pattern,
 the change takes longer to reach the sensor.
 That adds some initial delay.
 
-The update window here is still 10 ms wide, yet the latencies span 26 ms.
+The update window here is still 10 ms wide, yet the latencies span 23 ms.
 One update got lucky,
 appearing early and at the end of the normal latency range.
 From the brightness values,
@@ -134,11 +163,24 @@ thus raising the brightness,
 before the next keypress deleted the character under the sensor,
 thus dropping the brightness toward the final expected brightness.
 
-```{image} /_static/examples/multikey_patterns.png
-:width: 600px
-:align: center
-:class: dark-light
-:alt: Graph result showing brightness rising before falling, creating longer reported latencies.
+```{figure} /_static/examples/multikey_patterns.png
+---
+width: 600px
+align: center
+name: fig-multikey
+class: dark-light
+alt: >-
+  The histogram has one isolated bar at 29 milliseconds and a cluster from
+  about 44 to 52, labeled 29, 47, and 52 for the minimum, median, and
+  maximum. In the middle panel the brightness first rises from about 33 to
+  41 before falling to about 12, except for one trace that falls straight
+  down without rising.
+---
+
+The `backspace3` pattern first brightens the sensor area before darkening it,
+putting most of the measured latencies between 44 and 52 ms.
+One transition skipped the rise and reports a truer 29 ms,
+near the slow end of the single-key latencies of {numref}`Fig. %s <fig-tidy>`.
 ```
 
 ## Sensor movement
@@ -173,11 +215,23 @@ the extra delay.
 The brightness trace coloring by sub-interval
 helps to tease out which results belong in which set.
 
-```{image} /_static/examples/moved_sensor.png
-:width: 600px
-:align: center
-:class: dark-light
-:alt: Graph result showing starting brightness shifting toward and past B goal line.
+```{figure} /_static/examples/moved_sensor.png
+---
+width: 600px
+align: center
+name: fig-moved-sensor
+class: dark-light
+alt: >-
+  The histogram has an isolated bar at 2 milliseconds and a cluster from
+  about 20 to 30, labeled 2, 23, and 29 for the minimum, median, and
+  maximum. In the middle panel the traces no longer share a starting
+  brightness: successive ones begin lower, from about 27 down toward the B
+  goal line at 15, and the lowest start near 10, already below it.
+---
+
+As the sensor drifts off the typed area, each transition starts dimmer.
+For any transition starting below the `B` goal line,
+the tester counts the change as already seen and reports a false 2 ms.
 ```
 
 Sensor movement could also cause the expected `B` brightness to never be seen.

@@ -132,23 +132,25 @@ timed to not interfere with the latency measurement.
 An optional detailed graph can be created from the serial data.
 The graphing utility also logs the serial port data to disk.
 
--   The top summary shows each AB latency with labels for the minimum,
-    median, and maximum latency.
--   The middle plots
-    the pretest `A` and `B` brightness values and ranges,
-    the brightness and median absolute deviation
-    of each AB transition vs. time, and
-    the `B` goal line.
--   The bottom shows the queue and acknowledgment times of the
-    first keypresses within the refresh interval.
-    The press times are colored in three shades of blue that match
-    corresponding brightness lines in the middle graph.
+```{include} _graph_structure.md
+```
 
-```{image} /_static/demo_simple/test_2.png
-:width: 600px
-:align: center
-:class: dark-light
-:alt: Two graphs: The top, titled "Typing latency", plots the millisecond latency of each `A` to `B` transition. The bottom, titled "Brightness vs time after device queues keypress", plots the brightness vs. millisecond of each of those transitions. Machine and test details are shown below the bottom graph. The latencies shown match the quick typed results below.
+```{figure} /_static/demo_simple/test_2.png
+---
+width: 600px
+align: center
+name: fig-graphed-report
+class: dark-light
+alt: >-
+  The histogram is labeled 24, 33, and 51 milliseconds for the minimum,
+  median, and maximum. Most brightness traces fall between about 25 and 40
+  milliseconds, with a few falling late near 45 to 50. In the bottom panel
+  the press times spread evenly across the refresh interval, each ack
+  following soon after its press.
+---
+
+The graphed report for a 30-transition test.
+The latencies shown match the typed summary below.
 ```
 
 ### Typed report
@@ -163,8 +165,6 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 :language: text
 :start-at: In
 ```
-
-<!-- vale Google.WordList["above"] = NO -->
 
 The optional detailed graph helps with a human check that
 the summary report doesn't include bad readings.

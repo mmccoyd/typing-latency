@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 # Local extensions live in docs/source/_ext/
-sys.path.insert(0, str(Path(__file__).parent / "_ext"))
+sys.path.insert(0, str(Path(__file__).parent / '_ext'))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -36,10 +36,15 @@ extensions = [
 myst_enable_extensions = ['colon_fence']
 
 templates_path = ['_templates']
-exclude_patterns = [
-    '01_intro/system_arch/*.md'
-]
+# `_name.md` files are include fragments, pulled in by `{include}`.
+# Excluding them keeps Sphinx from also building each as an orphan page.
+exclude_patterns = ['01_intro/system_arch/*.md', '**/_*.md']
 
+# Number figures that have captions, so they can be referenced as "Fig. 1".
+numfig = True
+
+# Default is {'figure': 'Fig. %s', ...}; the colon separates number from caption.
+numfig_format = {'figure': 'Fig. %s:'}
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -47,11 +52,10 @@ exclude_patterns = [
 
 html_theme = 'pydata_sphinx_theme'
 html_static_path = ['_static']
-html_title= 'Typing Latency Tester'
+html_title = 'Typing Latency Tester'
 # html_short_title= 'Typing Latency Tester'
 
 # Custom theme support, for text box
-html_static_path = ['_static']
 html_css_files = ['custom_styles.css']
 
 html_theme_options = {

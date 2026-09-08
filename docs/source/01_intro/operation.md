@@ -45,7 +45,7 @@ There are two broad phases, labeled in the diagram and outlined here.
 ```{pikchr} 01_intro/system_arch/system_overview.pikchr
 :class: dark-light
 :align: center
-:alt: Conceptual layout of the tester, usb cable, computer, display, and sensor.
+:alt: Conceptual layout of the tester, USB cable, computer, display, and sensor.
 ```
 
 <!-- vale Google.Ordinal = NO -->

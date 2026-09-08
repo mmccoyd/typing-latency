@@ -2,10 +2,14 @@
 
 
 ```{image} /_static/parts/parts_pre.jpeg
-:width: 500px
-:align: center
-:class: dark-light
-:alt: The parts from the below parts list, laid out before assembly but close to their final arrangement.
+---
+width: 500px
+align: center
+class: dark-light
+alt: >-
+  The parts from the parts list below, with the core parts at the top of
+  the image.
+---
 ```
 
 Only a few key parts and some wires are needed.

@@ -32,7 +32,7 @@ which is a great first step to understanding and improving things.
       :text-align: left
 
       .. image:: /_static/demo_simple/laptop_test3_pre.jpeg
-         :target: /_static/demo_simple/laptop_test3_pre.jpeg
+         :target: _static/demo_simple/laptop_test3_pre.jpeg
          :alt: Typing Latency Tester sitting below a laptop screen
               with its light sensor over a line in a text
               editor on screen and the tester plugged into the
@@ -48,9 +48,19 @@ which is a great first step to understanding and improving things.
       :text-align: left
 
       .. image:: /_static/demo_simple/test_2.png
-         :target: /_static/demo_simple/test_2.png
-         :alt: Graphical report from the most recent test run
-                in the image on the left.
+         :target: _static/demo_simple/test_2.png
+         :alt: Three stacked panels. Top, "Typing latency", a histogram
+              of the transition latencies labeled 24, 33, and 51
+              milliseconds for the minimum, median, and maximum. Middle,
+              "Brightness vs. time after device queues first key press",
+              the brightness trace of each AB transition, most dropping
+              between about 25 and 40 milliseconds and a few falling
+              late near 45 to 50, with machine and test details below
+              it. Bottom, "USB queue and acknowledge of the press of
+              each first key", the press times spread evenly across the
+              assumed monitor refresh interval, the ack times soon after
+              each press time. The latencies shown match the typed
+              results for test two in the editor of the other image.
 
       Graphical report for test two, showing some longer latencies
 

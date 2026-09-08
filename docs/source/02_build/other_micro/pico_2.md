@@ -1,10 +1,21 @@
 # Pico 2
 
 ```{image} /_static/building/pi_pico_2.jpeg
-:class: dark-light
-:width: 400px
-:align: center
-:alt: The breadboard fully wired.
+---
+class: dark-light
+width: 400px
+align: center
+alt: >-
+  The Raspberry Pi Pico 2 sits across the center channel of a half-size
+  breadboard with printed row numbers, micro-USB connector at the top.
+  Three buttons are in the leftmost column and one is in the rightmost,
+  each spanning from its analog row to its ground row. One power wire runs
+  out to the right-hand power rail near the top of the board, and another
+  comes back in from that rail one row below the lower end of the
+  resistor. The resistor stands vertically in the first column right of
+  the center channel. The ground and analog wires route down outside the
+  right-hand button column.
+---
 ```
 
 The [Raspberry Pi Pico 2] is a larger board
@@ -21,20 +32,27 @@ the Pico 2 has through-hole pins to add a debug SWD header.
 
 ## Wiring
 
+Insert the microcontroller into the breadboard
+with the breadboard's row one away from you and
+with the USB port pointing up and away from you
+along the breadboard center line.
+Position the microcontroller so that its top pins
+are in the breadboards row one,
+with two empty columns on either side.
+
 On the left side, the buttons go between:
 
--   Button three: `GP4` (row 6) to ground (row 8)
--   Button two: `GP8` (row 11) to ground (row 13)
--   Button main: `GP15` (row 20) to ground (row 18)
-
+-   Button GP4: (row 6) to ground (row 8), Third button
+-   Button GP8: (row 11) to ground (row 13), Second button
+-   Button GP15: (row 20) to ground (row 18), Main button
 
 The wires and rows on the right connect:
 
--   Power 3.3 volts (row 5) to
+-   Power 3V (row 5) to
     row 27 for the plug and wire to the phototransistor power lead (long).
 -   Row 26 joins:
     -   The plug and wire from the phototransistor return lead (short),
-    -   To the analog input `ADC1` (row 9), and
+    -   To the analog input ADC1 (row 9), and
     -   One end of the resistor.
 -   Row 22 links the other end of the resistor to the ADC-specific ground
     (row 8).
