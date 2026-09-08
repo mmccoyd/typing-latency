@@ -207,8 +207,6 @@ and creates summary graphs.
 
 How much does latency matter?
 
-<!-- vale Google.WordList["tablet"] = NO -->
-
 One result that reductions down to 1 millisecond matter
 comes from
 [Albert Ng and Paul Dietz at Microsoft Research](https://www.youtube.com/watch?v=vOvQCPLkPt4).

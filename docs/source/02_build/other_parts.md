@@ -16,11 +16,13 @@ short of needing expert-level sensor performance.
 A cylindrical sensor that heat-shrink tubing fits over makes
     creating the light shield much easier.
 
-We've used the HW5P-1 phototransistor with a 2 μs rise and fall time.
+We've used the
+[HW5P-1](https://www.adafruit.com/product/2831)
+phototransistor with a 2 μs rise and fall time.
 It has a nice response time,
 but any sub-millisecond response would likely work fine,
 though it does add a small amount to the latency.
-The faster photodiodes are much faster than needed.
+The faster photodiodes are faster than needed.
 
 For the light shield,
 heat shrink tubing is the tidiest way to limit the area the sensor measures,
@@ -61,13 +63,6 @@ For a more detailed discussion, see <project:other_microcontrollers.md>.
 ### USB cable to computer
 
 You need a USB data cable, not a power-only one.
-
-[ALS-PT19]: https://www.adafruit.com/product/2748
-[HW5P-1]: https://www.adafruit.com/product/2831
-
-[QT Py RP2040]: https://www.adafruit.com/product/4900
-[AdaFruit Feather M0 Express]: https://www.adafruit.com/product/3403
-[AdaFruit Feather RP2040]: https://www.adafruit.com/product/4884
 
 ## Wires and such
 

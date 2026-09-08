@@ -54,7 +54,7 @@ USB base scenario more simply, and we're focused on the
 computer side latency, not the getting to the computer latency.
 
 Teensy: The [Teensy 4.0](https://www.pjrc.com/store/teensy40.html)
-is a very fast microcontroller which supports High Speed USB 2.0
+is a very fast microcontroller which supports High-Speed USB 2.0
 with a shorter USB polling interval.
 In most cases it would be massively overdoing things and
 wouldn't matter at all to the system latency results,

@@ -7,10 +7,10 @@ Insert the Tiny into a quarter-size breadboard,
 <!-- vale Google.Ordinal = NO -->
 
 -   Left:
-    -   Power 3V: 3rd pin down
-    -   Analog A2: 5th pin down, Sensor
+    -   Power 3V: 3rd pin down, Sensor power lead (long)
+    -   Analog A2: 5th pin down, Sensor return lead (short)
     -   Button A1: GP27, 6th pin down to GND two pins below, Third button
-    -   Ground G: 8th (last) pin down
+    -   Ground D: 8th (last) pin down
 -   Right:
     -   Button 4: GP4, 5th pin down, Main button
     -   Button 6: GP6, 7th pin down, Second button
