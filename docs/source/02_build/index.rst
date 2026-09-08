@@ -26,16 +26,17 @@ Build
 
 To build the tester, you need to assemble a few parts
 to connect a sensor to a resistor and a microcontroller
-to make the circuit below
-and drag the firmware
+to make the circuit below,
+and you need to drag the firmware
 onto the microcontroller drive.
-If the microcontroller board has pre-soldered headers
-then no soldering is needed.
-`Pre-compiled firmware <https://github.com/mmccoyd/typing-lacency/releases>`__
+No soldering is needed
+if the microcontroller board has pre-soldered headers.
+`Pre-compiled firmware <https://github.com/mmccoyd/typing-latency/releases>`__
 is provided for the recommended boards.
 For other boards,
 you need to configure and compile the firmware for your board,
-which can be done directly on GitHub.
+which can be done directly on
+`GitHub <https://github.com/mmccoyd/typing-latency>`__.
 
 The circuit creates a
 `voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__

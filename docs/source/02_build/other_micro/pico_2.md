@@ -36,7 +36,7 @@ The wires and rows on the right connect:
     -   The plug and wire from the phototransistor return lead (short),
     -   To the analog input `ADC1` (row 9), and
     -   One end of the resistor.
--   Row 22 links the other end of the resistor to the ADC specific ground
+-   Row 22 links the other end of the resistor to the ADC-specific ground
     (row 8).
 -   Button reset: Run/reset (row 11) to ground (row 13).
 
@@ -44,7 +44,7 @@ The wires and rows on the right connect:
 
 Pre-soldered:
     [Raspberry Pi][Raspberry Pi Pico 2],
-    [Adafruit][Adafruit Pi Pico 2W pre-soldered].
+    [Adafruit][Adafruit Pi Pico 2 pre-soldered].
 
 If getting a board that you need to solder on the headers
 yourself,
@@ -53,6 +53,6 @@ you typically need to order two `1x20` headers as well.
 [Raspberry Pi Pico 2]: https://www.raspberrypi.com/products/raspberry-pi-pico-2/
 [Pi Pico docs]:
 https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
-[Adafruit Pi Pico 2W pre-soldered]: https://www.adafruit.com/product/6315
+[Adafruit Pi Pico 2 pre-soldered]: https://www.adafruit.com/product/6328
 
 

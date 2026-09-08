@@ -2,8 +2,8 @@
 
 The tester has focused on support for boards using
 the Raspberry Pi RP2040 or RP2350 microcontrollers,
-as they're capable, common, modest cost,
-and have a solid C++ framework in earlephilhower's
+as they're capable, common, and modest in cost,
+with a solid C++ framework in earlephilhower's
 [arduino-pico core](https://github.com/earlephilhower/arduino-pico).
 
 ## Recommended
@@ -13,21 +13,20 @@ it focuses on common boards that allow a no-solder build.
 The tester has precompiled firmware for these boards,
 which range in price from \$4 to \$12:
 
-
 Boards that can be ordered with pre-soldered header pins:
 
 -   [Tiny 2350 and 2040](./other_micro/tiny_2350.md)
     (very nice useful buttons and pin labels)
 -   [XIAO RP2350 and RP2040](./other_micro/xiao_rp2350.md)
     (the lowest price and slightly smaller)
--   [Pico 2 2350](./other_micro/pico_2.md)
+-   [Pico 2](./other_micro/pico_2.md)
     (twice as large)
 
 Boards that require soldering on the header pins:
 
 -   [QT Py RP2040](./other_micro/qt_py.md)
     (XIAO format but good buttons and labels)
--   [ProMicro RP2040](./other_micro/promicro_2040.md)
+-   [Pro Micro RP2040](./other_micro/promicro_2040.md)
     (often used for custom enthusiast keyboards)
 
 ## Other similar boards
@@ -60,7 +59,7 @@ with a shorter USB polling interval.
 In most cases it would be massively overdoing things and
 wouldn't matter at all to the system latency results,
 though it would be interesting to see.
-But the Adafruit_TinyUSB_Arduino library, that the tester uses,
+But the Adafruit_TinyUSB_Arduino library, which the tester uses,
 doesn't work on it.
 The underlying TinyUSB library does, but using it would require
 reworking the USB parts.
@@ -71,4 +70,4 @@ describes some details for possibly using it.
 ## Won't work
 
 The older eight-bit AVR microcontrollers won't work with this firmware,
-including the ProMicro boards that were common for custom keyboards.
+including the Pro Micro boards that were common for custom keyboards.

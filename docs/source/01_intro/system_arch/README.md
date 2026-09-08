@@ -31,7 +31,7 @@ python3 docs/source/_ext/pikchr_directive.py docs/source/01_intro/system_arch/sy
 
 ## Pikchr language
 
-Pikchr is a diagram language
+Pikchr is a diagram language.
 Docs: https://pikchr.org/home/doc/trunk/doc/userman.md
 
 Key concepts used in our diagram:

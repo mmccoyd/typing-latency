@@ -1,7 +1,6 @@
 # Issues
 
-Contrast issues and movement of the sensor are the two
-likeliest issues.
+Brightness contrast and sensor movement are the two likeliest issues.
 Contrast issues are solved by changing the pattern, cursor,
 or possibly ambient or screen lighting.
 Sensor movement can be solved with either a steady hand,

@@ -12,7 +12,8 @@
 ```
 
 The QT Py RP2040 has the same pin layout as the XIAO
-but with good buttons and pin labels, more flash memory, and a STEMMA-QT connector.
+but with good buttons and pin labels, more flash memory,
+and a STEMMA QT connector.
 The latter two don't matter for the latency tester,
 but are good for broader usability.
 
@@ -38,7 +39,7 @@ though the internal 2040 pins used differ.
     -   Analog A2: 3rd pin down, sensor return lead (short)
 -   Right:
     -   Ground: 2nd pin down
-    -   Power 3v: 3rd pin down, sensor power lead (long)
+    -   Power 3V: 3rd pin down, sensor power lead (long)
     -   Button @ MO: 4th pin down, Third button
     -   Button @ MI: 5th pin down, Main button
     -   Button @ SCK: 6th pin down, Second button

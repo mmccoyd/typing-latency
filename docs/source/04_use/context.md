@@ -7,7 +7,7 @@ but more might be desired to help your future self.
 You can add notes to the end of each context line in the graph,
 and you can add a note that appears only in the logfile.
 
-The auto gathered static and dynamic host data
+The auto-gathered static and dynamic host data
 can be seen in the graph footer and in the start of the `.json` file.
 It has been kept rather generic.
 Collecting more than that might feel like privacy invasion,
@@ -24,7 +24,7 @@ These strings are placed in the graph and stored in the `.json` file.
 -   The `--note` string follows the app string in the subtitle.
 -   The `--note-b1`, `--note-b2`, `--note-b3`, and `--note-b4` strings
     append to those bottom lines.
--   The `--note-b-extra` creates a fifth bottom line.
+-   The `--note-b-extra` string creates a fifth bottom line.
 
 The `--note-log` string only gets stored in the `.json` file and is
     not shown in the graph.

@@ -13,7 +13,7 @@ An example of going from `A` to `B` would be using backspace to remove the '#'
 in '#▏' to get to '▏'.
 The tester reports latencies in milliseconds,
 as a meaningful resolution when discussing typing latency.
-Much courser misses nuance, and finer don't match the scale of typical values.
+Much coarser misses nuance, and finer doesn't match the scale of typical values.
 
 The changes are intended to remain on one screen line,
 and, for safety, the tester never types enter or tab.
@@ -90,10 +90,10 @@ and then _types_ to create `B`.
 The latency clock for `B` begins with the start of its initial
 HID _key press queuing_ within the microcontroller.
 
-The brightness is over sampled with nine samples per millisecond,
-every 50 microseconds apart over the first part of the millisecond,
+The brightness is oversampled with nine samples per millisecond,
+50 microseconds apart over the first part of the millisecond,
 with the tester reporting the median and the
-[median absolute deviation]( https://en.wikipedia.org/wiki/Median_absolute_deviation)
+[median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation)
 (MAD) of those nine samples.
 The detail graph shows the per-millisecond brightness and MAD
 for each _AB transition trace_.
@@ -101,7 +101,7 @@ for each _AB transition trace_.
 The tester sets a brightness goal for the
 `A` to `B` transition
 that's
-two thirds of the way between
+two-thirds of the way between
 the edges of the `A` and `B` ranges.
 This is the _`B` goal_ line.
 The brightness must stay at or past that value for ten milliseconds,
@@ -138,10 +138,10 @@ The graphing utility also logs the serial port data to disk.
     the pretest `A` and `B` brightness values and ranges,
     the brightness and median absolute deviation
     of each AB transition vs. time, and
-    the B goal line.
+    the `B` goal line.
 -   The bottom shows the queue and acknowledgment times of the
     first keypresses within the refresh interval.
-    The presses times are colored in three shades of blue that match
+    The press times are colored in three shades of blue that match
     corresponding brightness lines in the middle graph.
 
 ```{image} /_static/demo_simple/test_2.png
@@ -156,8 +156,8 @@ The graphing utility also logs the serial port data to disk.
 After finishing the desired number of transitions,
 the microcontroller creates a _typed summary_ on the screen line
 with the minimum, median, and maximum latencies.
-The typed summary includes a latency histogram with ten millisecond wide bins,
-using 9 for many in a bin, 1 few, and _ almost none.
+The typed summary includes a latency histogram with 10-millisecond-wide bins,
+using `9` for many in a bin, `1` for few, and `_` for almost none.
 
 ```{literalinclude} /_static/demo_simple/editor_t2_post.txt
 :language: text

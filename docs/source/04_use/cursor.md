@@ -3,14 +3,14 @@
 If your cursor blinks, you need to
 set it to a non-blinking cursor when you run a test.
 A blinking cursor isn't your friend when
-trying to detect a typing initiated brightness change.
+trying to detect a typing-initiated brightness change.
 With a decent
 combination of ambient light and screen brightness and contrast,
 all the non-blinking standard cursors
 work well.
-Though the block cursor █ provides the best contrast, when that's needed.
+Though the block cursor █ provides the best contrast when that's needed.
 
-Most applications have a preferences item to set a non-blinking cursor style.
+Most apps have a preferences item to set a non-blinking cursor style.
 Below are options for a few terminals and editors.
 
 
@@ -18,7 +18,7 @@ Below are options for a few terminals and editors.
 
 In the macOS Terminal,
 use `printf` to change to a solid cursor.
-To restore to a blinking cursor, use the corresponding odd value.
+To restore a blinking cursor, use the corresponding odd value.
 
 ```sh
 printf '\e[6 q'  # bar         (blink: 5)
@@ -66,7 +66,7 @@ printf '\e[?1c'  # invisible
 
 ## VSCode
 
-Go to Settings and in the search bar search for 'editor cursor'.
+Go to Settings and search for 'editor cursor'.
 Under 'Cursor Blinking', choose solid.
 
 <!-- spellchecker:ignore fbcon -->

@@ -3,7 +3,7 @@
 <!-- spellchecker:ignore Pavel, Wimmer, Schmid, Bockes, Spadin, Typometer -->
 <!-- spellchecker:ignore Dietz -->
 
-<!-- vale Google.WordList["application"] = NO -->
+<!-- vale Google.WordListCase = NO -->
 
 Related work on typing latency
   might best be organized by what part of the chain it
@@ -61,7 +61,7 @@ others easily 10 milliseconds, with longer delays also present.
 They note that "preloading" the key travel is unlikely to be used
 by any but the fastest gamers, and even there may be impractical.
 They report a fairly even progression of total keyboard
-latencies from 15 to 60 milliseconds, across the keyboards they test.
+latencies from 15 to 60 milliseconds, across the keyboards they tested.
 
 Since those 2017 measurements,
 the electronic parts of latency have benefited from
@@ -90,14 +90,15 @@ https://dl.acm.org/doi/10.1145/3290605.3300650)"
 by Wimmer, Schmid, and Bockes, 2019,
 reports latency distributions of eleven commercial keyboards,
 nine of them with a default USB polling interval of 10 milliseconds,
-one with a 1 ms polling interval, and one with a 24 milliseconds polling interval.
+one with a 1-millisecond polling interval,
+and one with a 24-millisecond polling interval.
 Overall, the average electrical contact to USB arrival
 latencies ranged from 4 milliseconds to 49 milliseconds.
-The keyboard with a 1 millisecond default polling interval
-had a 10 milliseconds latency,
-Forcing 1 millisecond polling on the other keyboards
+The keyboard with a 1-millisecond default polling interval
+had a 10-millisecond latency.
+Forcing 1-millisecond polling on the other keyboards
 tightened the latency distributions and, in some cases, also shifted them
-lower, one of them down to the 4 milliseconds latency.
+lower, one of them down to 4 milliseconds.
 They highlight the importance of reporting latency distributions,
 as summary statistics can often hide important details.
 They show how latency is the sum of several delays,
@@ -111,7 +112,7 @@ It again uses LagBox for measurement.
 They report USB boards as low as 1 millisecond with 1 millisecond USB polling,
 and Bluetooth LE boards as low as 8 milliseconds.
 But they also report a board with 1 millisecond USB polling that has
-23 ms latency, and a Bluetooth board with 50 milliseconds latency.
+a 23-millisecond latency, and a Bluetooth board with a 50-millisecond latency.
 Their work, as the above, doesn't include the physical key travel.
 The keyboards they examine include a mix of commercial keyboards
 as well as hobbyist boards based on common open source firmware.
@@ -121,9 +122,9 @@ electrical-contact to USB-arrival latency
 in the 1 to 2 milliseconds range
 is readily available.
 Unless total system latency is similarly low,
-pushing the keyboard latency below this range is of marginal benefit.
-Although boards with much longer latencies are still sold,
-partly because low latency takes a faster than minimal microcontroller.
+pushing the keyboard latency below this range is of marginal benefit,
+although boards with much longer latencies are still sold,
+partly because low latency takes a faster-than-minimal microcontroller.
 The wide availability of fast keyboards, at moderate cost,
 influenced our choice to focus on the rest of the latency chain.
 The above studies don't examine further within-keyboard
@@ -141,8 +142,8 @@ presents a Java program
 [Typometer](https://pavelfatin.com/typometer/)
 to send key events from the operating system to the editor
 and measure the results using screen capture.
-When typing a single character into a highlighted XML file
-they find that average latencies varied widely across editors,
+When typing a single character into a highlighted XML file,
+they found that average latencies varied widely across editors,
 from 2 ms to 70 ms.
 They make the point that the app can be the main source
 of variation in latency, as there can be wide variation in what
@@ -167,14 +168,14 @@ A 240 Hz display update interval adds 2.1 ms on average.
 
 In terms of the total typing system latency:
 a low-latency keyboard isn't that expensive or complex,
-a low-latency display becomes increasingly expensive and complex.
+while a low-latency display becomes increasingly expensive and complex.
 
 Two tools to be aware of are the
 NVIDIA Latency and Display Analysis Tool
 ([LDAT](
 https://developer.nvidia.com/nvidia-latency-display-analysis-tool
 ))
-and an open source similar
+and a similar open source
 [Open-Source-LDAT](https://github.com/S4N-T0S/Open-Source-LDAT).
 Both put a light sensor over the display,
 trigger a mouse click, and use a microcontroller to detect
@@ -211,8 +212,8 @@ How much does latency matter?
 One result that reductions down to 1 millisecond matter
 comes from
 [Albert Ng and Paul Dietz at Microsoft Research](https://www.youtube.com/watch?v=vOvQCPLkPt4).
-Their 2012 experimental
-looked at what the experience of using a finger based
+Their 2012 experiment
+looked at what the experience of using a finger-based
 tablet is like as the delay
 between the finger motion and the screen painting response
 is decreased.

@@ -18,7 +18,7 @@ the screen is using,
 as that helps in evenly spreading the samples out
 across the refresh interval.
 But that's only possible with fixed refresh rates.
-The list that the `change Hz` button cycles through
+The list that the `Change Hz` button cycles through
 can be edited in `tlt_firmware/lib/tlt_common/src/config.h`,
 and the firmware rebuilt with it.
 
@@ -32,7 +32,7 @@ The raw serial data can still reasonably be checked by hand
 as each `A` to `B` transition has
 dedicated column aligned lines in the logfile for the brightness
 and elapsed times.
-The logged data can still be graphed later using the `tlt-graph file` command
+The logged data can still be graphed later using the `tlt-graph file` command,
 though it won't have user and host context information.
 
 An example of using a simple logger and later graphing the result is

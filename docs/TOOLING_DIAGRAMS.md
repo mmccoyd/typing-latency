@@ -55,10 +55,11 @@ No pre-rendered SVGs need to be committed.
 
 ## Why an extension
 
-A sphinx extension simplifies the development auto rebuild chain.
-Though at the cost of building the small extension, 
-but that seems small given what else the docs build does.
-Most of the extra code would be needed even if not packaged in an extension. 
+A Sphinx extension simplifies the development auto-rebuild chain,
+at the cost of building the small extension.
+That cost seems small given what else the docs build does,
+and most of the extra code would be needed even if it weren't
+packaged in an extension.
 
 ### Where things live
 

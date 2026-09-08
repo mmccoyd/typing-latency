@@ -1,6 +1,6 @@
-Insert the Tiny into a quarter size breadboard,
+Insert the Tiny into a quarter-size breadboard,
     with the USB connector pointing away from you,
-    inserting the 5v and 0 pins into the breadboard's second row down.
+    inserting the 5V and 0 pins into the breadboard's second row down.
     Leave one breadboard row empty at the top,
     three empty columns on the left and two empty columns on the right.
 

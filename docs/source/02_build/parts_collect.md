@@ -13,7 +13,7 @@ Above and below are the parts to build the recommended no-solder
 setup.
 
 This build uses the [Pimoroni Tiny 2350] for its
-buttons, size, low noise power supply, and no-solder availability.
+buttons, size, low-noise power supply, and no-solder availability.
 For other options, see <project:other_microcontrollers.md>.
 
 Almost any visible-light phototransistor should work fine.
@@ -23,7 +23,8 @@ Adafruit stocks all the parts except for the
 pre-soldered variant of the Tiny 2350.
 For the pre-soldered Tiny 2350, the shop options are Pimoroni and PiShop.
 If you want a one-shop no-solder order,
-Adafruit does have the pre-soldered Pi Pico 2, though that needs a 1/2 sized breadboard.
+Adafruit does have the pre-soldered Pi Pico 2,
+though that needs a half-size breadboard.
 For the other parts, similar versions can be had at various other shops such as
 SparkFun, DigiKey, Mouser, and Amazon.
 
@@ -48,9 +49,9 @@ The wiring for a no-solder setup
 | ---              | ---                               | ---:| ----: | ---                    |
 | Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2–\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
 | Breadboard       | 1/4 size                          |   1 |  \$4 | [tiny breadboard][Adafruit: breadboard tiny] |
-| Buttons          | Tactile breadboard friendly       |   3 |  \$5 | [pack 20x][Adafruit: buttons]<br> (or DigiKey 3/$1)|
+| Buttons          | Tactile breadboard friendly       |   3 |  \$1–\$5 | [pack 20x][Adafruit: buttons]<br> (or DigiKey 3/$1)|
 | Solid wire       | 22 AWG (black, red, and green)    | 1–3 |  \$3–\$9 | [black][Adafruit: wire black], [red][Adafruit: wire red], and [green][Adafruit: wire green]|
-|                  |                                   |     | \$14–\$28 | Total before tax and ship  |
+|                  |                                   |     | \$10–\$28 | Total before tax and ship  |
 
 [Adafruit: sensor HW5P-1]:https://www.adafruit.com/product/2831
 [Adafruit: heat shrink]: https://www.adafruit.com/product/344

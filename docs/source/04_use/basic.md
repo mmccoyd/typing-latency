@@ -107,6 +107,7 @@ start the `tlt-graph serial` command on that serial port.
 ```sh
 tlt-graph serial /dev/ttyXXX
 ```
+
 ### Set the assumed monitor Hz rate
 
 The tester assumes a monitor refresh Hz rate, defaulting to 60 Hz.
@@ -125,7 +126,7 @@ By default, the tester types and deletes `###`,
 as that's a pattern that's difficult for the sensor to miss.
 But other [patterns](patterns.md)
 have advantages as well.
-Press the `Change pattern` button to cycle to the one you would
+Press the `Change Pattern` button to cycle to the one you would
 like to use.
 A message is typed identifying each new option as it's selected,
 appending to the current line.
@@ -156,13 +157,13 @@ font.
 ```{literalinclude} /_static/demo_simple/editor_0_pre.txt
 :class: editor-block
 :language: text
-:start-at: Your
+:start-at: In
 ```
 
 Keep focus on that editor window.
 Clicking in some other window while the test is running
 sends all the tester's typing into that other window.
-Once started, the default test only takes about twenty seconds.
+Once started, the default test only takes about 20 seconds.
 
 
 ### Put the light sensor over the cursor's position
@@ -189,7 +190,7 @@ that changes the most in the `A` to `B` transition.
 :width: 500px
 :align: center
 :class: dark-light
-:alt: The tester is plugged into USB with the light sensor covering the text cursor on in the text editor.
+:alt: The tester is plugged into USB with the light sensor covering the text cursor in the text editor.
 ```
 
 
@@ -284,10 +285,10 @@ from the computer.
 
 ### Quick typed results
 
-When finished, the tester types a summary of its results, on that editor line.
+When finished, the tester types a summary of its results on that editor line.
 It shows the minimum, median, and maximum latencies,
-and a latency histogram with ten millisecond wide bins,
-using 9 for many in a bin, 1 few, and _ almost none.
+and a latency histogram with 10-millisecond-wide bins,
+using `9` for many in a bin, `1` for few, and `_` for almost none.
 
 ```{literalinclude} /_static/demo_simple/editor_t1_post.txt
 :class: editor-block
@@ -297,9 +298,9 @@ using 9 for many in a bin, 1 few, and _ almost none.
 
 ### If graphing: Detailed graph results
 
-Look at the graph in `latency_results/latest.png`,
+Look at the graph in `latest.png`, in the folder you started the utility from,
 for a detailed report and to check that the results
-weren't thrown off by sensor movement or to bright an
+weren't thrown off by sensor movement or too bright an
 environment.
 Use your system's image viewer or file manager to view the graph.
 
@@ -313,7 +314,7 @@ Use your system's image viewer or file manager to view the graph.
 The raw data is stored in [`latest.json`](/_static/demo_simple/test_1.json)
 using
 [concatenated JSON](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
-Copies are stored in `DATA_TIME.[json|png]`.
+Copies are stored in `DATE-TIME.[json|png]`.
 
 
 If your machine is doing things while you type,

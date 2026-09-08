@@ -60,5 +60,5 @@ uv run \
 Editor
 
 ```sh
-neovim -u NONE scratch
+nvim -u NONE scratch
 ```

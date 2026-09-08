@@ -68,7 +68,7 @@ Editor: box width 1.6 height 0.8 rad 0.04 fill clr_window_fill \
     color clr_window_fill with .se at (Display.x + 0.2, Display.s.y + .1)
 "Text editor" at 0.08 above Editor.n
 "Prior typed report" ljust mono color clr_window_stroke at (Editor.w.x + 0.05, Editor.n.y - 0.1)
-"... 22  27  35 |  92" ljust mono color clr_window_stroke at 0.15 below last text
+"... 22  27  37 |  92" ljust mono color clr_window_stroke at 0.15 below last text
 # "  ↑ prior results ↑ " ljust mono color clr_window_stroke at 0.15 below last text
 "Current test" ljust mono color clr_window_stroke at 0.3 below last text
 "...#▏" ljust mono color clr_window_stroke at 0.15 below last text

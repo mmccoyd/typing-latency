@@ -16,9 +16,9 @@ That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.
 This tester measures most of the latency between you pressing a key 
 and the change appearing on-screen.
-The tester itself has no system dependencies
+The tester itself has no system dependencies,
 as it's an input-to-photon tester that the computer treats as just another keyboard.
-It's easy to build from $27 of parts with a $7 wire stripper.
+It's easy to build from $23 of parts with a $7 wire stripper.
 It doesn't resolve the latency, but accurately measures and reports it,
 which is a great first step to understanding and improving things.
 
@@ -39,8 +39,8 @@ which is a great first step to understanding and improving things.
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      | Screen top: Optional graph utility with summary results
-      | Screen bottom: Editor typing in, with typed results
+      | Screen top: Optional graph utility with progress reports
+      | Screen bottom: Editor the tester is typing in, with typed results
       | Breadboard: Tester that types while watching screen brightness
 
    .. grid-item-card::

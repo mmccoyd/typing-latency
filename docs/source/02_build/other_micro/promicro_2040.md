@@ -18,7 +18,7 @@ for creating real keyboards to type on.
 It creates a nice clean sensor signal
 and appears to use an LDO linear power regulator.
 
-Similar ProMicro footprint 2040 variants from other companies likely work
+Similar Pro Micro footprint 2040 variants from other companies likely work
 just as well, but haven't been tested.
 
 For embedded development,
@@ -57,7 +57,7 @@ to wire the needed reset button.
     -   Reset: 3rd pin down, connect to ground via an extra button
     -   Power 3v: 4th pin down
     -   Analog A0: 8th pin down
--   Right
+-   Right:
     -   Ground: 3rd pin down
     -   Button GP3: 6th pin down, Third button
     -   Button GP7: 10th pin down, Second button

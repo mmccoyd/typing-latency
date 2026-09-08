@@ -6,7 +6,7 @@ The next step is to prepare the parts to be as shown.
 :class: dark-light
 :width: 500px
 :align: center
-:alt: The parts from the below parts list, but with the above now complete.
+:alt: The parts from the parts list, now prepared as described below.
 ```
 
 ## Sensor shield
@@ -23,10 +23,10 @@ sensor measures light from.
 
 Cut a length of 1/4" heat shrink tubing so it extends about
 1 cm past the main body of the light sensor at each end.
-Leaving the front-end a bit long is fine,
+Leaving the front end a bit long is fine,
 as later on you can cut it down at an angle with a longer part upward
 to help block overhead light.
-You want the back-end long enough to provide a base for the
+You want the back end long enough to provide a base for the
 3/16" tubing to close around and seal the back.
 
 Center the light sensor body within that and shrink using
@@ -39,7 +39,7 @@ point at the screen while the wires to it come in from the side.
 together and shorting out the circuit.
 
 Slide a section of it
-on to the longer sensor lead, but leave a generous bit of lead exposed
+onto the longer sensor lead, but leave a generous bit of lead exposed
 to fit into the jumper wire socket. No need to shrink it. It shrinks
 in the next step.
 
@@ -55,18 +55,18 @@ is better than the sensor always pulling out of the jumper sockets.
 Slide that section on over the shrunk 1/4" tubing and shrink it down.
 
 **Result**: You should now have a shielded and encased sensor with
-uneven length leads sticking out. That's what you want.
+uneven-length leads sticking out. That's what you want.
 
 ## Pairing jumper wires
 
-A two wire bundle is more convenient than two wires going all over.
+A two-wire bundle is more convenient than two wires going all over.
 Make two-pin jumper wires using heat shrink tubing or tape.
 Take two jumper wires and join them at the ends and the middle.
 
 To keep straight what wire means what,
 it helps if these are colored something
 reddish (for the power) and something
-not-red not-black (for the return signal).
+neither red nor black (for the return signal).
 Ideally matching the third wire color you have for the breadboarding.
 
 At the ends, align the exposed metal tab bits so they sit side-by-side
@@ -119,7 +119,7 @@ so the ends are about 1 cm apart and extend down about
 
 For the wires, it's easiest to cut them off as you
 lay them into the breadboard.
-A handy method for doing that, is to:
+A handy method for doing that is to:
 
 -   Strip a little off the wire end, while still attached to the spool
 -   Push that starting end into the board

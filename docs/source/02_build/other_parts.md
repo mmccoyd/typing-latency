@@ -89,7 +89,7 @@ such as the [Adafruit: terminal block pack].
 ### Main breadboard and wires
 
 For most of the recommended boards, a tiny quarter-size breadboard is great.
-For the Pico and ProMicro, a half-size breadboard is needed.
+For the Pico and Pro Micro, a half-size breadboard is needed.
 
 Solid-core 22 AWG wire is the default for the on-breadboard wiring.
 
@@ -101,7 +101,7 @@ They work passably on a breadboard if you straighten the legs.
 Their thin leg cross-section aligns with the long axis of the breadboard's
 clamp springs.
 Standard four-leg buttons can be less suitable as their full leg width
-sits poorly in the holes and pop out easily.
+sits poorly in the holes and pops out easily.
 The large-button options linked below have cylindrical pin legs and
 fit breadboards well.
 
@@ -110,4 +110,4 @@ Some large button options with longer legs are available at
 or
 [Amazon](https://www.amazon.com/BOJACK-Tactile-Pushbutton-Switches-Momentary/dp/B07ZN1N299).
 
-Bare wires tapped together to close the button circuit also works if needed.
+Tapping bare wires together to close the button circuit also works if needed.

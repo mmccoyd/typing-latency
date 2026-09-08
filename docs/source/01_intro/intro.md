@@ -19,7 +19,7 @@ You then know the action worked.
 Your brain can move on.
 If the feedback loop works well,
 the typing can become and stay automatic.
-But if the key reaching the screen takes too long or too variable a delay,
+But if the key reaching the screen takes too long or has too variable a delay,
 it's much harder for typing to become and stay an automatic subtask.
 
 If you're worried your keyboard isn't acting properly
@@ -27,7 +27,7 @@ or is very slow, you're no longer thinking about what you were working on.
 Instead, you're wondering if your keyboard or computer might not
 be working as it should or as it normally does.
 Is something off with it? Or are you imagining it being off?
-Being able to quantify the latency is useful in decided between those.
+Being able to quantify the latency is useful in deciding between those.
 
 ## Our tool
 
@@ -62,9 +62,9 @@ To detect that the keypress has reached the screen,
 it sets up a dark precondition
 and a key sequence that should change it to light
 (or a sequence going from light to dark).
-It doesn't measure the portion of the time within the keyboard
-between pressing the physical key
-    and queuing the outgoing USB, but that's usually brief.
+It doesn't measure the portion of the time within a normal keyboard
+between you pressing the physical key
+    and the keyboard queuing the outgoing USB, but that's usually brief.
 
 <!-- Use cases -->
 
@@ -79,17 +79,19 @@ The tester strives to support two use cases.
     and needing a ready tool for accurate and believable results.
     "How does latency change with X vs. Y?"
 
-<!-- vale Google.FirstPerson = NO -->
+<!-- vale Google.FirstPerson = YES -->
 
 <!-- Documentation overview -->
 
 This documentation provides a user perspective of
 why you might care about typing latency,
-describes how the tester measures latency,
-and shows how to build and use it.
+describes how the tester [measures](./how_we_measure.md) latency,
+shows how to [build](../02_build/index.rst) and [use](../04_use/index.md) it,
+and some [example results](../06_examples/index.md).
 It also covers
-customization
-and some background information.
+[recommended microcontrollers](../02_build/other_microcontrollers.md),
+adapting to [other microcontrollers](../02_build/others.md),
+and some [background](../20_background/index.md) information.
 
 <!-- Ending -->
 

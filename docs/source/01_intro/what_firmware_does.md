@@ -25,17 +25,17 @@ The tester microcontroller firmware, when built from our source:
     or libraries used,
     sends any of those keys' byte patterns over the wire.
 -   **Registers as a keyboard**:
-    When plugged in to a computer USB port,
-    the microcontroller gets registered as a 
+    When plugged into a computer USB port,
+    the microcontroller gets registered as a
     Human Interface Device (HID) keyboard.
-    This means that when the microcontroller sends key presses and releases,
+    This means that when the microcontroller sends keypresses and releases,
     they get treated like those from any other connected keyboard,
     and the operating system generally sends them
     to whatever app has the current text cursor focus.
 -   **Types repetitive patterns on user request, creating a brightness warning
     or a latency report**:
     When you press the microcontroller main tester button,
-    the firmware sends a sequence of key press and key releases.
+    the firmware sends a sequence of keypresses and key releases.
     The sequence causes the text around the cursor on the current line
     to alternate between some text `A` and some text `B`.
     If there isn't enough brightness separation, it types a
@@ -74,15 +74,15 @@ The tester microcontroller firmware, when built from our source:
     acknowledgments of the above messages that it sent to the computer.
     And it learns how long it takes for the brightness under the sensor
     to change when it types things.
--   **Shows start up status using an LED**:
+-   **Shows startup status using an LED**:
     For some boards, the on-board LED shows
-    start up state such as started, serial connected, or no serial connection
+    startup state such as started, serial connected, or no serial connection
     found.
 -   **Sends program execution status over a hardware serial port**:
     For program debugging, the firmware creates a second serial port
     using two hardware pins on the microcontroller, those for `UART0`.
     To get the signal from those, you need to connect wires to the pins
-    for that `UART0`, it's not sent over the USB connection.
+    for that `UART0`; it isn't sent over the USB connection.
     On startup, it sends a short banner and a "hardware metrics" report on
     that port: device-side numbers such as board name, free memory, clock
     rate, and timing benchmarks.
@@ -100,7 +100,7 @@ The tester microcontroller firmware, when built from our source:
 -   **Uses neither Bluetooth nor Wi-Fi**:
     Some board hardware that the firmware can run on provides means other
     than USB to communicate. This firmware doesn't use those abilities.
--   **Receives but doesn't process host's keyboard LED status output report**:
+-   **Receives but doesn't process the host's keyboard LED status output report**:
     This is sent from the host in any standard HID exchange.
     The tester never reads it.
 
@@ -108,8 +108,8 @@ The graph and logging utility program:
 
 -   **Lists available serial ports**
 -   **Listens to a requested serial port and graphs or logs from it**:
-    If listening to a serial port and logs the data from the port
-    to a file in the directory it ran in.
+    It listens to a serial port and logs the data from that port
+    to a file in the directory it was run from.
     It also creates a graph from that data in the same directory.
 -   **Collects basic computer information such as CPU and RAM use**:
     It adds this to the log and graph created from the serial port

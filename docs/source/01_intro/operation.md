@@ -8,7 +8,8 @@ This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
 This overview measures the latency of typing a '#'.
-Later examples measure typing backspace to remove a '#'.
+The later [use](../04_use/basic.md) and [example](../06_examples/index.md) sections
+measure typing backspace to remove a '#'.
 
 ## Overview assumptions and simplification
 
@@ -33,7 +34,7 @@ Here is an overview of what happens when you press the test button on the tester
 through to when you get the summary results and, optionally,
 the detailed results.
 
-There are two broad phases, labeled in the diagram and outlined below it.
+There are two broad phases, labeled in the diagram and outlined here.
 
 -   Type: The tester sends the keypress, and the computer processes it,
     shown in red.
@@ -62,9 +63,9 @@ to its outgoing USB queue.
 the computer's USB subsystem
 checks with the keyboard (the tester)
 to learn what keys are held down.
-The computer is sent the '#' as down (pressed),
-and acknowledges to the keyboard that the
-computer has retrieved that down state.
+The tester reports the '#' as down (pressed),
+and the computer acknowledges that it has
+retrieved that down state.
 The cadence is from the host USB controller's frame timer.
 
 4. The tester starts recording the brightness values from its sensor,
