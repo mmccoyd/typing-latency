@@ -93,15 +93,13 @@ These were deliberate choices from the prose editing pass:
 
 ## Section map
 
--   `01_intro/how_we_measure.md`: has a science focus
--   `01_intro/what_firmware_does.md`: has a safe software focus
--   `04_use/basic.md`: is the tutorial like basic step through
+-   `01_intro/operation.md`: has a big-picture walkthrough focus.
+-   `01_intro/how_we_measure.md`: has a science focus.
+-   `01_intro/what_firmware_does.md`: has a safe software focus.
+-   `04_use/basic.md`: is the tutorial-like basic step-through.
 
 ## Review goals
 
 -   A general pass for cohesion.
 -   Major holes that are missing.
--   Clean up prep for an initial public but beta release only
-    mentioned to a keyboard enthusiast group of possible users,
-    Though once that happens it's out there, and changes become catch up.
 
