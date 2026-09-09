@@ -1,18 +1,20 @@
-"""Validate every doc in a captures directory against the tlt_protocol schemas.
+"""Validate concatenated-JSON streams against the tlt_protocol schemas.
 
-Captures are concatenated-JSON streams from real test runs and
-live outside this repo (they carry psutil-sourced host fields).
-
-The path defaults to the maintainer's notes mount and is
+Two sources feed the same check. Captures are streams from real test
+runs and live outside this repo (they carry psutil-sourced host
+fields); their path defaults to the maintainer's notes mount and is
 overridable via the ``TLT_CAPTURES_DIR`` env var so a contributor
-without the mount, or CI, can point it elsewhere — or skip the
-module cleanly when the directory is absent.
+without the mount, or CI, can point it elsewhere. Doc example streams
+ship inside this repo under ``docs/source/_static``, so they validate
+everywhere, including CI, with no mount at all.
+
+Each source skips on its own when its files are absent, so a missing
+notes mount doesn't take the doc examples down with it.
 
 Docs whose ``type`` has no schema yet are skipped silently; as
-more schemas land in the package, the test picks them up
-automatically. A failure names the capture file, the doc index
-within the file, and the failing field via the validator's error
-list.
+more schemas land in the package, the tests pick them up
+automatically. A failure names the file, the doc index within the
+file, and the failing field via the validator's error list.
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
@@ -29,7 +31,12 @@ from tlt_protocol import StreamValidator, build_stream_validator
 
 # Default points at the maintainer's notes-repo mount; override
 # via TLT_CAPTURES_DIR to redirect for a contributor or CI.
-DEFAULT_CAPTURES_DIR = Path('/workspace/notes/tlt_protocol/captures')
+DEFAULT_CAPTURES_DIR = Path('/workspace/notes/project/tlt_protocol/captures')
+
+# Doc examples ship in this repo, so they need no mount. Resolved from
+# this file rather than the working directory so the path holds however
+# pytest was invoked.
+STATIC_DIR = Path(__file__).resolve().parents[2] / 'docs/source/_static'
 
 
 def _captures_dir() -> Path:
@@ -62,21 +69,30 @@ def _split_docs(text: str) -> list[dict[str, Any]]:
     return docs
 
 
-# Discover capture files at collection time so pytest reports one
-# parametrized case per file.
+def _stream_failures(validator: StreamValidator, path: Path) -> list[str]:
+    """Return one message per invalid doc in the stream at ``path``."""
+    failures: list[str] = []
+    for idx, doc in enumerate(_split_docs(path.read_text())):
+        doc_type = doc.get('type', '<no-type>')
+        # Skip types with no schema yet; a stream may include
+        # firmware messages ahead of the host's schema set.
+        if doc_type not in validator.known_types:
+            continue
+        errors = validator.validate(doc)
+        if errors:
+            failures.append(f'doc[{idx}] type={doc_type}: ' + '; '.join(errors))
+    return failures
+
+
+# Discover both sources at collection time so pytest reports one
+# parametrized case per file. An empty list skips that test on its
+# own, which is how a missing notes mount stays green.
 CAPTURES_DIR = _captures_dir()
 CAPTURE_FILES = (
     sorted(CAPTURES_DIR.glob('*.json')) if CAPTURES_DIR.is_dir() else []
 )
-
-# Skip the whole module if the captures directory is absent — keeps
-# the suite green for contributors without the notes mount.
-if not CAPTURE_FILES:
-    pytestmark = pytest.mark.skip(
-        reason=(
-            f'No captures in {CAPTURES_DIR}; set TLT_CAPTURES_DIR to override.'
-        ),
-    )
+# rglob because the doc examples sit in per-topic subdirectories.
+STATIC_FILES = sorted(STATIC_DIR.rglob('*.json')) if STATIC_DIR.is_dir() else []
 
 
 @pytest.fixture(scope='module')
@@ -92,15 +108,19 @@ def test_capture_validates(validator: StreamValidator, cap_path: Path) -> None:
     Failure messages name the doc index and the validator's error
     list so a regression points at the specific doc and field.
     """
-    docs = _split_docs(cap_path.read_text())
-    failures: list[str] = []
-    for idx, doc in enumerate(docs):
-        doc_type = doc.get('type', '<no-type>')
-        # Skip types with no schema yet; capture files may include
-        # firmware messages ahead of the host's schema set.
-        if doc_type not in validator.known_types:
-            continue
-        errors = validator.validate(doc)
-        if errors:
-            failures.append(f'doc[{idx}] type={doc_type}: ' + '; '.join(errors))
+    failures = _stream_failures(validator, cap_path)
+    assert not failures, '\n'.join(failures)
+
+
+@pytest.mark.parametrize('doc_path', STATIC_FILES, ids=lambda p: p.name)
+def test_doc_example_validates(
+    validator: StreamValidator,
+    doc_path: Path,
+) -> None:
+    """Each recognized doc in a published doc example passes validation.
+
+    These back the user documentation, so a schema change that
+    invalidates them would otherwise ship unnoticed.
+    """
+    failures = _stream_failures(validator, doc_path)
     assert not failures, '\n'.join(failures)

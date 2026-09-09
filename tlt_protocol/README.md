@@ -112,7 +112,7 @@ Outside the package:
     uv workspace.
 
 Captures (raw concatenated-JSON streams from real test runs) live in
-the maintainer's notes repo at `/workspace/notes/tlt_protocol/captures/`
+the maintainer's notes repo at `TLT_CAPTURES_DIR`
 rather than in this repo. The host grapher deliberately stays shy of heavy
 PII — no hostname, username, or IPs — but the host fingerprint it does
 collect (CPU model in `cpu_brand_raw`, memory size) is enough that
