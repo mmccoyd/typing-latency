@@ -1088,7 +1088,7 @@ wheels = [
 
 [[package]]
 name = "tlt-protocol"
-version = "0.1.0"
+version = "0.1.0a9"
 source = { editable = "tlt_protocol" }
 
 [package.dev-dependencies]
@@ -1221,7 +1221,7 @@ wheels = [
 
 [[package]]
 name = "typing-latency"
-version = "0.1.0"
+version = "0.1.0a9"
 source = { editable = "." }
 dependencies = [
     { name = "altair" },
