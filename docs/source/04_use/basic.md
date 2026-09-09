@@ -161,6 +161,7 @@ to prevent it from deleting spaces as tabs and jumping to the prior line.
 Testing is more difficult with
 a blinking cursor, a bright sunlit room, or a variable-width
 font.
+For how to change your cursor if needed, see [Cursor blinking off](cursor.md).
 
 ```{literalinclude} /_static/demo_simple/editor_0_pre.txt
 :class: editor-block
@@ -296,7 +297,16 @@ see <project:../01_intro/how_we_measure.md>.
 ```
 
 If the microcontroller can't distinguish between the initial brightness
-of parts `A` and `B`, it prints that and stops the test.
+of parts `A` and `B`, it prints a diagnostic and cancels the test.
+
+```{literalinclude} /_static/demo_simple/editor_4_not_enough.txt
+:class: editor-block
+:language: text
+```
+
+Here the `A` range is brighter `[15 20]`,
+but separated by only two from the `B` range `[10 13]`.
+For possible causes and solutions, see the [issues](#issue-ab-separation) page.
 
 To stop the test early, press reset on the microcontroller or unplug it
 from the computer.

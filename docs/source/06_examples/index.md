@@ -139,6 +139,7 @@ most latencies still bunch between 21 and 31 ms,
 but a latency tail stretches to 47 ms.
 ```
 
+(ex-multi-key-patterns)=
 ## Multi-key patterns
 
 Using a multi-key pattern,
@@ -183,6 +184,7 @@ One transition skipped the rise and reports a truer 29 ms,
 near the slow end of the single-key latencies of {numref}`Fig. %s <fig-tidy>`.
 ```
 
+(ex-sensor-movement)=
 ## Sensor movement
 
 The tester assumes that the sensor isn't moving.

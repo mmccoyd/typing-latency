@@ -103,6 +103,7 @@ exfiltration
 footgun
 iptables
 latencies
+mintty
 mypy
 nbsp
 nftables
@@ -120,6 +121,8 @@ redish
 repoint
 repointing
 repoints
+reseat
+reseating
 rootful
 subtest
 sudo
