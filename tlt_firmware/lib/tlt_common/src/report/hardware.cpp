@@ -41,9 +41,10 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
   FreeMemoryPrint(out);
   out.println(",");
 
-  // Milliseconds now
+  // Milliseconds now, at full width so it stays a true uptime for as
+  // long as the board runs
   out.print(R"(    "Clock now, ms": )");
-  out.print(static_cast<uint32_t>(board.millis().count()));
+  out.printU64(board.millis().count());
   out.println(",");
 
   // Microsecond calls
@@ -93,6 +94,8 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     auto start_micros = board.micros();
     for (auto& header : headers) {
       out.print(header);
+      // Filler value to make the line dynamic; narrowed to hold the
+      // timing on the same integer print path as the static lines.
       out.print(static_cast<uint32_t>(board.micros().count()));
       out.println(",");
     }

@@ -7,7 +7,7 @@ namespace typing_latency_tester {
 
 void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "hid_press_que_timestamp_us": )");
-  out.print(static_cast<uint32_t>(press_us.count()));
+  out.printU64(press_us.count());
   out.println(",");
 
   out.print(R"(    "hid_press_que_from_refresh_us": )");

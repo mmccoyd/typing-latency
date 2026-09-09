@@ -34,6 +34,17 @@ class TltPrint {
   /// Print float, using std::to_chars fixed format
   virtual size_t print(float) = 0;
 
+  /// Print unsigned 64-bit integer, in decimal
+  ///
+  /// Concrete, and composed over the char overload above, since the
+  /// Arduino Print behind each implementation tops out at `unsigned long`,
+  /// 32 bits on the RP2040 and RP2350 targets.
+  /// The name stays distinct from `print` because `uint64_t` is
+  /// `unsigned long` on the native test host, where a one-argument
+  /// `print` call would be ambiguous against the defaulted-base overload.
+  /// One name keeps device and native on the same path.
+  size_t printU64(uint64_t);
+
   /// Print linefeed
   virtual size_t println() = 0;
   /// Print characters with linefeed

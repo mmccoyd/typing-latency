@@ -33,7 +33,7 @@ void SendHeader(TltPrint& cdc, const char* type) {
 /// host time more predictable.
 void SendFooter(Board& board, TltPrint& cdc) {
   cdc.print(R"(    "device_message_us": )");
-  cdc.print(static_cast<uint32_t>(board.micros().count()));
+  cdc.printU64(board.micros().count());
   cdc.println();
   cdc.println("}");
 

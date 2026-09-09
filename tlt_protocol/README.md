@@ -146,6 +146,7 @@ changes.
 -   The `hardware_metrics` debugging message is out of scope for this schema.
     `hardware_metrics` is emitted over the hardware debug UART, not USB CDC,
     so the host's JSON stream never sees it.
+-   In the `hid_` fields, queue is abbreviated `que`, to match `ack`.
 
 ## Microsecond counters
 
@@ -153,22 +154,18 @@ changes.
 microsecond timestamps
 from the firmware's `board.micros()` clock,
 zeroed at device boot.
-On current RP2040 and RP2350 targets
-the underlying Arduino `micros()` counter is `uint32_t`,
-so the value wraps to zero after roughly 71 minutes
-(2^32 µs ≈ 4295 s).
-Treat the field as a monotonic offset that may wrap,
-not as a linear time.
-This note lives here, not in the schema descriptions,
-since the wrap interval is a property of the firmware target
-rather than of the protocol contract.
-The latency time deltas are from press to brightness,
-and the firmware handles one timer wrap during that.
-Passing the raw microsecond timestamp to the host is more
-documentation of the data provenance than for the core
-computation.
-Press to brightness exceeding 71 minutes is outside the
-intended use case.
+The clock is 64-bit and the firmware emits it whole,
+so the values rise monotonically across any realistic uptime.
+Read them as an offset from boot, not as a wall clock.
+
+Store them in a 64-bit integer type.
+They pass 2^32 after roughly 71 minutes of device uptime
+(2^32 µs ≈ 4295 s), which a 32-bit column truncates silently.
+
+The raw timestamps are more a record of data provenance
+than an input to the core computation.
+The firmware measures each latency on the device,
+press to brightness, and reports it as `ab.latency_ms`.
 
 ## How to test against the schema
 

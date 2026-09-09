@@ -15,7 +15,8 @@ import pyarrow.compute as pc
 class HidTimes:
     """Press and release queue and ack times, for first key of transitions.
 
-    The press queue has an absolute time stamp, which may wrap.
+    The press queue has an absolute time stamp, microseconds from
+    device boot.
     The press queue also has a delta from the first press queue,
     modulo the assumed monitor refresh interval.
 
