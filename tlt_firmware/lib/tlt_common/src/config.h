@@ -127,7 +127,7 @@ constexpr Pin kButtonThirdPin = 3;
 
 // How many AB transitions to time the latency of.
 // Done by making passes through a sub divided monitor refresh interval.
-// Four sub intervals gives distinguishable colors in the graph.
+// Three sub intervals gives distinguishable colors in the graph.
 // Ten passes gives good repetition.
 
 /// Sub intervals of the refresh interval to use in latency timing.
@@ -136,8 +136,8 @@ constexpr Pin kButtonThirdPin = 3;
 /// Using at least three makes the progression of the start times clearer.
 constexpr size_t kSubIntervals = 3;  // >= 1
 /// Passes to use in latency timing.
-/// 40 total transitions is a good quick test.
-/// 160 total transitions is enough for a smooth frequency distribution
+/// 30 total transitions is a good quick test.
+/// 120 total transitions is enough for a smooth frequency distribution
 /// over the refresh interval, such that any outliers stand out more
 /// clearly in the histogram.
 constexpr size_t kPasses = 10;  // >= 1
@@ -164,8 +164,8 @@ static_assert(
 constexpr std::array kMonitorHzOptions{
     60.0,  // office basic
     // 59.94,  // older, TVs, and compatibility (not a default)
-    59.95,  // older, TVs, and compatibility (not a default)
-    75.0,   // office budget
+    // 59.95,  // older, TVs, and compatibility (not a default)
+    75.0,  // office budget
     // 90.0,   // tablets (not a default)
     100.0,  // office
     120.0,  // office
