@@ -3,7 +3,8 @@
 <!-- vale Google.Will = NO -->
 <!-- vale Google.Semicolons = NO -->
 
-An overview of how the latency tester and USB typing operate may be helpful.
+An overview of how the latency tester (a USB keyboard)
+and USB typing operate may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
@@ -153,6 +154,6 @@ A bit of what was left out:
     But this is over the separate USB CDC channel, not one that shows
     up as typing.
 -   *Graph utility live status line*:
-    The graphing utility maintains a live status line during each test.
+    The graph utility maintains a live status line during each test.
     During the test it shows the recent latency, and after the test it
     shows the minimum, median, and maximum latencies.

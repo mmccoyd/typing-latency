@@ -56,7 +56,7 @@ add to your shell's startup file.
 
 The rest of this page writes commands as `tlt-graph ...`, to use
 the utility as an installed `uv` tool.
-If you'd rather not install the graphing utility, yet still use it,
+If you'd rather not install the graph utility, yet still use it,
 substitute\
 `uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph ...`
 everywhere you see `tlt-graph ...`.

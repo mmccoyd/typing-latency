@@ -60,7 +60,7 @@ If the on-screen situation is challenging,
     with good screen contrast and font size,
     can work well with any cursor.
 -   `space3` is for the block cursor and adds spaces instead of hashes.
--   `backspace3` is generally the inverse of `Hash3`;
+-   `backspace3` is generally the inverse of `hash3`;
     it times removing three hash characters.
 
 ```text

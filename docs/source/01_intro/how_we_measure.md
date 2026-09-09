@@ -130,7 +130,7 @@ timed to not interfere with the latency measurement.
 ### Graphed report
 
 An optional detailed graph can be created from the serial data.
-The graphing utility also logs the serial port data to disk.
+The graph utility also logs the serial port data to disk.
 
 ```{include} _graph_structure.md
 ```

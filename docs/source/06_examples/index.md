@@ -116,7 +116,7 @@ but its extent depends on the system stack and tools being used.
 Here we show a modest latency expansion from
 a normal editor configuration editing a Markdown file,
 specifically `nvim scratch.md`.
-Repeatedly making the same `backspace1` change to a line (`foo#|` → `foo|`)
+Repeatedly making the same `backspace1` change to a line (`foo#▏` → `foo▏`)
 doesn't vary the conditions the way typing a variety of characters would.
 But the expanded software stack still drags out the latency distribution,
 not just moves its center.
