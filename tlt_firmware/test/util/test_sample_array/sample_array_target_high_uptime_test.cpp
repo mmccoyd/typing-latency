@@ -23,7 +23,7 @@ using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
 /// Test: Sample times remain correct when sampling runs above the 32-bit range.
-TEST(SamplingAtHighUptime, SampleTimesAreCorrectAboveMicrosWrap) {
+TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   // Start the clock just past the 32-bit range. BoardFake's Read() returns
   // Brightness{10}, so samples are constant
   BoardFake board{5};

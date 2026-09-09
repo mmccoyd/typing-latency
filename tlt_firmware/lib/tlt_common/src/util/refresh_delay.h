@@ -43,7 +43,9 @@ namespace typing_latency_tester {
 /// -   sub interval we want to target
 /// -   current pass
 ///
-/// This handles one overflow of the 71 minute microseconds counter.
+/// The offsets are unsigned modular math on the 64-bit microsecond clock.
+/// Overrunning `DelayUntil`'s compute budget underflows that subtraction;
+/// see `ISSUES.md`.
 ///
 /// ## A time's offset within the interval
 ///
