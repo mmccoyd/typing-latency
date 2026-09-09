@@ -81,18 +81,6 @@ The tester strives to support two use cases.
 
 <!-- vale Google.FirstPerson = YES -->
 
-<!-- Documentation overview -->
-
-This documentation provides a user perspective of
-why you might care about typing latency,
-describes how the tester [measures](./how_we_measure.md) latency,
-shows how to [build](../02_build/index.rst) and [use](../04_use/index.md) it,
-and some [example results](../06_examples/index.md).
-It also covers
-[recommended microcontrollers](../02_build/other_microcontrollers.md),
-adapting to [other microcontrollers](../02_build/others.md),
-and some [background](../20_background/index.md) information.
-
 <!-- Ending -->
 
 We hope the tester helps in understanding or resolving

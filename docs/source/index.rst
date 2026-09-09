@@ -64,9 +64,32 @@ which is a great first step to understanding and improving things.
 
       Graphical report for test two, showing some longer latencies
 
+Explore the documentation
+-------------------------
+
+-   :doc:`Overview <01_intro/index>`:
+    :doc:`Why <01_intro/intro>` you might care about typing latency,
+    how the tester :doc:`types <01_intro/operation>` on your computer
+    and watches your display brightness,
+    how the tester :doc:`measures <01_intro/how_we_measure>` latency,
+    its :doc:`accuracy <01_intro/accuracy>`,
+    and its :doc:`safety <01_intro/what_firmware_does>`,
+    plus :doc:`related <01_intro/related_work>` latency measurement work.
+-   :doc:`Build <02_build/index>`:
+    How to create the tester,
+    including
+    :doc:`recommended microcontrollers <02_build/other_microcontrollers>`
+    or adapting to :doc:`other microcontrollers <02_build/others>`.
+-   :doc:`Use <04_use/index>`:
+    Measuring your computer system's latency.
+-   :doc:`Examples <06_examples/index>`:
+    What the result graphs might look like.
+-   :doc:`Background <20_background/index>`:
+    Keyboard and typing details.
 
 .. toctree::
    :maxdepth: 2
+   :hidden:
 
    01_intro/index
    02_build/index
