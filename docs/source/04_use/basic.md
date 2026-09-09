@@ -165,7 +165,6 @@ font.
 ```{literalinclude} /_static/demo_simple/editor_0_pre.txt
 :class: editor-block
 :language: text
-:start-at: In
 ```
 
 Keep focus on that editor window.
@@ -294,7 +293,6 @@ see <project:../01_intro/how_we_measure.md>.
 ```{literalinclude} /_static/demo_simple/editor_3_during.txt
 :class: editor-block
 :language: text
-:start-at: In
 ```
 
 If the microcontroller can't distinguish between the initial brightness
@@ -315,7 +313,6 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 ```{literalinclude} /_static/demo_simple/editor_t1_post.txt
 :class: editor-block
 :language: text
-:start-at: In
 ```
 
 ### If graphing: Detailed graph results
@@ -366,7 +363,6 @@ during the last few `AB` transitions.
 ```{literalinclude} /_static/demo_simple/editor_t2_post.txt
 :class: editor-block
 :language: text
-:start-at: In
 ```
 
 ```{figure} /_static/demo_simple/test_2.png
