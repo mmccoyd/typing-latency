@@ -13,6 +13,47 @@ Though the block cursor █ provides the best contrast when that's needed.
 Most apps have a preferences item to set a non-blinking cursor style.
 Below are options for a few terminals and editors.
 
+## Windows
+
+Windows has a few terminals in use.
+
+**Windows Terminal**:
+The escape sequences work as they do elsewhere, including blinking,
+but PowerShell has no `printf`.
+Use `Write-Host` with the `` `e `` escape,
+and under the PowerShell 5.1 that ships with Windows,
+write `"$([char]27)[2 q"` instead.
+
+```powershell
+Write-Host -NoNewline "`e[6 q"  # bar         (blink: 5)
+Write-Host -NoNewline "`e[4 q"  # underscore  (blink: 3)
+Write-Host -NoNewline "`e[2 q"  # block       (blink: 1)
+```
+
+The cursor shape persists, but the blinking doesn't.
+The shape is saved by: Settings > the profile > Appearance >
+"Cursor shape,"
+or `"cursorShape": "filledBox"` in `settings.json`.
+But there's no profile setting for blinking.
+If you want to persist no blink in the terminal,
+put the escape sequence in your PowerShell profile.
+If you turn it off systemwide in Control Panel > Keyboard
+by dragging "Cursor blink rate" all the way left, to "None,"
+that may also stop taskbar icons from flashing for notifications.
+
+**Git Bash**, or any other mintty terminal:
+The `printf` commands from the Linux section below work as written.
+`CursorType=block` and `CursorBlinks=no` in `~/.minttyrc` make them the default.
+
+**Legacy console window** (what `cmd.exe` opens by default):
+Escape sequences only work if the running program enables them.
+Right-click the title bar, choose Properties,
+and pick a shape under the Terminal tab.
+That setting attaches to the shortcut you opened the window from.
+
+**WSL**:
+The cursor belongs to whichever terminal hosts the session,
+so use the Windows Terminal or mintty directions.
 
 ## macOS
 
@@ -69,4 +110,4 @@ printf '\e[?1c'  # invisible
 Go to Settings and search for 'editor cursor'.
 Under 'Cursor Blinking', choose solid.
 
-<!-- spellchecker:ignore fbcon -->
+<!-- spellchecker:ignore fbcon mintty minttyrc -->

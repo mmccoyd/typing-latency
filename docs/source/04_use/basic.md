@@ -97,15 +97,23 @@ The tester should be in the list, though the output differs by platform.
 
 ```text
 ...
-/dev/ttyXXX          Typing Latency Tester
+COMX                  USB Serial Device (COMX)
+/dev/cu.usbmodemXXX   Typing Latency Tester
+/dev/ttyACMX          Typing Latency Tester
 ...
 ```
+
+Windows names standard USB serial devices itself,
+so the tester shows up under a generic name rather than its own.
+If more than one serial port is listed,
+unplug the tester and run the command again
+to see which entry disappears.
 
 From within your results folder, 
 start the `tlt-graph serial` command on that serial port.
 
 ```sh
-tlt-graph serial /dev/ttyXXX
+tlt-graph serial <your port from above>
 ```
 
 ### Set the assumed monitor Hz rate
