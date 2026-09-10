@@ -220,7 +220,7 @@ The fake reports itself as `tlt fake computer`.
 
 ### Building
 
-For the build and flash workflow, see `docs/build_in_terminal.md`.
+For the build and flash workflow, see `docs/how_to_build_in_terminal.md`.
 
 ## Tests
 

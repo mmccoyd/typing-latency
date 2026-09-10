@@ -2,8 +2,7 @@
 
 This is the layered shape that implements the spec.
 `README.md` is the spec itself, `DEV_PHASES.md` is the
-order in which the architecture lands, and `dev_log/`
-captures the reasoning behind decisions recorded here.
+order in which the architecture lands.
 
 ## Module split
 
@@ -54,9 +53,7 @@ Board glue. Stays minimal.
 
 This is single-board firmware today. A board-abstraction
 layer can come later when a second board shows up on the
-bench. Building it pre-emptively against one known target
-would just be churn—the same position taken in
-`dev_log/2026-04-30-board-choice.md`.
+bench.
 
 ## Native test harness
 

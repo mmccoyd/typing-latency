@@ -3,9 +3,7 @@
 A small RP2350 firmware that simulates a computer and display
 so the Typing Latency Tester has something to test against.
 `README.md` is the spec, `DEV_PHASES.md` is the phasing plan,
-`docs/` has supporting notes,
-and `dev_log/` records the *why* behind decisions and pivots
-that aren't obvious from git history.
+`docs/` has supporting notes.
 
 ## What the fake does
 
@@ -46,19 +44,15 @@ The reverse arrangement is preserved in
 
 -   `README.md` is the canonical spec.
     Update it when scope changes.
--   `dev_log/` uses `YYYY-MM-DD-slug.md`.
-    Capture the reasoning behind decisions and pivots,
-    not the diffs—git already has those.
-    A purely cosmetic pass doesn't need its own log entry.
 -   Open questions live in `docs/issues.md`.
 -   Build and flash workflow on a Linux host is in
-    `docs/build_in_terminal.md`.
+    `docs/how_to_build_in_terminal.md`.
     Drive `pio` from the terminal.
     The user will flash from the host via BOOTSEL.
 
 Before suggesting docs edits, read `README.md`, `DEV_PHASES.md`,
-`docs/architecture.md`, and the latest `dev_log/` entry.
+and `docs/architecture.md`.
 The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
-em dashes without spaces, four-space list indents, contractions)
-are in `/.claude/CLAUDE.md`.
+em dashes sparingly, four-space list indents, contractions)
+are in `.claude/CLAUDE.md` at the repo root.
