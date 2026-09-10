@@ -22,7 +22,7 @@ as variation can be more disruptive than general slowness.
     is the best starting point.
     It describes why you might want it, what it does,
     and how to build and use it.
-    The [Change Log](CHANGELOG.md) describes its evolution.
+    The [Change Log](CHANGELOG.md) describes the tester's evolution.
 -   The tester requires a light sensor and a small microcontroller.
 -   The microcontroller firmware creates a custom USB keyboard
     that types and deletes a few characters in your editor
@@ -34,7 +34,10 @@ as variation can be more disruptive than general slowness.
     that listens to data from the microcontroller over a
     USB serial port.
     The utility can be installed as a package
-    or run directly from the Python source in `src/typing_latency`.
+    or run directly from the Python source in `src/typing_latency`,
+    see either the
+    [user docs](https://typing-latency.readthedocs.io/04_use/basic.html#if-graphing-install-graph-utility)
+    or the [detailed ones](INSTALL_PYTHON.md).
 
 ## Project structure
 
