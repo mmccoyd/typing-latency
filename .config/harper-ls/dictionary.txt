@@ -124,6 +124,7 @@ repoints
 reseat
 reseating
 rootful
+subclasses
 subtest
 sudo
 ty

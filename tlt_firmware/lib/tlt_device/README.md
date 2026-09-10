@@ -1,10 +1,12 @@
-# Device and Arduino specific code
+# Typing-latency entry code with Arduino (device) backed PAL
 
-This library is the top level library for running on the microcontroller
-and depends on Arduino includes.
+Creates the typing-latency outer entry layer that
+passes an Arduino (device) backed PAL to the core common code.
+
+It depends on Arduino includes.
 
 It contains:
 
--   the main entry point functions in `typing_latency_tester.[h|cpp]`
--   the low level link to the Arduino libraries in `board.[h|cpp]` and `print_impl.[h|cpp]`
+-   Main entry point functions in `typing_latency_tester.[h|cpp]`
+-   Low level link to the Arduino libraries in `board.[h|cpp]` and `print_impl.[h|cpp]`
 
