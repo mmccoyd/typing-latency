@@ -1,9 +1,10 @@
 # Examples
 
 Here are a few example graphs showing:
-clean results,
-a busier machine with a cursor brightness boost mid-typing, and
-sensor movement.
+tidy results,
+a latency tail from more editor processing,
+longer reported latencies from a multi-key pattern, and
+shorter reported latencies from sensor position drift.
 For clean examples and as a baseline,
 most of these use Neovim but with neither plugins nor user config,
 specifically `nvim -u NONE scratch`.
@@ -105,7 +106,7 @@ over the full test run.
 Here, seen around 7 ms, that drift's around 0.2 ms,
 not enough to affect the latency result validity.
 
-## Latency tail 
+## Latency tail
 
 Expanded input processing, such as checking spelling or grammar,
 or other machine activity
@@ -184,11 +185,13 @@ One transition skipped the rise and reports a truer 29 ms,
 near the slow end of the single-key latencies of {numref}`Fig. %s <fig-tidy>`.
 ```
 
-(ex-sensor-movement)=
-## Sensor movement
+(ex-sensor-drift)=
+## Sensor position drift
 
-The tester assumes that the sensor isn't moving.
-If the sensor moves too much during the test,
+The tester assumes that the sensor's physical position doesn't move very far
+during the test.
+If the sensor moves too far from where the start-of-test `A` and `B`
+brightness ranges were measured,
 the precalculated `B` goal line will be reached earlier, later, or never.
 For this example,
 we let the tester create its AB baseline
@@ -236,17 +239,17 @@ For any transition starting below the `B` goal line,
 the tester counts the change as already seen and reports a false 2 ms.
 ```
 
-Sensor movement could also cause the expected `B` brightness to never be seen.
+Sensor drift could also cause the expected `B` brightness to never be seen.
 This occurs with a pattern that adds to the screen
 if the sensor moves away from the typed area,
 making the sensor blind to the typed change.
 The latency returned would be the maximum delay the tester checks at.
 
-Small sensor jitter that oscillates around the established `A` spot,
+Small sensor vibration that oscillates around the measured start-of-test spot,
 from holding the sensor mostly but not fully steady,
-will show up as noise.
+will show up as brightness noise.
 As long as there is enough brightness separation between `A` and `B`,
-such jitter won't significantly affect the latency results.
+such vibration won't significantly affect the latency results.
 
 If you get very low or very high latency, check the graph view for sanity.
 Bogus results are fairly obvious,

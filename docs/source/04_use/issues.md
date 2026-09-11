@@ -53,31 +53,58 @@ The sensor is near the change but not sufficiently centered on it.
 
 ### Too subtle
 
--   A color scheme with muted shades may be nice for the eyes
+-   A color scheme with muted shades can be nice for the eyes
     but is less obvious to the sensor.
     A black and white terminal is the place to start if facing issues,
     but it isn't usually needed long term.
 -   A bright room has a similar effect, decreasing the screen's change in
     relative terms.
     The sensor's light shield helps with this,
-    as does a block cursor with the `space1` or `space3` patterns.
-    See the [patterns](patterns.md) page.
+    as does a block [cursor](cursor.md) with the
+    `space1` or `space3` [pattern](patterns.md).
 
-## Sensor movement
+## Sensor position movement
 
-The tester is timing until the brightness reaches a level it
-measured in the test setup.
-Moving the sensor can throw that off,
-as described in the [sensor movement](#ex-sensor-movement) example.
+For clean and accurate results, you want the sensor position to not move much
+relative to where the typing is happening on screen.
+Sensor movement comes in two forms: vibration and drift.
 
-Solutions to this are:
+Rigging a simple mechanical brace to hold the sensor helps with both.
+It's very handy for repeated tests, but not needed for quick ones.
+Try to anchor the brace to the screen, not just the desk,
+to limit the range of movement possible between sensor and screen.
+If you're holding the sensor by hand, anchor your hand to the screen edge.
+
+### Vibration
+
+Vibration is the sensor position moving back and forth,
+but staying near its start-of-test position.
+It shows up in the graph as brightness noise,
+moving brightness lines up or down.
+It mostly affects how clean the plot looks, not the latency results.
+As long as vibration doesn't change the brightness by more than about a third
+of the `AB` brightness separation, some vibration is fine.
+
+### Drift
+
+Sensor drift is the sensor position moving far from its start-of-test position.
+It's normally in one direction, but large vibration has a similar effect.
+Drift can change the reported latencies,
+as described in the [sensor drift](#ex-sensor-drift) example.
+The tester is timing until the current brightness reaches the `B` brightness
+measured at the start of the test.
+Moving too far from where it recorded the start-of-test `B` value
+invalidates the latency results.
+
+Solutions are:
 
 -   A larger font to make a given movement matter less in terms
     of the area of change.
--   A steadier hand holding the sensor,
-    or bracing the hand on the screen edge.
--   Not "adjusting" the sensor to be better aligned during the test.
--   Using some mechanical clamp to hold the sensor and take the human
-    out of that part of the loop.
-    This is very handy for repeated tests,
-    but not needed for quick ones.
+-   Not adjusting the sensor to be "better" aligned during the test.
+-   If using a mechanical brace,
+    put a little sensor wire tension toward the screen.
+    But you should also let the brace and sensor wire work out any
+    residual sideways position tension before the test, not during it.
+    Tapping the screen edge can separate the screen from the sensor briefly,
+    allowing the screen and sensor to meet back up at a spot
+    where the sensor will stay.
