@@ -3,7 +3,7 @@
 This creates a fake computer and display using an RP2350 and LED
 as a reliably timed "computer" to validate the tester's accuracy.
 Typing '#' or backspace changes the microcontroller LED brightness.
-Status: It's just started, with only a few phases built.
+Status: It's just started, with only a skeleton firmware built.
 
 The microcontroller-based "computer" allows checking for
 delays in the brightness sensing circuit

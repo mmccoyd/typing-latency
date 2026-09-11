@@ -2,7 +2,7 @@
 
 [Harper](https://github.com/Automattic/harper)
 provides grammar and dictionary based spellchecking.
-We use it on prose files, not code file.
+We use it on prose files, not code files.
 
 This is lenient toward tech abbreviations and domain specific acronyms,
 as much of the repo prose is developer documentation.

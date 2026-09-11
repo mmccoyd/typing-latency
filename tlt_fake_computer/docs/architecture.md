@@ -3,6 +3,7 @@
 This is the layered shape that implements the spec.
 `README.md` is the spec itself, `DEV_PHASES.md` is the
 order in which the architecture lands.
+Status: Ahead of the built-out fake.
 
 ## Module split
 

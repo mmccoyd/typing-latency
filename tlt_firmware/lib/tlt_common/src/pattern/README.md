@@ -25,5 +25,5 @@ bar '|' or underline '_' cursor.
 For a solid block cursor '█', a better simple Pattern to use would
 type and later delete a space ' '.
 
-We provide predefined Patterns for a some common situations,
+We provide predefined Patterns for some common situations,
 and more can be easily added.

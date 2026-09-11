@@ -3,9 +3,6 @@
 Python type stubs for the parts of third party libs we use
 that don't have stubs already.
 
-**Scope:** what lives in this directory and how to extend it
-when a new third-party API turns up in source.
-
 ## Why this exists
 
 Some third-party packages ship partial or no type information.

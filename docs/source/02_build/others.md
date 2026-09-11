@@ -311,7 +311,7 @@ it usually points to a typo or a pin number in the `config.h`.
 ## Download your firmware
 
 In that run's **Artifacts** section,
-download the `tlt-my_foo_board-<date>.uf2` file.
+download the `tlt-my_foo_board-<version>-<date>.uf2` file.
 
 Then flash it with the {doc}`drag-and-drop steps <firmware>`.
 

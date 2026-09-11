@@ -112,8 +112,8 @@ Outside the package:
     uv workspace.
 
 Captures (raw concatenated-JSON streams from real test runs) live in
-the maintainer's notes repo at `TLT_CAPTURES_DIR`
-rather than in this repo. The host grapher deliberately stays shy of heavy
+the maintainer's notes repo rather than in this one.
+The host grapher deliberately stays shy of heavy
 PII — no hostname, username, or IPs — but the host fingerprint it does
 collect (CPU model in `cpu_brand_raw`, memory size) is enough that
 captures are kept as dev-only fixtures rather than published artifacts.
@@ -176,8 +176,8 @@ part of the project's pytest suite:
 uv run --group dev pytest tlt_protocol/tests/
 ```
 
-`test_capture.py` reads `/workspace/notes/tlt_protocol/captures/`
-by default; set `TLT_CAPTURES_DIR=/some/other/path` to override,
-or omit the directory entirely and the module skips cleanly.
-
-Both modules pass against the current captures.
+`test_capture.py` defaults to the maintainer's notes mount;
+set `TLT_CAPTURES_DIR=/some/other/path` to point it elsewhere,
+or omit the directory entirely and that source skips cleanly.
+The doc example streams under `docs/source/_static` ship in the repo,
+so they validate everywhere, including CI, with no mount at all.
