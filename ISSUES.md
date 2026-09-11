@@ -20,5 +20,5 @@ GitHub tracks a subset of them for easier community upvoting.
 -   Finer reporting resolution for very low latency setups.
 
 -   Use the host clock to limit device timestamp drift.
--   Verify end-to-end accuracy with mock host firmware and an LED
-    "screen."
+-   Verify end-to-end accuracy with a fake microcontroller "computer"
+    and an LED "screen."
