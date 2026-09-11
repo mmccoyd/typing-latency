@@ -54,7 +54,10 @@ impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   const impl::Microseconds delay{static_cast<uint32_t>(std::round(delay_us))};
 
   // Delay till the planned near future plus the delay til target offset
-  const impl::Microseconds delay_til_near = near_future - board_.micros();
+  // Clamp to 0 if near_future is in the past
+  const auto now = board_.micros();
+  const impl::Microseconds delay_til_near =
+      (near_future > now) ? (near_future - now) : impl::Microseconds{0};
   board_.delayMicroseconds(delay_til_near + delay);
 
   // The time we come back will be a little after the target offset.

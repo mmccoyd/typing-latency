@@ -44,8 +44,7 @@ namespace typing_latency_tester {
 /// -   current pass
 ///
 /// The offsets are unsigned modular math on the 64-bit microsecond clock.
-/// Overrunning `DelayUntil`'s compute budget underflows that subtraction;
-/// see `ISSUES.md`.
+/// Overrunning `DelayUntil`'s compute budget clamps the extra delay to zero.
 ///
 /// ## A time's offset within the interval
 ///
