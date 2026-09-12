@@ -18,7 +18,7 @@ const auto kPrintDataWidth = 4;
 }  // namespace
 
 // All three SampleArray constructors below keep samples 1 ms apart by aligning
-// each new sample's start to the same sub-ms phase as `reference`. 
+// each new sample's start to the same sub-ms phase as `reference`.
 // The phase is derived from elapsed time `micros() - reference`, not from
 // the absolute `micros()` value.
 // As our microseconds are 64-bit, we don't have to worry about wrapping.

@@ -109,7 +109,7 @@ If more than one serial port is listed,
 unplug the tester and run the command again
 to see which entry disappears.
 
-From within your results folder, 
+From within your results folder,
 start the `tlt-graph serial` command on that serial port.
 
 ```sh

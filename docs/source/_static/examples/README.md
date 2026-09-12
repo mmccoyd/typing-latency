@@ -40,7 +40,7 @@ Selected examples are then moved into this folder.
 
 `nvim` with normal full editor config, `nvim scratch.md`
 
--   Latency tail: `backspace1`. Full editor config, markdown file. 
+-   Latency tail: `backspace1`. Full editor config, markdown file.
 
 ## Capture
 

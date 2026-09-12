@@ -19,7 +19,7 @@ just topology.
 Pikchr is a descendant of the PIC language by Brian Kernighan, maintained by
 Richard Hipp (author of SQLite). It compiles to a single C file with
 no runtime dependencies.
- 
+
 ## Alternatives considered
 
 | Tool | Strength | Why not (for our use) |
@@ -38,7 +38,7 @@ choice. Different diagram, different tool.
 ## Build pipeline
 
 Diagrams are rendered at Sphinx build time by a local extension
-(`docs/source/_ext/pikchr_directive.py`).  
+(`docs/source/_ext/pikchr_directive.py`).
 No pre-rendered SVGs need to be committed.
 
 ```

@@ -22,7 +22,7 @@ to make this easier to read.
 ```text
 1 S i
 2   _ran
-3 
+3
 4   _web
 5
 ```
@@ -55,7 +55,7 @@ And that's a more accurate way to present it to the
 host computer and any editor software we're typing in.
 
 Humans have occasional overlap of pressing some new keys
-before releasing previous ones, 
+before releasing previous ones,
 but they're unlikely to press all of `_ran`
 before releasing any of them.
 So a human typing the string `I_ran_web`

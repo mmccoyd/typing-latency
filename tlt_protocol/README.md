@@ -135,7 +135,7 @@ changes.
 
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
--   `firmware_version` appears in `board_boot` and `start`, 
+-   `firmware_version` appears in `board_boot` and `start`,
     as often clients attach after the `board_boot`.
 -   Message-type names use `snake_case`.
 -   Property names use `snake_case` to mirror Python naming.

@@ -258,8 +258,8 @@ generated-members=
 
 # Maximum number of characters on a single line.
 # max-line-length=80
-# max-line-length=100  
-# mjm: 
+# max-line-length=100
+# mjm:
 # ruff targets 80, but it might go over a little
 # And trailing comments to disable lints add to line length, which go long...
 # So we disable line-length above.

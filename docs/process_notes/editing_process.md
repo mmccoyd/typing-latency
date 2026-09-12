@@ -142,7 +142,7 @@ vale sync          # first time, or after deleting .vale/styles/
 vale docs/source/ --glob='*.md'
 ```
 
-Config in `.vale.ini`. 
+Config in `.vale.ini`.
 Downloaded styles in `.vale/styles/` are gitignored—restore with `vale sync`.
 Install: download binary from `github.com/errata-ai/vale` releases.
 

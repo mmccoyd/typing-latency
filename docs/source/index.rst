@@ -14,7 +14,7 @@ are slower getting to the screen
 than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.
-This tester measures most of the latency between you pressing a key 
+This tester measures most of the latency between you pressing a key
 and the change appearing on-screen.
 The tester itself has no system dependencies,
 as it's an input-to-photon tester that the computer treats as just another keyboard.

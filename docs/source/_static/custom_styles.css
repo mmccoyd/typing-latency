@@ -1,16 +1,16 @@
 
-/* Custom style for showing the editor or text field tester is typing in. 
+/* Custom style for showing the editor or text field tester is typing in.
 *
 * A different color from the standard code blocks to separate
 * what is happening in the editor from the command line setup
 * for the graph utility.
 * */
 .editor-block pre {
-    /* Text: light yellow.*/ 
+    /* Text: light yellow.*/
     color: #FFFFE0;
 
     /* Background: dark olive  */
-    background-color: #242526; 
+    background-color: #242526;
 
     /* Boarder: a little green to distinguish it more in dark mode. */
     border: 1px solid #005500;

@@ -3,7 +3,7 @@
 We don't yet have a reference fake-computer to verify the tester's accuracy,
 though finishing the microcontroller plus LED fake is next on our list.
 
-In the interim, 
+In the interim,
 the USB queuing and acknowledgment graph with a
 [100 Hz](../06_examples/index.md)
 assumed monitor

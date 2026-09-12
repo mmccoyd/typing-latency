@@ -4,7 +4,7 @@ Static data classes used by other classes.
 Their only dynamic aspect is that PatternList
 tracks which Pattern is currently selected.
 
-Their uses are: 
+Their uses are:
 
 - PatternList: used by the typing_latency_tester
   to pick the pattern.

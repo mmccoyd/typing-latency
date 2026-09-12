@@ -26,7 +26,7 @@ It:
 
 -   Adds host or user-provided metadata.
 -   Provides a progress and error display to the user of:
-    -   Header showing the serial port used plus the user provided 
+    -   Header showing the serial port used plus the user provided
         app and note information.
     -   Live per test line with latest latency.
     -   Final per test line with minimum, median, and maximum latency.

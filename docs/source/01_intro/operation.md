@@ -94,7 +94,7 @@ Measure and report
 10. The change in display brightness changes the voltage
     of the light sensor circuit.
 
-11. The tester decides that 
+11. The tester decides that
     the expected brightness change has reached the display.
 
 12. The tester computes the latency
