@@ -6,6 +6,11 @@ From the Assets of the latest stable or preview
 [GitHub release](https://github.com/mmccoyd/typing-latency/releases),
 download the `.uf2` file named for your microcontroller board.
 
+Each release also publishes a `SHA256SUMS` file
+you can use to confirm the download arrived intact.
+That check and the others available are in
+[Verifying a release](verify.md).
+
 ## Drag the `.uf2` file onto the device
 
 -   Put the microcontroller into boot mode by

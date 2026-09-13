@@ -61,6 +61,7 @@ for power (red), signal (green), and ground (black).
    parts_prep
    wire_breadboard
    firmware
+   verify
 
 
 .. toctree::
