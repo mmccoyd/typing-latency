@@ -179,7 +179,8 @@ jobs:
 
   # Publish a draft Release on a v* tag: gather every board's files, fold the
   # debug pairs into one zip, write a checksum manifest, and attach the lot.
-  # Draft so the maintainer writes the notes and reviews before publishing.
+  # Draft so the maintainer edits the seeded notes and reviews before
+  # publishing.
   publish:
     needs: release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -187,6 +188,10 @@ jobs:
     permissions:
       contents: write   # create the Release and upload its assets
     steps:
+      # Checkout first: it cleans the workspace, so it would delete dist/ if
+      # it ran after the download. Needed for CHANGELOG.md and the footer.
+      - uses: actions/checkout@v6
+
       - name: Download all release artifacts
         uses: actions/download-artifact@v8
         with:
@@ -204,10 +209,39 @@ jobs:
           rm -- *.bin *.elf
           sha256sum tlt-*.uf2 debug-symbols-*.zip > SHA256SUMS
 
+      # Seed the release body from this tag's CHANGELOG section, so the notes
+      # are written once rather than again in the Release UI. The two guards
+      # catch the CHANGELOG mistakes nothing else does: a missing entry, and
+      # the placeholder date left unreplaced (a literal TBD lints and builds
+      # clean). Both are the last edits before signing, so both get forgotten.
+      - name: Seed release notes from CHANGELOG
+        run: |
+          ver=${GITHUB_REF#refs/tags/}
+          head=$(grep -m1 -F "## [${ver}]" CHANGELOG.md || true)
+          if [ -z "$head" ]; then
+            echo "::error::No CHANGELOG.md section for ${ver}"
+            exit 1
+          fi
+          case "$head" in
+            *TBD*)
+              echo "::error::CHANGELOG date for ${ver} still reads TBD"
+              exit 1
+              ;;
+          esac
+          # Literal prefix match, not a regex: the tag's dots would otherwise
+          # each match any character.
+          awk -v tag="## [${ver}]" '
+            index($0, tag) == 1 { f = 1; next }
+            f && /^## \[/       { exit }
+            f                   { print }
+          ' CHANGELOG.md > notes.md
+          cat .github/release_footer.md >> notes.md
+
       - name: Publish draft release
         uses: softprops/action-gh-release@v3
         with:
-          draft: true   # maintainer reviews + writes notes before publishing
+          draft: true   # maintainer reviews + edits the notes before publishing
+          body_path: notes.md
           files: |
             dist/tlt-*.uf2
             dist/debug-symbols-*.zip
