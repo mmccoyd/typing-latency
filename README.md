@@ -1,5 +1,8 @@
 <!-- Images of tester use and graph result.
     Absolute URLs (raw.githubusercontent) used so they render on PyPI, not just GitHub.
+    These two are the only per-release URLs not in the reference block at
+    the bottom of this file; raw HTML can't use the reference form.
+    The `/main/` in each moves to the tag alongside those.
     -->
 <p align="center">
   <img align="middle"
@@ -18,11 +21,11 @@ appear as a physical brightness change on screen in your editor.
 It plots a histogram of those delays,
 as variation can be more disruptive than general slowness.
 
--   The [user documentation site](https://typing-latency.readthedocs.io)
+-   The [user documentation site][docs]
     is the best starting point.
     It describes why you might want it, what it does,
     and how to build and use it.
-    The [Change Log](CHANGELOG.md) describes the tester's evolution.
+    The [Change Log][changelog] describes the tester's evolution.
 -   The tester requires a light sensor and a small microcontroller.
 -   The microcontroller firmware creates a custom USB keyboard
     that types and deletes a few characters in your editor
@@ -36,18 +39,16 @@ as variation can be more disruptive than general slowness.
     The utility can be installed as a package
     or run directly from the Python source in `src/typing_latency`,
     see either the
-    [user docs](https://typing-latency.readthedocs.io/04_use/basic.html#if-graphing-install-graph-utility)
-    or the [detailed ones](INSTALL_PYTHON.md).
+    [user docs][install-docs] or the [detailed ones][install-python].
 
 ## Project structure
 
 -   `/`: Tooling setup for the Python graph and log utility
--   `docs/`: [User documentation site](
-    https://typing-latency.readthedocs.io) source
--   [`src/`](src/): Graphing and logging utility (Python)
--   [`tlt_firmware/`](tlt_firmware/): Microcontroller firmware
+-   `docs/`: [User documentation site][docs] source
+-   [`src/`][src]: Graphing and logging utility (Python)
+-   [`tlt_firmware/`][firmware]: Microcontroller firmware
     (C++ PlatformIO)
--   [`tlt_protocol/`](tlt_protocol/): JSON sent from tester to host
+-   [`tlt_protocol/`][protocol]: JSON sent from tester to host
 
 ## AI use disclosure
 
@@ -88,4 +89,28 @@ Web-based AI search with Gemini 3 has helped throughout
 with queries such as:
 "How to do X in Altair" or "What are current JSON parsing options."
 As have NotebookLM and Perplexity.
+
+<!-- Link targets, grouped by what a release version bump does to them.
+     Absolute rather than relative because this file is also the PyPI long
+     description, where a relative link resolves against the project page
+     instead of the repository and dies.
+
+     Moves to the tag when the release publishes to PyPI: the page freezes
+     its text at upload but resolves these live, so they have to name the
+     tree this release was built from. The two intro image URLs at the top
+     of this file move with them.
+     -->
+[install-python]: https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md
+[src]: https://github.com/mmccoyd/typing-latency/tree/main/src
+[firmware]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_firmware
+[protocol]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_protocol
+
+<!-- Stays current: a reader on an older version's PyPI page wants today's
+     changelog and today's documentation, not the ones frozen at that
+     upload. Read the Docs serves `/en/<version>/`, and `latest` is the
+     one version guaranteed to have been built.
+     -->
+[changelog]: https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md
+[docs]: https://typing-latency.readthedocs.io/
+[install-docs]: https://typing-latency.readthedocs.io/en/latest/04_use/basic.html#if-graphing-install-graph-utility
 

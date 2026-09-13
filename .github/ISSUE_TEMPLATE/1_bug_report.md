@@ -7,7 +7,7 @@ labels: bug
 
 <!-- Two setup problems account for most surprises, and the docs walk
      through them better than an issue thread can:
-     https://typing-latency.readthedocs.io/04_use/issues.html
+     https://typing-latency.readthedocs.io/en/latest/04_use/issues.html
      Look there first if a test was canceled for AB separation
      or the latencies look implausible. -->
 
