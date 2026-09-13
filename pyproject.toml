@@ -35,6 +35,16 @@ dependencies = [
     "pyserial-asyncio>=0.6",
 ]
 
+# The PyPI sidebar links, in the spellings PyPI recognizes.
+# Unlike the README's intro images, these stay unversioned or on `main`:
+# a reader on an older version's page still wants the current changelog
+# and issue list, not a frozen one.
+[project.urls]
+Homepage = "https://typing-latency.readthedocs.io/"
+Repository = "https://github.com/mmccoyd/typing-latency"
+Issues = "https://github.com/mmccoyd/typing-latency/issues"
+Changelog = "https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md"
+
 [project.scripts]
 tlt-graph = "typing_latency.cli:app"
 
