@@ -2,6 +2,109 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-alpha.9] — 2026-09-13
+
+Covering: `firmware` 0.1.0-alpha.9, `protocol` 0.1.0a9, `graph` 0.1.0a9
+
+For the safety of the user's computer, the firmware guards against
+the `return` or `tab` keys being sent over its HID keyboard connection.
+The user's computer would often interpret those as a request
+to run a command or to shift the input focus.
+The AI container setup was moved to a separate repository,
+and the firmware gained its own version number.
+
+### User-visible changes
+
+#### Firmware 0.1.0-alpha.9
+
+-   For the user's computer security, `return` and `tab` were removed
+    from the tester's typed strings and guarded against in the USB send path.
+-   The initial keypress time is randomized for each run,
+    de-syncing it from the host's 1 ms USB polling phase.
+-   Three sub intervals are used, not four, so the graph shades are distinct.
+-   Has its own version number, which is sent at boot and test start
+    and used for the firmware `.uf2` file names on GitHub.
+    Decoupling firmware version bumps from other components.
+-   `device_message_us` and `hid_press_que_timestamp_us` are emitted
+    as text from unsigned 64-bit, removing wrap issues.
+
+#### Protocol 0.1.0a9 (`tlt-protocol`)
+
+-   Required fields `firmware_version` and `b_goal` added.
+-   `device_message_us` and `hid_press_que_timestamp_us` expanded
+    to text from unsigned 64-bit, removing wrap issues.
+-   `py.typed` markers and license text added.
+-   Version 0.1.0a9 used for the initial release test, not 0.1.0.
+    No versions had been released yet,
+    so this and the above protocol changes don't bump the protocol version.
+
+#### Graph 0.1.0a9 (`typing-latency`)
+
+-   The tester's brightness goal line is shown, not a re-derived one.
+-   More distinct brightness trace colors from firmware's fewer sub intervals.
+-   `py.typed` markers added.
+-   Package metadata prepared for PyPI.
+
+#### Documentation
+
+-   User documentation
+    -   Intro starts with use and graph images, showing the graph utility CLI.
+    -   Computer and data safety is updated.
+    -   Issues page is a diagnostic troubleshooting guide.
+    -   Accuracy is discussed briefly.
+    -   Windows serial ports and cursor settings are described.
+    -   Verification page covers checking the prebuilt firmware downloads.
+    -   Operation diagram is improved and shows above the overview index.
+    -   Graph examples show a latency tail separate from a multi-key pattern.
+    -   Figures have captions and improved alt text.
+    -   Clock drift is explained with the HID `ack` graph.
+    -   Demo and example captures redone with new protocol fields and firmware.
+    -   Bare data capture with `tio` is described.
+-   Issue templates added.
+-   Signing key adding in `.github/allowed_signers`
+-   README_DEV editing tool tiers are better described; CONTRIBUTING is updated.
+-   arch/timing.md describes the three clocks that interact.
+-   Serial ports discussion in `tlt_firmware` updated for recent class changes.
+
+### Internal changes
+
+#### Firmware
+
+Changes
+
+-   64-bit times are used, eliminating 71-minute wrap worries.
+-   Pattern list API is infallible, allowed by the data's static assert.
+
+Fixes
+
+-   `SampleArray` count is accurate when sampling runs to capacity,
+    not over by one.
+-   Pattern table init is deferred to first use, not an unspecified ordering.
+-   The debug UART's `Clock now, ms` prints at full width, a true
+    uptime past 49 days rather than a wrapped one.
+-   Overrunning the `DelayUntil` compute budget clamps the extra delay to zero,
+    preventing a hang under heavy debug logging.
+
+#### Protocol
+
+-   The capture check path was fixed, and the user documentation examples
+    were added to the test.
+
+#### Fake computer
+
+-   Design and notes tidied. Still only a bare skeleton.
+
+#### AI and Docker
+
+-   The AI co-development containment setup was moved
+    to the `tl-codev` repository, which will be public shortly.
+-   Guidance and commit tooling improved.
+-   An AI container privilege escalation route was removed.
+
+### AI use
+
+Work is still AI or human done with human review.
+A co-development workflow, not an AI orchestrated agent tree workflow.
 
 ## [v0.1.0-alpha.8] — 2026-05-26
 
@@ -59,7 +162,7 @@ Some measurement math is fixed and user documentation improved.
 
 ### Added
 
-- **Documentation site** in Sphinx (Read the Docs) with a system 
+- **Documentation site** in Sphinx (Read the Docs) with a system
   operation overview diagram, board-neutral firmware and other-board
   wiring guidance, and data-safety guidance up front.
 - Code and prose checkers: Pylance, ty, MyPy, gitlint, shellcheck, shfmt,
@@ -90,7 +193,7 @@ More of the changes and commits are AI-drafted with human-review.
 
 ## [v0.1.0-alpha.6] — 2026-03-18
 
-The first version that is fairly polished for the user.
+The first version that's fairly polished for the user.
 Adds the Python graphing utility and Sphinx documentation.
 Multi-pass sampling, C++17 modernization, and strong types.
 The last version created with more limited AI assist.
