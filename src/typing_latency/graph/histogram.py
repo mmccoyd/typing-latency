@@ -1,21 +1,21 @@
-"""Summary chart of the latency values."""
+"""Histogram of the latency values, with min median max values."""
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
 import altair as alt
 
-from typing_latency import data
+from typing_latency import config, data
 
 
-def create_latency_chart(latency: data.Latency) -> alt.Chart:
-    """Return chart of the latency values with min, median, and max labeled.
+def create_histogram_chart(latency: data.Latency) -> alt.Chart:
+    """Return histogram chart of the values with min, median, and max labeled.
 
     Args:
         latency: The latency values to graph.
 
     Returns:
-        A chart of each latency value with no decorations besides
+        A histogram chart of each latency value with no decorations besides
         value labels below the minimum, median, and maximum.
 
     """
@@ -48,7 +48,7 @@ def create_latency_chart(latency: data.Latency) -> alt.Chart:
             ['bin_min', 'bin_max'],
             'latency',
             bin=alt.Bin(
-                step=2,
+                step=config.HISTOGRAM_STEP_SIZE_MS,
             ),
         )
         .transform_aggregate(count='count()', groupby=['bin_min', 'bin_max'])

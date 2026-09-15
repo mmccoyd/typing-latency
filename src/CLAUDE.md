@@ -11,6 +11,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 | `process_stream.py` | `StreamProcessor` — dispatches JSON docs, manages log/graph lifecycle |
 | `trial.py` | `Trial` accumulates all docs for one test run |
 | `context.py` | `User` input dictionary; `host_static_data()`, `host_dynamic_data()` |
+| `config.py` | Parameters for collection and graphing |
 | `graph/main.py` | `create_chart(trial)` composes all sub-charts |
 | `data/latency.py` | Latency calculation from AB docs |
 

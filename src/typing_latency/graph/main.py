@@ -18,7 +18,7 @@ from typing_latency.graph import ab_prior
 from typing_latency.graph import bottom_text as m_text
 from typing_latency.graph import brightness as m_brightness
 from typing_latency.graph import hid as m_hid
-from typing_latency.graph import latency as m_latency
+from typing_latency.graph import histogram as m_histogram
 
 alt.theme.enable('dark')
 
@@ -42,8 +42,8 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     bright_chart = m_brightness.create_brightness_chart(trial)
     mad_chart = _create_mad_chart(trial)
 
-    # Latency summary
-    latency_chart = m_latency.create_latency_chart(latency)
+    # Histogram summary
+    histogram_chart = m_histogram.create_histogram_chart(latency)
 
     host_chart = m_text.create_text_chart(trial)
 
@@ -56,7 +56,7 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
 
     return alt.vconcat(
         alt.vconcat(  # pyright: ignore[reportUnknownMemberType]
-            latency_chart,
+            histogram_chart,
             pre_ab_chart
             + pre_ranges_chart
             + b_goal_chart
