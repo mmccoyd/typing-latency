@@ -73,7 +73,8 @@ void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
 }  // namespace
 
 void Setup() {
-  const auto setup_start_ms = ::millis();
+  // Init debug UART0 and Log; Setup board; Start USB serial; Report metrics.
+  const auto log_setup_start_ms = ::millis();
 
   // Debug: Hardware serial UART0
   Serial1.begin(kDebugUartBaudrate);
@@ -84,7 +85,7 @@ void Setup() {
   Log.setSuffix(endLoglnWithCrLf);
   Log.infoln("");
   Log.infoln("Begin: Typing Latency Tester UART0 debug.");
-  Log.infoln("Setup started at %u ms.", setup_start_ms);
+  Log.infoln("Setup started at %u ms.", log_setup_start_ms);
 
   // LED
   rgb_led::Setup(0x00'10'10'00u);  // Yellow
@@ -106,7 +107,9 @@ void Setup() {
 }
 
 void ButtonMainPressed() {
+  // Get pattern and hz; sample on board; type and send reports to board and cdc
   Log.traceln("--Button main: start --");
+
   const Pattern& pattern = pattern_list.Current();
   Sampler sampler = Sampler(board, refresh_hz.Current(), pattern);
   auto run_result = sampler.Run(serial_cdc);
@@ -116,28 +119,28 @@ void ButtonMainPressed() {
     report::SendSerialReport(board, serial_cdc, sampler);
     SendPostEndMsg(board, serial_cdc);
   }
+
   Log.traceln("-- Button main: end --");
 }
 
 void ButtonSecondPressed() {
+  // Advance pattern_list to next; type the new pattern name.
   Log.traceln("-- Button second: start --");
-  // Switch pattern and tell user what the new one is.
-  // Briefly, as with no `\n` these can stack up on a line.
+
   const Pattern& next_pattern = pattern_list.Next();
   board.Type(next_pattern.name);
-  board.Type(" set, ");
+  board.Type(" set, ");  // short, as these accumulate on the line.
 
   Log.traceln("-- Button second: end --");
 }
 
 void ButtonThirdPressed() {
+  // Advance refresh_hz to next; type the new Hz.
   Log.traceln("-- Button third: start --");
 
-  // Change refresh index and inform user of new Hz
-  // Briefly, as with no `\n` these can stack up on a line.
   refresh_hz.Next();
   board.FormatFloatAndType(refresh_hz.Current());
-  board.Type(" Hz set, ");
+  board.Type(" Hz set, ");  // short, as these accumulate on the line.
 
   Log.traceln("-- Button third: end --");
 }

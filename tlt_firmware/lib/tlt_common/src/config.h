@@ -130,6 +130,8 @@ constexpr Pin kButtonThirdPin = 3;
 // Three sub intervals gives distinguishable colors in the graph.
 // Ten passes gives good repetition.
 
+/// Sample size
+///
 /// Sub intervals of the refresh interval to use in latency timing.
 /// Sub internals spread any sudden latency spikes across the refresh window.
 /// They get different colors in the UI, so very many just blend together.
