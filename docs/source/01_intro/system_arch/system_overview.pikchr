@@ -31,26 +31,31 @@
 # Very dark gray as default stroke color. Softer than pure black
 color = 0x121212
 
+clr_tester_fill    = 0xe8f0e8
+clr_tester_stroke  = 0x446644
+clr_sensor_fill    = 0xe8f0e8
+clr_sensor_stroke  = 0x446644
+clr_photon_stroke  = 0x222222
+
+clr_usb_fill       = 0xeeeeee
+clr_usb_stroke     = 0x444444
+
+clr_computer_fill  = 0xe8e8f0
+clr_computer_stroke = 0x444466
+clr_keystroke      = 0x4466aa
+clr_result         = 0x886644
+clr_software_fill  = 0xd8d8e8
+clr_software_stroke = 0x666688
+clr_output_fill    = 0xf0f0f0
+clr_output_stroke  = 0x888888
+
+clr_gpu_fill       = 0xf8f8f0
+clr_gpu_stroke     = 0x888866
+
 clr_display_fill    = 0xf8f8f0
 clr_display_stroke  = 0x888866
 clr_window_fill     = 0x555555
 clr_window_stroke   = 0xf4f4f4
-clr_tester_fill    = 0xe8f0e8
-clr_tester_stroke  = 0x446644
-clr_sensor_fill    = 0xfff8e0
-clr_sensor_stroke  = 0xaa8800
-clr_computer_fill  = 0xe8e8f0
-clr_computer_stroke = 0x444466
-clr_software_fill  = 0xd8d8e8
-clr_software_stroke = 0x666688
-clr_gpu_fill       = 0xd0d0dc
-clr_gpu_stroke     = 0x555577
-clr_usb_fill       = 0xeeeeee
-clr_usb_stroke     = 0x444444
-clr_output_fill    = 0xf0f0f0
-clr_output_stroke  = 0x888888
-clr_keystroke      = 0x4466aa
-clr_result         = 0x886644
 
 
 # -------------------------------------------------------------------
@@ -108,9 +113,9 @@ Sensor: oval width 0.8 height 0.4 fill clr_sensor_fill \
     color clr_sensor_stroke at (Display.w.x - 1.1, Display.y)
 "light sensor" at Sensor
 
-arrow dotted color clr_sensor_stroke from Display.w to Sensor.e
-"brightness" at 0.12 above last arrow color clr_sensor_stroke
-"photons" at 0.12 below last arrow color clr_sensor_stroke
+arrow dotted color clr_photon_stroke from Display.w to Sensor.e
+"brightness" at 0.12 above last arrow color clr_photon_stroke
+"photons" at 0.12 below last arrow color clr_photon_stroke
 
 # -------------------------------------------------------------------
 # Tester (left side)
@@ -344,7 +349,7 @@ dot rad (cl_m_thick / 2) thickness 0 at last line.end
 
 # Display update clock at 10:25
 # Outer ring and center post
-Cl3: circle radius cl_rad fill clr_computer_fill at S8.e + (0.05, 0)
+Cl3: circle radius cl_rad fill clr_gpu_fill at S8.e + (0.05, 0)
 circle at Cl3 radius 0.011 thickness 0 fill black # inner post
 # Hour hand
 line from Cl3.c go cl_h_len heading 312 thickness cl_h_thick

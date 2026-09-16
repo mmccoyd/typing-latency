@@ -85,7 +85,7 @@ picture.
 
 8. Every 100th of a second (every 10 milliseconds),
 an update goes to the display,
-based on the host's GPU clock.
+based on the GPU's clock.
 
 9. The display does stuff and changes the hardware panel's brightness.
 
