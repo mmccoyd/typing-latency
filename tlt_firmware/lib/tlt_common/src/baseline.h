@@ -14,6 +14,8 @@
 namespace typing_latency_tester {
 
 /// A test's baseline A and B brightness MinMax ranges from a Pattern.
+///
+/// Main entry point is Baseline(board, data_cdc, hz, pattern).
 struct Baseline {
  public:
   /// Zeros and flagged not valid

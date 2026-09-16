@@ -26,6 +26,7 @@ lib/
 | `pattern/` | Key sequence patterns used for typing during tests |
 | `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.cpp/h` |
 | `system/` | Error handling (`error_out`) and free memory utilities |
+| `util/` | Sampling and refresh classes |
 
 ## Tech stack
 

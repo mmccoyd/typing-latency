@@ -65,7 +65,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Brightness goal the sampler watches for; also sent to host in 'start'.
   const Brightness b_goal = baseline_.BGoal();
 
-  /// Cache logging level
+  /// Log: cache the log level
   auto log_level = Log.getLevel();
 
   // Helper to sync within monitor refresh interval
@@ -77,6 +77,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // so the acknowledgment pattern is not identical run to run.
   board_.DelayRandomMicros(impl::Microseconds(kPreStartJitterMaxUs));
 
+  // Type A to B and check brightness, over sub intervals and passes
   refresh_delay.SetStart();
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
@@ -98,15 +99,15 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
           refresh_delay.OffsetOf(hid_times.press_us);
 
       // Collect brightness, stopping if transition completion detected
-      auto samp_array = SampleArrayLarge(board_, type_pre_us, b_goal,
-                                         baseline_.direction_);
+      auto samp_array =
+          SampleArrayLarge(board_, type_pre_us, b_goal, baseline_.direction_);
 
       // Log loop inner lag
       if (log_level >= LOG_LEVEL_TRACE) {
-        Log.traceln("HID press delta from refresh start:     %llu",
-                    static_cast<unsigned long long>(
-                        (hid_times.press_us - refresh_delay.GetStartTime())
-                            .count()));
+        Log.traceln(
+            "HID press delta from refresh start:     %llu",
+            static_cast<unsigned long long>(
+                (hid_times.press_us - refresh_delay.GetStartTime()).count()));
       }
 
       // Send log of Sample vs time to host
@@ -120,7 +121,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       board_.Type(pattern.a_from_b);
       board_.delay(impl::Milliseconds(400));
     }
-  }
+  }  // end of sampling loop
 
   // Return to center
   board_.Type(pattern.sensor_from_a);

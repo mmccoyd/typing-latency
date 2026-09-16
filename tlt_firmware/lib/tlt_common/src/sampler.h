@@ -1,4 +1,4 @@
-// The core logic for measuring typing latency.
+// The core measurement logic for typing latency.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -33,6 +33,12 @@ class Sampler {
         baseline_() {}
 
   /// Run multiple AB transitions, after finding base ranges
+  ///
+  /// # Internally
+  ///
+  /// - Find A and B brightness ranges
+  /// - Type A to B, measuring latency, spanning the refresh interval
+  /// - Send detailed data and update summary data
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters

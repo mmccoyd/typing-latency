@@ -1,10 +1,16 @@
 # Common TLT code
 
-This library is the core platform independent code.
-Its parts are created and called into by code in either
+Library providing the core platform independent code of the latency tester.
+Its parts are created and called into by either
 tlt_device, tlt_native, or testing code.
 
-There are still a few bits that aren't independent.
+The core entry point is
+`Sampler(board, refresh, pattern)` and `Sampler::Run()`
+to run a latency test.
+
+## Platform independence
+
+There are still a few bits that aren't platform independent.
 
 There are two include file exceptions:
 

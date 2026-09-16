@@ -1,5 +1,5 @@
 # Development platform Arduino fakes
 
-This library contains fake implementations
+Library providing fake implementations
 of several Arduino files,
 to simplify testing.

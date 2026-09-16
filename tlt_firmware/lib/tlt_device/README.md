@@ -1,7 +1,7 @@
 # Typing-latency entry code with Arduino (device) backed PAL
 
-Creates the typing-latency outer entry layer that
-passes an Arduino (device) backed PAL to the core common code.
+Library providing the typing-latency entry point on device.
+It passes an Arduino (device) backed PAL to the core common code.
 
 It depends on Arduino includes.
 
