@@ -12,8 +12,6 @@ RefreshDelay::RefreshDelay(Board& board, double refresh_interval_us,
       sub_interval_width_us_(refresh_width_us_ / sub_intervals),
       offset_width_us_(sub_interval_width_us_ / passes) {}
 
-void RefreshDelay::SetStart() { start_time_ = board_.micros(); }
-
 impl::Microseconds RefreshDelay::OffsetOf(impl::Microseconds time) const {
   return impl::Microseconds(
       static_cast<uint32_t>(std::round(OffsetOfDouble(time))));

@@ -36,6 +36,26 @@ HidTimes Sampler::TypeTimed(const KeySeq& keys) {
   return ret_val;
 }
 
+void Sampler::SyncRefreshStart(RefreshDelay& refresh_delay, Brightness b_goal) {
+  // Find when the monitor refresh reaches us, with one sample transition.
+  // Use that as the start of the refresh interval we will span.
+  // Consistency runs around +- 1 ms, which makes this useful.
+
+  // Send A to B keys, measure brightness, reset with B to A keys
+  auto type_pre_us = board_.micros();
+  [[maybe_unused]] HidTimes hid_times = TypeTimed(pattern_.b_from_a);
+  auto sync_sample =
+      SampleArrayLarge(board_, type_pre_us, b_goal, baseline_.direction_);
+  board_.Type(pattern_.a_from_b);
+
+  // Set the refresh start to the cross detected, otherwise to our start above
+  refresh_delay.SetStart(type_pre_us + ((sync_sample.has_cross_)
+                                            ? sync_sample.cross_us_
+                                            : impl::Milliseconds(0)));
+
+  board_.delay(impl::Milliseconds(400));
+}
+
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   Log.traceln("--- Run start ---");
 
@@ -72,13 +92,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto refresh_delay =
       RefreshDelay(board_, refresh_interval_us_, kPasses, kSubIntervals);
 
-  // Decorrelate the press schedule from the recent USB ack
-  // that the run's timing is otherwise anchored to,
-  // so the acknowledgment pattern is not identical run to run.
-  board_.DelayRandomMicros(impl::Microseconds(kPreStartJitterMaxUs));
+  // Set our refresh interval start to when the monitor's refresh reaches us.
+  SyncRefreshStart(refresh_delay, b_goal);
 
   // Type A to B and check brightness, over sub intervals and passes
-  refresh_delay.SetStart();
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
     for (auto sub = 0u; sub < kSubIntervals; ++sub) {

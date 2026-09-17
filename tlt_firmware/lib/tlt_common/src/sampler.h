@@ -17,6 +17,7 @@
 #include "pal/print.h"
 #include "pattern/key.h"
 #include "util/hid_times.h"
+#include "util/refresh_delay.h"
 
 namespace typing_latency_tester {
 
@@ -37,6 +38,7 @@ class Sampler {
   /// # Internally
   ///
   /// - Find A and B brightness ranges
+  /// - Find observed area's refresh time, and use as monitor interval start
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   tl::expected<void, bool> Run(TltPrint& cdc);
@@ -53,6 +55,10 @@ class Sampler {
  private:
   /// Type keys, saving timestamps for the first key
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
+
+  /// Set the refresh interval start from one untimed AB transition's
+  /// B goal crossing, then reset to A and settle.
+  void SyncRefreshStart(RefreshDelay& refresh_delay, Brightness b_goal);
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.

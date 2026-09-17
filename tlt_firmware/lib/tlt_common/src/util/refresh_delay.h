@@ -123,8 +123,11 @@ class RefreshDelay {
   RefreshDelay(Board& board, double refresh_interval_us, size_t passes,
                size_t sub_intervals);
 
-  /// Sets the assumed monitor refresh interval start time.
-  void SetStart();
+  /// Sets the assumed monitor refresh interval start time to now.
+  void SetStart() { start_time_ = board_.micros(); }
+
+  /// Sets the assumed monitor refresh interval start time to time.
+  void SetStart(impl::Microseconds start) { start_time_ = start; };
 
   /// Returns argument offset within the monitor refresh interval.
   [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
