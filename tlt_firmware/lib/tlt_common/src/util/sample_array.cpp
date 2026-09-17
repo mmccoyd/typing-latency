@@ -205,6 +205,48 @@ void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
 }
 
 template <std::size_t N>
+void SampleArray<N>::PrintDebug(TltPrint& out) const {
+  // Print: Count; first, latency, and last times and brights; cross
+  out.print("Sample array: ");
+  // Samples cnt
+  out.print("cnt: ");
+  out.print(samples_cnt_);
+  out.print(", ");
+  // samp 0
+  out.print("samps: {");
+  out.print(" [0]: us ");
+  out.print(static_cast<unsigned long>(samples_[0].Time().count()));
+  out.print(" med ");
+  out.print(samples_[0].Median().value());
+  out.print(", ");
+  // samp lat
+  if (has_latency_) {
+    out.print("[lat]: us ");
+    out.print(
+        static_cast<unsigned long>(samples_[latency_idx_].Time().count()));
+    out.print(" med ");
+    out.print(samples_[latency_idx_].Median().value());
+    out.print(" ms ");
+    out.print(static_cast<unsigned long>(latency_.count()));
+    out.print(", ");
+  }
+  // samp cnt - 1
+  out.print("[cnt-1]: us ");
+  out.print(
+      static_cast<unsigned long>(samples_[samples_cnt_ - 1].Time().count()));
+  out.print(" med ");
+  out.print(samples_[samples_cnt_ - 1].Median().value());
+  out.print("}, ");
+  // Cross
+  if (has_cross_) {
+    out.print("cross: us ");
+    out.print(static_cast<uint32_t>(cross_us_.count()));
+    out.print(", ");
+  }
+  out.println();
+}
+
+template <std::size_t N>
 MinMax SampleArray<N>::ToMinMax() const {
   if (samples_cnt_ == 0) {
     return {};

@@ -71,6 +71,9 @@ class SampleArray {
   /// As indented line, but no enclosing braces nor comma newline
   void PrintBright(TltPrint& out, const char* key) const;
 
+  /// Debug line of contents: count; times and brights of 0, lat, last; cross
+  void PrintDebug(TltPrint& out) const;
+
   // Convert
 
   /// Sample to get MinMax range, using a SampleArray
