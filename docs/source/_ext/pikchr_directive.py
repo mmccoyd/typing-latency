@@ -39,6 +39,7 @@ from pathlib import Path
 # Rendering helpers  (no Sphinx dependency — used by both extension and CLI)
 # ---------------------------------------------------------------------------
 
+
 def _trim_margins(svg: str, padding: int = 10) -> str:
     """Shrink the SVG viewBox to fit actual content.
 
@@ -47,14 +48,14 @@ def _trim_margins(svg: str, padding: int = 10) -> str:
     viewBox to a tight bounding box plus *padding* units on each side.
     """
     # Extract coordinates from all SVG element types pikchr emits
-    path_coords = re.findall(r"[ML]([0-9.]+),([0-9.]+)", svg)
+    path_coords = re.findall(r'[ML]([0-9.]+),([0-9.]+)', svg)
     text_coords = re.findall(r'<text x="([0-9.]+)" y="([0-9.]+)"', svg)
     poly_points = re.findall(r'points="([^"]+)"', svg)
 
     # Unpack polygon point strings into (x, y) pairs
     poly_coords: list[tuple[float, float]] = []
     for pts in poly_points:
-        nums = re.findall(r"[0-9.]+", pts)
+        nums = re.findall(r'[0-9.]+', pts)
         for i in range(0, len(nums), 2):
             poly_coords.append((float(nums[i]), float(nums[i + 1])))
 
@@ -76,7 +77,7 @@ def _trim_margins(svg: str, padding: int = 10) -> str:
     max_y = max(all_y) + padding
 
     # Rewrite the viewBox attribute in place
-    new_vb = f"{min_x:.0f} {min_y:.0f} {max_x - min_x:.0f} {max_y - min_y:.0f}"
+    new_vb = f'{min_x:.0f} {min_y:.0f} {max_x - min_x:.0f} {max_y - min_y:.0f}'
     return re.sub(r'viewBox="[^"]+"', f'viewBox="{new_vb}"', svg)
 
 
@@ -84,14 +85,12 @@ def _render_pikchr_file(path: Path, pikchr_cmd: str) -> str:
     """Render a .pikchr file to trimmed SVG."""
     # Shell out to pikchr CLI; it writes SVG to stdout
     result = subprocess.run(
-        [pikchr_cmd, "--svg-only", str(path)],
+        [pikchr_cmd, '--svg-only', str(path)],
         capture_output=True,
         text=True,
     )
     if result.returncode != 0:
-        raise RuntimeError(
-            f"pikchr failed on {path}:\n{result.stderr}"
-        )
+        raise RuntimeError(f'pikchr failed on {path}:\n{result.stderr}')
     return _trim_margins(result.stdout)
 
 
@@ -101,9 +100,7 @@ def _render_pikchr_string(source: str, pikchr_cmd: str) -> str:
     The pikchr CLI reads from a file, not stdin, so we write the
     inline content to a temp file and delegate to _render_pikchr_file.
     """
-    tmp = tempfile.NamedTemporaryFile(
-        mode="w", suffix=".pikchr", delete=False
-    )
+    tmp = tempfile.NamedTemporaryFile(mode='w', suffix='.pikchr', delete=False)
     try:
         tmp.write(source)
         tmp.close()
@@ -115,6 +112,7 @@ def _render_pikchr_string(source: str, pikchr_cmd: str) -> str:
 # ---------------------------------------------------------------------------
 # Sphinx directive and extension setup  (imports Sphinx only here)
 # ---------------------------------------------------------------------------
+
 
 def _define_directive():
     """Define the PikchrDirective class, importing Sphinx lazily.
@@ -133,6 +131,7 @@ def _define_directive():
         relative to the Sphinx source directory).  If no path is given, the
         directive body is used as pikchr source.
         """
+
         # File-arg mode: {pikchr} path/to/file.pikchr
         # Inline mode:   {pikchr} followed by body content
 
@@ -142,10 +141,10 @@ def _define_directive():
 
         # Supported directive options (all optional)
         option_spec = {
-            "alt": directives.unchanged,
-            "class": directives.class_option,
-            "align": lambda arg: directives.choice(
-                arg, ("left", "center", "right")
+            'alt': directives.unchanged,
+            'class': directives.class_option,
+            'align': lambda arg: directives.choice(
+                arg, ('left', 'center', 'right')
             ),
         }
 
@@ -158,36 +157,32 @@ def _define_directive():
             if self.arguments:
                 pikchr_path = source_dir / self.arguments[0]
                 if not pikchr_path.is_file():
-                    raise self.error(
-                        f"pikchr file not found: {pikchr_path}"
-                    )
+                    raise self.error(f'pikchr file not found: {pikchr_path}')
                 # Tell Sphinx to rebuild this page when the .pikchr changes
                 env.note_dependency(str(pikchr_path))
                 svg = _render_pikchr_file(pikchr_path, pikchr_cmd)
             elif self.content:
                 # Inline mode: join directive body lines as pikchr source
-                svg = _render_pikchr_string(
-                    "\n".join(self.content), pikchr_cmd
-                )
+                svg = _render_pikchr_string('\n'.join(self.content), pikchr_cmd)
             else:
                 raise self.error(
-                    "pikchr directive needs a file path or inline content"
+                    'pikchr directive needs a file path or inline content'
                 )
 
             # --- Wrap SVG in <div> with class, alignment, and a11y attrs ---
-            classes = " ".join(
-                ["pikchr-diagram"] + self.options.get("class", [])
+            classes = ' '.join(
+                ['pikchr-diagram'] + self.options.get('class', [])
             )
-            alt = self.options.get("alt", "")
-            align = self.options.get("align", "")
+            alt = self.options.get('alt', '')
+            align = self.options.get('align', '')
 
             # Map align option to CSS text-align
             style_parts: list[str] = []
-            if align == "center":
-                style_parts.append("text-align: center")
-            elif align == "right":
-                style_parts.append("text-align: right")
-            style = "; ".join(style_parts)
+            if align == 'center':
+                style_parts.append('text-align: center')
+            elif align == 'right':
+                style_parts.append('text-align: right')
+            style = '; '.join(style_parts)
 
             # Assemble HTML attributes
             attr_parts = [f'class="{classes}"']
@@ -197,11 +192,11 @@ def _define_directive():
                 # Accessibility: role="img" + aria-label for screen readers
                 attr_parts.append('role="img"')
                 attr_parts.append(f'aria-label="{alt}"')
-            attrs = " ".join(attr_parts)
+            attrs = ' '.join(attr_parts)
 
             # Return raw HTML node — only works with the HTML builder
-            html = f"<div {attrs}>\n{svg}\n</div>"
-            return [nodes.raw("", html, format="html")]
+            html = f'<div {attrs}>\n{svg}\n</div>'
+            return [nodes.raw('', html, format='html')]
 
     return PikchrDirective
 
@@ -217,10 +212,10 @@ except ImportError:
 def setup(app):
     """Sphinx extension entry point."""
     # Register conf.py config value: pikchr_cmd (path to pikchr binary)
-    app.add_config_value("pikchr_cmd", "pikchr", "env")
+    app.add_config_value('pikchr_cmd', 'pikchr', 'env')
     # Register the {pikchr} directive for use in RST / MyST sources
-    app.add_directive("pikchr", PikchrDirective)
-    return {"version": "0.1", "parallel_read_safe": True}
+    app.add_directive('pikchr', PikchrDirective)
+    return {'version': '0.1', 'parallel_read_safe': True}
 
 
 # ---------------------------------------------------------------------------
@@ -229,21 +224,21 @@ def setup(app):
 # Usage: python3 pikchr_directive.py input.pikchr [output.svg]
 # Writes to stdout if no output path is given.
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     import sys
 
     if len(sys.argv) < 2:
         print(
-            "Usage: python3 pikchr_directive.py input.pikchr [output.svg]",
+            'Usage: python3 pikchr_directive.py input.pikchr [output.svg]',
             file=sys.stderr,
         )
         sys.exit(1)
 
     in_path = Path(sys.argv[1])
-    svg = _render_pikchr_file(in_path, "pikchr")
+    svg = _render_pikchr_file(in_path, 'pikchr')
 
     if len(sys.argv) >= 3:
         Path(sys.argv[2]).write_text(svg)
-        print(f"Rendered: {sys.argv[2]}", file=sys.stderr)
+        print(f'Rendered: {sys.argv[2]}', file=sys.stderr)
     else:
         print(svg)
