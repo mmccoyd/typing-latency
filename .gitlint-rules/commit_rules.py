@@ -215,7 +215,7 @@ class CoDevelopedByTrailer(CommitRule):  # type: ignore[misc]
     # Trailer is:
     # Co-developed-by: Claude <Model> <version> via Claude Code <version>
     _trailer_re = re.compile(
-        r'^Co-developed-by: Claude (Opus|Sonnet|Haiku) [0-9.]+ '
+        r'^Co-developed-by: Claude (Fable|Opus|Sonnet|Haiku) [0-9.]+ '
         r'via Claude Code [0-9.]+$'
     )
 
