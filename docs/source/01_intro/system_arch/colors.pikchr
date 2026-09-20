@@ -1,0 +1,37 @@
+# Shared colors for the system diagrams.
+# Include first: `#include colors.pikchr`.
+# Pikchr has no include of its own;
+# the docs' pikchr_directive extension splices the chunk in.
+
+# Very dark gray as default stroke color. Softer than pure black
+color = 0x121212
+
+clr_tester_fill    = 0xe8f0e8
+clr_tester_stroke  = 0x446644
+clr_sensor_fill    = 0xe8f0e8
+clr_sensor_stroke  = 0x446644
+clr_photon_stroke  = 0x222222
+
+clr_usb_fill       = 0xeeeeee
+clr_usb_stroke     = 0x444444
+
+clr_computer_fill  = 0xe8e8f0
+clr_computer_stroke = 0x444466
+clr_keystroke      = 0x4466aa
+clr_result         = 0x886644
+clr_software_fill  = 0xd8d8e8
+clr_software_stroke = 0x666688
+clr_output_fill    = 0xf0f0f0
+clr_output_stroke  = 0x888888
+
+clr_gpu_fill       = 0xf8f8f0
+clr_gpu_stroke     = 0x888866
+
+clr_display_fill    = 0xf8f8f0
+clr_display_stroke  = 0x888866
+clr_window_fill     = 0x555555
+clr_window_stroke   = 0xf4f4f4
+
+# Step markers: backgrounds readable on both dark-mode and light-mode pages
+clr_step_a      = 0xffcccc   # red: typing phase
+clr_step_b      = 0xccccff   # blue: measuring phase

@@ -1,0 +1,18 @@
+# Light sensor beside the light source, with its step marker.
+# Expects `Display`, whatever the sensor watches (the display or the
+# fake computer's LED), and two variables set by the including diagram:
+#   sensor_x, sensor_y   the sensor oval's center
+# Defines `Sensor` and `S10`.
+
+Sensor: oval width 0.8 height 0.4 fill clr_sensor_fill \
+    color clr_sensor_stroke at (sensor_x, sensor_y)
+"light sensor" at Sensor
+
+# Display -> Sensor: light, dotted (not electrical)
+arrow dotted color clr_photon_stroke from Display.w to Sensor.e
+"brightness" at 0.12 above last arrow color clr_photon_stroke
+"photons" at 0.12 below last arrow color clr_photon_stroke
+
+# Step 10: sensor detects change — just above the sensor oval
+S10: box "10: see change" fit fill clr_step_b thickness 0 \
+     with .w at (Sensor.w.x, Sensor.n.y + 0.14)

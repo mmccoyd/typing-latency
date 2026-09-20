@@ -13,7 +13,19 @@ pipeline.
 | File | Purpose |
 |---|---|
 | `system_overview.pikchr` | Diagram source (Pikchr language) |
+| `colors.pikchr` | Shared color variables, included first |
+| `light_sensor.pikchr` | Sensor beside the light source, with step 10 |
+| `tester_side.pikchr` | Tester, its markers, clocks, sensor wire, and USB cable |
+| `clock.pikchr` | One clock face, included once per clock |
 | `step_labels.md` | Step circle label/position reference |
+
+The chunks are shared with the fake computer's diagram,
+`tlt_fake_computer/docs/fake_overview.pikchr`,
+through `#include` lines that the extension expands before rendering.
+Each chunk's header comment names what it expects to exist already
+(objects such as `Display`, variables such as `tester_x`)
+and what it defines.
+See `docs/TOOLING_DIAGRAMS.md` for how includes work.
 
 ## Workflow
 

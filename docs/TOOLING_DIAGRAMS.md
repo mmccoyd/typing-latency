@@ -46,6 +46,7 @@ No pre-rendered SVGs need to be committed.
      │
      │  sphinx-build (or sphinx-autobuild)
      │  └─ pikchr_directive extension
+     │     └─ splice in #include chunks
      │     └─ pikchr CLI: .pikchr → SVG
      │     └─ margin trim (viewBox rewrite)
      │     └─ inline SVG in HTML output
@@ -65,7 +66,8 @@ packaged in an extension.
 
 | Path | Purpose |
 |------|---------|
-| `docs/source/01_intro/system_arch/*.pikchr` | Diagram source files |
+| `docs/source/01_intro/system_arch/*.pikchr` | Diagram source and the chunks it shares |
+| `tlt_fake_computer/docs/fake_overview.pikchr` | The fake computer's diagram, built from the same chunks |
 | `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
 | `docs/scripts/install-pikchr.sh` | Builds the Pikchr CLI from source |
 | `.readthedocs.yaml` | Calls install script before sphinx-build |
@@ -91,6 +93,39 @@ arrow; box "Hello!"; arrow
 ````
 
 The path is relative to `docs/source/`.
+
+## Sharing chunks between diagrams
+
+Pikchr has no include or macro facility,
+so the extension adds a one-line form, resolved relative to the file
+that contains it:
+
+```
+#include colors.pikchr
+```
+
+The chunk is spliced in at that line before rendering.
+Plain Pikchr reads the line as a comment,
+so a chunk file still parses on its own; it just lacks the objects the
+chunk would have defined.
+Includes nest: `tester_side.pikchr` pulls in `clock.pikchr` twice,
+setting the clock's variables before each include.
+
+Two things follow from the no-forward-reference rule.
+The position of an include line is the drawing order,
+so a chunk that uses `Display` must come after `Display` is defined.
+And a chunk's contract is its header comment:
+what it expects to exist already and what it defines.
+
+The user docs' system overview and the fake computer's diagram share
+the colors, the light sensor, the tester with its markers and clocks,
+and the clock face.
+The fake's includes reach across the repo with `../../docs/source/…`
+paths.
+Sphinx rebuilds a page when any chunk it includes changes.
+The error line numbers count the expanded text, not the file,
+but the error also quotes the offending line,
+which is enough to find it.
 
 ## Adding a new diagram
 

@@ -1,0 +1,22 @@
+# A small analog clock face, marking a timestamp or a cadence.
+# Set these before each `#include clock.pikchr`:
+#   cl_x, cl_y           center
+#   cl_fill              face color, usually the fill of the box beside it
+#   cl_hour, cl_minute   hand headings in degrees (0 = up, clockwise)
+# Sizes are fixed here so every clock in a diagram matches.
+
+cl_rad = 0.13
+cl_h_len = cl_rad * .5
+cl_m_len = cl_rad * .8
+cl_h_thick = 0.022
+cl_m_thick = 0.015
+
+# Outer ring and center post
+Cl: circle radius cl_rad fill cl_fill at (cl_x, cl_y)
+circle at Cl radius (cl_h_thick / 2) thickness 0 fill black
+# Hour hand
+line from Cl.c go cl_h_len heading cl_hour thickness cl_h_thick
+dot rad (cl_h_thick / 2) thickness 0 at last line.end
+# Minute hand
+line from Cl.c go cl_m_len heading cl_minute thickness cl_m_thick
+dot rad (cl_m_thick / 2) thickness 0 at last line.end

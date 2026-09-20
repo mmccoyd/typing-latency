@@ -18,6 +18,16 @@ Inline content::
     arrow; box "Hello!"; arrow
     ```
 
+A ``.pikchr`` file can pull in shared chunks with include lines,
+resolved relative to the file itself::
+
+    #include colors.pikchr
+
+Pikchr has no include of its own and reads that line as a comment;
+this extension splices the chunk in before rendering,
+so define-before-use order is the order of the lines.
+Includes can nest, and Sphinx rebuilds the page when any chunk changes.
+
 Also usable standalone (no Sphinx required) for quick local preview::
 
     python3 pikchr_directive.py input.pikchr [output.svg]
@@ -81,32 +91,79 @@ def _trim_margins(svg: str, padding: int = 10) -> str:
     return re.sub(r'viewBox="[^"]+"', f'viewBox="{new_vb}"', svg)
 
 
-def _render_pikchr_file(path: Path, pikchr_cmd: str) -> str:
-    """Render a .pikchr file to trimmed SVG."""
-    # Shell out to pikchr CLI; it writes SVG to stdout
+# An include line: ``#include other.pikchr``, path relative to the including
+# file.
+# Plain pikchr reads it as a comment, so a chunk still parses alone;
+# only the expansion below makes the diagram whole.
+_INCLUDE_RE = re.compile(r'^\s*#\s*include\s+(\S+)\s*$')
+
+
+def _expand_includes(
+    path: Path, seen: tuple[Path, ...] = ()
+) -> tuple[str, list[Path]]:
+    """Return *path*'s pikchr text with its ``#include`` lines expanded.
+
+    Includes nest, so a shared chunk can pull in a smaller one.  The
+    second value lists every file read, for Sphinx's rebuild tracking.
+    """
+    path = path.resolve()
+    if path in seen:
+        chain = ' -> '.join(str(p) for p in (*seen, path))
+        raise RuntimeError(f'pikchr include cycle: {chain}')
+    lines: list[str] = []
+    deps: list[Path] = [path]
+    for line in path.read_text().splitlines():
+        match = _INCLUDE_RE.match(line)
+        if match is None:
+            lines.append(line)
+            continue
+        # Splice the chunk in place, keeping pikchr's define-before-use order
+        child = path.parent / match.group(1)
+        text, child_deps = _expand_includes(child, (*seen, path))
+        lines.append(text.rstrip('\n'))
+        deps.extend(child_deps)
+    return '\n'.join(lines) + '\n', deps
+
+
+def _run_pikchr(path: Path, pikchr_cmd: str, source: str) -> str:
+    """Run the pikchr CLI on a file and return trimmed SVG.
+
+    *source* names the diagram in errors, since *path* may be a temp file.
+    Pikchr reports syntax errors on stdout, so both streams are shown.
+    """
     result = subprocess.run(
         [pikchr_cmd, '--svg-only', str(path)],
         capture_output=True,
         text=True,
     )
     if result.returncode != 0:
-        raise RuntimeError(f'pikchr failed on {path}:\n{result.stderr}')
+        raise RuntimeError(
+            f'pikchr failed on {source}:\n{result.stderr}{result.stdout}'
+        )
     return _trim_margins(result.stdout)
 
 
-def _render_pikchr_string(source: str, pikchr_cmd: str) -> str:
+def _render_pikchr_string(
+    source: str, pikchr_cmd: str, name: str = 'inline pikchr'
+) -> str:
     """Render pikchr source text to trimmed SVG via a temp file.
 
-    The pikchr CLI reads from a file, not stdin, so we write the
-    inline content to a temp file and delegate to _render_pikchr_file.
+    The pikchr CLI reads from a file, not stdin, so the text goes to a
+    temp file first.  Includes must already be expanded.
     """
     tmp = tempfile.NamedTemporaryFile(mode='w', suffix='.pikchr', delete=False)
     try:
         tmp.write(source)
         tmp.close()
-        return _render_pikchr_file(Path(tmp.name), pikchr_cmd)
+        return _run_pikchr(Path(tmp.name), pikchr_cmd, name)
     finally:
         os.unlink(tmp.name)
+
+
+def _render_pikchr_file(path: Path, pikchr_cmd: str) -> str:
+    """Render a .pikchr file, includes expanded, to trimmed SVG."""
+    text, _deps = _expand_includes(path)
+    return _render_pikchr_string(text, pikchr_cmd, name=str(path))
 
 
 # ---------------------------------------------------------------------------
@@ -158,9 +215,14 @@ def _define_directive():
                 pikchr_path = source_dir / self.arguments[0]
                 if not pikchr_path.is_file():
                     raise self.error(f'pikchr file not found: {pikchr_path}')
-                # Tell Sphinx to rebuild this page when the .pikchr changes
-                env.note_dependency(str(pikchr_path))
-                svg = _render_pikchr_file(pikchr_path, pikchr_cmd)
+                # Expand includes here so every chunk becomes a rebuild
+                # dependency of this page, not just the top-level file
+                text, deps = _expand_includes(pikchr_path)
+                for dep in deps:
+                    env.note_dependency(str(dep))
+                svg = _render_pikchr_string(
+                    text, pikchr_cmd, name=str(pikchr_path)
+                )
             elif self.content:
                 # Inline mode: join directive body lines as pikchr source
                 svg = _render_pikchr_string('\n'.join(self.content), pikchr_cmd)
