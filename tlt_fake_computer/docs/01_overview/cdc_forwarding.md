@@ -10,14 +10,13 @@ which need to reach the computer for analysis.
 On the computer this forwarded data is retrieved by either
 a serial port logger or the Typing Latency Tester graph utility.
 
-The CDC data is forwarded before acknowledging it to
-ensure that the fake can be idle when it next needs to process
-incoming HID data.
-It also ensures that the fake doesn't get a backlog of data.
+Each CDC packet is forwarded before requesting the next packet.
+This ensures that the fake doesn't get a backlog of data.
 
-As with the HID data, the fake can pause polling for more HID or CDC
-data while it's processing existing data.
+Forwarding never delays HID processing.
 
 The fake doesn't drop any CDC data that the tester tries to send.
 
-At the default UART 115200 baud, `ab` documents take ~140 ms.
+The UART baud rate is a build parameter,
+with a default of 115200 baud, 
+at which speed `ab` documents take ~140 ms.

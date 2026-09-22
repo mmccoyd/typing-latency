@@ -10,7 +10,8 @@ The keyboard to LED pipeline has three build parameters:
 
 With those limits,
 the processing and display pipeline is a two element queue.
-HID input is timestamped when it's acknowledged.
+HID input is timestamped at transfer completion,
+which the tester records as HID acknowledgment.
 If the delay ends before the next update,
 a press of `#` or backspace replaces `queue[0]`,
 otherwise it replaces `queue[1]`.
@@ -46,11 +47,6 @@ With the above defaults, the delay could range from 6 ms to 16 ms.
 The delay isn't half the refresh interval on purpose:
 the minimum of that range then identifies the processing delay on its own,
 and the rest is refresh alignment.
-
-When the input requires a delay before changing the LED,
-the fake can pause the HID and CDC polling
-until it finishes its processing and refresh interval wait times.
-That isn't good fidelity, but is sufficient for a basic fake.
 
 ## LED mode: dark or light
 

@@ -24,11 +24,6 @@ orders, but the actions are always as above.
 
 Debug or status outputs by the fake are sent over SWD, not the display LED.
 
-Polling for the CDC data
-may be delayed as needed for the HID to LED processing.
-This might not be perfect fidelity, but fine for what's needed.
-This is only an issue if the USB stacks object to it.
-
 The CDC starting data is always provided by the tester.
 But the CDC data after the `#` and backspace `A→B` transition
 and the final CDC data

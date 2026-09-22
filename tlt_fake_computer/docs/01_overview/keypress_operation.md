@@ -73,7 +73,7 @@ Type
     The cadence is set by the host USB controller clock's frame timer.
 -   The tester reports the '#' as down (pressed).
 -   The fake acknowledges that it retrieved the keyboard state,
-    and **notes the time**.
+    and **notes the time of transfer completion**.
 
 4.  The tester starts recording brightness from its sensor,
     with time stamps from its clock,
@@ -125,7 +125,7 @@ Measure and report
 :::{container} changed
 
 16. The fake forwards those bytes from its host port to its UART port,
-    and acknowledges them to the tester only after forwarding,
+    forwarding each packet before requesting the next,
     so it never builds a backlog.
 
     On **the real computer**, a serial logger or the graph utility
@@ -151,9 +151,6 @@ Measure and report
     the tester types a report that starts
     "Not enough brightness separation,"
     and sends no final data over serial.
--   Polling pauses:
-    the fake may stop polling its USB port during the waits in steps 7 and 8.
-    Serial data is delayed, not dropped.
 
 ## What differs from a real computer
 
