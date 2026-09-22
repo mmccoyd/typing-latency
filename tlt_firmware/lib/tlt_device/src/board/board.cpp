@@ -67,10 +67,19 @@ namespace typing_latency_tester {
 
 bool BoardArduino::Setup() {
   // Setup USB HID keyboard
-  if (kUseUsbBootProtocol) {  // to test on bios or grub
-    usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
-  }
-  usb_hid.setPollInterval(1);  // 1 KHz polling interval
+  //
+  // Advertise boot protocol support, HID subclass 1, protocol 1.
+  // It's a fixed protocol that BIOS, bootloaders, and Embassy's stock
+  // host keyboard class (KbdHandler) look for;
+  // the project's fake computer uses Embassy.
+  // The tester's report protocol is already identical to the boot protocol
+  // on the wire.
+  // TinyUSB starts and stays in the report protocol unless the host asks it
+  // to switch to the boot protocol, with SET_PROTOCOL.
+  usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
+  // 1 KHz polling interval
+  usb_hid.setPollInterval(1);
+  // Set tester's report protocol description to match the above boot protocol.
   usb_hid.setReportDescriptor(desc_hid_report, sizeof(desc_hid_report));
   usb_hid.setStringDescriptor("Typing latency tester");
   usb_hid.begin();

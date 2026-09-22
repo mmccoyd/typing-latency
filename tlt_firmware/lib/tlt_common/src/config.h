@@ -8,7 +8,6 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdint>
 
 // spellchecker:ignore BBBBXXXXX, SPARKFUN
 
@@ -209,12 +208,6 @@ static_assert(kSamplesExtraSatisfy >= 1);
 /// For example, if kSamplesExtraSatisfy is 3, and kSamplesExtraTail
 /// is 5, the extra X samples to take would be `AAAAA..BB..BBBBXXXXX`.
 constexpr size_t kSamplesExtraTail = 40;
-
-/// USB HID boot protocol
-/// The boot protocol is for keyboard use, and thus latency testing,
-/// on simple host software, such as the BIOS or the boot loader.
-/// Past the boot stage, keyboards normally use the better report protocol.
-constexpr bool kUseUsbBootProtocol = false;
 
 /// Maximum random wait, in microseconds, before the first timed transition.
 ///
