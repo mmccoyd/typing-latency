@@ -4,6 +4,7 @@ The firmware can be built with the VSCode PlatformIO extension,
 if the firmware sub project is opened as the root project in VSCode.
 You can also build in the companion `tl-codev` container, if you'd like.
 But flashing must be done from the host.
+Status: this is the old PlatformIO plan. It needs a full Rust rework.
 
 ## Build in the `tl-codev` container
 
@@ -20,24 +21,24 @@ Build
 
 ```bash
 cd tlt_fake_computer
-pio run -e pimoroni_tiny2350
+pio run -e pimoroni_tiny2040
 ```
 
-Creates `tlt_fake_computer/.pio/build/pimoroni_tiny2350/firmware.uf2`,
+Creates `tlt_fake_computer/.pio/build/pimoroni_tiny2040/firmware.uf2`,
 visible on the host at the same path under your workspace,
 as `/workspace/project` is bind-mounted.
 
 ## Flash from the host
 
-Hold `BOOTSEL` on the Tiny 2350 while plugging it in. The board
+Hold `BOOTSEL` on the Tiny 2040 while plugging it in. The board
 enumerates as a USB mass storage device, typically auto-mounted at
-`/media/$USER/RP2350` (the label varies by Pico SDK version).
+`/media/$USER/RP2040` (the label varies by Pico SDK version).
 
 Copy the UF2 onto it:
 
 ```bash
-cp tlt_fake_computer/.pio/build/pimoroni_tiny2350/firmware.uf2 \
-    /media/$USER/RP2350/
+cp tlt_fake_computer/.pio/build/pimoroni_tiny2040/firmware.uf2 \
+    /media/$USER/RP2040/
 ```
 
 The board reboots and runs the firmware. The mass-storage drive

@@ -1,0 +1,197 @@
+# Fake computer overview: the fake stands in for the computer and display.
+# Render, from the repo root:
+#   python3 docs/source/_ext/pikchr_directive.py \
+#       tlt_fake_computer/docs/01_overview/fake_overview.pikchr out.svg
+# The extension expands the `#include` lines; plain pikchr reads them as
+# comments.
+#
+# Shares the colors, light sensor, tester, and clocks with the user docs'
+# system overview diagram, so the two read as a pair.  Step numbers follow
+# operation.md here, which keeps the user docs' numbering for the tester's
+# own steps and gives the fake the numbers the computer's steps had.
+#
+# Layout: the fake (center) plays the computer.
+# Its LED sits above it where the display was,
+# labeled `Display` because the shared sensor chunk anchors on that name.
+# The tester is upper left with its USB cable into the fake's host port.
+# The fake's UART pins drop to a second cable,
+# which runs to a Pi Debug Probe and from there
+# into the real computer below the fake.
+
+#include ../../../docs/source/01_intro/system_arch/colors.pikchr
+
+# -------------------------------------------------------------------
+# Fake computer (center): the box the tester plugs into
+# -------------------------------------------------------------------
+
+Fake: box width 3.2 height 2.6 rad 0.08 fill clr_computer_fill \
+    color clr_computer_stroke
+# Title sits below the scheduler bar that straddles the top edge
+"Fake computer" bold with .nw at (Fake.nw.x + 0.0, Fake.nw.y - 0.1)
+"(Tiny 2040)" with .nw at (Fake.nw.x + 0.0, Fake.nw.y - 0.25)
+
+# USB host port on the left wall, where the tester's cable arrives
+HostPort: box width 1.086 height 0.35 rad 0.04 \
+    fill clr_software_fill color clr_software_stroke \
+    with .w at (Fake.w.x + 0.2, Fake.y - 0.3)
+"host port" at 0.07 above HostPort
+"Native-connector" at 0.07 below HostPort
+arrow dashed from (Fake.w.x, HostPort.y) \
+    right until even with HostPort.w
+
+# CDC bytes pass straight through to the UART below
+CdcPipe: box width 0.846 height 0.35 rad 0.04 \
+    fill clr_software_fill color clr_software_stroke \
+    with .w at (HostPort.e.x + 0.8, Fake.s.y + 0.35)
+"CDC → UART" at 0.07 above CdcPipe
+"pass-through" at 0.07 below CdcPipe
+arrow dashed color clr_result from HostPort.e right until even with CdcPipe.n \
+    then down until even with CdcPipe.n
+"detailed data" at 0.37 above last arrow color clr_result
+arrow dashed color clr_result from CdcPipe.s to (CdcPipe.x, Fake.s.y)
+
+# HID keys become LED commands, applied on the refresh cadence.
+# The scheduler is a wide bar straddling the fake's top edge, like the
+# graphics card in the system overview.
+HidMap: box width 1.414 height 0.21 rad 0.04 \
+    fill clr_software_fill color clr_software_stroke \
+    with .w at (Fake.w.x + 0.2, Fake.y + 0.4)
+"Processing delay, 6 ms" at HidMap
+GPU: box width 2.6 height 0.4 rad 0.04 \
+    fill clr_gpu_fill color clr_gpu_stroke at (Fake.x, Fake.n.y + 0.1)
+"LED queue (each 10 ms)" at GPU
+
+arrow dashed color clr_keystroke from (HostPort.n.x - 0.2, HostPort.n.y) \
+    up until even with HidMap.s
+arrow dashed color clr_keystroke from HidMap.n + (0.3, 0) \
+    up until even with GPU.s
+
+# -------------------------------------------------------------------
+# LED, the fake's display, straight above the scheduler.  Named
+# `Display` for the shared sensor chunk.
+# -------------------------------------------------------------------
+
+Display: oval width 1.0 height 0.5 \
+    fill clr_gpu_fill color clr_gpu_stroke \
+    at (GPU.x, Fake.n.y + 1.4)
+"LED" bold at 0.07 above Display
+"(display)" at 0.07 below Display
+arrow dashed color clr_keystroke from GPU.n to Display.s
+
+sensor_x = Display.w.x - 2.4
+sensor_y = Display.y
+#include ../../../docs/source/01_intro/system_arch/light_sensor.pikchr
+
+# -------------------------------------------------------------------
+# Tester (upper left).  Same geometry relative to the light source as
+# in the system overview, so the shared chunk's wire and markers fit.
+# -------------------------------------------------------------------
+
+tester_x = Fake.w.x - 2.2
+tester_y = Display.y - 1.3
+#include ../../../docs/source/01_intro/system_arch/tester_side.pikchr
+
+# USB cable into the fake's left wall, at the host port
+line color clr_usb_stroke thick from USBCable.e to (Fake.w.x, USBCable.e.y)
+
+# -------------------------------------------------------------------
+# Step markers for the fake's own steps (3, 5–9, 14, 16)
+# -------------------------------------------------------------------
+
+# Step 3: the host port polls the tester — under the host port
+S3:  oval "3: ← query USB, each 1 ms" fit fill clr_step_a thickness 0 \
+     with .w at (HostPort.w.x, HostPort.s.y - 0.16)
+
+# Step 5: the host stack hands over the key — beside the HID arrow
+S5:  oval "5: → get key" fit fill clr_step_a thickness 0 \
+     with .w at (HostPort.n.x - 0.15, HostPort.n.y + 0.2)
+
+# Step 6: the fake's "edit" — above the process-key box
+S6:  oval "6: \"edit\"" fit fill clr_step_a thickness 0 \
+     with .w at (HidMap.w.x + 0, HidMap.y + 0.25)
+
+# Steps 7 and 8: LED update and refresh tick — under and over the bar,
+# clear of the arrow into it and the arrow out of it
+S7:  oval "7: queue for update" fit fill clr_step_a thickness 0 \
+     with .w at (HidMap.n.x + 0.35, GPU.s.y - 0.15)
+S8:  oval "8: LED update" fit fill clr_step_a thickness 0 \
+     with .w at (GPU.w.x, GPU.n.y + 0.12)
+
+# Step 9: the LED changes — left of the arrow up to the LED
+S9:  oval "9: brightness change" fit fill clr_step_a thickness 0 \
+     with .e at (Display.x - 0.1, Display.s.y - 0.2)
+
+# Step 14: the fake's reaction to the typed report — right of that arrow
+S14: box "14: typed report:" "not displayed" \
+    fit fill clr_step_b thickness 0 \
+     with .w at (HidMap.e.x + 0.1, HidMap.y)
+
+# Step 16: the results land — under the utility box
+S16a: box "16a: detailed report" fit fill clr_step_b thickness 0 \
+     with .e at (CdcPipe.w.x - 0.1, CdcPipe.w.y)
+
+# -------------------------------------------------------------------
+# Real computer (below, flush with the fake's left edge) with the USB
+# cable to its right, meeting it the way the tester's cable meets the
+# fake: thick line to the cable, thick line to the wall, dashed inside.
+# -------------------------------------------------------------------
+
+PiProbe: box width 0.9 height 0.35 rad 0.1 fill clr_usb_fill \
+    color clr_usb_stroke thick with .n at (CdcPipe.x, Fake.s.y - 0.2)
+"Pi Debug Probe" bold at PiProbe
+
+RealComputer: box width 1.5 height 1.8 rad 0.08 fill clr_computer_fill \
+    color clr_computer_stroke with .nw at (Fake.w.x + 0.3, Fake.s.y - 0.2)
+"Real computer" bold with .nw at (RealComputer.nw.x + 0.0, RealComputer.nw.y - 0.05)
+
+# Serial data lands in a logger or the graph utility, as from the tester
+GraphUtil: box width 0.982 height 0.35 rad 0.04 \
+    fill clr_software_fill color clr_software_stroke \
+    with .w at (RealComputer.w.x + 0.15, RealComputer.y + .1)
+"graph & log" at 0.07 above GraphUtil
+"or serial logger" at 0.07 below GraphUtil
+
+# Step 16: the results land — under the utility box
+S16: box "16b: detailed report" fit fill clr_step_b thickness 0 \
+     with .w at (GraphUtil.w.x, GraphUtil.n.y + 0.16)
+
+# Small "brightness vs. time" readout, bottom of the real computer.
+# Same chunk the system overview's Display uses, so the two read as a
+# pair.
+graph_x = RealComputer.w.x + 0.15
+graph_y = GraphUtil.s.y - 0.6
+#include ../../../docs/source/01_intro/system_arch/graph_box.pikchr
+
+# USB cable, straight below the UART with the utility box
+USBCable2: box width 0.9 height 0.4 rad 0.1 fill clr_usb_fill \
+    color clr_usb_stroke thick at (CdcPipe.x, GraphUtil.y)
+"USB cable" bold at 0.08 below USBCable2.n
+"detailed data" at 0.14 below last text
+
+
+line color clr_usb_stroke thick from (CdcPipe.x, Fake.s.y) to PiProbe.n
+"UART" at last + (.2, 0)
+line color clr_usb_stroke thick from (CdcPipe.x, PiProbe.s.y) to USBCable2.n
+line color clr_usb_stroke thick from USBCable2.w to (RealComputer.e.x, USBCable2.y)
+arrow dashed color clr_result from (RealComputer.e.x, USBCable2.y) to GraphUtil.e
+
+
+# -------------------------------------------------------------------
+# Clocks on the fake's cadences
+# -------------------------------------------------------------------
+
+# USB query clock at 10:15 (step 3)
+cl_x = S3.e.x + 0.05
+cl_y = S3.y
+cl_fill = clr_computer_fill
+cl_hour = 307
+cl_minute = 90
+#include ../../../docs/source/01_intro/system_arch/clock.pikchr
+
+# Refresh tick clock at 10:25 (step 8), on its left like the tester's
+cl_x = GPU.x - 0.1
+cl_y = S8.w.y
+cl_fill = clr_gpu_fill
+cl_hour = 312
+cl_minute = 162
+#include ../../../docs/source/01_intro/system_arch/clock.pikchr

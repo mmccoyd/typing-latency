@@ -2,7 +2,9 @@
 
 Possible issues to watch
 
-## Polling jitter
+## From the old two USB ports plan
+
+### Polling jitter
 
 Is PIO USB host polling jitter low enough for stable polling
 and to accurately measure fake latency.
@@ -14,7 +16,7 @@ the query and acknowledgment timings.
 Any jitter issues don't affect the brightness rise/fall time
 testing, so that purpose of the fake isn't affected.
 
-## PID/VID
+### PID/VID
 
 Still needs to be determined.
 Or we can use some default values as this isn't a very public device.

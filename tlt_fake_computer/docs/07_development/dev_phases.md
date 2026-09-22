@@ -9,7 +9,7 @@ phases 7–8 are polish and open-question work.
 
 ## 1. Architecture and design notes
 
-Before any code, settle these in `docs/architecture.md`:
+Before any code, settle these in `docs/05_internals/architecture.md`:
 
 -   **Module split.** Proposed:
     -   `lib/tlt_fake_common/`—platform-independent core:
@@ -31,7 +31,7 @@ Before any code, settle these in `docs/architecture.md`:
     selects dark mode versus light mode, and the brightness
     constant. Plumbed via `platformio.ini` build flags.
 
-Output: `docs/architecture.md`.
+Output: `docs/05_internals/architecture.md`.
 
 ## 2. Project skeleton and native USB device (done)
 
@@ -92,8 +92,8 @@ Main deliverable.
 -   HID polling pauses for the blue-flash duration, as the
     spec permits.
 
-End-to-end check: tester types `#`, fake's LED rises 5–15 ms
-later (5 ms process delay plus 0–10 ms refresh-tick alignment
+End-to-end check: tester types `#`, fake's LED rises 6–16 ms
+later (6 ms process delay plus 0–10 ms refresh-tick alignment
 at the default `kRefreshHz = 100 Hz`).
 The brightness-sensing circuit sees the edge.
 
@@ -131,7 +131,7 @@ Until then, only the "starting" data is guaranteed.
 ## 8. Open-question resolution
 
 -   Measure PIO USB host polling jitter under load
-    (the open issue in `docs/issues.md`). Confirm or refute
+    (the open issue in `dev_docs/issues.md`). Confirm or refute
     the timing claim.
 -   If single-threaded fidelity is unacceptable—HID pauses
     during the blue flash or refresh waits show up in the

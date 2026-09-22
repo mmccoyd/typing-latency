@@ -98,7 +98,7 @@ accepted-fidelity stance means the resulting timing slop
 doesn't disqualify the layout.
 
 The known fidelity dent: host-port HID and CDC polling both
-pause during the 500 ms blue flash, and during the 5–15 ms
+pause during the 500 ms blue flash, and during the 6–16 ms
 wait that follows a `#` or backspace event (process delay
 plus refresh-tick alignment at the default 100 Hz cadence).
 They pause together because `tuh_task()` services both

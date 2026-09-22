@@ -1,0 +1,21 @@
+/* Custom styles for the fake computer's docs.
+ *
+ * Change bar for the steps the fake does differently from a real computer.
+ * operation.md wraps each such run of steps in `:::{container} changed`,
+ * so the class lands on a div around an ordered list.
+ */
+.changed {
+    /* Bar in the left gutter.  The negative margin and matching padding
+     * leave the list's own indent untouched, so its numbers line up with
+     * the unchanged steps above and below. */
+    border-left: 3px solid var(--pst-color-primary);
+    margin-left: -1rem;
+    padding-left: calc(1rem - 3px);
+    margin-bottom: 1rem;
+}
+
+/* The wrapped list carries its own bottom margin; move it to the div so
+ * the bar stops at the last step rather than a line below it. */
+.changed > :last-child {
+    margin-bottom: 0;
+}

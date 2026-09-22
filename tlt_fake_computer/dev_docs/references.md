@@ -8,6 +8,11 @@ It puts the host on two GPIO pins, which might be useful.
 See [sekigon-gonnoc/Pico-PIO-USB](
 https://github.com/sekigon-gonnoc/Pico-PIO-USB).
 
+## 2040
+
+-   [Pimoroni Tiny 2040 schematic](
+    https://cdn.shopify.com/s/files/1/0174/1800/files/Tiny2040_PIM558_schematic.pdf)
+
 ## 2350
 
 -   [Pimoroni Tiny 2350 schematic](
