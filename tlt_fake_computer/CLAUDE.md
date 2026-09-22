@@ -5,8 +5,8 @@ so the Typing Latency Tester has something to test against.
 
 -   `docs/` has the documentation
 -   `docs/01_overview/` is the spec
--   `docs/05_internals/` is the (old) design
--   `docs/07_development/` is the (old) phasing plan
+-   `docs/05_internals/` is the design
+-   `docs/07_development/` is the phasing plan
 
 ## What the fake does
 
@@ -49,8 +49,10 @@ realistic computer.
     `docs/03_build/how_to_build_in_terminal.md`.
     The user will flash from the host via SWD.
 
-Before suggesting docs edits, read `README.md`, `dev_phases.md`,
-`docs/05_internals/architecture.md`, and `docs/01_overview/keypress_operation.md`.
+Before suggesting docs edits, read `docs/01_overview/`,
+`docs/07_development/dev_phases_rust.md`,
+`docs/05_internals/architecture_rust.md`,
+and `docs/01_overview/keypress_operation.md`.
 The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
 em dashes sparingly, four-space list indents, contractions)
