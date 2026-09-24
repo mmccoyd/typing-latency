@@ -36,7 +36,8 @@ Reading by polling interval, in this visualization:
 -   5: Everything is released.
 
 That's the fastest way to type this using this protocol,
-the boot protocol, which is designed for compatibility with
+the standard 8-byte boot keyboard report layout,
+which is designed for compatibility with
 very simple host software and just the keyboard or mouse.
 
 There is also a more flexible report protocol

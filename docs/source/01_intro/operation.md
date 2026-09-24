@@ -4,11 +4,11 @@
 <!-- vale Google.Semicolons = NO -->
 
 An overview of how the latency tester (a USB keyboard)
-and USB typing operate may be helpful.
+fits within normal USB typing may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
-This overview measures the latency of typing a '#'.
+This overview measures the latency of typing a pound sign, '#'.
 The later [use](../04_use/basic.md) and [example](../06_examples/index.md) sections
 measure typing backspace to remove a '#'.
 
@@ -60,14 +60,15 @@ adds a keypress for '#' (shift '3'),
 the input,
 to its outgoing USB queue.
 
-3. Every 1,000th of a second (every millisecond)
-the computer's USB subsystem
-checks with the keyboard (the tester)
-to learn what keys are held down.
-The tester reports the '#' as down (pressed),
-and the computer acknowledges that it has
-retrieved that down state.
-The cadence is from the host USB controller's frame timer.
+3. USB poll
+
+    -   Every 1,000th of a second (every millisecond)
+        the computer's USB host subsystem
+        checks with the keyboard (the tester)
+        to learn what keys are held down.
+        The cadence is set by the host USB controller clock's frame timer.
+    -   The tester reports the '#' as down (pressed).
+    -   The computer acknowledges that it has retrieved that state.
 
 4. The tester starts recording the brightness values from its sensor,
 with time stamps, from the microcontroller's clock,
@@ -101,8 +102,8 @@ Measure and report
 from when it added the keypress to its outgoing USB buffer
 until that brightness change reached the display.
 
-13. The tester sends a report of that latency,
-by typing to remove the original keypress and then typing
+13. The tester clears its typing and types a report of the latency.
+It types to remove the original keypress and then types
 to send the report. (Each press and release of which trails
 through the system, repeating the preceding steps.)
 

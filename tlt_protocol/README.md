@@ -1,6 +1,7 @@
 # Firmware-to-host JSON protocol over USB CDC
 
-This directory defines the JSON interface between the tester and the computer.
+This directory defines the concatenated JSON interface
+between the tester and the computer.
 Generally the tester creates the JSON and the graph utility processes it.
 Though the graph utility adds some user and host information.
 

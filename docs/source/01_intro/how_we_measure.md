@@ -14,8 +14,11 @@ in '#▏' to get to '▏'.
 The tester reports latencies in milliseconds,
 as a meaningful resolution when discussing typing latency.
 Much coarser misses nuance, and finer doesn't match the scale of typical values.
+For simplicity,
+the description here skips some monitor refresh-interval setup steps
+covered on the [next page](monitor_refresh.md).
 
-The changes are intended to remain on one screen line,
+The typed changes are intended to remain on one screen line,
 and, for safety, the tester never types enter or tab.
 But for illustration,
 it helps to lay out multiple copies of that line

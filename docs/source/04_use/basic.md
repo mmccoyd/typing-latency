@@ -148,6 +148,7 @@ It goes through editor line contents of:
 -   `A  `: `...#▏` — after the tester adds `#` to set up the AB transition
     (by typing `#`),
 -   `B  `: `...▏` — after the tester types `backspace` to remove the `#`.
+    The latency from `A` to `B` is measured.
 
 
 ### Position your cursor

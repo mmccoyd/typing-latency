@@ -72,8 +72,9 @@ The tester microcontroller firmware, when built from our source:
     The microcontroller gets very little information from the main
     computer, beyond details to set up the above connections and
     acknowledgments of the above messages that it sent to the computer.
-    And it learns how long it takes for the brightness under the sensor
-    to change when it types things.
+    And it learns the monitor refresh rate
+    and how long it takes for the brightness under the sensor
+    to change when the tester types things.
 -   **Shows startup status using an LED**:
     For some boards, the on-board LED shows
     startup state such as started, serial connected, or no serial connection
@@ -96,8 +97,9 @@ The tester microcontroller firmware, when built from our source:
 -   **Erases old test data as new data replaces it**:
     Test data is stored only in memory and is replaced as that part of memory
     is filled with data for each new test. It isn't saved to flash storage,
-    and consists only of the boring pattern that was typed and how
-    long it took for the screen to notice.
+    and consists only of the observed monitor refresh rate,
+    the boring pattern that was typed,
+    and how long it took for the screen to notice.
 -   **Uses neither Bluetooth nor Wi-Fi**:
     Some board hardware that the firmware can run on provides means other
     than USB to communicate. This firmware doesn't use those abilities.

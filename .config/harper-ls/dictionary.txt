@@ -154,6 +154,7 @@ timestamp
 timestamping
 ty
 udev
+untimed
 unversioned
 µs
 venv

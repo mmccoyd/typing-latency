@@ -54,13 +54,13 @@ The example captures under
 0,1,2 and `hid_press_que_from_refresh_us` walks 7, 338, 670, 1004, … .
 
 Before the first timed press,
-a uniform random wait of up to `kPreStartJitterMaxUs` (two USB poll frames)
-shifts `SetStart` (`board_.DelayRandomMicros`).
-This decorrelates the press schedule's phase from the host's poll,
-so each run samples the 0-1 ms poll delay at a fresh random offset.
-Without it, the schedule would anchor through whole-millisecond settle delays
-to a prior poll-driven `ack` and keep a fixed poll phase,
-creating an identical acknowledgment pattern on every run, board, and host.
+an AB transition is run to observe when the monitor refresh interval
+occurs.
+The time of that transition crossing the `B` goal line is used
+to set the reference for the start of the refresh interval,
+`SetStart`.
+This starts the spanning of the refresh interval
+at a reproducible offset from the GPU's start of the refresh interval.
 
 ## What the HID graph shows
 
@@ -102,7 +102,3 @@ And as they come from the early and late stages of the full run,
 the time gap between them is a slight underestimate of the
 total clock drift for the run.
 The sweep from low-to-high across each sub-interval creates this.
-
-The pre-start jitter moves where this `ack`-region sharing seam lands
-from run to run.
-The user-facing version of this explanation is in `docs/source/06_examples/`.

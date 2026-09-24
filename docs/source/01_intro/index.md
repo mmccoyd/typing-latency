@@ -13,6 +13,7 @@
 intro
 operation
 how_we_measure
+monitor_refresh
 accuracy
 what_firmware_does
 related_work

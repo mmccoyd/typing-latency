@@ -54,22 +54,11 @@ Terminal: box width 1.1 height 0.18 rad 0.04 fill clr_window_fill \
 "Terminal" at 0.08 above Terminal.n
 " $ tlt-graph serial ..." ljust color clr_window_stroke at 0.08 below Terminal.nw
 
-Graph: box width 1.1 height 0.5 rad 0.04 fill clr_window_fill \
-    color clr_window_fill with .sw at (Display.x + 0.3, Display.s.y + .1)
-"Prior graphed report" at 0.08 above Graph.n
-" Brightness vs. time" ljust color clr_window_stroke at 0.06 below Graph.nw
+graph_x = Display.x + 0.3
+graph_y = Display.s.y + .1
+#include graph_box.pikchr
 
-GWait: line thin color clr_window_stroke from Graph.sw + (0.05, 0.13) right 0.22
-line thin rad 0.05 color clr_window_stroke from GWait.e right .16 \
-    then right .1 up .2 then right 0.3
-line thin rad 0.05 color clr_window_stroke from GWait.e right .21 \
-    then right .1 up .2 then right 0.3
-line thin rad 0.05 color clr_window_stroke from GWait.e right .26 \
-    then right .1 up .2 then right 0.3
-line thin rad 0.05 color clr_window_stroke from GWait.e right .31 \
-    then right .1 up .2 then right 0.3
-line thin rad 0.05 color clr_window_stroke from GWait.e right .46 \
-    then right .1 up .2 then right 0.2
+"Prior graphed report" at 0.08 above Graph.n
 " 0" color clr_window_stroke at Graph.sw + (0.05, 0.05)
 "10" color clr_window_stroke at last text + (0.2, 0)
 "20" color clr_window_stroke at last text + (0.2, 0)
