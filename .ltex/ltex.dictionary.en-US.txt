@@ -7,10 +7,8 @@ SAMD21
 devcontainer
 PyData
 MyST
-keypress
 Hipp
 CSpell
-keypresses
 Fatin
 Luu
 LagBox
@@ -59,9 +57,15 @@ sekigon-gonnoc
 Pico-PIO-USB
 venv
 toolchain
+keypress
+keypresses
+keycode
+keycodes
+reflashing
 clangd
 Pylance
 npm
+udev
 zsh
 nftables
 multiline
@@ -88,3 +92,4 @@ autolayout
 LTeX-plus
 LTeX
 PascalCase
+µs

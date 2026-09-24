@@ -4,7 +4,7 @@ ARM
 ASCII
 AVR
 AWG
-BOOT
+(?:BOOT|boot)
 CDC
 CDN
 CIDR
@@ -13,6 +13,7 @@ Claude Code
 CMSIS
 CSRF
 DAP
+DMA
 DNS
 GND
 GPIO
@@ -33,10 +34,13 @@ PID
 Pikchr
 PIO
 PVC
+PWM
 Python
 RAW
 regex
 RGB
+RP2040
+RP2350
 SAMD21
 SCK
 SDW
@@ -53,3 +57,4 @@ VID
 VS Code
 XIAO
 above
+µs
