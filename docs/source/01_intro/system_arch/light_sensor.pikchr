@@ -9,7 +9,7 @@ Sensor: oval width 0.8 height 0.4 fill clr_sensor_fill \
 "light sensor" at Sensor
 
 # Display -> Sensor: light, dotted (not electrical)
-arrow dotted color clr_photon_stroke from Display.w to Sensor.e
+arrow dotted color clr_photon_stroke thick from Display.w to Sensor.e
 "brightness" at 0.12 above last arrow color clr_photon_stroke
 "photons" at 0.12 below last arrow color clr_photon_stroke
 

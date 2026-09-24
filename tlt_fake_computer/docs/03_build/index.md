@@ -7,5 +7,5 @@ its firmware.
 :maxdepth: 2
 
 building
-how_to_build_in_terminal
+flashing_firmware
 ```

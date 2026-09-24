@@ -2,28 +2,27 @@
 
 <!-- vale Google.Ordinal = NO -->
 
-The fake computer responds to typing from the tester
+The fake computer responds to typing from the tester,
 just like a normal computer would,
-but it passes the tester's CDC data through to the real computer.
+and it passes the tester's CDC data through to the real computer.
 
-This steps through the fake's interaction.
-
-The [spec](../index.md) says what the fake does;
-this page traces measurement of one keypress through it.
-Status: ahead of the built-out fake.
+This steps through the fake's interactions with the tester
+and the real computer, with an example `#` keypress.
 
 ## Assumptions and simplifications
 
 This walk-through assumes:
 
--   The tester is plugged into the fake's USB connector.
+-   The tester 
+    -   Is plugged into the fake's USB connector.
+    -   Pattern is `hash1`.
+    -   Light sensor sits over the fake's LED.
+-   The fake was built for dark mode,
+    so `BLANK` is LED off and `CHAR` is LED on.
 -   The fake's UART output pins are connected to a
     Pi Debug Probe that's connected to a real computer.
 -   The real computer uses the graph utility to graph and log
     what it receives.
--   The tester's light sensor sits over the fake's LED.
--   The fake was built for dark mode,
-    so `BLANK` is LED off and `CHAR` is LED on.
 
 It simplifies the test sequence to one keypress of `#`, typed once,
 no repetitions.
@@ -42,7 +41,6 @@ change bars in the sequence list.
 The step numbers match the user documentation's operation page.
 The tester's steps are the same there and here;
 the fake's steps take the numbers the computer's steps had.
-
 
 ```{pikchr} 01_overview/fake_overview.pikchr
 ---
@@ -152,16 +150,3 @@ Measure and report
     "Not enough brightness separation,"
     and sends no final data over serial.
 
-## What differs from a real computer
-
-The fake removes everything between the USB port and the pixels:
-no operating system, editor, graphics card, or display panel.
-In their place are a fixed processing delay and a fixed refresh cadence,
-both compile-time constants,
-so the time from the fake receiving the key to the LED changing
-is known in advance, 6 ms to 16 ms.
-Whatever the tester measures beyond that and the USB polling wait
-is the tester's own sensing and deciding.
-
-The typed report doesn't show on the fake's LED display.
-The results reach the real computer only over the CDC-to-UART forwarding.

@@ -1,4 +1,4 @@
-# How to build and flash in the terminal
+# Building and flashing the firmware
 
 The firmware can be built with the VSCode PlatformIO extension,
 if the firmware sub project is opened as the root project in VSCode.
@@ -29,6 +29,10 @@ visible on the host at the same path under your workspace,
 as `/workspace/project` is bind-mounted.
 
 ## Flash from the host
+
+Flashing is from the Pi Debug Probe over SWD.
+
+Below here is old.
 
 Hold `BOOTSEL` on the Tiny 2040 while plugging it in. The board
 enumerates as a USB mass storage device, typically auto-mounted at

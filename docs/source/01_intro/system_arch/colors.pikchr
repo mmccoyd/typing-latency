@@ -10,10 +10,10 @@ clr_tester_fill    = 0xe8f0e8
 clr_tester_stroke  = 0x446644
 clr_sensor_fill    = 0xe8f0e8
 clr_sensor_stroke  = 0x446644
-clr_photon_stroke  = 0x222222
+clr_photon_stroke  = 0x777777
 
 clr_usb_fill       = 0xeeeeee
-clr_usb_stroke     = 0x444444
+clr_usb_stroke     = 0x777777
 
 clr_computer_fill  = 0xe8e8f0
 clr_computer_stroke = 0x444466

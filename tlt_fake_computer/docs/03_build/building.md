@@ -41,7 +41,3 @@ for easy unplugging of the USB cable.
 When powered through the 5 V pin,
 don't plug the fake's USB into the real computer.
 
-## Flashing
-
-Flashing is from the Pi Debug Probe over SWD.
-
