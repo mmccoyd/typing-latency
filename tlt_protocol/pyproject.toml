@@ -1,6 +1,6 @@
 [project]
 name = "tlt-protocol"
-version = "0.1.0a9"
+version = "0.1.0a10"
 description = "Schemas, invariants, and version metadata for the typing-latency tester firmware-to-host JSON protocol."
 readme = "README.md"
 authors = [
