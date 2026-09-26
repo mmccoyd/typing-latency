@@ -7,6 +7,9 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 #include <class/hid/hid.h>
+#include <hardware/irq.h>          // shared USBCTRL_IRQ handler for ack stamps
+#include <hardware/structs/usb.h>  // usb_hw->buf_status
+#include <hardware/timer.h>        // timer_hw->timerawl
 #include <pico/time.h>  // time_us_64, sleep_us: 64-bit-native clock and delay
 
 #include <array>
@@ -42,8 +45,59 @@ uint8_t keycode[6] = {0};
 volatile bool tinyusb_report_ack{false};
 
 /// Callback time of the report ack, if tinyusb_report_ack is set.
-/// Used by Type(Key)
-volatile unsigned long report_ack_time_us{0};
+/// Taken in tud_task() context, so it trails the USB IRQ stamp.
+/// Used by Type(Key), as the fallback if the IRQ didn't stamp an ack.
+volatile unsigned long tinyusb_report_ack_time_us{0};
+
+/// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup()
+uint32_t hid_in_mask{0};  // unchanged after set
+
+/// Timer low word when the host ACKed a HID report, stamped in USBCTRL_IRQ.
+volatile uint32_t hid_ack_stamp_us{0};
+
+/// Count of stamped HID acks, to tell if our ISR timestamped the ack
+volatile uint32_t hid_ack_count{0};
+
+/// USB ISR: Stamp the host's ACK of a HID report
+///
+/// Registered on USBCTRL_IRQ ahead of TinyUSB's handler,
+/// which clears the BUFF_STATUS bit; this one only reads it.
+/// Kept in RAM so an XIP cache miss doesn't delay the stamp.
+void __not_in_flash_func(StampHidAck)() {
+  // If it's an HID IN complete, grab the time and increment hid_ack_count.
+  // Skipped if TinyUSB's handler ran first.
+  if (usb_hw->buf_status & hid_in_mask) {
+    // One 32-bit register read, cheaper than time_us_64()'s hi/lo loop.
+    hid_ack_stamp_us = timer_hw->timerawl;
+    hid_ack_count++;
+  }
+}
+
+/// Return the HID interface's IN endpoint number in the configuration
+/// descriptor, or 0 if there's none.
+/// Use: Utility for Setup()
+uint8_t FindHidInEndpoint() {
+  const uint8_t* desc = tud_descriptor_configuration_cb(0);
+  const uint8_t* const end =
+      desc + tu_le16toh(reinterpret_cast<const tusb_desc_configuration_t*>(desc)
+                            ->wTotalLength);
+
+  // Walk the descriptors, taking the first IN endpoint inside a HID interface
+  bool in_hid = false;
+  for (; desc < end; desc = tu_desc_next(desc)) {
+    if (tu_desc_type(desc) == TUSB_DESC_INTERFACE) {
+      in_hid = reinterpret_cast<const tusb_desc_interface_t*>(desc)
+                   ->bInterfaceClass == TUSB_CLASS_HID;
+    } else if (in_hid && tu_desc_type(desc) == TUSB_DESC_ENDPOINT) {
+      const uint8_t addr =
+          reinterpret_cast<const tusb_desc_endpoint_t*>(desc)->bEndpointAddress;
+      if (tu_edpt_dir(addr) == TUSB_DIR_IN) {
+        return tu_edpt_number(addr);
+      }
+    }
+  }
+  return 0;
+}
 
 }  // namespace
 
@@ -54,7 +108,7 @@ volatile unsigned long report_ack_time_us{0};
 extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
 void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
-  report_ack_time_us = micros();
+  tinyusb_report_ack_time_us = micros();
   tinyusb_report_ack = true;
 }
 }
@@ -91,6 +145,24 @@ bool BoardArduino::Setup() {
     TinyUSBDevice.attach();
   }
 
+  // Timestamp HID acks in a USB ISR (earlier than waiting on tud_task())
+  const uint8_t hid_ep_in = FindHidInEndpoint();
+  if (hid_ep_in == 0) {
+    Log.errorln("HID IN endpoint not found. Ack times fall back to callback.");
+  } else {
+    // Save which buf_status bit is the HID IN transfer (two bits/endpoint)
+    hid_in_mask = 1U << (2U * hid_ep_in);
+    // Register USB ISR
+    // At equal order priority, the SDK puts the newest handler at the chain
+    // head, so this one runs before TinyUSB's clears the bit.
+    // The SDK order is undefined, so AckDelayFromPress checks it.
+    irq_add_shared_handler(USBCTRL_IRQ, StampHidAck,
+                           PICO_SHARED_IRQ_HANDLER_HIGHEST_ORDER_PRIORITY);
+    // Top NVIC priority, so other ISRs don't delay the stamp.
+    // Shouldn't affect brightness measures, done in the main loop, not an ISR.
+    irq_set_priority(USBCTRL_IRQ, 0);
+  }
+
   return true;
 }
 
@@ -102,6 +174,22 @@ void log_missed_ack() {
   Log.warningln(
       "  The buffer keycodes in the prior report were: %d %d %d %d %d %d",
       keycode[0], keycode[1], keycode[2], keycode[3], keycode[4], keycode[5]);
+}
+
+/// Delay from press queue time to the latest ack, ideally the USB IRQ stamp.
+///
+/// Falls back to the callback's stamp if the IRQ didn't stamp this ack.
+impl::Microseconds AckDelayFromPress(uint32_t acks_before,
+                                     uint32_t press_us_low) {
+  // The stamps are 32-bit, so the delta is done modulo 2^32 against the low
+  // half of press_us.
+  // Safe as the ack lands microseconds after the press.
+  uint32_t ack_us = hid_ack_stamp_us;
+  if (hid_ack_count == acks_before) {
+    Log.warningln("HID ack had no USB IRQ stamp. Using the callback's time.");
+    ack_us = static_cast<uint32_t>(tinyusb_report_ack_time_us);
+  }
+  return impl::Microseconds(ack_us - press_us_low);
 }
 
 /// Press and release key for char, waiting for ack of each.
@@ -230,36 +318,32 @@ HidTimes BoardArduino::Type(const Key& key) {
   }
 
   // Press
+  const uint32_t press_acks_before = hid_ack_count;
   times.press_us = micros();
+  const auto press_us_low = static_cast<uint32_t>(times.press_us.count());
   usb_hid.keyboardReport(report_id, key.modifier, keycode);
 
-  // Wait for ack and store time
+  // Wait for TinyUSB to finish the transfer, then take the IRQ's ack stamp
   while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
-  // report_ack_time_us is 32-bit (atomic volatile, written in the HID ISR),
-  // so take the delta modulo 2^32 against the low half of press_us. The ack
-  // lands microseconds after the press, so the modular delta is always correct.
-  times.press_ack_delay_us =
-      impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
-                         static_cast<uint32_t>(times.press_us.count()));
+  times.press_ack_delay_us = AckDelayFromPress(press_acks_before, press_us_low);
   tinyusb_report_ack = false;
 
   // Release
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
+  const uint32_t release_acks_before = hid_ack_count;
   times.release_delay_us = micros() - times.press_us;
   usb_hid.keyboardRelease(0);
 
-  // Wait for ack and store time
+  // Wait for TinyUSB to finish the transfer, then take the IRQ's ack stamp
   while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
-  // Same 32-bit modular delta as the press ack (see note above).
   times.release_ack_delay_us =
-      impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
-                         static_cast<uint32_t>(times.press_us.count()));
+      AckDelayFromPress(release_acks_before, press_us_low);
   tinyusb_report_ack = false;
 
   return times;
