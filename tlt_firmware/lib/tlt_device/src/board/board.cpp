@@ -37,11 +37,11 @@ std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 uint8_t keycode[6] = {0};
 
-/// Callback flag that host recieved typed key report
+/// Callback flag that TinyUSB finished the host-acknowledged report transfer.
 /// Used by Type(Key)
-volatile bool report_ack{false};
+volatile bool tinyusb_report_ack{false};
 
-/// Callback time of the report ack, if report_ack is set.
+/// Callback time of the report ack, if tinyusb_report_ack is set.
 /// Used by Type(Key)
 volatile unsigned long report_ack_time_us{0};
 
@@ -55,7 +55,7 @@ extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
 void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
   report_ack_time_us = micros();
-  report_ack = true;
+  tinyusb_report_ack = true;
 }
 }
 
@@ -123,10 +123,10 @@ void TypeFromAscii(char ascii) {
   }
 
   // Log if we missed clearing a prior typing ack, and clear flag
-  if (report_ack) {
+  if (tinyusb_report_ack) {
     log_missed_ack();
     Log.warningln("Clearing flag and proceeding with trying '%c'.", ascii);
-    report_ack = false;
+    tinyusb_report_ack = false;
   }
 
   // Set keycode and modifier
@@ -136,17 +136,17 @@ void TypeFromAscii(char ascii) {
       (conv_table[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
 
   // Press
-  while (
-      !usb_hid.ready()) {  // Should be redundant with report_ack, once started.
+  // Should be redundant with tinyusb_report_ack, once started.
+  while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
   usb_hid.keyboardReport(report_id, modifier, keycode);
 
   // Wait for ack, then clear flag
-  while (!report_ack) {
+  while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
-  report_ack = false;
+  tinyusb_report_ack = false;
 
   // Release
   while (!usb_hid.ready()) {
@@ -155,10 +155,10 @@ void TypeFromAscii(char ascii) {
   usb_hid.keyboardRelease(0);
 
   // Wait for ack, then clear flag
-  while (!report_ack) {
+  while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
-  report_ack = false;
+  tinyusb_report_ack = false;
 }
 }  // namespace
 
@@ -206,18 +206,18 @@ HidTimes BoardArduino::Type(const Key& key) {
   }
 
   // Log if we missed clearing a prior typing ack, and clear flag
-  if (report_ack) {
+  if (tinyusb_report_ack) {
     log_missed_ack();
     Log.warningln("Clearing flag and proceeding with trying key %d.",
                   key.keycode);
-    report_ack = false;
+    tinyusb_report_ack = false;
   }
 
   // Set keycode
   memset(keycode, 0, sizeof(keycode));
   keycode[0] = key.keycode;
 
-  // HID should be ready because we passed report_ack check.
+  // HID should be ready because we passed tinyusb_report_ack check.
   // But wait if it is not.
   bool press_pre_waited = false;
   while (!usb_hid.ready()) {
@@ -234,7 +234,7 @@ HidTimes BoardArduino::Type(const Key& key) {
   usb_hid.keyboardReport(report_id, key.modifier, keycode);
 
   // Wait for ack and store time
-  while (!report_ack) {
+  while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
   // report_ack_time_us is 32-bit (atomic volatile, written in the HID ISR),
@@ -243,7 +243,7 @@ HidTimes BoardArduino::Type(const Key& key) {
   times.press_ack_delay_us =
       impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
                          static_cast<uint32_t>(times.press_us.count()));
-  report_ack = false;
+  tinyusb_report_ack = false;
 
   // Release
   while (!usb_hid.ready()) {
@@ -253,14 +253,14 @@ HidTimes BoardArduino::Type(const Key& key) {
   usb_hid.keyboardRelease(0);
 
   // Wait for ack and store time
-  while (!report_ack) {
+  while (!tinyusb_report_ack) {
     TinyUSBDevice.task();
   }
   // Same 32-bit modular delta as the press ack (see note above).
   times.release_ack_delay_us =
       impl::Microseconds(static_cast<uint32_t>(report_ack_time_us) -
                          static_cast<uint32_t>(times.press_us.count()));
-  report_ack = false;
+  tinyusb_report_ack = false;
 
   return times;
 }
