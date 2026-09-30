@@ -1,109 +1,110 @@
 # Introduction
 
-The fake computer was created to confirm
-the accuracy of the latency tester's results.
-A microcontroller with LED and predictable timing
-creates known latency profiles for the tester to measure.
-The tester's latency outputs can then be compared
-against the fake's configuration and log,
-on a real computer.
+<!-- vale Google.Quotes = NO -->
 
-The fake retrieves two streams of data from the tester:
+The fake computer provides the data
+to check the tester's measurement accuracy,
+but doesn't do the analysis.
+It's a microcontroller with an LED and configurable typing latency
+for the tester to measure.
 
--   HID data to change the LED brightness.
--   CDC data to forward to the real computer as is.
+In use,
+the fake turns its LED on or off when the tester types a `#` or backspace,
+and logs the created latency.
+The tester measures the user latency it sees and reports it,
+over USB CDC through the fake and a Pi Debug Probe,
+to a real computer.
+The real computer compares the fake's log of created latencies
+to the tester's user latencies, accounting for the HID polling delay.
+For a detailed walkthrough, see [Operation walkthrough](fake_operation.md).
 
-## How the fake is used
+The fake helps to measure the tester's accuracy because
 
-The fake helps to:
+```text
+tester's user latency ≈ HID ack delay + fake's created latency
+```
 
--   Check the accuracy of the tester's final latency results.
--   Measure the delay in the tester's brightness sensing circuit.
+Linking the HID keyboard input to the LED and documenting that latency
+is the core job, the fake:
 
-Agreement ± 2 milliseconds between what would be expected from
-the fake's settings and what the tester reports is close enough,
-for the current tester and the initial fake.
-The tester only reports brightness every millisecond,
-and does that based on measurements in only the first half
-of the millisecond.
-This can be checked in the aggregate summary statistics, or,
-as a refinement, from a log of the delay the fake created for each
-transition.
+-   Updates the LED for each newly present keypress of
+    `#` or backspace; ignores key releases and other keypresses.
+-   Adds a delay after the HID transfer completes,
+    and then makes the LED change at the first available LED refresh tick.
+-   Logs, over SWD and the Pi Debug Probe,
+    the latency produced for each keypress,
+    for comparison on the real computer with
+    the latencies the tester reports.
 
-The time for an onboard LED brightness to ramp up or down is very brief.
-So any measured slowness to the brightness increase or decrease,
-once a change starts, is from the sensing circuit.
+The CDC input, with the tester's user latency results,
+is forwarded to the real computer, over UART and a Pi Debug Probe.
+At each `pre_start` message, the tester's and fake's
+clocks are logged together, connecting the SWD created latency logs
+with the CDC user latency reports.
 
-## Input flows and actions
+The fake provides a fixed processing delay and a fixed LED refresh interval,
+set at build, with the delay no more than the refresh interval.
+It's only a crude simulation of a real computer system's latency.
+The fake is designed for [single key patterns only](faq.md).
 
-The response to polled keyboard input is simple,
-the `#` and backspace keys toggle the LED on and off.
-For the details, see [Keyboard processing](hid.md).
-CDC input processing is even simpler,
-it gets forwarded to the real computer and need not be examined.
-For the details, see [CDC forwarding](cdc.md).
+The fake sends data to the real computer during the latency test,
+instead of sending it all at the end of the test.
+This matches the tester's pattern of only sending data between transitions
+and shouldn't interfere with the timed `ab` transitions.
 
-The pattern of the inputs and the actions the fake takes is:
+The data goes out:
 
--   CDC → forward
--   Repetitions of a latency test consisting of:
-    -   CDC → forward
-    -   Repetitions of typing and backspacing consisting of:
-        -   HID `#` down → schedule LED to `CHAR`
-        -   Possible CDC → forward
-        -   HID `backspace` down → schedule LED to `BLANK`
-    -   CDC → forward
+-   After a transition, when the fake's job of changing the LED is over.
+-   When the tester sends CDC data, which the current tester
+    only does between transitions.
+-   During fake startup or connection changes.
 
-The fake ignores other HID input, including the key up events.
+For the details, see
+[Keyboard processing](hid.md),
+[CDC forwarding](cdc.md),
+[SWD logging](../09_reference/swd_log.md),
+and [Build](../03_build/index.md).
 
-The CDC data and the HID '#' or backspace may occur in other
-orders, but the actions are always as above.
+## Four different latencies
 
-## What differs from a real computer
+The fake creates a latency that it can measure and report,
+with a *created latency* definition
+that's close to the tester's *observed latency*.
+But four different latencies exist between the tester and the fake.
+In the fake computer documents,
+created and observed latency have the meanings below.
 
-The fake removes everything between the USB port and the pixels:
-no operating system, editor, graphics card, or display panel.
-In their place are a fixed processing delay and a fixed refresh cadence,
-both compile-time constants,
-so the time from the fake receiving the key to the LED changing
-is known in advance, by default 6 ms to 16 ms.
+Three latencies share roughly a common start time,
+so are good candidates for checking the tester's accuracy.
 
-The typed report doesn't show on the fake's LED display,
-but the results reach the real computer over the CDC-to-UART forwarding.
+-   Created latency:
+    -   Fake stamps the press arrival → stamps setting the LED pin voltage.
+    -   What the firmware created in its timestamp mediated view.
+    -   These are times that the fake sees and so can plan and measure.
+    -   If PIO sets the pin, the stamp is the planned PIO clock cycle.
+-   Hardware latency:
+    -   Fake USB gets the press → photon output reaches target level.
+    -   These are the physical changes on the computer/fake,
+        but measuring them is more involved.
+-   Observed latency:
+    -   Tester stamps the HID ack → stamps seeing the brightness change.
+    -   This is the tester's reported latency minus the delay until the
+        host HID polling interval retrieves the press and acknowledges it.
 
-The fake uses the USB HID boot protocol
-to communicate with the keyboard (the tester)
-while most real keyboards and computers
-would use the more flexible report protocol.
-The tester starts in the report protocol
-before being switched to the boot protocol by the fake.
-In most cases, the bytes sent under either protocol are the same;
-the boot protocol is a simpler fixed way of defining those bytes.
+The fake's created latency log
+helps in checking how well the tester's observed latency
+reflects the real hardware latency.
+The shared start points mean that differences in the latencies
+mean the endpoints aren't measuring what's intended.
 
-## System details
+The tester reports a user oriented latency
+from roughly when the key was pressed,
+and it includes the variable delay of the HID polling interval.
 
-Status tracking:
-Tracking of the fake's status is done on the
-real computer with SWD messages sent by the fake
-on fake boot and tester CDC and HID connect;
-the LED isn't used for displaying the fake's status.
-Real computer tracking of the progress of latency tests themselves
-is done using the graph utility's console UI and the graph outputs,
-from listening to the forwarded CDC data.
+-   User latency:
+    -   Tester stamps queuing the press → stamps seeing the brightness change.
 
-Reconnect:
-When the tester detaches from the fake, the LED returns to BLANK.
-On attach of the tester, the fake re-enumerates and reopens both
-the HID and the CDC.
-
-SWD connection:
-The fake is flashed over SWD with the Pi Debug Probe
-and uses SWD for status and debug output.
-
-The fake is built with an RP2040 and a Pi Debug Probe.
-
-Microcontroller:
-A Pimoroni Tiny 2040 is used as it has through-hole pins for the SWD
-and the Tiny 2350 doesn't expose the SWD pins.
-
-
+This is what the user sees and is the system latency,
+as the system includes the polling interval.
+But it's less useful for assessing the tester's accuracy
+than the observed, sans polling, latency.

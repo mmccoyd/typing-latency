@@ -1,86 +1,70 @@
-# Keyboard processing
+# HID to LED processing
 
-Creating an accurate keypress to LED timing is the fake's core job.
+Creating an accurate keypress to LED latency and recording it
+is the fake's core job.
 
-The keyboard to LED pipeline has three build parameters:
+For new `#` or backspace keypresses:
 
--   LED update interval: 2 ms to 20 ms (500 Hz to 50 Hz), in microseconds.
--   Processing delay: 1 ms to LED update interval, in microseconds.
--   Dark or light background: Whether `#` turns the LED on or off.
+-   The press goes to the first LED refresh tick where
+    press arrival + delay ≤ tick.
+-   The last press for a tick wins.
+-   Any earlier press for that tick is logged as replaced.
 
-By default, they're:
+At each refresh tick:
 
-```
-LED_REFRESH_US = 10'000
-HID_INPUT_DELAY_US = 6'000
-LED_BACKGROUND_DARK = true
-```
+-   The press for that tick sets the LED pin.
+-   The press's arrival time, key, and created latency are logged.
 
-The microcontroller 64-bit microsecond clock zero time is the start of
-the display refresh interval cadence.
+For an example, see the [Example operation](fake_operation.md).
 
-The USB HID is Full-Speed USB 1.1 with 1 ms (1,000 Hz) polling.
-1 ms polling is the norm for good keyboards.
-The faster High-Speed USB isn't used as it's rare
-and needs faster hardware for the fake.
+## Pending LED tick plans
 
-With those interval and delay limits,
-any new HID input belongs in either the next LED update
-or the one after,
-so the processing and display pipeline can be a two element queue.
+The refresh rules can be modeled as two pending LED tick plans.
+Each tick plan has associated:
 
-HID input is timestamped at transfer completion,
-a shared event that the tester records as HID acknowledgment.
+-   LED refresh tick time
+-   Possibly a keypress
+    -   arrival time
+    -   key: `#` or backspace
+    -   LED pin setting: on or off
 
-The core HID processing is:
+If a new keypress can no longer affect the first tick plan,
+that plan is locked and waits for the LED refresh tick.
 
--   If `#` or backspace was pressed,
-    the last of them in the HID message is found. Then:
-    -   If the transfer-complete plus the delay occurs
-        before the next LED update,
-        that key replaces `queue[0]` and the later `queue[1]`.
-    -   Otherwise, it replaces just the later `queue[1]`.
--   At each LED update interrupt:
-    -   The LED pins are set from `queue[0]`
-    -   Then the later `queue[1]` is copied into `queue[0]`.
+The details of rotating between the refresh plans
+are described in the implementation.
 
-Tester patterns:
-The fake is only designed for the `hash1` and `backspace1` patterns,
-which are covered by the above `#` and backspace rules.
+## Processing steps
 
-USB HID protocol:
-The fake uses the HID boot keyboard protocol
-as it's simple and is supported and advertised by the tester.
+All HID report arrivals are timestamped
+so presses that can affect the LED have an arrival timestamp.
 
-## LED mode: dark or light
+Any `#` or backspace press is retrieved from the HID report.
 
-To allow testing with increasing or decreasing brightness,
-the fake has a dark mode and a light mode.
+The press replaces any earlier press for the applicable tick,
+even if they're the same key
+or if the press wouldn't change the LED setting,
+for simplicity.
 
-The fake's job is to manage what's under the tester's sensor, the LED.
-On a real computer, under the sensor is a bit of screen text.
-For simplicity all the fake simulates is if that bit of text
-is empty `BLANK` (a space character)
-or has something `CHAR` (a `#` character).
+The LED pin is set within 25 us of the tick time.
 
-`BLANK` is the normal "no character has been typed" state.
-`CHAR` is the "a character has been typed" state.
-For each, there is a `BLANK` and a `CHAR` brightness.
+## Shared `ab` transition start event
 
-Dark mode has:
+The fake timestamps when the HID report arrives at its USB host,
+and uses that as the start of the latency it creates.
 
--   `BLANK` = LED off
--   `CHAR` = LED on
+The HID transfer and acknowledgment are hardware events
+only a few microseconds apart,
+so they're a shared start time for
+comparing the created and observed latencies.
+The fake timestamps the transfer,
+and the tester timestamps the acknowledgment.
+Neither timestamp is at the hardware event,
+but they can be within a few microseconds.
 
-Light mode has:
 
--   `BLANK` = LED on
--   `CHAR` = LED off
+## Timing
 
-A compile argument sets the mode.
-
-## No PWM LED brightness
-
-To skip issues of pulse width modulated brightness levels
-and brightness sampling,
-the LED's separate red, green, and blue levels are set fully on or off each.
+The microcontroller's 64-bit microsecond clock zero time starts
+the LED refresh cadence,
+as that simplifies interpreting timestamps in logs.

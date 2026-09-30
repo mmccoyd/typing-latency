@@ -7,7 +7,7 @@
 #
 # Shares the colors, light sensor, tester, and clocks with the user docs'
 # system overview diagram, so the two read as a pair.  Step numbers follow
-# operation.md here, which keeps the user docs' numbering for the tester's
+# fake_operation.md here, which keeps the user docs' numbering for the tester's
 # own steps and gives the fake the numbers the computer's steps had.
 #
 # Layout: the fake (center) plays the computer.
@@ -24,15 +24,15 @@
 # Fake computer (center): the box the tester plugs into
 # -------------------------------------------------------------------
 
-Fake: box width 3.0 height 2.9 rad 0.08 fill clr_computer_fill \
+Fake: box width 3.1 height 3.35 rad 0.08 fill clr_computer_fill \
     color clr_computer_stroke
 # Title sits below the scheduler bar that straddles the top edge
 "Fake computer" bold with .nw at (Fake.nw.x - 0.0, Fake.nw.y - 0.1)
 "(microcontroller + LED)" with .nw at (Fake.nw.x - 0.05, Fake.nw.y - 0.25)
 
 # HID keys become LED commands, applied on the refresh cadence.
-# The scheduler is a wide bar straddling the fake's top edge, like the
-# graphics card in the system overview.
+# The LED update box is a wide bar straddling the fake's top edge,
+# like the graphics card in the system overview.
 Delay: box width 1.5 height 0.21 rad 0.04 \
     fill clr_software_fill color clr_software_stroke \
     with .w at (Fake.w.x + 0.2, Fake.n.y - 0.7)
@@ -46,11 +46,11 @@ UsbKb: box width 1.5 height 0.35 rad 0.04 \
 arrow dashed color clr_keystroke from (Fake.w.x, UsbKb.y) \
     right until even with UsbKb.w
 
-GPU: box width 2.6 height 0.4 rad 0.04 \
+GPU: box width 2.4 height 0.4 rad 0.04 \
     fill clr_gpu_fill color clr_gpu_stroke at (Fake.x, Fake.n.y + 0.1)
 "Update LED each 10 ms" at GPU
 
-arrow dashed color clr_keystroke from (UsbKb.n.x, UsbKb.n.y) \
+arrow dashed color clr_keystroke from (UsbKb.n.x - 0.2, UsbKb.n.y) \
     up until even with Delay.s
 arrow dashed color clr_keystroke from Delay.n + (0.5, 0) \
     up until even with GPU.s
@@ -60,7 +60,7 @@ arrow dashed color clr_keystroke from Delay.n + (0.5, 0) \
 # USB CDC port on the left wall, where the tester's cable arrives
 UsbCdc: box width 0.7 height 0.35 rad 0.04 \
     fill clr_software_fill color clr_software_stroke \
-    with .sw at (Fake.w.x + 0.2, Fake.s.y + 0.3)
+    with .sw at (Fake.w.x + 0.2, Fake.s.y + 0.6)
 "USB:CDC" at UsbCdc
 arrow dashed color clr_result from (Fake.w.x, UsbCdc.y) \
     right until even with UsbCdc.w
@@ -68,26 +68,41 @@ arrow dashed color clr_result from (Fake.w.x, UsbCdc.y) \
 # CDC bytes pass straight through to the UART below
 CdcPipe: box width 0.9 height 0.35 rad 0.04 \
     fill clr_software_fill color clr_software_stroke \
-    with .sw at (UsbCdc.e.x + 0.2, UsbCdc.s.y)
+    with .sw at (UsbCdc.e.x + 0.55, UsbCdc.s.y - 0.2)
 "CDC → UART" at 0.07 above CdcPipe
 "pass-through" at 0.07 below CdcPipe
 
-arrow dashed color clr_result from UsbCdc.e right until even with CdcPipe.w
-arrow dashed color clr_result from CdcPipe.s to (CdcPipe.x, Fake.s.y)
-"UART" at last + (.2, 0)
+# Pass through
+arrow dashed color clr_result from (UsbCdc.e.x, CdcPipe.y + 0.1) \
+    right until even with CdcPipe.w
+arrow dashed color clr_result from CdcPipe.s + (0.0, 0) \
+    down until even with Fake.s
+"UART" color clr_result at last + (.2, 0)
 
-Latency: arrow dashed from GPU.s + (0.8, 0) down 0.5
-"latency" with .w at Latency
-arrow dashed from Latency.s down until even with Fake.s
+PressStruct: box \
+    "  LED tick plan" mono ljust \
+    "arrival: 339,000" mono ljust \
+    "key: hash" mono ljust \
+    "LED to: on" mono ljust \
+    "tick:    350,000" mono ljust \
+    width 1.2 height 0.8 rad 0.04 \
+    fill clr_software_fill \
+    with .sw at UsbKb.ne + (0.15, -0.4)
 
-"SWD" with .w at (Latency.x, Fake.s.y + 0.15)
-arrow dashed from CdcPipe.e + (0.15, 0) to (Latency.x, CdcPipe.y - 0.2)
-"start" at CdcPipe.e + (0.15, 0.1) 
-line dashed from CdcPipe.e to CdcPipe.e + (0.15, 0)
+LedTo: arrow dashed from  PressStruct.n up until even with GPU.s
+"LED to" with .e at last + (0, 0.25)
 
-# line dashed from Fake.e + (0, 0) left 0.25
-# "power" "5v" at last - (0.05, 0)
+Latency: arrow dashed from GPU.s + (1.1, 0) down until even with PressStruct.n
+"latency" "11,000" with .w at Latency
+arrow dashed from (Latency.s.x, PressStruct.s.y) down 0.3
+arrow dashed from last.s down until even with Fake.s
 
+"SWD" "Log" with .w at (Latency.x, Fake.s.y + 0.2)
+
+line dashed color clr_result from UsbCdc.e + (0, 0.1) right \
+    until even with Latency.e - (0.3, 0)
+"pre_start" color clr_result at last line.e + (0., 0.1) 
+ arrow dashed color clr_result from last line.e to (Latency.x, UsbCdc.y - 0.1)
 
 # -------------------------------------------------------------------
 # LED, the fake's display, straight above the scheduler.  Named
@@ -110,7 +125,7 @@ sensor_y = Display.y
 # in the system overview, so the shared chunk's wire and markers fit.
 # -------------------------------------------------------------------
 
-tester_x = Fake.w.x - 2.2
+tester_x = Fake.w.x - 2.1
 tester_y = Display.y - 1.3
 #include ../../../docs/source/01_intro/system_arch/tester_side.pikchr
 
@@ -118,40 +133,56 @@ tester_y = Display.y - 1.3
 line color clr_usb_stroke thick from USBCable.e to (Fake.w.x, USBCable.e.y)
 
 # -------------------------------------------------------------------
-# Step markers for the fake's own steps (3, 5–9, 14, 16)
+# Step markers for the fake's own steps
 # -------------------------------------------------------------------
+
+# Step 1: Log the pre_start timestamps
+S1b: oval "1b: pre_start times, log" fit fill clr_step_a thickness 0 \
+     with .w at (Fake.w.x + 0.05, UsbCdc.nw.y + 0.15)
 
 # Step 3: the host port polls the tester — under the host port
 S3:  oval "3: ← query USB:Keyboard" fit fill clr_step_a thickness 0 \
-     with .w at (Fake.w.x + 0.05, Fake.w.y - 0.5)
+     with .w at (Fake.w.x + 0.05, Fake.w.y - 0.25)
 
 # Step 5: the host stack hands over the key — beside the HID arrow
-S5:  oval "5: → get key" fit fill clr_step_a thickness 0 \
+S5:  oval "5: get key" fit fill clr_step_a thickness 0 \
      with .w at (Fake.w.x + 0.05, UsbKb.n.y + 0.15)
 
 # Step 6: the fake's "edit" — above the process-key box
 S6:  oval "6: process" fit fill clr_step_a thickness 0 \
-     with .nw at (Delay.x + 0.1, Delay.s.y - 0.05)
+     with .nw at (Delay.x - 0.1, Delay.s.y - 0.05)
 
 # Steps 7 and 8: LED update and refresh tick — under and over the bar,
 # clear of the arrow into it and the arrow out of it
-S7:  oval "7: queue" fit fill clr_step_a thickness 0 \
-     with .w at (Delay.n.x + 0.55, GPU.s.y - 0.3)
-S8:  oval "8: LED update" fit fill clr_step_a thickness 0 \
+S7:  oval "7: schedule" fit fill clr_step_a thickness 0 \
+     with .w at (Delay.n.x + 0.55, GPU.s.y - 0.35)
+S8:  oval "8: LED update, log" fit fill clr_step_a thickness 0 \
      with .w at (GPU.n.x + 0.05, GPU.n.y + 0.12)
 
-# Step 9: the LED changes — left of the arrow up to the LED
+# Step 9: LED changes: left of the arrow up to the LED
 S9:  oval "9: brightness change" fit fill clr_step_a thickness 0 \
      with .w at (Display.x + 0.05, Display.s.y - 0.2)
 
-# Step 16a: the results land — under the utility box
+# Step 12b: Latency: under the USB:CDC box
+S12: box "12b: latency, forward" fit fill clr_step_b thickness 0 \
+     with .nw at (Fake.sw.x + 0.0, UsbCdc.sw.y - 0.03)
+
+# Step 16a: Report: under the USB:CDC box
 S16a: box "16a: detailed report" fit fill clr_step_b thickness 0 \
-     with .nw at (UsbCdc.sw.x + 0.0, UsbCdc.sw.y - 0.03)
+     with .nw at (Fake.sw.x + 0.0, UsbCdc.sw.y - 0.25)
+
+TimeRecv: line dashed from S3.e right \
+    until even with PressStruct.sw + (0.1, 0)
+arrow dashed from last line.e up until even with PressStruct.s
+"arrival" with .w at last 
+
+Key: arrow dashed from S6.e right until even with PressStruct.w
+"key" with .nw at last.w 
+
+Tick: arrow dashed from S7.s + (0.1, 0) down until even with PressStruct.n
+"tick" with .w at last
 
 
-TimeRecv: line dashed from S3.e right 0.4
-arrow dashed from S3.e + (0.4, 0) to (Latency.x, TimeRecv.y - 0.2)
-"recieved" at TimeRecv.e + (0, 0.1)
 
 
 
@@ -161,16 +192,16 @@ arrow dashed from S3.e + (0.4, 0) to (Latency.x, TimeRecv.y - 0.2)
 # fake: thick line to the cable, thick line to the wall, dashed inside.
 # -------------------------------------------------------------------
 
-PiProbe: box width 1.2 height 0.35 rad 0.1 fill clr_computer_fill \
+PiProbe: box width 1.3 height 0.35 rad 0.1 fill clr_computer_fill \
     color clr_computer_stroke \
     with .nw at (CdcPipe.sw.x + 0.3, Fake.s.y - 0.3)
 "Pi Debug Probe" bold at PiProbe
 
-RealComputer: box width 3.9 height 1.6 rad 0.08 fill clr_computer_fill \
+RealComputer: box width 3.9 height 1.7 rad 0.08 fill clr_computer_fill \
     color clr_computer_stroke with .nw at (Tester.w.x, Fake.s.y - 0.2)
 "Real computer" bold with .nw at (RealComputer.nw.x + 0.0, RealComputer.nw.y - 0.05)
 
-# USB cable2: straight below the UART with the utility box
+# USB cable2: below PiProbe
 USBCable2: box width 0.9 height 0.4 rad 0.1 fill clr_usb_fill \
     color clr_usb_stroke thick at (PiProbe.x, RealComputer.y)
 "USB cable" bold at USBCable2
@@ -183,10 +214,10 @@ GraphUtil: box width 0.9 height 0.4 rad 0.04 \
 "or serial logger" at 0.07 below GraphUtil
 
 TesterLog: box \
-    "start:        200,000 us" ljust \
+    "pre_start: 200,000 us" ljust \
     "" \
-    "ab press: 230,000 us" ljust \
-    "ab ack:           700 us" ljust \
+    "ab press: 238,400 us" ljust \
+    "ab ack:           600 us" ljust \
     "ab latency: 12 ms" ljust \
     width 1.1 height 0.7 rad 0.04 \
     fill clr_software_fill \
@@ -196,46 +227,48 @@ arrow dashed color clr_result from GraphUtil.w to TesterLog.e
 # Graph: Small "brightness vs. time" readout, bottom of the real computer.
 # Same chunk the system overview's Display uses, so the two read as a
 # pair.
-graph_x = RealComputer.w.x + 0.1
-graph_y = RealComputer.n.y - 0.8
+graph_x = RealComputer.nw.x + 0.1
+graph_y = RealComputer.nw.y - 0.3
 #include graph_box.pikchr
 
-line color clr_usb_stroke from Fake.s + (0.8, 0) down until even with PiProbe.n
+arrow color clr_usb_stroke from (Latency.x, Fake.s.y) down until even with PiProbe.n
 arrow dashed color clr_result from TesterLog.w left until even with Graph.e
 
-# Step 16: the results land — under the utility box
+# Step 16: the results land — above the entry into the real computer
 S16: box "16b: detailed report" fit fill clr_step_b thickness 0 \
      with .w at (GraphUtil.w.x - 0.1, GraphUtil.n.y + 0.16)
 
-# arrow dashed from Fake.s + (0.9, 0) \
-#     down until even with FakeLog.e \
-#     then left until even with FakeLog.e
-
 # Fake to Real: CDC
-line color clr_result from (CdcPipe.x, Fake.s.y) down until even with PiProbe.n
+arrow color clr_result from (CdcPipe.x, Fake.s.y) down until even with PiProbe.n
 line color clr_usb_stroke thick from (USBCable2.x, PiProbe.s.y) to USBCable2.n
 line color clr_usb_stroke thick from USBCable2.w to (RealComputer.e.x, USBCable2.y)
 arrow dashed color clr_result from (RealComputer.e.x, GraphUtil.y) to GraphUtil.e
-"CDC" at 0.1 above last
+"CDC" color clr_result at 0.1 above last
 
 FakeLog: box \
-"start: tester: 200,000 us, fake: 100,000 us" ljust \
-"" \
-"press recieved:     130,700 us" ljust \
-"press LED latency:  11,000 us" ljust \
-width 2.2 height 0.6 rad 0.04 \
+    "event=pre_start tester_us=200000 fake_us=300000" ljust \
+    "" \
+    "event=press key=hash arrival_us=339000 latency_us=11000" ljust \
+    width 3.4 height 0.5 \
+    rad 0.04 \
     fill clr_software_fill \
-    with .e at (RealComputer.e.x - 0.3, Graph.s.y - 0.4)
+    with .e at (RealComputer.e.x - 0.3, Graph.s.y - 0.7)
 arrow dashed from (RealComputer.e.x, FakeLog.y) to FakeLog.e
 "SWD" at 0.1 above last
+"Log" at 0.1 below last arrow
+
+# Step 17: Compare latencies
+S17: box "17: compare observed vs. created latencies" \
+    fit fill clr_step_b thickness 0 \
+    with .w at (FakeLog.nw.x + 0.0, FakeLog.nw.y + 0.15)
 
 # -------------------------------------------------------------------
 # Clocks on the fake's cadences
 # -------------------------------------------------------------------
 
 # USB query clock at 10:15 (step 3)
-cl_x = S3.ne.x + 0.05
-cl_y = S3.n.y + 0.05
+cl_x = S3.nw.x + 0.17
+cl_y = S3.n.y + 0.11
 cl_fill = clr_computer_fill
 cl_hour = 307
 cl_minute = 90

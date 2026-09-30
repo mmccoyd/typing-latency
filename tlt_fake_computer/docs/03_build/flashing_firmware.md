@@ -1,76 +1,41 @@
 # Building and flashing the firmware
 
-The firmware can be built with the VSCode PlatformIO extension,
-if the firmware sub project is opened as the root project in VSCode.
-You can also build in the companion `tl-codev` container, if you'd like.
-But flashing must be done from the host.
-Status: this is the old PlatformIO plan. It needs a full Rust rework.
+The firmware is Rust,
+built with Cargo in the container or on the host.
+It's flashed on the host with `probe-rs`
+over the Pi Debug Probe's SWD.
+The tools in [Rust toolchain](rust_toolchain.md) are needed.
 
-## Build in the `tl-codev` container
-
-Bootstrap earlephilhower:
-The first time only as platform isn't pre-warmed in the image.
+## Build
 
 ```bash
 cd tlt_fake_computer
-pio pkg install --global --platform \
-    "https://github.com/maxgerhardt/platform-raspberrypi.git"
+LED_REFRESH_INTERVAL_US=8333 cargo build --release
 ```
 
-Build
+The first build fetches the crates with the Embassy dependencies.
+The ELF lands at<br>
+`tlt_fake_computer/target/thumbv6m-none-eabi/release/tlt_fake_computer`.
 
-```bash
-cd tlt_fake_computer
-pio run -e pimoroni_tiny2040
-```
+`cargo size --release` lists flash and RAM use.
 
-Creates `tlt_fake_computer/.pio/build/pimoroni_tiny2040/firmware.uf2`,
-visible on the host at the same path under your workspace,
-as `/workspace/project` is bind-mounted.
+`cargo run` in the container builds, but fails to run,
+as there's no USB to reach the probe.
 
 ## Flash from the host
 
-Flashing is from the Pi Debug Probe over SWD.
-
-Below here is old.
-
-Hold `BOOTSEL` on the Tiny 2040 while plugging it in. The board
-enumerates as a USB mass storage device, typically auto-mounted at
-`/media/$USER/RP2040` (the label varies by Pico SDK version).
-
-Copy the UF2 onto it:
+With the probe plugged into the host and the fake powered,
+flash over SWD:
 
 ```bash
-cp tlt_fake_computer/.pio/build/pimoroni_tiny2040/firmware.uf2 \
-    /media/$USER/RP2040/
+cd tlt_fake_computer
+probe-rs run --chip RP2040 \
+    target/thumbv6m-none-eabi/release/tlt_fake_computer
 ```
 
-The board reboots and runs the firmware. The mass-storage drive
-disappears.
+The fake resets and sends its `defmt` log to the terminal.
+The fake's USB connector can stay attached to the tester,
+and the `BOOTSEL` button isn't needed.
 
-## Verify the CDC port
-
-After flashing, the board enumerates as a CDC serial device on the
-host:
-
-```bash
-ls /dev/ttyACM*
-# or: tio --list
-# or: lsusb
-```
-
-To watch the port:
-
-```bash
-tio /dev/ttyACM0
-```
-
-## Why not flash from the container?
-
-The `tl-codev` container doesn't have access to the host USB ports
-so as to not add to the container host connection.
-The host-side `BOOTSEL` drag is the standard Linux dev-loop.
-USB passthrough would let `pio run -t upload` work end-to-end
-inside the container.
-Revisit if it gets old.
+`cargo run --release`, on the host, does the build and the flash together.
 

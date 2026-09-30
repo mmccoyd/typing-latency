@@ -7,5 +7,6 @@ its firmware.
 :maxdepth: 2
 
 building
+rust_toolchain
 flashing_firmware
 ```

@@ -14,6 +14,12 @@
     margin-bottom: 1rem;
 }
 
+/* A bar around sub-steps inside a step: the sub-step lists have no
+ * margins between them, so neither does the bar. */
+li > .changed {
+    margin-bottom: 0;
+}
+
 /* The wrapped list carries its own bottom margin; move it to the div so
  * the bar stops at the last step rather than a line below it. */
 .changed > :last-child {
