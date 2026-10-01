@@ -38,4 +38,3 @@ The fake's USB connector can stay attached to the tester,
 and the `BOOTSEL` button isn't needed.
 
 `cargo run --release`, on the host, does the build and the flash together.
-

@@ -1,16 +1,20 @@
 # Building the breadboard
 
-The parts and wiring for the fake provide: power in to the fake,
-UART out to the Pi Debug Probe, the SWD header for flashing,
-and the LED the tester's sensor watches.
+The parts and wiring for the fake provide:
+
+-   USB keypresses and CDC results in
+-   LED out for the tester to watch
+-   UART results out to the Pi Debug Probe
+-   SWD header for logging and flashing
+-   Power in
 
 ## Parts
 
 -   Microcontrollers:
-    -   Pimoroni Tiny 2040: Fake, with header strips.
+    -   Pimoroni Tiny 2040: the fake, with header strips.
     -   Raspberry Pi Debug Probe: for UART and flashing
         (with UART and SWD wire bundles and micro-USB cable).
--   Header strip: three pin (plus solder and soldering iron).
+-   Header strip: three-pin (plus solder and soldering iron).
 -   Breadboard: quarter size.
 -   Power connector breakout: to power the fake and the tester.
 -   Cable to breadboard: micro-B, USB-C, or barrel, for power.
@@ -49,7 +53,7 @@ Power 🡺   5 V  USB   TX   🡺 UART (CDC) yellow Pi Debug Probe jumper
         -   For the fake and tester to regulate to their own 3.3 V.
             The probe uses its own USB cable to regulate to its own 3.3 V.
         -   The 5 V pin shares the VBUS node with the USB-C connector,
-            so feeds the tester's power through the fake's USB connector.
+            so it feeds the tester's power through the fake's USB connector.
     -   GND:
         -   The supply return.
     -   Connector: barrel, USB-C, or micro-B.
@@ -57,8 +61,8 @@ Power 🡺   5 V  USB   TX   🡺 UART (CDC) yellow Pi Debug Probe jumper
 -   UART0: jumper bundle from the Pi Debug Probe.
     -   Left: GND sharing the row with the power return.
     -   Right: GP0 (TX) to probe RX, GP1 (RX) to probe TX,
-        though only the TX fake-to-computer carries data.
--   SWD: three pin header soldered into the SWD through holes,
+        though only TX, fake to computer, carries data.
+-   SWD: three-pin header soldered into the SWD through holes,
     for the probe's cable bundle, including GND.
 -   LED: GP7, on the right, to the LED's anode (long lead).
     The cathode (short lead) goes to a free row on the right,
@@ -79,7 +83,7 @@ which would otherwise shift its baseline brightness.
 Set the brightness with the resistor
 so the tester sees about what it sees from a screen.
 A tube holding the LED close to the sensor can overdrive it,
-and a saturated phototransistor turns off slower,
+and a saturated phototransistor turns off more slowly,
 which would slow the measured brightness drop.
 Compare the tester's brightness readings on the fake
 with its readings on a real display.

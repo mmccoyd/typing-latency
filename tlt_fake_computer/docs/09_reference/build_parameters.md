@@ -9,23 +9,25 @@ Defined by environment variables read and checked at compile time
 via a const parser,
 with defaults in `.cargo/config.toml` under `[env]`.
 
-Keyboard to LED pipeline parameters:
+Keyboard-to-LED pipeline parameters:
 
 -   `LED_REFRESH_INTERVAL_US`:
     -   2 ms to 20 ms (500 Hz to 50 Hz), in microseconds.
     -   Default 10,000 us.
 -   `INPUT_PROCESSING_DELAY_US`:
     -   1 ms to at most the LED refresh interval, in microseconds.
+    -   The 1 ms minimum ensures that the fake has that much time
+        to handle a press that takes effect with the next
+        LED refresh tick.
     -   Default 6,000 us.
 -   `LED_BACKGROUND`:
     -   `dark` or `light`.
     -   Whether `#` turns the LED on or off.
     -   Default `dark`: `#` turns the LED on.
 
-
 ## System constants
 
-Code constants for good firmware functioning.
+Code constants, not usually changed by users.
 
 ```rust
 // Boot

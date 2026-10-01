@@ -11,7 +11,7 @@ in the `tlt_protocol` project.
 The CDC traffic is one way.
 The tester only sends, and the real computer utilities only receive.
 
-Neither the forwarding nor the `pre_start` time stamping
+Neither the forwarding nor the `pre_start` timestamping
 delays HID processing.
 
 For connection handling and forwarding speed details,
@@ -28,17 +28,29 @@ The fake doesn't drop any CDC data that the tester tries to send.
 
 The fake doesn't need to be up and connected to the tester
 in time to see and forward
-the tester's `board_boot`.
+the tester's `board_boot` document.
 
 ## Extract `pre_start` time
 
-The fake logs to SWD when a new test is indicated by a `pre_start` message,
-a message that will span packet boundaries.
-The value of the "device_message_us" field (the tester's clock time)
-is copied out of the `pre_start` message and
-printed on a log line with the fake's clock time.
+The fake logs to SWD when a new test is indicated
+by a JSON `pre_start` document.
+That document may span packet boundaries.
+The fake relies on the tester sending the `pre_start` document with
+one line per field.
+That format reduces a stream processing task to two simple line prefix checks.
+The current tester firmware sends the document that way for readability,
+but that isn't required by the protocol.
 
-These paired timestamps are for matching tests with each other from the logs.
+The value of the `device_message_us` field (the tester's clock time)
+is copied out of the JSON `pre_start` document and
+logged with the fake's clock time as a `test_pre_start` message.
+
+Logging the clocks together
+allows aligning tests between the
+created latency SWD log stream and
+the observed latency CDC JSON messages.
+It doesn't factor into the actual latency calculations.
+
 A few seconds off doesn't matter,
 as tests take ten to twenty seconds and don't usually follow each other
 immediately.
@@ -48,7 +60,8 @@ as the tester timestamps just before sending the final field.
 The log line is described in the
 [SWD reference](../09_reference/swd_log.md).
 
-A malformed `pre_start` or a cutoff one is logged.
+A malformed `pre_start` or a cut-off one is logged
+as an `error_test_pre_start` message.
 
 Nothing about the `pre_start` handling delays the CDC forwarding,
 beyond some simple copying to have the needed data.

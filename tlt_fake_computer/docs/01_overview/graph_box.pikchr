@@ -1,7 +1,7 @@
 # Small "brightness vs. time" graph window: a stepped waveform showing
 # a wait, then a jump, as read off a report window.
-# Expects one variable set by the including diagram:
-#   graph_x, graph_y   the box's southwest corner
+# Expects x and y variables set by the including diagram:
+#   graph_x, graph_y   the box's northwest corner
 # Defines `Graph`.
 
 Graph: box width 1.1 height 0.4 rad 0.04 \

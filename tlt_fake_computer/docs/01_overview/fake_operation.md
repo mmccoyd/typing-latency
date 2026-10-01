@@ -1,13 +1,13 @@
-# Example operation to analysis
+# Operation walkthrough
 
 <!-- vale Google.Ordinal = NO -->
 
-This is an example walk through of how
+This is an example walkthrough of how
 the tester, the fake, the debug probe, and the real computer
 interact and how that provides the data needed for analysis.
 For ease of reading, it uses perfect clocks:
-HID polls happen on the millisecond,
-the LED refresh happens on every multiple of 10 milliseconds.
+HID polls happen on the millisecond and
+LED refresh happens on every multiple of 10 milliseconds.
 
 ## Operation sequence
 
@@ -84,7 +84,7 @@ Type
     ```
 
 4.  The tester starts recording brightness from its sensor,
-    with time stamps from its clock,
+    with timestamps from its clock,
     now that it knows the fake has the keypress.
 
 :::{container} changed
@@ -92,7 +92,7 @@ Type
 5.  The fake's USB host stack hands the HID report
     to the fake's keyboard handler.
 
-6.  Only `#` or backspace presses are reacted to;
+6.  The fake only reacts to `#` or backspace;
     all other keyboard input is ignored.
 
 7.  If the **arrival time plus 6 ms delay** ends
@@ -167,17 +167,13 @@ Measure and report
 -   Repetitions:
     the tester measures many repetitions and sends one final report.
     The fake sees a `#` and a backspace per repetition, then the report.
--   Light mode:
-    the built-in `BLANK` and `CHAR` colors swap,
-    so the tester measures a brightness drop.
-    The steps don't change.
 
 ## Creating data for analysis
 
 The fake's SWD logs allow comparing the created latency of the
 fake with the user latency the tester reports,
 through the tester's observed latency that can be derived from the CDC log.
-Once the tester, fake, debug probe and real computer are connected,
+Once the tester, fake, debug probe, and real computer are connected,
 and some tests logged,
 those logs allow some accuracy checks.
 
@@ -187,12 +183,12 @@ Splitting the SWD log file into manageable per-test chunks is the first step,
 and is simplified by the lines logging each test's `pre_start` time.
 
 ```text
-event=pre_start tester_us=200000 fake_us=300000
+event=test_pre_start tester_us=200000 fake_us=300000
 ```
 
 ### Comparing transition latency
 
-For one ab transition,
+For one `ab` transition,
 the check is between
 the fake's log of the created latency (in the SWD log)
 and the tester's observed latency (derived from the test's `.json` file).
@@ -201,17 +197,17 @@ and the delay until it changed the voltage going to the LED.
 This is the span of events the fake can accurately see and control.
 
 ```text
-event=press key=hash arrival_us=339000 latency_us=11000
+event=press key=hash arrival_us=339000 tick_us=350000 latency_us=11000
 ```
 
 The latency tester
-measures the ab transition
+measures the `ab` transition
 user latency from when the tester queued the keypress for
 USB output until when the tester saw the brightness
 cross the B goal line.
 But the closer comparison is with the tester's observed latency,
-which can be derived from the `ab` transition JSON.
-Though it inherits a reported-by-millisecond imprecision
+which can be derived from the `ab` transition JSON,
+though the observed latency inherits a reported-by-millisecond imprecision
 from the user latency.
 
 ```json
@@ -224,13 +220,12 @@ from the user latency.
 ```
 
 ```text
-observed latency = latency_ms x 1,000 - hid_press_ack_from_press_us
-                 = 12 * 1,000 - 600
+observed latency = latency_ms × 1,000 - hid_press_ack_from_press_us
+                 = 12 × 1,000 - 600
                  = 11,400
 ```
 
-
-So if tester and fake both measure perfectly and timestamp instantly:
+So if tester and fake both measure perfectly and timestamp instantly,
 the observed latency is within a millisecond of the created latency.
 
 ```text
@@ -238,11 +233,11 @@ observed latency is roughly created latency
 ```
 
 In the above example,
-the pre_start message says the test started at tester time
+the `pre_start` message says the test started at tester time
 200,000 and fake time 300,000.
 So the JSON `ab` message with press queue at 238,400
 occurred 38,400 us after the test start.
-And it got its `ack` 39,000 us after the test start.
+And it got its ack 39,000 us after the test start.
 
 The SWD line, `event=press`, above
 is the fake's matching created latency line,
@@ -251,14 +246,14 @@ on the fake's clock.
 The fake produced 11,000 us of created latency.
 
 From the CDC JSON, the conversion from tester user latency milliseconds
-to tester observed latency microseconds gives 11,400.
-Which is within the millisecond we expect from the created latency.
+to tester observed latency microseconds gives 11,400,
+which is within the expected millisecond of the created latency.
 
 ### Analysis context
 
-The fake's job is to provide the data to test if this formula holds
-for real latency tests,
-at least at the millisecond scale.
+The fake's job is to provide the data for an analysis like the above.
+A real analysis would match tests by roughly aligned `pre_start` clocks,
+not by the perfect matches above.
 
 Checking the progress of the latency tests themselves
 is done on the real computer

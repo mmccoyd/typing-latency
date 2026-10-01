@@ -1,6 +1,6 @@
 # HID to LED reference
 
-These are reference details for the HID to LED path.
+These are reference details for the HID-to-LED path.
 
 ## Why only two pending LED tick plans
 
@@ -8,7 +8,7 @@ With the configured delay bounded by the refresh interval,
 any new HID input belongs in either the next LED refresh tick
 or the one after that.
 
-## HID key presses
+## HID keypresses
 
 ### Only two keycodes change the LED
 
@@ -16,15 +16,15 @@ The fake responds to two IDs
 from the [HID Keyboard/Keypad Page (`0x07`)](https://usb.org/hid)
 with specific shift key states.
 
--   `0x20`: "Keyboard 3 and `#`" when the left shift `0xE1`
-    and/or right shift `0xE5` is pressed.
+-   `0x20`: "Keyboard 3 and `#`" when either the left shift `0xE1`
+    or right shift `0xE5` is pressed.
 -   `0x2A`: Backspace when neither shift is pressed.
 
 Excluding backspace with shift means that
 `CHAR` and `BLANK` can never both appear in the same
 HID keyboard report.
 
-The Non-US `#`, `0x32`, is ignored; as are all other keycodes.
+The Non-US `#`, `0x32`, is ignored, as are all other keycodes.
 
 A report with `ErrorRollOver` is ignored,
 but memory of prior held keys is cleared.
@@ -41,7 +41,7 @@ is a new press of `#`.
 ### Late press processing
 
 Any press that's somehow processed too late to add
-to its appropriate tick is dropped and logged,
+to its appropriate tick is dropped and logged as a `late_press` message,
 without changing the LED.
 This should only occur from an implementation bug,
 as overloading by the tester is unlikely at 1 kHz polling.
@@ -50,8 +50,8 @@ as overloading by the tester is unlikely at 1 kHz polling.
 
 ### The boot protocol is used
 
-The fake uses the HID boot keyboard protocol.
-Because it's simple and is supported and advertised by the tester.
+The fake uses the HID boot keyboard protocol,
+because it's simple and is supported and advertised by the tester.
 
 ### Polling rate is 1 kHz
 
@@ -70,51 +70,62 @@ so the tester sends a report only when its keys change.
 
 After each USB attach, the fake opens the tester's HID interface:
 it sets the boot protocol and the idle rate, then starts polling.
+The timer below runs only while the tester is attached.
 
--   If the HID interface doesn't open within
-    [`HID_CONNECT_TIMEOUT_MS`](build_parameters.md)
-    of an attach
-    and accept the boot protocol and idle rates,
-    the fake sets the on-board LED to red
-    and logs `event=error message="No HID connection"`.
--   A detach clears the wait timer, and the next attach starts it again,
-    so the tester's own attach, detach, reattach at boot
-    doesn't set red.
-    -   Red clears when the HID interface opens.
-    -   With nothing attached, the fake just waits; that isn't an error.
--   A detach affects the LED changes,
-    see the [System reference](system.md).
+-   Attach:
+    -   Starts the [`HID_CONNECT_TIMEOUT_MS`](build_parameters.md) timer.
+-   Open attempt:
+    -   If the interface accepts the boot protocol and idle rate:
+        -   Stops the timer.
+        -   Clears red from the on-board LED.
+        -   Logs a `hid_connect` message.
+    -   Otherwise, if either request stalls:
+        -   Stops the timer.
+        -   Sets the on-board LED to red.
+        -   Logs a `hid_refused` message.
+-   Timeout, if the timer expires before open:
+    -   Sets the on-board LED to red.
+    -   Logs a `hid_none` message.
+-   Detach:
+    -   Stops the timer.
+    -   Clears red from the on-board LED.
+    -   Logs a `hid_loss` message, if the interface had opened.
+    -   For the effect on the LED, see the [System reference](system.md).
+
+Waiting with nothing attached isn't an error,
+and the tester's own attach, detach, and reattach at boot
+restart the timer rather than setting red.
 
 ## LED brightness
 
-### LED mode: dark or light
+### LED background: dark or light
 
 To allow testing with increasing or decreasing brightness,
-the fake has a dark mode and a light mode.
+the fake can have a dark or light background to its LED.
 
 The fake's job is to manage what's under the tester's sensor, the LED.
 On a real computer, under the sensor is a bit of screen text.
-For simplicity all the fake simulates is if that bit of text
+For simplicity the fake simulates only whether that bit of text
 is empty `BLANK` (a space character)
 or has something `CHAR` (a `#` character).
 
 `BLANK` is the normal "no character has been typed" state.
 `CHAR` is the "a character has been typed" state.
-For each, there is a `BLANK` and a `CHAR` brightness.
+For each background, there is a `BLANK` and a `CHAR` brightness.
 
-Dark mode has:
+Dark background has:
 
 -   `BLANK` = LED off
 -   `CHAR` = LED on
 
-Light mode has:
+Light background has:
 
 -   `BLANK` = LED on
 -   `CHAR` = LED off
 
-### No PWM brightness
+### LED: full on or full off
 
-To skip issues of pulse width modulated brightness levels
+To skip issues of pulse-width-modulated brightness levels
 and brightness sampling,
-the LED is set fully on or off.
+the LED brightness is set fully on or off.
 Its max brightness is set in the breadboard wiring, not in the firmware.

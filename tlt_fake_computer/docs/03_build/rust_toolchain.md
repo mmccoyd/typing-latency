@@ -17,7 +17,7 @@ The `tl-codev` container has all of these baked in.
         and `rust-analyzer`.
     -   Target: `thumbv6m-none-eabi`, the RP2040's Cortex-M0+.
 
-    Run the  <https://rustup.rs> installer.
+    Run the <https://rustup.rs> installer.
 
 -   `flip-link`, the linker set in `.cargo/config.toml`.
     It puts the stack below static data,
@@ -44,7 +44,7 @@ None of these are needed in the container, as it has no USB access.
 -   `probe-rs-tools`, for flashing over SWD
     and decoding the fake's `defmt` log.
 
-    Install it from the  <https://probe.rs> prebuilt release
+    Install it from the <https://probe.rs> prebuilt release
     or the installer script.
 -   A `probe-rs` udev rule, so the probe works without root.
 
@@ -65,4 +65,3 @@ since `probe-rs` flashes the ELF the container created.
 With a host Rust toolchain,
 `cargo run --release` builds and flashes in one step,
 still through `probe-rs-tools` and the udev rule.
-

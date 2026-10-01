@@ -15,17 +15,17 @@ The tester measures the user latency it sees and reports it,
 over USB CDC through the fake and a Pi Debug Probe,
 to a real computer.
 The real computer compares the fake's log of created latencies
-to the tester's user latencies, accounting for the HID polling delay.
+to the tester's user latencies, accounting for the HID ack delay.
 For a detailed walkthrough, see [Operation walkthrough](fake_operation.md).
 
-The fake helps to measure the tester's accuracy because
+The fake helps to measure the tester's accuracy because:
 
 ```text
 tester's user latency ≈ HID ack delay + fake's created latency
 ```
 
 Linking the HID keyboard input to the LED and documenting that latency
-is the core job, the fake:
+is the fake's core job. The fake:
 
 -   Updates the LED for each newly present keypress of
     `#` or backspace; ignores key releases and other keypresses.
@@ -45,7 +45,7 @@ with the CDC user latency reports.
 The fake provides a fixed processing delay and a fixed LED refresh interval,
 set at build, with the delay no more than the refresh interval.
 It's only a crude simulation of a real computer system's latency.
-The fake is designed for [single key patterns only](faq.md).
+The fake is designed for [single-key patterns only](faq.md).
 
 The fake sends data to the real computer during the latency test,
 instead of sending it all at the end of the test.
@@ -60,8 +60,8 @@ The data goes out:
 -   During fake startup or connection changes.
 
 For the details, see
-[Keyboard processing](hid.md),
-[CDC forwarding](cdc.md),
+[HID to LED processing](hid.md),
+[CDC forward and timestamp](cdc.md),
 [SWD logging](../09_reference/swd_log.md),
 and [Build](../03_build/index.md).
 
@@ -75,13 +75,14 @@ In the fake computer documents,
 created and observed latency have the meanings below.
 
 Three latencies share roughly a common start time,
-so are good candidates for checking the tester's accuracy.
+so they're good candidates for checking the tester's accuracy.
 
 -   Created latency:
     -   Fake stamps the press arrival → stamps setting the LED pin voltage.
-    -   What the firmware created in its timestamp mediated view.
+    -   What the firmware created in its timestamp-mediated view.
     -   These are times that the fake sees and so can plan and measure.
-    -   If PIO sets the pin, the stamp is the planned PIO clock cycle.
+    -   If the pin is set by hardware at a known cycle plan,
+        the stamp is the planned clock cycle.
 -   Hardware latency:
     -   Fake USB gets the press → photon output reaches target level.
     -   These are the physical changes on the computer/fake,
@@ -94,10 +95,11 @@ so are good candidates for checking the tester's accuracy.
 The fake's created latency log
 helps in checking how well the tester's observed latency
 reflects the real hardware latency.
-The shared start points mean that differences in the latencies
+As the three latencies have a shared start point,
+differences in the latencies
 mean the endpoints aren't measuring what's intended.
 
-The tester reports a user oriented latency
+The tester reports a user-oriented latency
 from roughly when the key was pressed,
 and it includes the variable delay of the HID polling interval.
 

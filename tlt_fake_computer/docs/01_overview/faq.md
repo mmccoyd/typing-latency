@@ -19,11 +19,14 @@ The fake relies on these from the tester:
 
 -   Requests 1 ms HID polling.
 -   Supports the HID boot protocol.
--   Follows the tlt_protocol for its CDC data.
+-   Follows the `tlt_protocol` for its CDC data.
 -   Typed report body contains neither `#` nor backspace.
--   Tolerance of slow forwarding of the CDC channel.
+-   Tolerates slow forwarding of the CDC channel.
+-   The `pre_start` document is sent with one field per line,
+    with the `type` field's line preceding the
+    `device_message_us` field's line.
 
-The analysis depends on that:
+The analysis depends on:
 
 -   The tester has a timely HID ack timestamp from a USB ISR.
 
@@ -32,19 +35,17 @@ The analysis depends on that:
 The fake can't simulate latencies beyond the first two LED refresh
 intervals,
 such as a 10 ms refresh interval with latencies ranging from 22 to 32 ms.
-It requires the fixed processing delay to be at most the
+It requires the processing delay to be at most the
 refresh interval to simplify the update logic.
-
-For a set of build parameters,
-the fake only implements a simple linear latency change and wrap
-matching input arrival time changes.
+It only implements a sawtooth latency change,
+not one with a latency tail.
 
 To create data usable for checking the tester's accuracy,
-the fake is only designed for one character patterns,
-specifically the `hash1` and `backspace1` patterns.
+the tester needs to use a one-character pattern,
+specifically the `hash1` or `backspace1` patterns.
 The fake itself neither knows nor cares what pattern
-the tester might be typing.
-But whether the results can help check the tester's accuracy does care.
+the tester is typing;
+it just changes the LED and logs that.
 
 ### Things that are the analysis's job, not the fake's
 
@@ -54,10 +55,9 @@ But whether the results can help check the tester's accuracy does care.
 
 ## How does the fake differ from a real computer
 
-The fake removes everything between the USB port and the pixels:
+The fake removes everything between the USB port and the LED:
 no operating system, editor, graphics card, or display panel.
 In their place are a fixed processing delay and a fixed refresh cadence,
-both fixed per build,
 so the time from the fake receiving the key to the LED changing
 is known in advance.
 
@@ -72,4 +72,3 @@ The tester starts in the report protocol
 before being switched to the boot protocol by the fake.
 In most cases, the bytes sent under either protocol are the same;
 the boot protocol is a simpler fixed way of defining those bytes.
-

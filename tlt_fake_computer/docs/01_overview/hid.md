@@ -1,6 +1,6 @@
 # HID to LED processing
 
-Creating an accurate keypress to LED latency and recording it
+Creating an accurate keypress-to-LED latency and recording it
 is the fake's core job.
 
 For new `#` or backspace keypresses:
@@ -8,14 +8,15 @@ For new `#` or backspace keypresses:
 -   The press goes to the first LED refresh tick where
     press arrival + delay ≤ tick.
 -   The last press for a tick wins.
--   Any earlier press for that tick is logged as replaced.
+-   Any earlier press for that tick is logged as a `replaced_press` message.
 
 At each refresh tick:
 
 -   The press for that tick sets the LED pin.
--   The press's arrival time, key, and created latency are logged.
+-   The press's arrival time, key, and created latency are logged
+    as a `press` message.
 
-For an example, see the [Example operation](fake_operation.md).
+For an example, see the [Operation walkthrough](fake_operation.md).
 
 ## Pending LED tick plans
 
@@ -30,9 +31,10 @@ Each tick plan has associated:
 
 If a new keypress can no longer affect the first tick plan,
 that plan is locked and waits for the LED refresh tick.
-
-The details of rotating between the refresh plans
-are described in the implementation.
+That occurs at `refresh tick - INPUT_PROCESSING_DELAY_US`,
+so the processing delay is also the budget for locking the plan
+and preparing it to take effect at the next refresh tick;
+that processing delay is at least 1 millisecond.
 
 ## Processing steps
 
@@ -62,9 +64,8 @@ and the tester timestamps the acknowledgment.
 Neither timestamp is at the hardware event,
 but they can be within a few microseconds.
 
-
 ## Timing
 
-The microcontroller's 64-bit microsecond clock zero time starts
-the LED refresh cadence,
+Refresh ticks fall on multiples of the interval from the
+64-bit microsecond clock's zero,
 as that simplifies interpreting timestamps in logs.
