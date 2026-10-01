@@ -1,4 +1,4 @@
-# Architecture
+# Old C++ arch
 
 This is the layered shape that implements the spec.
 `README.md` is the spec itself, `DEV_PHASES.md` is the

@@ -1,28 +1,24 @@
 # Internals
 
+This describes the architecture of the fake computer.
+
 ## Microcontroller
 
 A Pimoroni Tiny 2040 is used as it has through-hole pins for the SWD
 and the Tiny 2350 doesn't expose the SWD pins.
 
-## LED display
-
-The fake display is a separate through-hole LED on the breadboard,
-driven from GP7 and active high, turned on when the pin is high.
-A separate LED can sit right against the tester's sensor,
-where the Tiny 2040's onboard RGB LED can't.
-
-The on-board LED is wired as Red: 18, Green: 19, and Blue: 20,
-each active low, turned on when the pin is low.
-
 ## General sketch
 
-Of the hardware the 2040 has,
-using the PIO to count down to and set the LED pin to high or low
-seems the most robust option from interference from other processing.
-The HID input reader can set the PIO input once the processing time
-cutoff for the next refresh has passed.
-A post refresh cleanup task can print details to SWD.
+A PWM slice keeps the refresh tick and sets the LED pin.
+Its compare register is double-buffered, so a value written at any
+time takes effect at the next wrap, and the register is the coming
+tick's plan.
+The USB arrival interrupt decides what each press does and writes the
+register, or a held word for the tick after.
+A bookkeeping task prints to SWD after the tick.
+
+For the plan details, see [Rust PWM arch](rust_pwm_plan.md).
+[The PIO plan](old/rust_pio_plan.md) is the fallback.
 
 ## Timing
 
@@ -35,10 +31,14 @@ has the highest priority over other processing.
 The fake has a modest native test harness to check the basic build
 and the features that can be tested on the development machine.
 
+## Detailed pages
+
 ```{toctree}
 :maxdepth: 2
 
+rust_pwm_plan
 background
-architecture_rust
-architecture_cpp
+old/rust_pio_plan
+old/architecture_rust
+old/architecture_cpp
 ```

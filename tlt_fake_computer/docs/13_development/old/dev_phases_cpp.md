@@ -1,4 +1,4 @@
-# Development phases for the fake computer
+# C++ development phases
 
 This is the ordering for moving the fake from docs-only to a
 working device. Each phase has a concrete deliverable and stops

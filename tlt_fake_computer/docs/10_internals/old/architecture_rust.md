@@ -1,4 +1,4 @@
-# Rust architecture
+# Old Rust arch
 
 The layered shape of the Rust fake that implements the spec
 in `../01_overview/`.

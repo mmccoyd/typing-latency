@@ -51,8 +51,8 @@ not to be a realistic computer.
     The user will flash from the host via SWD.
 
 Before suggesting docs edits, read the spec folders at the top,
-then `docs/10_internals/architecture_rust.md` and
-`docs/13_development/dev_phases_rust.md`.
+then `docs/10_internals/rust_pwm_plan.md` and
+`docs/13_development/dev_phases.md`.
 
 The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
