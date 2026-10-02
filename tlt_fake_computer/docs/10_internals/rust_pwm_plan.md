@@ -47,6 +47,8 @@ the code compares them wrap-safe.
     `LED_REFRESH_INTERVAL_US` minus one, so every allowed interval is
     exact and the counter counts the same microseconds as the system
     timer, both from the crystal.
+    TOP is 16 bits, so the slice holds intervals to 65 ms,
+    well past the spec's 20 ms cap.
     Compare 0 is `off` and TOP plus 1 is `on`, both glitch-free.
 -   The compare register is double-buffered in hardware: a write takes
     effect at the next wrap and only then.
@@ -57,12 +59,23 @@ the code compares them wrap-safe.
     a press for Next also writes the register.
     Then a stale held word always means "repeat Now's level" and
     never a spurious edge.
--   Wrap is two DMA channels, both paced by the slice's wrap DREQ,
+-   Wrap is two DMA channels, each paced by a wrap DREQ,
     so each wrap triggers one transfer on each:
-    -   The copy channel moves the held word into the compare register.
-    -   The stamp channel moves the timer's low word into the wrap stamp.
+    -   The copy channel moves the held word into the compare register,
+        paced by the LED slice's DREQ.
+    -   The stamp channel moves `TIMERAWL` into the wrap stamp,
+        paced by a twin slice's DREQ.
+        `TIMERAWL` is the timer's low word without the side effect of
+        `TIMELR`, which latches the high word on each read.
 
-    Both are set up once at boot, with fixed addresses and a transfer
+    The twin slice has the same divider and TOP, drives no pin,
+    and wraps in the same cycle as the LED slice:
+    both counters are written, then both enable bits are set in one
+    write to the PWM `EN` register.
+    The datasheet rules out one DREQ pacing two channels (2.5.3.2),
+    which is why the stamp has a slice of its own.
+
+    Both channels are set up once at boot, with fixed addresses and a transfer
     count that outlasts any run: 2³² wraps is 49 days at 1 kHz.
     No code runs at the wrap,
     and no critical section can delay it, since masking interrupts
@@ -70,7 +83,7 @@ the code compares them wrap-safe.
 -   The compare register holds both of the slice's channels in one word,
     and the copy writes the whole word,
     so the held word carries the unused channel's half too.
--   At boot, write the slice counter to the clock modulo the interval
+-   At boot, write both slice counters to the clock modulo the interval
     before enabling, so wraps land on multiples of the interval from
     clock zero.
 
@@ -82,7 +95,7 @@ What happens, in order, from the cycle the counter wraps:
     and the slice latches the buffered compare value,
     so the pin takes Next's level.
     That cycle is the tick: Next → Now.
-2.  The slice raises its wrap DREQ.
+2.  Both slices raise their wrap DREQs.
 3.  A few cycles later, both channels transfer.
     The copy channel writes the held word into the compare register:
     After → Next.
@@ -131,6 +144,12 @@ start.
 2.  Check `BUFF_STATUS` for the HID endpoint's slot;
     return if it's not set.
     Don't clear the bit; the driver's handler does.
+    The slot is interrupt endpoint 1:
+    the HID pipe is the only interrupt pipe the fake opens,
+    and the driver hands out the lowest free slot.
+    So the bits are 2 and 3 of `BUFF_STATUS`,
+    and the buffer address is in endpoint control word 1.
+    A hub, or a second interrupt pipe, would break this.
 3.  Read the eight bytes from DPRAM at the buffer address the driver
     programmed into the endpoint control word.
 4.  Decide the level: `#` with a shift present, or backspace with none.
@@ -139,11 +158,11 @@ start.
     -   Read the slice counter, spinning while it reads 0,
         so Wrap has landed and the terms hold.
     -   Read the wrap stamp: `next = stamp + interval`.
+    -   If `arrival + delay <= stamp`, the spec's tick is Now or
+        earlier, so it has already happened and the press is late:
+        flag it as late and skip to pushing the record.
     -   If `arrival + delay <= next`, the planned tick is Next.
         Otherwise it's After, at `next + interval`.
-    -   If `stamp >= planned`, that tick has already happened,
-        so the press is late:
-        flag it as late and skip to pushing the record.
     -   Write the held word.
         If the planned tick is Next, write the register too, after it.
 6.  Check whether a wrap landed during step 5.
@@ -192,7 +211,11 @@ Only Arrival's start, bounded by:
     Its `drop-on-contention` feature would avoid that, but needs
     compare-and-swap, which the M0+ lacks.
     So Scribe keeps lines short and prints after the tick.
--   A flash cache miss, avoided by placing the handler in RAM.
+-   A flash cache miss, reduced by placing the handler in RAM.
+    The vector table and the `bind_interrupts!` trampoline stay in
+    flash, so a miss there still lands ahead of Arrival;
+    the start-jitter check below shows whether relocating the vector
+    table is worth it.
 
 Then, inside the handler, the spin at a counter of 0,
 at most a microsecond.
@@ -212,9 +235,14 @@ It lands at the next wrap or the one after, which the spec allows.
 
 A press whose target tick has already happened by the time of the
 write would land one tick late.
-In step 5, before writing, Arrival compares the planned tick time with
-the wrap stamp, and a stamp at or past it means the tick has gone.
-Then it drops the press without writing, as the spec requires,
+In step 5, before choosing a tick, Arrival compares `arrival + delay`
+with the wrap stamp.
+The spec's tick is the first tick at or after that sum,
+and the stamp is the latest tick that has happened,
+so a stamp at or past the sum means the tick has gone.
+The planned tick itself can't be the test:
+it's built from the stamp, so it's always ahead of it.
+Then Arrival drops the press without writing, as the spec requires,
 and Scribe logs it as `late_press`.
 As above, only a handler stalled for the processing delay gets here.
 
@@ -231,8 +259,10 @@ alone.
 The code stays in, gated on the log level,
 so any board can report them again.
 
--   The slice's wrap DREQ paces both channels, one transfer per wrap:
-    over a few wraps with no presses,
+-   The two slices wrap together and each DREQ paces its channel,
+    one transfer per wrap:
+    the two counters read equal, allowing for the cycles between the
+    reads, and over a few wraps with no presses
     the wrap stamp steps by the interval each time.
 -   DMA can read the timer's low word and write the compare register:
     the stamp is a real timer value,

@@ -147,7 +147,10 @@ Each row uses one of four:
     `embassy-time`
   - Hardware register, read only
   - Microseconds since boot on the crystal.
-    The arrival stamp.
+    The arrival stamp.<br>
+    Always `TIMERAWL`: `TIMELR` latches the high word on each read,
+    a side effect a DMA read mustn't have.
+    `embassy-time` reads the raw pair too.
 * - HID and CDC interface state
   - Host bus task
   - Lifecycle timers
@@ -164,6 +167,7 @@ Each row uses one of four:
 * - RTT buffer
   - [Scribe]{.scribe}.<br>
     [Forwarder]{.cdc}.<br>
+    Host bus task.<br>
     Lifecycle timers
   - The Debug Probe, over SWD
   - Critical section
@@ -201,18 +205,33 @@ Each row uses one of four:
     and never after.
 * - Slice configuration
   - Driver at init
-  - The slice
+  - The LED slice and its twin
   - Set once
-  - Divider 125, TOP of interval minus one, channel on the LED pin.
-    The driver object stays alive for the program,
-    since dropping it disables the slice and resets the pin.
+  - Divider 125, TOP of interval minus one,
+    the LED slice's channel on the LED pin, the twin on no pin.
+    Both counters written, then both enabled in one `EN` write,
+    so they wrap in the same cycle.
+    The driver objects stay alive for the program,
+    since dropping one disables its slice and resets the pin.
 * - [Wrap]{.led} channel setup
   - Init, before the boot check
   - The two DMA channels
   - Set once
-  - Both paced by the slice's wrap DREQ,
-    with fixed addresses, a full-range transfer count,
+  - Each paced by its own slice's wrap DREQ, the LED slice for the
+    copy and the twin for the stamp, since the datasheet rules out one
+    DREQ pacing two channels (2.5.3.2).
+    Fixed addresses, a full-range transfer count,
     and their interrupts off.
     Copy: the held word to the compare register.
-    Stamp: the timer low word to the wrap stamp.
+    Stamp: `TIMERAWL` to the wrap stamp.
+* - HID interrupt slot
+  - Fixed by what the fake opens
+  - [Arrival]{.hid}
+  - Constant
+  - Interrupt endpoint 1: the HID pipe is the only interrupt pipe the
+    fake opens, and the driver hands out the lowest free slot.
+    So [Arrival]{.hid} checks bits 2 and 3 of `BUFF_STATUS`
+    and takes the buffer address from endpoint control word 1.
+    The driver keeps the slot private, so it can't be queried;
+    a hub or a second interrupt pipe would break this.
 ```

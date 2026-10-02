@@ -13,9 +13,9 @@ A PWM slice keeps the refresh tick and sets the LED pin.
 Its compare register is double-buffered, so a value written at any
 time takes effect at the next wrap,
 and the register is that next tick's plan.
-The USB arrival interrupt decides what each press does and writes
-the register for the next tick,
-or a held word for the tick after that.
+The USB arrival interrupt decides what each press does.
+The press may write the register for the next tick
+but always writes the held word for the tick after that.
 At each wrap, after the slice latches the LED from the register,
 DMA copies the held word into the register
 and stamps the time, with no code running.

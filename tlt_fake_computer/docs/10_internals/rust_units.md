@@ -69,8 +69,10 @@ and every critical section any of them takes masks the handlers above.
     updates, tens of cycles.<br>
     Runs each woken task until its next `await`,
     and sleeps in `WFE` when none is ready.<br>
-    Tentative: the M0+ has no compare-and-swap, so Embassy falls back to
-    critical sections; unverified against the pinned crate.
+    The M0+ has no compare-and-swap, so Embassy falls back to critical
+    sections: `embassy-executor`'s `raw/mod.rs` picks its
+    critical-section state when `target_has_atomic` is unset,
+    as it is for `thumbv6m`, checked at the pinned commit.
 * - [Scribe]{.scribe} task
   - A record arriving in the channel
   - CrS: One per record received, tens of cycles<br>
@@ -82,11 +84,14 @@ and every critical section any of them takes masks the handlers above.
 * - [Forwarder]{.cdc} CDC
   - A CDC IN completion
   - CrS: Channel or driver sections, tens of cycles.<br>
-    CrL: one log frame per `pre_start` seen.<br>
+    CrL: one log frame per `pre_start` seen, malformed `pre_start`,
+    or CDC read error.<br>
     Scans for `pre_start`, writes packets to the UART by DMA.
 * - Host bus task
   - Bus events (attach and detach) and device work
   - CrS: The driver's.<br>
+    CrL: one log frame per lifecycle event: attach, detach, and each
+    interface's connect, refused, or loss.<br>
     Enumerates, opens HID and CDC, frees the address on detach.
     Writes `BLANK` to the LED path on detach.<br>
     Tentative: also owns the lifecycle timers below.
@@ -129,7 +134,7 @@ Bring time and the tester's traffic in, and raise the interrupts above.
 ### In and out
 
 Drive the LED, and bring its timing back in, in cause order:
-the slice's wrap triggers [Wrap]{.led}.
+the slices' wraps trigger [Wrap]{.led}.
 Neither raises an interrupt.
 
 ```{list-table}
@@ -139,16 +144,18 @@ Neither raises an interrupt.
 * - Unit
   - Driven by
   - Notes
-* - PWM slice on the LED
+* - PWM slices, LED and twin
   - Divider 125 off the system clock.<br>
-    Counter aligned to the clock at boot
-  - Sets the pin from the compare register at each wrap
-    and raises the wrap DREQ for [Wrap]{.led}.<br>
+    Counters aligned to the clock at boot,
+    both enabled in one write
+  - The LED slice sets the pin from the compare register at each wrap.
+    Each raises its wrap DREQ for [Wrap]{.led}:
+    the LED slice paces the copy, the twin the stamp.<br>
     Configured once by the driver, written afterward through the PAC.
 * - [Wrap]{.led}, two DMA channels
-  - The slice's wrap DREQ, once per refresh interval
+  - The slices' wrap DREQs, one per channel, once per refresh interval
   - Copy channel: the held word into the compare register.<br>
-    Stamp channel: the timer low word into the wrap stamp.<br>
+    Stamp channel: `TIMERAWL` into the wrap stamp.<br>
     Lands a few cycles after the wrap.
     Runs in hardware, so no critical section delays it,
     and raises no interrupt.
@@ -225,5 +232,6 @@ so it shares the core with nothing but [Wrap]{.led}.
     synthetic presses through the real decision function and write path,
     against the live slice and [Wrap]{.led}.<br>
     CrL: one `sys_check` frame.<br>
-    Checks the wrap DREQ, the copy and its gap, and double buffering.
+    Checks the wrap DREQs and the twin's alignment, the copy and its
+    gap, and double buffering.
 ```

@@ -9,6 +9,12 @@ Reasons for some choices
     argue for, and no critical section can delay the copy.
     The cost is less to see at the wrap,
     which `press_debug` and the boot check's `sys_check` give back.
+-   The wrap stamp paces off a twin slice rather than the LED slice's
+    DREQ: the datasheet says not to connect two channels to one DREQ
+    (2.5.3.2).
+    A spare slice costs nothing, while deriving the stamp from arrival
+    minus the counter would put arithmetic and a ±1 µs rounding into
+    Arrival.
 -   The three ticks are named Now, Next, and After for clarity:
     "the coming tick" and "the tick after" were easy to lose track of,
     and each term ties a tick to where its level is held.

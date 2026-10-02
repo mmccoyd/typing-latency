@@ -47,11 +47,13 @@ the timed path goes in.
         [Shared data](../10_internals/rust_shared_data.md)
         against Embassy's real types before any handler body is written.
     -   Then the decision function in native tests,
-        the slice on the LED pin with its counter aligned to the clock,
+        the LED slice and its twin with their counters aligned to the
+        clock and started together,
         Wrap's DMA channels,
         and the debug-build boot check,
         whose `sys_check` confirms the hardware facts the design builds on:
-        the wrap DREQ, the copy and its gap, and double buffering.
+        the wrap DREQs and the twin's alignment, the copy and its gap,
+        and double buffering.
         Proves the tick with no probe and retires the datasheet
         dependencies.
 2.  **Host enumeration.**
