@@ -15,7 +15,7 @@ assuming the ELF at that path is what was flashed:
 ```bash
 cd tlt_fake_computer
 probe-rs attach --chip RP2040 \
-    target/thumbv6m-none-eabi/release/tlt_fake_computer
+    target/thumbv6m-none-eabi/release/tlt-fake-computer
 ```
 
 To also save the log to a file:
@@ -23,7 +23,7 @@ To also save the log to a file:
 ```bash
 probe-rs attach --chip RP2040 \
     --target-output-file fake-defmt.out --log-format "{L} {s}" \
-    target/thumbv6m-none-eabi/release/tlt_fake_computer
+    target/thumbv6m-none-eabi/release/tlt-fake-computer
 ```
 
 ## Watch the tester's CDC

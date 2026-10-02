@@ -1,0 +1,7 @@
+# Pinned to the patch release, not Embassy's bare "1.97":
+# rustup reads a bare channel as a toolchain literally named "1.97",
+# which the co-development container doesn't have.
+[toolchain]
+channel = "1.97.1"
+components = ["rust-src", "rustfmt", "clippy", "llvm-tools", "rust-analyzer"]
+targets = ["thumbv6m-none-eabi"]

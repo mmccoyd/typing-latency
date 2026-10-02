@@ -24,7 +24,7 @@ The `tl-codev` container has all of these baked in.
     so a stack overflow faults instead of corrupting memory.
 
     ```bash
-    cargo install flip-link
+    cargo install flip-link --version 0.1.12 --locked
     ```
 
 -   `cargo-binutils`, for `cargo size` and `cargo objdump`,

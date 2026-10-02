@@ -87,8 +87,11 @@ Only the handler's start, bounded by:
 -   The longest critical section on the core, since each masks all
     interrupts.
     Embassy's own are tens of cycles.
-    `defmt-rtt` with `drop-on-contention` and `disable-blocking-mode`
-    takes none, and drops whole frames when full.
+    `defmt-rtt` holds one for each frame's copy into the RTT buffer,
+    about a microsecond for a short line.
+    Its `drop-on-contention` feature would avoid that, but needs
+    compare-and-swap, which the M0+ lacks.
+    So the bookkeeping task keeps lines short and prints after the tick.
 -   A flash cache miss, avoided by placing the handler in RAM.
 
 Expect a microsecond or so, against a spec of a few microseconds

@@ -6,6 +6,21 @@ It's flashed on the host with `probe-rs`
 over the Pi Debug Probe's SWD.
 The tools in [Rust toolchain](rust_toolchain.md) are needed.
 
+## Layout
+
+`tlt_fake_computer/` is a Cargo workspace with two crates:
+
+-   The root package, `tlt-fake-computer`, is the firmware binary:
+    `src/main.rs`, with `memory.x` and `build.rs` for the linker.
+-   `core/` is `tlt-fake-core`, the logic that doesn't depend on the
+    board, such as the tick math.
+    It has no embedded dependencies, so its tests run on the host.
+
+`.cargo/config.toml` sets the board as the default target,
+the `flip-link` linker, the `probe-rs` runner,
+and the defaults for the
+[build parameters](../09_reference/build_parameters.md).
+
 ## Build
 
 ```bash
@@ -13,16 +28,39 @@ cd tlt_fake_computer
 LED_REFRESH_INTERVAL_US=8333 cargo build --release
 ```
 
-The first build fetches the crates with the Embassy dependencies.
+The first build fetches the crates, including Embassy from its git pin.
 The ELF lands at<br>
-`tlt_fake_computer/target/thumbv6m-none-eabi/release/tlt_fake_computer`.
+`tlt_fake_computer/target/thumbv6m-none-eabi/release/tlt-fake-computer`.
 
-`cargo size --release` lists flash and RAM use.
+`cargo size --release -- -A` lists the sections.
+`.boot2` is the 256-byte second-stage bootloader,
+and `.data` and `.bss` sit at the top of RAM,
+with the stack below them where `flip-link` put it.
 
-`cargo run` in the container builds, but fails to run,
-as there's no USB to reach the probe.
+Plain `cargo build`, `cargo check`, and `cargo clippy` cover the
+firmware package only;
+add `--workspace` to include the core crate.
+
+The dev profile builds at `opt-level = 1`,
+as the unoptimized async binary is slow enough to distort timing.
+`DEFMT_LOG=debug` in the environment raises the log level
+from the `info` default in `.cargo/config.toml`.
+
+### Host
+
+The host needs the build tools from [Rust toolchain](rust_toolchain.md).
+
+## Host tests
+
+```bash
+cargo test-host
+```
+
+The alias runs the core crate's tests on the host,
+with an explicit target to override the board default.
 
 ## Flash from the host
+
 
 With the probe plugged into the host and the fake powered,
 flash over SWD:
@@ -30,11 +68,15 @@ flash over SWD:
 ```bash
 cd tlt_fake_computer
 probe-rs run --chip RP2040 \
-    target/thumbv6m-none-eabi/release/tlt_fake_computer
+    target/thumbv6m-none-eabi/release/tlt-fake-computer
 ```
 
-The fake resets and sends its `defmt` log to the terminal.
+The fake resets and sends its `defmt` log to the terminal,
+starting with the `sys_boot` line.
 The fake's USB connector can stay attached to the tester,
 and the `BOOTSEL` button isn't needed.
 
-`cargo run --release`, on the host, does the build and the flash together.
+`cargo run --release`, on the host, does the build and the flash together,
+through the runner in `.cargo/config.toml`.
+`cargo run` in the container builds, then fails at the runner,
+as there's no USB to reach the probe.

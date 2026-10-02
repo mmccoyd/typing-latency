@@ -38,6 +38,7 @@ and the features that can be tested on the development machine.
 
 rust_pwm_plan
 background
+old/pwm_vs_pio
 old/rust_pio_plan
 old/architecture_rust
 old/architecture_cpp

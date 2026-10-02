@@ -5,5 +5,6 @@ to create data for measuring the latency tester's accuracy.
 The full description is in the `tlt_fake_computer/docs/` folder
 starting with its [`index.md`](docs/index.md).
 
-Status: Just started, with refreshed spec, and outdated C++ skeleton firmware.
+Status: Spec and PWM design written; the Rust firmware scaffolding
+builds, links, and runs on the board with no behavior yet.
 

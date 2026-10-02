@@ -1,0 +1,10 @@
+[package]
+name = "tlt-fake-core"
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Pure logic only, with no embedded dependencies,
+# so it builds and tests on the host as well as the board.
+[dependencies]

@@ -1,0 +1,101 @@
+[package]
+name = "tlt-fake-computer"
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# The host-testable core is a separate crate,
+# so its tests run on the host without the board's dependencies.
+[workspace]
+members = ["core"]
+
+# test and bench off, since the no_std binary has no test harness;
+# rust-analyzer otherwise reports "can't find crate for `test`".
+[[bin]]
+name = "tlt-fake-computer"
+path = "src/main.rs"
+test = false
+bench = false
+
+# Multi-line inline tables below are TOML 1.1, which Cargo reads;
+# a TOML 1.0 tool may not.
+[dependencies]
+# Embassy crates come from one git revision of main,
+# since the rp USB host driver isn't in a release yet.
+# Bump all of them together, so the repo's internal path
+# dependencies resolve to a single copy of each crate.
+embassy-executor = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = ["defmt"],
+}
+embassy-futures = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+}
+embassy-rp = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = [
+        "defmt",
+        "unstable-pac",
+        "time-driver",
+        "critical-section-impl",
+        "rp2040",
+        "executor-thread",
+        "executor-interrupt",
+    ],
+}
+embassy-sync = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = ["defmt"],
+}
+embassy-time = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = ["defmt", "defmt-timestamp-uptime"],
+}
+embassy-usb-host = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = ["defmt"],
+}
+
+# Logging over SWD, and panics reported through it
+defmt = "1.0.1"
+# Non-blocking mode: a full RTT buffer is overwritten rather than
+# waited on, so logging never stalls on the probe.
+# Each write still takes a short critical section:
+# drop-on-contention, which avoids that, needs compare-and-swap,
+# which the M0+ lacks.
+defmt-rtt = { version = "1.0.0", features = ["disable-blocking-mode"] }
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
+
+# Cortex-M runtime
+cortex-m = { version = "0.7.6", features = ["inline-asm"] }
+cortex-m-rt = "0.7.0"
+
+# Host-testable logic shared with the firmware
+tlt-fake-core = { path = "core" }
+
+# Tentative: PWM clock divider type, FixedU16<U4>
+fixed = "1.23.1"
+# Tentative: 'static resources handed to spawned tasks
+static_cell = "2.1"
+# static_cell's atomics need compare-and-swap, which the M0+ lacks,
+# so portable-atomic emulates it with embassy-rp's critical section.
+# Tentative, along with static_cell.
+portable-atomic = { version = "1.5", features = ["critical-section"] }
+# Tentative: CDC line buffer
+heapless = "0.9"
+
+[profile.dev]
+# Tentative: opt-level 0 makes the async M0+ binary large
+# and slow enough to distort timing.
+opt-level = 1
+
+[profile.release]
+# Debug symbols in release too, for defmt decoding and probe-rs
+debug = true

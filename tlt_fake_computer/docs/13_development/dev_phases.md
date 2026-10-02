@@ -32,9 +32,14 @@ stack and the logging path are exercised with nothing timed before
 the timed path goes in.
 
 0.  **Scaffolding.**
-    Toolchain pin, `.cargo/config.toml` with the parameter defaults,
-    `memory.x`, flashing over SWD, and one `sys_boot` line over RTT.
+    Toolchain pin, the workspace with the firmware package and the
+    host-testable `core` crate, `.cargo/config.toml` with the
+    parameter defaults, `memory.x` and `build.rs` for the linker,
+    flashing over SWD, and one `sys_boot` line over RTT.
     Proves the tooling.
+    Done 2026-10-01: the workspace builds, links, and passes a host
+    test in the container and on the host, and the flashed board
+    prints the boot line.
 1.  **PWM self-check, with no USB.**
     The slice on the LED pin at both levels, the counter aligned to
     the clock at boot, the double-buffer check by spinning on the

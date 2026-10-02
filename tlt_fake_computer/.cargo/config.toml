@@ -1,0 +1,28 @@
+# The RP2040's Cortex-M0+, so a bare `cargo check` builds for the board
+[build]
+target = "thumbv6m-none-eabi"
+
+# flip-link places the stack below .data and .bss,
+# so a stack overflow faults at the RAM boundary
+# instead of silently overwriting statics.
+[target.thumbv6m-none-eabi]
+rustflags = ["-C", "linker=flip-link"]
+
+# `cargo run` flashes and attaches over SWD.
+# Flashing runs on the host; probe-rs isn't in the container.
+[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+runner = "probe-rs run --chip RP2040"
+
+[env]
+DEFMT_LOG = "info"
+# Build parameters, read at compile time;
+# names, ranges, and defaults are in docs/09_reference/build_parameters.md.
+LED_REFRESH_INTERVAL_US = "10000"
+INPUT_PROCESSING_DELAY_US = "6000"
+LED_BACKGROUND = "dark"
+
+[alias]
+# Host unit tests for the core crate.
+# The explicit target overrides `[build] target`,
+# which would otherwise cross-compile the tests for the board.
+test-host = "test -p tlt-fake-core --target x86_64-unknown-linux-gnu"

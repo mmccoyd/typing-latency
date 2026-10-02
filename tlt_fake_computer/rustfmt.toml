@@ -1,0 +1,3 @@
+# The edit hook runs rustfmt on one file, outside cargo,
+# so the edition has to come from here.
+edition = "2024"

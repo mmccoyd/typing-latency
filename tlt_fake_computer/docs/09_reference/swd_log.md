@@ -6,7 +6,8 @@ to the real computer over SWD with `defmt`.
 
 Logging never delays HID processing or an LED update.
 If the buffer is full,
-new lines are dropped until a reader drains it.
+the oldest unread bytes are overwritten,
+and the decoder flags the damaged frames when a reader next drains it.
 The fake doesn't log fast enough to outrun a reader,
 so the main risk is having no reader.
 
