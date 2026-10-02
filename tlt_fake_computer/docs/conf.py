@@ -28,7 +28,8 @@ extensions = [
     'myst_parser',
     'pikchr_directive',
 ]
-myst_enable_extensions = ['colon_fence']
+# attrs_inline gives `[text]{.hid}` spans, colored in the CSS file.
+myst_enable_extensions = ['colon_fence', 'attrs_inline']
 
 # The build output and the folder README_DOCS live inside the source tree;
 # keep them out of the page scan.

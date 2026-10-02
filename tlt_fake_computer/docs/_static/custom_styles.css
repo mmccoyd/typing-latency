@@ -25,3 +25,29 @@ li > .changed {
 .changed > :last-child {
     margin-bottom: 0;
 }
+
+/* Path colors for marking a unit or item by the path it serves, ahead of
+ * a diagram: `[Arrival]{.hid} handler` in the source.
+ * HID red, LED orange, scribe green, CDC blue.
+ * Only the hue varies: each theme holds one OKLCH lightness and chroma,
+ * so no color reads brighter or bolder than the others.
+ * Light L 0.53 C 0.14, dark L 0.74 C 0.12; hues 10, 70, 145, 255,
+ * with HID and LED spread apart since orange darkens toward red. */
+html {
+    --tlt-hid: #ac4259;
+    --tlt-led: #9d5900;
+    --tlt-scribe: #298033;
+    --tlt-cdc: #2a6cba;
+}
+
+html[data-theme="dark"] {
+    --tlt-hid: #eb8a99;
+    --tlt-led: #db9d4f;
+    --tlt-scribe: #78bf7b;
+    --tlt-cdc: #75aef5;
+}
+
+.hid { color: var(--tlt-hid); }
+.led { color: var(--tlt-led); }
+.scribe { color: var(--tlt-scribe); }
+.cdc { color: var(--tlt-cdc); }

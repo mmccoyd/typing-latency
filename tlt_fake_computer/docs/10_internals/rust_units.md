@@ -10,6 +10,9 @@ and the interrupt priorities at the end are derived from it.
 Status: first cut from the [PWM plan](rust_pwm_plan.md),
 written 2026-10-01, with every critical-section length unmeasured.
 
+In the notes, CrS marks a short critical section, tens of cycles,
+and CrL a log frame's, about a µs.
+
 ## Handlers
 
 Run on their interrupt, preempt whatever is running, and never wait.
@@ -22,31 +25,32 @@ Run on their interrupt, preempt whatever is running, and never wait.
   - Interrupt
   - Woken by
   - Critical sections and notes
-* - Arrival handler
+* - [Arrival]{.hid} handler
   - `USBCTRL_IRQ`,
     listed ahead of the driver's handler
-  - The USB controller completing a buffer
-  - One, the record push into the channel, tens of cycles.
+  - Any USB controller event (IN/OUT, attach, stall)
+  - CrS: record push into the channel, tens of cycles.<br>
+    Leaves `BUFF_STATUS` for the driver's handler to clear.<br>
     Runs from RAM.
     Never logs.
-    Leaves `BUFF_STATUS` for the driver's handler to clear.
-* - USB host driver handler
-  - `USBCTRL_IRQ`,
-    second in the list
-  - The same interrupt
-  - The driver's own, tens of cycles.
-    Clears `BUFF_STATUS` and wakes the bus and class tasks.
-* - Wrap handler
+* - [Wrap]{.led} handler
   - `PWM_IRQ_WRAP`
   - The slice counter wrapping, once per refresh interval
-  - None.
+  - Cr: none<br>
     Copies the held word into the compare register,
     bumps the tick counter, and stores the wrap stamp.
     A few dozen instructions.
+* - USB host driver handler
+  - `USBCTRL_IRQ`,
+    second in the list
+  - Same interrupt as [Arrival]{.hid}
+  - CrS: driver's own, tens of cycles.<br>
+    Clears `BUFF_STATUS` and wakes the bus and class tasks.
 * - Time driver handler
   - `TIMER_IRQ_0`
   - Alarm 0, set by `embassy-time`
-  - Embassy's own, tens of cycles.
+  - CrS: Embassy's own, taking expired timers off the queue,
+    tens of cycles.<br>
     Wakes tasks whose timers expired.
 ```
 
@@ -64,33 +68,45 @@ and every critical section any of them takes masks the handlers above.
 * - Unit
   - Woken by
   - Critical sections and notes
-* - Bookkeeping task
+* - Executor
+  - Any task's waker, called from a handler or a task
+  - CrS: one per wake and one per poll, run-queue and task-state
+    updates, tens of cycles.<br>
+    Runs each woken task until its next `await`,
+    and sleeps in `WFE` when none is ready.<br>
+    Tentative: the M0+ has no compare-and-swap, so Embassy falls back to
+    critical sections; unverified against the pinned crate.
+* - [Scribe]{.scribe} task
   - A record arriving in the channel
-  - One per record received, tens of cycles,
-    and one per log frame inside `defmt-rtt`, about a microsecond.
+  - CrS: One per record received, tens of cycles<br>
+    CrS: One per record for the after-tick wait,
+    queuing its timer, tens of cycles.<br>
+    CrL: One per log frame inside `defmt-rtt`, about a µs.<br>
     Drops repeats, derives `replaced_press`,
     prints `press` after the tick.
+* - [Forwarder]{.cdc} CDC
+  - A CDC IN completion
+  - CrS: Channel or driver sections, tens of cycles.<br>
+    CrL: one log frame per `pre_start` seen.<br>
+    Scans for `pre_start`, writes packets to the UART by DMA.
 * - Host bus task
   - Bus events (attach and detach) and device work
-  - The driver's.
+  - CrS: The driver's.<br>
     Enumerates, opens HID and CDC, frees the address on detach.
-    Writes `BLANK` to the LED path on detach.
+    Writes `BLANK` to the LED path on detach.<br>
     Tentative: also owns the lifecycle timers below.
-* - CDC forwarder
-  - A CDC IN completion
-  - Channel or driver sections, tens of cycles;
-    one log frame per `pre_start` seen.
-    Scans for `pre_start`, writes packets to the UART by DMA.
 * - Lifecycle timers
   - `embassy-time` after an attach
-  - One log frame on timeout.
-    Sets the on-board LED red or blue if HID or CDC hasn't opened.
+  - CrS: One per attach, queuing the timer, tens of cycles.<br>
+    CrL: One log frame on timeout.<br>
+    Sets the on-board LED red or blue if HID or CDC hasn't opened.<br>
     Tentative: a task of its own or part of the host bus task.
 ```
 
 ## Peripherals
 
-Run on their own and raise the interrupts above.
+Run on their own and raise the interrupts above,
+except RTT and RGB raise no interrupt.
 
 ```{list-table}
 :header-rows: 1
@@ -99,32 +115,34 @@ Run on their own and raise the interrupts above.
 * - Unit
   - Driven by
   - Notes
-* - PWM slice on the LED pin
-  - Divider 125 off the system clock,
-    counter aligned to the clock at boot
-  - Sets the pin from the compare register at each wrap
-    and raises `PWM_IRQ_WRAP`.
-    Configured once by the driver, written afterward through the PAC.
-* - USB controller
-  - The host port, polling the HID endpoint each frame
-  - Writes the report into DPRAM, sets `BUFF_STATUS`,
-    and raises `USBCTRL_IRQ`.
-* - UART0 with DMA
-  - The CDC forwarder
-  - Carries the tester's CDC stream to the Debug Probe
-    without a busy wait.
 * - Timer
   - The crystal, 1 MHz
-  - Read for the arrival stamp and the wrap stamp;
+  - Read for the arrival stamp and the wrap stamp;<br>
     alarm 0 belongs to `embassy-time`.
+* - USB controller
+  - The host port:<br>
+    Polls HID interrupt endpoint each frame.<br>
+    Runs CDC bulk transfers driver starts
+  - Writes each completed packet, HID report or CDC data, into DPRAM,
+    sets its bit in `BUFF_STATUS`, and raises `USBCTRL_IRQ`.
+* - PWM slice on the LED
+  - Divider 125 off the system clock.<br>
+    Counter aligned to the clock at boot
+  - Sets the pin from the compare register at each wrap
+    and raises `PWM_IRQ_WRAP`.<br>
+    Configured once by the driver, written afterward through the PAC.
+* - UART0 with DMA
+  - [Forwarder]{.cdc}
+  - Carries the tester's CDC stream to the Debug Probe
+    without a busy wait.
+* - RTT buffer
+  - Any unit that logs, through `defmt-rtt`
+  - Each frame copies under a critical section.<br>
+    A full buffer overwrites the oldest bytes.<br>
+    Handlers never log.
 * - On-board RGB LED
   - The lifecycle timers and the host bus task
   - Shows the current connection state.
-* - RTT buffer
-  - Any unit that logs, through `defmt-rtt`
-  - Each frame copies under a critical section;
-    a full buffer overwrites the oldest bytes.
-    Handlers never log.
 ```
 
 ## Priorities
@@ -142,13 +160,13 @@ Every interrupt starts at P0 after reset, so each one is set explicitly.
 * - P0
   - `PWM_IRQ_WRAP`
   - The held-word copy must land before any press is judged against
-    the new period.
-    With USB above it, a press between the wrap and the copy would
+    the new period.<br>
+    If USB were above it, a press between the wrap and the copy would
     write the register and be overwritten by the stale held word.
 * - P1
   - `USBCTRL_IRQ`
-  - The arrival stamp and decision,
-    delayed only by the wrap handler's few dozen instructions.
+  - The arrival stamp and decision.<br>
+    Delayed only by the wrap handler's few dozen instructions.
 * - P2
   - Reserved
   - An interrupt-mode executor on `SWI_IRQ_0`, if one is ever wanted.
