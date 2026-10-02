@@ -1,12 +1,12 @@
 # Units and shared data plan
 
-The next design step after the [PWM plan](../10_internals/rust_pwm_plan.md):
+The next design step after the [PWM plan](../../10_internals/rust_pwm_plan.md):
 list the firmware's units, write down every piece of data they share,
 derive the interrupt priorities from that,
 and prove the sharing mechanisms compile before any handler body is written.
 The first cut of both tables is on
-[Units](../10_internals/rust_units.md) and
-[Shared data](../10_internals/rust_shared_data.md).
+[Units](../../10_internals/rust_units.md) and
+[Shared data](../../10_internals/rust_shared_data.md).
 Status: scratch, written 2026-10-01.
 
 ## Order

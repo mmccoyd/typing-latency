@@ -35,6 +35,12 @@ From HID:
     what the press was, its arrival time, the tick it should have used,
     and the current time:<br>
     `event=late_press key=hash arrival_us=377000 tick_us=390000 fake_us=392000`.
+-   `press_debug`, at `debug` level,
+    so only in a build with `DEFMT_LOG=debug`:
+    the key, its tick time, the wrap stamp read after the tick,
+    and the LED pin's level then:<br>
+    `event=press_debug key=hash tick_us=350000 wrap_us=350000 pin=high`.<br>
+    A `wrap_us` equal to `tick_us` means the tick landed when planned.
 
 From CDC:
 
@@ -50,6 +56,14 @@ Fake's status:
     -   `sys_boot`: `event=sys_boot version=0.1.0-alpha.1`.
     -   `sys_config`:<br>
         `event=sys_config delay_us=6000 interval_us=10000 background=dark baud=115200`.
+    -   `sys_check`, at `debug` level:
+        the boot check of the LED path's hardware,
+        the wrap stamp's step, the cycles from a wrap to the copy,
+        and the counter when a mid-period write reached the pin:<br>
+        `event=sys_check wrap_step_us=10000 copy_cycles=12 flip_at=0`.<br>
+        Expected: the step equals the interval,
+        the copy is well under a microsecond (125 cycles),
+        and `flip_at` is 0.
 -   USB:
     -   `usb_attach`: `event=usb_attach fake_us=123456`.
     -   `usb_detach`: `event=usb_detach fake_us=123456`.

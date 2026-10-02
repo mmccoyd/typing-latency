@@ -1,0 +1,14 @@
+# Why things are
+
+Reasons for some choices
+
+-   Repeat filtering stays in Scribe: the LED doesn't care,
+    so Arrival stays stateless.
+-   Wrap is DMA rather than an interrupt handler: fewer moving parts.
+    There's no handler to run at the wrap, no priority above USB to
+    argue for, and no critical section can delay the copy.
+    The cost is less to see at the wrap,
+    which `press_debug` and the boot check's `sys_check` give back.
+-   The three ticks are named Now, Next, and After for clarity:
+    "the coming tick" and "the tick after" were easy to lose track of,
+    and each term ties a tick to where its level is held.

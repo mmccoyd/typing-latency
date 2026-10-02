@@ -8,6 +8,17 @@ init just as a static does.
 Status: first cut from the [PWM plan](rust_pwm_plan.md),
 written 2026-10-01.
 
+Now, Next, and After name the tick just passed and the two to come,
+as defined in the PWM plan's [terms](#pwm-terms).
+
+In a debug build, the boot check on [Units](rust_units.md)
+also writes the held word and compare register
+and reads the wrap stamp, slice counter, and pin, as [Arrival]{.hid}
+and [Scribe]{.scribe} do,
+and writes its `sys_check` frame to the RTT buffer.
+It runs before USB starts, while only [Wrap]{.led} shares those items,
+so it's left out of the rows.
+
 ## Mechanisms
 
 Each row uses one of four:
@@ -32,50 +43,63 @@ Each row uses one of four:
   - Readers
   - Mechanism
   - Meaning and invariant
-* - Compare register
+* - Wrap stamp<br>
+    (Now)
+  - [Wrap]{.led}
+  - [Arrival]{.hid}.<br>
+    [Scribe]{.scribe}
+  - Atomic, single writer, by DMA
+  - The timer value at the prior wrap.<br>
+    [Arrival]{.hid} takes the Next tick from it,
+    and compares it with the planned tick before a write,
+    to catch a late press.<br>
+    [Scribe]{.scribe} logs it in `press_debug`,
+    the tick-sync check.
+* - Compare register<br>
+    (Next)
   - [Arrival]{.hid}.<br>
     [Wrap]{.led}.<br>
     Host bus task on detach.<br>
     Driver at init
   - The slice, at each wrap
   - Hardware register, one word, last write wins
-  - The coming tick's plan.
+  - The Next tick's plan.
     Double-buffered, so a write lands at the next wrap and only then.
-    After init, only handlers and the detach path write it,
-    and thread-mode code never calls `set_config` again.
-* - Held word
+    After init, only [Arrival]{.hid}, [Wrap]{.led}, and the detach path
+    write it, and thread-mode code never calls `set_config` again.
+* - Held word<br>
+    (After)
   - [Arrival]{.hid}.<br>
     Host bus task on detach
   - [Wrap]{.led}
   - Atomic
-  - The plan for the tick after next.
-    Every press writes it, and a press for the coming tick writes the
-    register as well, so a stale value always means "repeat the current
+  - The After tick's plan.
+    Every press writes it, and a press for the Next tick writes the
+    register as well, so a stale value always means "repeat Now's
     level" and never makes a spurious edge.
-* - Tick counter
-  - [Wrap]{.led}
-  - [Arrival]{.hid}.<br>
-    [Scribe]{.scribe}
-  - Atomic, single writer
-  - Which tick is coming.
-    Compared before a write to detect a late press.
-* - Wrap stamp
-  - [Wrap]{.led}
-  - [Scribe]{.scribe}
-  - Atomic, single writer
-  - The timer value at the last wrap, for the tick-sync check.
 * - Slice counter
   - The slice; init writes it once
   - [Arrival]{.hid}
   - Hardware register
-  - Microseconds into the current period.
+  - Microseconds into the current period,
+    used only for timing around a wrap, not for the plan.
     Read twice in [Arrival]{.hid}, before and after deciding,
     and a smaller second read means a wrap landed during [Arrival]{.hid}.
+    A 0 means [Wrap]{.led} may not have landed yet,
+    so [Arrival]{.hid} spins until it reads 1.
+* - LED pin level
+  - The slice
+  - [Scribe]{.scribe}, in a debug build
+  - Hardware register, read only
+  - The pad's level through the GPIO input register,
+    which reads true while the slice drives the pin.
+    Read after the tick for `press_debug`.
 * - Record channel
   - [Arrival]{.hid}
   - [Scribe]{.scribe}
   - Channel
-  - One record per report: arrival stamp, key, planned tick.
+  - One record per report: arrival stamp, key, planned tick,
+    and whether it was late.
     Tentative: a full channel drops the record and counts the drop.
 * - Previous report
   - [Scribe]{.scribe}
@@ -145,7 +169,8 @@ Each row uses one of four:
   - Critical section
   - The `defmt` log frames.
     Each frame copies in under a critical section,
-    which holds off [Arrival]{.hid} and [Wrap]{.led} for its length.
+    which holds off [Arrival]{.hid} for its length.
+    [Wrap]{.led} is DMA and isn't held off.
     A full buffer overwrites the oldest bytes.
     Handlers never write it.
 ```
@@ -181,4 +206,13 @@ Each row uses one of four:
   - Divider 125, TOP of interval minus one, channel on the LED pin.
     The driver object stays alive for the program,
     since dropping it disables the slice and resets the pin.
+* - [Wrap]{.led} channel setup
+  - Init, before the boot check
+  - The two DMA channels
+  - Set once
+  - Both paced by the slice's wrap DREQ,
+    with fixed addresses, a full-range transfer count,
+    and their interrupts off.
+    Copy: the held word to the compare register.
+    Stamp: the timer low word to the wrap stamp.
 ```

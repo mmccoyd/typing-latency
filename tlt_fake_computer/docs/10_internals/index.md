@@ -11,11 +11,15 @@ and the Tiny 2350 doesn't expose the SWD pins.
 
 A PWM slice keeps the refresh tick and sets the LED pin.
 Its compare register is double-buffered, so a value written at any
-time takes effect at the next wrap, and the register is the coming
-tick's plan.
-The USB arrival interrupt decides what each press does and writes the
-register, or a held word for the tick after.
-A bookkeeping task prints to SWD after the tick.
+time takes effect at the next wrap,
+and the register is that next tick's plan.
+The USB arrival interrupt decides what each press does and writes
+the register for the next tick,
+or a held word for the tick after that.
+At each wrap, after the slice latches the LED from the register,
+DMA copies the held word into the register
+and stamps the time, with no code running.
+The Scribe task prints to SWD after the tick.
 
 For the plan details, see [Rust PWM arch](rust_pwm_plan.md).
 [The PIO plan](old/rust_pio_plan.md) is the fallback.
@@ -23,8 +27,8 @@ For the plan details, see [Rust PWM arch](rust_pwm_plan.md).
 ## Timing
 
 When an LED update has been planned,
-performing it at its planned timestamp
-has the highest priority over other processing.
+the update happens in hardware at the planned tick,
+so no processing can delay it.
 
 ## Tests
 
@@ -39,6 +43,7 @@ and the features that can be tested on the development machine.
 rust_pwm_plan
 rust_units
 rust_shared_data
+whys
 background
 old/pwm_vs_pio
 old/rust_pio_plan

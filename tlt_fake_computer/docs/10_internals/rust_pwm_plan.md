@@ -1,10 +1,44 @@
 # Rust PWM arch
 
-The sketch for the HID-to-LED path with a PWM slice driving the pin and
-the USB arrival interrupt deciding what it does.
+The sketch for the HID-to-LED path with a PWM slice driving the pin,
+the USB arrival interrupt deciding what it does,
+and DMA carrying each plan forward at the wrap.
 It replaces the PIO sketch in `old/rust_pio_plan.md` for the LED side; the
 host bus, class handler, and logging notes there still apply.
 Status: sketch, not yet built.
+
+(pwm-terms)=
+## Terms
+
+At any moment, three ticks matter,
+each named for the LED level it carries:
+
+```{list-table}
+:header-rows: 1
+:widths: 12 40 48
+
+* - Term
+  - Tick time
+  - Where its level is
+* - Now
+  - The wrap stamp, the tick just passed
+  - On the pin
+* - Next
+  - Wrap stamp + interval
+  - The compare register
+* - After
+  - Wrap stamp + 2 × interval
+  - The held word
+```
+
+At each wrap they shift down one, Next → Now and After → Next,
+and the copy channel moves the held word into the register to match.
+The processing delay is at most one interval,
+so a press always plans Next or After.
+
+Times are the timer's low word and are written here counting forward,
+as `arrival + delay <= next`;
+the code compares them wrap-safe.
 
 ## Shape
 
@@ -16,35 +50,82 @@ Status: sketch, not yet built.
     Compare 0 is `off` and TOP plus 1 is `on`, both glitch-free.
 -   The compare register is double-buffered in hardware: a write takes
     effect at the next wrap and only then.
-    So the register *is* the coming tick's plan, and the last write
+    So the register *is* Next's level, and the last write
     before the wrap wins, which is the spec's rule.
--   One held word is the plan for the tick after next.
-    At each wrap it's copied into the compare register by the wrap
-    interrupt, which also bumps the tick counter and stamps the tick.
-    A DMA channel paced by the slice's wrap DREQ can take over the copy
-    later if a measurement asks for it.
-    Invariant: every press writes the held word; a press for the coming
-    tick also writes the register.
-    Then a stale held word always means "repeat the current level" and
+-   One held word is After's level.
+    Invariant: every press writes the held word;
+    a press for Next also writes the register.
+    Then a stale held word always means "repeat Now's level" and
     never a spurious edge.
+-   Wrap is two DMA channels, both paced by the slice's wrap DREQ,
+    so each wrap triggers one transfer on each:
+    -   The copy channel moves the held word into the compare register.
+    -   The stamp channel moves the timer's low word into the wrap stamp.
+
+    Both are set up once at boot, with fixed addresses and a transfer
+    count that outlasts any run: 2³² wraps is 49 days at 1 kHz.
+    No code runs at the wrap,
+    and no critical section can delay it, since masking interrupts
+    doesn't stop DMA.
+-   The compare register holds both of the slice's channels in one word,
+    and the copy writes the whole word,
+    so the held word carries the unused channel's half too.
 -   At boot, write the slice counter to the clock modulo the interval
     before enabling, so wraps land on multiples of the interval from
     clock zero.
+
+## Around a wrap
+
+What happens, in order, from the cycle the counter wraps:
+
+1.  The counter goes from TOP to 0,
+    and the slice latches the buffered compare value,
+    so the pin takes Next's level.
+    That cycle is the tick: Next → Now.
+2.  The slice raises its wrap DREQ.
+3.  A few cycles later, both channels transfer.
+    The copy channel writes the held word into the compare register:
+    After → Next.
+    The stamp channel writes the timer into the wrap stamp,
+    so the stamp names the new Now.
+    Their order between themselves doesn't matter.
+4.  From then until the next wrap,
+    the terms hold as the table says, which is what Arrival relies on.
+
+Between steps 1 and 3 they don't:
+the register and stamp still describe the old ticks,
+and a press written then for Next would be overwritten by the copy.
+The gap is a fraction of a microsecond,
+so the counter still reads 0 for all of it.
+Arrival treats a 0 as "the copy may be pending"
+and spins until the counter reads 1, then decides.
+That costs at most a microsecond, and only for a report landing in the
+first microsecond of a period.
+
+Where a wrap can fall relative to Arrival's own steps, below:
+
+-   Before its first counter read: Arrival sees the new period,
+    after the spin if it's that close, and decides normally.
+-   After the first read, with the press planned for After:
+    step 6's second read is smaller, so that tick is now Next,
+    and the redo writes the register as well.
+-   After the first read, with the press planned for Next:
+    can't happen in a working handler.
+    A press plans Next only when `arrival + delay <= next`,
+    so at least the processing delay, a millisecond or more,
+    remains before Next,
+    and the wrap would need Arrival stalled for that long.
+    That's the late press below.
 
 ## Arrival handler
 
 A handler chained ahead of the host driver's on the USB interrupt.
 It runs from RAM and never logs.
 
-Interrupt priority order: the wrap interrupt highest, the USB
-interrupt second, everything else below.
-The wrap handler is a few dozen instructions, so putting it first
-delays the arrival handler by at most a couple of hundred nanoseconds,
-and the held word is always copied before any press is judged against
-the new period.
-With the order reversed, a press arriving between the wrap and the
-copy would write the register and then be overwritten by the stale
-held word.
+The USB interrupt is the highest priority, and nothing on the LED path
+has an interrupt of its own,
+so nothing but interrupt entry and critical sections delays Arrival's
+start.
 
 1.  Read the timer low word as the arrival stamp.
 2.  Check `BUFF_STATUS` for the HID endpoint's slot;
@@ -54,34 +135,53 @@ held word.
     programmed into the endpoint control word.
 4.  Decide the level: `#` with a shift present, or backspace with none.
     "Present" is enough here; a rewrite to the same level makes no edge.
-5.  Read the slice counter for the microseconds into the period.
-    If the delay fits in the remainder, the press is for the coming
-    tick: write the register and the held word.
-    Otherwise it's for the tick after: write the held word.
-    The planned tick time is the arrival plus the remainder, plus one
-    interval in the second case.
-6.  Read the slice counter again.
-    If it's smaller than the first read, a wrap landed inside the
-    handler and the copy has already run, so a press judged "tick
-    after" is now "coming": redo step 5 against the new period, which
-    writes the register as well as the held word.
-    At 1 kHz polling over hours this happens, so the harness tests it
-    rather than the design hoping it away.
-7.  Push a record to the bookkeeping task: arrival, key, planned tick.
+5.  Plan and write the press.
+    -   Read the slice counter, spinning while it reads 0,
+        so Wrap has landed and the terms hold.
+    -   Read the wrap stamp: `next = stamp + interval`.
+    -   If `arrival + delay <= next`, the planned tick is Next.
+        Otherwise it's After, at `next + interval`.
+    -   If `stamp >= planned`, that tick has already happened,
+        so the press is late:
+        flag it as late and skip to pushing the record.
+    -   Write the held word.
+        If the planned tick is Next, write the register too, after it.
+6.  Check whether a wrap landed during step 5.
+    -   Read the slice counter again.
+        If it's no smaller than the first read, there was no wrap.
+    -   If it's smaller, the terms have shifted:
+        the planned tick, if it was After, is now Next,
+        and the copy may have carried the old held word forward.
+    -   Redo step 5 against the new stamp.
+        The planned tick comes out the same,
+        since it's counted from the arrival,
+        and the redo writes the register as well as the held word.
+    -   At 1 kHz polling over hours this happens,
+        so the harness tests it rather than the design hoping it away.
+7.  Push a record to Scribe: arrival, key, planned tick, whether late.
 
 About two microseconds of straight-line code.
 
-## Bookkeeping task
+## Scribe
 
-Thread mode, woken by the handler's record.
+Thread mode, woken by Arrival's record.
 It keeps the previous report to drop repeats, derives `replaced_press`
-when two records target one tick, prints the `press` line after the
-tick, and handles everything the spec logs.
+when two records target one tick, and handles everything the spec logs
+for HID.
 Nothing it does is on the press path.
+
+For each record it waits until just after the planned tick,
+then prints the `press` line.
+In a debug build it also reads the wrap stamp and the LED pin's level
+and prints them as `press_debug`,
+the record of what the hardware did at the tick.
+It reads them after the fact,
+so a press for the following tick can already have changed the pin;
+the next record's planned tick shows when that's the case.
 
 ## What can delay the press path
 
-Only the handler's start, bounded by:
+Only Arrival's start, bounded by:
 
 -   Interrupt entry, 15 cycles worst case.
 -   The longest critical section on the core, since each masks all
@@ -91,34 +191,67 @@ Only the handler's start, bounded by:
     about a microsecond for a short line.
     Its `drop-on-contention` feature would avoid that, but needs
     compare-and-swap, which the M0+ lacks.
-    So the bookkeeping task keeps lines short and prints after the tick.
+    So Scribe keeps lines short and prints after the tick.
 -   A flash cache miss, avoided by placing the handler in RAM.
+
+Then, inside the handler, the spin at a counter of 0,
+at most a microsecond.
 
 Expect a microsecond or so, against a spec of a few microseconds
 and a processing delay of at least a thousand microseconds.
-Thread-mode work, the UART, and CDC forwarding can't reach it.
+Thread-mode work, the UART, and CDC forwarding can't reach it,
+and none of it can reach the wrap, which runs in hardware.
 
 ## Detach
 
-Write `BLANK` through the same path.
-It lands at the next wrap, which the spec allows.
+Write `BLANK` through the same path, the held word first.
+Whichever way the copy interleaves, both end up `BLANK`.
+It lands at the next wrap or the one after, which the spec allows.
 
 ## Late press
 
-A press whose target tick has already wrapped by the time of the write
-would land one tick late.
-The handler can't be that slow, but the check is cheap: a tick counter
-kept by the wrap interrupt, compared before the write, and a loss is
-logged as `late_press`.
+A press whose target tick has already happened by the time of the
+write would land one tick late.
+In step 5, before writing, Arrival compares the planned tick time with
+the wrap stamp, and a stamp at or past it means the tick has gone.
+Then it drops the press without writing, as the spec requires,
+and Scribe logs it as `late_press`.
+As above, only a handler stalled for the processing delay gets here.
 
 ## Checks and measurements
 
--   Double buffering on the part in hand, with no probe: run the slice
-    with a long TOP, write the compare register mid-period, spin on the
-    pin's input bit, and log the counter when it flips.
-    Near zero every time is the expected result.
--   Tick sync: stamp the wrap interrupt and compare with the planned
-    tick times; zero drift, since both come from the crystal.
+Hardware facts the design builds on,
+checked at boot in a debug build and reported as `sys_check`.
+They run before USB starts, so no test is under way,
+and take a few refresh periods; the LED may blink once.
+Boot stands in for Arrival, feeding synthetic presses through the real
+decision function and write path,
+so the check covers the code against the hardware, not the hardware
+alone.
+The code stays in, gated on the log level,
+so any board can report them again.
+
+-   The slice's wrap DREQ paces both channels, one transfer per wrap:
+    over a few wraps with no presses,
+    the wrap stamp steps by the interval each time.
+-   DMA can read the timer's low word and write the compare register:
+    the stamp is a real timer value,
+    and a synthetic press planned for After reaches the register
+    at the next wrap.
+-   The gap from the wrap to the copy is well under a microsecond:
+    after that press's wrap, spin reading the compare register and
+    count the cycles until the held value appears.
+-   Double buffering, with no probe: run the slice with a long TOP,
+    passed to the decision function as the interval,
+    make a synthetic press planned for Next mid-period,
+    spin on the pin's input bit, and note the counter when it flips.
+    Zero is the expected result.
+    Boot then sets the slice up for real.
+
+Then, running:
+
+-   Tick sync: the wrap stamp against the planned tick times, from
+    `press_debug`; zero drift, since both come from the crystal.
 -   Handler start jitter: the arrival stamp modulo 1000 is a constant
     for an attach, because the host polls the HID endpoint right after
     each start-of-frame.
@@ -128,7 +261,17 @@ logged as `late_press`.
 
 ## Testable core
 
-The decision in step 5 as a pure function of the report, the previous
-level, the counter values before and after, and the two build
-parameters, so the native harness covers the tick math, the hold
-case, the late case, and the wrap-during-handler case.
+The decision in step 5 is a pure function.
+Its arguments are:
+
+-   the report,
+-   the previous level,
+-   the arrival stamp,
+-   the wrap stamp,
+-   the counter values before and after,
+-   and the two build parameters.
+
+So the native harness covers the tick math, the hold case,
+the late case, and the wrap-during-handler case.
+
+The spin at 0 stays on the device; the function never sees a 0.
