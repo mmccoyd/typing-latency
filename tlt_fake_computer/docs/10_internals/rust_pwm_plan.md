@@ -3,8 +3,6 @@
 The sketch for the HID-to-LED path with a PWM slice driving the pin,
 the USB arrival interrupt deciding what it does,
 and DMA carrying each plan forward at the wrap.
-It replaces the PIO sketch in `old/rust_pio_plan.md` for the LED side; the
-host bus, class handler, and logging notes there still apply.
 Status: sketch, not yet built.
 
 (pwm-terms)=
@@ -143,6 +141,8 @@ start.
 1.  Read the timer low word as the arrival stamp.
 2.  Check `BUFF_STATUS` for the HID endpoint's slot;
     return if it's not set.
+    A NAKed poll completes no buffer, so it never sets the bit,
+    and a CDC completion enters here and returns.
     Don't clear the bit; the driver's handler does.
     The slot is interrupt endpoint 1:
     the HID pipe is the only interrupt pipe the fake opens,
@@ -206,7 +206,9 @@ Only Arrival's start, bounded by:
 -   The longest critical section on the core, since each masks all
     interrupts.
     Embassy's own are tens of cycles.
-    `defmt-rtt` holds one for each frame's copy into the RTT buffer,
+    `defmt-rtt`, in its `disable-blocking-mode` so a full buffer
+    overwrites rather than stalls,
+    holds one for each frame's copy into the RTT buffer,
     about a microsecond for a short line.
     Its `drop-on-contention` feature would avoid that, but needs
     compare-and-swap, which the M0+ lacks.

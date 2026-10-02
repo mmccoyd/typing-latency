@@ -22,7 +22,6 @@ and stamps the time, with no code running.
 The Scribe task prints to SWD after the tick.
 
 For the plan details, see [Rust PWM arch](rust_pwm_plan.md).
-[The PIO plan](old/rust_pio_plan.md) is the fallback.
 
 ## Timing
 
@@ -45,8 +44,4 @@ rust_units
 rust_shared_data
 whys
 background
-old/pwm_vs_pio
-old/rust_pio_plan
-old/architecture_rust
-old/architecture_cpp
 ```

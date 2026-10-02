@@ -92,8 +92,14 @@ and every critical section any of them takes masks the handlers above.
   - CrS: The driver's.<br>
     CrL: one log frame per lifecycle event: attach, detach, and each
     interface's connect, refused, or loss.<br>
-    Enumerates, opens HID and CDC, frees the address on detach.
-    Writes `BLANK` to the LED path on detach.<br>
+    Enumerates, then opens HID with `KbdHandler`, which needs the boot
+    protocol the tester advertises, and CDC with `CdcAcmHost`,
+    setting DTR once per enumeration.
+    Runs as a `select` over the bus event and the device work,
+    since the driver never errors a pending read on detach;
+    the shipped keyboard example hangs there.
+    On detach, drops the handlers, frees the address,
+    writes `BLANK` to the LED path, and loops.<br>
     Tentative: also owns the lifecycle timers below.
 * - Lifecycle timers
   - `embassy-time` after an attach
