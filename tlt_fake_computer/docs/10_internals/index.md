@@ -37,6 +37,8 @@ and the features that can be tested on the development machine.
 :maxdepth: 2
 
 rust_pwm_plan
+rust_units
+rust_shared_data
 background
 old/pwm_vs_pio
 old/rust_pio_plan
