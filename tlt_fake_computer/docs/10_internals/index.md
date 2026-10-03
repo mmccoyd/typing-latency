@@ -42,6 +42,7 @@ and the features that can be tested on the development machine.
 rust_pwm_plan
 rust_units
 rust_shared_data
+code_layout
 whys
 background
 ```

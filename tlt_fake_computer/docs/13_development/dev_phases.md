@@ -45,6 +45,17 @@ the timed path goes in.
         so `cargo check` confirms each mechanism on
         [Shared data](../10_internals/rust_shared_data.md)
         against Embassy's real types before any handler body is written.
+    -   Declarations done 2026-10-02.
+        `core` holds the parameters, parsed and range-checked at
+        compile time, and the `Key` and `Record` types.
+        The firmware holds the two statics, the record channel, the
+        two-handler USB binding with an empty Arrival, the priorities,
+        and a receive-only Scribe.
+        Its `hw.rs` holds the slice, pin, DMA channel, and HID slot
+        constants, with one PAC accessor per hardware row.
+        `cargo check`, `clippy`, and a release link all pass.
+        One API drift found: the pinned executor's `spawn` takes a
+        token, and `must_spawn` is gone.
     -   Then the decision function in native tests,
         the LED slice and its twin with their counters aligned to the
         clock and started together,
