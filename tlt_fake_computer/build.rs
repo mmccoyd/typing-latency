@@ -12,11 +12,10 @@ fn main() {
     // The linker searches only the invoking directory by default,
     // which in a workspace isn't reliably this crate's root,
     // so copy memory.x into OUT_DIR and search there.
-    let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let out = &PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR for build scripts"));
     File::create(out.join("memory.x"))
-        .unwrap()
-        .write_all(include_bytes!("memory.x"))
-        .unwrap();
+        .and_then(|mut f| f.write_all(include_bytes!("memory.x")))
+        .expect("write memory.x's compiled-in bytes to OUT_DIR, which Cargo creates");
     println!("cargo:rustc-link-search={}", out.display());
 
     // Re-run only when the memory layout changes,

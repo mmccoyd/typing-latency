@@ -1,0 +1,37 @@
+# bacon: reruns a cargo job on every save, for a terminal pane.
+#
+# These entries merge over bacon's built-in jobs.
+#
+# The ones redefined here are those the board-target build breaks:
+# `[build] target` in .cargo/config.toml makes every cargo run
+# cross-compile for the M0+, which has no `std` or `test` crate,
+# so a plain `cargo test` or any `--all-targets` run fails
+# building the core crate's tests.
+#
+# Host tests go through the `test-host` alias instead.
+
+default_job = "clippy"
+
+# Write the Bacon errors and warning out for nvim-bacon navigation use.
+[exports.locations]
+auto = true
+path = ".bacon-locations"
+line_format = "{item-idx}: {kind} {path}:{line}:{column} {message}"
+
+# Lint the core crate as well: --workspace
+[jobs.check]
+command = ["cargo", "check", "--workspace"]
+need_stdout = false
+
+[jobs.clippy]
+command = ["cargo", "clippy", "--workspace"]
+need_stdout = false
+
+# The core crate's unit tests, on the host target.
+[jobs.test]
+command = ["cargo", "test-host"]
+need_stdout = true
+
+# The defaults bind `c` to clippy-all, which passes --all-targets.
+[keybindings]
+c = "job:clippy"

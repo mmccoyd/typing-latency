@@ -1,1 +1,3 @@
 target/
+# bacon's exported locations, read by nvim-bacon.
+.bacon-locations
