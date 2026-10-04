@@ -1,25 +1,70 @@
 //! Build parameters, read from the environment at compile time.
 //!
-//! Names, ranges, and defaults are in
-//! `docs/09_reference/build_parameters.md`.
 //! The defaults live in `.cargo/config.toml` under `[env]`,
 //! and a shell export of the same name overrides them for one build.
 //! A value out of range fails the build, naming the parameter.
+//!
+//! For details, see `docs/09_reference/build_parameters.md`.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-/// Microseconds between LED refresh ticks.
-pub const LED_REFRESH_INTERVAL_US: u32 = parse_u32(env!("LED_REFRESH_INTERVAL_US"));
+/// Time between LED refresh ticks, from `LED_REFRESH_INTERVAL_US`.
+///
+/// Range: 2 ms (500 Hz) to 20 ms (50 Hz).
+/// The upper bound also keeps the PWM slice's TOP in 16 bits.
+pub const LED_REFRESH_INTERVAL: BoundedUs<2_000, 20_000> = BoundedUs::new(
+    env!("LED_REFRESH_INTERVAL_US"),
+    "LED_REFRESH_INTERVAL_US must be 2000 to 20000",
+);
 
-/// Microseconds from a press's arrival to the first tick it may use.
-pub const INPUT_PROCESSING_DELAY_US: u32 = parse_u32(env!("INPUT_PROCESSING_DELAY_US"));
+/// Time from a press's arrival to the first tick it may use.
+///
+/// From `INPUT_PROCESSING_DELAY_US`.
+///
+/// Range: 1 ms, the budget for press planning, to one refresh interval.
+pub const INPUT_PROCESSING_DELAY: BoundedUs<1_000, { LED_REFRESH_INTERVAL.us() }> = BoundedUs::new(
+    env!("INPUT_PROCESSING_DELAY_US"),
+    "INPUT_PROCESSING_DELAY_US must be 1000 to LED_REFRESH_INTERVAL_US",
+);
 
-/// Whether `#` turns the LED on (dark) or off (light).
+/// A build parameter in microseconds, range-checked against `MIN..=MAX` when built.
+#[derive(Clone, Copy, Debug)]
+pub struct BoundedUs<const MIN: u32, const MAX: u32>(u32);
+
+impl<const MIN: u32, const MAX: u32> BoundedUs<MIN, MAX> {
+    /// The smallest allowed value.
+    pub const MIN_US: u32 = MIN;
+
+    /// The largest allowed value.
+    pub const MAX_US: u32 = MAX;
+
+    /// Parses a parameter and checks it against the type's range.
+    ///
+    /// Out of range fails the build with `out_of_range`,
+    /// since a const panic can't format the bounds in.
+    const fn new(raw: &str, out_of_range: &str) -> Self {
+        let us = parse_u32(raw);
+        if us < MIN || us > MAX {
+            panic!("{}", out_of_range)
+        }
+        Self(us)
+    }
+
+    /// The configured value.
+    pub const fn us(self) -> u32 {
+        self.0
+    }
+}
+
+// LED_BACKGROUND
+
+/// Whether `CHAR` (`#`) turns the LED on (dark) or off (light).
 pub const LED_BACKGROUND: Background = parse_background(env!("LED_BACKGROUND"));
 
-/// The background: the LED's resting state, which decides how `CHAR`
-/// and `BLANK` look.
+/// The background: the LED's resting state.
+///
+/// It decides which pin level `CHAR` and `BLANK` each get.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Background {
     /// `BLANK` is off, `CHAR` is on.
@@ -38,19 +83,13 @@ impl Background {
     }
 }
 
-// The reference page's ranges, checked once at compile time.
-const _: () = assert!(
-    LED_REFRESH_INTERVAL_US >= 2_000 && LED_REFRESH_INTERVAL_US <= 20_000,
-    "LED_REFRESH_INTERVAL_US must be 2000 to 20000"
-);
-const _: () = assert!(
-    INPUT_PROCESSING_DELAY_US >= 1_000 && INPUT_PROCESSING_DELAY_US <= LED_REFRESH_INTERVAL_US,
-    "INPUT_PROCESSING_DELAY_US must be 1000 to LED_REFRESH_INTERVAL_US"
-);
+// Private utilities for compile-time parsing
 
-/// The number parser: decimal digits to a `u32`, with `_` allowed as
-/// a separator. Anything else, or an empty string, fails the build.
-pub const fn parse_u32(s: &str) -> u32 {
+/// Number parser: decimal digits to a `u32`.
+///
+/// A `_` is allowed as a separator. Anything else, or an empty string, fails
+/// the build.
+const fn parse_u32(s: &str) -> u32 {
     let bytes = s.as_bytes();
     let mut value: u32 = 0;
     let mut digits = 0;
@@ -74,9 +113,10 @@ pub const fn parse_u32(s: &str) -> u32 {
     value
 }
 
-/// The background parser: `dark` or `light`, exactly; anything else
-/// fails the build.
-pub const fn parse_background(s: &str) -> Background {
+/// Background parser: `dark` or `light`, exactly.
+///
+/// Anything else fails the build.
+const fn parse_background(s: &str) -> Background {
     if str_eq(s, "dark") {
         Background::Dark
     } else if str_eq(s, "light") {
@@ -86,7 +126,7 @@ pub const fn parse_background(s: &str) -> Background {
     }
 }
 
-// String equality, byte-wise, since `==` on `str` isn't const.
+/// String equality, byte-wise, since `==` on `str` isn't const.
 const fn str_eq(a: &str, b: &str) -> bool {
     let (a, b) = (a.as_bytes(), b.as_bytes());
     if a.len() != b.len() {
@@ -121,6 +161,17 @@ mod tests {
     }
 
     #[test]
+    fn parses_up_to_the_u32_limit() {
+        assert_eq!(parse_u32("4294967295"), u32::MAX);
+    }
+
+    #[test]
+    #[should_panic(expected = "overflows")]
+    fn rejects_one_past_the_u32_limit() {
+        parse_u32("4294967296");
+    }
+
+    #[test]
     #[should_panic(expected = "non-digit")]
     fn rejects_a_non_digit() {
         parse_u32("10ms");
@@ -139,8 +190,8 @@ mod tests {
     }
 
     #[test]
-    fn configured_values_are_in_range() {
-        assert!((2_000..=20_000).contains(&LED_REFRESH_INTERVAL_US));
-        assert!((1_000..=LED_REFRESH_INTERVAL_US).contains(&INPUT_PROCESSING_DELAY_US));
+    #[should_panic(expected = "X must be 1 to 10")]
+    fn rejects_an_out_of_range_value() {
+        BoundedUs::<1, 10>::new("11", "X must be 1 to 10");
     }
 }

@@ -1,9 +1,16 @@
 //! Host-testable core of the fake computer firmware.
 //!
-//! The build parameters and the types the firmware's units pass
-//! between them, with no embedded dependencies,
-//! so they build and test on the host as well as the board.
-//! The tick decision function joins them in phase 1's second half.
+//! Defines:
+//!
+//! -   The build parameters
+//! -   The value types the units pass between them
+//! -   The pure logic behind each unit
+//!
+//! These build and test on the host, with no embedded dependencies,
+//! and build for the board.
+//!
+//! For where each module sits in the design,
+//! see `docs/10_internals/code_layout.md`.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -12,27 +19,12 @@
 #![cfg_attr(not(test), no_std)]
 
 pub mod params;
+pub mod pre_start;
+pub mod press;
+pub mod scribe;
+pub mod tick;
+pub mod time;
 
-/// The two keys the fake acts on, from `docs/09_reference/hid.md`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Key {
-    /// `#`: keycode `0x20` with a shift held, putting `CHAR` under
-    /// the sensor.
-    Hash,
-    /// Backspace: keycode `0x2A` with no shift, putting `BLANK` there.
-    Backspace,
-}
-
-/// A press record: what Arrival hands Scribe, which logs it after the
-/// tick. Times are the timer's low word, in microseconds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Record {
-    /// The timer when the report's arrival interrupt started.
-    pub arrival_us: u32,
-    /// Which key the report pressed.
-    pub key: Key,
-    /// The tick the press was planned for, written or not.
-    pub planned_us: u32,
-    /// The planned tick had passed, so the press was dropped unwritten.
-    pub late: bool,
-}
+pub use press::{Key, Keypress, UsbReport, new_press};
+pub use tick::Plan;
+pub use time::Micros;

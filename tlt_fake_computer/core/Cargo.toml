@@ -8,3 +8,5 @@ publish = false
 # Pure logic only, with no embedded dependencies,
 # so it builds and tests on the host as well as the board.
 [dependencies]
+# Fixed-capacity, no-heap collections: the `pre_start` line buffer.
+heapless = "0.9"

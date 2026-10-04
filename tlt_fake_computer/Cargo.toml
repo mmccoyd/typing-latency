@@ -88,8 +88,6 @@ static_cell = "2.1"
 # so portable-atomic emulates it with embassy-rp's critical section.
 # Tentative, along with static_cell.
 portable-atomic = { version = "1.5", features = ["critical-section"] }
-# Tentative: CDC line buffer
-heapless = "0.9"
 
 [profile.dev]
 # Tentative: opt-level 0 makes the async M0+ binary large

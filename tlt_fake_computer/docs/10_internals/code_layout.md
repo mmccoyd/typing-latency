@@ -4,9 +4,10 @@ Where each [unit](rust_units.md) and each piece of
 [shared data](rust_shared_data.md) lives in the source:
 the file tree, then a map from unit to module and from data item to
 its path and type.<br>
-Status: the target layout, written 2026-10-02, before most of it
-exists. On disk so far are `main.rs`, `hw.rs`, and `core`'s `lib.rs`
-and `params.rs`; `hw.rs` dissolves into `led/` as the units land.
+Status: the target layout, written 2026-10-02. The `core` files and
+`led/` exist as stubs since the same day, with their types, constants,
+and register accessors in place and `todo!()` where a body is due;
+`usb/` and `forwarder.rs` arrive with phases 2 and 3.
 
 Three rules shape it:
 
@@ -179,7 +180,8 @@ Embassy or a register.
   - `defmt-rtt`'s static.
 * - Build parameters
   - `core::params`
-  - `const` items, one per parameter.
+  - `const` items, one per parameter: `BoundedUs<MIN, MAX>` for the
+    interval and delay, with the range in the type, and `Background`.
 * - Interrupt priorities
   - `main`
   - `fn set_priorities()`.
