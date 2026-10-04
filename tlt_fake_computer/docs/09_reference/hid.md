@@ -33,7 +33,7 @@ but memory of prior held keys is cleared.
 
 The fake responds to new presses of `#` or backspace (as defined above),
 so the presence of either in the prior report is remembered.
-A report identical to the previous one is ignored.
+A report identical to the prior one is ignored.
 
 A reported `3` that gains a shift in the next report
 is a new press of `#`.

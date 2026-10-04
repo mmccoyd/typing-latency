@@ -35,11 +35,11 @@ Embassy or a register.
         compile time.
     -   `time.rs`: `Micros`, the timer's low word with wrap-safe
         comparison as its only comparison.
-    -   `press.rs`: `Key`, `Level`, `Record`, and the report decode,
-        eight bytes to `Option<Key>`.
+    -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report decode,
+        eight bytes to `Option<Key>`, and Arrival's new-press rule.
     -   `tick.rs`: the decision, from arrival, stamp, and counters to
         Next, After, or Late.
-    -   `scribe.rs`: the repeat filter and `replaced_press` derivation
+    -   `scribe.rs`: the `replaced_press` derivation
         as a pure state machine.
     -   `pre_start.rs`: the CDC line scanner for `device_message_us`.
 -   `src/`
@@ -149,12 +149,13 @@ Embassy or a register.
 * - LED pin level
   - `led::slice`
   - `LedSlice::pin_level()`.
-* - Record channel
-  - `led::RECORDS`
-  - `Channel<CriticalSectionRawMutex, Record, 8>`.
-* - Previous report
-  - `core::scribe`
-  - A field of `Scribe`, held as the task's local.
+* - Keypress channel
+  - `led::KEYPRESSES`
+  - `Channel<CriticalSectionRawMutex, Keypress, 8>`.
+* - Prior key
+  - `led::arrival`
+  - Tentative: a static only the handler touches,
+    an `AtomicU8` so it needs no critical section.
 * - `BUFF_STATUS` HID bit
   - `led::arrival`
   - `fn hid_report_ready()`, with `HID_INT_EP` and its mask beside it.

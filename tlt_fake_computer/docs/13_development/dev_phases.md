@@ -40,15 +40,15 @@ the timed path goes in.
         test in the container and on the host, and the flashed board
         prints the boot line.
 1.  **Declarations, then the LED path with no USB.**
-    -   First the declarations alone: the statics, the channel and record
+    -   First the declarations alone: the statics, the channel and Keypress
         types, `bind_interrupts!` with empty handlers, and the priorities,
         so `cargo check` confirms each mechanism on
         [Shared data](../10_internals/rust_shared_data.md)
         against Embassy's real types before any handler body is written.
     -   Declarations done 2026-10-02.
         `core` holds the parameters, parsed and range-checked at
-        compile time, and the `Key` and `Record` types.
-        The firmware holds the two statics, the record channel, the
+        compile time, and the `Key` and `Keypress` types.
+        The firmware holds the two statics, the `Keypress` channel, the
         two-handler USB binding with an empty Arrival, the priorities,
         and a receive-only Scribe.
         Its `hw.rs` holds the slice, pin, DMA channel, and HID slot

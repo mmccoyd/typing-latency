@@ -2,8 +2,13 @@
 
 Reasons for some choices
 
--   Repeat filtering stays in Scribe: the LED doesn't care,
-    so Arrival stays stateless.
+-   Repeat filtering is in Arrival, beside the `#` and backspace check:
+    Arrival already tests each report for those keys,
+    so remembering the key it last found costs one byte
+    and keeps the spec's new-press rule in one unit.
+    Filtering in Scribe would mean sending it every report,
+    releases included, and splitting Arrival's output
+    between the LED path and the log.
 -   Wrap is DMA rather than an interrupt handler: fewer moving parts.
     There's no handler to run at the wrap, no priority above USB to
     argue for, and no critical section can delay the copy.

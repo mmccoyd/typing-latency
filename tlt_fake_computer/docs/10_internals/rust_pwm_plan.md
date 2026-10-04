@@ -152,15 +152,21 @@ start.
     A hub, or a second interrupt pipe, would break this.
 3.  Read the eight bytes from DPRAM at the buffer address the driver
     programmed into the endpoint control word.
-4.  Decide the level: `#` with a shift present, or backspace with none.
-    "Present" is enough here; a rewrite to the same level makes no edge.
+4.  Decide whether the report is a new press.
+    -   Find the key: `#` with a shift present, or backspace with none.
+    -   It's new when the prior report didn't have that same key.
+    -   Store this report's key, or none, as the prior key.
+        An `ErrorRollOver` report stores none,
+        since the spec clears the memory of held keys.
+    -   Return if it isn't new,
+        so a held key or a repeat neither writes the LED nor reaches Scribe.
 5.  Plan and write the press.
     -   Read the slice counter, spinning while it reads 0,
         so Wrap has landed and the terms hold.
     -   Read the wrap stamp: `next = stamp + interval`.
     -   If `arrival + delay <= stamp`, the spec's tick is Now or
         earlier, so it has already happened and the press is late:
-        flag it as late and skip to pushing the record.
+        flag it as late and skip to pushing the Keypress.
     -   If `arrival + delay <= next`, the planned tick is Next.
         Otherwise it's After, at `next + interval`.
     -   Write the held word.
@@ -177,26 +183,26 @@ start.
         and the redo writes the register as well as the held word.
     -   At 1 kHz polling over hours this happens,
         so the harness tests it rather than the design hoping it away.
-7.  Push a record to Scribe: arrival, key, planned tick, whether late.
+7.  Push a Keypress to Scribe: arrival, key, planned tick, whether late.
 
 About two microseconds of straight-line code.
 
 ## Scribe
 
-Thread mode, woken by Arrival's record.
-It keeps the previous report to drop repeats, derives `replaced_press`
-when two records target one tick, and handles everything the spec logs
-for HID.
+Thread mode, woken by Arrival's Keypress.
+Every Keypress it gets is a new press, as Arrival drops repeats.
+It derives `replaced_press` when two Keypresses target one tick,
+and handles everything the spec logs for HID.
 Nothing it does is on the press path.
 
-For each record it waits until just after the planned tick,
+For each Keypress it waits until just after the planned tick,
 then prints the `press` line.
 In a debug build it also reads the wrap stamp and the LED pin's level
 and prints them as `press_debug`,
 the record of what the hardware did at the tick.
 It reads them after the fact,
 so a press for the following tick can already have changed the pin;
-the next record's planned tick shows when that's the case.
+the next Keypress's planned tick shows when that's the case.
 
 ## What can delay the press path
 
@@ -297,7 +303,7 @@ The decision in step 5 is a pure function.
 Its arguments are:
 
 -   the report,
--   the previous level,
+-   the prior level,
 -   the arrival stamp,
 -   the wrap stamp,
 -   the counter values before and after,

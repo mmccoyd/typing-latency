@@ -94,18 +94,19 @@ Each row uses one of four:
   - The pad's level through the GPIO input register,
     which reads true while the slice drives the pin.
     Read after the tick for `press_debug`.
-* - Record channel
+* - Keypress channel
   - [Arrival]{.hid}
   - [Scribe]{.scribe}
   - Channel
-  - One record per report: arrival stamp, key, planned tick,
+  - One Keypress per send: arrival stamp, key, planned tick,
     and whether it was late.
-    Tentative: a full channel drops the record and counts the drop.
-* - Previous report
-  - [Scribe]{.scribe}
-  - [Scribe]{.scribe}
+    Tentative: a full channel drops the Keypress and counts the drop.
+* - Prior key
+  - [Arrival]{.hid}
+  - [Arrival]{.hid}
   - Owned
-  - For dropping repeated reports before the log.
+  - The `Key` in the prior HID report, or none, for detecting a new press.
+    An `ErrorRollOver` report clears it.
 ```
 
 ## USB and timing

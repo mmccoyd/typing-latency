@@ -31,7 +31,7 @@ Run on their interrupt, preempt whatever is running, and never wait.
   - `USBCTRL_IRQ`,
     listed ahead of the driver's handler
   - Any USB controller event (IN/OUT, attach, stall)
-  - CrS: record push into the channel, tens of cycles.<br>
+  - CrS: Keypress push into the channel, tens of cycles.<br>
     Leaves `BUFF_STATUS` for the driver's handler to clear.<br>
     Runs from RAM.
     Never logs.
@@ -74,12 +74,12 @@ and every critical section any of them takes masks the handlers above.
     critical-section state when `target_has_atomic` is unset,
     as it is for `thumbv6m`, checked at the pinned commit.
 * - [Scribe]{.scribe} task
-  - A record arriving in the channel
-  - CrS: One per record received, tens of cycles<br>
-    CrS: One per record for the after-tick wait,
+  - A Keypress arriving in the channel
+  - CrS: One per Keypress received, tens of cycles<br>
+    CrS: One per Keypress for the after-tick wait,
     queuing its timer, tens of cycles.<br>
     CrL: One per log frame inside `defmt-rtt`, about a µs.<br>
-    Drops repeats, derives `replaced_press`,
+    Derives `replaced_press`,
     prints `press` after the tick.
 * - [Forwarder]{.cdc} CDC
   - A CDC IN completion
