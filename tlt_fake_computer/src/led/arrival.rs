@@ -61,9 +61,8 @@ fn on_report() {
         return;
     };
 
-    // TODO: read the USB frame number here, from `SOF_RD`, on every report,
-    // and send it in the `Keypress`; see the frame number step in
-    // `docs/10_internals/rust_pwm_plan.md`
+    // The frame number, read on every report; the read has no side effect
+    let frame = pac::USB.sof_rd().read().count();
 
     // Step 4: a held key or a repeat writes nothing and tells Scribe nothing
     let Some(key) = PRIOR_KEY.new_press(report.key()) else {
@@ -82,6 +81,7 @@ fn on_report() {
         arrival,
         plan,
         report,
+        frame,
     };
     KEYPRESSES.try_send(keypress).ok();
 }

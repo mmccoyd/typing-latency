@@ -71,8 +71,12 @@ pub struct Keypress {
     pub plan: Plan,
     /// The USB report as received, for Scribe's debug logging.
     pub report: UsbReport,
-    // TODO: the USB frame number read at arrival, for the `press` line's
-    // `frame` field, which matches the tester's `hid_press_ack_frame`
+    /// The USB frame number at arrival, the `press` line's `frame` field.
+    ///
+    /// Eleven bits, so it wraps every 2.048 s.
+    /// The tester logs the same number for the same frame as
+    /// `hid_press_ack_frame`, which is how a `press` is matched to its `ab`.
+    pub frame: u16,
 }
 
 /// A USB keyboard boot-protocol report.
