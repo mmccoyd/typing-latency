@@ -81,7 +81,9 @@ the timed path goes in.
 4.  **HID to LED.**
     The arrival handler on the device, the Scribe task,
     and the `press`, `replaced_press`, `late_press`,
-    and `press_debug` lines.
+    and `debug_press` lines.
+    The handler reads the USB frame number for each press,
+    which `press` logs to match the tester's `hid_press_ack_frame`.
     The arrival stamp modulo 1000 is the check on the handler's start,
     and so on the critical sections ahead of it,
     whose lengths are unmeasured until then.
@@ -92,5 +94,4 @@ the timed path goes in.
     slope across a run.
     Proves the fake's purpose.
 6.  **Optional.**
-    A soak run, the `rp235x` feature, and the frame-number field in the
-    `ab` document.
+    A soak run.

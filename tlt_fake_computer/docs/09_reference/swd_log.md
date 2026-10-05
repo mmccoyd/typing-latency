@@ -6,8 +6,8 @@ to the real computer over SWD with `defmt`.
 
 Logging never delays HID processing or an LED update.
 If the buffer is full,
-the oldest unread bytes are overwritten,
-and the decoder flags the damaged frames when a reader next drains it.
+a line that doesn't fit is dropped whole,
+so a reader sees missing lines, never damaged ones.
 The fake doesn't log fast enough to outrun a reader,
 so the main risk is having no reader.
 
@@ -22,9 +22,9 @@ is microseconds on the fake's clock.
 From HID:
 
 -   `press`:
-    the key, its arrival time, its tick time, and the
+    the key, its arrival time, its USB frame number, its tick time, and the
     [created latency](../01_overview/fake_intro.md)<br>
-    `event=press key=hash arrival_us=339000 tick_us=350000 latency_us=11000`.<br>
+    `event=press key=hash arrival_us=339019 frame=339 tick_us=350000 latency_us=10981`.<br>
     With hardware setting the LED pin,
     the created latency, `latency_us`, is `tick_us - arrival_us`.
 -   `replaced_press`:
@@ -35,11 +35,11 @@ From HID:
     what the press was, its arrival time, the tick it should have used,
     and the current time:<br>
     `event=late_press key=hash arrival_us=377000 tick_us=390000 fake_us=392000`.
--   `press_debug`, at `debug` level,
+-   `debug_press`, at `debug` level,
     so only in a build with `DEFMT_LOG=debug`:
     the key, its tick time, the wrap stamp read after the tick,
     and the LED pin's level then:<br>
-    `event=press_debug key=hash tick_us=350000 wrap_us=350000 pin=high`.<br>
+    `event=debug_press key=hash tick_us=350000 wrap_us=350000 pin=high`.<br>
     A `wrap_us` equal to `tick_us` means the tick landed when planned.
 
 From CDC:
@@ -62,7 +62,7 @@ Fake's status:
         and the counter when a mid-period write reached the pin:<br>
         `event=sys_check wrap_step_us=10000 copy_cycles=12 flip_at=0`.<br>
         Expected: the step equals the interval,
-        the copy is well under a microsecond (125 cycles),
+        the copy is well under a microsecond (150 cycles),
         and `flip_at` is 0.
 -   USB:
     -   `usb_attach`: `event=usb_attach fake_us=123456`.

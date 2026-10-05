@@ -14,7 +14,9 @@ Three rules shape it:
 -   One module per unit, named for the unit.
 -   One owning struct per peripheral, whose constructor does the
     set-once configuration and whose methods are the only register
-    access.
+    access from thread-mode code.
+    A handler has no `self`, so the functions it calls sit beside the
+    struct, visible only inside `led`.
 -   Shared data is a static in its writer's module, with its row's
     writer, readers, mechanism, and invariant as its doc comment.
 
@@ -34,7 +36,7 @@ Embassy or a register.
     -   `lib.rs`: re-exports.
     -   `params.rs`: build parameters, parsed and range-checked at
         compile time.
-    -   `time.rs`: `Micros`, the timer's low word with wrap-safe
+    -   `time.rs`: `Micros32`, the timer's low word with rollover-safe
         comparison as its only comparison.
     -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report decode,
         eight bytes to `Option<Key>`, and Arrival's new-press rule.
@@ -47,8 +49,8 @@ Embassy or a register.
     -   `main.rs`: init, priorities, the interrupt binding, taking the
         peripherals, spawning the tasks.
     -   `led/`
-        -   `mod.rs`: `LedPath`, which owns the slices and channels, and
-            the path's statics.
+        -   `mod.rs`: `LedPath`, which takes the path's peripherals and
+            starts it in order, and the path's statics.
         -   `slice.rs`: `LedSlice`, both slices' configuration,
             alignment, and synchronous start.
         -   `wrap.rs`: `Wrap`, the two DMA channels.
@@ -77,7 +79,7 @@ Embassy or a register.
 * - [Arrival]{.hid}
   - `led::arrival`
   - `struct Arrival`, the `Handler<USBCTRL_IRQ>` impl;
-    `tick::plan` from `core` does the deciding.
+    `tick::Planner::plan` from `core` does the deciding.
 * - USB host driver handler
   - `main`
   - `embassy_rp::usb::host::InterruptHandler<USB>`,
@@ -102,7 +104,7 @@ Embassy or a register.
   - `async fn lifecycle`, or a `select` arm in `bus`; phase 2 decides.
 * - Timer
   - `core::time`
-  - Hardware; `Micros` is its value type, `LedPath::now()` its read.
+  - Hardware; `Micros32` is its value type, `led::now()` its read.
 * - USB controller
   - none
   - Hardware, driven by the host driver.
@@ -120,10 +122,12 @@ Embassy or a register.
   - `defmt-rtt`, linked from `main`.
 * - On-board RGB LED
   - `usb::lifecycle`
-  - `struct Onboard`, three PWM channels on GP18 to GP20.
+  - `struct Onboard`, the NeoPixel breakout on GP16,
+    through a PIO state machine and a DMA channel.
 * - Boot check
   - `led::boot_check`
-  - `fn run`, called from `main` before the executor starts.
+  - `fn run(&slices, &wrap)`, called from `LedPath::start`
+    before USB starts.
 ```
 
 ## Data to paths
@@ -137,38 +141,51 @@ Embassy or a register.
   - Type or accessor
 * - Wrap stamp (Now)
   - `led::WRAP_STAMP`
-  - `AtomicU32`, Relaxed loads; DMA is the writer.
+  - `wrap::WrapStamp`, with `load()` its only access;
+    DMA is the writer.
 * - Compare register (Next)
   - `led::slice`
-  - `LedSlice::write_compare(word)`, `LedSlice::read_compare()`.
+  - `slice::commit(plan, key)`, the write path;
+    `LedSlice::next_is(key)` reads it back, `LedSlice::rest()` is the
+    detach write.
 * - Held word (After)
   - `led::HELD_WORD`
-  - `AtomicU32`, Relaxed stores; DMA is the reader.
+  - `wrap::HeldWord`, with `store(key)` its only access;
+    DMA is the reader.
 * - Slice counter
   - `led::slice`
-  - `LedSlice::counter()`, `LedSlice::twin_counter()`.
+  - `slice::counter()` for [Arrival]{.hid};
+    `LedSlice::counter()` and `LedSlice::twin_counter()` for the boot
+    check.
 * - LED pin level
   - `led::slice`
-  - `LedSlice::pin_level()`.
+  - `LedSlice::pin_is_high()`.
 * - Keypress channel
   - `led::KEYPRESSES`
   - `Channel<CriticalSectionRawMutex, Keypress, 8>`.
 * - Prior key
   - `led::arrival`
-  - Tentative: a static only the handler touches,
-    an `AtomicU8` so it needs no critical section.
+  - `arrival::PriorKey`, private to the handler, with `new_press(now)`
+    its only access.
+    Tentative: an `AtomicU8` inside, so it needs no critical section.
 * - `BUFF_STATUS` HID bit
   - `led::arrival`
-  - `fn hid_report_ready()`, with `HID_INT_EP` and its mask beside it.
+  - `fn pending_report()`, which checks the bit before the read below;
+    `HID_INT_EP` and its mask sit beside it.
 * - HID IN endpoint buffer
   - `led::arrival`
-  - `fn read_report()`, eight bytes from the slot's buffer address.
+  - `fn pending_report()`, eight bytes from the slot's buffer address,
+    or `None` when the bit is clear.
+* - USB frame number
+  - `led::arrival`
+  - To be written: a read of `SOF_RD` in `on_report`,
+    carried in `Keypress`.
 * - CDC IN endpoint buffer
   - `usb::cdc`
   - Through `CdcAcmHost`; [Forwarder]{.cdc} awaits its read.
 * - Timer low word
   - `led`
-  - `LedPath::now()`, a `Micros` from `TIMERAWL`.
+  - `led::now()`, a `Micros32` from `TIMERAWL`.
 * - HID and CDC interface state
   - `usb::bus`
   - Locals of the task, reported by `Signal`; tentative.
@@ -190,7 +207,8 @@ Embassy or a register.
   - `LedSlice::new(led_slice, twin_slice, pin)`.
 * - [Wrap]{.led} channel setup
   - `led::wrap`
-  - `Wrap::new(copy_ch, stamp_ch)`.
+  - `Wrap::new(copy_ch, stamp_ch, &slices)`, any two channels,
+    after the slices are running.
 * - HID interrupt slot
   - `led::arrival`
   - `const HID_INT_EP: usize = 1`.

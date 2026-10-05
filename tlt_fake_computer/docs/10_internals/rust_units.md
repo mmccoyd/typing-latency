@@ -13,7 +13,8 @@ Status: first cut from the [PWM plan](rust_pwm_plan.md),
 written 2026-10-01, with every critical-section length unmeasured.
 
 In the notes, CrS marks a short critical section, tens of cycles,
-and CrL a log frame's, about a µs.
+and Log marks a `defmt` frame, which takes no critical section:
+`defmt-rtt` runs in its drop-on-contention mode.
 
 ## Handlers
 
@@ -42,7 +43,7 @@ Run on their interrupt, preempt whatever is running, and never wait.
   - CrS: driver's own, tens of cycles.<br>
     Clears `BUFF_STATUS` and wakes the bus and class tasks.
 * - Time driver handler
-  - `TIMER_IRQ_0`
+  - `TIMER0_IRQ_0`
   - Alarm 0, set by `embassy-time`
   - CrS: Embassy's own, taking expired timers off the queue,
     tens of cycles.<br>
@@ -65,32 +66,31 @@ and every critical section any of them takes masks the handlers above.
   - Critical sections and notes
 * - Executor
   - Any task's waker, called from a handler or a task
-  - CrS: one per wake and one per poll, run-queue and task-state
-    updates, tens of cycles.<br>
+  - No critical section: the run queue and task state update by
+    compare-and-swap.<br>
     Runs each woken task until its next `await`,
     and sleeps in `WFE` when none is ready.<br>
-    The M0+ has no compare-and-swap, so Embassy falls back to critical
-    sections: `embassy-executor`'s `raw/mod.rs` picks its
-    critical-section state when `target_has_atomic` is unset,
-    as it is for `thumbv6m`, checked at the pinned commit.
+    `embassy-executor`'s `raw/mod.rs` picks its atomics state,
+    and `run_queue.rs` its atomic queue, when `target_has_atomic` is
+    set, as it is for `thumbv8m.main`, checked at the pinned commit.
 * - [Scribe]{.scribe} task
   - A Keypress arriving in the channel
   - CrS: One per Keypress received, tens of cycles<br>
     CrS: One per Keypress for the after-tick wait,
     queuing its timer, tens of cycles.<br>
-    CrL: One per log frame inside `defmt-rtt`, about a µs.<br>
+    Log: one frame per line printed.<br>
     Derives `replaced_press`,
     prints `press` after the tick.
 * - [Forwarder]{.cdc} CDC
   - A CDC IN completion
   - CrS: Channel or driver sections, tens of cycles.<br>
-    CrL: one log frame per `pre_start` seen, malformed `pre_start`,
+    Log: one log frame per `pre_start` seen, malformed `pre_start`,
     or CDC read error.<br>
     Scans for `pre_start`, writes packets to the UART by DMA.
 * - Host bus task
   - Bus events (attach and detach) and device work
   - CrS: The driver's.<br>
-    CrL: one log frame per lifecycle event: attach, detach, and each
+    Log: one log frame per lifecycle event: attach, detach, and each
     interface's connect, refused, or loss.<br>
     Enumerates, then opens HID with `KbdHandler`, which needs the boot
     protocol the tester advertises, and CDC with `CdcAcmHost`,
@@ -104,7 +104,7 @@ and every critical section any of them takes masks the handlers above.
 * - Lifecycle timers
   - `embassy-time` after an attach
   - CrS: One per attach, queuing the timer, tens of cycles.<br>
-    CrL: One log frame on timeout.<br>
+    Log: One log frame on timeout.<br>
     Sets the on-board LED red or blue if HID or CDC hasn't opened.<br>
     Tentative: a task of its own or part of the host bus task.
 ```
@@ -151,7 +151,7 @@ Neither raises an interrupt.
   - Driven by
   - Notes
 * - PWM slices, LED and twin
-  - Divider 125 off the system clock.<br>
+  - Divider 150 off the system clock.<br>
     Counters aligned to the clock at boot,
     both enabled in one write
   - The LED slice sets the pin from the compare register at each wrap.
@@ -187,9 +187,9 @@ Only the UART's DMA raises an interrupt, its transfer completing.
     Its DMA completion interrupt wakes [Forwarder]{.cdc}.
 * - RTT buffer
   - Any unit that logs, through `defmt-rtt`
-  - CrL: each frame copies under a critical section, about a µs.<br>
-    A full buffer overwrites the oldest bytes.<br>
-    Handlers never log.
+  - Log: each frame copies in with interrupts on.<br>
+    A frame that doesn't fit a full buffer is dropped whole.<br>
+    Handlers never log, short of a panic.
 * - On-board RGB LED
   - The lifecycle timers and the host bus task
   - Shows the current connection state.
@@ -216,14 +216,16 @@ can take P1 by moving the rest down to P2.
     Delayed only by interrupt entry and critical sections.
     [Wrap]{.led} is DMA, so it needs no level.
 * - P1
-  - `TIMER_IRQ_0`, UART, DMA
+  - `TIMER0_IRQ_0`, UART, DMA
   - Nothing on the press path.
 ```
 
 ## Boot check
 
-Runs once at init, before the executor starts and before USB,
-so it shares the core with nothing but [Wrap]{.led}.
+Runs once at init, before USB starts and before any other task is
+spawned, so it shares the core with nothing but [Wrap]{.led}.
+The executor is already running by then:
+`main` is itself a task, the first one, and the check runs inside it.
 
 ```{list-table}
 :header-rows: 1
@@ -237,7 +239,7 @@ so it shares the core with nothing but [Wrap]{.led}.
   - Stands in for [Arrival]{.hid} and for [Scribe]{.scribe}:
     synthetic presses through the real decision function and write path,
     against the live slice and [Wrap]{.led}.<br>
-    CrL: one `sys_check` frame.<br>
+    Log: one `sys_check` frame.<br>
     Checks the wrap DREQs and the twin's alignment, the copy and its
     gap, and double buffering.
 ```

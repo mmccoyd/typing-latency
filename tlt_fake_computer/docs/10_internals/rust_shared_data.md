@@ -24,10 +24,10 @@ so it's left out of the rows.
 Each row uses one of four:
 
 -   Owned: one unit touches it, so nothing is shared.
--   Atomic: a single load or store, which the M0+ makes atomic for a
-    word.
-    There's no compare-and-swap, so anything needing read-modify-write
-    goes under a critical section instead.
+-   Atomic: a single load or store of one word.
+    The other side of each such row is a DMA channel,
+    which can only read or write a word,
+    so none of them uses the M33's compare-and-swap.
 -   Critical section: masks all interrupts for the access.
 -   Channel: `embassy-sync` `Channel` with a `CriticalSectionRawMutex`,
     pushed with `try_send` from a handler and awaited by a task.
@@ -53,7 +53,7 @@ Each row uses one of four:
     [Arrival]{.hid} takes the Next tick from it,
     and compares it with the planned tick before a write,
     to catch a late press.<br>
-    [Scribe]{.scribe} logs it in `press_debug`,
+    [Scribe]{.scribe} logs it in `debug_press`,
     the tick-sync check.
 * - Compare register<br>
     (Next)
@@ -93,13 +93,13 @@ Each row uses one of four:
   - Hardware register, read only
   - The pad's level through the GPIO input register,
     which reads true while the slice drives the pin.
-    Read after the tick for `press_debug`.
+    Read after the tick for `debug_press`.
 * - Keypress channel
   - [Arrival]{.hid}
   - [Scribe]{.scribe}
   - Channel
-  - One Keypress per send: arrival stamp, key, planned tick,
-    and whether it was late.
+  - One Keypress per send: arrival stamp, frame number, key,
+    planned tick, and whether it was late.
     Tentative: a full channel drops the Keypress and counts the drop.
 * - Prior key
   - [Arrival]{.hid}
@@ -134,6 +134,17 @@ Each row uses one of four:
   - Hardware, DPRAM
   - The eight-byte report.
     Valid once `BUFF_STATUS` is set, not while bytes are landing.
+* - USB frame number
+  - The USB controller
+  - [Arrival]{.hid}.<br>
+    The driver's handler
+  - Hardware register, `SOF_RD`
+  - The 11-bit number of the latest start-of-frame,
+    read at each report's arrival and logged in `press`.
+    It matches the tester's `hid_press_ack_frame`.
+    The driver's handler doesn't depend on this register on the
+    RP2350, where a hardware bit stops a pipe that keeps getting NAKs,
+    so [Arrival]{.hid}'s read costs it nothing.
 * - CDC IN endpoint buffer
   - The USB controller
   - [Forwarder]{.cdc}, through the class driver
@@ -171,13 +182,13 @@ Each row uses one of four:
     Host bus task.<br>
     Lifecycle timers
   - The Debug Probe, over SWD
-  - Critical section
+  - Atomic, dropping on contention
   - The `defmt` log frames.
-    Each frame copies in under a critical section,
-    which holds off [Arrival]{.hid} for its length.
-    [Wrap]{.led} is DMA and isn't held off.
-    A full buffer overwrites the oldest bytes.
-    Handlers never write it.
+    Each frame copies in with interrupts on,
+    so it never holds off [Arrival]{.hid}.
+    A frame is dropped whole when the buffer has no room for it,
+    or when a handler logs while a task is mid-frame.
+    Handlers never write it, short of a panic.
 ```
 
 ## Configuration
@@ -198,7 +209,7 @@ Each row uses one of four:
   - Refresh interval, processing delay, background.
     Parsed and range-checked at compile time.
 * - Interrupt priorities
-  - Init, before any executor starts
+  - Init, at the top of `main`, before any other task is spawned
   - The NVIC
   - Set once
   - The table on [Units](rust_units.md).
@@ -208,7 +219,7 @@ Each row uses one of four:
   - Driver at init
   - The LED slice and its twin
   - Set once
-  - Divider 125, TOP of interval minus one,
+  - Divider 150, TOP of interval minus one,
     the LED slice's channel on the LED pin, the twin on no pin.
     Both counters written, then both enabled in one `EN` write,
     so they wrap in the same cycle.
@@ -220,7 +231,7 @@ Each row uses one of four:
   - Set once
   - Each paced by its own slice's wrap DREQ, the LED slice for the
     copy and the twin for the stamp, since the datasheet rules out one
-    DREQ pacing two channels (2.5.3.2).
+    DREQ pacing two channels (12.6.4).
     Fixed addresses, a full-range transfer count,
     and their interrupts off.
     Copy: the held word to the compare register.

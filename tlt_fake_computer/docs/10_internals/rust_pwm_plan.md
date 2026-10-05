@@ -41,7 +41,7 @@ the code compares them wrap-safe.
 ## Shape
 
 -   The LED pin is a PWM slice channel.
-    The divider is 125, so the counter ticks at 1 MHz, and TOP is
+    The divider is 150, so the counter ticks at 1 MHz, and TOP is
     `LED_REFRESH_INTERVAL_US` minus one, so every allowed interval is
     exact and the counter counts the same microseconds as the system
     timer, both from the crystal.
@@ -70,7 +70,7 @@ the code compares them wrap-safe.
     and wraps in the same cycle as the LED slice:
     both counters are written, then both enable bits are set in one
     write to the PWM `EN` register.
-    The datasheet rules out one DREQ pacing two channels (2.5.3.2),
+    The datasheet rules out one DREQ pacing two channels (12.6.4),
     which is why the stamp has a slice of its own.
 
     Both channels are set up once at boot, with fixed addresses and a transfer
@@ -127,6 +127,9 @@ Where a wrap can fall relative to Arrival's own steps, below:
     remains before Next,
     and the wrap would need Arrival stalled for that long.
     That's the late press below.
+    A debug build asserts it never happens.
+    In a release build the redo reports the press late,
+    though the register may already have been written.
 
 ## Arrival handler
 
@@ -152,6 +155,16 @@ start.
     A hub, or a second interrupt pipe, would break this.
 3.  Read the eight bytes from DPRAM at the buffer address the driver
     programmed into the endpoint control word.
+    Then read the USB frame number, the 11-bit count of the
+    start-of-frame the report followed.
+    It's read for every report, not only in a debug build,
+    so the path has one shape.
+    The tester sends the same number as `hid_press_ack_frame` in each
+    `ab` document, which is what links a `press` line to its `ab`.
+    The read is of `SOF_RD`, and on the RP2350 the driver's handler
+    doesn't depend on that register, so the read costs it nothing.
+    The RP2040 differs: there a read acknowledges the start-of-frame
+    interrupt, which the driver uses to hand over the shared endpoint.
 4.  Decide whether the report is a new press.
     -   Find the key: `#` with a shift present, or backspace with none.
     -   It's new when the prior report didn't have that same key.
@@ -177,13 +190,16 @@ start.
     -   If it's smaller, the terms have shifted:
         the planned tick, if it was After, is now Next,
         and the copy may have carried the old held word forward.
-    -   Redo step 5 against the new stamp.
+    -   Redo step 5 against the new stamp,
+        its wait for the counter to pass 0 included,
+        since the stamp may not have landed yet.
         The planned tick comes out the same,
         since it's counted from the arrival,
         and the redo writes the register as well as the held word.
     -   At 1 kHz polling over hours this happens,
         so the harness tests it rather than the design hoping it away.
-7.  Push a Keypress to Scribe: arrival, key, planned tick, whether late.
+7.  Push a Keypress to Scribe: arrival, frame number, key,
+    planned tick, whether late.
 
 About two microseconds of straight-line code.
 
@@ -198,7 +214,7 @@ Nothing it does is on the press path.
 For each Keypress it waits until just after the planned tick,
 then prints the `press` line.
 In a debug build it also reads the wrap stamp and the LED pin's level
-and prints them as `press_debug`,
+and prints them as `debug_press`,
 the record of what the hardware did at the tick.
 It reads them after the fact,
 so a press for the following tick can already have changed the pin;
@@ -208,17 +224,16 @@ the next Keypress's planned tick shows when that's the case.
 
 Only Arrival's start, bounded by:
 
--   Interrupt entry, 15 cycles worst case.
+-   Interrupt entry, about a dozen cycles.
 -   The longest critical section on the core, since each masks all
     interrupts.
-    Embassy's own are tens of cycles.
-    `defmt-rtt`, in its `disable-blocking-mode` so a full buffer
-    overwrites rather than stalls,
-    holds one for each frame's copy into the RTT buffer,
-    about a microsecond for a short line.
-    Its `drop-on-contention` feature would avoid that, but needs
-    compare-and-swap, which the M0+ lacks.
-    So Scribe keeps lines short and prints after the tick.
+    The ones left are tens of cycles: the Keypress channel's,
+    the time driver's, and the host driver's.
+    The executor takes none, as the M33 has compare-and-swap.
+    `defmt-rtt` takes none either, in its `drop-on-contention` mode,
+    with `disable-blocking-mode` so a full buffer drops a frame
+    rather than stalls.
+    Scribe still prints after the tick.
 -   A flash cache miss, reduced by placing the handler in RAM.
     The vector table and the `bind_interrupts!` trampoline stay in
     flash, so a miss there still lands ahead of Arrival;
@@ -289,7 +304,7 @@ so any board can report them again.
 Then, running:
 
 -   Tick sync: the wrap stamp against the planned tick times, from
-    `press_debug`; zero drift, since both come from the crystal.
+    `debug_press`; zero drift, since both come from the crystal.
 -   Handler start jitter: the arrival stamp modulo 1000 is a constant
     for an attach, because the host polls the HID endpoint right after
     each start-of-frame.
