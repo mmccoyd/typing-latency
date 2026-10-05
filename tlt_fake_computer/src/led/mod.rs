@@ -15,7 +15,7 @@ pub mod wrap;
 
 use embassy_rp::Peri;
 use embassy_rp::pac;
-use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIN_7, PWM_SLICE3, PWM_SLICE4};
+use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIN_15, PWM_SLICE4, PWM_SLICE7};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use tlt_fake_core::{Keypress, Micros32};
@@ -57,11 +57,11 @@ pub const KEYPRESS_DEPTH: usize = 8;
 #[expect(dead_code)] // consumed once `main` calls `start`
 pub struct LedPath {
     /// The LED slice: its channel B drives the LED pin.
-    pub led_slice: Peri<'static, PWM_SLICE3>,
+    pub led_slice: Peri<'static, PWM_SLICE7>,
     /// The twin slice: wraps with the LED slice, to pace the stamp channel.
     pub twin_slice: Peri<'static, PWM_SLICE4>,
-    /// The LED pin: GP7, handed to the LED slice as its output.
-    pub led_pin: Peri<'static, PIN_7>,
+    /// The LED pin: GP15, handed to the LED slice as its output.
+    pub led_pin: Peri<'static, PIN_15>,
     /// The copy channel: moves the held word into the compare register.
     pub copy_ch: Peri<'static, DMA_CH0>,
     /// The stamp channel: writes `TIMERAWL` into the wrap stamp.
@@ -92,5 +92,5 @@ impl LedPath {
 /// It has no side effect, and is also the arrival stamp's source.
 #[expect(dead_code)]
 pub fn now() -> Micros32 {
-    Micros32::new(pac::TIMER.timerawl().read())
+    Micros32::new(pac::TIMER0.timerawl().read())
 }

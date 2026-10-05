@@ -4,4 +4,5 @@
 [toolchain]
 channel = "1.97.1"
 components = ["rust-src", "rustfmt", "clippy", "llvm-tools", "rust-analyzer"]
-targets = ["thumbv6m-none-eabi"]
+# The RP2350's Cortex-M33, with its FPU
+targets = ["thumbv8m.main-none-eabihf"]

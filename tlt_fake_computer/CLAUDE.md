@@ -1,6 +1,6 @@
 # Fake computer—agent notes
 
-A small RP2040 firmware that simulates a computer and display
+A small RP2350 firmware that simulates a computer and display
 so the Typing Latency Tester has something to test against.
 
 -   `docs/01_overview/` and `docs/09_reference/` are the spec
@@ -33,10 +33,13 @@ not to be a realistic computer.
 
 ## Hardware shape
 
--   Pimoroni Tiny 2040.
+-   Raspberry Pi Pico 2 with headers or Pico 2 W with headers,
+    both RP2350 boards; the build is in `docs/03_build/pico_2.md`.
+    The firmware moved here from the Pimoroni Tiny 2040 on 2026-10-05,
+    so a page that still says RP2040, GP7, or Cortex-M0+ predates the move.
     Alternatives in `dev_docs/microcontroller_board_options.md`.
 -   Board's native USB connector is USB host.
--   Off-board 3 or 5 mm LED on pin GP7.
+-   Off-board 3 or 5 mm LED on pin GP15.
 -   Flashing is via SWD and a Pi Debug Probe.
 
 ## How to work in this directory

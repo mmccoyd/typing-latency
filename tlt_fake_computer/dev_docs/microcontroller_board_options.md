@@ -2,9 +2,19 @@
 
 ## For a UART forwarding plan
 
+### RP2350
+
+The fake uses a Raspberry Pi Pico 2 or Pico 2 W with headers.
+`embassy-rp`'s host driver enumerated the tester on a Pico 2 W
+on 2026-10-05, and the chip's compare-and-swap removes the
+executor's and the log's critical sections.
+
 ### RP2040
 
-RP2040 has more mature `embassy-rp` support for host USB.
+The first board was a Pimoroni Tiny 2040.
+`embassy-rp`'s host driver has one more example for the RP2040,
+a host keyboard, but emulates in software the stop-on-NAK
+the RP2350 has in hardware.
 
 ## For a two USB port plan
 

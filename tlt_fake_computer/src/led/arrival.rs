@@ -61,9 +61,9 @@ fn on_report() {
         return;
     };
 
-    // TODO: read the USB frame number here, on every report, and send it in
-    // the `Keypress`; see the frame number step in
-    // `docs/10_internals/rust_pwm_plan.md` for the `SOF_RD` side effect
+    // TODO: read the USB frame number here, from `SOF_RD`, on every report,
+    // and send it in the `Keypress`; see the frame number step in
+    // `docs/10_internals/rust_pwm_plan.md`
 
     // Step 4: a held key or a repeat writes nothing and tells Scribe nothing
     let Some(key) = PRIOR_KEY.new_press(report.key()) else {
@@ -74,7 +74,8 @@ fn on_report() {
     let plan = plan_and_write(arrival, key);
 
     // Step 7
-    // TODO: count the drop when the channel is full; tentative in
+    // TODO: count the drop when the channel is full, with a `fetch_add` on
+    // an atomic Scribe reads; tentative in
     // `docs/10_internals/rust_shared_data.md`
     let keypress = Keypress {
         key,
@@ -128,8 +129,7 @@ fn settled_counter() -> u16 {
 
 /// The prior key's cell: the one word of state Arrival keeps between reports.
 ///
-/// Only the handler touches it, and a handler can't interrupt itself, so a
-/// load then a store needs no critical section.
+/// Only the handler touches it, in one swap per report.
 struct PriorKey(AtomicU8);
 
 impl PriorKey {
@@ -143,8 +143,7 @@ impl PriorKey {
     /// A report with no key clears the memory, so a release or an
     /// `ErrorRollOver` makes the next press of the same key new.
     fn new_press(&self, now: Option<Key>) -> Option<Key> {
-        let prior = Self::decode(self.0.load(Ordering::Relaxed));
-        self.0.store(Self::encode(now), Ordering::Relaxed);
+        let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));
         new_press(prior, now)
     }
 

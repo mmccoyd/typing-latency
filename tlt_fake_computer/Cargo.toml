@@ -70,7 +70,7 @@ embassy-rp = {
         "unstable-pac",
         "time-driver",
         "critical-section-impl",
-        "rp2040",
+        "rp235xa",
         "executor-thread",
         "executor-interrupt",
     ],
@@ -93,12 +93,13 @@ embassy-usb-host = {
 
 # Logging over SWD, and panics reported through it
 defmt = "1.0.1"
-# Non-blocking mode: a full RTT buffer is overwritten rather than
-# waited on, so logging never stalls on the probe.
-# Each write still takes a short critical section:
-# drop-on-contention, which avoids that, needs compare-and-swap,
-# which the M0+ lacks.
-defmt-rtt = { version = "1.0.0", features = ["disable-blocking-mode"] }
+# Non-blocking mode: a frame that doesn't fit a full RTT buffer is
+# dropped rather than waited on, so logging never stalls on the probe.
+# Drop on contention: a write takes no critical section,
+# so a log frame never holds off the arrival handler.
+# A frame is dropped only if a handler logs while a task is mid-frame,
+# and handlers here log nothing but a panic.
+defmt-rtt = { version = "1.3.0", features = ["disable-blocking-mode", "drop-on-contention"] }
 panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 
 # Cortex-M runtime
@@ -112,13 +113,9 @@ tlt-fake-core = { path = "core" }
 fixed = "1.23.1"
 # Tentative: 'static resources handed to spawned tasks
 static_cell = "2.1"
-# static_cell's atomics need compare-and-swap, which the M0+ lacks,
-# so portable-atomic emulates it with embassy-rp's critical section.
-# Tentative, along with static_cell.
-portable-atomic = { version = "1.5", features = ["critical-section"] }
 
 [profile.dev]
-# Tentative: opt-level 0 makes the async M0+ binary large
+# Tentative: opt-level 0 makes the async binary large
 # and slow enough to distort timing.
 opt-level = 1
 

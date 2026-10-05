@@ -15,7 +15,7 @@ The `tl-codev` container has all of these baked in.
     and installs whatever's missing on the first `cargo` run.
     -   Components: `rust-src`, `rustfmt`, `clippy`, `llvm-tools`,
         and `rust-analyzer`.
-    -   Target: `thumbv6m-none-eabi`, the RP2040's Cortex-M0+.
+    -   Target: `thumbv8m.main-none-eabihf`, the RP2350's Cortex-M33.
 
     Run the <https://rustup.rs> installer.
 
@@ -65,3 +65,5 @@ since `probe-rs` flashes the ELF the container created.
 With a host Rust toolchain,
 `cargo run --release` builds and flashes in one step,
 still through `probe-rs-tools` and the udev rule.
+
+

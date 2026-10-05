@@ -39,7 +39,7 @@ bind_interrupts!(
 /// each is set, and in one place.
 fn set_priorities() {
     interrupt::USBCTRL_IRQ.set_priority(Priority::P0);
-    interrupt::TIMER_IRQ_0.set_priority(Priority::P1);
+    interrupt::TIMER0_IRQ_0.set_priority(Priority::P1);
     interrupt::DMA_IRQ_0.set_priority(Priority::P1);
     interrupt::UART0_IRQ.set_priority(Priority::P1);
 }
@@ -57,9 +57,9 @@ async fn main(spawner: Spawner) {
     // Take the LED path's peripherals before anything else can.
     // `LedPath::start` runs them, once its constructors have bodies.
     let _led_path = led::LedPath {
-        led_slice: p.PWM_SLICE3,
+        led_slice: p.PWM_SLICE7,
         twin_slice: p.PWM_SLICE4,
-        led_pin: p.PIN_7,
+        led_pin: p.PIN_15,
         copy_ch: p.DMA_CH0,
         stamp_ch: p.DMA_CH1,
     };

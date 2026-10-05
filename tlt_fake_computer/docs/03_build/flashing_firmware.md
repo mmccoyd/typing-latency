@@ -30,10 +30,11 @@ LED_REFRESH_INTERVAL_US=8333 cargo build --release
 
 The first build fetches the crates, including Embassy from its git pin.
 The ELF lands at<br>
-`tlt_fake_computer/target/thumbv6m-none-eabi/release/tlt-fake-computer`.
+`tlt_fake_computer/target/thumbv8m.main-none-eabihf/release/tlt-fake-computer`.
 
 `cargo size --release -- -A` lists the sections.
-`.boot2` is the 256-byte second-stage bootloader,
+`.start_block`, right after the vector table,
+is the image definition the RP2350's boot ROM looks for,
 and `.data` and `.bss` sit at the top of RAM,
 with the stack below them where `flip-link` put it.
 
@@ -67,8 +68,8 @@ flash over SWD:
 
 ```bash
 cd tlt_fake_computer
-probe-rs run --chip RP2040 \
-    target/thumbv6m-none-eabi/release/tlt-fake-computer
+probe-rs run --chip RP235x \
+    target/thumbv8m.main-none-eabihf/release/tlt-fake-computer
 ```
 
 The fake resets and sends its `defmt` log to the terminal,

@@ -26,8 +26,6 @@ fn main() {
     println!("cargo:rustc-link-arg-bins=--nmagic");
     // cortex-m-rt's vector table and section layout, which includes memory.x
     println!("cargo:rustc-link-arg-bins=-Tlink.x");
-    // embassy-rp's placement of BOOT2 and the RP2040 boot sections
-    println!("cargo:rustc-link-arg-bins=-Tlink-rp.x");
     // defmt's interned-string sections for host-side log decoding
     println!("cargo:rustc-link-arg-bins=-Tdefmt.x");
 }

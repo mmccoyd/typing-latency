@@ -1,15 +1,57 @@
-/* RP2040 memory layout for the Pimoroni Tiny 2040, read by cortex-m-rt's link.x */
+/* RP2350 memory layout for the Pico 2 and Pico 2 W, read by cortex-m-rt's link.x.
+   From Embassy's examples/rp235x/memory.x at the pinned commit. */
 
 MEMORY {
-    /* Second-stage bootloader: the boot ROM loads these 256 bytes
-       to set up the QSPI flash before jumping to FLASH */
-    BOOT2 : ORIGIN = 0x10000000, LENGTH = 0x100
+    /* Both boards carry 4 MB of flash.
+       There's no BOOT2 region: the boot ROM finds the image by the
+       block placed after the vector table, below. */
+    FLASH : ORIGIN = 0x10000000, LENGTH = 4096K
 
-    /* The Tiny 2040 ships in 2 MB and 8 MB flash variants,
-       and the project docs don't pin one, so this assumes 8 MB.
-       On a 2 MB board, an image past 2 MB would link but not fit. */
-    FLASH : ORIGIN = 0x10000100, LENGTH = 8192K - 0x100
+    /* SRAM banks 0 to 7 as one striped block */
+    RAM   : ORIGIN = 0x20000000, LENGTH = 512K
 
-    /* All six SRAM banks as one striped block, as Embassy's rp examples do */
-    RAM   : ORIGIN = 0x20000000, LENGTH = 264K
+    /* Banks 8 and 9 map directly, 4 KB each. Unused here. */
+    SRAM8 : ORIGIN = 0x20080000, LENGTH = 4K
+    SRAM9 : ORIGIN = 0x20081000, LENGTH = 4K
 }
+
+SECTIONS {
+    /* The image definition block, which embassy-rp emits.
+       After .vector_table, so it's in the first 4 KB of flash,
+       where the boot ROM and picotool look for it. */
+    .start_block : ALIGN(4)
+    {
+        __start_block_addr = .;
+        KEEP(*(.start_block));
+        KEEP(*(.boot_info));
+    } > FLASH
+
+} INSERT AFTER .vector_table;
+
+/* .text starts after the image definition block */
+_stext = ADDR(.start_block) + SIZEOF(.start_block);
+
+SECTIONS {
+    /* picotool's binary-info entries, pointed to from the block above.
+       Empty unless embassy-rp's binary-info feature is on. */
+    .bi_entries : ALIGN(4)
+    {
+        __bi_entries_start = .;
+        KEEP(*(.bi_entries));
+        . = ALIGN(4);
+        __bi_entries_end = .;
+    } > FLASH
+} INSERT AFTER .text;
+
+SECTIONS {
+    /* The closing block, after everything else, so it can hold a signature */
+    .end_block : ALIGN(4)
+    {
+        __end_block_addr = .;
+        KEEP(*(.end_block));
+    } > FLASH
+
+} INSERT AFTER .uninit;
+
+PROVIDE(start_to_end = __end_block_addr - __start_block_addr);
+PROVIDE(end_to_start = __start_block_addr - __end_block_addr);

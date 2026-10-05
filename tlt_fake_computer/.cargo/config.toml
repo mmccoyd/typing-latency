@@ -1,17 +1,17 @@
-# The RP2040's Cortex-M0+, so a bare `cargo check` builds for the board
+# The RP2350's Cortex-M33, so a bare `cargo check` builds for the board
 [build]
-target = "thumbv6m-none-eabi"
+target = "thumbv8m.main-none-eabihf"
 
 # flip-link places the stack below .data and .bss,
 # so a stack overflow faults at the RAM boundary
 # instead of silently overwriting statics.
-[target.thumbv6m-none-eabi]
+[target.'thumbv8m.main-none-eabihf']
 rustflags = ["-C", "linker=flip-link"]
 
 # `cargo run` flashes and attaches over SWD.
 # Flashing runs on the host; probe-rs isn't in the container.
 [target.'cfg(all(target_arch = "arm", target_os = "none"))']
-runner = "probe-rs run --chip RP2040"
+runner = "probe-rs run --chip RP235x"
 
 [env]
 DEFMT_LOG = "info"

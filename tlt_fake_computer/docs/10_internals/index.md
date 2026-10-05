@@ -4,8 +4,13 @@ This describes the architecture of the fake computer.
 
 ## Microcontroller
 
-A Pimoroni Tiny 2040 is used as it has through-hole pins for the SWD
-and the Tiny 2350 doesn't expose the SWD pins.
+A Raspberry Pi Pico 2 or Pico 2 W with headers is used, an RP2350
+board with an SWD connector.
+The RP2350's compare-and-swap lets the executor and the log run
+without critical sections, which are what delay the arrival handler.
+Its USB controller stops a stalled pipe in hardware,
+which keeps the host driver's interrupt simpler.
+It's also the chip of the tester's Pico 2 build.
 
 ## General sketch
 

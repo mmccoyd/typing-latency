@@ -12,34 +12,34 @@
 use embassy_rp::Peri;
 use embassy_rp::gpio::Pin;
 use embassy_rp::pac;
-use embassy_rp::peripherals::{PIN_7, PWM_SLICE3, PWM_SLICE4};
+use embassy_rp::peripherals::{PIN_15, PWM_SLICE4, PWM_SLICE7};
 use embassy_rp::pwm::{Pwm, Slice};
 use tlt_fake_core::{Key, Plan, params};
 
 use super::HELD_WORD;
 
-/// The LED pin: GP7, the external LED.
+/// The LED pin: GP15, the external LED.
 ///
 /// `LedSlice::new` checks it against the pin it's handed.
-const LED_PIN: usize = 7;
+const LED_PIN: usize = 15;
 
-/// The LED slice: slice 3, whose channel B is GP7.
+/// The LED slice: slice 7, whose channel B is GP15.
 ///
 /// Arrival has no `LedSlice` to ask, so it addresses the slice by this number;
 /// `LedSlice::new` checks it against the slice it's handed.
-const LED_SLICE: usize = 3;
+const LED_SLICE: usize = 7;
 
 /// The twin slice: wraps in step with the LED slice.
 ///
-/// It paces the stamp channel, since one DREQ can't pace two channels. Its
-/// pins, GP8 and GP9, aren't brought out on the Tiny 2040.
+/// It paces the stamp channel, since one DREQ can't pace two channels.
+/// It drives no pin: GP8 and GP9, its channels' pins, stay free.
 /// `LedSlice::new` checks it against the slice it's handed.
 const TWIN_SLICE: usize = 4;
 
-/// The slice divider: 125, for a 1 MHz count.
+/// The slice divider: 150, for a 1 MHz count.
 ///
-/// From the 125 MHz system clock.
-pub const DIVIDER: u8 = 125;
+/// From the RP2350's 150 MHz system clock.
+pub const DIVIDER: u8 = 150;
 
 /// The slice TOP: the interval minus one, so one wrap per refresh interval.
 ///
@@ -56,7 +56,7 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }
 
-/// The two slices: the LED slice on GP7 and its twin.
+/// The two slices: the LED slice on GP15 and its twin.
 ///
 /// Configured alike, counters aligned to the clock, enabled in one write.
 /// Thread-mode code reaches the slices through this struct's methods;
@@ -72,9 +72,9 @@ pub struct LedSlice {
 impl LedSlice {
     /// Configures both slices and starts them together.
     pub fn new(
-        led_slice: Peri<'static, PWM_SLICE3>,
+        led_slice: Peri<'static, PWM_SLICE7>,
         twin_slice: Peri<'static, PWM_SLICE4>,
-        led_pin: Peri<'static, PIN_7>,
+        led_pin: Peri<'static, PIN_15>,
     ) -> Self {
         // The handler side addresses the hardware by number,
         // so the numbers have to be those of the peripherals taken here
@@ -82,6 +82,9 @@ impl LedSlice {
         defmt::assert_eq!(twin_slice.number(), TWIN_SLICE);
         defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
 
+        // TODO: enable the LED pad's input, which the RP2350 resets to off
+        // (datasheet table 885), so `pin_is_high` can read the level back.
+        // Read erratum E9, appendix D.5.1, first.
         todo!("slice configuration and synchronous start, phase 1 second half")
     }
 

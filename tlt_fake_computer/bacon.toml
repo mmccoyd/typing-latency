@@ -4,7 +4,7 @@
 #
 # The ones redefined here are those the board-target build breaks:
 # `[build] target` in .cargo/config.toml makes every cargo run
-# cross-compile for the M0+, which has no `std` or `test` crate,
+# cross-compile for the M33, which has no `std` or `test` crate,
 # so a plain `cargo test` or any `--all-targets` run fails
 # building the core crate's tests.
 #
