@@ -10,20 +10,30 @@ publish = false
 [workspace]
 members = ["core"]
 
-# Lints both crates opt into with `[lints] workspace = true`
+# Lints both crates opt into with `[lints] workspace = true`.
+# They're the floor; what a lint can't see is under "Rust conventions"
+# in CLAUDE.md. Thresholds are in clippy.toml.
 [workspace.lints.rust]
 missing_docs = "warn"
 
 [workspace.lints.clippy]
-# pedantic = { level = "warn", priority = -1 }
+# Pedantic group, whole: lossy `as` casts, a `# Panics` section where a
+# function can panic, match arms that repeat, and the like.
+pedantic = { level = "warn", priority = -1 }
 # Most of the core crate is pure functions, so this would land on nearly all of them.
-# must_use_candidate = "allow"
+must_use_candidate = "allow"
+
+# Nursery group, one lint:
+# `Self` inside an impl, not the type's name again
+use_self = "warn"
 
 # Restriction group:
 # one doc comment per item, private ones included
 missing_docs_in_private_items = "warn"
 undocumented_unsafe_blocks = "warn"
 unwrap_used = "warn" # use at least expect("reason")
+# an `#[expect]` or `#[allow]` carries its why, as `reason = "..."`
+allow_attributes_without_reason = "warn"
 
 [lints]
 workspace = true

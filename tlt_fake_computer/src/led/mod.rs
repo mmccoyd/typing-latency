@@ -13,14 +13,15 @@ pub mod scribe;
 pub mod slice;
 pub mod wrap;
 
-use core::sync::atomic::AtomicU32;
-
 use embassy_rp::Peri;
 use embassy_rp::pac;
 use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIN_7, PWM_SLICE3, PWM_SLICE4};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
-use tlt_fake_core::{Key, Keypress, Micros};
+use tlt_fake_core::{Keypress, Micros32};
+
+use slice::LedSlice;
+use wrap::Wrap;
 
 // Shared data on the LED path.
 // Statics nothing reads yet are allowed dead until their units land.
@@ -29,7 +30,7 @@ use tlt_fake_core::{Key, Keypress, Micros};
 ///
 /// Written by Wrap's stamp channel, read by Arrival and Scribe.
 #[expect(dead_code)]
-pub static WRAP_STAMP: AtomicU32 = AtomicU32::new(0);
+pub static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
 
 /// The held word, After's plan.
 ///
@@ -37,7 +38,7 @@ pub static WRAP_STAMP: AtomicU32 = AtomicU32::new(0);
 /// Written by Arrival and the detach path; a stale value repeats Now's level.
 /// Starts at rest, `BLANK`, as a detach leaves it.
 #[expect(dead_code)]
-pub static HELD_WORD: AtomicU32 = AtomicU32::new(slice::cc_word(Key::RESTING.lights_led()));
+pub static HELD_WORD: wrap::HeldWord = wrap::HeldWord::new();
 
 /// The Keypress channel: one Keypress per send by Arrival, with its USB report
 ///
@@ -52,20 +53,44 @@ pub const KEYPRESS_DEPTH: usize = 8;
 
 /// The LED path's peripherals: taken at boot so nothing else can.
 ///
-/// `LedSlice::new` and `Wrap::new` consume them.
-#[expect(dead_code)] // consumed once those constructors have bodies
+/// `start` consumes them.
+#[expect(dead_code)] // consumed once `main` calls `start`
 pub struct LedPath {
+    /// The LED slice: its channel B drives the LED pin.
     pub led_slice: Peri<'static, PWM_SLICE3>,
+    /// The twin slice: wraps with the LED slice, to pace the stamp channel.
     pub twin_slice: Peri<'static, PWM_SLICE4>,
+    /// The LED pin: GP7, handed to the LED slice as its output.
     pub led_pin: Peri<'static, PIN_7>,
+    /// The copy channel: moves the held word into the compare register.
     pub copy_ch: Peri<'static, DMA_CH0>,
+    /// The stamp channel: writes `TIMERAWL` into the wrap stamp.
     pub stamp_ch: Peri<'static, DMA_CH1>,
+}
+
+impl LedPath {
+    /// Starts the LED path: the slices, Wrap on their wraps, the boot check.
+    ///
+    /// Each step takes the one before it, so they can't run out of order.
+    /// The caller keeps both for the life of the program: dropping the slices
+    /// stops them.
+    #[expect(dead_code)] // called from `main` once the constructors have bodies
+    pub fn start(self) -> (LedSlice, Wrap) {
+        let slices = LedSlice::new(self.led_slice, self.twin_slice, self.led_pin);
+        let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
+
+        // The hardware facts the design builds on, before USB can interrupt
+        #[cfg(debug_assertions)]
+        boot_check::run(&slices, &wrap);
+
+        (slices, wrap)
+    }
 }
 
 /// The time now: `TIMERAWL`, the timer's low word.
 ///
 /// It has no side effect, and is also the arrival stamp's source.
 #[expect(dead_code)]
-pub fn now() -> Micros {
-    Micros::new(pac::TIMER.timerawl().read())
+pub fn now() -> Micros32 {
+    Micros32::new(pac::TIMER.timerawl().read())
 }

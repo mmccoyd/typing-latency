@@ -9,26 +9,85 @@
 // Declared ahead of the setup that uses them.
 #![expect(dead_code)]
 
+use core::sync::atomic::{AtomicU32, Ordering};
+
 use embassy_rp::Peri;
-use embassy_rp::peripherals::{DMA_CH0, DMA_CH1};
+use embassy_rp::dma::{Channel, ChannelInstance};
+use embassy_rp::mode::Blocking;
+use tlt_fake_core::{Key, Micros32};
 
-/// The copy channel: DMA channel 0, paced by the LED slice's wrap DREQ.
-pub const COPY_CH: usize = 0;
-
-/// The stamp channel: DMA channel 1, paced by the twin slice's wrap DREQ.
-pub const STAMP_CH: usize = 1;
+use super::slice::{self, LedSlice};
 
 /// The two channels, set up once.
 ///
 /// Fixed addresses, a full-range transfer count, and their interrupts off.
 pub struct Wrap {
-    copy: Peri<'static, DMA_CH0>,
-    stamp: Peri<'static, DMA_CH1>,
+    /// The copy channel: the held word into the compare register,
+    /// paced by the LED slice's wrap DREQ.
+    copy: Channel<'static, Blocking>,
+    /// The stamp channel: `TIMERAWL` into the wrap stamp,
+    /// paced by the twin slice's wrap DREQ.
+    stamp: Channel<'static, Blocking>,
 }
 
 impl Wrap {
     /// Arms both channels on their slices' wrap DREQs.
-    pub fn new(_copy: Peri<'static, DMA_CH0>, _stamp: Peri<'static, DMA_CH1>) -> Self {
+    ///
+    /// Any two free channels do; each driver carries its own number.
+    /// Takes the running slices as proof there are wraps to pace by.
+    pub fn new(
+        _copy: Peri<'static, impl ChannelInstance>,
+        _stamp: Peri<'static, impl ChannelInstance>,
+        _slices: &LedSlice,
+    ) -> Self {
         todo!("DMA channel setup, phase 1 second half")
+    }
+}
+
+/// The wrap stamp's cell: a time only the stamp channel writes.
+///
+/// One word, so the channel's write and a load are each atomic.
+/// Code can only `load` it; the address to write stays in this module.
+pub struct WrapStamp(AtomicU32);
+
+impl WrapStamp {
+    /// A stamp of zero, the timer's value at boot.
+    pub const fn new() -> Self {
+        Self(AtomicU32::new(0))
+    }
+
+    /// The time of the latest wrap.
+    pub fn load(&self) -> Micros32 {
+        Micros32::new(self.0.load(Ordering::Relaxed))
+    }
+
+    /// The address the stamp channel writes to.
+    fn dma_target(&self) -> *mut u32 {
+        self.0.as_ptr()
+    }
+}
+
+/// The held word's cell: a compare word only the copy channel reads.
+///
+/// Code can only `store` to it, and stores a `Key`, so it holds one of the
+/// two compare words and nothing else. The address to read stays in this
+/// module.
+pub struct HeldWord(AtomicU32);
+
+impl HeldWord {
+    /// A held word at rest, `BLANK`, as a detach leaves it.
+    pub const fn new() -> Self {
+        Self(AtomicU32::new(slice::cc_word(Key::RESTING.lights_led())))
+    }
+
+    /// Holds a key's level for the After tick.
+    pub fn store(&self, key: Key) {
+        self.0
+            .store(slice::cc_word(key.lights_led()), Ordering::Relaxed);
+    }
+
+    /// The address the copy channel reads from.
+    fn dma_source(&self) -> *const u32 {
+        self.0.as_ptr().cast_const()
     }
 }

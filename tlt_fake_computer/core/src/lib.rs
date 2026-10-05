@@ -6,7 +6,7 @@
 //! -   The value types the units pass between them
 //! -   The pure logic behind each unit
 //!
-//! These build and test on the host, with no embedded dependencies,
+//! These build and test on the host, with no hardware dependencies,
 //! and build for the board.
 //!
 //! For where each module sits in the design,
@@ -25,6 +25,8 @@ pub mod scribe;
 pub mod tick;
 pub mod time;
 
-pub use press::{Key, Keypress, UsbReport, new_press};
+// The value types the units pass between them, at the root;
+// each unit's logic stays in its module, which names the unit.
+pub use press::{Key, Keypress, UsbReport};
 pub use tick::Plan;
-pub use time::Micros;
+pub use time::Micros32;

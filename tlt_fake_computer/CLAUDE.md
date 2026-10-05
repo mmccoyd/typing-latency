@@ -58,3 +58,87 @@ The repo-wide prose conventions
 (Vale, semantic line breaks, sentence-case headings,
 em dashes sparingly, four-space list indents, contractions)
 are in `.claude/CLAUDE.md` at the repo root.
+
+## Rust conventions
+
+How Rust is written here, for the things a lint can't see.
+The lints in `Cargo.toml` and `clippy.toml` are the floor.
+Left to defaults, generated Rust comes out as C with Rust syntax:
+free functions over global registers, public raw atomics,
+a `bool` beside a value.
+These rules are the correction.
+
+Before proposing a structure, read the driver's source at the pinned
+Embassy commit, under `$CARGO_HOME/git/checkouts/embassy-*/`.
+It's the reference for what's public and for the shape a driver takes.
+
+Types:
+
+-   Put the domain in types whose methods are the only allowed behavior.
+    `Micros32` compares only by distance; `HeldWord` only stores,
+    and stores a `Key`.
+-   A type earns its place by carrying an invariant or information,
+    not by matching a noun in the docs.
+    Spans stay plain `u32` with a `_us` suffix.
+-   A name says what the thing is: `Keypress`, not `Record`.
+-   Don't use a fieldless struct of associated items as a namespace.
+-   If an enum already says it, carry the enum.
+    Don't flatten it to a value plus a `bool`.
+-   Configuration that's fixed goes in a struct built once,
+    and its method takes only what varies per call.
+
+Functions and flow:
+
+-   A check and the read it guards are one function returning `Option`.
+-   Early returns use `let … else`, so the path reads straight down.
+-   Chain `Option` and iterator methods when one value is being
+    transformed.
+    Use plain statements when a function collects several values
+    or its steps are side effects.
+
+Hardware and shared data:
+
+-   One owning struct per peripheral.
+    Thread-mode code reaches the hardware through its `&self` methods.
+-   A handler has no `self`, as in Embassy's own drivers.
+    The functions it calls sit beside the owning struct,
+    `pub(super)`, marked as the handler side.
+-   Prefer the driver's API to the PAC where it has one.
+-   Raw register words stay in the module that owns the register.
+    Its API speaks in domain types.
+-   A hardware number is written once,
+    or asserted against the peripheral token it names.
+-   A shared static gets a type exposing only the access its row in
+    `docs/10_internals/rust_shared_data.md` allows.
+-   A constructor takes what it depends on as an argument,
+    so the compiler checks the init order.
+    A bundle of peripherals gets one consuming method that starts
+    them in order.
+
+Stubs and phasing:
+
+-   A stub is `todo!("what, which phase")`.
+-   Code that reaches a `todo!()` isn't called from a live entry point:
+    `main`, a spawned task, or a bound handler.
+    Write the path as its own function and wire it in when its steps
+    have bodies.
+-   An item waiting for its caller carries `#[expect(dead_code)]`
+    with a reason naming what will use it, so it warns once it's used.
+
+In a `const fn`, a `while` loop over an index and a widening `as`
+are what the language allows; don't contort them for a lint.
+
+Doc comments lead with "Name: what it does" on one line,
+then a blank `///` and the details.
+Every item has one, private fields included.
+
+Before presenting Rust, run all three, since the edit hook runs only
+`rustfmt` on the one file:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace
+cargo test-host
+```
+
+A plain `cargo test` fails: the default target is the board.

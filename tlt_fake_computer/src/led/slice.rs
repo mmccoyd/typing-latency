@@ -10,22 +10,31 @@
 #![expect(dead_code)]
 
 use embassy_rp::Peri;
+use embassy_rp::gpio::Pin;
 use embassy_rp::pac;
 use embassy_rp::peripherals::{PIN_7, PWM_SLICE3, PWM_SLICE4};
-use embassy_rp::pwm::Pwm;
-use tlt_fake_core::params;
+use embassy_rp::pwm::{Pwm, Slice};
+use tlt_fake_core::{Key, Plan, params};
+
+use super::HELD_WORD;
 
 /// The LED pin: GP7, the external LED.
-pub const LED_PIN: usize = 7;
+///
+/// `LedSlice::new` checks it against the pin it's handed.
+const LED_PIN: usize = 7;
 
 /// The LED slice: slice 3, whose channel B is GP7.
-pub const LED_SLICE: usize = 3;
+///
+/// Arrival has no `LedSlice` to ask, so it addresses the slice by this number;
+/// `LedSlice::new` checks it against the slice it's handed.
+const LED_SLICE: usize = 3;
 
 /// The twin slice: wraps in step with the LED slice.
 ///
 /// It paces the stamp channel, since one DREQ can't pace two channels. Its
 /// pins, GP8 and GP9, aren't brought out on the Tiny 2040.
-pub const TWIN_SLICE: usize = 4;
+/// `LedSlice::new` checks it against the slice it's handed.
+const TWIN_SLICE: usize = 4;
 
 /// The slice divider: 125, for a 1 MHz count.
 ///
@@ -42,59 +51,113 @@ pub const TOP: u16 = (params::LED_REFRESH_INTERVAL.us() - 1) as u16;
 /// CC is the datasheet's name for the slice's counter-compare register, one
 /// word holding channel A in the low half and B in the high half. The LED is
 /// on B: 0 for off, TOP plus 1 for on, both glitch-free. A stays 0 throughout.
-pub const fn cc_word(lit: bool) -> u32 {
+/// The word stays inside the LED path; everything outside it speaks in `Key`s.
+pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }
 
 /// The two slices: the LED slice on GP7 and its twin.
 ///
 /// Configured alike, counters aligned to the clock, enabled in one write.
+/// Thread-mode code reaches the slices through this struct's methods;
+/// Arrival, a handler with no `self`, uses the handler side below.
 pub struct LedSlice {
+    /// The LED slice's driver: held, since dropping it stops the slice
+    /// and releases the pin.
     led: Pwm<'static>,
+    /// The twin slice's driver: held, since dropping it stops the slice.
     twin: Pwm<'static>,
 }
 
 impl LedSlice {
     /// Configures both slices and starts them together.
     pub fn new(
-        _led_slice: Peri<'static, PWM_SLICE3>,
-        _twin_slice: Peri<'static, PWM_SLICE4>,
-        _led_pin: Peri<'static, PIN_7>,
+        led_slice: Peri<'static, PWM_SLICE3>,
+        twin_slice: Peri<'static, PWM_SLICE4>,
+        led_pin: Peri<'static, PIN_7>,
     ) -> Self {
+        // The handler side addresses the hardware by number,
+        // so the numbers have to be those of the peripherals taken here
+        defmt::assert_eq!(led_slice.number(), LED_SLICE);
+        defmt::assert_eq!(twin_slice.number(), TWIN_SLICE);
+        defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
+
         todo!("slice configuration and synchronous start, phase 1 second half")
     }
 
     /// The slice counter: microseconds into the current period.
-    pub fn counter() -> u16 {
-        pac::PWM.ch(LED_SLICE).ctr().read().ctr()
+    pub fn counter(&self) -> u16 {
+        self.led.counter()
     }
 
     /// The twin's counter: compared with the LED slice's by the boot check.
-    pub fn twin_counter() -> u16 {
-        pac::PWM.ch(TWIN_SLICE).ctr().read().ctr()
+    pub fn twin_counter(&self) -> u16 {
+        self.twin.counter()
     }
 
-    /// The compare register write: Next's plan as a whole word.
-    ///
-    /// It lands at the wrap.
-    pub fn write_compare(word: u32) {
-        pac::PWM
-            .ch(LED_SLICE)
-            .cc()
-            .write_value(pac::pwm::regs::ChCc(word));
-    }
-
-    /// The compare register read: the word as last written.
+    /// Whether the compare register holds this key's level: Next's plan.
     ///
     /// The boot check polls it to time the copy gap.
-    pub fn read_compare() -> u32 {
-        pac::PWM.ch(LED_SLICE).cc().read().0
+    pub fn next_is(&self, key: Key) -> bool {
+        pac::PWM.ch(LED_SLICE).cc().read().0 == cc_word(key.lights_led())
     }
 
-    /// The LED pin level: the pad read back.
+    /// Whether the LED pin is high: the pad read back.
     ///
-    /// Through the GPIO input register, for `press_debug`.
-    pub fn pin_level() -> bool {
+    /// Through the GPIO input register, for `debug_press`.
+    pub fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
+
+    /// Puts the LED at rest: `BLANK` from the Next tick on.
+    ///
+    /// Writes both words: the register for the Next tick, and the held word,
+    /// which the copy repeats at After and every tick past it.
+    /// The detach path, so a press in flight when the tester leaves can't
+    /// leave the LED lit.
+    pub fn rest(&self) {
+        write_from_next(Key::RESTING);
+    }
+}
+
+// The handler side: what Arrival calls, with no `LedSlice` in reach.
+// `main` builds the `LedSlice` before the USB interrupt can fire.
+// The boot check calls `commit` too, as the real write path.
+
+/// The slice counter, as Arrival reads it around its decision.
+pub(super) fn counter() -> u16 {
+    pac::PWM.ch(LED_SLICE).ctr().read().ctr()
+}
+
+/// The write path: carries out a plan for a key.
+pub(super) fn commit(plan: Plan, key: Key) {
+    match plan {
+        // The coming tick: the register, and the held word so After repeats it
+        Plan::Next(_) => write_from_next(key),
+        // The tick after: the copy at the next wrap carries it to the register
+        Plan::After(_) => HELD_WORD.store(key),
+        // Already past: nothing to write, Scribe logs it
+        Plan::Late(_) => {}
+    }
+}
+
+/// The write that takes effect from the Next tick on: both words.
+///
+/// The register covers the Next tick alone, since the copy overwrites it at
+/// each wrap; the held word covers After and every tick past it.
+/// The held word goes first, so a wrap between the two copies the new word
+/// over the register rather than the old one.
+fn write_from_next(key: Key) {
+    HELD_WORD.store(key);
+    write_compare(cc_word(key.lights_led()));
+}
+
+/// The compare register write: Next's plan as a whole word.
+///
+/// It lands at the wrap.
+fn write_compare(word: u32) {
+    pac::PWM
+        .ch(LED_SLICE)
+        .cc()
+        .write_value(pac::pwm::regs::ChCc(word));
 }

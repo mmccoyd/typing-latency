@@ -26,9 +26,11 @@ pub struct Scribe {
 pub enum Outcome {
     /// A press for a tick.
     ///
-    /// The earlier press for that tick, if any, was replaced and is logged as
-    /// such.
-    Press { replaced: Option<Keypress> },
+    /// Any earlier press for that tick was replaced and is logged as such.
+    Press {
+        /// The Keypress that got replaced.
+        replaced: Option<Keypress>,
+    },
     /// A late press, logged and dropped.
     Late,
 }

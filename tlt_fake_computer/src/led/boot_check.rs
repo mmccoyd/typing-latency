@@ -10,8 +10,12 @@
 // Declared ahead of the init call that runs it.
 #![expect(dead_code)]
 
+use super::slice::LedSlice;
+use super::wrap::Wrap;
+
 /// Runs the check.
 ///
 /// The wrap DREQs and the twin's alignment, the copy and its gap, and double
-/// buffering. Nothing yet.
-pub fn run() {}
+/// buffering. Takes the running slices and armed channels, so it can't run
+/// before either. Nothing yet.
+pub fn run(_slices: &LedSlice, _wrap: &Wrap) {}

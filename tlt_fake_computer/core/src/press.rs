@@ -12,7 +12,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::params::{self, Background};
-use crate::time::Micros;
+use crate::tick::Plan;
+use crate::time::Micros32;
 
 /// A key the fake acts on: either `Hash` or `Backspace`.
 ///
@@ -65,13 +66,13 @@ pub struct Keypress {
     /// The `Key` the press asked for.
     pub key: Key,
     /// The start time of the USB report's arrival interrupt.
-    pub arrival: Micros,
-    /// The tick the press was planned for, written or not.
-    pub planned: Micros,
-    /// Whether the planned tick had passed, so the press was dropped unwritten.
-    pub late: bool,
+    pub arrival: Micros32,
+    /// The plan Arrival made for it: its tick, and whether it was written.
+    pub plan: Plan,
     /// The USB report as received, for Scribe's debug logging.
     pub report: UsbReport,
+    // TODO: the USB frame number read at arrival, for the `press` line's
+    // `frame` field, which matches the tester's `hid_press_ack_frame`
 }
 
 /// A USB keyboard boot-protocol report.

@@ -16,6 +16,7 @@ mod led;
 use defmt::{info, unwrap};
 use embassy_executor::Spawner;
 use embassy_rp::bind_interrupts;
+use embassy_rp::config::Config;
 use embassy_rp::interrupt::{self, InterruptExt, Priority};
 use embassy_rp::peripherals::USB;
 use tlt_fake_core::params;
@@ -50,10 +51,11 @@ fn set_priorities() {
 )]
 async fn main(spawner: Spawner) {
     // Bring up clocks and the time driver
-    let p = embassy_rp::init(Default::default());
+    let p = embassy_rp::init(Config::default());
     set_priorities();
 
-    // Take the LED path's peripherals before anything else can
+    // Take the LED path's peripherals before anything else can.
+    // `LedPath::start` runs them, once its constructors have bodies.
     let _led_path = led::LedPath {
         led_slice: p.PWM_SLICE3,
         twin_slice: p.PWM_SLICE4,
@@ -66,6 +68,8 @@ async fn main(spawner: Spawner) {
     spawner.spawn(unwrap!(led::scribe::scribe()));
 
     info!("event=sys_boot version={}", env!("CARGO_PKG_VERSION"));
+    // TODO: the baud becomes a constant beside the UART setup,
+    // when the forwarder lands in phase 3
     info!(
         "event=sys_config delay_us={} interval_us={} background={} baud={}",
         params::INPUT_PROCESSING_DELAY.us(),

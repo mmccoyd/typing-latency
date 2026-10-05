@@ -1,0 +1,6 @@
+# Clippy thresholds, for the lints turned on in Cargo.toml.
+
+# `too_many_arguments` warns past three, where clippy's default is seven.
+# Configuration that doesn't change per call belongs in a struct built once,
+# so a function takes only what varies.
+too-many-arguments-threshold = 3

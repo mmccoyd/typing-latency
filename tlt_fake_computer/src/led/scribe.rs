@@ -10,7 +10,7 @@ use super::KEYPRESSES;
 
 /// Scribe: woken by each `Keypress`, prints the press lines.
 ///
-/// `press`, `replaced_press`, `late_press`, and in a debug build `press_debug`.
+/// `press`, `replaced_press`, `late_press`, and in a debug build `debug_press`.
 #[embassy_executor::task]
 pub async fn scribe() {
     loop {
