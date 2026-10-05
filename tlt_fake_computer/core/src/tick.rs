@@ -48,7 +48,7 @@ pub struct Planner {
 impl Planner {
     /// A planner for a refresh interval and a processing delay.
     pub const fn new(interval_us: u32, delay_us: u32) -> Self {
-        Planner {
+        Self {
             interval_us,
             delay_us,
         }

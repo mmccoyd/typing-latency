@@ -77,8 +77,8 @@ impl Background {
     /// The parameter's spelling, for the `sys_config` line.
     pub const fn name(self) -> &'static str {
         match self {
-            Background::Dark => "dark",
-            Background::Light => "light",
+            Self::Dark => "dark",
+            Self::Light => "light",
         }
     }
 }

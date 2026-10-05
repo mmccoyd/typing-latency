@@ -41,7 +41,7 @@ pub enum Found {
 impl Scanner {
     /// A fresh scanner at the start of a line.
     pub const fn new() -> Self {
-        Scanner {
+        Self {
             line: Vec::new(),
             in_pre_start: false,
         }

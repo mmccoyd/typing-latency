@@ -27,7 +27,7 @@ impl Micros32 {
 
     /// A time from the raw timer word.
     pub const fn new(raw: u32) -> Self {
-        Micros32(raw)
+        Self(raw)
     }
 
     /// The raw word, for the DMA-written stamp and the register path.
@@ -36,30 +36,33 @@ impl Micros32 {
     }
 
     /// This time plus a span, wrapping.
+    #[must_use]
     pub const fn plus(self, span: u32) -> Self {
-        Micros32(self.0.wrapping_add(span))
+        Self(self.0.wrapping_add(span))
     }
 
     /// The span from an earlier time to this one, wrapping.
     ///
-    /// Panics past `Micros32::MAX_SPAN_US`, which includes `earlier` being later.
-    pub const fn since(self, earlier: Micros32) -> u32 {
+    /// # Panics
+    ///
+    /// Past `Micros32::MAX_SPAN_US`, which includes `earlier` being later.
+    pub const fn since(self, earlier: Self) -> u32 {
         let span = self.0.wrapping_sub(earlier.0);
-        assert!(
-            span <= Micros32::MAX_SPAN_US,
-            "times more than a minute apart"
-        );
+        assert!(span <= Self::MAX_SPAN_US, "times more than a minute apart");
         span
     }
 
     /// Whether this time is at or before `other`.
     ///
     /// The wrapped distance read as signed, so either may be the later one.
-    /// Panics when they're more than `Micros32::MAX_SPAN_US` apart either way.
-    pub const fn at_or_before(self, other: Micros32) -> bool {
+    ///
+    /// # Panics
+    ///
+    /// When they're more than `Micros32::MAX_SPAN_US` apart either way.
+    pub const fn at_or_before(self, other: Self) -> bool {
         let ahead = other.0.wrapping_sub(self.0) as i32;
         assert!(
-            ahead.unsigned_abs() <= Micros32::MAX_SPAN_US,
+            ahead.unsigned_abs() <= Self::MAX_SPAN_US,
             "times more than a minute apart"
         );
         ahead >= 0
@@ -69,13 +72,16 @@ impl Micros32 {
     ///
     /// Within `Micros32::MAX_SPAN_US` before now, the high word is now's, less
     /// one when the low word rolled over between.
-    /// Panics otherwise, which includes a stamp later than now,
+    ///
+    /// # Panics
+    ///
+    /// Otherwise, which includes a stamp later than now,
     /// and a stamp that implies a rollover before the clock started.
     pub const fn widen(self, now_us: u64) -> u64 {
         let now_low = now_us as u32;
         let behind = now_low.wrapping_sub(self.0);
         assert!(
-            behind <= Micros32::MAX_SPAN_US,
+            behind <= Self::MAX_SPAN_US,
             "stamp not within a minute before now"
         );
         let high = if now_low < self.0 {
