@@ -43,7 +43,6 @@ Embassy or a register.
     -   `tick.rs`: the decision, from arrival, stamp, and counters to
         Next, After, or Late.
     -   `scribe.rs`: the `replaced_press` derivation
-        as a pure state machine.
     -   `pre_start.rs`: the CDC line scanner for `device_message_us`.
 -   `src/`
     -   `main.rs`: init, priorities, the interrupt binding, taking the
