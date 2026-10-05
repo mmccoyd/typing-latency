@@ -19,6 +19,11 @@ void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(static_cast<uint32_t>(press_ack_delay_us.count()));
   out.println(",");
 
+  out.print(
+      R"(    "hid_press_ack_frame":           )");  // up to four digits
+  out.print(static_cast<uint32_t>(press_ack_frame));
+  out.println(",");
+
   out.print(R"(    "hid_release_que_from_press_us":  )");  // same
   out.print(static_cast<uint32_t>(release_delay_us.count()));
   out.println(",");

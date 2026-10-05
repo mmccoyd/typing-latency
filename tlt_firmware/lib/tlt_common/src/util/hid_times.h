@@ -29,6 +29,14 @@ struct HidTimes {
   ///
   /// Use: Board::Type(Key) should set.
   impl::Microseconds press_ack_delay_us{};
+  /// USB frame number of the press's host acknowledgment, 0 to 2,047.
+  ///
+  /// From the start-of-frame (SOF) packet that opened the ack's 1 ms frame.
+  /// Wraps every 2.048 s. The host side of the bus sees the same number,
+  /// so it links this press to a host-side log of the same report.
+  ///
+  /// Use: Board::Type(Key) should set.
+  uint16_t press_ack_frame{};
   /// Delay from queuing the key press till release queuing.
   ///
   /// Use: Board::Type(Key) should set.

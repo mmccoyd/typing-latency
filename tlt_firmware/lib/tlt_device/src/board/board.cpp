@@ -8,7 +8,7 @@
 #include <ArduinoLog.h>
 #include <class/hid/hid.h>
 #include <hardware/irq.h>          // shared USBCTRL_IRQ handler for ack stamps
-#include <hardware/structs/usb.h>  // usb_hw->buf_status
+#include <hardware/structs/usb.h>  // usb_hw->buf_status, usb_hw->sof_rd
 #include <hardware/timer.h>        // timer_hw->timerawl
 #include <pico/time.h>  // time_us_64, sleep_us: 64-bit-native clock and delay
 
@@ -49,11 +49,24 @@ volatile bool tinyusb_report_ack{false};
 /// Used by Type(Key), as the fallback if the IRQ didn't stamp an ack.
 volatile unsigned long tinyusb_report_ack_time_us{0};
 
+/// Callback USB frame number of the report ack, if tinyusb_report_ack is set.
+/// Taken in tud_task() context, so it can be a frame past the ack's own.
+/// Used by Type(Key), as the fallback if the IRQ didn't read the frame.
+volatile uint16_t tinyusb_report_ack_frame{0};
+
 /// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup()
 uint32_t hid_in_mask{0};  // unchanged after set
 
 /// Timer low word when the host ACKed a HID report, stamped in USBCTRL_IRQ.
 volatile uint32_t hid_ack_stamp_us{0};
+
+/// USB frame number when the host ACKed a HID report, stamped in USBCTRL_IRQ.
+/// It's the number from the last start-of-frame (SOF) packet received.
+volatile uint16_t hid_ack_frame{0};
+
+/// Whether the ISR read hid_ack_frame for the latest stamped ack.
+/// False when it left the frame number to the callback, see StampHidAck.
+volatile bool hid_ack_frame_read{false};
 
 /// Count of stamped HID acks, to tell if our ISR timestamped the ack
 volatile uint32_t hid_ack_count{0};
@@ -69,6 +82,19 @@ void __not_in_flash_func(StampHidAck)() {
   if (usb_hw->buf_status & hid_in_mask) {
     // One 32-bit register read, cheaper than time_us_64()'s hi/lo loop.
     hid_ack_stamp_us = timer_hw->timerawl;
+    // The ack lands within the 1 ms frame its SOF opened, so the last SOF
+    // number the controller latched is the ack's frame.
+    //
+    // Reading SOF_RD clears the SOF interrupt, which TinyUSB's handler needs
+    // for its RP2040-E15 bulk IN workaround. So skip the read when that
+    // interrupt is enabled and still pending, and let the callback's read,
+    // after TinyUSB has handled the SOF, supply the frame.
+    // TinyUSB enables it only while a bulk IN transfer is active, so the
+    // skip likely happens only if a CDC send is still active when this runs.
+    hid_ack_frame_read = !(usb_hw->ints & USB_INTS_DEV_SOF_BITS);
+    if (hid_ack_frame_read) {
+      hid_ack_frame = static_cast<uint16_t>(usb_hw->sof_rd & USB_SOF_RD_BITS);
+    }
     hid_ack_count++;
   }
 }
@@ -109,6 +135,8 @@ extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
 void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
   tinyusb_report_ack_time_us = micros();
+  tinyusb_report_ack_frame =
+      static_cast<uint16_t>(usb_hw->sof_rd & USB_SOF_RD_BITS);
   tinyusb_report_ack = true;
 }
 }
@@ -190,6 +218,18 @@ impl::Microseconds AckDelayFromPress(uint32_t acks_before,
     ack_us = static_cast<uint32_t>(tinyusb_report_ack_time_us);
   }
   return impl::Microseconds(ack_us - press_us_low);
+}
+
+/// USB frame number of the latest ack, ideally the USB IRQ stamp.
+///
+/// Falls back to the callback's frame if the IRQ didn't stamp this ack,
+/// or stamped it but left the frame unread.
+/// AckDelayFromPress logs the first case, so this one stays quiet.
+uint16_t AckFrame(uint32_t acks_before) {
+  if (hid_ack_count == acks_before || !hid_ack_frame_read) {
+    return tinyusb_report_ack_frame;
+  }
+  return hid_ack_frame;
 }
 
 /// Press and release key for char, waiting for ack of each.
@@ -328,6 +368,7 @@ HidTimes BoardArduino::Type(const Key& key) {
     TinyUSBDevice.task();
   }
   times.press_ack_delay_us = AckDelayFromPress(press_acks_before, press_us_low);
+  times.press_ack_frame = AckFrame(press_acks_before);
   tinyusb_report_ack = false;
 
   // Release
