@@ -56,6 +56,12 @@
                     "minimum": 0,
                     "description": "Time from press-queue to press-ack, in microseconds."
                 },
+                "hid_press_ack_frame": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2047,
+                    "description": "USB frame number of the press-ack, from the start-of-frame (SOF) packet that opened the ack's 1 ms frame. The bus carries it as 11 bits, so it wraps every 2.048 seconds. The USB host sees the same number for the same frame, which links this transition to a host-side log of the same HID report. Optional: captures from firmware before 0.1.0-alpha.10 don't carry it."
+                },
                 "hid_release_que_from_press_us": {
                     "type": "integer",
                     "minimum": 0,
