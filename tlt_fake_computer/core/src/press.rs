@@ -34,7 +34,15 @@ impl Key {
     /// The `Key` the LED shows at rest: `Backspace`, the spec's `BLANK`.
     ///
     /// The held word starts here at boot, and a detach writes it back.
-    pub const RESTING: Key = Key::Backspace;
+    pub const RESTING: Self = Self::Backspace;
+
+    /// The key's name in the log: `hash` or `backspace`, the `key=` field.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Hash => "hash",
+            Self::Backspace => "backspace",
+        }
+    }
 
     /// Whether this `Key` lights the LED on the given background.
     ///
