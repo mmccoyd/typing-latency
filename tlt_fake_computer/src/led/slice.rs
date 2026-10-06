@@ -5,9 +5,11 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-// Declared ahead of the units that use them; drop once Wrap, Arrival,
-// and the boot check land.
-#![expect(dead_code)]
+// Declared ahead of the units that use them.
+#![expect(
+    dead_code,
+    reason = "LedPath::start constructs it; Wrap, Arrival, and the boot check use it"
+)]
 
 use embassy_rp::Peri;
 use embassy_rp::gpio::Pin;
@@ -43,8 +45,8 @@ pub const DIVIDER: u8 = 150;
 
 /// The slice TOP: the interval minus one, so one wrap per refresh interval.
 ///
-/// The parameter's range check keeps it in 16 bits.
-pub const TOP: u16 = (params::LED_REFRESH_INTERVAL.us() - 1) as u16;
+/// The parameter and the register share a width.
+pub const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 
 /// The compare word that lights the LED, or doesn't.
 ///
@@ -71,6 +73,10 @@ pub struct LedSlice {
 
 impl LedSlice {
     /// Configures both slices and starts them together.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "the body moves them into the drivers, phase 1"
+    )]
     pub fn new(
         led_slice: Peri<'static, PWM_SLICE7>,
         twin_slice: Peri<'static, PWM_SLICE4>,
@@ -101,6 +107,10 @@ impl LedSlice {
     /// Whether the compare register holds this key's level: Next's plan.
     ///
     /// The boot check polls it to time the copy gap.
+    #[expect(
+        clippy::unused_self,
+        reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
+    )]
     pub fn next_is(&self, key: Key) -> bool {
         pac::PWM.ch(LED_SLICE).cc().read().0 == cc_word(key.lights_led())
     }
@@ -108,6 +118,10 @@ impl LedSlice {
     /// Whether the LED pin is high: the pad read back.
     ///
     /// Through the GPIO input register, for `debug_press`.
+    #[expect(
+        clippy::unused_self,
+        reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
+    )]
     pub fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
@@ -118,6 +132,10 @@ impl LedSlice {
     /// which the copy repeats at After and every tick past it.
     /// The detach path, so a press in flight when the tester leaves can't
     /// leave the LED lit.
+    #[expect(
+        clippy::unused_self,
+        reason = "the &self is proof the slices run; the write goes by number, as the handler side does"
+    )]
     pub fn rest(&self) {
         write_from_next(Key::RESTING);
     }

@@ -8,7 +8,7 @@
 // SPDX-License-Identifier: MIT
 
 // Declared ahead of the init call that runs it.
-#![expect(dead_code)]
+#![expect(dead_code, reason = "LedPath::start runs it")]
 
 use super::slice::LedSlice;
 use super::wrap::Wrap;

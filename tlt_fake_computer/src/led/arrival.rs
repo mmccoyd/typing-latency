@@ -9,7 +9,7 @@
 // SPDX-License-Identifier: MIT
 
 // Declared ahead of the handler that calls them.
-#![expect(dead_code)]
+#![expect(dead_code, reason = "the USB handler calls on_report in phase 4")]
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
@@ -23,8 +23,8 @@ use super::{KEYPRESSES, WRAP_STAMP, slice};
 
 /// The planner, with the build's interval and delay.
 const PLANNER: Planner = Planner::new(
-    params::LED_REFRESH_INTERVAL.us(),
-    params::INPUT_PROCESSING_DELAY.us(),
+    params::LED_REFRESH_INTERVAL.us() as u32,
+    params::INPUT_PROCESSING_DELAY.us() as u32,
 );
 
 /// The prior key: the key in the last HID report, for telling a new press.

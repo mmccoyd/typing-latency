@@ -12,7 +12,6 @@
 /// Time between LED refresh ticks, from `LED_REFRESH_INTERVAL_US`.
 ///
 /// Range: 2 ms (500 Hz) to 20 ms (50 Hz).
-/// The upper bound also keeps the PWM slice's TOP in 16 bits.
 pub const LED_REFRESH_INTERVAL: BoundedUs<2_000, 20_000> = BoundedUs::new(
     env!("LED_REFRESH_INTERVAL_US"),
     "LED_REFRESH_INTERVAL_US must be 2000 to 20000",
@@ -29,30 +28,31 @@ pub const INPUT_PROCESSING_DELAY: BoundedUs<1_000, { LED_REFRESH_INTERVAL.us() }
 );
 
 /// A build parameter in microseconds, range-checked against `MIN..=MAX` when built.
+///
+/// A `u16`: 65 ms covers any interval or delay, and the PWM slice's TOP,
+/// the interval less one, is a 16-bit register.
 #[derive(Clone, Copy, Debug)]
-pub struct BoundedUs<const MIN: u32, const MAX: u32>(u32);
+pub struct BoundedUs<const MIN: u16, const MAX: u16>(u16);
 
-impl<const MIN: u32, const MAX: u32> BoundedUs<MIN, MAX> {
+impl<const MIN: u16, const MAX: u16> BoundedUs<MIN, MAX> {
     /// The smallest allowed value.
-    pub const MIN_US: u32 = MIN;
+    pub const MIN_US: u16 = MIN;
 
     /// The largest allowed value.
-    pub const MAX_US: u32 = MAX;
+    pub const MAX_US: u16 = MAX;
 
     /// Parses a parameter and checks it against the type's range.
     ///
     /// Out of range fails the build with `out_of_range`,
     /// since a const panic can't format the bounds in.
     const fn new(raw: &str, out_of_range: &str) -> Self {
-        let us = parse_u32(raw);
-        if us < MIN || us > MAX {
-            panic!("{}", out_of_range)
-        }
+        let us = parse_u16(raw);
+        assert!((MIN <= us && us <= MAX), "{}", out_of_range);
         Self(us)
     }
 
     /// The configured value.
-    pub const fn us(self) -> u32 {
+    pub const fn us(self) -> u16 {
         self.0
     }
 }
@@ -85,13 +85,13 @@ impl Background {
 
 // Private utilities for compile-time parsing
 
-/// Number parser: decimal digits to a `u32`.
+/// Number parser: decimal digits to a `u16`.
 ///
 /// A `_` is allowed as a separator. Anything else, or an empty string, fails
 /// the build.
-const fn parse_u32(s: &str) -> u32 {
+const fn parse_u16(s: &str) -> u16 {
     let bytes = s.as_bytes();
-    let mut value: u32 = 0;
+    let mut value: u16 = 0;
     let mut digits = 0;
     let mut i = 0;
     while i < bytes.len() {
@@ -103,10 +103,10 @@ const fn parse_u32(s: &str) -> u32 {
         assert!(c.is_ascii_digit(), "build parameter has a non-digit");
         value = value
             .checked_mul(10)
-            .expect("build parameter overflows u32");
+            .expect("build parameter overflows u16");
         value = value
-            .checked_add((c - b'0') as u32)
-            .expect("build parameter overflows u32");
+            .checked_add((c - b'0') as u16)
+            .expect("build parameter overflows u16");
         digits += 1;
     }
     assert!(digits > 0, "build parameter has no digits");
@@ -148,9 +148,9 @@ mod tests {
 
     #[test]
     fn parses_plain_and_separated_decimals() {
-        assert_eq!(parse_u32("10000"), 10_000);
-        assert_eq!(parse_u32("10_000"), 10_000);
-        assert_eq!(parse_u32("0"), 0);
+        assert_eq!(parse_u16("10000"), 10_000);
+        assert_eq!(parse_u16("10_000"), 10_000);
+        assert_eq!(parse_u16("0"), 0);
     }
 
     #[test]
@@ -161,26 +161,26 @@ mod tests {
     }
 
     #[test]
-    fn parses_up_to_the_u32_limit() {
-        assert_eq!(parse_u32("4294967295"), u32::MAX);
+    fn parses_up_to_the_u16_limit() {
+        assert_eq!(parse_u16("65535"), u16::MAX);
     }
 
     #[test]
     #[should_panic(expected = "overflows")]
-    fn rejects_one_past_the_u32_limit() {
-        parse_u32("4294967296");
+    fn rejects_one_past_the_u16_limit() {
+        parse_u16("65536");
     }
 
     #[test]
     #[should_panic(expected = "non-digit")]
     fn rejects_a_non_digit() {
-        parse_u32("10ms");
+        parse_u16("10ms");
     }
 
     #[test]
     #[should_panic(expected = "no digits")]
     fn rejects_an_empty_value() {
-        parse_u32("");
+        parse_u16("");
     }
 
     #[test]

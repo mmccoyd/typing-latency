@@ -49,10 +49,8 @@ impl Key {
     /// On a dark background `Hash` lights the LED, on a light one `Backspace` does.
     pub const fn lights_led_on(self, background: Background) -> bool {
         match (background, self) {
-            (Background::Dark, Self::Backspace) => false,
-            (Background::Dark, Self::Hash) => true,
-            (Background::Light, Self::Backspace) => true,
-            (Background::Light, Self::Hash) => false,
+            (Background::Dark, Self::Hash) | (Background::Light, Self::Backspace) => true,
+            (Background::Dark, Self::Backspace) | (Background::Light, Self::Hash) => false,
         }
     }
 

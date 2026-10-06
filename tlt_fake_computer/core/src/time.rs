@@ -60,7 +60,7 @@ impl Micros32 {
     ///
     /// When they're more than `Micros32::MAX_SPAN_US` apart either way.
     pub const fn at_or_before(self, other: Self) -> bool {
-        let ahead = other.0.wrapping_sub(self.0) as i32;
+        let ahead = other.0.wrapping_sub(self.0).cast_signed();
         assert!(
             ahead.unsigned_abs() <= Self::MAX_SPAN_US,
             "times more than a minute apart"
@@ -78,6 +78,7 @@ impl Micros32 {
     /// Otherwise, which includes a stamp later than now,
     /// and a stamp that implies a rollover before the clock started.
     pub const fn widen(self, now_us: u64) -> u64 {
+        #[expect(clippy::cast_possible_truncation, reason = "the low word is the point")]
         let now_low = now_us as u32;
         let behind = now_low.wrapping_sub(self.0);
         assert!(

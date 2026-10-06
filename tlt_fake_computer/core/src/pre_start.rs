@@ -19,7 +19,10 @@ pub const MAX_LINE: usize = 128;
 ///
 /// It may need a skipping field as well.
 #[derive(Debug)]
-#[expect(dead_code)] // fields are read once `feed` has a body
+#[expect(
+    dead_code,
+    reason = "feed reads the fields once it has a body, phase 3"
+)]
 pub struct Scanner {
     /// The current line's bytes so far, kept across packet boundaries.
     line: Vec<u8, MAX_LINE>,

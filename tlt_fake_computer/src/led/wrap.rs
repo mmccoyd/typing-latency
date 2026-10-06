@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: MIT
 
 // Declared ahead of the setup that uses them.
-#![expect(dead_code)]
+#![expect(dead_code, reason = "LedPath::start calls Wrap::new")]
 
 use core::sync::atomic::{AtomicU32, Ordering};
 

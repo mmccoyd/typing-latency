@@ -56,6 +56,10 @@ async fn main(spawner: Spawner) {
 
     // Take the LED path's peripherals before anything else can.
     // `LedPath::start` runs them, once its constructors have bodies.
+    #[expect(
+        clippy::no_effect_underscore_binding,
+        reason = "holds the peripherals until main calls start"
+    )]
     let _led_path = led::LedPath {
         led_slice: p.PWM_SLICE7,
         twin_slice: p.PWM_SLICE4,

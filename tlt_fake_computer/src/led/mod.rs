@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: MIT
 
 pub mod arrival;
+#[cfg(debug_assertions)]
 pub mod boot_check;
 pub mod scribe;
 pub mod slice;
@@ -29,7 +30,10 @@ use wrap::Wrap;
 /// The wrap stamp, Now's tick time: `TIMERAWL` at the latest wrap.
 ///
 /// Written by Wrap's stamp channel, read by Arrival and Scribe.
-#[expect(dead_code)]
+#[expect(
+    dead_code,
+    reason = "Wrap::new takes its address; Arrival and Scribe read it in phase 4"
+)]
 pub static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
 
 /// The held word, After's plan.
@@ -37,7 +41,10 @@ pub static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
 /// The compare word Wrap's copy channel moves into the register at each wrap.
 /// Written by Arrival and the detach path; a stale value repeats Now's level.
 /// Starts at rest, `BLANK`, as a detach leaves it.
-#[expect(dead_code)]
+#[expect(
+    dead_code,
+    reason = "Wrap::new takes its address; Arrival stores through LedSlice in phase 4"
+)]
 pub static HELD_WORD: wrap::HeldWord = wrap::HeldWord::new();
 
 /// The Keypress channel: one Keypress per send by Arrival, with its USB report
@@ -54,7 +61,10 @@ pub const KEYPRESS_DEPTH: usize = 8;
 /// The LED path's peripherals: taken at boot so nothing else can.
 ///
 /// `start` consumes them.
-#[expect(dead_code)] // consumed once `main` calls `start`
+#[expect(
+    dead_code,
+    reason = "main calls start once the constructors have bodies"
+)]
 pub struct LedPath {
     /// The LED slice: its channel B drives the LED pin.
     pub led_slice: Peri<'static, PWM_SLICE7>,
@@ -74,7 +84,10 @@ impl LedPath {
     /// Each step takes the one before it, so they can't run out of order.
     /// The caller keeps both for the life of the program: dropping the slices
     /// stops them.
-    #[expect(dead_code)] // called from `main` once the constructors have bodies
+    #[expect(
+        dead_code,
+        reason = "main calls start once the constructors have bodies"
+    )]
     pub fn start(self) -> (LedSlice, Wrap) {
         let slices = LedSlice::new(self.led_slice, self.twin_slice, self.led_pin);
         let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
@@ -90,7 +103,10 @@ impl LedPath {
 /// The time now: `TIMERAWL`, the timer's low word.
 ///
 /// It has no side effect, and is also the arrival stamp's source.
-#[expect(dead_code)]
+#[expect(
+    dead_code,
+    reason = "Arrival's stamp and Scribe's just_past call it in phase 4"
+)]
 pub fn now() -> Micros32 {
     Micros32::new(pac::TIMER0.timerawl().read())
 }
