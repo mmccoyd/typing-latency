@@ -49,12 +49,10 @@ Each row uses one of four:
   - [Arrival]{.hid}.<br>
     [Scribe]{.scribe}
   - Atomic, single writer, by DMA
-  - The timer value at the prior wrap.<br>
-    [Arrival]{.hid} takes the Next tick from it,
-    and compares it with the planned tick before a write,
-    to catch a late press.<br>
-    [Scribe]{.scribe} logs it in `debug_press`,
-    the tick-sync check.
+  - Now's tick time.<br>
+    The timer value at the latest wrap.<br>
+    Valid once the slice counter is past 0;
+    at 0 the stamp channel may not have landed.
 * - Compare register<br>
     (Next)
   - [Arrival]{.hid}.<br>
@@ -63,7 +61,7 @@ Each row uses one of four:
     Driver at init
   - The slice, at each wrap
   - Hardware register, one word, last write wins
-  - The Next tick's plan.
+  - The Next tick's plan.<br>
     Double-buffered, so a write lands at the next wrap and only then.
     After init, only [Arrival]{.hid}, [Wrap]{.led}, and the detach path
     write it, and thread-mode code never calls `set_config` again.
@@ -73,7 +71,7 @@ Each row uses one of four:
     Host bus task on detach
   - [Wrap]{.led}
   - Atomic
-  - The After tick's plan.
+  - The After tick's plan.<br>
     Every press writes it, and a press for the Next tick writes the
     register as well, so a stale value always means "repeat Now's
     level" and never makes a spurious edge.
@@ -81,19 +79,18 @@ Each row uses one of four:
   - The slice; init writes it once
   - [Arrival]{.hid}
   - Hardware register
-  - Microseconds into the current period,
-    used only for timing around a wrap, not for the plan.
-    Read twice in [Arrival]{.hid}, before and after deciding,
-    and a smaller second read means a wrap landed during [Arrival]{.hid}.
+  - Microseconds into the current period.<br>
+    Not part of the plan.<br>
+    A smaller read than an earlier one means a wrap landed between.
     A 0 means [Wrap]{.led} may not have landed yet,
-    so [Arrival]{.hid} spins until it reads 1.
+    so the stamp and register may still describe the old ticks.
 * - LED pin level
   - The slice
-  - [Scribe]{.scribe}, in a debug build
+  - In debug: [Scribe]{.scribe}
   - Hardware register, read only
-  - The pad's level through the GPIO input register,
-    which reads true while the slice drives the pin.
-    Read after the tick for `debug_press`.
+  - The pad's level,
+    true while the slice drives the pin high.<br>
+    Debug readable by enabling the pad's input.
 * - Keypress channel
   - [Arrival]{.hid}
   - [Scribe]{.scribe}
@@ -140,11 +137,9 @@ Each row uses one of four:
     The driver's handler
   - Hardware register, `SOF_RD`
   - The 11-bit number of the latest start-of-frame,
-    read at each report's arrival and logged in `press`.
-    It matches the tester's `hid_press_ack_frame`.
-    The driver's handler doesn't depend on this register on the
-    RP2350, where a hardware bit stops a pipe that keeps getting NAKs,
-    so [Arrival]{.hid}'s read costs it nothing.
+    the same number the tester logs as `hid_press_ack_frame`.<br>
+    Reading it has no side effect on the RP2350,
+    since the driver's handler doesn't depend on this register.
 * - CDC IN endpoint buffer
   - The USB controller
   - [Forwarder]{.cdc}, through the class driver

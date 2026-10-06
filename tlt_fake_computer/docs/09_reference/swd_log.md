@@ -36,7 +36,7 @@ From HID:
     and the current time:<br>
     `event=late_press key=hash arrival_us=377000 tick_us=390000 fake_us=392000`.
 -   `debug_press`, at `debug` level,
-    so only in a build with `DEFMT_LOG=debug`:
+    so only with the [log filter](build_parameters.md) admitting it:
     the key, its tick time, the wrap stamp read after the tick,
     and the LED pin's level then:<br>
     `event=debug_press key=hash tick_us=350000 wrap_us=350000 pin=high`.<br>
@@ -56,7 +56,8 @@ Fake's status:
     -   `sys_boot`: `event=sys_boot version=0.1.0-alpha.1`.
     -   `sys_config`:<br>
         `event=sys_config delay_us=6000 interval_us=10000 background=dark baud=115200`.
-    -   `sys_check`, at `debug` level:
+    -   `sys_check`, at `debug` level and only in a debug build,
+        since the check itself is compiled out of a release build:
         the boot check of the LED path's hardware,
         the wrap stamp's step, the cycles from a wrap to the copy,
         and the counter when a mid-period write reached the pin:<br>

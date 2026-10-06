@@ -40,15 +40,15 @@ and shows some status updates on an RGB LED.
     -   May drop pending LED updates or let them complete.
 -   Normal fake boot may involve attach, detach,
     and reattach as the tester comes up.
--   The on-board LED shows errors within the current USB attach,
+-   The status LED shows errors within the current USB attach,
     and the log shows the state history.
 
 ## Status LED
 
-The on-board LED is always referred to as the "on-board LED,"
-to save bare "LED" for the HID-driven external LED.
+The status LED is always referred to as the "status LED,"
+to save bare "LED" for the HID-driven "display screen" LED.
 
-In priority order, the on-board LED shows:
+In priority order, the status LED shows:
 
 -   Red: `0xFF0000`, severely degraded,
     set in [HID to LED reference](hid.md).
@@ -58,4 +58,4 @@ In priority order, the on-board LED shows:
     set at boot, above.
 -   Off: `0x000000`, the normal state.
 
-The on-board LED doesn't mirror the HID-driven LED's brightness.
+The status LED doesn't mirror the HID-driven LED's brightness.

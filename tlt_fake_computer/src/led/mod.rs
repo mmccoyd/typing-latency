@@ -54,8 +54,9 @@ static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> = 
 
 /// The channel's depth.
 ///
-/// Reports arrive at most once a millisecond and Scribe drains each within a
-/// refresh interval, so a few slots is plenty.
+/// Reports arrive at most once per polling interval, a millisecond,
+/// and Scribe should normally drain the channel within a few polling intervals
+/// so a few slots is plenty.
 const KEYPRESS_DEPTH: usize = 8;
 
 /// The LED path's peripherals: taken at boot so nothing else can.

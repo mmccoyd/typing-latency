@@ -44,8 +44,9 @@ add `--workspace` to include the core crate.
 
 The dev profile builds at `opt-level = 1`,
 as the unoptimized async binary is slow enough to distort timing.
-`DEFMT_LOG=debug` in the environment raises the log level
-from the `info` default in `.cargo/config.toml`.
+`DEFMT_LOG=info,tlt_fake_computer=debug` in the environment raises
+the fake's log level from the `info` default in `.cargo/config.toml`;
+see [Log filter](../09_reference/build_parameters.md#log-filter).
 
 ### Host
 

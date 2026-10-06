@@ -121,7 +121,7 @@ Embassy or a register.
   - `defmt-rtt`, linked from `main`.
 * - Status RGB LED
   - `usb::lifecycle`
-  - `struct Onboard`, the NeoPixel breakout on GP16,
+  - `struct StatusLed`, the NeoPixel breakout on GP16,
     through a PIO state machine and a DMA channel.
 * - Boot check
   - `led::boot_check`
@@ -161,12 +161,12 @@ Embassy or a register.
   - `LedSlice::pin_is_high()`.
 * - Keypress channel
   - `led::KEYPRESSES`
-  - `Channel<CriticalSectionRawMutex, Keypress, 8>`.
+  - `Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH>`.
 * - Prior key
   - `led::arrival`
   - `arrival::PriorKey`, private to the handler, with `new_press(now)`
     its only access.
-    Tentative: an `AtomicU8` inside, so it needs no critical section.
+    `AtomicU8` inside, so it needs no critical section.
 * - `BUFF_STATUS` HID bit
   - `led::arrival`
   - `fn pending_report()`, which checks the bit before the read below;
@@ -177,7 +177,7 @@ Embassy or a register.
     or `None` when the bit is clear.
 * - USB frame number
   - `led::arrival`
-  - To be written: a read of `SOF_RD` in `on_report`,
+  - `on_report` reads `SOF_RD`,
     carried in `Keypress`.
 * - CDC IN endpoint buffer
   - `usb::cdc`

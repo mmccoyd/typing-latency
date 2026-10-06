@@ -45,26 +45,33 @@ the timed path goes in.
         so `cargo check` confirms each mechanism on
         [Shared data](../10_internals/rust_shared_data.md)
         against Embassy's real types before any handler body is written.
-    -   Declarations done 2026-10-02.
-        `core` holds the parameters, parsed and range-checked at
-        compile time, and the `Key` and `Keypress` types.
-        The firmware holds the two statics, the `Keypress` channel, the
-        two-handler USB binding with an empty Arrival, the priorities,
-        and a receive-only Scribe.
-        Its `hw.rs` holds the slice, pin, DMA channel, and HID slot
-        constants, with one PAC accessor per hardware row.
-        `cargo check`, `clippy`, and a release link all pass.
-        One API drift found: the pinned executor's `spawn` takes a
-        token, and `must_spawn` is gone.
-    -   Then the decision function in native tests,
-        the LED slice and its twin with their counters aligned to the
-        clock and started together,
-        Wrap's DMA channels,
-        and the debug-build boot check,
-        whose `sys_check` confirms the hardware facts the design builds on:
-        the wrap DREQs and the twin's alignment, the copy and its gap,
-        and double buffering.
-        Proves the tick with no probe and retires the datasheet
+    -   Declarations done, as of 2026-10-05.
+        Every type, static, and register accessor on
+        [Code layout](../10_internals/code_layout.md) exists,
+        with `todo!()` where a body is due:
+        -   `core`: the parameters, `Key`, `Keypress`, `UsbReport`,
+            `Micros32`, `Plan`, `Planner`, the new-press rule,
+            `Scribe` with its three calls, and the `pre_start` `Scanner`.
+        -   `led`: `LedPath` taking the peripherals, `LedSlice` owning
+            both slices, `Wrap` owning both DMA channels, the `Arrival`
+            handler with `on_report` unwired, the receive-only Scribe
+            task with `log_presses` unwired, and the empty boot check.
+        -   `main`: the two-handler USB binding, the priorities, and the
+            `sys_boot` and `sys_config` lines.
+        -   The build targets the RP2350 only, since 2026-10-05.
+        -   Clippy is clean on the board target and the host tests,
+            and a release build links.
+    -   Still to do, in order:
+        -   `Planner::plan` in `core`: docstring example, tests, body.
+        -   `LedSlice::new`: both slices configured, counters aligned to
+            the clock, enabled in one `EN` write, and the LED pad's
+            input enabled for the read-back.
+        -   `Wrap::new`: both channels armed on their wrap DREQs.
+        -   `LedPath::start` wired into `main`.
+        -   The debug-build boot check, whose `sys_check` confirms the
+            hardware facts the design builds on: the wrap DREQs and the
+            twin's alignment, the copy and its gap, and double buffering.
+    -   Proves the tick with no probe and retires the datasheet
         dependencies.
 2.  **Host enumeration.**
     Attach the tester, enumerate, count enumerations on a cold tester

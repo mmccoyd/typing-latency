@@ -81,14 +81,14 @@ The timer below runs only while the tester is attached.
         -   Logs a `hid_connect` message.
     -   Otherwise, if either request stalls:
         -   Stops the timer.
-        -   Sets the on-board LED to red.
+        -   Sets the status LED to red.
         -   Logs a `hid_refused` message.
 -   Timeout, if the timer expires before open:
-    -   Sets the on-board LED to red.
+    -   Sets the status LED to red.
     -   Logs a `hid_none` message.
 -   Detach:
     -   Stops the timer.
-    -   Clears red from the on-board LED.
+    -   Clears red from the status LED.
     -   Logs a `hid_loss` message, if the interface had opened.
     -   For the effect on the LED, see the [System reference](system.md).
 

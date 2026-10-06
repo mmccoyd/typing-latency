@@ -25,6 +25,24 @@ Keyboard-to-LED pipeline parameters:
     -   Whether `#` turns the LED on or off.
     -   Default `dark`: `#` turns the LED on.
 
+## Log filter
+
+`DEFMT_LOG` is `defmt`'s own variable, read by its macros at compile
+time rather than by the fake's parser,
+so a level below the filter compiles to nothing.
+Its default is `info`, beside the parameters in `[env]`.
+
+It takes per-crate filters, which matters here:
+a bare `debug` also turns on the USB host stack's debug output.
+To see the fake's `debug_press` lines alone:
+
+```bash
+DEFMT_LOG=info,tlt_fake_computer=debug
+```
+
+`sys_check` also needs a debug build;
+see [SWD logging](swd_log.md).
+
 ## System constants
 
 Code constants, not usually changed by users.
@@ -37,18 +55,18 @@ pub const BOOT_FLASH_MS: u64 = 500;
 
 // Connections
 
-/// Time, after attach, on-board LED goes red if HID doesn't open.
+/// Time, after attach, status LED goes red if HID doesn't open.
 pub const HID_CONNECT_TIMEOUT_MS: u64 = 8_000;
 
-/// Time, after attach, on-board LED goes blue if CDC doesn't open.
+/// Time, after attach, status LED goes blue if CDC doesn't open.
 pub const CDC_CONNECT_TIMEOUT_MS: u64 = 8_000;
 
 /// UART baud rate to the debug probe. 8N1 with no flow control.
 pub const UART_BAUD_RATE: u32 = 115_200;
 
-// Colors (for the on-board LED)
+// Colors (for the status LED)
 
-/// An RGB on-board LED color, one byte per channel.
+/// An RGB LED color, one byte per channel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rgb(pub u8, pub u8, pub u8);
 

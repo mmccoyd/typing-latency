@@ -279,8 +279,10 @@ Boot stands in for Arrival, feeding synthetic presses through the real
 decision function and write path,
 so the check covers the code against the hardware, not the hardware
 alone.
-The code stays in, gated on the log level,
-so any board can report them again.
+The code stays in, gated on the build profile, a debug build,
+so any board can report them again by reflashing.
+Its `sys_check` line is at `debug` level as well,
+so the log filter has to admit it.
 
 -   The two slices wrap together and each DREQ paces its channel,
     one transfer per wrap:

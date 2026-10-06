@@ -24,18 +24,18 @@ asserts DTR.
         -   Logs a `cdc_connect` message.
     -   Otherwise, if the request stalls:
         -   Stops the timer.
-        -   Sets the on-board LED to blue.
+        -   Sets the status LED to blue.
         -   Logs a `cdc_refused` message.
 -   Timeout, if the timer expires before open:
-    -   Sets the on-board LED to blue.
+    -   Sets the status LED to blue.
     -   Logs a `cdc_none` message.
 -   Error in reading:
     -   Drops the interface.
     -   Logs a `cdc_loss_error` message.
-    -   Sets the on-board LED to blue.
+    -   Sets the status LED to blue.
 -   Detach:
     -   Stops the timer.
-    -   Clears blue from the on-board LED.
+    -   Clears blue from the status LED.
     -   Logs a `cdc_loss` message, if the interface is open.
 
 Waiting with nothing attached isn't an error,
