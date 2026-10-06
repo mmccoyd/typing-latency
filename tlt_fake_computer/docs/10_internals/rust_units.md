@@ -105,7 +105,7 @@ and every critical section any of them takes masks the handlers above.
   - `embassy-time` after an attach
   - CrS: One per attach, queuing the timer, tens of cycles.<br>
     Log: One log frame on timeout.<br>
-    Sets the on-board LED red or blue if HID or CDC hasn't opened.<br>
+    Sets the status LED red or blue if HID or CDC hasn't opened.<br>
     Tentative: a task of its own or part of the host bus task.
 ```
 
@@ -190,7 +190,7 @@ Only the UART's DMA raises an interrupt, its transfer completing.
   - Log: each frame copies in with interrupts on.<br>
     A frame that doesn't fit a full buffer is dropped whole.<br>
     Handlers never log, short of a panic.
-* - On-board RGB LED
+* - Status RGB LED
   - The lifecycle timers and the host bus task
   - Shows the current connection state.
 ```

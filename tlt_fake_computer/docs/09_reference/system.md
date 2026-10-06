@@ -1,13 +1,13 @@
 # System
 
 The fake boots the board, establishes external connections,
-and shows some status updates on the on-board LED.
+and shows some status updates on an RGB LED.
 
 ## Booting
 
 1.  Starts the system clock at zero.
 1.  Sets the LED to `BLANK`.
-1.  Flashes the on-board LED green for half a second, without blocking,
+1.  Flashes the status LED green for half a second, without blocking,
     as a booting indicator.
 1.  Sets the SWD logging mode to drop,
     to not block processing if its buffer is full.
@@ -17,7 +17,7 @@ and shows some status updates on the on-board LED.
 ## Outputs
 
 -   LED: the external LED only shows what's been typed.
--   On-board LED: shows some board-status states.
+-   RGB status LED: shows some board-status states.
 -   UART: only sends the forwarded CDC messages, doesn't receive.
 -   SWD: only sends the fake's log messages, other than when flashing.
 
@@ -43,7 +43,7 @@ and shows some status updates on the on-board LED.
 -   The on-board LED shows errors within the current USB attach,
     and the log shows the state history.
 
-## On-board LED
+## Status LED
 
 The on-board LED is always referred to as the "on-board LED,"
 to save bare "LED" for the HID-driven external LED.

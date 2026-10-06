@@ -62,7 +62,7 @@ Embassy or a register.
         -   `hid.rs`: opening the HID interface with `KbdHandler`.
         -   `cdc.rs`: opening the CDC interface with `CdcAcmHost` and
             setting DTR.
-        -   `lifecycle.rs`: the connect timers and the on-board LED.
+        -   `lifecycle.rs`: the connect timers and the status LED.
             Tentative, pending phase 2's split decision.
     -   `forwarder.rs`: the `forwarder` task, CDC to UART by DMA.
 
@@ -119,7 +119,7 @@ Embassy or a register.
 * - RTT buffer
   - none
   - `defmt-rtt`, linked from `main`.
-* - On-board RGB LED
+* - Status RGB LED
   - `usb::lifecycle`
   - `struct Onboard`, the NeoPixel breakout on GP16,
     through a PIO state machine and a DMA channel.

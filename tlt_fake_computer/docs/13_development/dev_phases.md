@@ -68,7 +68,7 @@ the timed path goes in.
         dependencies.
 2.  **Host enumeration.**
     Attach the tester, enumerate, count enumerations on a cold tester
-    boot, survive detach and reattach, and show the on-board LED
+    boot, survive detach and reattach, and show the status LED
     states and lifecycle log lines.
     Settles the enumeration policy, whether `board_boot` can be
     expected, and whether the lifecycle timers are a task of their own

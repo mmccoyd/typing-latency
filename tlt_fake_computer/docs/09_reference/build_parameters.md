@@ -32,7 +32,7 @@ Code constants, not usually changed by users.
 ```rust
 // Boot
 
-/// How long the on-board LED shows green at power on.
+/// How long the status LED shows green at power on.
 pub const BOOT_FLASH_MS: u64 = 500;
 
 // Connections
@@ -52,9 +52,9 @@ pub const UART_BAUD_RATE: u32 = 115_200;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rgb(pub u8, pub u8, pub u8);
 
-// On-board LED colors, highest priority first.
-pub const ONBOARD_RED: Rgb = Rgb(0xFF, 0x00, 0x00); // No HID connection
-pub const ONBOARD_BLUE: Rgb = Rgb(0x00, 0x00, 0xFF); // No CDC connection
-pub const ONBOARD_GREEN: Rgb = Rgb(0x00, 0xFF, 0x00); // Booting
-pub const ONBOARD_OFF: Rgb = Rgb(0x00, 0x00, 0x00); // Normal
+// Status LED colors, highest priority first.
+pub const STATUS_RED: Rgb = Rgb(0xFF, 0x00, 0x00); // No HID connection
+pub const STATUS_BLUE: Rgb = Rgb(0x00, 0x00, 0xFF); // No CDC connection
+pub const STATUS_GREEN: Rgb = Rgb(0x00, 0xFF, 0x00); // Booting
+pub const STATUS_OFF: Rgb = Rgb(0x00, 0x00, 0x00); // Normal
 ```

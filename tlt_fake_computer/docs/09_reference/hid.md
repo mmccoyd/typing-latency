@@ -77,7 +77,7 @@ The timer below runs only while the tester is attached.
 -   Open attempt:
     -   If the interface accepts the boot protocol and idle rate:
         -   Stops the timer.
-        -   Clears red from the on-board LED.
+        -   Clears red from the status LED.
         -   Logs a `hid_connect` message.
     -   Otherwise, if either request stalls:
         -   Stops the timer.

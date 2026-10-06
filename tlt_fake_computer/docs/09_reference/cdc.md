@@ -20,7 +20,7 @@ asserts DTR.
 -   Open attempt:
     -   If the interface accepts DTR:
         -   Stops the timer.
-        -   Clears blue from the on-board LED.
+        -   Clears blue from the status LED.
         -   Logs a `cdc_connect` message.
     -   Otherwise, if the request stalls:
         -   Stops the timer.
