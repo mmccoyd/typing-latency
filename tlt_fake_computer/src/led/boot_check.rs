@@ -22,4 +22,4 @@ use super::wrap::Wrap;
     clippy::missing_const_for_fn,
     reason = "the body reads hardware, phase 1"
 )]
-pub fn run(_slices: &LedSlice, _wrap: &Wrap) {}
+pub(super) fn run(_slices: &LedSlice, _wrap: &Wrap) {}

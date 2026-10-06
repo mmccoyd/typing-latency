@@ -7,12 +7,12 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-pub mod arrival;
+pub(crate) mod arrival;
 #[cfg(debug_assertions)]
-pub mod boot_check;
-pub mod scribe;
-pub mod slice;
-pub mod wrap;
+mod boot_check;
+pub(crate) mod scribe;
+mod slice;
+mod wrap;
 
 use embassy_rp::Peri;
 use embassy_rp::pac;
@@ -34,7 +34,7 @@ use wrap::Wrap;
     dead_code,
     reason = "Wrap::new takes its address; Arrival and Scribe read it in phase 4"
 )]
-pub static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
+static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
 
 /// The held word, After's plan.
 ///
@@ -45,18 +45,18 @@ pub static WRAP_STAMP: wrap::WrapStamp = wrap::WrapStamp::new();
     dead_code,
     reason = "Wrap::new takes its address; Arrival stores through LedSlice in phase 4"
 )]
-pub static HELD_WORD: wrap::HeldWord = wrap::HeldWord::new();
+static HELD_WORD: wrap::HeldWord = wrap::HeldWord::new();
 
 /// The Keypress channel: one Keypress per send by Arrival, with its USB report
 ///
 /// Pushed by Arrival with `try_send` and awaited by Scribe.
-pub static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> = Channel::new();
+static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> = Channel::new();
 
 /// The channel's depth.
 ///
 /// Reports arrive at most once a millisecond and Scribe drains each within a
 /// refresh interval, so a few slots is plenty.
-pub const KEYPRESS_DEPTH: usize = 8;
+const KEYPRESS_DEPTH: usize = 8;
 
 /// The LED path's peripherals: taken at boot so nothing else can.
 ///
@@ -65,7 +65,7 @@ pub const KEYPRESS_DEPTH: usize = 8;
     dead_code,
     reason = "main calls start once the constructors have bodies"
 )]
-pub struct LedPath {
+pub(crate) struct LedPath {
     /// The LED slice: its channel B drives the LED pin.
     pub led_slice: Peri<'static, PWM_SLICE7>,
     /// The twin slice: wraps with the LED slice, to pace the stamp channel.
@@ -88,7 +88,7 @@ impl LedPath {
         dead_code,
         reason = "main calls start once the constructors have bodies"
     )]
-    pub fn start(self) -> (LedSlice, Wrap) {
+    pub(crate) fn start(self) -> (LedSlice, Wrap) {
         let slices = LedSlice::new(self.led_slice, self.twin_slice, self.led_pin);
         let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
 
@@ -107,6 +107,6 @@ impl LedPath {
     dead_code,
     reason = "Arrival's stamp and Scribe's just_past call it in phase 4"
 )]
-pub fn now() -> Micros32 {
+fn now() -> Micros32 {
     Micros32::new(pac::TIMER0.timerawl().read())
 }

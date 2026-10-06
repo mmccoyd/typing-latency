@@ -15,6 +15,8 @@ members = ["core"]
 # in CLAUDE.md. Thresholds are in clippy.toml.
 [workspace.lints.rust]
 missing_docs = "warn"
+# in the binary `pub` says nothing; `pub(crate)` and `pub(super)` say reach
+unreachable_pub = "warn"
 # a type decides `Copy` deliberately; a non-`Copy` one says why in an `expect`
 missing_copy_implementations = "warn"
 # a cast to the type it already has, and a `Trait::` path that's in scope

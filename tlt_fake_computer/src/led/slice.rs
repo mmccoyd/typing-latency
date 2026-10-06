@@ -41,12 +41,12 @@ const TWIN_SLICE: usize = 4;
 /// The slice divider: 150, for a 1 MHz count.
 ///
 /// From the RP2350's 150 MHz system clock.
-pub const DIVIDER: u8 = 150;
+pub(super) const DIVIDER: u8 = 150;
 
 /// The slice TOP: the interval minus one, so one wrap per refresh interval.
 ///
 /// The parameter and the register share a width.
-pub const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
+pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 
 /// The compare word that lights the LED, or doesn't.
 ///
@@ -63,7 +63,7 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
 /// Configured alike, counters aligned to the clock, enabled in one write.
 /// Thread-mode code reaches the slices through this struct's methods;
 /// Arrival, a handler with no `self`, uses the handler side below.
-pub struct LedSlice {
+pub(crate) struct LedSlice {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
     led: Pwm<'static>,
@@ -77,7 +77,7 @@ impl LedSlice {
         clippy::needless_pass_by_value,
         reason = "the body moves them into the drivers, phase 1"
     )]
-    pub fn new(
+    pub(super) fn new(
         led_slice: Peri<'static, PWM_SLICE7>,
         twin_slice: Peri<'static, PWM_SLICE4>,
         led_pin: Peri<'static, PIN_15>,
@@ -95,12 +95,12 @@ impl LedSlice {
     }
 
     /// The slice counter: microseconds into the current period.
-    pub fn counter(&self) -> u16 {
+    pub(super) fn counter(&self) -> u16 {
         self.led.counter()
     }
 
     /// The twin's counter: compared with the LED slice's by the boot check.
-    pub fn twin_counter(&self) -> u16 {
+    pub(super) fn twin_counter(&self) -> u16 {
         self.twin.counter()
     }
 
@@ -111,7 +111,7 @@ impl LedSlice {
         clippy::unused_self,
         reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
     )]
-    pub fn next_is(&self, key: Key) -> bool {
+    pub(super) fn next_is(&self, key: Key) -> bool {
         pac::PWM.ch(LED_SLICE).cc().read().0 == cc_word(key.lights_led())
     }
 
@@ -122,7 +122,7 @@ impl LedSlice {
         clippy::unused_self,
         reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
     )]
-    pub fn pin_is_high(&self) -> bool {
+    pub(super) fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
 
@@ -136,7 +136,7 @@ impl LedSlice {
         clippy::unused_self,
         reason = "the &self is proof the slices run; the write goes by number, as the handler side does"
     )]
-    pub fn rest(&self) {
+    pub(super) fn rest(&self) {
         write_from_next(Key::RESTING);
     }
 }

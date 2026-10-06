@@ -43,7 +43,7 @@ const HID_BUFF_STATUS_MASK: u32 = 0b11 << (HID_INT_EP * 2);
 ///
 /// Runs from RAM and never logs. Empty until phase 4, when it calls
 /// `on_report`.
-pub struct Arrival;
+pub(crate) struct Arrival;
 
 impl Handler<USBCTRL_IRQ> for Arrival {
     unsafe fn on_interrupt() {}

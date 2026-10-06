@@ -21,7 +21,7 @@ use super::slice::{self, LedSlice};
 /// The two channels, set up once.
 ///
 /// Fixed addresses, a full-range transfer count, and their interrupts off.
-pub struct Wrap {
+pub(crate) struct Wrap {
     /// The copy channel: the held word into the compare register,
     /// paced by the LED slice's wrap DREQ.
     copy: Channel<'static, Blocking>,
@@ -35,7 +35,7 @@ impl Wrap {
     ///
     /// Any two free channels do; each driver carries its own number.
     /// Takes the running slices as proof there are wraps to pace by.
-    pub fn new(
+    pub(super) fn new(
         _copy: Peri<'static, impl ChannelInstance>,
         _stamp: Peri<'static, impl ChannelInstance>,
         _slices: &LedSlice,
@@ -48,16 +48,16 @@ impl Wrap {
 ///
 /// One word, so the channel's write and a load are each atomic.
 /// Code can only `load` it; the address to write stays in this module.
-pub struct WrapStamp(AtomicU32);
+pub(super) struct WrapStamp(AtomicU32);
 
 impl WrapStamp {
     /// A stamp of zero, the timer's value at boot.
-    pub const fn new() -> Self {
+    pub(super) const fn new() -> Self {
         Self(AtomicU32::new(0))
     }
 
     /// The time of the latest wrap.
-    pub fn load(&self) -> Micros32 {
+    pub(super) fn load(&self) -> Micros32 {
         Micros32::new(self.0.load(Ordering::Relaxed))
     }
 
@@ -72,16 +72,16 @@ impl WrapStamp {
 /// Code can only `store` to it, and stores a `Key`, so it holds one of the
 /// two compare words and nothing else. The address to read stays in this
 /// module.
-pub struct HeldWord(AtomicU32);
+pub(super) struct HeldWord(AtomicU32);
 
 impl HeldWord {
     /// A held word at rest, `BLANK`, as a detach leaves it.
-    pub const fn new() -> Self {
+    pub(super) const fn new() -> Self {
         Self(AtomicU32::new(slice::cc_word(Key::RESTING.lights_led())))
     }
 
     /// Holds a key's level for the After tick.
-    pub fn store(&self, key: Key) {
+    pub(super) fn store(&self, key: Key) {
         self.0
             .store(slice::cc_word(key.lights_led()), Ordering::Relaxed);
     }
