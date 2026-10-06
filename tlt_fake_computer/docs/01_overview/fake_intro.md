@@ -71,8 +71,18 @@ The fake creates a latency that it can measure and report,
 with a *created latency* definition
 that's close to the tester's *observed latency*.
 But four different latencies exist between the tester and the fake.
-In the fake computer documents,
+In these fake computer documents,
 created and observed latency have the meanings below.
+They're first sketched visually, but not to scale,
+with their timestamps `¦` or hardware times `|`:
+
+```text
+Tester User:      ¦ press USB queue stamp ...                  ... photon stamp ¦
+
+Fake   Created:                     ¦ IN stamp ...       ... LED set stamp ¦
+Fake   Hardware:                  | USB IN ...              ...  photon out |
+Tester Observed:                    ¦ IN ack stamp ...         ... photon stamp ¦
+```
 
 Three latencies share roughly a common start time,
 so they're good candidates for checking the tester's accuracy.

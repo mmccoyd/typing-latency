@@ -2,14 +2,126 @@
 
 <!-- vale Google.Ordinal = NO -->
 
+This details how the tester's and fake's times relate,
+how the fake handles a keypress, and how analysis can work.
+For ease of reading, it uses perfect clocks:
+the USB start-of-frame (SOF) packets happen on the millisecond and
+the LED refresh happens on every multiple of 10 milliseconds.
+There's also no drift between the fake and tester clocks.
+
+## Time syncing
+
+The fake's output is a log of press-arrival to LED-setting for
+comparison to the tester's press-queue to change-seen JSON logs.
+This lays out how those times and events relate,
+separate from what they look like in the logs.
+
+### Narrowing to the `ab` transition
+
+Three things allow matching a fake press entry
+to a tester JSON `ab` document.
+
+Just before each test, the tester sends a
+`pre_start` document with its clock time,
+which the fake logs along with the fake's clock time.
+That creates a rough link between the clocks
+that's enough to match an SWD log line to the right JSON file,
+as tests take some time and aren't run immediately after each other.
+The timestamps aren't at the exact same wall time as
+the document takes two or three USB packets to send and has
+UART forwarding delay as well.
+
+Within a test, both the SWD and JSON files list
+the `ab` transitions in sequence over the 20 or so seconds
+of a test run.
+For the press of each `ab` transition,
+the USB frame ID is logged by the tester and the fake.
+Those USB frame IDs wrap every 2.048 seconds,
+but the above links and sparsity of presses should allow
+matching the logs.
+
+### Matching press to photon times
+
+The event both devices see is the USB start-of-frame (SOF)
+and the ack/arrival interrupt that soon follows.
+Both stamp in their own interrupt handler,
+within roughly 18 us,
+plus a tail if a critical section is running elsewhere.
+
+The fake plans its latency from that timestamp.
+Below, it says that the press is ready for the LED at
+6,000 from arrival,
+which is 6,002 us from when the tester timestamped the ack.
+
+At the next LED refresh, that change gets set on the LED pin,
+for a 10,981 created latency,
+or 10,983 from the tester's ack.
+
+An ideal tester and LED would see that and 
+report it as the observed latency of 10,983.
+The user latency would include the initial wait for the USB polling,
+here 600 us.
+
+As the tester truncates its latency reports to milliseconds,
+it would report 11 ms.
+
+```text
+Location & event   Tester      Fake     From ack   Note  (times in us)
+----------------   ------      ----     --------   ----------------------
+Test pre_start    200,000   300,000            -   Different events in reality
+
+---
+Tester ab document:
+  Press queued    238,417         -         -600   User latency starts
+  Frame ack       239,017         -            0   Ack stamp
+  Frame ID            339                      -   SOF, read at ack
+
+---
+Hardware:
+  SOF             239,000   339,000          -17   SOF each ms
+  Frame ID            339       339            -   Fake ms mod 2,048
+
+---
+Fake IN handler:
+  Frame arrival         -   339,019            2   Arrival stamp
+  Frame ID                      339            -   SOF, read at arrival
+
+Fake planning:
+  Change "ready"        -   345,019        6,002   Arrival + 6 ms, past 340,000
+
+Fake press log (SWD):
+  Arrival               -   339,019            2   Arrival stamp
+  LED set               -   350,000       10,983   Tick after next
+  Created latency            10,981            -   Arrival → LED set
+  Frame ID                      339            -   SOF, linking to ab message
+
+---
+Ideal tester and LED:
+  Ideal seen      250,000                 10,983   Brightness crosses B goal
+  Ideal observed   10,983                      -   Ack → seen
+  Ideal user lat.  11,583                      -   Ideal observed + 600
+
+Tester ab document:
+  User latency     11  ms                      -   Queued → seen, truncated to ms
+```
+
+With the above ideal tester,
+the observed latency differs from the created latency
+only by 2 us,
+the difference between the USB timestamps
+(ack versus arrival).
+The reported user latency is within a millisecond of
+the ideal user latency.
+Which is as close as the millisecond reporting allows.
+
+Determining results on the real tester is what the fake
+allows.
+
+## Operation sequence
+
 This is an example walkthrough of how
 the tester, the fake, the debug probe, and the real computer
 interact and how that provides the data needed for analysis.
-For ease of reading, it uses perfect clocks:
-HID polls happen on the millisecond and
-LED refresh happens on every multiple of 10 milliseconds.
-
-## Operation sequence
 
 This mirrors the layout of the user documentation's
 operation page.
@@ -197,7 +309,7 @@ and the delay until it changed the voltage going to the LED.
 This is the span of events the fake can accurately see and control.
 
 ```text
-event=press key=hash arrival_us=339000 tick_us=350000 latency_us=11000
+event=press key=hash arrival_us=339019 frame=339 tick_us=350000 latency_us=10981
 ```
 
 The latency tester
@@ -213,41 +325,43 @@ from the user latency.
 ```json
 {
     "type": "ab",
-    "hid_press_que_timestamp_us": 238400,
+    "hid_press_que_timestamp_us": 238417,
     "hid_press_ack_from_press_us": 600,
-    "latency_ms": 12
+    "hid_press_ack_frame": 339,
+    "latency_ms": 11
 }
 ```
 
 ```text
-observed latency = latency_ms × 1,000 - hid_press_ack_from_press_us
-                 = 12 × 1,000 - 600
-                 = 11,400
+lowest observed latency  = latency_ms × 1,000 - hid_press_ack_from_press_us
+                         = 11 × 1,000 - 600
+                         = 10,400
+highest observed latency = 11,399
 ```
 
 So if tester and fake both measure perfectly and timestamp instantly,
-the observed latency is within a millisecond of the created latency.
+the created latency is within the possible range for the observed latency.
 
 ```text
-observed latency is roughly created latency
+observed latency range include the created latency
 ```
 
 In the above example,
 the `pre_start` message says the test started at tester time
 200,000 and fake time 300,000.
-So the JSON `ab` message with press queue at 238,400
-occurred 38,400 us after the test start.
-And it got its ack 39,000 us after the test start.
+So the JSON `ab` message with press queue at 238,417
+occurred 38,417 us after the test start.
+And it got its ack 39,017 us after the test start.
 
 The SWD line, `event=press`, above
 is the fake's matching created latency line,
-with an arrival time 39,000 us after the test start,
+with an arrival time 39,019 us after the test start,
 on the fake's clock.
-The fake produced 11,000 us of created latency.
+The fake produced 10,981 us of created latency.
 
 From the CDC JSON, the conversion from tester user latency milliseconds
-to tester observed latency microseconds gives 11,400,
-which is within the expected millisecond of the created latency.
+to tester observed latency microseconds gives 10,400 to 11,399,
+which includes the created latency.
 
 ### Analysis context
 

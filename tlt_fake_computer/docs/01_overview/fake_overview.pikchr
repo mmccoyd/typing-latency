@@ -80,7 +80,7 @@ arrow dashed color clr_result from CdcPipe.s + (0.3, 0) \
 
 PressStruct: box \
     "  LED tick plan" mono ljust \
-    "arrival: 339,000" mono ljust \
+    "arrival: 339,019" mono ljust \
     "key: hash" mono ljust \
     "LED to: on" mono ljust \
     "tick:    350,000" mono ljust \
@@ -92,7 +92,7 @@ LedTo: arrow dashed from  PressStruct.n up until even with GPU.s
 "LED to" with .e at last + (0, 0.25)
 
 Latency: arrow dashed from GPU.s + (1.1, 0) down until even with PressStruct.n
-"latency" "11,000" with .w at Latency
+"latency" "10,981" with .w at Latency
 arrow dashed from (Latency.s.x, PressStruct.s.y) down 0.3
 arrow dashed from last.s down until even with Fake.s
 
@@ -210,9 +210,9 @@ GraphUtil: box width 0.9 height 0.4 rad 0.04 \
 TesterLog: box \
     "pre_start: 200,000 us" ljust \
     "" \
-    "ab press: 238,400 us" ljust \
+    "ab press: 238,417 us" ljust \
     "ab ack:           600 us" ljust \
-    "ab latency: 12 ms" ljust \
+    "ab latency: 11 ms" ljust \
     width 1.1 height 0.7 rad 0.04 \
     fill clr_software_fill \
     with .e at GraphUtil.w + (-0.2, 0)
@@ -245,7 +245,7 @@ arrow dashed color clr_result from (RealComputer.e.x, GraphUtil.y) \
 FakeLog: box \
     "event=test_pre_start tester_us=200000 fake_us=300000" ljust \
     "" \
-    "event=press key=hash arrival_us=339000 tick_us=350000 latency_us=11000" \
+    "event=press key=hash arrival_us=339019 tick_us=350000 latency_us=10981" \
     ljust \
     width 3.9 height 0.5 \
     rad 0.04 \
