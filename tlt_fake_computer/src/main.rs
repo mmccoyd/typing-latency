@@ -25,6 +25,11 @@ use {defmt_rtt as _, panic_probe as _};
 // Linked but unused until the host-enumeration phase
 use embassy_usb_host as _;
 
+/// Baud rate for the CDC data
+// TODO: the baud becomes a constant beside the UART setup,
+// when the forwarder lands in phase 3 in forwarder.rs.
+const UART_BAUD_RATE: u32 = 115_200;
+
 // Arrival runs first on the USB interrupt, then the driver's handler.
 // Irqs itself is handed to the driver in the host-enumeration phase.
 bind_interrupts!(
@@ -72,13 +77,11 @@ async fn main(spawner: Spawner) {
     spawner.spawn(unwrap!(led::scribe::scribe()));
 
     info!("event=sys_boot version={}", env!("CARGO_PKG_VERSION"));
-    // TODO: the baud becomes a constant beside the UART setup,
-    // when the forwarder lands in phase 3
     info!(
         "event=sys_config delay_us={} interval_us={} background={} baud={}",
         params::INPUT_PROCESSING_DELAY.us(),
         params::LED_REFRESH_INTERVAL.us(),
         params::LED_BACKGROUND.name(),
-        115_200_u32,
+        UART_BAUD_RATE,
     );
 }
