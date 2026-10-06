@@ -128,20 +128,37 @@ Stubs and phasing:
 -   An item waiting for its caller carries `#[expect(dead_code)]`
     with a reason naming what will use it, so it warns once it's used.
 
-In a `const fn`, a `while` loop over an index and a widening `as`
-are what the language allows; don't contort them for a lint.
+In a `const fn`, walk bytes with slice patterns, not an index;
+a widening `as` is what the language allows there, so don't contort
+one for a lint.
 
 Doc comments lead with "Name: what it does" on one line,
 then a blank `///` and the details.
 Every item has one, private fields included.
 
-Before presenting Rust, run all three, since the edit hook runs only
+Before presenting Rust, run all four, since the edit hook runs only
 `rustfmt` on the one file:
 
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace
 cargo test-host
+cargo clippy-host
 ```
 
 A plain `cargo test` fails: the default target is the board.
+
+## Interaction
+
+A list of file locations, such as review findings, may be asked for
+as a Neovim quickfix file as well, for walking with `:cfile`.
+
+-   Write it untracked in this directory, named `<topic>_fixes.qf`,
+    with paths relative to here.
+-   One item per line, `path:line:col: message`, with the line
+    numbers taken from the files as they are now, since they're often
+    being edited in parallel.
+-   Keep the order of the chat list, and start each message with the
+    chat item's tag, such as `S3`, so the two can be read together.
+-   On "recheck," regrep and rewrite the file to only what's still
+    open, and empty it when nothing is.

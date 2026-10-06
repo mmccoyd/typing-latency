@@ -26,3 +26,5 @@ LED_BACKGROUND = "dark"
 # The explicit target overrides `[build] target`,
 # which would otherwise cross-compile the tests for the board.
 test-host = "test -p tlt-fake-core --target x86_64-unknown-linux-gnu"
+# Clippy over those tests, which are a separate compile from the lib.
+clippy-host = "clippy -p tlt-fake-core --tests --target x86_64-unknown-linux-gnu"
