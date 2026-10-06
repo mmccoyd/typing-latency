@@ -62,7 +62,7 @@ impl WrapStamp {
     }
 
     /// The address the stamp channel writes to.
-    fn dma_target(&self) -> *mut u32 {
+    const fn dma_target(&self) -> *mut u32 {
         self.0.as_ptr()
     }
 }
@@ -87,7 +87,7 @@ impl HeldWord {
     }
 
     /// The address the copy channel reads from.
-    fn dma_source(&self) -> *const u32 {
+    const fn dma_source(&self) -> *const u32 {
         self.0.as_ptr().cast_const()
     }
 }

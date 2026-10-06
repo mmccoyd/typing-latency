@@ -148,37 +148,42 @@ mod tests {
         t.since(t.plus(1));
     }
 
+    /// A 64-bit clock reading from its high and low words.
+    fn clock(high: u64, low: u32) -> u64 {
+        (high << 32) | u64::from(low)
+    }
+
     #[test]
     fn widens_within_the_same_high_word() {
-        let now = (3u64 << 32) | 50_000;
-        assert_eq!(Micros32::new(40_000).widen(now), (3u64 << 32) | 40_000);
+        let now = clock(3, 50_000);
+        assert_eq!(Micros32::new(40_000).widen(now), clock(3, 40_000));
     }
 
     #[test]
     fn widens_across_a_rollover() {
-        let now = (3u64 << 32) | 5;
+        let now = clock(3, 5);
         let stamp = Micros32::new(u32::MAX - 3);
-        assert_eq!(stamp.widen(now), (2u64 << 32) | (u32::MAX - 3) as u64);
+        assert_eq!(stamp.widen(now), clock(2, u32::MAX - 3));
     }
 
     #[test]
     #[should_panic(expected = "before now")]
     fn widen_rejects_a_stamp_over_a_minute_old() {
-        let now = (3u64 << 32) | 70_000_000;
+        let now = clock(3, 70_000_000);
         Micros32::new(9_999_999).widen(now);
     }
 
     #[test]
     #[should_panic(expected = "before now")]
     fn widen_rejects_a_stamp_from_the_future() {
-        let now = 30_000_000u64;
+        let now = 30_000_000_u64;
         Micros32::new(30_000_001).widen(now);
     }
 
     #[test]
     #[should_panic(expected = "before the clock started")]
     fn widen_rejects_an_impossible_rollover() {
-        let now = 5u64;
+        let now = 5_u64;
         Micros32::new(u32::MAX - 3).widen(now);
     }
 }

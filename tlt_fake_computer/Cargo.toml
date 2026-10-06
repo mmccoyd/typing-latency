@@ -15,6 +15,15 @@ members = ["core"]
 # in CLAUDE.md. Thresholds are in clippy.toml.
 [workspace.lints.rust]
 missing_docs = "warn"
+# a type decides `Copy` deliberately; a non-`Copy` one says why in an `expect`
+missing_copy_implementations = "warn"
+# a cast to the type it already has, and a `Trait::` path that's in scope
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_qualifications = "warn"
+single_use_lifetimes = "warn"
+let_underscore_drop = "warn"
+variant_size_differences = "warn"
 
 [workspace.lints.clippy]
 # Pedantic group, whole: lossy `as` casts, a `# Panics` section where a
@@ -23,17 +32,51 @@ pedantic = { level = "warn", priority = -1 }
 # Most of the core crate is pure functions, so this would land on nearly all of them.
 must_use_candidate = "allow"
 
-# Nursery group, one lint:
+# Nursery group, singles:
 # `Self` inside an impl, not the type's name again
 use_self = "warn"
+# a function that could be `const`, so it can feed a `const` item
+missing_const_for_fn = "warn"
+# a `From` that panics breaks the type's contract
+fallible_impl_from = "warn"
+# a mutex guard here is a critical section: hold it no longer than its use
+significant_drop_tightening = "warn"
+significant_drop_in_scrutinee = "warn"
+# a `debug_assert!` whose call mutates changes release behavior
+debug_assert_with_mut_call = "warn"
+derive_partial_eq_without_eq = "warn"
+needless_pass_by_ref_mut = "warn"
+equatable_if_let = "warn"
+useless_let_if_seq = "warn"
+# the MCU stack is small
+large_stack_frames = "warn"
 
 # Restriction group:
 # one doc comment per item, private ones included
 missing_docs_in_private_items = "warn"
+# one `unsafe` operation per `// SAFETY:` block
 undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
 unwrap_used = "warn" # use at least expect("reason")
-# an `#[expect]` or `#[allow]` carries its why, as `reason = "..."`
+# an exception is an `#[expect]`, never an `#[allow]`, so it warns itself out,
+# and it carries its why, as `reason = "..."`
+allow_attributes = "warn"
 allow_attributes_without_reason = "warn"
+# an enum match names every variant: if the enum already says it, carry it
+wildcard_enum_match_arm = "warn"
+# `core` is `no_std` on the board and `std` under test, so a `std::` path
+# compiles on the host and breaks the board build
+std_instead_of_core = "warn"
+std_instead_of_alloc = "warn"
+alloc_instead_of_core = "warn"
+# a struct hides all its fields or exposes all; a mix hasn't decided
+partial_pub_fields = "warn"
+missing_assert_message = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+tests_outside_test_module = "warn"
+mem_forget = "warn"
+shadow_unrelated = "warn"
+unseparated_literal_suffix = "warn"
 
 [lints]
 workspace = true

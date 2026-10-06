@@ -79,6 +79,6 @@ async fn main(spawner: Spawner) {
         params::INPUT_PROCESSING_DELAY.us(),
         params::LED_REFRESH_INTERVAL.us(),
         params::LED_BACKGROUND.name(),
-        115_200u32,
+        115_200_u32,
     );
 }

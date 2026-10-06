@@ -18,4 +18,8 @@ use super::wrap::Wrap;
 /// The wrap DREQs and the twin's alignment, the copy and its gap, and double
 /// buffering. Takes the running slices and armed channels, so it can't run
 /// before either. Nothing yet.
+#[expect(
+    clippy::missing_const_for_fn,
+    reason = "the body reads hardware, phase 1"
+)]
 pub fn run(_slices: &LedSlice, _wrap: &Wrap) {}

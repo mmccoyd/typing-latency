@@ -63,6 +63,10 @@ use crate::time::Micros32;
     dead_code,
     reason = "read once `observe` and `tick_passed` have bodies, phase 4"
 )]
+#[expect(
+    missing_copy_implementations,
+    reason = "state mutated in place; a copy would fork the waiting presses"
+)]
 pub struct Scribe {
     /// The waiting presses, oldest first: Next's, then After's.
     ///
