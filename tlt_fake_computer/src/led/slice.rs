@@ -54,6 +54,10 @@ pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 /// word holding channel A in the low half and B in the high half. The LED is
 /// on B: 0 for off, TOP plus 1 for on, both glitch-free. A stays 0 throughout.
 /// The word stays inside the LED path; everything outside it speaks in `Key`s.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "TOP is at most the interval's upper bound, 19_999"
+)]
 pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }

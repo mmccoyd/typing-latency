@@ -60,6 +60,10 @@ missing_docs_in_private_items = "warn"
 undocumented_unsafe_blocks = "warn"
 multiple_unsafe_ops_per_block = "warn"
 unwrap_used = "warn" # use at least expect("reason")
+# release wraps silently, so each `+`, `-`, and `[i]` says how it's bounded:
+# a `checked_`/`wrapping_` method, or an `expect` naming the bound
+arithmetic_side_effects = "warn"
+indexing_slicing = "warn"
 # an exception is an `#[expect]`, never an `#[allow]`, so it warns itself out,
 # and it carries its why, as `reason = "..."`
 allow_attributes = "warn"

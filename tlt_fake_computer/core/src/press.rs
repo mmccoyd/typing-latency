@@ -129,8 +129,8 @@ mod tests {
     fn presses(keys: &[Option<Key>]) -> [Option<Key>; 4] {
         let mut out = [None; 4];
         let mut prior = None;
-        for (i, &now) in keys.iter().enumerate() {
-            out[i] = new_press(prior, now);
+        for (slot, &now) in out.iter_mut().zip(keys) {
+            *slot = new_press(prior, now);
             prior = now;
         }
         out

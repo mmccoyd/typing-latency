@@ -105,6 +105,10 @@ fn print(line: Line, slices: &LedSlice) {
     let press = line.press;
     let arrival_us = press.arrival.widen(now_us);
     let tick_delta_us = u64::from(press.plan.tick().since(press.arrival));
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
+    )]
     let tick_us = arrival_us + tick_delta_us;
     match line.kind {
         // `late_press`: a press whose tick had gone when it arrived; `fake_us` is now

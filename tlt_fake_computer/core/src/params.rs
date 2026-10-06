@@ -90,26 +90,28 @@ impl Background {
 /// A `_` is allowed as a separator. Anything else, or an empty string, fails
 /// the build.
 const fn parse_u16(s: &str) -> u16 {
-    let bytes = s.as_bytes();
+    let mut rest = s.as_bytes();
     let mut value: u16 = 0;
-    let mut digits = 0;
-    let mut i = 0;
-    while i < bytes.len() {
-        let c = bytes[i];
-        i += 1;
-        if c == b'_' {
+    let mut any_digit = false;
+    while let [c, tail @ ..] = rest {
+        rest = tail;
+        if *c == b'_' {
             continue;
         }
-        assert!(c.is_ascii_digit(), "build parameter has a non-digit");
+        // The digit's value, which only a digit has
+        let digit = match c.checked_sub(b'0') {
+            Some(d) if d < 10 => d,
+            _ => panic!("build parameter has a non-digit"),
+        };
         value = value
             .checked_mul(10)
             .expect("build parameter overflows u16");
         value = value
-            .checked_add((c - b'0') as u16)
+            .checked_add(digit as u16)
             .expect("build parameter overflows u16");
-        digits += 1;
+        any_digit = true;
     }
-    assert!(digits > 0, "build parameter has no digits");
+    assert!(any_digit, "build parameter has no digits");
     value
 }
 
@@ -128,18 +130,15 @@ const fn parse_background(s: &str) -> Background {
 
 /// String equality, byte-wise, since `==` on `str` isn't const.
 const fn str_eq(a: &str, b: &str) -> bool {
-    let (a, b) = (a.as_bytes(), b.as_bytes());
-    if a.len() != b.len() {
-        return false;
-    }
-    let mut i = 0;
-    while i < a.len() {
-        if a[i] != b[i] {
+    let (mut a, mut b) = (a.as_bytes(), b.as_bytes());
+    // Walk both while both have a byte; equal strings run out together
+    while let ([x, xs @ ..], [y, ys @ ..]) = (a, b) {
+        if *x != *y {
             return false;
         }
-        i += 1;
+        (a, b) = (xs, ys);
     }
-    true
+    a.is_empty() && b.is_empty()
 }
 
 #[cfg(test)]
