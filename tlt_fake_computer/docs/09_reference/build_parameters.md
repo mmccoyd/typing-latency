@@ -64,15 +64,12 @@ pub const CDC_CONNECT_TIMEOUT_MS: u64 = 8_000;
 /// UART baud rate to the debug probe. 8N1 with no flow control.
 pub const UART_BAUD_RATE: u32 = 115_200;
 
-// Colors (for the status LED)
-
-/// An RGB LED color, one byte per channel.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Rgb(pub u8, pub u8, pub u8);
+// Colors (for the status LED), as the PIO WS2812 driver takes them
+use smart_leds_trait::RGB8;
 
 // Status LED colors, highest priority first.
-pub const STATUS_RED: Rgb = Rgb(0xFF, 0x00, 0x00); // No HID connection
-pub const STATUS_BLUE: Rgb = Rgb(0x00, 0x00, 0xFF); // No CDC connection
-pub const STATUS_GREEN: Rgb = Rgb(0x00, 0xFF, 0x00); // Booting
-pub const STATUS_OFF: Rgb = Rgb(0x00, 0x00, 0x00); // Normal
+pub const STATUS_RED: RGB8 = RGB8::new(0xFF, 0x00, 0x00); // No HID connection
+pub const STATUS_BLUE: RGB8 = RGB8::new(0x00, 0x00, 0xFF); // No CDC connection
+pub const STATUS_GREEN: RGB8 = RGB8::new(0x00, 0xFF, 0x00); // Booting
+pub const STATUS_OFF: RGB8 = RGB8::new(0x00, 0x00, 0x00); // Normal
 ```

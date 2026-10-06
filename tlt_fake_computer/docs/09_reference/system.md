@@ -9,8 +9,7 @@ and shows some status updates on an RGB LED.
 1.  Sets the LED to `BLANK`.
 1.  Flashes the status LED green for half a second, without blocking,
     as a booting indicator.
-1.  Sets the SWD logging mode to drop,
-    to not block processing if its buffer is full.
+1.  In debug: runs LED boot check and logs `sys_check`.
 1.  Logs the `sys_boot` and `sys_config` messages.
 1.  Starts the USB host and waits for attach.
 

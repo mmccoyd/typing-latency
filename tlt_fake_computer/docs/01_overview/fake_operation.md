@@ -5,8 +5,9 @@
 This details how the tester's and fake's times relate,
 how the fake handles a keypress, and how analysis can work.
 For ease of reading, it uses perfect clocks:
-the USB start-of-frame (SOF) packets happen on the millisecond and
-the LED refresh happens on every multiple of 10 milliseconds.
+the USB start-of-frame (SOF) packets happen on the millisecond,
+the frame counter runs from system boot,
+and the LED refresh happens on every multiple of 10 milliseconds.
 There's also no drift between the fake and tester clocks.
 
 ## Time syncing

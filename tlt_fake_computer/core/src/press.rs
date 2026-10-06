@@ -75,7 +75,9 @@ pub struct Keypress {
     pub arrival: Micros32,
     /// The plan Arrival made for it: its tick, and whether it was written.
     pub plan: Plan,
-    /// The USB report as received, for Scribe's debug logging.
+    /// The USB report as received; the ground truth.
+    ///
+    /// Kept for inspection in the debugger; not logged.
     pub report: UsbReport,
     /// The USB frame number at arrival, the `press` line's `frame` field.
     ///

@@ -9,8 +9,8 @@ A unit is an interrupt handler, a thread-mode task, or a peripheral,
 DMA included.
 The data they share is on [Shared data](rust_shared_data.md),
 and the interrupt priorities at the end are derived from it.
-Status: first cut from the [PWM plan](rust_pwm_plan.md),
-written 2026-10-01, with every critical-section length unmeasured.
+Status: matches the declared code, bodies pending,
+with every critical-section length unmeasured.
 
 In the notes, CrS marks a short critical section, tens of cycles,
 and Log marks a `defmt` frame, which takes no critical section:

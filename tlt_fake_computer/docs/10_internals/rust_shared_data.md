@@ -5,8 +5,7 @@ with its writer, its readers, the mechanism that keeps the sharing safe,
 and the invariant a reader can rely on.
 Hardware registers are rows too, since a register has an owner after
 init just as a static does.
-Status: first cut from the [PWM plan](rust_pwm_plan.md),
-written 2026-10-01.
+Status: matches the declared code, bodies pending.
 
 Now, Next, and After name the tick just passed and the two to come,
 as defined in the PWM plan's [terms](#pwm-terms).
@@ -96,7 +95,7 @@ Each row uses one of four:
   - [Scribe]{.scribe}
   - Channel
   - One Keypress per send: arrival stamp, frame number, key,
-    planned tick, and whether it was late.
+    planned tick, whether it was late, and the USB bytes as received.
     Tentative: a full channel drops the Keypress and counts the drop.
 * - Prior key
   - [Arrival]{.hid}

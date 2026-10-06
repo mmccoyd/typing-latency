@@ -1,7 +1,6 @@
 # HID to LED processing
 
-Creating an accurate keypress-to-LED latency and recording it
-is the fake's core job.
+Creating and logging an accurate latency is the fake's main job.
 
 For new `#` or backspace keypresses:
 
@@ -13,7 +12,7 @@ For new `#` or backspace keypresses:
 At each refresh tick:
 
 -   The press for that tick sets the LED pin.
--   The press's arrival time, key, and created latency are logged
+-   The press's key, arrival time, frame, and created latency are logged
     as a `press` message.
 
 For an example, see the [Operation walkthrough](fake_operation.md).

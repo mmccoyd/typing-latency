@@ -3,7 +3,7 @@
 The sketch for the HID-to-LED path with a PWM slice driving the pin,
 the USB arrival interrupt deciding what it does,
 and DMA carrying each plan forward at the wrap.
-Status: sketch, not yet built.
+Status: first cut is in code, with bodies pending, and it builds.
 
 (pwm-terms)=
 ## Terms

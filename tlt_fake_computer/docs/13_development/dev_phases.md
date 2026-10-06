@@ -74,31 +74,35 @@ the timed path goes in.
     -   Proves the tick with no probe and retires the datasheet
         dependencies.
 2.  **Host enumeration.**
-    Attach the tester, enumerate, count enumerations on a cold tester
-    boot, survive detach and reattach, and show the status LED
-    states and lifecycle log lines.
-    Settles the enumeration policy, whether `board_boot` can be
-    expected, and whether the lifecycle timers are a task of their own
-    or part of the host bus task.
+    -   Attach the tester and enumerate it.
+    -   Count enumerations on a cold tester boot.
+    -   Survive detach and reattach.
+    -   Show the status LED states on the PIO NeoPixel breakout,
+        and the lifecycle log lines.
+    -   Settles the enumeration policy, whether `board_boot` can be
+        expected, and whether the lifecycle timers are a task of their
+        own or part of the host bus task.
 3.  **CDC to UART, with DTR.**
-    Forward packets, parse `pre_start`, stamp it, and watch the
-    stream with the graph utility on the real computer.
-    Proves the second job and gives the host-side logging path before
-    any timing pressure.
+    -   Forward packets.
+    -   Parse `pre_start` and stamp it.
+    -   Watch the stream with the graph utility on the real computer.
+    -   Proves the second job and gives the host-side logging path
+        before any timing pressure.
 4.  **HID to LED.**
-    The arrival handler on the device, the Scribe task,
-    and the `press`, `replaced_press`, `late_press`,
-    and `debug_press` lines.
-    The handler reads the USB frame number for each press,
-    which `press` logs to match the tester's `hid_press_ack_frame`.
-    The arrival stamp modulo 1000 is the check on the handler's start,
-    and so on the critical sections ahead of it,
-    whose lengths are unmeasured until then.
-    Proves the core job.
+    -   The arrival handler on the device, reading the USB frame number
+        for each press.
+    -   The Scribe task, and the `press`, `replaced_press`,
+        `late_press`, and `debug_press` lines; `press` logs the frame
+        to match the tester's `hid_press_ack_frame`.
+    -   The arrival stamp modulo 1000 as the check on the handler's
+        start, and so on the critical sections ahead of it, whose
+        lengths are unmeasured until then.
+    -   Proves the core job.
 5.  **Acceptance.**
-    Full tester runs: created against observed latency, the spread of
-    fake arrival minus tester acknowledgment, and the clock drift
-    slope across a run.
-    Proves the fake's purpose.
+    -   Full tester runs.
+    -   Created against observed latency.
+    -   The spread of fake arrival minus tester acknowledgment.
+    -   The clock drift slope across a run.
+    -   Proves the fake's purpose.
 6.  **Optional.**
-    A soak run.
+    -   A soak run.
