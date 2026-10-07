@@ -1,7 +1,7 @@
 # Rust PWM arch
 
 The sketch for the HID-to-LED path with a PWM slice driving the pin,
-the USB arrival interrupt deciding what it does,
+the USB arrival interrupt deciding what the press does,
 and DMA carrying each plan forward at the wrap.
 Status: first cut is in code, with bodies pending, and it builds.
 
@@ -130,7 +130,7 @@ Where a wrap can fall relative to Arrival's own steps, below:
 -   Before its first counter read: Arrival sees the new period,
     after the spin if it's that close, and decides normally.
 -   After the first read, with the press planned for After:
-    step 6's second read is smaller, so that tick is now Next,
+    step 7's second read is smaller, so that tick is now Next,
     and the redo writes the register as well.
 -   After the first read, with the press planned for Next:
     can't happen in a working handler.
@@ -153,8 +153,9 @@ has an interrupt of its own,
 so nothing but interrupt entry and critical sections delays Arrival's
 start.
 
-1.  Read the timer low word as the arrival stamp.
-2.  Check `BUFF_STATUS` for the HID endpoint's slot;
+1.  Get the arrival timestamp, by reading the timer low word.
+2.  Check HID caused the interrupt, by
+    reading `BUFF_STATUS` for the HID endpoint's slot;
     return if it's not set.
     A NAKed poll completes no buffer, so it never sets the bit,
     and a CDC completion enters here and returns.
@@ -165,19 +166,20 @@ start.
     So the bits are 2 and 3 of `BUFF_STATUS`,
     and the buffer address is in endpoint control word 1.
     A hub, or a second interrupt pipe, would break this.
-3.  Read the eight bytes from DPRAM at the buffer address the driver
+3.  Get the HID report, by reading the
+    eight bytes from DPRAM at the buffer address the driver
     programmed into the endpoint control word.
-    Then read the USB frame number, the 11-bit count of the
-    start-of-frame the report followed.
+4.  Get the USB frame number, by reading `SOF_RD`,
+    the 11-bit count of the start-of-frame the report followed.
     It's read for every report, not only in a debug build,
     so the path has one shape.
     The tester sends the same number as `hid_press_ack_frame` in each
     `ab` document, which is what links a `press` line to its `ab`.
-    The read is of `SOF_RD`, and on the RP2350 the driver's handler
-    doesn't depend on that register, so the read costs it nothing.
+    On the RP2350 the driver's handler
+    doesn't depend on the `SOF_RD` register, so the read costs it nothing.
     The RP2040 differs: there a read acknowledges the start-of-frame
     interrupt, which the driver uses to hand over the shared endpoint.
-4.  Decide whether the report is a new press.
+5.  Decide whether the report is a new press.
     -   Find the key: `#` with a shift present, or backspace with none.
     -   It's new when the prior report didn't have that same key.
     -   Store this report's key, or none, as the prior key.
@@ -185,24 +187,34 @@ start.
         since the spec clears the memory of held keys.
     -   Return if it isn't new,
         so a held key or a repeat neither writes the LED nor reaches Scribe.
-5.  Plan and write the press.
+6.  Plan and write the press.
     -   Read the slice counter, spinning while it reads 0,
         so Wrap has landed and the terms hold.
-    -   Read the wrap stamp: `next = stamp + interval`.
-    -   If `arrival + delay <= stamp`, the spec's tick is Now or
-        earlier, so it has already happened and the press is late:
-        flag it as late and skip to pushing the Keypress.
-    -   If `arrival + delay <= next`, the planned tick is Next.
-        Otherwise it's After, at `next + interval`.
+    -   Read the *wrap stamp*.
+    -   Now or earlier:
+        If `arrival + delay <= wrap stamp`, the spec's tick is Now or
+        earlier, so it has already happened and the press is late.
+        But which tick isn't computed.
+        Flag it as late and skip to pushing the Keypress.
+        Its Plan::Late variant has no tick.
+        Don't write the held word or register.
+    -   Next:
+        The next tick is `wrap stamp + interval`.
+        If `arrival + delay <= next`, the planned tick is Next,
+        use Next for its tick.
+    -   After:
+        Otherwise, the planned tick is After, at `next + interval`,
+        as structurally it can't be beyond that.
+        Use After as its tick.
     -   Write the held word.
         If the planned tick is Next, write the register too, after it.
-6.  Check whether a wrap landed during step 5.
+7.  Check whether a wrap landed during step 6.
     -   Read the slice counter again.
         If it's no smaller than the first read, there was no wrap.
     -   If it's smaller, the terms have shifted:
         the planned tick, if it was After, is now Next,
         and the copy may have carried the old held word forward.
-    -   Redo step 5 against the new stamp,
+    -   Redo step 6 against the new stamp,
         its wait for the counter to pass 0 included,
         since the stamp may not have landed yet.
         The planned tick comes out the same,
@@ -210,7 +222,7 @@ start.
         and the redo writes the register as well as the held word.
     -   At 1 kHz polling over hours this happens,
         so the harness tests it rather than the design hoping it away.
-7.  Push a Keypress to Scribe: arrival, frame number, key,
+8.  Push a Keypress to Scribe: arrival, frame number, key,
     planned tick, whether late.
 
 About two microseconds of straight-line code.
@@ -270,7 +282,7 @@ It lands at the next wrap or the one after, which the spec allows.
 
 A press whose target tick has already happened by the time of the
 write would land one tick late.
-In step 5, before choosing a tick, Arrival compares `arrival + delay`
+In step 6, before choosing a tick, Arrival compares `arrival + delay`
 with the wrap stamp.
 The spec's tick is the first tick at or after that sum,
 and the stamp is the latest tick that has happened,
@@ -331,7 +343,7 @@ Then, running:
 
 ## Testable core
 
-The decision in step 5 is a pure function.
+The decision in step 6 is a pure function.
 Its arguments are:
 
 -   the report,

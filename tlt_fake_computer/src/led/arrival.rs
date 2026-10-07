@@ -1,7 +1,7 @@
 //! Arrival: the USB handler that stamps each HID report and plans its press.
 //!
 //! Chained ahead of the host driver's handler on the USB interrupt.
-//! `on_report` is steps 1 to 7 of `docs/10_internals/rust_pwm_plan.md`, one
+//! `on_report` is steps 1 to 8 of `docs/10_internals/rust_pwm_plan.md`, one
 //! line or helper per step. The handler doesn't call it until phase 4, when
 //! the steps it's built from have bodies.
 
@@ -61,18 +61,19 @@ fn on_report() {
         return;
     };
 
-    // The frame number, read on every report; the read has no side effect
+    // Step 4: the frame number, read on every report; the read has no side
+    // effect
     let frame = pac::USB.sof_rd().read().count();
 
-    // Step 4: a held key or a repeat writes nothing and tells Scribe nothing
+    // Step 5: a held key or a repeat writes nothing and tells Scribe nothing
     let Some(key) = PRIOR_KEY.new_press(report.key()) else {
         return;
     };
 
-    // Steps 5 and 6
+    // Steps 6 and 7
     let plan = plan_and_write(arrival, key);
 
-    // Step 7
+    // Step 8
     // TODO: count the drop when the channel is full, with a `fetch_add` on
     // an atomic Scribe reads; tentative in
     // `docs/10_internals/rust_shared_data.md`

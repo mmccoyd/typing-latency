@@ -23,3 +23,6 @@ Reasons for some choices
 -   The three ticks are named Now, Next, and After for clarity:
     "the coming tick" and "the tick after" were easy to lose track of,
     and each term ties a tick to where its level is held.
+-   Late presses don't have a planned tick from the past
+    as doing that in the interrupt handler seemed too much and
+    the press has its arrival stamp anyway.

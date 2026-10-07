@@ -1,6 +1,6 @@
 //! The tick decision: which refresh tick a press lands on, if any.
 //!
-//! Steps 5 and 6 of the arrival handler in
+//! Steps 6 and 7 of the arrival handler in
 //! `docs/10_internals/rust_pwm_plan.md`, as a
 //! pure function so the native tests cover the tick math, the late case, and
 //! the wrap-during-handler case.
@@ -19,15 +19,18 @@ pub enum Plan {
     Next(Micros32),
     /// The tick after: write the held word only.
     After(Micros32),
-    /// The press's tick has already happened: write nothing, log it.
-    Late(Micros32),
+    /// The press's tick had already happened: write nothing, log it.
+    ///
+    /// Which tick it was isn't computed, so there's none to carry.
+    Late,
 }
 
 impl Plan {
-    /// The tick the press was planned for, written or not.
-    pub const fn tick(self) -> Micros32 {
+    /// The tick the press was planned for, or `None` for a late press.
+    pub const fn tick(self) -> Option<Micros32> {
         match self {
-            Self::Next(tick) | Self::After(tick) | Self::Late(tick) => tick,
+            Self::Next(tick) | Self::After(tick) => Some(tick),
+            Self::Late => None,
         }
     }
 }
@@ -68,7 +71,7 @@ impl Planner {
 
 /// Whether a wrap landed between two counter reads: a smaller second read.
 ///
-/// Step 5 spins until the counter is past 0, so the first read is never 0
+/// Step 6 spins until the counter is past 0, so the first read is never 0
 /// and a wrap always leaves the second read smaller.
 /// Missing a wrap would take a whole refresh interval, 2 ms at least,
 /// between reads a few microseconds apart.
@@ -81,10 +84,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_plan_has_its_tick() {
+    fn a_written_plan_has_its_tick_and_a_late_one_none() {
         let tick = Micros32::new(10_000);
-        assert_eq!(Plan::Next(tick).tick(), tick);
-        assert_eq!(Plan::After(tick).tick(), tick);
-        assert_eq!(Plan::Late(tick).tick(), tick);
+        assert_eq!(Plan::Next(tick).tick(), Some(tick));
+        assert_eq!(Plan::After(tick).tick(), Some(tick));
+        assert_eq!(Plan::Late.tick(), None);
     }
 }

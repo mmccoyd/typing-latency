@@ -104,21 +104,26 @@ fn print(line: Line, slices: &LedSlice) {
     let now_us = Instant::now().as_micros();
     let press = line.press;
     let arrival_us = press.arrival.widen(now_us);
-    let tick_delta_us = u64::from(press.plan.tick().since(press.arrival));
+    // `late_press`: a press whose tick had gone when it arrived, so its plan
+    // carries none to print; `fake_us` is now
+    let Some(tick) = press.plan.tick() else {
+        info!(
+            "event=late_press key={} arrival_us={} fake_us={}",
+            press.key.name(),
+            arrival_us,
+            now_us
+        );
+        return;
+    };
+    let tick_delta_us = u64::from(tick.since(press.arrival));
     #[expect(
         clippy::arithmetic_side_effects,
         reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
     )]
     let tick_us = arrival_us + tick_delta_us;
     match line.kind {
-        // `late_press`: a press whose tick had gone when it arrived; `fake_us` is now
-        LineKind::Late => info!(
-            "event=late_press key={} arrival_us={} tick_us={} fake_us={}",
-            press.key.name(),
-            arrival_us,
-            tick_us,
-            now_us
-        ),
+        // Printed above, from the plan: the late press is the one with no tick
+        LineKind::Late => {}
         // `replaced_press`: a press whose tick a later press took
         LineKind::Replaced => info!(
             "event=replaced_press key={} arrival_us={} tick_us={}",

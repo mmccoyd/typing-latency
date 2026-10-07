@@ -161,7 +161,7 @@ pub(super) fn commit(plan: Plan, key: Key) {
         // The tick after: the copy at the next wrap carries it to the register
         Plan::After(_) => HELD_WORD.store(key),
         // Already past: nothing to write, Scribe logs it
-        Plan::Late(_) => {}
+        Plan::Late => {}
     }
 }
 

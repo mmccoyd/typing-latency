@@ -32,9 +32,10 @@ From HID:
     `event=replaced_press key=hash arrival_us=337000 tick_us=350000`.<br>
     What replaced it isn't printed, as that's the next press.
 -   `late_press`:
-    what the press was, its arrival time, the tick it should have used,
-    and the current time:<br>
-    `event=late_press key=hash arrival_us=377000 tick_us=390000 fake_us=392000`.
+    what the press was, its arrival time, and the current time:<br>
+    `event=late_press key=hash arrival_us=377000 fake_us=392000`.<br>
+    The tick it should have used had passed when the fake saw the
+    press, and which one isn't computed, so no tick is printed.
 -   `debug_press`, at `debug` level,
     so only with the [log filter](build_parameters.md) admitting it:
     the key, its tick time, the wrap stamp read after the tick,
