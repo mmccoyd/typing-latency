@@ -73,7 +73,7 @@ it sets the boot protocol and the idle rate, then starts polling.
 The timer below runs only while the tester is attached.
 
 -   Attach:
-    -   Starts the [`HID_CONNECT_TIMEOUT_MS`](build_parameters.md) timer.
+    -   Starts the [`HID_CONNECT_TIMEOUT`](build_parameters.md) timer.
 -   Open attempt:
     -   If the interface accepts the boot protocol and idle rate:
         -   Stops the timer.

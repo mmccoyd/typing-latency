@@ -51,7 +51,7 @@ After each USB attach, the fake opens the tester's CDC interface and
 asserts DTR.
 
 -   Attach:
-    -   Starts the [`CDC_CONNECT_TIMEOUT_MS`](build_parameters.md) timer.
+    -   Starts the [`CDC_CONNECT_TIMEOUT`](build_parameters.md) timer.
 -   Open attempt:
     -   If the interface accepts DTR:
         -   Stops the timer.

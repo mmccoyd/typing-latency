@@ -48,18 +48,21 @@ see [SWD logging](swd_log.md).
 Code constants, not usually changed by users.
 
 ```rust
+// Times, as the timers take them
+use embassy_time::Duration;
+
 // Boot
 
 /// How long the status LED shows green at power on.
-pub const BOOT_FLASH_MS: u64 = 500;
+pub const BOOT_FLASH: Duration = Duration::from_millis(500);
 
 // Connections
 
 /// Time, after attach, status LED goes red if HID doesn't open.
-pub const HID_CONNECT_TIMEOUT_MS: u64 = 8_000;
+pub const HID_CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 
 /// Time, after attach, status LED goes blue if CDC doesn't open.
-pub const CDC_CONNECT_TIMEOUT_MS: u64 = 8_000;
+pub const CDC_CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 
 /// UART baud rate to the debug probe. 8N1 with no flow control.
 pub const UART_BAUD_RATE: u32 = 115_200;
