@@ -42,7 +42,9 @@ Embassy or a register.
         eight bytes to `Option<Key>`, and Arrival's new-press rule.
     -   `tick.rs`: the decision, from arrival, stamp, and counters to
         Next, After, or Late.
-    -   `scribe.rs`: the `replaced_press` derivation
+    -   `scribe.rs`: `Scribe`, the waiting presses and the rules that
+        give each press its `Line`: `press`, `replaced_press`, or
+        `late_press`.
     -   `pre_start.rs`: the CDC line scanner for `device_message_us`.
 -   `src/`
     -   `main.rs`: init, priorities, the interrupt binding, taking the
@@ -91,7 +93,8 @@ Embassy or a register.
   - `embassy_rp::executor::Executor`, through `#[embassy_executor::main]`.
 * - [Scribe]{.scribe}
   - `led::scribe`
-  - `async fn scribe`, with `core::scribe::Scribe` as its state.
+  - `async fn scribe`, with `core::scribe::Scribe` as its state,
+    through `observe`, `next_tick`, and `tick_passed`.
 * - [Forwarder]{.cdc}
   - `forwarder`
   - `async fn forwarder`, with `core::pre_start::Scanner` as its state.

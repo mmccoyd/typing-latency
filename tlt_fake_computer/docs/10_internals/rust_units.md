@@ -74,12 +74,13 @@ and every critical section any of them takes masks the handlers above.
     and `run_queue.rs` its atomic queue, when `target_has_atomic` is
     set, as it is for `thumbv8m.main`, checked at the pinned commit.
 * - [Scribe]{.scribe} task
-  - A Keypress arriving in the channel
+  - A Keypress arriving in the channel, or its wait for the oldest
+    waiting press's tick running out
   - CrS: One per Keypress received, tens of cycles<br>
-    CrS: One per Keypress for the after-tick wait,
-    queuing its timer, tens of cycles.<br>
+    CrS: One per wait, queuing its timer, tens of cycles;
+    a wait covers every press whose tick is ahead.<br>
     Log: one frame per line printed.<br>
-    Derives `replaced_press`,
+    Decides each press's fate with `core::scribe::Scribe`,
     prints `press` after the tick.
 * - [Forwarder]{.cdc} CDC
   - A CDC IN completion
