@@ -55,13 +55,16 @@ A few seconds off doesn't matter,
 as tests take ten to twenty seconds and don't usually follow each other
 immediately.
 
-The fake takes the timestamp to log when it has the full message,
-as the tester timestamps just before sending the final field.
+The fake takes the timestamp to log when it has the
+`device_message_us` line,
+which the tester sends last, stamped just before.
 The log line is described in the
 [SWD reference](../09_reference/swd_log.md).
 
 A malformed `pre_start` or a cut-off one is logged
 as an `error_test_pre_start` message.
+The line rules and what counts as malformed are in the
+[CDC reference](../09_reference/cdc.md).
 
 Nothing about the `pre_start` handling delays the CDC forwarding,
 beyond some simple copying to have the needed data.

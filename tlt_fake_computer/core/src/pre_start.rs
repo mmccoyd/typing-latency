@@ -3,9 +3,12 @@
 //! It works one byte at a time, with no regex or JSON parser.
 //! A line buffer across packets, overlong lines dropped,
 //! and two prefix checks.
-//! Body lands in phase 3.
+//! The task feeds it the stream's bytes and tells it when the stream ends;
+//! it reads no clock, and the task stamps what it returns.
+//! Bodies land in phase 3.
 //!
-//! For the details, see `docs/09_reference/cdc.md`.
+//! The line rules are in `docs/09_reference/cdc.md`, under
+//! "Scanning for `pre_start`."
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -16,8 +19,6 @@ use heapless::Vec;
 pub const MAX_LINE: usize = 128;
 
 /// The scanner's state: the current line and whether a `pre_start` is open.
-///
-/// It may need a skipping field as well.
 #[derive(Debug)]
 #[expect(
     dead_code,
@@ -26,18 +27,22 @@ pub const MAX_LINE: usize = 128;
 pub struct Scanner {
     /// The current line's bytes so far, kept across packet boundaries.
     line: Vec<u8, MAX_LINE>,
+    /// Whether the rest of the current line is being dropped, it having
+    /// outgrown `line`.
+    skipping: bool,
     /// Whether the lines being scanned are inside a `pre_start` document.
     in_pre_start: bool,
 }
 
-/// What one byte produced.
+/// What one byte, or the stream's end, produced.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Found {
     /// Nothing yet.
     Nothing,
     /// The tester's clock from a `pre_start` document's `device_message_us`.
     TesterUs(u64),
-    /// A `pre_start` document ended without a readable value.
+    /// A `pre_start` document ended with no value read: at its `}`,
+    /// at the next document's `type` line, or at a detach.
     Malformed,
 }
 
@@ -46,6 +51,7 @@ impl Scanner {
     pub const fn new() -> Self {
         Self {
             line: Vec::new(),
+            skipping: false,
             in_pre_start: false,
         }
     }
@@ -53,6 +59,13 @@ impl Scanner {
     /// Feeds one byte of the stream.
     pub fn feed(&mut self, _byte: u8) -> Found {
         todo!("pre_start scan, phase 3")
+    }
+
+    /// Ends the stream, at a detach: back to a fresh scanner.
+    ///
+    /// Returns `Malformed` if a `pre_start` was open, the cut-off case.
+    pub fn end_of_stream(&mut self) -> Found {
+        todo!("cut-off pre_start and reset, phase 3")
     }
 }
 

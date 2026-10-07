@@ -24,7 +24,8 @@ The fake relies on these from the tester:
 -   Tolerates slow forwarding of the CDC channel.
 -   The `pre_start` document is sent with one field per line,
     with the `type` field's line preceding the
-    `device_message_us` field's line.
+    `device_message_us` field's line,
+    and the closing `}` on a line of its own.
 
 The analysis depends on:
 
