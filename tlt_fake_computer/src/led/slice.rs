@@ -50,9 +50,9 @@ pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 
 /// The compare word that lights the LED, or doesn't.
 ///
-/// CC is the datasheet's name for the slice's counter-compare register, one
-/// word holding channel A in the low half and B in the high half. The LED is
-/// on B: 0 for off, TOP plus 1 for on, both glitch-free. A stays 0 throughout.
+/// CC, the slice's counter-compare register, is one word: channel A in the low
+/// half, B in the high half. The LED is on B: 0 for off, TOP plus 1 for on.
+/// A stays 0 throughout.
 /// The word stays inside the LED path; everything outside it speaks in `Key`s.
 #[expect(
     clippy::arithmetic_side_effects,
@@ -92,9 +92,8 @@ impl LedSlice {
         defmt::assert_eq!(twin_slice.number(), TWIN_SLICE);
         defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
 
-        // TODO: enable the LED pad's input, which the RP2350 resets to off
-        // (datasheet table 885), so `pin_is_high` can read the level back.
-        // Read erratum E9, appendix D.5.1, first.
+        // TODO: enable the LED pad's input, off at reset and left off by the
+        // driver for an output, so `pin_is_high` can read the level back.
         todo!("slice configuration and synchronous start, phase 1 second half")
     }
 

@@ -16,7 +16,7 @@ Reasons for some choices
     which `debug_press` and the boot check's `sys_check` give back.
 -   The wrap stamp paces off a twin slice rather than the LED slice's
     DREQ: the RP2350 datasheet says not to connect two channels to
-    one DREQ (12.6.4).
+    one DREQ (12.6.4.2).
     A spare slice costs nothing, while deriving the stamp from arrival
     minus the counter would put arithmetic and a ±1 µs rounding into
     Arrival.

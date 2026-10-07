@@ -40,41 +40,53 @@ the code compares them wrap-safe.
 
 ## Shape
 
--   The LED pin is a PWM slice channel.
-    The divider is 150, so the counter ticks at 1 MHz, and TOP is
-    `LED_REFRESH_INTERVAL_US` minus one, so every allowed interval is
-    exact and the counter counts the same microseconds as the system
-    timer, both from the crystal.
-    TOP is 16 bits, so the slice holds intervals to 65 ms,
-    well past the spec's 20 ms cap.
-    Compare 0 is `off` and TOP plus 1 is `on`, both glitch-free.
--   The compare register is double-buffered in hardware: a write takes
-    effect at the next wrap and only then.
-    So the register *is* Next's level, and the last write
-    before the wrap wins, which is the spec's rule.
--   One held word is After's level.
+How the HID-to-LED path is mapped onto the hardware.
+These choices rest on the hardware facts in
+[Implementation background](background.md),
+under PWM slice and Timer and DMA.
+
+-   The LED pin is the output of a PWM slice channel,
+    whose counter counts microseconds, from a cycle divider of 150,
+    the same microseconds as the system timer,
+    from the same crystal.
+-   The LED refresh interval is the slice's period, one wrap per
+    refresh, so TOP is `LED_REFRESH_INTERVAL_US` minus one,
+    and every allowed interval comes out exact.
+    The spec's 20 ms refresh interval cap sits well inside the 16-bit TOP.
+-   The LED level, full on or full off,
+    comes from the slice's compare register,
+    which sets the duty cycle.
+    Compare 0 is `off` and compare TOP plus 1 is `on`,
+    the two levels the slice holds without a pulse.
+-   The Next LED level is the slice's
+    double-buffered compare register,
+    which is taken at the wrap.
+    The last write before the wrap wins, which is the spec's rule.
+-   The After LED level is a held word the copy channel, below,
+    moves into the compare register at each slice wrap.
     Invariant: every press writes the held word;
     a press for Next also writes the register.
     Then a stale held word always means "repeat Now's level" and
     never a spurious edge.
--   Wrap is two DMA channels, each paced by a wrap DREQ,
-    so each wrap triggers one transfer on each:
+-   Wrap: two DMA channels move After into Next
+    and the system time into a wrap stamp,
+    both at the wrap.
+
     -   The copy channel moves the held word into the compare register,
         paced by the LED slice's DREQ.
-    -   The stamp channel moves `TIMERAWL` into the wrap stamp,
-        paced by a twin slice's DREQ.
-        `TIMERAWL` is the timer's low word without the side effect of
-        `TIMELR`, which latches the high word on each read.
+    -   The stamp channel moves the time low word
+        into the wrap stamp, paced by a twin slice's DREQ,
+        reading from `TIMERAWL`, the timer read with no side effect.
 
-    The twin slice has the same divider and TOP, drives no pin,
+    The stamp has a slice of its own
+    because one DREQ can only pace one channel.
+    The twin has the same divider and TOP, drives no pin,
     and wraps in the same cycle as the LED slice:
     both counters are written, then both enable bits are set in one
-    write to the PWM `EN` register.
-    The datasheet rules out one DREQ pacing two channels (12.6.4),
-    which is why the stamp has a slice of its own.
+    write to the `EN` register.
 
-    Both channels are set up once at boot, with fixed addresses and a transfer
-    count that outlasts any run: 2³² wraps is 49 days at 1 kHz.
+    Both channels are set up once at boot, with fixed addresses,
+    in the DMA's endless mode, so no transfer count runs out mid-run.
     No code runs at the wrap,
     and no critical section can delay it, since masking interrupts
     doesn't stop DMA.
@@ -301,6 +313,9 @@ so the log filter has to admit it.
     make a synthetic press planned for Next mid-period,
     spin on the pin's input bit, and note the counter when it flips.
     Zero is the expected result.
+    The on word is built from the build's TOP, so under the long TOP the
+    pin rises at 0 and falls at the build's TOP plus 1; the check reads
+    the rise.
     Boot then sets the slice up for real.
 
 Then, running:

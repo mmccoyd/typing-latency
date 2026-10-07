@@ -224,10 +224,8 @@ Each row uses one of four:
   - The two DMA channels
   - Set once
   - Each paced by its own slice's wrap DREQ, the LED slice for the
-    copy and the twin for the stamp, since the datasheet rules out one
-    DREQ pacing two channels (12.6.4).
-    Fixed addresses, a full-range transfer count,
-    and their interrupts off.
+    copy and the twin for the stamp.
+    Fixed addresses, endless mode, and their interrupts off.
     Copy: the held word to the compare register.
     Stamp: `TIMERAWL` to the wrap stamp.
 * - HID interrupt slot
