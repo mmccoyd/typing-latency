@@ -18,7 +18,7 @@ use embassy_rp::peripherals::{PIN_15, PWM_SLICE4, PWM_SLICE7};
 use embassy_rp::pwm::{Pwm, Slice};
 use tlt_fake_core::{Key, Plan, params};
 
-use super::HELD_WORD;
+use super::wrap::HELD_WORD;
 
 /// The LED pin: GP15, the external LED.
 ///
@@ -128,6 +128,21 @@ impl LedSlice {
     pub(super) fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
+}
+
+/// The LED's rest write, as a handle the host bus task holds.
+///
+/// The one thing outside `led` that can touch the slice, and the only thing
+/// it can do with it. Zero-size: the write goes by number, as the handler side
+/// does, and the handle is proof the slices run, since only `start` makes one.
+#[derive(Clone, Copy)]
+pub(crate) struct LedRest(());
+
+impl LedRest {
+    /// A handle, from the running slices.
+    pub(super) const fn new(_slices: &LedSlice) -> Self {
+        Self(())
+    }
 
     /// Puts the LED at rest: `BLANK` from the Next tick on.
     ///
@@ -137,9 +152,9 @@ impl LedSlice {
     /// leave the LED lit.
     #[expect(
         clippy::unused_self,
-        reason = "the &self is proof the slices run; the write goes by number, as the handler side does"
+        reason = "the handle is proof the slices run; the write goes by number, as the handler side does"
     )]
-    pub(super) fn rest(&self) {
+    pub(crate) fn rest(self) {
         write_from_next(Key::RESTING);
     }
 }

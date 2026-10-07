@@ -15,11 +15,27 @@ use core::sync::atomic::{AtomicU8, Ordering};
 
 use embassy_rp::interrupt::typelevel::{Handler, USBCTRL_IRQ};
 use embassy_rp::pac;
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::channel::Channel;
 use tlt_fake_core::press::new_press;
 use tlt_fake_core::tick::{Planner, wrapped_between};
 use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 
-use super::{KEYPRESSES, WRAP_STAMP, slice};
+use super::wrap::WRAP_STAMP;
+use super::{clock, slice};
+
+/// The Keypress channel: one Keypress per send by Arrival, with its USB report
+///
+/// Pushed by Arrival with `try_send` and awaited by Scribe.
+pub(super) static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> =
+    Channel::new();
+
+/// The channel's depth.
+///
+/// Reports arrive at most once per polling interval, a millisecond,
+/// and Scribe should normally drain the channel within a few polling intervals
+/// so a few slots is plenty.
+const KEYPRESS_DEPTH: usize = 8;
 
 /// The planner, with the build's interval and delay.
 const PLANNER: Planner = Planner::new(
@@ -54,7 +70,7 @@ impl Handler<USBCTRL_IRQ> for Arrival {
 /// Returns early on any USB event that isn't a new press.
 fn on_report() {
     // Step 1: the stamp comes first, so nothing below delays it
-    let arrival = super::now();
+    let arrival = clock::now();
 
     // Steps 2 and 3: a CDC completion or a NAKed poll leaves no report
     let Some(report) = pending_report() else {

@@ -18,6 +18,26 @@ use tlt_fake_core::{Key, Micros32};
 
 use super::slice::{self, LedSlice};
 
+/// The wrap stamp, Now's tick time: `TIMERAWL` at the latest wrap.
+///
+/// Written by Wrap's stamp channel, read by Arrival and Scribe.
+#[expect(
+    dead_code,
+    reason = "Wrap::new takes its address; Arrival and Scribe read it in phase 4"
+)]
+pub(super) static WRAP_STAMP: WrapStamp = WrapStamp::new();
+
+/// The held word, After's plan.
+///
+/// The compare word Wrap's copy channel moves into the register at each wrap.
+/// Written by Arrival and the detach path; a stale value repeats Now's level.
+/// Starts at rest, `BLANK`, as a detach leaves it.
+#[expect(
+    dead_code,
+    reason = "Wrap::new takes its address; Arrival stores through LedSlice in phase 4"
+)]
+pub(super) static HELD_WORD: HeldWord = HeldWord::new();
+
 /// The two channels, set up once.
 ///
 /// Fixed addresses, a full-range transfer count, and their interrupts off.

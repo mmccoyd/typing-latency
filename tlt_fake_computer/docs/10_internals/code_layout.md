@@ -50,12 +50,16 @@ Embassy or a register.
     -   `main.rs`: init, priorities, the interrupt binding, taking the
         peripherals, spawning the tasks.
     -   `led/`
-        -   `mod.rs`: `LedPath`, which takes the path's peripherals and
-            starts it in order, and the path's statics.
+        -   `mod.rs`: the path's crate-facing face: the module tree,
+            the re-exports, and `LedPath`, which takes the path's
+            peripherals and starts it in order.
+        -   `clock.rs`: `now()`, the timer's low word.
         -   `slice.rs`: `LedSlice`, both slices' configuration,
             alignment, and synchronous start.
-        -   `wrap.rs`: `Wrap`, the two DMA channels.
-        -   `arrival.rs`: the `Arrival` handler.
+        -   `wrap.rs`: `Wrap`, the two DMA channels, with the wrap
+            stamp and the held word.
+        -   `arrival.rs`: the `Arrival` handler, with the Keypress
+            channel.
         -   `scribe.rs`: the `scribe` task.
         -   `boot_check.rs`: `sys_check`, debug builds only.
     -   `usb/`
@@ -106,7 +110,8 @@ Embassy or a register.
   - `async fn lifecycle`, or a `select` arm in `bus`; phase 2 decides.
 * - Timer
   - `core::time`
-  - Hardware; `Micros32` is its value type, `led::now()` its read.
+  - Hardware; `Micros32` is its value type, `led::clock::now()` its
+    read.
 * - USB controller
   - none
   - Hardware, driven by the host driver.
@@ -142,16 +147,16 @@ Embassy or a register.
   - Where
   - Type or accessor
 * - Wrap stamp (Now)
-  - `led::WRAP_STAMP`
+  - `led::wrap::WRAP_STAMP`
   - `wrap::WrapStamp`, with `load()` its only access;
     DMA is the writer.
 * - Compare register (Next)
   - `led::slice`
   - `slice::commit(plan, key)`, the write path;
-    `LedSlice::next_is(key)` reads it back, `LedSlice::rest()` is the
-    detach write.
+    `LedSlice::next_is(key)` reads it back, `LedRest::rest()` is the
+    detach write, through the handle `start` hands out.
 * - Held word (After)
-  - `led::HELD_WORD`
+  - `led::wrap::HELD_WORD`
   - `wrap::HeldWord`, with `store(key)` its only access;
     DMA is the reader.
 * - Slice counter
@@ -163,7 +168,7 @@ Embassy or a register.
   - `led::slice`
   - `LedSlice::pin_is_high()`.
 * - Keypress channel
-  - `led::KEYPRESSES`
+  - `led::arrival::KEYPRESSES`
   - `Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH>`.
 * - Prior key
   - `led::arrival`
@@ -186,8 +191,8 @@ Embassy or a register.
   - `usb::cdc`
   - Through `CdcAcmHost`; [Forwarder]{.cdc} awaits its read.
 * - Timer low word
-  - `led`
-  - `led::now()`, a `Micros32` from `TIMERAWL`.
+  - `led::clock`
+  - `clock::now()`, a `Micros32` from `TIMERAWL`.
 * - HID and CDC interface state
   - `usb::bus`
   - Locals of the task, reported by `Signal`; tentative.

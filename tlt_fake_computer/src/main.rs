@@ -34,7 +34,7 @@ const UART_BAUD_RATE: u32 = 115_200;
 // Irqs itself is handed to the driver in the host-enumeration phase.
 bind_interrupts!(
     struct Irqs {
-        USBCTRL_IRQ => led::arrival::Arrival, embassy_rp::usb::host::InterruptHandler<USB>;
+        USBCTRL_IRQ => led::Arrival, embassy_rp::usb::host::InterruptHandler<USB>;
     }
 );
 
@@ -74,7 +74,7 @@ async fn main(spawner: Spawner) {
     };
 
     // The task function hands back the token, or a pool-exhausted error
-    spawner.spawn(unwrap!(led::scribe::scribe()));
+    spawner.spawn(unwrap!(led::scribe()));
 
     info!("event=sys_boot version={}", env!("CARGO_PKG_VERSION"));
     info!(

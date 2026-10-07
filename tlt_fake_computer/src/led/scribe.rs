@@ -26,8 +26,9 @@ use embassy_time::{Instant, TimeoutError, with_deadline};
 use tlt_fake_core::Micros32;
 use tlt_fake_core::scribe::{Line, LineKind, Scribe};
 
+use super::arrival::KEYPRESSES;
 use super::slice::LedSlice;
-use super::{KEYPRESSES, WRAP_STAMP};
+use super::wrap::WRAP_STAMP;
 
 /// Scribe: prints `Keypress` log lines. Woken by `Keypress` or timer.
 ///
@@ -37,7 +38,7 @@ use super::{KEYPRESSES, WRAP_STAMP};
 /// Receives and drops for now. In phase 4 its body becomes `log_presses`,
 /// and it takes the `&'static LedSlice` that needs.
 #[embassy_executor::task]
-pub async fn scribe() {
+pub(crate) async fn scribe() {
     loop {
         let _keypress = KEYPRESSES.receive().await;
     }
