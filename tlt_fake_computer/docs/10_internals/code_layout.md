@@ -176,20 +176,20 @@ Embassy or a register.
   - `Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH>`.
 * - Prior key
   - `led::arrival`
-  - `arrival::PriorKey`, private to the handler, with `new_press(now)`
-    its only access.
+  - `arrival::PriorKey`, in a static local to `Arrival::on_report`,
+    with `new_press(now)` its only access.
     `AtomicU8` inside, so it needs no critical section.
 * - `BUFF_STATUS` HID bit
   - `led::arrival`
-  - `fn pending_report()`, which checks the bit before the read below;
-    `HID_INT_EP` and its mask sit beside it.
+  - `Arrival::pending_report()`, which checks the bit before the read below;
+    `Arrival::HID_INT_EP` and its mask sit beside it.
 * - HID IN endpoint buffer
   - `led::arrival`
-  - `fn pending_report()`, eight bytes from the slot's buffer address,
+  - `Arrival::pending_report()`, eight bytes from the slot's buffer address,
     or `None` when the bit is clear.
 * - USB frame number
   - `led::arrival`
-  - `on_report` reads `SOF_RD`,
+  - `Arrival::on_report` reads `SOF_RD`,
     carried in `Keypress`.
 * - CDC IN endpoint buffer
   - `usb::cdc`
@@ -222,5 +222,5 @@ Embassy or a register.
     after the slices are running.
 * - HID interrupt slot
   - `led::arrival`
-  - `const HID_INT_EP: usize = 1`.
+  - `Arrival::HID_INT_EP`, an associated const, 1.
 ```

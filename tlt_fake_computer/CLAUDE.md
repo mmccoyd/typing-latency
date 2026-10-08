@@ -107,6 +107,9 @@ Hardware and shared data:
     The functions it calls are `pub(super)` associated functions
     of the owning struct, in their own `impl` block documented as the
     handler side, as Embassy's handlers reach theirs through a type.
+-   A handler that owns no peripheral keeps its steps as associated
+    functions of its handler type. State it keeps between calls is a
+    static local to the one function that uses it.
 -   Prefer the driver's API to the PAC where it has one.
 -   Raw register words stay in the module that owns the register.
     Its API speaks in domain types.
