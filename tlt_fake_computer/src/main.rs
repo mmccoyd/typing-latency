@@ -25,7 +25,8 @@ use {defmt_rtt as _, panic_probe as _};
 // Linked but unused until the host-enumeration phase
 use embassy_usb_host as _;
 
-/// Baud rate for the CDC data
+/// Baud rate for the CDC data.
+///
 // TODO: the baud becomes a constant beside the UART setup,
 // when the forwarder lands in phase 3 in forwarder.rs.
 const UART_BAUD_RATE: u32 = 115_200;
@@ -38,10 +39,12 @@ bind_interrupts!(
     }
 );
 
-/// The priority table from `docs/10_internals/rust_units.md`.
+/// The priority table putting USB alone at P0.
 ///
-/// USB alone at P0, everything else at P1. Every interrupt resets to P0, so
+/// Everything else at P1. Every interrupt resets to P0, so
 /// each is set, and in one place.
+///
+/// See `docs/10_internals/rust_units.md`.
 fn set_priorities() {
     interrupt::USBCTRL_IRQ.set_priority(Priority::P0);
     interrupt::TIMER0_IRQ_0.set_priority(Priority::P1);
@@ -49,7 +52,10 @@ fn set_priorities() {
     interrupt::UART0_IRQ.set_priority(Priority::P1);
 }
 
-// embassy-rp supplies the executor, as in Embassy's own rp examples
+/// Init, set priorities, the interrupt binding, and the boot lines.
+///
+/// Runs on embassy-rp's executor, entered through `cortex_m_rt::entry`,
+/// as Embassy's own rp examples do.
 #[embassy_executor::main(
     executor = "embassy_rp::executor::Executor",
     entry = "cortex_m_rt::entry"

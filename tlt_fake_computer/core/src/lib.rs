@@ -2,12 +2,12 @@
 //!
 //! Defines:
 //!
-//! -   The build parameters
-//! -   The value types the units pass between them
-//! -   The pure logic behind each unit
+//! -   Hardware-independent logic behind each unit of the binary:
+//!     [`cdc`], [`led`]
+//! -   Types the binary units pass
+//! -   Build parameters: [`params`]
 //!
-//! These build and test on the host, with no hardware dependencies,
-//! and build for the board.
+//! Builds and tests on the host with no hardware dependencies.
 //!
 //! For where each module sits in the design,
 //! see `docs/10_internals/code_layout.md`.

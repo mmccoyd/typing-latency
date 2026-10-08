@@ -1,52 +1,36 @@
-//! Keypresses the fake acts on, and how each would change the LED.
-//!
-//! Defines:
-//!
-//! -   `Key`: A key that could change the LED
-//! -   `Keypress`: The details around a `Key`'s arrival and effect
-//! -   `UsbReport`: The boot-protocol bytes the `Key` came with
+//! Keypresses and Keys the fake acts on, and how each would change the LED.
 //!
 //! For the context, see `docs/09_reference/hid.md`.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-use super::tick::Plan;
-use super::time::Micros32;
 use crate::params::{self, Background};
 
+use super::tick::Plan;
+use super::time::Micros32;
+
 /// A key the fake acts on: either `Hash` or `Backspace`.
-///
-/// The user spec in `docs/09_reference/hid.md`
-/// uses `CHAR` and `BLANK` as a layer of indirection
-/// for what `Hash` and `Backspace` do.
-/// Here, `Key`'s `lights_led` maps directly to whether the `Key`
-/// lights the LED, using the compile-time const `Background`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Key {
-    /// `#`, the spec's `CHAR`, keycode `0x20` with a shift held.
+    /// `#`: keycode `0x20` with a shift held (the spec's `CHAR`).
     Hash,
-    /// Backspace, the spec's `BLANK`, keycode `0x2A` with no shift.
+    /// Backspace: keycode `0x2A` with no shift (the spec's `BLANK`).
     Backspace,
 }
 
 impl Key {
-    /// The `Key` the LED shows at rest: `Backspace`, the spec's `BLANK`.
-    ///
-    /// The held word starts here at boot, and a detach writes it back.
+    /// The `Key` the LED starts on and shows when no tester is attached.
     pub const RESTING: Self = Self::Backspace;
 
-    /// The key's name in the log: `hash` or `backspace`, the `key=` field.
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Hash => "hash",
-            Self::Backspace => "backspace",
-        }
-    }
-
-    /// Whether this `Key` lights the LED on the given background.
+    /// Whether it lights the LED, given the compile-time background.
     ///
     /// On a dark background `Hash` lights the LED, on a light one `Backspace` does.
+    pub const fn lights_led(self) -> bool {
+        self.lights_led_on(params::LED_BACKGROUND)
+    }
+
+    /// Whether it lights the LED on the given background.
     pub const fn lights_led_on(self, background: Background) -> bool {
         match (background, self) {
             (Background::Dark, Self::Hash) | (Background::Light, Self::Backspace) => true,
@@ -54,9 +38,12 @@ impl Key {
         }
     }
 
-    /// Whether this `Key` lights the LED, given the compile-time background.
-    pub const fn lights_led(self) -> bool {
-        self.lights_led_on(params::LED_BACKGROUND)
+    /// Its name for the log's `key=` field: `hash` or `backspace`.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Hash => "hash",
+            Self::Backspace => "backspace",
+        }
     }
 }
 
@@ -65,8 +52,6 @@ impl Key {
 /// The keyboard sends every key that is held,
 /// but only `#` and backspace can change the LED,
 /// so only those become a `Keypress`.
-///
-/// Arrival hands it to Scribe, to log after the tick.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Keypress {
     /// The `Key` the press asked for.
@@ -75,21 +60,15 @@ pub struct Keypress {
     pub arrival: Micros32,
     /// The plan Arrival made for it: its tick, and whether it was written.
     pub plan: Plan,
-    /// The USB frame number at arrival, the `press` line's `frame` field.
-    ///
-    /// Eleven bits, so it wraps every 2.048 s.
-    /// The tester logs the same number for the same frame as
-    /// `hid_press_ack_frame`, which is how a `press` is matched to its `ab`.
+    /// The USB frame number at arrival. Eleven bits, wrapping every 2.048 s.
     pub usb_frame: u16,
-    /// The USB report as received; the ground truth.
-    ///
-    /// Kept for inspection in the debugger; not logged.
+    /// The USB report as received. For the debugger. Not logged.
     pub usb_report: UsbReport,
 }
 
 /// A USB keyboard boot-protocol report.
 ///
-/// The eight bytes as they sit in the endpoint buffer.
+/// The eight bytes as they were in the endpoint buffer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UsbReport(pub [u8; 8]);
 
@@ -102,12 +81,9 @@ impl UsbReport {
     }
 }
 
-/// Arrival's new-press rule: this report's key, if the prior report lacked it.
+/// Returns the `now` `Key` if it differs from the `prior` `Key`.
 ///
-/// `prior` and `now` are each report's `UsbReport::key`.
-/// The caller stores `now` as the next call's `prior`,
-/// so a release, or an `ErrorRollOver` report with no keys,
-/// clears it and the next press of the same key counts as new.
+/// For only forwarding a press that's new since the prior USB report.
 pub fn new_press(prior: Option<Key>, now: Option<Key>) -> Option<Key> {
     match now {
         Some(key) if prior != Some(key) => Some(key),
@@ -127,7 +103,7 @@ mod tests {
         assert!(Key::Backspace.lights_led_on(Background::Light));
     }
 
-    // Each case is a run of report keys, checked as Arrival would see them.
+    /// Each case is a run of report keys, checked as Arrival would see them.
     fn presses(keys: &[Option<Key>]) -> [Option<Key>; 4] {
         let mut out = [None; 4];
         let mut prior = None;

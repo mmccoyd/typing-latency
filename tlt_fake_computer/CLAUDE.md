@@ -132,8 +132,7 @@ In a `const fn`, walk bytes with slice patterns, not an index;
 a widening `as` is what the language allows there, so don't contort
 one for a lint.
 
-Doc comments lead with "Name: what it does" on one line,
-then a blank `///` and the details.
+Doc comments are concise.
 Every item has one, private fields included.
 
 Before presenting Rust, run all four, since the edit hook runs only

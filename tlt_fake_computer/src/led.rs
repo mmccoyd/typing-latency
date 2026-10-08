@@ -16,8 +16,6 @@ mod pwm_slices;
 mod scribe;
 mod wrap;
 
-// What the crate sees of the path; everything else under `led/` is
-// `pub(super)` at most.
 pub(crate) use arrival::Arrival;
 pub(crate) use pwm_slices::LedRest;
 pub(crate) use scribe::scribe;

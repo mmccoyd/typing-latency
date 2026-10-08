@@ -1,4 +1,4 @@
-//! The boot check: the hardware facts the design builds on.
+//! Verifies and logs the hardware facts the design uses.
 //!
 //! Checked once at init in a debug build and reported as `sys_check`. Stands in
 //! for Arrival and Scribe with synthetic presses through the real decision

@@ -1,4 +1,4 @@
-//! Wrap: the two DMA channels that run at each wrap with no code.
+//! The two DMA channels that run at each wrap with no code.
 //!
 //! The copy of the held word into the compare register, and the stamp of
 //! `TIMERAWL` into the wrap stamp.

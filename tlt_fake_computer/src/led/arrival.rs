@@ -1,4 +1,4 @@
-//! Arrival: the USB handler that stamps each HID report and plans its press.
+//! The Arrival USB handler that stamps each HID report and plans its press.
 //!
 //! Chained ahead of the host driver's handler on the USB interrupt.
 //! `on_report` is steps 1 to 8 of `docs/10_internals/rust_pwm_plan.md`, one
@@ -24,7 +24,7 @@ use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 use super::wrap::WRAP_STAMP;
 use super::{clock, pwm_slices};
 
-/// The Keypress channel: one Keypress per send by Arrival, with its USB report
+/// The Keypress channel: one Keypress per send by Arrival, with its USB report.
 ///
 /// Pushed by Arrival with `try_send` and awaited by Scribe.
 pub(super) static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> =

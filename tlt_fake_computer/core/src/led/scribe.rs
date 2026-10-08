@@ -1,4 +1,4 @@
-//! Scribe's bookkeeping: which `Line` each `Keypress` sends to the log.
+//! Which `Line` each arriving `Keypress` should log.
 //!
 //! Arrival sends one `Keypress` per new press, via the channel and the task.
 //! A `Keypress` has two moments, received and tick passed and

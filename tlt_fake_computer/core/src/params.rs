@@ -1,4 +1,4 @@
-//! Build parameters, read from the environment at compile time.
+//! Build parameters read from the environment.
 //!
 //! The defaults live in `.cargo/config.toml` under `[env]`,
 //! and a shell export of the same name overrides them for one build.

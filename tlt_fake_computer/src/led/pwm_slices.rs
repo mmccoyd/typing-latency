@@ -1,4 +1,4 @@
-//! The PWM slices: the LED slice and its twin, as one owning struct.
+//! The PWM slices for the LED and its clock slice twin, as one owning struct.
 //!
 //! The LED slice drives the pin; the twin wraps with it.
 
@@ -48,9 +48,9 @@ pub(super) const DIVIDER: u8 = 150;
 /// The parameter and the register share a width.
 pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 
-/// The compare word that lights the LED, or doesn't.
+/// Creates a slice compare register word to set the LED lit or not.
 ///
-/// CC, the slice's counter-compare register, is one word: channel A in the low
+/// The slice's counter-compare register, CC, is one word: channel A in the low
 /// half, B in the high half. The LED is on B: 0 for off, TOP plus 1 for on.
 /// A stays 0 throughout.
 /// The word stays inside the LED path; everything outside it speaks in `Key`s.
@@ -62,11 +62,12 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }
 
-/// The two slices: the LED slice on GP15 and its twin.
+/// The two PWM slices, the LED slice on GP15 and its twin.
 ///
 /// Configured alike, counters aligned to the clock, enabled in one write.
-/// Thread-mode code reaches the slices through this struct's methods;
-/// Arrival, a handler with no `self`, uses the handler side below.
+///
+/// - Thread-mode code reaches the slices through this struct's methods.
+/// - Arrival, a handler with no `self`, uses the handler side below.
 pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
@@ -76,7 +77,7 @@ pub(crate) struct PwmSlices {
 }
 
 impl PwmSlices {
-    /// Configures both slices and starts them together.
+    /// Construct, configuring both slices and starting them together.
     #[expect(
         clippy::needless_pass_by_value,
         reason = "the body moves them into the drivers, phase 1"
@@ -97,12 +98,14 @@ impl PwmSlices {
         todo!("slice configuration and synchronous start, phase 1 second half")
     }
 
-    /// The slice counter: microseconds into the current period.
+    /// Returns the LED slice counter microseconds into the current period.
     pub(super) fn led_counter(&self) -> u16 {
         self.led.counter()
     }
 
-    /// The twin's counter: compared with the LED slice's by the boot check.
+    /// Returns the twin counter microseconds into the current period.
+    ///
+    /// That it matches the LED slice counter is checked in the boot check.
     pub(super) fn twin_counter(&self) -> u16 {
         self.twin.counter()
     }
@@ -164,12 +167,12 @@ impl LedRest {
 // `LedRest` shares `write_from_next`, from thread mode.
 // TODO: the boot check calls `commit` too, as the real write path.
 
-/// The slice counter, as Arrival reads it around its decision.
+/// Returns the slice counter, as Arrival reads it around its decision.
 pub(super) fn counter() -> u16 {
     pac::PWM.ch(LED_SLICE).ctr().read().ctr()
 }
 
-/// The write path: carries out a plan for a key.
+/// Carries out a plan for a key, writing the register and held word as needed.
 pub(super) fn commit(plan: Plan, key: Key) {
     match plan {
         // The coming tick: the register, and the held word so After repeats it
@@ -192,7 +195,7 @@ fn write_from_next(key: Key) {
     write_compare(cc_word(key.lights_led()));
 }
 
-/// The compare register write: Next's plan as a whole word.
+/// Write the LED slice compare register as a whole word.
 ///
 /// It lands at the wrap.
 fn write_compare(word: u32) {

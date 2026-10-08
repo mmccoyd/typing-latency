@@ -9,7 +9,7 @@
 //! and every time it handles is then behind now.
 //!
 //! The task takes each `Keypress` off the channel as it comes and hands it
-//! to `tlt_fake_core::led::scribe::Scribe`, which keeps the ones still waiting,
+//! to [`tlt_fake_core::led::scribe::Scribe`], which keeps the ones still waiting,
 //! two at most. So the channel only has to cover thread-mode scheduling.
 //!
 //! This side has everything with a side effect: the channel, the clock and

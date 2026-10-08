@@ -26,3 +26,12 @@ Reasons for some choices
 -   Late presses don't have a planned tick from the past
     as doing that in the interrupt handler seemed too much and
     the press has its arrival stamp anyway.
+-   The code doesn't preserve the spec's `CHAR` and `BLANK` terms
+    from `docs/09_reference/hid.md`.
+    In the spec they provide an indirection to avoid saying
+    "on or off depending on if the background is dark or light"
+    all over the place.
+    In the code that's handled by the compile-time
+    const `params::LED_BACKGROUND` which affects what's sent
+    to the LED for `Hash` or `Backspace`,
+    in `Key::lights_led`.

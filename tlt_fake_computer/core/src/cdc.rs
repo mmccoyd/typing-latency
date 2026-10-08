@@ -1,4 +1,4 @@
-//! The `pre_start` scanner: finds `device_message_us` in the CDC stream.
+//! Scanner for the CDC `pre_start` message time.
 //!
 //! It works one byte at a time, with no regex or JSON parser.
 //! A line buffer across packets, overlong lines dropped,

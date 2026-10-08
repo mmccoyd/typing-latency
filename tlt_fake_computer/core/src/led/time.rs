@@ -1,6 +1,6 @@
-//! Time as 32-bit microseconds, because it's one load or DMA transfer.
+//! Microseconds as 32 bit, to use just one load or DMA transfer.
 //!
-//! The fake's processing units see the timer's 32-bit low word.
+//! The fake's handlers and DMA channels see the timer's 32-bit low word.
 //!
 //! The 32-bit word rolls over every 71 minutes, so two stamps compare by
 //! their distance, never by magnitude.
@@ -11,7 +11,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-/// A 32-bit time: the timer's low word, microseconds since boot modulo 2³².
+/// The timer's low word, microseconds since boot modulo 2³².
 ///
 /// No `Ord`: compare with `at_or_before`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,7 +22,7 @@ impl Micros32 {
     ///
     /// Arrival, the wrap, and Scribe see times within a few refresh intervals
     /// of each other, so anything wider is a stale or wrong stamp.
-    /// Checked on every compare and widen; a panic for now.
+    /// Checked on every compare and widen; a panic.
     pub const MAX_SPAN_US: u32 = 60_000_000;
 
     /// A time from the raw timer word.
@@ -41,7 +41,7 @@ impl Micros32 {
         Self(self.0.wrapping_add(span))
     }
 
-    /// The span from an earlier time to this one, wrapping.
+    /// Span from an earlier time to this one, wrapping.
     ///
     /// # Panics
     ///
@@ -68,7 +68,7 @@ impl Micros32 {
         ahead >= 0
     }
 
-    /// The full 64-bit time of a recent `Micros32`, given the clock now.
+    /// Full 64-bit time of a recent `Micros32`, given the clock now.
     ///
     /// Within `Micros32::MAX_SPAN_US` before now, the high word is now's, less
     /// one when the low word rolled over between.

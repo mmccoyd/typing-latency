@@ -1,4 +1,4 @@
-//! The clock: the system timer's low word, read with no side effect.
+//! The low word of the system time, read with no side effect.
 //!
 //! The arrival stamp's source, and what Scribe places its deadlines against.
 
@@ -8,7 +8,7 @@
 use embassy_rp::pac;
 use tlt_fake_core::Micros32;
 
-/// The time now: `TIMERAWL`, the timer's low word.
+/// Returns the low word of the current time, from `TIMERAWL`.
 ///
 /// It has no side effect, and is also the arrival stamp's source.
 #[expect(
