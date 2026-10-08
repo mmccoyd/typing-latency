@@ -73,16 +73,16 @@ fn on_report() {
     let arrival = clock::now();
 
     // Steps 2 and 3: a CDC completion or a NAKed poll leaves no report
-    let Some(report) = pending_report() else {
+    let Some(usb_report) = pending_report() else {
         return;
     };
 
     // Step 4: the frame number, read on every report; the read has no side
     // effect
-    let frame = pac::USB.sof_rd().read().count();
+    let usb_frame = pac::USB.sof_rd().read().count();
 
     // Step 5: a held key or a repeat writes nothing and tells Scribe nothing
-    let Some(key) = PRIOR_KEY.new_press(report.key()) else {
+    let Some(key) = PRIOR_KEY.new_press(usb_report.key()) else {
         return;
     };
 
@@ -97,8 +97,8 @@ fn on_report() {
         key,
         arrival,
         plan,
-        report,
-        frame,
+        usb_frame,
+        usb_report,
     };
     KEYPRESSES.try_send(keypress).ok();
 }

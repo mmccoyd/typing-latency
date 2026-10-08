@@ -141,7 +141,7 @@ fn print(line: Line, slices: &PwmSlices) {
                 "event=press key={} arrival_us={} frame={} tick_us={} latency_us={}",
                 press.key.name(),
                 arrival_us,
-                press.frame,
+                press.usb_frame,
                 tick_us,
                 tick_delta_us
             );

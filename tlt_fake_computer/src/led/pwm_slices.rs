@@ -98,7 +98,7 @@ impl PwmSlices {
     }
 
     /// The slice counter: microseconds into the current period.
-    pub(super) fn counter(&self) -> u16 {
+    pub(super) fn led_counter(&self) -> u16 {
         self.led.counter()
     }
 

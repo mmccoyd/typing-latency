@@ -75,16 +75,16 @@ pub struct Keypress {
     pub arrival: Micros32,
     /// The plan Arrival made for it: its tick, and whether it was written.
     pub plan: Plan,
-    /// The USB report as received; the ground truth.
-    ///
-    /// Kept for inspection in the debugger; not logged.
-    pub report: UsbReport,
     /// The USB frame number at arrival, the `press` line's `frame` field.
     ///
     /// Eleven bits, so it wraps every 2.048 s.
     /// The tester logs the same number for the same frame as
     /// `hid_press_ack_frame`, which is how a `press` is matched to its `ab`.
-    pub frame: u16,
+    pub usb_frame: u16,
+    /// The USB report as received; the ground truth.
+    ///
+    /// Kept for inspection in the debugger; not logged.
+    pub usb_report: UsbReport,
 }
 
 /// A USB keyboard boot-protocol report.

@@ -165,7 +165,7 @@ Embassy or a register.
 * - Slice counter
   - `led::pwm_slices`
   - `pwm_slices::counter()` for [Arrival]{.hid};
-    `PwmSlices::counter()` and `PwmSlices::twin_counter()` for the boot
+    `PwmSlices::led_counter()` and `PwmSlices::twin_counter()` for the boot
     check.
 * - LED pin level
   - `led::pwm_slices`
