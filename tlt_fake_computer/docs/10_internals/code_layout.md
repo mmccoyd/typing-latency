@@ -15,8 +15,9 @@ Three rules shape it:
 -   One owning struct per peripheral, whose constructor does the
     set-once configuration and whose methods are the only register
     access from thread-mode code.
-    A handler has no `self`, so the functions it calls sit beside the
-    struct, visible only inside `led`.
+    A handler has no `self`, so the functions it calls are associated
+    functions in a second `impl` block, the handler side,
+    visible only inside `led`.
 -   Shared data is a static in its writer's module, with its row's
     writer, readers, mechanism, and invariant as its doc comment.
 
@@ -155,7 +156,7 @@ Embassy or a register.
     DMA is the writer.
 * - Compare register (Next)
   - `led::pwm_slices`
-  - `pwm_slices::commit(plan, key)`, the write path;
+  - `PwmSlices::commit(plan, key)`, the write path;
     `PwmSlices::next_is(key)` reads it back, `LedRest::rest()` is the
     detach write, through the handle `start` hands out.
 * - Held word (After)
@@ -164,7 +165,7 @@ Embassy or a register.
     DMA is the reader.
 * - Slice counter
   - `led::pwm_slices`
-  - `pwm_slices::counter()` for [Arrival]{.hid};
+  - `PwmSlices::counter()` for [Arrival]{.hid};
     `PwmSlices::led_counter()` and `PwmSlices::twin_counter()` for the boot
     check.
 * - LED pin level

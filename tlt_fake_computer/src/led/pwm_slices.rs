@@ -1,6 +1,17 @@
-//! The PWM slices for the LED and its clock slice twin, as one owning struct.
+//! PWM slices for the LED and the tick timestamp wrap, as one owning struct.
 //!
-//! The LED slice drives the pin; the twin wraps with it.
+//! The LED slice drives the pin; the tick timestamp wraps with it.
+//!
+//! It provides interfaces for three clients:
+//!
+//! -   Thread mode [`PwmSlices`]:
+//!     -   Constructor: [`PwmSlices::new`]
+//!     -   Boot check read-only: `led_counter()`, `twin_counter()`, `next_is()`
+//!     -   Debugging press log read-only: `pin_is_high()`
+//! -   Interrupt handler and boot check [`PwmSlices`]:
+//!     -   [`PwmSlices::counter`] read-only.
+//!     -   [`PwmSlices::commit`] write.
+//! -   Public handle: [`LedRest::rest()`] to set the LED to [`Key::RESTING`].
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -66,8 +77,12 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
 ///
 /// Configured alike, counters aligned to the clock, enabled in one write.
 ///
-/// - Thread-mode code reaches the slices through this struct's methods.
-/// - Arrival, a handler with no `self`, uses the handler side below.
+/// - Thread-mode code reaches the slices through the thread-side `impl`.
+/// - Arrival, a handler with no `self`, uses the handler-side `impl`.
+///
+/// The [`Pwm`] drivers are held for ownership, not access.
+/// Beyond the thread-side counter reads, the registers are reached by number
+/// through [`pac::PWM`].
 pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
@@ -76,6 +91,7 @@ pub(crate) struct PwmSlices {
     twin: Pwm<'static>,
 }
 
+/// The thread-side interface.
 impl PwmSlices {
     /// Construct, configuring both slices and starting them together.
     #[expect(
@@ -115,7 +131,8 @@ impl PwmSlices {
     /// The boot check polls it to time the copy gap.
     #[expect(
         clippy::unused_self,
-        reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
+        reason = "the &self is proof the slices run; \
+                  the read goes by number, as the handler side does"
     )]
     pub(super) fn next_is(&self, key: Key) -> bool {
         pac::PWM.ch(LED_SLICE).cc().read().0 == cc_word(key.lights_led())
@@ -126,14 +143,68 @@ impl PwmSlices {
     /// Through the GPIO input register, for `debug_press`.
     #[expect(
         clippy::unused_self,
-        reason = "the &self is proof the slices run; the read goes by number, as the handler side does"
+        reason = "the &self is proof the slices run; \
+                  the read goes by number, as the handler side does"
     )]
     pub(super) fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
 }
 
-/// The LED's rest write, as a handle the host bus task holds.
+/// The handler-side interface for Arrival, which has no `self`.
+///
+/// Its writes can't go through the [`Pwm`] driver: the driver writes through
+/// `&mut self`, which a handler can't hold without a lock, and its
+/// `set_duty_cycle` read-modify-writes both channels, where the compare
+/// register needs one whole-word store.
+///
+/// `LedPath::start` builds the `PwmSlices` before the USB interrupt can fire,
+/// so the slices are running whenever Arrival calls these.
+///
+/// `LedRest` shares `write_from_next`, from thread mode.
+// TODO: the boot check calls `commit` too, as the real write path.
+impl PwmSlices {
+    /// Returns the slice counter, as Arrival reads it around its decision.
+    pub(super) fn counter() -> u16 {
+        pac::PWM.ch(LED_SLICE).ctr().read().ctr()
+    }
+
+    /// Carries out a plan for a key, writing the register and held word as
+    /// needed.
+    pub(super) fn commit(plan: Plan, key: Key) {
+        match plan {
+            // The coming tick: the register, and the held word so After repeats it
+            Plan::Next(_) => Self::write_from_next(key),
+            // The tick after: the copy at the next wrap carries it to the register
+            Plan::After(_) => HELD_WORD.store(key),
+            // Already past: nothing to write, Scribe logs it
+            Plan::Late => {}
+        }
+    }
+
+    /// The write that takes effect from the Next tick on: both words.
+    ///
+    /// The register covers the Next tick alone, since the copy overwrites it
+    /// at each wrap; the held word covers After and every tick past it.
+    /// The held word goes first, so a wrap between the two copies the new word
+    /// over the register rather than the old one.
+    fn write_from_next(key: Key) {
+        HELD_WORD.store(key);
+        Self::write_compare(cc_word(key.lights_led()));
+    }
+
+    /// Write the LED slice compare register as a whole word.
+    ///
+    /// It lands at the wrap.
+    fn write_compare(word: u32) {
+        pac::PWM
+            .ch(LED_SLICE)
+            .cc()
+            .write_value(pac::pwm::regs::ChCc(word));
+    }
+}
+
+/// Handle for the USB task to rest the LED if the tester is lost.
 ///
 /// The one thing outside `led` that can touch the slice, and the only thing
 /// it can do with it. Zero-size: the write goes by number, as the handler side
@@ -158,49 +229,6 @@ impl LedRest {
         reason = "the handle is proof the slices run; the write goes by number, as the handler side does"
     )]
     pub(crate) fn rest(self) {
-        write_from_next(Key::RESTING);
+        PwmSlices::write_from_next(Key::RESTING);
     }
-}
-
-// The handler side: what Arrival calls, with no `PwmSlices` in reach.
-// `LedPath::start` builds the `PwmSlices` before the USB interrupt can fire.
-// `LedRest` shares `write_from_next`, from thread mode.
-// TODO: the boot check calls `commit` too, as the real write path.
-
-/// Returns the slice counter, as Arrival reads it around its decision.
-pub(super) fn counter() -> u16 {
-    pac::PWM.ch(LED_SLICE).ctr().read().ctr()
-}
-
-/// Carries out a plan for a key, writing the register and held word as needed.
-pub(super) fn commit(plan: Plan, key: Key) {
-    match plan {
-        // The coming tick: the register, and the held word so After repeats it
-        Plan::Next(_) => write_from_next(key),
-        // The tick after: the copy at the next wrap carries it to the register
-        Plan::After(_) => HELD_WORD.store(key),
-        // Already past: nothing to write, Scribe logs it
-        Plan::Late => {}
-    }
-}
-
-/// The write that takes effect from the Next tick on: both words.
-///
-/// The register covers the Next tick alone, since the copy overwrites it at
-/// each wrap; the held word covers After and every tick past it.
-/// The held word goes first, so a wrap between the two copies the new word
-/// over the register rather than the old one.
-fn write_from_next(key: Key) {
-    HELD_WORD.store(key);
-    write_compare(cc_word(key.lights_led()));
-}
-
-/// Write the LED slice compare register as a whole word.
-///
-/// It lands at the wrap.
-fn write_compare(word: u32) {
-    pac::PWM
-        .ch(LED_SLICE)
-        .cc()
-        .write_value(pac::pwm::regs::ChCc(word));
 }

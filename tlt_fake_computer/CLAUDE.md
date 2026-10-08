@@ -104,8 +104,9 @@ Hardware and shared data:
 -   One owning struct per peripheral.
     Thread-mode code reaches the hardware through its `&self` methods.
 -   A handler has no `self`, as in Embassy's own drivers.
-    The functions it calls sit beside the owning struct,
-    `pub(super)`, marked as the handler side.
+    The functions it calls are `pub(super)` associated functions
+    of the owning struct, in their own `impl` block documented as the
+    handler side, as Embassy's handlers reach theirs through a type.
 -   Prefer the driver's API to the PAC where it has one.
 -   Raw register words stay in the module that owns the register.
     Its API speaks in domain types.

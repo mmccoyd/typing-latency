@@ -21,8 +21,9 @@ use tlt_fake_core::led::press::new_press;
 use tlt_fake_core::led::tick::{Planner, wrapped_between};
 use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 
+use super::clock;
+use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
-use super::{clock, pwm_slices};
 
 /// The Keypress channel: one Keypress per send by Arrival, with its USB report.
 ///
@@ -114,8 +115,8 @@ fn plan_and_write(arrival: Micros32, key: Key) -> Plan {
     loop {
         let first = settled_counter();
         let plan = PLANNER.plan(arrival, WRAP_STAMP.load());
-        pwm_slices::commit(plan, key);
-        if !wrapped_between(first, pwm_slices::counter()) {
+        PwmSlices::commit(plan, key);
+        if !wrapped_between(first, PwmSlices::counter()) {
             return plan;
         }
 
@@ -137,7 +138,7 @@ fn plan_and_write(arrival: Micros32, key: Key) -> Plan {
 /// The spin is a microsecond at most.
 fn settled_counter() -> u16 {
     loop {
-        let counter = pwm_slices::counter();
+        let counter = PwmSlices::counter();
         if counter != 0 {
             return counter;
         }
