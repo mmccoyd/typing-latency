@@ -52,8 +52,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-use crate::press::Keypress;
-use crate::time::Micros32;
+use super::press::Keypress;
+use super::time::Micros32;
 
 /// Scribe's state: the presses waiting for their ticks.
 ///

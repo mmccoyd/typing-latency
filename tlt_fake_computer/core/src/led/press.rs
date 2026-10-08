@@ -11,9 +11,9 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+use super::tick::Plan;
+use super::time::Micros32;
 use crate::params::{self, Background};
-use crate::tick::Plan;
-use crate::time::Micros32;
 
 /// A key the fake acts on: either `Hash` or `Backspace`.
 ///

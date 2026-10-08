@@ -8,7 +8,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-use crate::time::Micros32;
+use super::time::Micros32;
 
 /// A plan: the tick a press lands on, or that it missed.
 ///

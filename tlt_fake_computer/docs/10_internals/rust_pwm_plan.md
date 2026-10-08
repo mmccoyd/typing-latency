@@ -238,12 +238,12 @@ Nothing it does is on the press path.
 The task, in `src/led/scribe.rs`, holds everything with a side effect:
 the channel, the clock and its one timer, the stamp and pin reads,
 and the print.
-`core::scribe::Scribe` holds the state, up to two waiting presses,
+`core::led::scribe::Scribe` holds the state, up to two waiting presses,
 Next's and After's, and the rules, and reads no clock.
 The task calls it three ways, each returning at most one line to
 print: `observe` with each Keypress, `next_tick` for when to wake,
 and `tick_passed` when the wait runs out with no Keypress ready.
-The rules the calls rely on are the header of `core/src/scribe.rs`.
+The rules the calls rely on are the header of `core/src/led/scribe.rs`.
 
 A press that holds its tick prints as `press` just after it.
 In a debug build the task also reads the wrap stamp and the LED pin's level

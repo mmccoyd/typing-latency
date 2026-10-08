@@ -18,15 +18,12 @@
 // no_std for the board, std under `cargo test-host`
 #![cfg_attr(not(test), no_std)]
 
+pub mod cdc;
+pub mod led;
 pub mod params;
-pub mod pre_start;
-pub mod press;
-pub mod scribe;
-pub mod tick;
-pub mod time;
 
 // The value types the units pass between them, at the root;
 // each unit's logic stays in its module, which names the unit.
-pub use press::{Key, Keypress, UsbReport};
-pub use tick::Plan;
-pub use time::Micros32;
+pub use led::press::{Key, Keypress, UsbReport};
+pub use led::tick::Plan;
+pub use led::time::Micros32;

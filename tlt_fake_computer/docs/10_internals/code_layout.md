@@ -33,26 +33,29 @@ host, and the `tlt-fake-computer` binary, everything that touches
 Embassy or a register.
 
 -   `core/src/`
-    -   `lib.rs`: re-exports.
+    -   `lib.rs`: the module tree and re-exports.
     -   `params.rs`: build parameters, parsed and range-checked at
         compile time.
-    -   `time.rs`: `Micros32`, the timer's low word with rollover-safe
-        comparison as its only comparison.
-    -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report decode,
-        eight bytes to `Option<Key>`, and Arrival's new-press rule.
-    -   `tick.rs`: the decision, from arrival, stamp, and counters to
-        Next, After, or Late.
-    -   `scribe.rs`: `Scribe`, the waiting presses and the rules that
-        give each press its `Line`: `press`, `replaced_press`, or
-        `late_press`.
-    -   `pre_start.rs`: the CDC line scanner for `device_message_us`.
+    -   `cdc.rs`: the CDC line scanner for `device_message_us`.
+    -   `led.rs`: the LED path's logic modules.
+    -   `led/`
+        -   `time.rs`: `Micros32`, the timer's low word with
+            rollover-safe comparison as its only comparison.
+        -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report
+            decode, eight bytes to `Option<Key>`, and Arrival's
+            new-press rule.
+        -   `tick.rs`: the decision, from arrival, stamp, and counters
+            to Next, After, or Late.
+        -   `scribe.rs`: `Scribe`, the waiting presses and the rules
+            that give each press its `Line`: `press`,
+            `replaced_press`, or `late_press`.
 -   `src/`
     -   `main.rs`: init, priorities, the interrupt binding, taking the
         peripherals, spawning the tasks.
+    -   `led.rs`: the path's crate-facing face: the module tree,
+        the re-exports, and `LedPath`, which takes the path's
+        peripherals and starts it in order.
     -   `led/`
-        -   `mod.rs`: the path's crate-facing face: the module tree,
-            the re-exports, and `LedPath`, which takes the path's
-            peripherals and starts it in order.
         -   `clock.rs`: `now()`, the timer's low word.
         -   `pwm_slices.rs`: `PwmSlices`, both slices' configuration,
             alignment, and synchronous start.
@@ -97,11 +100,11 @@ Embassy or a register.
   - `embassy_rp::executor::Executor`, through `#[embassy_executor::main]`.
 * - [Scribe]{.scribe}
   - `led::scribe`
-  - `async fn scribe`, with `core::scribe::Scribe` as its state,
+  - `async fn scribe`, with `core::led::scribe::Scribe` as its state,
     through `observe`, `next_tick`, and `tick_passed`.
 * - [Forwarder]{.cdc}
   - `forwarder`
-  - `async fn forwarder`, with `core::pre_start::Scanner` as its state.
+  - `async fn forwarder`, with `core::cdc::Scanner` as its state.
 * - Host bus task
   - `usb::bus`
   - `async fn bus`, calling `usb::hid::open` and `usb::cdc::open`.
@@ -109,7 +112,7 @@ Embassy or a register.
   - `usb::lifecycle`
   - `async fn lifecycle`, or a `select` arm in `bus`; phase 2 decides.
 * - Timer
-  - `core::time`
+  - `core::led::time`
   - Hardware; `Micros32` is its value type, `led::clock::now()` its
     read.
 * - USB controller

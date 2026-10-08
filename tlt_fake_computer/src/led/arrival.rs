@@ -17,8 +17,8 @@ use embassy_rp::interrupt::typelevel::{Handler, USBCTRL_IRQ};
 use embassy_rp::pac;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
-use tlt_fake_core::press::new_press;
-use tlt_fake_core::tick::{Planner, wrapped_between};
+use tlt_fake_core::led::press::new_press;
+use tlt_fake_core::led::tick::{Planner, wrapped_between};
 use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 
 use super::wrap::WRAP_STAMP;

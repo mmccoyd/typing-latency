@@ -80,7 +80,7 @@ and every critical section any of them takes masks the handlers above.
     CrS: One per wait, queuing its timer, tens of cycles;
     a wait covers every press whose tick is ahead.<br>
     Log: one frame per line printed.<br>
-    Decides each press's fate with `core::scribe::Scribe`,
+    Decides each press's fate with `core::led::scribe::Scribe`,
     prints `press` after the tick.
 * - [Forwarder]{.cdc} CDC
   - A CDC IN completion
