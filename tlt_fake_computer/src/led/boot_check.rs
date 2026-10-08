@@ -10,7 +10,7 @@
 // Declared ahead of the init call that runs it.
 #![expect(dead_code, reason = "LedPath::start runs it")]
 
-use super::slice::LedSlice;
+use super::pwm_slices::PwmSlices;
 use super::wrap::Wrap;
 
 /// Runs the check.
@@ -22,4 +22,4 @@ use super::wrap::Wrap;
     clippy::missing_const_for_fn,
     reason = "the body reads hardware, phase 1"
 )]
-pub(super) fn run(_slices: &LedSlice, _wrap: &Wrap) {}
+pub(super) fn run(_slices: &PwmSlices, _wrap: &Wrap) {}

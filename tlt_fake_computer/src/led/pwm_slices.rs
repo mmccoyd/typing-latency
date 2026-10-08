@@ -22,20 +22,20 @@ use super::wrap::HELD_WORD;
 
 /// The LED pin: GP15, the external LED.
 ///
-/// `LedSlice::new` checks it against the pin it's handed.
+/// `PwmSlices::new` checks it against the pin it's handed.
 const LED_PIN: usize = 15;
 
 /// The LED slice: slice 7, whose channel B is GP15.
 ///
-/// Arrival has no `LedSlice` to ask, so it addresses the slice by this number;
-/// `LedSlice::new` checks it against the slice it's handed.
+/// Arrival has no `PwmSlices` to ask, so it addresses the slice by this number;
+/// `PwmSlices::new` checks it against the slice it's handed.
 const LED_SLICE: usize = 7;
 
 /// The twin slice: wraps in step with the LED slice.
 ///
 /// It paces the stamp channel, since one DREQ can't pace two channels.
 /// It drives no pin: GP8 and GP9, its channels' pins, stay free.
-/// `LedSlice::new` checks it against the slice it's handed.
+/// `PwmSlices::new` checks it against the slice it's handed.
 const TWIN_SLICE: usize = 4;
 
 /// The slice divider: 150, for a 1 MHz count.
@@ -67,7 +67,7 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
 /// Configured alike, counters aligned to the clock, enabled in one write.
 /// Thread-mode code reaches the slices through this struct's methods;
 /// Arrival, a handler with no `self`, uses the handler side below.
-pub(crate) struct LedSlice {
+pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
     led: Pwm<'static>,
@@ -75,7 +75,7 @@ pub(crate) struct LedSlice {
     twin: Pwm<'static>,
 }
 
-impl LedSlice {
+impl PwmSlices {
     /// Configures both slices and starts them together.
     #[expect(
         clippy::needless_pass_by_value,
@@ -140,7 +140,7 @@ pub(crate) struct LedRest(());
 
 impl LedRest {
     /// A handle, from the running slices.
-    pub(super) const fn new(_slices: &LedSlice) -> Self {
+    pub(super) const fn new(_slices: &PwmSlices) -> Self {
         Self(())
     }
 
@@ -159,9 +159,10 @@ impl LedRest {
     }
 }
 
-// The handler side: what Arrival calls, with no `LedSlice` in reach.
-// `main` builds the `LedSlice` before the USB interrupt can fire.
-// The boot check calls `commit` too, as the real write path.
+// The handler side: what Arrival calls, with no `PwmSlices` in reach.
+// `LedPath::start` builds the `PwmSlices` before the USB interrupt can fire.
+// `LedRest` shares `write_from_next`, from thread mode.
+// TODO: the boot check calls `commit` too, as the real write path.
 
 /// The slice counter, as Arrival reads it around its decision.
 pub(super) fn counter() -> u16 {

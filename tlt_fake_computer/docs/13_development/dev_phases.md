@@ -52,7 +52,7 @@ the timed path goes in.
         -   `core`: the parameters, `Key`, `Keypress`, `UsbReport`,
             `Micros32`, `Plan`, `Planner`, the new-press rule,
             `Scribe` with its three calls, and the `pre_start` `Scanner`.
-        -   `led`: `LedPath` taking the peripherals, `LedSlice` owning
+        -   `led`: `LedPath` taking the peripherals, `PwmSlices` owning
             both slices, `Wrap` owning both DMA channels, the `Arrival`
             handler with `on_report` unwired, the receive-only Scribe
             task with `log_presses` unwired, and the empty boot check.
@@ -63,7 +63,7 @@ the timed path goes in.
             and a release build links.
     -   Still to do, in order:
         -   `Planner::plan` in `core`: docstring example, tests, body.
-        -   `LedSlice::new`: both slices configured, counters aligned to
+        -   `PwmSlices::new`: both slices configured, counters aligned to
             the clock, enabled in one `EN` write, and the LED pad's
             input enabled for the read-back.
         -   `Wrap::new`: both channels armed on their wrap DREQs.

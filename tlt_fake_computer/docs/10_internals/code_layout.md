@@ -54,7 +54,7 @@ Embassy or a register.
             the re-exports, and `LedPath`, which takes the path's
             peripherals and starts it in order.
         -   `clock.rs`: `now()`, the timer's low word.
-        -   `slice.rs`: `LedSlice`, both slices' configuration,
+        -   `pwm_slices.rs`: `PwmSlices`, both slices' configuration,
             alignment, and synchronous start.
         -   `wrap.rs`: `Wrap`, the two DMA channels, with the wrap
             stamp and the held word.
@@ -116,8 +116,8 @@ Embassy or a register.
   - none
   - Hardware, driven by the host driver.
 * - PWM slices, LED and twin
-  - `led::slice`
-  - `struct LedSlice`, owning both `Pwm` objects.
+  - `led::pwm_slices`
+  - `struct PwmSlices`, owning both `Pwm` objects.
 * - [Wrap]{.led}
   - `led::wrap`
   - `struct Wrap`, owning both DMA channels.
@@ -151,22 +151,22 @@ Embassy or a register.
   - `wrap::WrapStamp`, with `load()` its only access;
     DMA is the writer.
 * - Compare register (Next)
-  - `led::slice`
-  - `slice::commit(plan, key)`, the write path;
-    `LedSlice::next_is(key)` reads it back, `LedRest::rest()` is the
+  - `led::pwm_slices`
+  - `pwm_slices::commit(plan, key)`, the write path;
+    `PwmSlices::next_is(key)` reads it back, `LedRest::rest()` is the
     detach write, through the handle `start` hands out.
 * - Held word (After)
   - `led::wrap::HELD_WORD`
   - `wrap::HeldWord`, with `store(key)` its only access;
     DMA is the reader.
 * - Slice counter
-  - `led::slice`
-  - `slice::counter()` for [Arrival]{.hid};
-    `LedSlice::counter()` and `LedSlice::twin_counter()` for the boot
+  - `led::pwm_slices`
+  - `pwm_slices::counter()` for [Arrival]{.hid};
+    `PwmSlices::counter()` and `PwmSlices::twin_counter()` for the boot
     check.
 * - LED pin level
-  - `led::slice`
-  - `LedSlice::pin_is_high()`.
+  - `led::pwm_slices`
+  - `PwmSlices::pin_is_high()`.
 * - Keypress channel
   - `led::arrival::KEYPRESSES`
   - `Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH>`.
@@ -210,8 +210,8 @@ Embassy or a register.
   - `main`
   - `fn set_priorities()`.
 * - Slice configuration
-  - `led::slice`
-  - `LedSlice::new(led_slice, twin_slice, pin)`.
+  - `led::pwm_slices`
+  - `PwmSlices::new(led_slice, twin_slice, pin)`.
 * - [Wrap]{.led} channel setup
   - `led::wrap`
   - `Wrap::new(copy_ch, stamp_ch, &slices)`, any two channels,

@@ -12,20 +12,20 @@ mod arrival;
 #[cfg(debug_assertions)]
 mod boot_check;
 mod clock;
+mod pwm_slices;
 mod scribe;
-mod slice;
 mod wrap;
 
 // What the crate sees of the path; everything else under `led/` is
 // `pub(super)` at most.
 pub(crate) use arrival::Arrival;
+pub(crate) use pwm_slices::LedRest;
 pub(crate) use scribe::scribe;
-pub(crate) use slice::LedRest;
 
 use embassy_rp::Peri;
 use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIN_15, PWM_SLICE4, PWM_SLICE7};
 
-use slice::LedSlice;
+use pwm_slices::PwmSlices;
 use wrap::Wrap;
 
 /// The LED path's peripherals: taken at boot so nothing else can.
@@ -59,8 +59,8 @@ impl LedPath {
         dead_code,
         reason = "main calls start once the constructors have bodies"
     )]
-    pub(crate) fn start(self) -> (LedSlice, Wrap, LedRest) {
-        let slices = LedSlice::new(self.led_slice, self.twin_slice, self.led_pin);
+    pub(crate) fn start(self) -> (PwmSlices, Wrap, LedRest) {
+        let slices = PwmSlices::new(self.led_slice, self.twin_slice, self.led_pin);
         let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
         let rest = LedRest::new(&slices);
 

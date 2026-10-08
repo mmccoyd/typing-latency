@@ -27,7 +27,7 @@ use tlt_fake_core::Micros32;
 use tlt_fake_core::scribe::{Line, LineKind, Scribe};
 
 use super::arrival::KEYPRESSES;
-use super::slice::LedSlice;
+use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
 
 /// Scribe: prints `Keypress` log lines. Woken by `Keypress` or timer.
@@ -36,7 +36,7 @@ use super::wrap::WRAP_STAMP;
 /// and in a debug build `debug_press`.
 ///
 /// Receives and drops for now. In phase 4 its body becomes `log_presses`,
-/// and it takes the `&'static LedSlice` that needs.
+/// and it takes the `&'static PwmSlices` that needs.
 #[embassy_executor::task]
 pub(crate) async fn scribe() {
     loop {
@@ -52,7 +52,7 @@ pub(crate) async fn scribe() {
     dead_code,
     reason = "the `scribe` task runs it once its steps have bodies, phase 4"
 )]
-async fn log_presses(slices: &'static LedSlice) -> ! {
+async fn log_presses(slices: &'static PwmSlices) -> ! {
     let mut scribe = Scribe::new();
     loop {
         let line = match scribe.next_tick() {
@@ -101,7 +101,7 @@ fn just_past(_tick: Micros32) -> Instant {
 ///
 /// The tick is placed from the arrival rather than widened, since for a
 /// `replaced_press` it's still ahead, past what `widen` takes.
-fn print(line: Line, slices: &LedSlice) {
+fn print(line: Line, slices: &PwmSlices) {
     let now_us = Instant::now().as_micros();
     let press = line.press;
     let arrival_us = press.arrival.widen(now_us);

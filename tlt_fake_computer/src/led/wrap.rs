@@ -16,7 +16,7 @@ use embassy_rp::dma::{Channel, ChannelInstance};
 use embassy_rp::mode::Blocking;
 use tlt_fake_core::{Key, Micros32};
 
-use super::slice::{self, LedSlice};
+use super::pwm_slices::{self, PwmSlices};
 
 /// The wrap stamp, Now's tick time: `TIMERAWL` at the latest wrap.
 ///
@@ -34,7 +34,7 @@ pub(super) static WRAP_STAMP: WrapStamp = WrapStamp::new();
 /// Starts at rest, `BLANK`, as a detach leaves it.
 #[expect(
     dead_code,
-    reason = "Wrap::new takes its address; Arrival stores through LedSlice in phase 4"
+    reason = "Wrap::new takes its address; Arrival stores through PwmSlices in phase 4"
 )]
 pub(super) static HELD_WORD: HeldWord = HeldWord::new();
 
@@ -58,7 +58,7 @@ impl Wrap {
     pub(super) fn new(
         _copy: Peri<'static, impl ChannelInstance>,
         _stamp: Peri<'static, impl ChannelInstance>,
-        _slices: &LedSlice,
+        _slices: &PwmSlices,
     ) -> Self {
         todo!("DMA channel setup, phase 1 second half")
     }
@@ -97,13 +97,15 @@ pub(super) struct HeldWord(AtomicU32);
 impl HeldWord {
     /// A held word at rest, `BLANK`, as a detach leaves it.
     pub(super) const fn new() -> Self {
-        Self(AtomicU32::new(slice::cc_word(Key::RESTING.lights_led())))
+        Self(AtomicU32::new(pwm_slices::cc_word(
+            Key::RESTING.lights_led(),
+        )))
     }
 
     /// Holds a key's level for the After tick.
     pub(super) fn store(&self, key: Key) {
         self.0
-            .store(slice::cc_word(key.lights_led()), Ordering::Relaxed);
+            .store(pwm_slices::cc_word(key.lights_led()), Ordering::Relaxed);
     }
 
     /// The address the copy channel reads from.
