@@ -32,6 +32,14 @@ need_stdout = false
 command = ["cargo", "test-host"]
 need_stdout = true
 
+# Both crates' docs, private items included, as the presenting check runs them.
+[jobs.doc]
+command = ["cargo", "doc", "--workspace", "--no-deps", "--document-private-items"]
+need_stdout = false
+
 # The defaults bind `c` to clippy-all, which passes --all-targets.
+# They bind `d` to doc-open, which documents only the binary,
+# opens the browser once, and goes back to the previous job.
 [keybindings]
 c = "job:clippy"
+d = "job:doc"

@@ -10,80 +10,6 @@ publish = false
 [workspace]
 members = ["core"]
 
-# Lints both crates opt into with `[lints] workspace = true`.
-# They're the floor; what a lint can't see is under "Rust conventions"
-# in CLAUDE.md. Thresholds are in clippy.toml.
-[workspace.lints.rust]
-missing_docs = "warn"
-# in the binary `pub` says nothing; `pub(crate)` and `pub(super)` say reach
-unreachable_pub = "warn"
-# a type decides `Copy` deliberately; a non-`Copy` one says why in an `expect`
-missing_copy_implementations = "warn"
-# a cast to the type it already has, and a `Trait::` path that's in scope
-trivial_casts = "warn"
-trivial_numeric_casts = "warn"
-unused_qualifications = "warn"
-single_use_lifetimes = "warn"
-let_underscore_drop = "warn"
-variant_size_differences = "warn"
-
-[workspace.lints.clippy]
-# Pedantic group, whole: lossy `as` casts, a `# Panics` section where a
-# function can panic, match arms that repeat, and the like.
-pedantic = { level = "warn", priority = -1 }
-# Most of the core crate is pure functions, so this would land on nearly all of them.
-must_use_candidate = "allow"
-
-# Nursery group, singles:
-# `Self` inside an impl, not the type's name again
-use_self = "warn"
-# a function that could be `const`, so it can feed a `const` item
-missing_const_for_fn = "warn"
-# a `From` that panics breaks the type's contract
-fallible_impl_from = "warn"
-# a mutex guard here is a critical section: hold it no longer than its use
-significant_drop_tightening = "warn"
-significant_drop_in_scrutinee = "warn"
-# a `debug_assert!` whose call mutates changes release behavior
-debug_assert_with_mut_call = "warn"
-derive_partial_eq_without_eq = "warn"
-needless_pass_by_ref_mut = "warn"
-equatable_if_let = "warn"
-useless_let_if_seq = "warn"
-# the MCU stack is small
-large_stack_frames = "warn"
-
-# Restriction group:
-# one doc comment per item, private ones included
-missing_docs_in_private_items = "warn"
-# one `unsafe` operation per `// SAFETY:` block
-undocumented_unsafe_blocks = "warn"
-multiple_unsafe_ops_per_block = "warn"
-unwrap_used = "warn" # use at least expect("reason")
-# release wraps silently, so each `+`, `-`, and `[i]` says how it's bounded:
-# a `checked_`/`wrapping_` method, or an `expect` naming the bound
-arithmetic_side_effects = "warn"
-indexing_slicing = "warn"
-# an exception is an `#[expect]`, never an `#[allow]`, so it warns itself out,
-# and it carries its why, as `reason = "..."`
-allow_attributes = "warn"
-allow_attributes_without_reason = "warn"
-# an enum match names every variant: if the enum already says it, carry it
-wildcard_enum_match_arm = "warn"
-# `core` is `no_std` on the board and `std` under test, so a `std::` path
-# compiles on the host and breaks the board build
-std_instead_of_core = "warn"
-std_instead_of_alloc = "warn"
-alloc_instead_of_core = "warn"
-# a struct hides all its fields or exposes all; a mix hasn't decided
-partial_pub_fields = "warn"
-missing_assert_message = "warn"
-rest_pat_in_fully_bound_structs = "warn"
-tests_outside_test_module = "warn"
-mem_forget = "warn"
-shadow_unrelated = "warn"
-unseparated_literal_suffix = "warn"
-
 [lints]
 workspace = true
 
@@ -95,11 +21,11 @@ path = "src/main.rs"
 test = false
 bench = false
 
-# Multi-line inline tables below are TOML 1.1, which Cargo reads;
-# a TOML 1.0 tool may not.
+###
 [dependencies]
-# Embassy crates come from one git revision of main,
-# since the rp USB host driver isn't in a release yet.
+
+# Embassy crates from one git revision of main,
+# as the rp USB host driver isn't in a release yet.
 # Bump all of them together, so the repo's internal path
 # dependencies resolve to a single copy of each crate.
 embassy-executor = {
@@ -155,13 +81,17 @@ panic-probe = { version = "1.0.0", features = ["print-defmt"] }
 cortex-m = { version = "0.7.6", features = ["inline-asm"] }
 cortex-m-rt = "0.7.0"
 
-# Host-testable logic shared with the firmware
+# Fake's host-testable logic shared with the firmware
 tlt-fake-core = { path = "core" }
 
 # Tentative: PWM clock divider type, FixedU16<U4>
 fixed = "1.23.1"
 # Tentative: 'static resources handed to spawned tasks
 static_cell = "2.1"
+
+
+###
+# Profiles
 
 [profile.dev]
 # Tentative: opt-level 0 makes the async binary large
@@ -171,3 +101,108 @@ opt-level = 1
 [profile.release]
 # Debug symbols in release too, for defmt decoding and probe-rs
 debug = true
+
+
+###
+# Lints
+
+# Lints both crates opt into with `[lints] workspace = true`.
+# They're the floor; what a lint can't see is under "Rust conventions"
+# in CLAUDE.md. Thresholds are in clippy.toml.
+[workspace.lints.rust]
+missing_docs = "warn"
+# in the binary `pub` says nothing; `pub(crate)` and `pub(super)` say reach
+unreachable_pub = "warn"
+# a type decides `Copy` deliberately; a non-`Copy` one says why in an `expect`
+missing_copy_implementations = "warn"
+# a cast to the type it already has, and a `Trait::` path that's in scope
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unused_qualifications = "warn"
+single_use_lifetimes = "warn"
+let_underscore_drop = "warn"
+variant_size_differences = "warn"
+
+
+# Past pedantic, the singles are grouped by what they protect.
+# Each is from the restriction group unless tagged `# nursery`.
+[workspace.lints.clippy]
+# Pedantic group, whole: lossy `as` casts, a `# Panics` section where a
+# function can panic, match arms that repeat, and the like.
+pedantic = { level = "warn", priority = -1 }
+# Most of the core crate is pure functions, so this would land on nearly all of them.
+must_use_candidate = "allow"
+
+# Exceptions:
+# an exception is an `#[expect]`, never an `#[allow]`, so it warns itself out,
+# and it carries its why, as `reason = "..."`
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+# Release builds and panics:
+missing_assert_message = "warn"
+# release wraps silently, so each `+`, `-`, and `[i]` says how it's bounded:
+# a `checked_`/`wrapping_` method, or an `expect` naming the bound
+arithmetic_side_effects = "warn"
+indexing_slicing = "warn"
+# use at least expect("reason")
+unwrap_used = "warn"
+# a `From` that panics breaks the type's contract
+fallible_impl_from = "warn" # nursery
+# a `debug_assert!` whose call mutates changes release behavior
+debug_assert_with_mut_call = "warn" # nursery
+
+# The MCU:
+# the MCU stack is small
+large_stack_frames = "warn" # nursery
+# a mutex guard here is a critical section: hold it no longer than its use
+significant_drop_tightening = "warn" # nursery
+significant_drop_in_scrutinee = "warn" # nursery
+
+# no_std:
+# `core` is `no_std` on the board and `std` under test, so a `std::` path
+# compiles on the host and breaks the board build
+std_instead_of_core = "warn"
+std_instead_of_alloc = "warn"
+alloc_instead_of_core = "warn"
+
+# Unsafe:
+# one `unsafe` operation per `// SAFETY:` block
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+# a `// SAFETY:` comment sits only on an `unsafe` block
+unnecessary_safety_comment = "warn"
+
+# Types and matching:
+derive_partial_eq_without_eq = "warn" # nursery
+rest_pat_in_fully_bound_structs = "warn"
+# a struct hides all its fields or exposes all; a mix hasn't decided
+partial_pub_fields = "warn"
+# an enum match names every variant: if the enum already says it, carry it
+wildcard_enum_match_arm = "warn"
+
+# Style and hygiene:
+equatable_if_let = "warn" # nursery
+useless_let_if_seq = "warn" # nursery
+needless_pass_by_ref_mut = "warn" # nursery
+shadow_unrelated = "warn"
+unseparated_literal_suffix = "warn"
+mem_forget = "warn"
+tests_outside_test_module = "warn"
+# `Self` inside an impl, not the type's name again
+use_self = "warn" # nursery
+# a function that could be `const`, so it can feed a `const` item
+missing_const_for_fn = "warn" # nursery
+
+# Docs:
+# one doc comment per item, private ones included
+missing_docs_in_private_items = "warn"
+# a doc comment's first paragraph is its summary line, so it stays short
+too_long_first_doc_paragraph = "warn" # nursery
+# doc comments are sentences, so each paragraph ends with punctuation
+doc_paragraphs_missing_punctuation = "warn"
+
+# Rustdoc lints run only under `cargo doc`, not `cargo clippy`.
+[workspace.lints.rustdoc]
+# an unpaired backtick turns the rest of the line into code
+unescaped_backticks = "warn"

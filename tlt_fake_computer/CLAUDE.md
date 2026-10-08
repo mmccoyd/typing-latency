@@ -135,14 +135,16 @@ one for a lint.
 Doc comments are concise.
 Every item has one, private fields included.
 
-Before presenting Rust, run all four, since the edit hook runs only
-`rustfmt` on the one file:
+Before presenting Rust, run these,
+since the edit hook runs only `rustfmt` on the one file
+and the rustdoc lints run only under `cargo doc`:
 
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace
 cargo test-host
 cargo clippy-host
+cargo doc --workspace --no-deps --document-private-items
 ```
 
 A plain `cargo test` fails: the default target is the board.
