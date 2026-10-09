@@ -1,0 +1,46 @@
+# https://editorconfig.org
+# Editor baseline; the formatters (ruff, rustfmt, clang-format) stay the
+# authority on layout, and max_line_length here mirrors their widths.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# pyproject.toml line-length
+[*.{py,pyi}]
+indent_size = 4
+max_line_length = 80
+
+# tlt_fake_computer/rustfmt.toml
+[*.rs]
+indent_size = 4
+max_line_length = 100
+
+# tlt_firmware/.clang-format, BasedOnStyle: Google
+[*.{cpp,h}]
+indent_size = 2
+max_line_length = 80
+
+# Lists are written "-   item", content at column 4
+[*.md]
+indent_size = 4
+
+# Vendored trees stay byte-identical to upstream
+[tlt_firmware/lib/tl-expected/**]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# Written by harper-ls
+[.config/harper-ls/**]
+insert_final_newline = unset
+
+[*.{png,jpeg,jpg}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
