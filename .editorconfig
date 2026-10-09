@@ -26,6 +26,18 @@ max_line_length = 100
 indent_size = 2
 max_line_length = 80
 
+# shfmt -i 4 -ci -sr; shfmt run without flags reads these keys
+[*.sh]
+indent_size = 4
+switch_case_indent = true
+space_redirects = true
+
+# Git hooks are shell without the extension, so [*.sh] can't match
+[.githooks/*]
+indent_size = 4
+switch_case_indent = true
+space_redirects = true
+
 # Lists are written "-   item", content at column 4
 [*.md]
 indent_size = 4

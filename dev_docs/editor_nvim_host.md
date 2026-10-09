@@ -20,7 +20,8 @@ This isn't a full setup guide.
     Wire through `stevearc/conform.nvim`,
     `mhartington/formatter.nvim`,
     or an `efm-langserver` LSP entry.
-    Project formatting flags are `-i 4 -ci -sr`.
+    Run it without flags:
+    it reads the project's settings from `.editorconfig`.
 
 If also editing the `tl-codev` container,
 

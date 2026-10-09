@@ -33,10 +33,10 @@ for f in "${files[@]}"; do
     case "$base" in
         *.sh)
             # shfmt: -d prints the diff and exits non-zero on any
-            # change. Flags must match dev_docs/editor_vscode.md.
-            if ! shfmt -d -i 4 -ci -sr "$f"; then
+            # change. No flags, so it reads `.editorconfig`.
+            if ! shfmt -d "$f"; then
                 echo "pre-commit: shfmt would change $f" >&2
-                echo "  fix: shfmt -i 4 -ci -sr -w $f" >&2
+                echo "  fix: shfmt -w $f" >&2
                 failed=1
             fi
             # Lint at shellcheck's default (style) level. Existing
