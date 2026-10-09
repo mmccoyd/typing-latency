@@ -9,11 +9,11 @@
 // SPDX-License-Identifier: MIT
 
 mod arrival;
-#[cfg(debug_assertions)]
-mod boot_check;
 mod clock;
 mod pwm_slices;
 mod scribe;
+#[cfg(debug_assertions)]
+mod sys_check;
 mod wrap;
 
 pub(crate) use arrival::Arrival;
@@ -47,7 +47,7 @@ pub(crate) struct LedPath {
 }
 
 impl LedPath {
-    /// Starts the LED path: the slices, Wrap on their wraps, the boot check.
+    /// Starts the LED path: the slices, Wrap on their wraps, the system check.
     ///
     /// Each step takes the one before it, so they can't run out of order.
     /// The caller keeps the slices and Wrap for the life of the program, since
@@ -62,9 +62,11 @@ impl LedPath {
         let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
         let rest = LedRest::new(&slices);
 
-        // The hardware facts the design builds on, before USB can interrupt
+        // The hardware facts the design builds on, before USB can interrupt.
+        // TODO: the call moves to `main`, awaited after Scribe is spawned,
+        // when `start` is wired; see `docs/10_internals/sys_check.md`.
         #[cfg(debug_assertions)]
-        boot_check::run(&slices, &wrap);
+        sys_check::run(&slices, &wrap);
 
         (slices, wrap, rest)
     }

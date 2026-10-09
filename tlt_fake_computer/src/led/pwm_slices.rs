@@ -6,9 +6,9 @@
 //!
 //! -   Thread mode [`PwmSlices`]:
 //!     -   Constructor: [`PwmSlices::new`]
-//!     -   Boot check read-only: `led_counter()`, `twin_counter()`, `next_is()`
+//!     -   System check read-only: `led_counter()`, `twin_counter()`, `next_is()`
 //!     -   Debugging press log read-only: `pin_is_high()`
-//! -   Interrupt handler and boot check [`PwmSlices`]:
+//! -   Interrupt handler and system check [`PwmSlices`]:
 //!     -   [`PwmSlices::counter`] read-only.
 //!     -   [`PwmSlices::commit`] write.
 //! -   Public handle: [`LedRest::rest()`] to set the LED to [`Key::RESTING`].
@@ -19,7 +19,7 @@
 // Declared ahead of the units that use them.
 #![expect(
     dead_code,
-    reason = "LedPath::start constructs it; Wrap, Arrival, and the boot check use it"
+    reason = "LedPath::start constructs it; Wrap, Arrival, and the system check use it"
 )]
 
 use embassy_rp::Peri;
@@ -121,14 +121,14 @@ impl PwmSlices {
 
     /// Returns the twin counter microseconds into the current period.
     ///
-    /// That it matches the LED slice counter is checked in the boot check.
+    /// That it matches the LED slice counter is checked in the system check.
     pub(super) fn twin_counter(&self) -> u16 {
         self.twin.counter()
     }
 
     /// Whether the compare register holds this key's level: Next's plan.
     ///
-    /// The boot check polls it to time the copy gap.
+    /// The system check polls it to time the copy gap.
     #[expect(
         clippy::unused_self,
         reason = "the &self is proof the slices run; \
@@ -162,7 +162,7 @@ impl PwmSlices {
 /// so the slices are running whenever Arrival calls these.
 ///
 /// `LedRest` shares `write_from_next`, from thread mode.
-// TODO: the boot check calls `commit` too, as the real write path.
+// TODO: the system check calls `commit` too, as the real write path.
 impl PwmSlices {
     /// Returns the slice counter, as Arrival reads it around its decision.
     pub(super) fn counter() -> u16 {
