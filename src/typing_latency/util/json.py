@@ -19,11 +19,12 @@ def write_doc_to_log(
     log: io.TextIOWrapper | None,
     doc: Mapping[str, Any],
 ) -> None:
-    """Write document map to log file as JSON."""
+    """Write document map to log file as JSON, ending in a newline."""
     if log is not None:
         try:
             serial_out = json.dumps(doc, cls=CustomEncoder, indent=4)
-            log.write(serial_out)
+            # Newline ends each doc, so the log file ends with one too
+            log.write(serial_out + '\n')
         except TypeError:
             logger.exception('Error generating JSON for log file: ')
         except OSError:
@@ -70,7 +71,7 @@ def _encode_as_lines(data: Mapping[str, Any]) -> str:
             )
         else:
             lines.append(f'"{key}": {json.dumps(value)}')
-    return textwrap.dedent(f"""
+    return textwrap.dedent(f"""\
     {{
         {',\n        '.join(lines)}
     }}""")
