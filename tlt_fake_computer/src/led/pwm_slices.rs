@@ -193,7 +193,7 @@ impl PwmSlices {
         Self::write_compare(cc_word(key.lights_led()));
     }
 
-    /// Write the LED slice compare register as a whole word.
+    /// Writes the LED slice compare register as a whole word.
     ///
     /// It lands at the wrap.
     fn write_compare(word: u32) {

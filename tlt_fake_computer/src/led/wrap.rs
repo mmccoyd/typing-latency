@@ -34,7 +34,8 @@ pub(super) static WRAP_STAMP: WrapStamp = WrapStamp::new();
 /// Starts at rest, `BLANK`, as a detach leaves it.
 #[expect(
     dead_code,
-    reason = "Wrap::new takes its address; Arrival stores through PwmSlices in phase 4"
+    reason = "Wrap::new takes its address; \
+    Arrival stores through PwmSlices::commit in phase 4"
 )]
 pub(super) static HELD_WORD: HeldWord = HeldWord::new();
 

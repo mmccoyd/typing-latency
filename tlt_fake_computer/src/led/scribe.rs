@@ -1,12 +1,10 @@
-//! Scribe: the task that logs each press after its tick.
+//! Task that logs each press after its tick.
 //!
-//! Arrival sends each `Keypress` as its report comes in, and its tick is up
-//! to the processing delay plus a refresh interval later: 16 ms at the
-//! default parameters, 40 ms at the top of their ranges.
-//! A press is settled a processing delay before its tick, since nothing
-//! arriving later can take that tick.
-//! Scribe waits on past the tick all the same: `press` prints then anyway,
-//! and every time it handles is then behind now.
+//! `Scribe` reads each [`tlt_fake_core::led::press::Keypress`]
+//! off the [`KEYPRESSES`] channel.
+//! It logs each after its planned LED tick.
+//!
+//! Every time it logs is behind the current time.
 //!
 //! The task takes each `Keypress` off the channel as it comes and hands it
 //! to [`tlt_fake_core::led::scribe::Scribe`], which keeps the ones still waiting,
@@ -30,12 +28,12 @@ use super::arrival::KEYPRESSES;
 use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
 
-/// Scribe: prints `Keypress` log lines. Woken by `Keypress` or timer.
+/// Scribe that prints `Keypress` log lines. Woken by `Keypress` or timer.
 ///
 /// The lines it prints are `press`, `replaced_press`, `late_press`,
 /// and in a debug build `debug_press`.
 ///
-/// Receives and drops for now. In phase 4 its body becomes `log_presses`,
+/// Receives and drops until phase 4, then its body becomes `log_presses`,
 /// and it takes the `&'static PwmSlices` that needs.
 #[embassy_executor::task]
 pub(crate) async fn scribe() {

@@ -25,7 +25,8 @@ use super::clock;
 use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
 
-/// The Keypress channel: one Keypress per send by Arrival, with its USB report.
+/// The Keypress channel: one Keypress per new press,
+/// send by Arrival, with its USB report.
 ///
 /// Pushed by Arrival with `try_send` and awaited by Scribe.
 pub(super) static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> =
@@ -34,7 +35,7 @@ pub(super) static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRES
 /// The channel's depth.
 ///
 /// Reports arrive at most once per polling interval, a millisecond,
-/// and Scribe should normally drain the channel within a few polling intervals
+/// and Scribe should normally drain the channel within a few polling intervals,
 /// so a few slots is plenty.
 const KEYPRESS_DEPTH: usize = 8;
 
@@ -76,8 +77,7 @@ impl Arrival {
     ///
     /// Returns early on any USB event that isn't a new press.
     fn on_report() {
-        /// The prior key: the key in the last HID report, for telling a new
-        /// press.
+        /// The prior key in the last HID report, for detecting a new press.
         ///
         /// Local to `on_report`, so nothing else can name it.
         static PRIOR_KEY: PriorKey = PriorKey::new();

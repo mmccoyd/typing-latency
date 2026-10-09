@@ -25,9 +25,9 @@ use {defmt_rtt as _, panic_probe as _};
 // Linked but unused until the host-enumeration phase
 use embassy_usb_host as _;
 
-/// Baud rate for the CDC data.
+/// UART Baud rate for forwarding the CDC data.
 ///
-// TODO: the baud becomes a constant beside the UART setup,
+// TODO: the UART baud becomes a constant beside the UART setup,
 // when the forwarder lands in phase 3 in forwarder.rs.
 const UART_BAUD_RATE: u32 = 115_200;
 
