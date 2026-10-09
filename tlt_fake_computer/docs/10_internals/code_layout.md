@@ -65,7 +65,8 @@ Embassy or a register.
         -   `arrival.rs`: the `Arrival` handler, with the Keypress
             channel.
         -   `scribe.rs`: the `scribe` task.
-        -   `boot_check.rs`: `sys_check`, debug builds only.
+        -   `sys_check.rs`: the system check and its `sys_check`
+            lines, debug builds only.
     -   `usb/`
         -   `bus.rs`: the `bus` task, a `select` over the bus event and
             the device work.
@@ -135,10 +136,10 @@ Embassy or a register.
   - `usb::lifecycle`
   - `struct StatusLed`, the NeoPixel breakout on GP16,
     through a PIO state machine and a DMA channel.
-* - Boot check
-  - `led::boot_check`
-  - `fn run(&slices, &wrap)`, called from `LedPath::start`
-    before USB starts.
+* - System check
+  - `led::sys_check`
+  - `async fn run(&slices, &wrap)`, awaited from `main` after Scribe
+    is spawned and before USB starts.
 ```
 
 ## Data to paths

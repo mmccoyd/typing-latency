@@ -10,12 +10,14 @@ Status: matches the declared code, bodies pending.
 Now, Next, and After name the tick just passed and the two to come,
 as defined in the PWM plan's [terms](#pwm-terms).
 
-In a debug build, the boot check on [Units](rust_units.md)
+In a debug build, the [system check](sys_check.md)
 also writes the held word and compare register
-and reads the wrap stamp, slice counter, and pin, as [Arrival]{.hid}
-and [Scribe]{.scribe} do,
-and writes its `sys_check` frame to the RTT buffer.
-It runs before USB starts, while only [Wrap]{.led} shares those items,
+and reads the wrap stamp, slice counters, compare register, and pin,
+as [Arrival]{.hid} and [Scribe]{.scribe} do,
+sends one Keypress into the channel,
+and writes its `sys_check` frames to the RTT buffer.
+It runs before USB starts, while only [Wrap]{.led} and Scribe share
+those items, and Scribe sees them as it always does,
 so it's left out of the rows.
 
 ## Mechanisms
@@ -220,7 +222,7 @@ Each row uses one of four:
     The driver objects stay alive for the program,
     since dropping one disables its slice and resets the pin.
 * - [Wrap]{.led} channel setup
-  - Init, before the boot check
+  - Init, before the system check
   - The two DMA channels
   - Set once
   - Each paced by its own slice's wrap DREQ, the LED slice for the

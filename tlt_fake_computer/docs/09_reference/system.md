@@ -9,13 +9,15 @@ and shows some status updates on an RGB LED.
 1.  Sets the LED to `BLANK`.
 1.  Flashes the status LED green for half a second, without blocking,
     as a booting indicator.
-1.  In debug: runs LED boot check and logs `sys_check`.
+1.  In debug: runs the LED path's system check and logs its
+    `sys_check` lines.
 1.  Logs the `sys_boot` and `sys_config` messages.
 1.  Starts the USB host and waits for attach.
 
 ## Outputs
 
--   LED: the external LED only shows what's been typed.
+-   LED: the external LED only shows the typing
+    and, in debug, the system check of the HID to LED path.
 -   RGB status LED: shows some board-status states.
 -   UART: only sends the forwarded CDC messages, doesn't receive.
 -   SWD: only sends the fake's log messages, other than when flashing.

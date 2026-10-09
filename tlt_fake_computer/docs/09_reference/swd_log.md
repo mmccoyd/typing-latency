@@ -14,6 +14,8 @@ so the main risk is having no reader.
 ## Message payloads
 
 Message lines are space-separated key=value pairs in a fixed order.
+The one exception is the `sys_check` results line, below, whose
+value is a struct printed as `Name { field: value, ... }`.
 Each `_us` field,
 except for `tester_us`,
 is microseconds on the fake's clock.
@@ -57,15 +59,29 @@ Fake's status:
     -   `sys_boot`: `event=sys_boot version=0.1.0-alpha.1`.
     -   `sys_config`:<br>
         `event=sys_config delay_us=6000 interval_us=10000 background=dark baud=115200`.
-    -   `sys_check`, at `debug` level and only in a debug build,
-        since the check itself is compiled out of a release build:
-        the boot check of the LED path's hardware,
-        the wrap stamp's step, the cycles from a wrap to the copy,
-        and the counter when a mid-period write reached the pin:<br>
-        `event=sys_check wrap_step_us=10000 copy_cycles=12 flip_at=0`.<br>
-        Expected: the step equals the interval,
-        the copy is well under a microsecond (150 cycles),
-        and `flip_at` is 0.
+    -   `sys_check`, only in a debug build, since the check itself is
+        compiled out of a release build:
+        the [system check](../10_internals/sys_check.md) of the LED
+        path, a bracket of lines at `info` level.
+        `sys_check_start` and `sys_check_end` carry the path's state,
+        the register's key, the held word's, the pin, and the Keypress
+        channel's length, with the same fields on both:<br>
+        `event=sys_check_start next=blank held=blank pin=low waiting=0`.<br>
+        `sys_check_expect` is what the check's one press through
+        Scribe should log, in `press`'s fields:<br>
+        `event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000`.<br>
+        A `press` and a `debug_press` inside the bracket are that
+        press, not the tester's; the `debug_press` shows only with
+        the filter at `debug`.
+        The results line is the check's struct, so its fields are
+        `field: value` in braces:<br>
+        `event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0, scribe: Ok }`.<br>
+        Expected: the step equals the interval, the offset is 0,
+        the count is well under a microsecond (150 cycles), or
+        `Unavailable` on a chip with no cycle counter,
+        `flip_at` is 0, and `scribe` is `Ok`.
+        A `Mismatch` halts the board after an `error` line, and the
+        bracket never closes.
 -   USB:
     -   `usb_attach`: `event=usb_attach fake_us=123456`.
     -   `usb_detach`: `event=usb_detach fake_us=123456`.

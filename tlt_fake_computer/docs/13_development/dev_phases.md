@@ -55,7 +55,7 @@ the timed path goes in.
         -   `led`: `LedPath` taking the peripherals, `PwmSlices` owning
             both slices, `Wrap` owning both DMA channels, the `Arrival`
             handler with `on_report` unwired, the receive-only Scribe
-            task with `log_presses` unwired, and the empty boot check.
+            task with `log_presses` unwired, and the empty system check.
         -   `main`: the two-handler USB binding, the priorities, and the
             `sys_boot` and `sys_config` lines.
         -   The build targets the RP2350 only, since 2026-10-05.
@@ -67,10 +67,12 @@ the timed path goes in.
             the clock, enabled in one `EN` write, and the LED pad's
             input enabled for the read-back.
         -   `Wrap::new`: both channels armed on their wrap DREQs.
-        -   `LedPath::start` wired into `main`.
-        -   The debug-build boot check, whose `sys_check` confirms the
-            hardware facts the design builds on: the wrap DREQs and the
-            twin's alignment, the copy and its gap, and double buffering.
+        -   `LedPath::start` wired into `main`, the slices parked for
+            Scribe, and Scribe spawned before the check.
+        -   The debug-build system check, whose `sys_check` bracket
+            confirms the hardware facts the design builds on and runs
+            one press through Scribe; the page is
+            `../10_internals/sys_check.md`.
     -   Proves the tick with no probe and retires the datasheet
         dependencies.
 2.  **Host enumeration.**

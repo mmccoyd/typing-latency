@@ -304,42 +304,14 @@ As above, only a handler stalled for the processing delay gets here.
 
 ## Checks and measurements
 
-Hardware facts the design builds on,
-checked at boot in a debug build and reported as `sys_check`.
-They run before USB starts, so no test is under way,
-and take a few refresh periods; the LED may blink once.
-Boot stands in for Arrival, feeding synthetic presses through the real
-decision function and write path,
-so the check covers the code against the hardware, not the hardware
-alone.
-The code stays in, gated on the build profile, a debug build,
-so any board can report them again by reflashing.
-Its `sys_check` line is at `debug` level as well,
-so the log filter has to admit it.
+The hardware facts the design builds on are checked once before USB
+starts, in a debug build, by the [system check](sys_check.md):
+synthetic presses through the real decision function and write path,
+one of them on through Scribe,
+reported as a bracket of `sys_check` lines.
+That page holds the checks, their fields, and what they expect.
 
--   The two slices wrap together and each DREQ paces its channel,
-    one transfer per wrap:
-    the two counters read equal, allowing for the cycles between the
-    reads, and over a few wraps with no presses
-    the wrap stamp steps by the interval each time.
--   DMA can read the timer's low word and write the compare register:
-    the stamp is a real timer value,
-    and a synthetic press planned for After reaches the register
-    at the next wrap.
--   The gap from the wrap to the copy is well under a microsecond:
-    after that press's wrap, spin reading the compare register and
-    count the cycles until the held value appears.
--   Double buffering, with no probe: run the slice with a long TOP,
-    passed to the decision function as the interval,
-    make a synthetic press planned for Next mid-period,
-    spin on the pin's input bit, and note the counter when it flips.
-    Zero is the expected result.
-    The on word is built from the build's TOP, so under the long TOP the
-    pin rises at 0 and falls at the build's TOP plus 1; the check reads
-    the rise.
-    Boot then sets the slice up for real.
-
-Then, running:
+Running:
 
 -   Tick sync: the wrap stamp against the planned tick times, from
     `debug_press`; zero drift, since both come from the crystal.

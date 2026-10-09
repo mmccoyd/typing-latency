@@ -1,0 +1,305 @@
+# System check
+
+In a debug build, a check is made of the LED path,
+run once before USB starts and reported as a bracket of `sys_check` lines.
+It confirms the hardware facts the design builds on, from
+[Implementation background](background.md), through the code that
+will rely on them, so the tick is proven with no probe and the
+datasheet dependencies are retired.
+It leaves the path as it found it.
+Status: draft, 2026-10-08.
+
+## When it runs
+
+It runs before USB starts, with the rest of the LED path up: the slices
+running, Wrap armed, the Keypress channel in place, and
+Scribe spawned as the only other task.
+`main` awaits `sys_check::run(&slices, &wrap)` once `LedPath::start`
+has handed those over.
+
+The executor is already running: `main` is itself a task, the first
+one, and the check runs inside it.
+The check is `async` for its waits, which are `Timer`s; its register
+spins block, as Arrival's does.
+
+It takes a few refresh periods, and the LED blinks once:
+the check drives both write paths, so the LED shows the check as well
+as the typing, which the [System reference](../09_reference/system.md)
+allows.
+
+It's compiled into a debug build only, under `cfg(debug_assertions)`,
+and its own lines are at `info` level, so a debug flash shows the
+bracket under the default
+[log filter](../09_reference/build_parameters.md).
+Scribe's `debug_press` inside the bracket is at `debug`, as always, so
+that one line needs the filter to admit it.
+Any board can report the numbers again by reflashing a debug build.
+
+## What it stands in for
+
+Arrival.
+The check feeds synthetic presses through `Planner::plan` and
+`PwmSlices::commit`, the real decision and write path, so it covers
+the code against the hardware, not the hardware alone.
+
+It exercises Scribe, core and task.
+`core`'s `Scribe` is covered by the host tests, so check 5 only
+confirms the seam, with a result the code can test.
+The task's job is mostly the print, which the check can't take over
+under `defmt`, so check 6 sends one press through the channel to the
+running task and brackets its lines, a result for the reader's eye.
+That one `press` line is a synthetic press, so the bracket marks it,
+and the analysis skips the bracket.
+
+## What it touches
+
+It writes the held word and the compare register, through `commit`.
+It reads the wrap stamp, both slice counters, the compare register,
+and the LED pin's level.
+It sends one Keypress into the channel, and writes a few frames to
+the RTT buffer.
+Only Wrap and Scribe share those items while it runs, and
+Scribe sees them as it always does, so
+[Shared data](rust_shared_data.md) has no rows for the check.
+
+## The checks
+
+Each is a purpose, the method, the field it prints, and the expected
+value.
+They run in this order, since each leans on the one before, with one
+exception: check 6's send happens inside check 4, at its commit, as
+Arrival's would.
+The two synthetic presses are `#` then backspace, since a copy or a
+flip is visible only as a change from what the register holds, and it
+holds `BLANK` at the start.
+
+### Slices and DMA
+
+1.  **The two slices wrap together, and each DREQ paces its channel,
+    one transfer per wrap.**
+    Read the twin, the LED slice, and the twin again, in one critical
+    section so the timer interrupt can't land between; the two reads
+    of the twin bound the skew, and the LED slice reads between them.
+    Then, over a few wraps with no press, read the stamp after each
+    and take the step.
+    `wrap_step_us`: the interval.
+    A stamp that doesn't move means the stamp channel isn't pacing;
+    a step of two intervals means a pulse was lost.
+2.  **The ticks sit on the clock's multiples.**
+    The spec puts the refresh ticks on multiples of the interval from
+    the clock's zero, and `PwmSlices::new` writes both counters to the
+    clock modulo the interval before the one `EN` write.
+    The cycles between those writes, and the divider's phase at
+    enable, are the error.
+    `offset_us`: the stamp modulo the interval, expected 0.
+    A 1 is the divider's phase, worth knowing and not a fault.
+3.  **DMA reads the timer and writes the register, and the copy
+    lands within the gap Arrival spins for.**
+    Make a synthetic press of `#` planned for After, so `commit`
+    writes the held word alone.
+    After the next wrap, spin reading the compare register with
+    `next_is` and count the cycles until the held value appears.
+    `copy_cycles`: well under a microsecond, which is 150 cycles;
+    a dozen is the expectation.
+    The cycles come from the M33's cycle counter, under
+    [Tooling](#sys-check-tooling); if the chip turns out not to have one, the
+    field prints `Unavailable` and the measurement is reassessed then.
+    The spin is bounded, so a copy that never lands reads as the
+    bound, and the stamp from check 1 already shows the timer read is
+    real.
+4.  **The register is double-buffered: a write lands at the wrap and
+    not before.**
+    Once check 3's tick has passed, so the two presses' ticks differ,
+    make a synthetic press of backspace mid-period, planned for Next,
+    so `commit` writes the register.
+    Send it to Scribe as check 6 says, then spin on the pin's level
+    until it flips, noting the counter.
+    `flip_at`: 0.
+    Any other value is the write reaching the pin early, and the
+    design's "last write before the wrap wins" doesn't hold.
+    The pin read needs the pad's input enabled, which `new` does.
+    It runs at the build's interval, on the slice as `new` configured
+    it: a mid-period write leaves at least a millisecond before the
+    wrap, and the slice is tested as the firmware will use it.
+
+### Scribe, the core
+
+5.  **`core`'s `Scribe` sees the same presses the same way.**
+    Feed the Keypresses from checks 3 and 4 to a fresh `Scribe`, in
+    order: each `observe` returns `None`, since their ticks differ,
+    and `tick_passed` twice returns two `Press` lines, printed
+    nowhere.
+    `scribe`: `Ok`.
+    The code checks this one, so a mismatch halts the board: an
+    `error`-level line naming the call and what it returned, which
+    every filter admits, then a panic.
+    The message is in the RTT buffer before the halt, and the probe
+    reads it from the halted core, so nothing is lost; the results
+    line and the end state never print, which is the point.
+    A debug build only, since the check is.
+    It's a confirmation of the seam, not a test of the rules, which
+    the host tests own.
+
+### Scribe, the task
+
+6.  **The task prints a press as planned.**
+    The code can't check this one; the reader can, from two adjacent
+    lines.
+    Check 4's press goes into the Keypress channel at its commit, as
+    Arrival's would, with a frame of 0, since USB hasn't started, and a
+    report spelled as the tester sends backspace, for a debugger's
+    sake.
+    Before the commit, print `sys_check_expect` with the press's key,
+    arrival, tick, and latency as the check planned them.
+    After check 4, wait generously: `Timer::at` several intervals past
+    the tick, since nothing else is waiting on boot, so Scribe's
+    `press` and `debug_press` lines land before the results line.
+    The ordering is by the wait, not by a signal, and the wait is
+    sized so that holds.
+    Check 4's pin spin blocks after the send, but it ends at the tick,
+    and Scribe's deadline is a margin past the tick.
+    Nothing blocks past that deadline: both timers expiring before one
+    poll would let the executor run `main` first.
+    `debug_press`'s `wrap_us` and `pin` are then the after-the-tick
+    record for a real press through the real task, which is what the
+    check wanted from Scribe.
+
+## The lines
+
+A bracket: the path's state at the start, the expectation for check
+6, Scribe's two lines for that press, the results line, and the state
+at the end.
+The results line is the one `sys_check` line a reader greps for, and
+the end state has the start's fields, so the two compare by eye.
+
+```text
+event=sys_check_start next=blank held=blank pin=low waiting=0
+event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000
+event=press key=backspace arrival_us=322000 frame=0 tick_us=330000 latency_us=8000
+event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low
+event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0, scribe: Ok }
+event=sys_check_end next=blank held=blank pin=low waiting=0
+```
+
+The state fields are the register's key as `next`, the held word's
+as `held`, the pin's level, and the Keypress channel's length as
+`waiting`; how they're read is under
+[What it leaves behind](#sys-check-leaves).
+[SWD logging](../09_reference/swd_log.md) is the contract for the
+events, the fields, and their order.
+This page proposes the three bracket events, `offset_us` and `scribe`
+on the results line, that line's struct shape, and the rule that a
+`press` inside the bracket is the check's.
+
+The results line is the one line in the log whose fields are
+`field: value` inside braces rather than `key=value`.
+The check collects the five results into one struct and prints it
+with `defmt`'s derived `Format`, so the numbers have names in one
+place and the line is the struct.
+`copy_cycles` is an enum, `Count(12)` or `Unavailable`, printed as the
+derive prints a variant, and `scribe` one of `Ok` or `Mismatch`.
+A parser takes both shapes.
+
+The lines can be lost without harm.
+The RTT buffer is 1 KB by default, set at build time by
+`DEFMT_RTT_BUFFER_SIZE`, and a frame that doesn't fit is dropped
+whole.
+The bracket is about eight short frames, so that happens only with no
+probe draining the buffer, when nobody is reading anyway.
+The check never calls `defmt::flush`, which can busy-wait on the probe
+and stall the boot.
+
+(sys-check-leaves)=
+## What it leaves behind
+
+The path as it found it: both plan words at `BLANK`, the pin at
+`BLANK`'s level, the channel empty, and Scribe idle.
+The last write is check 4's, `commit` of backspace, which is
+`Key::RESTING`, for Next, the same path a detach uses, so both words
+hold `BLANK` and the LED is at rest from its tick on.
+The stamp is live, the counters are running, and the channels are
+armed, as `start` left them; nothing else was changed, since the
+slice configuration is never touched.
+
+The state lines read that without a new accessor.
+The register is `next_is`, the pin `pin_is_high`, and the channel's
+length is the `Channel`'s own.
+The held word has no reader by design, so the check waits one wrap.
+The copy has then moved the held word into the register, where
+`next_is` reads it as `held`.
+The pin now shows the register's old value, which confirms the `next`
+read before the wait.
+A pass at the start, after the first wrap, and a pass at the end.
+Scribe's own state isn't read; the channel empty and its `press` line
+inside the bracket are the evidence it's idle.
+
+(sys-check-tooling)=
+## Tooling
+
+What the check is built with, and what was looked at and passed
+over, from a survey of the pinned Embassy checkout, `cortex-m`,
+`defmt`, and the RP2350 datasheet on 2026-10-08.
+
+A hand-written module.
+`embedded-test`, `defmt-test`, and Embassy's own `tests/rp/` each
+build a test as its own binary, run under probe-rs or teleprobe with a
+reset per test, so none can run inside the firmware's boot.
+Embassy's tests are worth copying for the shape of a check, a
+cycle-based delay, a read, and an assert with bounds, but not for the
+harness.
+A failed `defmt::assert!` panics, and `panic-probe` disables
+interrupts, prints, and raises a HardFault, which is the halt check 5
+wants and no other check does.
+
+-   **Cycles.** The M33's DWT cycle counter, `CYCCNT`, through
+    `cortex_m::peripheral::DWT`: `has_cycle_counter()` once at the
+    start, since the RP2350 datasheet lists the counter in 3.7.4.11
+    but gives `NOCYCCNT` a reset value of 1 in the `DWT_CTRL` table,
+    then `DCB::enable_trace()` and `DWT::enable_cycle_counter()`.
+    Tracing is off after a power-on reset with no debugger attached,
+    so the check enables it itself, or `copy_cycles` reads 0 in the
+    no-probe case the check exists for.
+    Embassy doesn't take the core peripherals, so
+    `cortex_m::Peripherals::take()` is free.
+    A counter that isn't there prints `Unavailable`.
+-   **Timed spins run from RAM**, as Arrival's handler is to, so
+    `copy_cycles` measures the copy and not a flash cache miss.
+    Each timed region sits between `compiler_fence(SeqCst)` calls,
+    since PAC reads and the cycle count are volatile and keep their
+    order with each other, but code between them can move.
+    The PWM block is on APB, where a read costs at least three cycles
+    and a write four, so each pass of the poll loop takes several
+    cycles.
+    The count is exact only to within one pass: a reading of a dozen
+    means somewhere in the dozen's neighborhood, not twelve.
+    The copy channel's write crosses the same bridge, so the two
+    contend.
+    The dev profile's `opt-level = 1` sets the loop's cost, so the
+    numbers aren't comparable across profiles, which doesn't matter
+    for a debug-only check.
+-   **The wrap as a span's start.** `Pwm::wrapped` and `clear_wrapped`
+    read and clear the slice's raw interrupt flag, set in the same
+    pulse as the DMA request whether or not the interrupt is on.
+    They take `&mut self`, so `PwmSlices` wraps them in a thread-side
+    method; spinning until the counter drops is the alternative.
+-   **Driver and PAC.** The driver covers `counter`, `set_counter`,
+    `PwmBatch::set_enabled` for the one `EN` write, and the DMA
+    channel's `new_no_interrupt`, `number`, and `regs`.
+    The PAC is needed for reading the compare register back, the DMA
+    busy bit and endless mode, the pad's input enable, which `Pwm::new`
+    sets only in the input-count modes and `Drop` clears, and the pin
+    level through `IO_BANK0`.
+    `gpio::Flex` can't share the pin, since it moves the function
+    select to SIO.
+-   **Critical section** around check 1's counter reads, Embassy's
+    `critical_section::with`, a spinlock plus interrupts off for tens
+    of cycles; not `cortex_m::interrupt::free`, which bypasses it.
+-   **Waiting.** `embassy_time::Timer::at` for check 6's wait, with the
+    run-queue note under that check.
+    No `Signal` or reply channel from Scribe, since that would be the
+    task exposing its state for the check's sake.
+
+Passed over: `cortex_m::asm::delay`, coarse where `Timer` isn't; the
+second core, whose bus traffic would enter the measurement;
+`rtt-target`, which `defmt-rtt` already is; and `embassy-rp`'s `_test`
+feature, which is for its own host tests.

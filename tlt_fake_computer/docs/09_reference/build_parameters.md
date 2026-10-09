@@ -25,6 +25,7 @@ Keyboard-to-LED pipeline parameters:
     -   Whether `#` turns the LED on or off.
     -   Default `dark`: `#` turns the LED on.
 
+(log-filter)=
 ## Log filter
 
 `DEFMT_LOG` is `defmt`'s own variable, read by its macros at compile
@@ -40,8 +41,9 @@ To see the fake's `debug_press` lines alone:
 DEFMT_LOG=info,tlt_fake_computer=debug
 ```
 
-`sys_check` also needs a debug build;
-see [SWD logging](swd_log.md).
+The system check's lines are at `info`, so they need only a debug
+build; the `debug_press` inside its bracket needs the filter too.
+See [SWD logging](swd_log.md).
 
 ## System constants
 

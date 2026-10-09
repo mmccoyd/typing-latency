@@ -48,6 +48,7 @@ rust_pwm_plan
 rust_units
 rust_shared_data
 code_layout
+sys_check
 whys
 background
 ```

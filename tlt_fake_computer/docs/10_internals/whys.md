@@ -13,7 +13,8 @@ Reasons for some choices
     There's no handler to run at the wrap, no priority above USB to
     argue for, and no critical section can delay the copy.
     The cost is less to see at the wrap,
-    which `debug_press` and the boot check's `sys_check` give back.
+    which `debug_press` and the system check's `sys_check` lines give
+    back.
 -   The wrap stamp paces off a twin slice rather than the LED slice's
     DREQ: the RP2350 datasheet says not to connect two channels to
     one DREQ (12.6.4.2).

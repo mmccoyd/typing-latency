@@ -221,12 +221,14 @@ can take P1 by moving the rest down to P2.
   - Nothing on the press path.
 ```
 
-## Boot check
+## System check
 
-Runs once at init, before USB starts and before any other task is
-spawned, so it shares the core with nothing but [Wrap]{.led}.
+Runs once before USB starts, with [Scribe]{.scribe} the only other
+task spawned, so it shares the core with nothing but [Wrap]{.led} and
+Scribe.
 The executor is already running by then:
 `main` is itself a task, the first one, and the check runs inside it.
+[System check](sys_check.md) is its page.
 
 ```{list-table}
 :header-rows: 1
@@ -235,12 +237,12 @@ The executor is already running by then:
 * - Unit
   - Runs
   - Critical sections and notes
-* - Boot check
-  - Init, once; debug build only
-  - Stands in for [Arrival]{.hid} and for [Scribe]{.scribe}:
-    synthetic presses through the real decision function and write path,
-    against the live slice and [Wrap]{.led}.<br>
-    Log: one `sys_check` frame.<br>
-    Checks the wrap DREQs and the twin's alignment, the copy and its
-    gap, and double buffering.
+* - System check
+  - Before USB, once; debug build only
+  - Stands in for [Arrival]{.hid}: synthetic presses through the real
+    decision function and write path, against the live slices and
+    [Wrap]{.led}, one of them sent on to [Scribe]{.scribe}.<br>
+    CrS: one, around its counter reads, tens of cycles.<br>
+    Log: a bracket of `sys_check` frames.<br>
+    Waits on `embassy-time` between its steps.
 ```
