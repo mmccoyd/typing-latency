@@ -18,7 +18,7 @@ use tlt_fake_core::{Key, Micros32};
 
 use super::pwm_slices::{self, PwmSlices};
 
-/// The wrap stamp, Now's tick time: `TIMERAWL` at the latest wrap.
+/// The Current interval's start time: `TIMERAWL` at the latest wrap.
 ///
 /// Written by Wrap's stamp channel, read by Arrival and Scribe.
 #[expect(
@@ -30,7 +30,8 @@ pub(super) static WRAP_STAMP: WrapStamp = WrapStamp::new();
 /// The held word, After's plan.
 ///
 /// The compare word Wrap's plan channel moves into the register at each wrap.
-/// Written by Arrival and the detach path; a stale value repeats Now's level.
+/// Written by Arrival and the detach path;
+/// a stale value repeats Current's level.
 /// Starts at rest, `BLANK`, as a detach leaves it.
 #[expect(
     dead_code,

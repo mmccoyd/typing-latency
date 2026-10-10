@@ -8,28 +8,33 @@ Status: first cut is in code, with bodies pending, and it builds.
 (pwm-terms)=
 ## Terms
 
-At any moment, three ticks matter,
-each named for the LED level it carries:
+At any moment,
+three LED refresh intervals matter,
+each with a tick that marks its start.
 
 ```{list-table}
 :header-rows: 1
-:widths: 12 40 48
+:widths: 12 40 50 48
 
 * - Term
+  - Refresh interval
   - Tick time
   - Where its level is
-* - Now
-  - The wrap stamp, the tick just passed
-  - On the pin
+* - Current
+  - Showing now
+  - The wrap stamp,<br> the tick just passed
+  - On the pin,<br> the latched compare
 * - Next
+  - Shows next
   - Wrap stamp + interval
-  - The compare register
+  - The buffered compare
 * - After
+  - Shows after Next
   - Wrap stamp + 2 × interval
   - The held word
 ```
 
-At each wrap they shift down one, Next → Now and After → Next,
+At each wrap they shift down one, Next → Current and After → Next,
 and the plan channel moves the held word into the register to match.
 The processing delay is at most one interval,
 so a press always plans Next or After.
@@ -66,7 +71,7 @@ under PWM slice and Timer and DMA.
     moves into the compare register at each slice wrap.
     Invariant: every press writes the held word;
     a press for Next also writes the register.
-    Then a stale held word always means "repeat Now's level" and
+    Then a stale held word always means "repeat Current's level" and
     never a spurious edge.
 -   Wrap: two DMA channels move After into Next
     and the system time into a wrap stamp,
@@ -104,13 +109,13 @@ What happens, in order, from the cycle the counter wraps:
 1.  The counter goes from TOP to 0,
     and the slice latches the buffered compare value,
     so the pin takes Next's level.
-    That cycle is the tick: Next → Now.
+    That cycle is the tick: Next → Current.
 2.  Both slices raise their wrap DREQs.
 3.  A few cycles later, both channels transfer.
     The plan channel writes the held word into the compare register:
     After → Next.
     The stamp channel writes the timer into the wrap stamp,
-    so the stamp names the new Now.
+    so the stamp names the new Current's start.
     Their order between themselves doesn't matter.
 4.  From then until the next wrap,
     the terms hold as the table says, which is what Arrival relies on.
@@ -191,8 +196,8 @@ start.
     -   Read the slice counter, spinning while it reads 0,
         so Wrap has landed and the terms hold.
     -   Read the *wrap stamp*.
-    -   Now or earlier:
-        If `arrival + delay <= wrap stamp`, the spec's tick is Now or
+    -   Current or earlier:
+        If `arrival + delay <= wrap stamp`, the spec's tick is Current or
         earlier, so it has already happened and the press is late.
         But which tick isn't computed.
         Flag it as late and skip to pushing the Keypress.

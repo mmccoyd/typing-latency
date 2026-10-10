@@ -152,7 +152,7 @@ Embassy or a register.
 * - Item
   - Where
   - Type or accessor
-* - Wrap stamp (Now)
+* - Wrap stamp (Current)
   - `led::wrap::WRAP_STAMP`
   - `wrap::WrapStamp`, with `load()` its only access;
     DMA is the writer.

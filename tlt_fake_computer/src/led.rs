@@ -1,10 +1,50 @@
 //! The LED path from HID report arrival to the LED pin and logging.
 //!
-//! The units and shared data, per `docs/10_internals/code_layout.md`. This
-//! file is the path's crate-facing face: the module tree, the re-exports, and
-//! the struct that owns its peripherals. Each unit has a module of its own
-//! below. A shared static lives in its writer's module, or with the channel
-//! setup when DMA reads or writes it.
+//! No code runs to change the LED from one refresh interval to the next:
+//! PWM double buffering puts the Next interval's level on the pin,
+//! and DMA shifts the After interval's key into the Next interval's register
+//! and stamps the Current interval's start.
+//!
+//! Arrival plans each new press against that stamp,
+//! in a USB interrupt handler from RAM.
+//! It writes the press's key to After, and to Next when it's early enough,
+//! and never logs.
+//!
+//! Scribe logs each press after its refresh interval starts,
+//! so Arrival never waits on Scribe's output.
+//!
+//! ```text
+//!                     HID report
+//!                         │
+//!                         ▼
+//!  clock now() ──▶     Arrival     ─▶ Keypress ch ─▶ Scribe ─▶ log
+//!                     (Planner)
+//!                       │   ╰──────────────────────────╮
+//!                       ▼                              ▼
+//!        Current       Next                           After
+//!        refresh       refresh                        refresh
+//!        Key           Key                            Key
+//!         │             │                              │
+//! LED ◀─ latched  ◀─┬─ buffered  ◀─── plan ch ◀────── held word
+//! pin    compare    │  compare          DMA
+//!        register   │  register          ▲
+//!                   │                    │
+//!         PWM LED slice ──────── DREQ ───╯
+//!          ╎
+//!          ╎ PWM's wrap in step at refresh interval
+//!          ╎
+//!         PWM timestamp slice ── DREQ ───╮
+//!                                        │
+//!                                        ▼
+//!   Current interval's start time ◀── stamp ch ◀── TIMERAWL
+//!   read by Arrival                     DMA        of clock
+//!
+//! ```
+//!
+//! Each unit has a module of its own below, per
+//! `docs/10_internals/code_layout.md`.
+//! A shared static lives in its writer's module,
+//! or with the channel setup when DMA reads or writes it.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

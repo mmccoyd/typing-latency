@@ -21,9 +21,12 @@ Reasons for some choices
     A spare slice costs nothing, while deriving the stamp from arrival
     minus the counter would put arithmetic and a ±1 µs rounding into
     Arrival.
--   The three ticks are named Now, Next, and After for clarity:
-    "the coming tick" and "the tick after" were easy to lose track of,
-    and each term ties a tick to where its level is held.
+-   The three refresh intervals are named Current, Next, and After for clarity:
+    "the coming interval" and "the interval after" were easy to lose track of.
+    "Current" is used instead of "Now" as the main focus is on
+    the interval:
+    "Now" is an instant, while "Current" is a span
+    or the instant it starts.
 -   Late presses don't have a planned tick from the past
     as doing that in the interrupt handler seemed too much and
     the press has its arrival stamp anyway.

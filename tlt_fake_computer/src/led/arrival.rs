@@ -125,9 +125,10 @@ impl Arrival {
 
     /// Plans a press and writes its plan, again if a wrap landed meanwhile.
     ///
-    /// A wrap between the two counter reads shifts Now, Next, and After, so the
-    /// plan is made again against the new stamp. The tick comes out the same,
-    /// being counted from the arrival; what changes is which words get written.
+    /// A wrap between the two counter reads shifts Current, Next, and After,
+    /// so the plan is made again against the new stamp.
+    /// The tick comes out the same, being counted from the arrival;
+    /// what changes is which words get written.
     /// One redo is the most there can be: a second needs two wraps a few
     /// microseconds apart.
     #[inline(always)]

@@ -7,7 +7,8 @@ Hardware registers are rows too, since a register has an owner after
 init just as a static does.
 Status: matches the declared code, bodies pending.
 
-Now, Next, and After name the tick just passed and the two to come,
+Current, Next, and After name the refresh interval showing
+and the two to come,
 as defined in the PWM plan's [terms](#pwm-terms).
 
 In a debug build, the [system check](sys_check.md)
@@ -45,12 +46,12 @@ Each row uses one of four:
   - Mechanism
   - Meaning and invariant
 * - Wrap stamp<br>
-    (Now)
+    (Current)
   - [Wrap]{.led}
   - [Arrival]{.hid}.<br>
     [Scribe]{.scribe}
   - Atomic, single writer, by DMA
-  - Now's tick time.<br>
+  - Current interval's start time.<br>
     The timer value at the latest wrap.<br>
     Valid once the slice counter is past 0;
     at 0 the stamp channel may not have landed.<br>
@@ -78,7 +79,7 @@ Each row uses one of four:
   - Atomic
   - The After tick's plan.<br>
     Every press writes it, and a press for the Next tick writes the
-    register as well, so a stale value always means "repeat Now's
+    register as well, so a stale value always means "repeat Current's
     level" and never makes a spurious edge.
 * - Slice counter
   - The slice; init writes it once
