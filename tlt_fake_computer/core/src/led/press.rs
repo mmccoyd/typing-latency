@@ -77,6 +77,9 @@ impl UsbReport {
     /// The key this report presses, if the fake acts on it.
     ///
     /// `#` with a shift held, or backspace with none.
+    /// An `ErrorRollOver` report, every keycode byte 0x01, decodes to `None`
+    /// like a release, so `new_press` clears the prior key and sends
+    /// nothing on.
     #[inline(always)]
     pub fn key(self) -> Option<Key> {
         todo!("report decode, phase 4")

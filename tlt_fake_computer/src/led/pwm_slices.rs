@@ -112,6 +112,9 @@ impl PwmSlices {
         defmt::assert_eq!(stamp_slice.number(), STAMP_SLICE);
         defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
 
+        // TODO: seed the compare register with `Key::RESTING`'s word through
+        // the driver's `Config`; the default of 0 is `CHAR` on a light
+        // background, shown until the first wrap copies the held word in.
         // TODO: enable the LED pad's input, off at reset and left off by the
         // driver for an output, so `pin_is_high` can read the level back.
         todo!("slice configuration and synchronous start, phase 1 second half")

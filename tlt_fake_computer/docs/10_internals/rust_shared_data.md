@@ -66,6 +66,8 @@ Each row uses one of four:
   - Hardware register, one word, last write wins
   - The Next tick's plan.<br>
     Double-buffered, so a write lands at the next wrap and only then.
+    Seeded at init with `Key::RESTING`'s word, so boot shows `BLANK`
+    on either background.
     After init, only [Arrival]{.hid}, [Wrap]{.led}, and the detach path
     write it, and thread-mode code never calls `set_config` again.
 * - Held word<br>

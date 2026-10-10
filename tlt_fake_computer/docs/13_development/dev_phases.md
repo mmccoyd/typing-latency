@@ -63,9 +63,12 @@ the timed path goes in.
             and a release build links.
     -   Still to do, in order:
         -   `Planner::plan` in `core`: docstring example, tests, body.
-        -   `PwmSlices::new`: both slices configured, counters aligned to
-            the clock, enabled in one `EN` write, and the LED pad's
-            input enabled for the read-back.
+        -   `PwmSlices::new`: both slices configured, with the compare
+            register seeded with `Key::RESTING`'s word through the
+            driver's `Config`, so boot shows `BLANK` on either
+            background; counters aligned to the clock, enabled in one
+            `EN` write, and the LED pad's input enabled for the
+            read-back.
         -   `Wrap::new`: both channels armed on their wrap DREQs, then
             `start`'s wait for the first wrap, at most one interval, so
             the stamp is valid before it returns.
