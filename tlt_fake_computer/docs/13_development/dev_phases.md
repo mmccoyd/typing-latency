@@ -66,7 +66,9 @@ the timed path goes in.
         -   `PwmSlices::new`: both slices configured, counters aligned to
             the clock, enabled in one `EN` write, and the LED pad's
             input enabled for the read-back.
-        -   `Wrap::new`: both channels armed on their wrap DREQs.
+        -   `Wrap::new`: both channels armed on their wrap DREQs, then
+            `start`'s wait for the first wrap, at most one interval, so
+            the stamp is valid before it returns.
         -   `LedPath::start` wired into `main`, the slices parked for
             Scribe, and Scribe spawned before the check.
         -   The debug-build system check, whose `sys_check` bracket

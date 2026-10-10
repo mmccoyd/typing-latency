@@ -41,7 +41,7 @@ pub(super) static HELD_WORD: HeldWord = HeldWord::new();
 
 /// The two channels, set up once.
 ///
-/// Fixed addresses, a full-range transfer count, and their interrupts off.
+/// Fixed addresses, endless mode, and their interrupts off.
 pub(crate) struct Wrap {
     /// The plan channel: the held word into the compare register,
     /// paced by the LED slice's wrap DREQ.
@@ -63,6 +63,20 @@ impl Wrap {
     ) -> Self {
         todo!("DMA channel setup, phase 1 second half")
     }
+
+    /// Blocks until the first wrap has stamped, at most one interval.
+    ///
+    /// The stamp is zero until then, and a wrap's stamp can't be zero, since
+    /// time has passed since boot. `LedPath::start` calls it before
+    /// returning, so every reader of the stamp sees a real tick.
+    #[expect(
+        clippy::unused_self,
+        reason = "the &self is proof the stamp channel is armed; \
+                  the stamp is this module's static"
+    )]
+    pub(super) fn wait_first_wrap(&self) {
+        while WRAP_STAMP.load().raw() == 0 {}
+    }
 }
 
 /// The wrap stamp's cell: a time only the stamp channel writes.
@@ -73,6 +87,9 @@ pub(super) struct WrapStamp(AtomicU32);
 
 impl WrapStamp {
     /// A stamp of zero, the timer's value at boot.
+    ///
+    /// It stays zero until the first wrap lands, which `LedPath::start`
+    /// waits for before returning, so no reader sees it.
     pub(super) const fn new() -> Self {
         Self(AtomicU32::new(0))
     }

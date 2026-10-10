@@ -53,7 +53,9 @@ Each row uses one of four:
   - Now's tick time.<br>
     The timer value at the latest wrap.<br>
     Valid once the slice counter is past 0;
-    at 0 the stamp channel may not have landed.
+    at 0 the stamp channel may not have landed.<br>
+    Zero until the first wrap, which `start` waits for before anything
+    can read it.
 * - Compare register<br>
     (Next)
   - [Arrival]{.hid}.<br>

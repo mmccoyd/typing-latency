@@ -48,7 +48,8 @@ pub(crate) struct LedPath {
 }
 
 impl LedPath {
-    /// Starts the LED path: the slices, Wrap on their wraps, the system check.
+    /// Starts the LED path: the slices, Wrap on their wraps, the first wrap,
+    /// the system check.
     ///
     /// Each step takes the one before it, so they can't run out of order.
     /// The caller keeps the slices and Wrap for the life of the program, since
@@ -61,6 +62,8 @@ impl LedPath {
     pub(crate) fn start(self) -> (PwmSlices, Wrap, LedRest) {
         let slices = PwmSlices::new(self.led_slice, self.stamp_slice, self.led_pin);
         let wrap = Wrap::new(self.plan_ch, self.stamp_ch, &slices);
+        // The stamp is zero until the first wrap, at most one interval away
+        wrap.wait_first_wrap();
         let rest = LedRest::new(&slices);
 
         // The hardware facts the design builds on, before USB can interrupt.

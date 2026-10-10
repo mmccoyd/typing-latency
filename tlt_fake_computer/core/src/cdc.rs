@@ -41,8 +41,9 @@ pub enum Found {
     Nothing,
     /// The tester's clock from a `pre_start` document's `device_message_us`.
     TesterUs(u64),
-    /// A `pre_start` document ended with no value read: at its `}`,
-    /// at the next document's `type` line, or at a detach.
+    /// A `pre_start` document ended with no usable value: at its `}`, at
+    /// the next document's `type` line, at a detach, or at a
+    /// `device_message_us` line with no digits or a value past 64 bits.
     Malformed,
 }
 
