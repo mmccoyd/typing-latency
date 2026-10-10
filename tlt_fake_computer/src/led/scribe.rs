@@ -32,7 +32,7 @@ use super::wrap::WRAP_STAMP;
 /// Scribe that prints `Keypress` log lines. Woken by `Keypress` or timer.
 ///
 /// The lines it prints are `press`, `replaced_press`, `late_press`,
-/// and in a debug build `debug_press`.
+/// and, when the log filter admits `debug`, `debug_press`.
 ///
 /// Receives and drops until phase 4, then its body becomes `log_presses`,
 /// and it takes the `&'static PwmSlices` that needs.

@@ -223,7 +223,8 @@ start.
     -   At 1 kHz polling over hours this happens,
         so the harness tests it rather than the design hoping it away.
 8.  Push a Keypress to Scribe: arrival, frame number, key,
-    planned tick, whether late.
+    planned tick, whether late, and the report bytes as received,
+    for a debugger's sake.
 
 About two microseconds of straight-line code.
 
@@ -246,9 +247,12 @@ and `tick_passed` when the wait runs out with no Keypress ready.
 The rules the calls rely on are the header of `core/src/led/scribe.rs`.
 
 A press that holds its tick prints as `press` just after it.
-In a debug build the task also reads the wrap stamp and the LED pin's level
+The task also reads the wrap stamp and the LED pin's level
 and prints them as `debug_press`,
 the record of what the hardware did at the tick.
+The line is at `debug` level, printed in any build when the
+[log filter](../09_reference/build_parameters.md) admits it;
+the reads run either way.
 It reads them after the fact,
 so a press for the following tick can already have changed the pin;
 the next Keypress's planned tick shows when that's the case.

@@ -87,11 +87,11 @@ Each row uses one of four:
     so the stamp and register may still describe the old ticks.
 * - LED pin level
   - The slice
-  - In debug: [Scribe]{.scribe}
+  - [Scribe]{.scribe}
   - Hardware register, read only
   - The pad's level,
     true while the slice drives the pin high.<br>
-    Debug readable by enabling the pad's input.
+    Readable by enabling the pad's input.
 * - Keypress channel
   - [Arrival]{.hid}
   - [Scribe]{.scribe}
@@ -152,6 +152,7 @@ Each row uses one of four:
   - The timer
   - [Arrival]{.hid}.<br>
     [Wrap]{.led}.<br>
+    [Scribe]{.scribe}.<br>
     `embassy-time`
   - Hardware register, read only
   - Microseconds since boot on the crystal.
