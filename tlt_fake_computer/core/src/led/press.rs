@@ -26,6 +26,7 @@ impl Key {
     /// Whether it lights the LED, given the compile-time background.
     ///
     /// On a dark background `Hash` lights the LED, on a light one `Backspace` does.
+    #[inline(always)]
     pub const fn lights_led(self) -> bool {
         self.lights_led_on(params::LED_BACKGROUND)
     }
@@ -76,6 +77,7 @@ impl UsbReport {
     /// The key this report presses, if the fake acts on it.
     ///
     /// `#` with a shift held, or backspace with none.
+    #[inline(always)]
     pub fn key(self) -> Option<Key> {
         todo!("report decode, phase 4")
     }
@@ -84,6 +86,7 @@ impl UsbReport {
 /// Returns the `now` `Key` if it differs from the `prior` `Key`.
 ///
 /// For only forwarding a press that's new since the prior USB report.
+#[inline(always)]
 pub fn new_press(prior: Option<Key>, now: Option<Key>) -> Option<Key> {
     match now {
         Some(key) if prior != Some(key) => Some(key),

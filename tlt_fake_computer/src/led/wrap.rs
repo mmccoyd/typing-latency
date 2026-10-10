@@ -78,6 +78,7 @@ impl WrapStamp {
     }
 
     /// The time of the latest wrap.
+    #[inline(always)]
     pub(super) fn load(&self) -> Micros32 {
         Micros32::new(self.0.load(Ordering::Relaxed))
     }
@@ -104,6 +105,7 @@ impl HeldWord {
     }
 
     /// Holds a key's level for the After tick.
+    #[inline(always)]
     pub(super) fn store(&self, key: Key) {
         self.0
             .store(pwm_slices::cc_word(key.lights_led()), Ordering::Relaxed);

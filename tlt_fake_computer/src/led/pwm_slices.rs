@@ -71,6 +71,7 @@ pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
     clippy::arithmetic_side_effects,
     reason = "TOP is at most the interval's upper bound, 19_999"
 )]
+#[inline(always)]
 pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }
@@ -167,12 +168,14 @@ impl PwmSlices {
 // TODO: the system check calls `commit` too, as the real write path.
 impl PwmSlices {
     /// Returns the slice counter, as Arrival reads it around its decision.
+    #[inline(always)]
     pub(super) fn counter() -> u16 {
         pac::PWM.ch(LED_SLICE).ctr().read().ctr()
     }
 
     /// Carries out a plan for a key, writing the register and held word as
     /// needed.
+    #[inline(always)]
     pub(super) fn commit(plan: Plan, key: Key) {
         match plan {
             // The coming tick: the register, and the held word so After repeats it
@@ -190,6 +193,7 @@ impl PwmSlices {
     /// at each wrap; the held word covers After and every tick past it.
     /// The held word goes first, so a wrap between the two copies the new word
     /// over the register rather than the old one.
+    #[inline(always)]
     fn write_from_next(key: Key) {
         HELD_WORD.store(key);
         Self::write_compare(cc_word(key.lights_led()));
@@ -198,6 +202,7 @@ impl PwmSlices {
     /// Writes the LED slice compare register as a whole word.
     ///
     /// It lands at the wrap.
+    #[inline(always)]
     fn write_compare(word: u32) {
         pac::PWM
             .ch(LED_SLICE)

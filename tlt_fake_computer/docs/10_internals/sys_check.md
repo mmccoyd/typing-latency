@@ -185,10 +185,11 @@ A bracket: the path's state at the start, the expectation for check
 6, [Scribe]{.scribe}'s two lines for that press, the results line,
 and the state at the end.
 The results line is the one `sys_check` line a reader greps for, and
-the end state has the start's fields, so the two compare by eye.
+the end state repeats the start's state fields, so the two compare
+by eye.
 
 ```text
-event=sys_check_start next=blank held=blank pin=low waiting=0
+event=sys_check_start next=blank held=blank pin=low waiting=0 arrival=ram
 event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000
 event=press key=backspace arrival_us=322000 frame=0 tick_us=330000 latency_us=8000
 event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low
@@ -200,11 +201,18 @@ The state fields are the register's key as `next`, the held word's
 as `held`, the pin's level, and the Keypress channel's length as
 `waiting`; how they're read is under
 [What it leaves behind](#sys-check-leaves).
+The start line also carries `arrival`, `ram` or `flash`: whether
+`Arrival::on_report`'s address lies in `.data`, between the linker's
+`__sdata` and `__edata`, which is where its `link_section` attribute
+puts it and the reset handler copies it.
+That proves the placement took.
+It can't show that the helpers inlined into it, which is a one-time
+look at the symbol table once the phase 4 body exists.
 [SWD logging](../09_reference/swd_log.md) is the contract for the
 events, the fields, and their order.
-This page proposes the three bracket events, `offset_us` and `scribe`
-on the results line, that line's struct shape, and the rule that a
-`press` inside the bracket is the check's.
+This page proposes the three bracket events, `arrival` on the start
+line, `offset_us` and `scribe` on the results line, that line's struct
+shape, and the rule that a `press` inside the bracket is the check's.
 
 The results line is the one line in the log whose fields are
 `field: value` inside braces rather than `key=value`.

@@ -62,6 +62,7 @@ impl Planner {
     /// -   `arrival`: the `Keypress`'s arrival stamp
     /// -   `last_wrap`: the wrap stamp, the tick the LED currently shows
     ///     taken when the LED slice's counter last wrapped
+    #[inline(always)]
     pub fn plan(self, _arrival: Micros32, _last_wrap: Micros32) -> Plan {
         todo!("tick decision, phase 1 second half")
     }
@@ -70,6 +71,7 @@ impl Planner {
 /// Whether a wrap landed between two counter reads: a smaller second read.
 ///
 /// Assumes first isn't 0.
+#[inline(always)]
 pub const fn wrapped_between(first: u16, second: u16) -> bool {
     second < first
 }

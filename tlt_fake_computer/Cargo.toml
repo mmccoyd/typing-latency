@@ -132,6 +132,9 @@ variant_size_differences = "warn"
 pedantic = { level = "warn", priority = -1 }
 # Most of the core crate is pure functions, so this would land on nearly all of them.
 must_use_candidate = "allow"
+# Arrival's handler runs from RAM and its helpers are `inline(always)` so they
+# run from there too; a helper left in flash is a silent fetch on the press path.
+inline_always = "allow"
 
 # Exceptions:
 # an exception is an `#[expect]`, never an `#[allow]`, so it warns itself out,

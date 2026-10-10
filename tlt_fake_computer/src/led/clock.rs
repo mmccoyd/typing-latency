@@ -15,6 +15,7 @@ use tlt_fake_core::Micros32;
     dead_code,
     reason = "Arrival's stamp and Scribe's just_past call it in phase 4"
 )]
+#[inline(always)]
 pub(super) fn now() -> Micros32 {
     Micros32::new(pac::TIMER0.timerawl().read())
 }

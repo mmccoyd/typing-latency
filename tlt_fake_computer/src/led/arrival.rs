@@ -76,6 +76,13 @@ impl Arrival {
     /// The press path: from a HID report in its buffer to the plan written.
     ///
     /// Returns early on any USB event that isn't a new press.
+    ///
+    /// Placed in `.data`, so the reset handler copies it into RAM and no
+    /// flash fetch is on the path; its helpers are `inline(always)` to run
+    /// from there too. `inline(never)` keeps it out of the trampoline, which
+    /// stays in flash.
+    #[inline(never)]
+    #[unsafe(link_section = ".data.ram_func")]
     fn on_report() {
         /// The prior key in the last HID report, for detecting a new press.
         ///
@@ -123,6 +130,7 @@ impl Arrival {
     /// being counted from the arrival; what changes is which words get written.
     /// One redo is the most there can be: a second needs two wraps a few
     /// microseconds apart.
+    #[inline(always)]
     fn plan_and_write(arrival: Micros32, key: Key) -> Plan {
         loop {
             let first = Self::settled_counter();
@@ -148,6 +156,7 @@ impl Arrival {
     /// At 0 the wrap has happened but Wrap's copy and stamp may not have landed,
     /// so the stamp and register could still describe the old ticks.
     /// The spin is a microsecond at most.
+    #[inline(always)]
     fn settled_counter() -> u16 {
         loop {
             let counter = PwmSlices::counter();
@@ -161,6 +170,7 @@ impl Arrival {
     ///
     /// The buffer is valid only while the slot's `BUFF_STATUS` bits are set,
     /// so the check and the read are one call.
+    #[inline(always)]
     fn pending_report() -> Option<UsbReport> {
         Self::hid_report_ready().then(Self::read_report)
     }
@@ -168,6 +178,7 @@ impl Arrival {
     /// The HID slot's `BUFF_STATUS` bits: set while a report sits in its buffer.
     ///
     /// Read only; the driver's handler clears them.
+    #[inline(always)]
     fn hid_report_ready() -> bool {
         pac::USB.buff_status().read().0 & Self::HID_BUFF_STATUS_MASK != 0
     }
@@ -176,6 +187,7 @@ impl Arrival {
     ///
     /// The driver programmed it into the slot's control word. Interrupt endpoint
     /// `n` is control word `n - 1`, as EP0 has none.
+    #[inline(always)]
     fn hid_buffer_address() -> u16 {
         pac::USB_DPRAM
             .ep_in_control(Self::HID_INT_EP - 1)
@@ -184,6 +196,7 @@ impl Arrival {
     }
 
     /// The report read: the eight bytes at the slot's buffer address.
+    #[inline(always)]
     fn read_report() -> UsbReport {
         todo!("DPRAM read at the buffer address, phase 4")
     }
@@ -204,12 +217,14 @@ impl PriorKey {
     ///
     /// A report with no key clears the memory, so a release or an
     /// `ErrorRollOver` makes the next press of the same key new.
+    #[inline(always)]
     fn new_press(&self, now: Option<Key>) -> Option<Key> {
         let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));
         new_press(prior, now)
     }
 
     /// A key as the stored byte.
+    #[inline(always)]
     const fn encode(key: Option<Key>) -> u8 {
         match key {
             None => 0,
@@ -219,6 +234,7 @@ impl PriorKey {
     }
 
     /// The stored byte as a key; only `encode` writes it.
+    #[inline(always)]
     const fn decode(byte: u8) -> Option<Key> {
         match byte {
             1 => Some(Key::Hash),
