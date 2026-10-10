@@ -73,9 +73,9 @@ async fn main(spawner: Spawner) {
     )]
     let _led_path = led::LedPath {
         led_slice: p.PWM_SLICE7,
-        twin_slice: p.PWM_SLICE4,
+        stamp_slice: p.PWM_SLICE4,
         led_pin: p.PIN_15,
-        copy_ch: p.DMA_CH0,
+        plan_ch: p.DMA_CH0,
         stamp_ch: p.DMA_CH1,
     };
 

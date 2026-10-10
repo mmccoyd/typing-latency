@@ -213,10 +213,10 @@ Each row uses one of four:
     and never after.
 * - Slice configuration
   - Driver at init
-  - The LED slice and its twin
+  - The LED slice and the timestamp slice
   - Set once
   - Divider 150, TOP of interval minus one,
-    the LED slice's channel on the LED pin, the twin on no pin.
+    the LED slice's channel on the LED pin, the timestamp slice on no pin.
     Both counters written, then both enabled in one `EN` write,
     so they wrap in the same cycle.
     The driver objects stay alive for the program,
@@ -226,7 +226,7 @@ Each row uses one of four:
   - The two DMA channels
   - Set once
   - Each paced by its own slice's wrap DREQ, the LED slice for the
-    copy and the twin for the stamp.
+    copy and the timestamp slice for the stamp.
     Fixed addresses, endless mode, and their interrupts off.
     Copy: the held word to the compare register.
     Stamp: `TIMERAWL` to the wrap stamp.

@@ -15,7 +15,7 @@ Reasons for some choices
     The cost is less to see at the wrap,
     which `debug_press` and the system check's `sys_check` lines give
     back.
--   The wrap stamp paces off a twin slice rather than the LED slice's
+-   The wrap stamp paces off a timestamp slice rather than the LED slice's
     DREQ: the RP2350 datasheet says not to connect two channels to
     one DREQ (12.6.4.2).
     A spare slice costs nothing, while deriving the stamp from arrival

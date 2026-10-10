@@ -120,7 +120,7 @@ Embassy or a register.
 * - USB controller
   - none
   - Hardware, driven by the host driver.
-* - PWM slices, LED and twin
+* - PWM slices, LED and timestamp
   - `led::pwm_slices`
   - `struct PwmSlices`, owning both `Pwm` objects.
 * - [Wrap]{.led}
@@ -167,7 +167,7 @@ Embassy or a register.
 * - Slice counter
   - `led::pwm_slices`
   - `PwmSlices::counter()` for [Arrival]{.hid};
-    `PwmSlices::led_counter()` and `PwmSlices::twin_counter()` for the boot
+    `PwmSlices::led_counter()` and `PwmSlices::stamp_counter()` for the boot
     check.
 * - LED pin level
   - `led::pwm_slices`
@@ -216,10 +216,10 @@ Embassy or a register.
   - `fn set_priorities()`.
 * - Slice configuration
   - `led::pwm_slices`
-  - `PwmSlices::new(led_slice, twin_slice, pin)`.
+  - `PwmSlices::new(led_slice, stamp_slice, pin)`.
 * - [Wrap]{.led} channel setup
   - `led::wrap`
-  - `Wrap::new(copy_ch, stamp_ch, &slices)`, any two channels,
+  - `Wrap::new(plan_ch, stamp_ch, &slices)`, any two channels,
     after the slices are running.
 * - HID interrupt slot
   - `led::arrival`

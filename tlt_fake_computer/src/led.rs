@@ -36,12 +36,12 @@ use wrap::Wrap;
 pub(crate) struct LedPath {
     /// The LED slice: its channel B drives the LED pin.
     pub led_slice: Peri<'static, PWM_SLICE7>,
-    /// The twin slice: wraps with the LED slice, to pace the stamp channel.
-    pub twin_slice: Peri<'static, PWM_SLICE4>,
+    /// The timestamp slice: wraps with the LED slice, to pace the stamp channel.
+    pub stamp_slice: Peri<'static, PWM_SLICE4>,
     /// The LED pin: GP15, handed to the LED slice as its output.
     pub led_pin: Peri<'static, PIN_15>,
-    /// The copy channel: moves the held word into the compare register.
-    pub copy_ch: Peri<'static, DMA_CH0>,
+    /// The plan channel: moves the held word into the compare register.
+    pub plan_ch: Peri<'static, DMA_CH0>,
     /// The stamp channel: writes `TIMERAWL` into the wrap stamp.
     pub stamp_ch: Peri<'static, DMA_CH1>,
 }
@@ -58,8 +58,8 @@ impl LedPath {
         reason = "main calls start once the constructors have bodies"
     )]
     pub(crate) fn start(self) -> (PwmSlices, Wrap, LedRest) {
-        let slices = PwmSlices::new(self.led_slice, self.twin_slice, self.led_pin);
-        let wrap = Wrap::new(self.copy_ch, self.stamp_ch, &slices);
+        let slices = PwmSlices::new(self.led_slice, self.stamp_slice, self.led_pin);
+        let wrap = Wrap::new(self.plan_ch, self.stamp_ch, &slices);
         let rest = LedRest::new(&slices);
 
         // The hardware facts the design builds on, before USB can interrupt.

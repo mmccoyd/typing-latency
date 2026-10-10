@@ -30,7 +30,7 @@ each named for the LED level it carries:
 ```
 
 At each wrap they shift down one, Next → Now and After → Next,
-and the copy channel moves the held word into the register to match.
+and the plan channel moves the held word into the register to match.
 The processing delay is at most one interval,
 so a press always plans Next or After.
 
@@ -62,7 +62,7 @@ under PWM slice and Timer and DMA.
     double-buffered compare register,
     which is taken at the wrap.
     The last write before the wrap wins, which is the spec's rule.
--   The After LED level is a held word the copy channel, below,
+-   The After LED level is a held word the plan channel, below,
     moves into the compare register at each slice wrap.
     Invariant: every press writes the held word;
     a press for Next also writes the register.
@@ -72,15 +72,15 @@ under PWM slice and Timer and DMA.
     and the system time into a wrap stamp,
     both at the wrap.
 
-    -   The copy channel moves the held word into the compare register,
+    -   The plan channel moves the held word into the compare register,
         paced by the LED slice's DREQ.
     -   The stamp channel moves the time low word
-        into the wrap stamp, paced by a twin slice's DREQ,
+        into the wrap stamp, paced by a timestamp slice's DREQ,
         reading from `TIMERAWL`, the timer read with no side effect.
 
     The stamp has a slice of its own
     because one DREQ can only pace one channel.
-    The twin has the same divider and TOP, drives no pin,
+    The timestamp slice has the same divider and TOP, drives no pin,
     and wraps in the same cycle as the LED slice:
     both counters are written, then both enable bits are set in one
     write to the `EN` register.
@@ -107,7 +107,7 @@ What happens, in order, from the cycle the counter wraps:
     That cycle is the tick: Next → Now.
 2.  Both slices raise their wrap DREQs.
 3.  A few cycles later, both channels transfer.
-    The copy channel writes the held word into the compare register:
+    The plan channel writes the held word into the compare register:
     After → Next.
     The stamp channel writes the timer into the wrap stamp,
     so the stamp names the new Now.

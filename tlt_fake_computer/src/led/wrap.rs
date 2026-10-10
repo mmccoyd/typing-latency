@@ -29,7 +29,7 @@ pub(super) static WRAP_STAMP: WrapStamp = WrapStamp::new();
 
 /// The held word, After's plan.
 ///
-/// The compare word Wrap's copy channel moves into the register at each wrap.
+/// The compare word Wrap's plan channel moves into the register at each wrap.
 /// Written by Arrival and the detach path; a stale value repeats Now's level.
 /// Starts at rest, `BLANK`, as a detach leaves it.
 #[expect(
@@ -43,11 +43,11 @@ pub(super) static HELD_WORD: HeldWord = HeldWord::new();
 ///
 /// Fixed addresses, a full-range transfer count, and their interrupts off.
 pub(crate) struct Wrap {
-    /// The copy channel: the held word into the compare register,
+    /// The plan channel: the held word into the compare register,
     /// paced by the LED slice's wrap DREQ.
-    copy: Channel<'static, Blocking>,
+    plan: Channel<'static, Blocking>,
     /// The stamp channel: `TIMERAWL` into the wrap stamp,
-    /// paced by the twin slice's wrap DREQ.
+    /// paced by the timestamp slice's wrap DREQ.
     stamp: Channel<'static, Blocking>,
 }
 
@@ -57,7 +57,7 @@ impl Wrap {
     /// Any two free channels do; each driver carries its own number.
     /// Takes the running slices as proof there are wraps to pace by.
     pub(super) fn new(
-        _copy: Peri<'static, impl ChannelInstance>,
+        _plan: Peri<'static, impl ChannelInstance>,
         _stamp: Peri<'static, impl ChannelInstance>,
         _slices: &PwmSlices,
     ) -> Self {
@@ -88,7 +88,7 @@ impl WrapStamp {
     }
 }
 
-/// The held word's cell: a compare word only the copy channel reads.
+/// The held word's cell: a compare word only the plan channel reads.
 ///
 /// Code can only `store` to it, and stores a `Key`, so it holds one of the
 /// two compare words and nothing else. The address to read stays in this
@@ -109,7 +109,7 @@ impl HeldWord {
             .store(pwm_slices::cc_word(key.lights_led()), Ordering::Relaxed);
     }
 
-    /// The address the copy channel reads from.
+    /// The address the plan channel reads from.
     const fn dma_source(&self) -> *const u32 {
         self.0.as_ptr().cast_const()
     }

@@ -1,12 +1,13 @@
 //! PWM slices for the LED and the tick timestamp wrap, as one owning struct.
 //!
-//! The LED slice drives the pin; the tick timestamp wraps with it.
+//! The LED slice drives the pin; the timestamp slice wraps with it.
 //!
 //! It provides interfaces for three clients:
 //!
 //! -   Thread mode [`PwmSlices`]:
 //!     -   Constructor: [`PwmSlices::new`]
-//!     -   System check read-only: `led_counter()`, `twin_counter()`, `next_is()`
+//!     -   System check read-only: `led_counter()`, `stamp_counter()`,
+//!         `next_is()`
 //!     -   Debugging press log read-only: `pin_is_high()`
 //! -   Interrupt handler and system check [`PwmSlices`]:
 //!     -   [`PwmSlices::counter`] read-only.
@@ -42,12 +43,12 @@ const LED_PIN: usize = 15;
 /// `PwmSlices::new` checks it against the slice it's handed.
 const LED_SLICE: usize = 7;
 
-/// The twin slice: wraps in step with the LED slice.
+/// The timestamp slice: wraps in step with the LED slice.
 ///
 /// It paces the stamp channel, since one DREQ can't pace two channels.
 /// It drives no pin: GP8 and GP9, its channels' pins, stay free.
 /// `PwmSlices::new` checks it against the slice it's handed.
-const TWIN_SLICE: usize = 4;
+const STAMP_SLICE: usize = 4;
 
 /// The slice divider: 150, for a 1 MHz count.
 ///
@@ -73,7 +74,7 @@ pub(super) const fn cc_word(lit: bool) -> u32 {
     if lit { (TOP as u32 + 1) << 16 } else { 0 }
 }
 
-/// The two PWM slices, the LED slice on GP15 and its twin.
+/// The two PWM slices, the LED slice on GP15 and the timestamp slice.
 ///
 /// Configured alike, counters aligned to the clock, enabled in one write.
 ///
@@ -87,8 +88,8 @@ pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
     led: Pwm<'static>,
-    /// The twin slice's driver: held, since dropping it stops the slice.
-    twin: Pwm<'static>,
+    /// The timestamp slice's driver: held, since dropping it stops the slice.
+    stamp: Pwm<'static>,
 }
 
 /// The thread-side interface.
@@ -100,13 +101,13 @@ impl PwmSlices {
     )]
     pub(super) fn new(
         led_slice: Peri<'static, PWM_SLICE7>,
-        twin_slice: Peri<'static, PWM_SLICE4>,
+        stamp_slice: Peri<'static, PWM_SLICE4>,
         led_pin: Peri<'static, PIN_15>,
     ) -> Self {
         // The handler side addresses the hardware by number,
         // so the numbers have to be those of the peripherals taken here
         defmt::assert_eq!(led_slice.number(), LED_SLICE);
-        defmt::assert_eq!(twin_slice.number(), TWIN_SLICE);
+        defmt::assert_eq!(stamp_slice.number(), STAMP_SLICE);
         defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
 
         // TODO: enable the LED pad's input, off at reset and left off by the
@@ -119,11 +120,11 @@ impl PwmSlices {
         self.led.counter()
     }
 
-    /// Returns the twin counter microseconds into the current period.
+    /// Returns the timestamp slice counter microseconds into the current period.
     ///
     /// That it matches the LED slice counter is checked in the system check.
-    pub(super) fn twin_counter(&self) -> u16 {
-        self.twin.counter()
+    pub(super) fn stamp_counter(&self) -> u16 {
+        self.stamp.counter()
     }
 
     /// Whether the compare register holds this key's level: Next's plan.

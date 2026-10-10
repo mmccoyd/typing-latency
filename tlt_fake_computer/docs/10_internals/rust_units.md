@@ -151,17 +151,17 @@ Neither raises an interrupt.
 * - Unit
   - Driven by
   - Notes
-* - PWM slices, LED and twin
+* - PWM slices, LED and timestamp
   - Divider 150 off the system clock.<br>
     Counters aligned to the clock at boot,
     both enabled in one write
   - The LED slice sets the pin from the compare register at each wrap.
     Each raises its wrap DREQ for [Wrap]{.led}:
-    the LED slice paces the copy, the twin the stamp.<br>
+    the LED slice paces the copy, the timestamp slice the stamp.<br>
     Configured once by the driver, written afterward through the PAC.
 * - [Wrap]{.led}, two DMA channels
   - The slices' wrap DREQs, one per channel, once per refresh interval
-  - Copy channel: the held word into the compare register.<br>
+  - Plan channel: the held word into the compare register.<br>
     Stamp channel: `TIMERAWL` into the wrap stamp.<br>
     Lands a few cycles after the wrap.
     Runs in hardware, so no critical section delays it,

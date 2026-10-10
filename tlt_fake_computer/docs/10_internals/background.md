@@ -28,7 +28,7 @@ the part and wiring are under [Status LED breakout](#status-led).
 ## PWM slice
 
 What the RP2350's PWM block does, from datasheet section 12.5,
-for the slice that drives the LED and the twin that paces the wrap stamp.
+for the LED slice and the timestamp slice, which paces the wrap stamp.
 Which slice, divider, and TOP the fake uses are design choices,
 in [Rust PWM arch](rust_pwm_plan.md) and the configuration tables.
 
