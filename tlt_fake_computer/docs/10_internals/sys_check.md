@@ -143,8 +143,10 @@ holds `BLANK` at the start.
         printed nowhere.
         It's a confirmation of the seam, not a test of the rules, which
         the host tests own.
-    -   Prints: `scribe`, `Ok` or `Mismatch`.
-    -   Expected: `Ok`.
+    -   Prints: no field.
+        The results line printing at all is the pass,
+        so a field there could only ever read `Ok`.
+    -   Expected: agreement.
         The code checks this one, so a mismatch halts the board: an
         `error`-level line naming the call and what it returned, which
         every filter admits, then a panic.
@@ -193,7 +195,7 @@ event=sys_check_start next=blank held=blank pin=low waiting=0 arrival=ram
 event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000
 event=press key=backspace arrival_us=322000 frame=0 tick_us=330000 latency_us=8000
 event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low
-event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0, scribe: Ok }
+event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0 }
 event=sys_check_end next=blank held=blank pin=low waiting=0
 ```
 
@@ -211,16 +213,16 @@ look at the symbol table once the phase 4 body exists.
 [SWD logging](../09_reference/swd_log.md) is the contract for the
 events, the fields, and their order.
 This page proposes the three bracket events, `arrival` on the start
-line, `offset_us` and `scribe` on the results line, that line's struct
+line, `offset_us` on the results line, that line's struct
 shape, and the rule that a `press` inside the bracket is the check's.
 
 The results line is the one line in the log whose fields are
 `field: value` inside braces rather than `key=value`.
-The check collects the five results into one struct and prints it
+The check collects the four results into one struct and prints it
 with `defmt`'s derived `Format`, so the numbers have names in one
 place and the line is the struct.
 `copy_cycles` is an enum, `Count(12)` or `Unavailable`, printed as the
-derive prints a variant, and `scribe` one of `Ok` or `Mismatch`.
+derive prints a variant.
 A parser takes both shapes.
 
 The lines can be lost without harm.

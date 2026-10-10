@@ -75,13 +75,14 @@ Fake's status:
         the filter at `debug`.
         The results line is the check's struct, so its fields are
         `field: value` in braces:<br>
-        `event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0, scribe: Ok }`.<br>
+        `event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0 }`.<br>
         Expected: the step equals the interval, the offset is 0,
         the count is well under a microsecond (150 cycles), or
         `Unavailable` on a chip with no cycle counter,
-        `flip_at` is 0, and `scribe` is `Ok`.
-        A `Mismatch` halts the board after an `error` line, and the
-        bracket never closes.
+        and `flip_at` is 0.
+        The Scribe check has no field: a mismatch halts the board
+        after an `error` line, before the results line,
+        and the bracket never closes.
 -   USB:
     -   `usb_attach`: `event=usb_attach fake_us=123456`.
     -   `usb_detach`: `event=usb_detach fake_us=123456`.
