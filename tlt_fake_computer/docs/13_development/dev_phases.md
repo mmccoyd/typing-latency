@@ -61,8 +61,10 @@ the timed path goes in.
         -   The build targets the RP2350 only, since 2026-10-05.
         -   Clippy is clean on the board target and the host tests,
             and a release build links.
+    -   `Planner::plan` in `core` has its body, as of 2026-10-10:
+        a docstring example and host tests cover the three plans,
+        both boundaries, and the timer rollover.
     -   Still to do, in order:
-        -   `Planner::plan` in `core`: docstring example, tests, body.
         -   `PwmSlices::new`: both slices configured, with the compare
             register seeded with `Key::RESTING`'s word through the
             driver's `Config`, so boot shows `BLANK` on either
