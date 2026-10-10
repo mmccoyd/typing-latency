@@ -1,4 +1,4 @@
-//! The low word of the system time, read with no side effect.
+//! Low word of the system time, read with no side effect.
 //!
 //! The arrival stamp's source, and what Scribe places its deadlines against.
 

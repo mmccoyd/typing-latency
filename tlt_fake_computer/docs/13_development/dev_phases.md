@@ -3,7 +3,7 @@
 The order the Rust fake lands in, from docs-only to a working device,
 with each phase ending in something measured.
 `../10_internals/rust_pwm_plan.md` is the design the phases build.
-Status: sketch, written 2026-09-30, updated 2026-10-02 for the DMA design.
+Status: phase 1 is declared, bodies pending; the later phases are the plan.
 
 ## Early checks
 

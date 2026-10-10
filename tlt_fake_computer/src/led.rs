@@ -1,9 +1,10 @@
-//! The LED path: from a HID report's arrival to the pin.
+//! The LED path from HID report arrival to the LED pin and logging.
 //!
 //! The units and shared data, per `docs/10_internals/code_layout.md`. This
 //! file is the path's crate-facing face: the module tree, the re-exports, and
 //! the struct that owns its peripherals. Each unit has a module of its own
-//! below, and a shared static lives in its writer's module.
+//! below. A shared static lives in its writer's module, or with the channel
+//! setup when DMA reads or writes it.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

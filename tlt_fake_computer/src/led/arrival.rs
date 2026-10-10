@@ -1,4 +1,4 @@
-//! The Arrival USB handler that stamps each HID report and plans its press.
+//! Arrival USB handler stamping each HID report and planning its press.
 //!
 //! Chained ahead of the host driver's handler on the USB interrupt.
 //! `on_report` is steps 1 to 8 of `docs/10_internals/rust_pwm_plan.md`, one

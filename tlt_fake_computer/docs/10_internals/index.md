@@ -4,7 +4,7 @@ This describes the architecture of the fake computer.
 
 ## Microcontroller
 
-A Raspberry Pi Pico 2 or Pico 2 W with headers is used, an RP2350
+A Raspberry Pi Pico 2 with headers is used, an RP2350
 board with an SWD connector.
 The RP2350's compare-and-swap lets the executor and the log run
 without critical sections, which are what delay the arrival handler.

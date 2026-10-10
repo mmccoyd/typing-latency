@@ -1,4 +1,4 @@
-//! Task that logs each press after its tick.
+//! Task logging each press after its tick.
 //!
 //! `Scribe` reads each [`tlt_fake_core::led::press::Keypress`]
 //! off the [`KEYPRESSES`] channel.
@@ -7,8 +7,9 @@
 //! Every time it logs is behind the current time.
 //!
 //! The task takes each `Keypress` off the channel as it comes and hands it
-//! to [`tlt_fake_core::led::scribe::Scribe`], which keeps the ones still waiting,
-//! two at most. So the channel only has to cover thread-mode scheduling.
+//! to [`tlt_fake_core::led::scribe::Scribe`],
+//! which keeps the ones still waiting, two at most.
+//! So the channel only has to cover thread-mode scheduling.
 //!
 //! This side has everything with a side effect: the channel, the clock and
 //! its one timer, the reads of the stamp and pin, and the print.

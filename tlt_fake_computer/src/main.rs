@@ -1,9 +1,40 @@
-//! Fake computer firmware: init, binding, priorities, and boot lines.
+//! Fake computer firmware with known typing latency for the tester to measure.
 //!
-//! The units live under `led/`. Phase 1: the LED path as declarations and
-//! stubs, laid out per `docs/10_internals/code_layout.md`, so each mechanism on
-//! `docs/10_internals/rust_shared_data.md` holds against Embassy's types before
-//! the bodies are written.
+//! It runs on a Pi Pico 2, RP2350,
+//! as the USB host of the typing latency tester.
+//! On each HID typed `#` or backspace it sets an LED
+//! after a fixed delay, at the next refresh tick,
+//! and logs the latency it created over SWD.
+//! The tester's CDC results pass through UART to a real computer.
+//! The real computer compares the two logs.
+//!
+//! The press to LED path has no task in it:
+//! a USB interrupt handler, [`led::Arrival`], stamps and plans the press
+//! and DMA carries the plan to the pin at the tick.
+//!
+//! Everything slower is an Embassy task on the thread-mode
+//! executor: [`led::scribe`] logs each press after its tick;
+//! the USB bus and the CDC forwarder follow in later phases.
+//! `USBCTRL_IRQ` alone runs at P0.
+//!
+//! `main` brings the board up in dependency order:
+//! clocks, priorities, the LED path's peripherals, the tasks,
+//! then the `sys_boot` and `sys_config` lines.
+//!
+//! Where things are:
+//!
+//! -   [`led`]: the HID to LED path, from report arrival to the pin and the
+//!     log.
+//! -   [`tlt_fake_core`]: the logic with no hardware in it, tested on the
+//!     host, and the build [`params`].
+//!
+//! Documentation:
+//!
+//! -   `docs/10_internals/`: the design. `code_layout.md` maps units to
+//!     modules, `rust_units.md` the tasks, handlers, and priorities, and
+//!     `rust_shared_data.md` the statics.
+//! -   `docs/13_development/dev_phases.md`: what's a `todo!` stub and when
+//!     it fills in.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

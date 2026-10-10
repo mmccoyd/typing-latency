@@ -1,4 +1,4 @@
-//! The two DMA channels that run at each wrap with no code.
+//! Two DMA channels moving After to Next and clock to timestamp each tick.
 //!
 //! The copy of the held word into the compare register, and the stamp of
 //! `TIMERAWL` into the wrap stamp.

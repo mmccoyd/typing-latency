@@ -3,8 +3,8 @@
 //! Runs once before USB starts, in a debug build, with Scribe the only other
 //! task up, and reports a bracket of `sys_check` lines. Stands in for Arrival
 //! with synthetic presses through the real decision function and write path,
-//! and sends one of them on through Scribe.
-//! The checks, their fields, and what they expect are
+//! and sends one of those presses on through Scribe.
+//! For the checks, their fields, and what they expect, see
 //! `docs/10_internals/sys_check.md`.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd

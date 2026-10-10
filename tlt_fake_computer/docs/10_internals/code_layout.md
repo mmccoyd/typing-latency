@@ -4,9 +4,7 @@ Where each [unit](rust_units.md) and each piece of
 [shared data](rust_shared_data.md) lives in the source:
 the file tree, then a map from unit to module and from data item to
 its path and type.<br>
-Status: the target layout, written 2026-10-02. The `core` files and
-`led/` exist as stubs since the same day, with their types, constants,
-and register accessors in place and `todo!()` where a body is due;
+Status: matches the declared code, bodies pending;
 `usb/` and `forwarder.rs` arrive with phases 2 and 3.
 
 Three rules shape it:
@@ -20,6 +18,9 @@ Three rules shape it:
     visible only inside `led`.
 -   Shared data is a static in its writer's module, with its row's
     writer, readers, mechanism, and invariant as its doc comment.
+    A static a DMA channel touches lives with that channel's setup
+    instead, since the setup owns its address: the held word is in
+    `wrap.rs`, though `PwmSlices` writes it.
 
 Module docs carry the per-module overview and link back here;
 the cross-cutting views stay on these pages, since `cargo doc` renders

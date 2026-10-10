@@ -1,4 +1,4 @@
-//! PWM slices for the LED and the tick timestamp wrap, as one owning struct.
+//! Two PWM slices wrapping the tick: one drives the LED, each paces a DMA.
 //!
 //! The LED slice drives the pin; the timestamp slice wraps with it.
 //!
@@ -20,7 +20,8 @@
 // Declared ahead of the units that use them.
 #![expect(
     dead_code,
-    reason = "LedPath::start constructs it; Wrap, Arrival, and the system check use it"
+    reason = "LedPath::start constructs it; \
+              Wrap, Arrival, and the system check use it"
 )]
 
 use embassy_rp::Peri;
