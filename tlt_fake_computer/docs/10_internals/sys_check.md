@@ -1,55 +1,57 @@
 # System check
 
-In a debug build, a check is made of the LED path,
-run once before USB starts and reported as a bracket of `sys_check` lines.
-It confirms the hardware facts the design builds on, from
-[Implementation background](background.md), through the code that
-will rely on them, so the tick is proven with no probe and the
-datasheet dependencies are retired.
+In a debug build,
+the `sys_check` module
+confirms the hardware facts the LED path needs,
+printing the results as a bracket of SWD `sys_check` lines.
+It checks the [Implementation background](background.md)
+through the code that relies on them,
+so the tick is proven with no probe and the datasheet dependencies are confirmed.
 It leaves the path as it found it.
 Status: draft, 2026-10-08.
 
 ## When it runs
 
 It runs before USB starts, with the rest of the LED path up: the slices
-running, Wrap armed, the Keypress channel in place, and
-Scribe spawned as the only other task.
+running, [Wrap]{.led} armed, the Keypress channel in place, and
+[Scribe]{.scribe} spawned as the only other task.
 `main` awaits `sys_check::run(&slices, &wrap)` once `LedPath::start`
 has handed those over.
 
 The executor is already running: `main` is itself a task, the first
 one, and the check runs inside it.
 The check is `async` for its waits, which are `Timer`s; its register
-spins block, as Arrival's does.
+spins block, as [Arrival]{.hid}'s does.
 
-It takes a few refresh periods, and the LED blinks once:
-the check drives both write paths, so the LED shows the check as well
-as the typing, which the [System reference](../09_reference/system.md)
-allows.
+It takes a few refresh periods, and the LED blinks once.
+The check drives both LED write paths.
 
 It's compiled into a debug build only, under `cfg(debug_assertions)`,
 and its own lines are at `info` level, so a debug flash shows the
 bracket under the default
 [log filter](../09_reference/build_parameters.md).
-Scribe's `debug_press` inside the bracket is at `debug`, as always, so
-that one line needs the filter to admit it.
+[Scribe]{.scribe}'s `debug_press` inside the bracket is at `debug`,
+as always, so that one line needs the filter to admit it.
 Any board can report the numbers again by reflashing a debug build.
 
 ## What it stands in for
 
-Arrival.
+[Arrival]{.hid}.
 The check feeds synthetic presses through `Planner::plan` and
 `PwmSlices::commit`, the real decision and write path, so it covers
 the code against the hardware, not the hardware alone.
 
-It exercises Scribe, core and task.
+It exercises [Scribe]{.scribe}, core and task.
 `core`'s `Scribe` is covered by the host tests, so check 5 only
 confirms the seam, with a result the code can test.
 The task's job is mostly the print, which the check can't take over
 under `defmt`, so check 6 sends one press through the channel to the
-running task and brackets its lines, a result for the reader's eye.
-That one `press` line is a synthetic press, so the bracket marks it,
-and the analysis skips the bracket.
+running Scribe and brackets its lines.
+The developer can check the `press` line by eye or script against
+the `sys_check_expect` line.
+That `press` line is a synthetic press,
+but it's bracketed by `sys_check` SWD lines, so the
+latency accuracy analysis can know to skip it.
 
 ## What it touches
 
@@ -58,17 +60,19 @@ It reads the wrap stamp, both slice counters, the compare register,
 and the LED pin's level.
 It sends one Keypress into the channel, and writes a few frames to
 the RTT buffer.
-Only Wrap and Scribe share those items while it runs, and
+Only [Wrap]{.led} and [Scribe]{.scribe} share those items while it runs, and
 Scribe sees them as it always does, so
 [Shared data](rust_shared_data.md) has no rows for the check.
 
 ## The checks
 
-Each is a purpose, the method, the field it prints, and the expected
-value.
-They run in this order, since each leans on the one before, with one
-exception: check 6's send happens inside check 4, at its commit, as
-Arrival's would.
+Each is described as a purpose, the method,
+the field it prints, and the expected value.
+They run in the listed order, since each relies on the one before,
+with one exception:
+check 6's send happens inside check 4, at its commit,
+as [Arrival]{.hid}'s would.
+
 The two synthetic presses are `#` then backspace, since a copy or a
 flip is visible only as a change from what the register holds, and it
 holds `BLANK` at the start.
@@ -77,98 +81,109 @@ holds `BLANK` at the start.
 
 1.  **The two slices wrap together, and each DREQ paces its channel,
     one transfer per wrap.**
-    Read the twin, the LED slice, and the twin again, in one critical
-    section so the timer interrupt can't land between; the two reads
-    of the twin bound the skew, and the LED slice reads between them.
-    Then, over a few wraps with no press, read the stamp after each
-    and take the step.
-    `wrap_step_us`: the interval.
-    A stamp that doesn't move means the stamp channel isn't pacing;
-    a step of two intervals means a pulse was lost.
+    -   Method: read the timestamp slice, the LED slice, and the
+        timestamp slice again,
+        in one critical section so the timer interrupt can't land between;
+        the two reads of the timestamp slice bound the skew,
+        and the LED slice reads between them.
+        Then, over a few wraps with no press, read the stamp after each
+        and take the step.
+    -   Prints: `wrap_step_us`, the step.
+    -   Expected: the interval.
+        A stamp that doesn't move means the stamp channel isn't pacing;
+        a step of two intervals means a pulse was lost.
 2.  **The ticks sit on the clock's multiples.**
-    The spec puts the refresh ticks on multiples of the interval from
-    the clock's zero, and `PwmSlices::new` writes both counters to the
-    clock modulo the interval before the one `EN` write.
-    The cycles between those writes, and the divider's phase at
-    enable, are the error.
-    `offset_us`: the stamp modulo the interval, expected 0.
-    A 1 is the divider's phase, worth knowing and not a fault.
+    -   Method: take the stamp modulo the interval.
+        The spec puts the refresh ticks on multiples of the interval from
+        the clock's zero, and `PwmSlices::new` writes both counters to the
+        clock modulo the interval before the one `EN` write.
+        The cycles between those writes, and the divider's phase at
+        enable, are the error.
+    -   Prints: `offset_us`, the stamp modulo the interval.
+    -   Expected: 0.
+        A 1 is the divider's phase, worth knowing and not a fault.
 3.  **DMA reads the timer and writes the register, and the copy
-    lands within the gap Arrival spins for.**
-    Make a synthetic press of `#` planned for After, so `commit`
-    writes the held word alone.
-    After the next wrap, spin reading the compare register with
-    `next_is` and count the cycles until the held value appears.
-    `copy_cycles`: well under a microsecond, which is 150 cycles;
-    a dozen is the expectation.
-    The cycles come from the M33's cycle counter, under
-    [Tooling](#sys-check-tooling); if the chip turns out not to have one, the
-    field prints `Unavailable` and the measurement is reassessed then.
-    The spin is bounded, so a copy that never lands reads as the
-    bound, and the stamp from check 1 already shows the timer read is
-    real.
+    lands within the gap [Arrival]{.hid} spins for.**
+    -   Method: make a synthetic press of `#` planned for After,
+        so `commit` writes the held word alone.
+        After the next wrap, spin reading the compare register with
+        `next_is` and count the cycles until the held value appears.
+        The cycles come from the M33's cycle counter, under
+        [Tooling](#sys-check-tooling).
+        The spin is bounded, and the stamp from check 1 already shows
+        the timer read is real.
+    -   Prints: `copy_cycles`, the cycles until the copy lands.
+    -   Expected: well under a microsecond, which is 150 cycles;
+        a dozen is the expectation.
+        A copy that never lands reads as the spin's bound.
+        If the chip turns out not to have a cycle counter,
+        the field prints `Unavailable` and the method is reassessed.
 4.  **The register is double-buffered: a write lands at the wrap and
     not before.**
-    Once check 3's tick has passed, so the two presses' ticks differ,
-    make a synthetic press of backspace mid-period, planned for Next,
-    so `commit` writes the register.
-    Send it to Scribe as check 6 says, then spin on the pin's level
-    until it flips, noting the counter.
-    `flip_at`: 0.
-    Any other value is the write reaching the pin early, and the
-    design's "last write before the wrap wins" doesn't hold.
-    The pin read needs the pad's input enabled, which `new` does.
-    It runs at the build's interval, on the slice as `new` configured
-    it: a mid-period write leaves at least a millisecond before the
-    wrap, and the slice is tested as the firmware will use it.
+    -   Method: once check 3's tick has passed, so the two presses' ticks
+        differ, make a synthetic press of backspace mid-period, planned
+        for Next, so `commit` writes the register.
+        Send it to [Scribe]{.scribe} as check 6 says,
+        then spin on the pin's level until it flips, noting the counter.
+        The pin read needs the pad's input enabled, which `new` does.
+        It runs at the build's interval, on the slice as `new` configured
+        it: a mid-period write leaves at least a millisecond before the
+        wrap, and the slice is tested as the firmware will use it.
+    -   Prints: `flip_at`, the counter when the pin flips.
+    -   Expected: 0.
+        Any other value is the write reaching the pin early, and the
+        design's "last write before the wrap wins" doesn't hold.
 
 ### Scribe, the core
 
 5.  **`core`'s `Scribe` sees the same presses the same way.**
-    Feed the Keypresses from checks 3 and 4 to a fresh `Scribe`, in
-    order: each `observe` returns `None`, since their ticks differ,
-    and `tick_passed` twice returns two `Press` lines, printed
-    nowhere.
-    `scribe`: `Ok`.
-    The code checks this one, so a mismatch halts the board: an
-    `error`-level line naming the call and what it returned, which
-    every filter admits, then a panic.
-    The message is in the RTT buffer before the halt, and the probe
-    reads it from the halted core, so nothing is lost; the results
-    line and the end state never print, which is the point.
-    A debug build only, since the check is.
-    It's a confirmation of the seam, not a test of the rules, which
-    the host tests own.
+    -   Method: feed the Keypresses from checks 3 and 4 to a fresh
+        `Scribe`, in order: each `observe` returns `None`, since their
+        ticks differ, and `tick_passed` twice returns two `Press` lines,
+        printed nowhere.
+        It's a confirmation of the seam, not a test of the rules, which
+        the host tests own.
+    -   Prints: `scribe`, `Ok` or `Mismatch`.
+    -   Expected: `Ok`.
+        The code checks this one, so a mismatch halts the board: an
+        `error`-level line naming the call and what it returned, which
+        every filter admits, then a panic.
+        The message is in the RTT buffer before the halt, and the probe
+        reads it from the halted core, so nothing is lost; the results
+        line and the end state never print, which is the point.
+        A debug build only, since the check is.
 
 ### Scribe, the task
 
 6.  **The task prints a press as planned.**
-    The code can't check this one; the reader can, from two adjacent
-    lines.
-    Check 4's press goes into the Keypress channel at its commit, as
-    Arrival's would, with a frame of 0, since USB hasn't started, and a
-    report spelled as the tester sends backspace, for a debugger's
-    sake.
-    Before the commit, print `sys_check_expect` with the press's key,
-    arrival, tick, and latency as the check planned them.
-    After check 4, wait generously: `Timer::at` several intervals past
-    the tick, since nothing else is waiting on boot, so Scribe's
-    `press` and `debug_press` lines land before the results line.
-    The ordering is by the wait, not by a signal, and the wait is
-    sized so that holds.
-    Check 4's pin spin blocks after the send, but it ends at the tick,
-    and Scribe's deadline is a margin past the tick.
-    Nothing blocks past that deadline: both timers expiring before one
-    poll would let the executor run `main` first.
-    `debug_press`'s `wrap_us` and `pin` are then the after-the-tick
-    record for a real press through the real task, which is what the
-    check wanted from Scribe.
+    -   Method: check 4's press goes into the Keypress channel at its
+        commit, as [Arrival]{.hid}'s would, with a frame of 0, since USB
+        hasn't started, and a report spelled as the tester sends
+        backspace, for a debugger's sake.
+        After check 4, wait generously: `Timer::at` several intervals
+        past the tick, since nothing else is waiting on boot,
+        so Scribe's lines land before the results line.
+        The ordering is by the wait, not by a signal, and the wait is
+        sized so that holds.
+        Check 4's pin spin blocks after the send, but it ends at the tick,
+        and Scribe's deadline is a margin past the tick.
+        Nothing blocks past that deadline: both timers expiring before one
+        poll would let the executor run `main` first.
+    -   Prints: `sys_check_expect` before the commit, with the press's
+        key, arrival, tick, and latency as the check planned them,
+        then [Scribe]{.scribe}'s own `press` and `debug_press` lines.
+    -   Expected: the `press` line matches `sys_check_expect`.
+        The code can't check this one; the reader can, from two adjacent
+        lines.
+        `debug_press`'s `wrap_us` and `pin` are then the after-the-tick
+        record for a real press through the real task, which is what the
+        check wanted from Scribe.
 
 ## The lines
 
 A bracket: the path's state at the start, the expectation for check
-6, Scribe's two lines for that press, the results line, and the state
-at the end.
+6, [Scribe]{.scribe}'s two lines for that press, the results line,
+and the state at the end.
 The results line is the one `sys_check` line a reader greps for, and
 the end state has the start's fields, so the two compare by eye.
 
@@ -213,7 +228,7 @@ and stall the boot.
 ## What it leaves behind
 
 The path as it found it: both plan words at `BLANK`, the pin at
-`BLANK`'s level, the channel empty, and Scribe idle.
+`BLANK`'s level, the channel empty, and [Scribe]{.scribe} idle.
 The last write is check 4's, `commit` of backspace, which is
 `Key::RESTING`, for Next, the same path a detach uses, so both words
 hold `BLANK` and the LED is at rest from its tick on.
@@ -230,8 +245,9 @@ The copy has then moved the held word into the register, where
 The pin now shows the register's old value, which confirms the `next`
 read before the wait.
 A pass at the start, after the first wrap, and a pass at the end.
-Scribe's own state isn't read; the channel empty and its `press` line
-inside the bracket are the evidence it's idle.
+[Scribe]{.scribe}'s own state isn't read;
+the channel empty and its `press` line inside the bracket are the
+evidence it's idle.
 
 (sys-check-tooling)=
 ## Tooling
@@ -262,7 +278,7 @@ wants and no other check does.
     Embassy doesn't take the core peripherals, so
     `cortex_m::Peripherals::take()` is free.
     A counter that isn't there prints `Unavailable`.
--   **Timed spins run from RAM**, as Arrival's handler is to, so
+-   **Timed spins run from RAM**, as [Arrival]{.hid}'s handler is to, so
     `copy_cycles` measures the copy and not a flash cache miss.
     Each timed region sits between `compiler_fence(SeqCst)` calls,
     since PAC reads and the cycle count are volatile and keep their
@@ -272,7 +288,7 @@ wants and no other check does.
     cycles.
     The count is exact only to within one pass: a reading of a dozen
     means somewhere in the dozen's neighborhood, not twelve.
-    The copy channel's write crosses the same bridge, so the two
+    The plan channel's write crosses the same bridge, so the two
     contend.
     The dev profile's `opt-level = 1` sets the loop's cost, so the
     numbers aren't comparable across profiles, which doesn't matter
@@ -296,8 +312,8 @@ wants and no other check does.
     of cycles; not `cortex_m::interrupt::free`, which bypasses it.
 -   **Waiting.** `embassy_time::Timer::at` for check 6's wait, with the
     run-queue note under that check.
-    No `Signal` or reply channel from Scribe, since that would be the
-    task exposing its state for the check's sake.
+    No `Signal` or reply channel from [Scribe]{.scribe},
+    since that would be the task exposing its state for the check's sake.
 
 Passed over: `cortex_m::asm::delay`, coarse where `Timer` isn't; the
 second core, whose bus traffic would enter the measurement;
