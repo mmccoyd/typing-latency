@@ -47,8 +47,9 @@ Embassy or a register.
     -   `led.rs`: the LED path's logic modules.
     -   `led/`
         -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report
-            decode, eight bytes to `Option<Key>`, and Arrival's
-            new-press rule.
+            decode, eight bytes to `Option<Key>`, and `PriorKey`,
+            Arrival's new-press rule with the key it holds between
+            reports.
         -   `tick.rs`: the decision, from arrival, stamp, and counters
             to Next, After, or Late.
         -   `scribe.rs`: `Scribe`, the waiting presses and the rules
@@ -183,8 +184,8 @@ Embassy or a register.
   - `led::arrival::KEYPRESSES`
   - `Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH>`.
 * - Prior key
-  - `led::arrival`
-  - `arrival::PriorKey`, in a static local to `Arrival::on_report`,
+  - `core::led::press`
+  - `PriorKey`, in a static local to `Arrival::on_report`,
     with `new_press(now)` its only access.
     `AtomicU8` inside, so it needs no critical section.
 * - `BUFF_STATUS` HID bit

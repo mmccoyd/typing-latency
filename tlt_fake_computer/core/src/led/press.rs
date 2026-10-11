@@ -5,6 +5,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+use core::sync::atomic::{AtomicU8, Ordering};
+
 use crate::params::{self, Background};
 use crate::time::Micros32;
 
@@ -99,14 +101,56 @@ impl UsbReport {
     }
 }
 
-/// Returns the `now` `Key` if it differs from the `prior` `Key`.
+/// The prior key's cell: the one word of state Arrival keeps between reports.
 ///
-/// For only forwarding a press that's new since the prior USB report.
-#[inline(always)]
-pub fn new_press(prior: Option<Key>, now: Option<Key>) -> Option<Key> {
-    match now {
-        Some(key) if prior != Some(key) => Some(key),
-        _ => None,
+/// Only the handler touches it, in one swap per report, so it lives in a
+/// static local to `Arrival::on_report`. A `Key` or none, as one byte; the
+/// byte never leaves the cell.
+pub struct PriorKey(AtomicU8);
+
+impl PriorKey {
+    /// No key, as before the first report.
+    pub const fn new() -> Self {
+        Self(AtomicU8::new(Self::encode(None)))
+    }
+
+    /// This report's key, if it's a new press, remembering it for the next.
+    ///
+    /// A report with no key clears the memory, so a release or an
+    /// `ErrorRollOver` makes the next press of the same key new.
+    #[inline(always)]
+    pub fn new_press(&self, now: Option<Key>) -> Option<Key> {
+        let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));
+        match now {
+            Some(key) if prior != Some(key) => Some(key),
+            _ => None,
+        }
+    }
+
+    /// A key as the stored byte.
+    #[inline(always)]
+    const fn encode(key: Option<Key>) -> u8 {
+        match key {
+            None => 0,
+            Some(Key::Hash) => 1,
+            Some(Key::Backspace) => 2,
+        }
+    }
+
+    /// The stored byte as a key; only `encode` writes it.
+    #[inline(always)]
+    const fn decode(byte: u8) -> Option<Key> {
+        match byte {
+            1 => Some(Key::Hash),
+            2 => Some(Key::Backspace),
+            _ => None,
+        }
+    }
+}
+
+impl Default for PriorKey {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -122,13 +166,12 @@ mod tests {
         assert!(Key::Backspace.lights_led_on(Background::Light));
     }
 
-    /// Each case is a run of report keys, checked as Arrival would see them.
+    /// Each case is a run of report keys, through one cell as Arrival's.
     fn presses(keys: &[Option<Key>]) -> [Option<Key>; 4] {
+        let prior = PriorKey::new();
         let mut out = [None; 4];
-        let mut prior = None;
         for (slot, &now) in out.iter_mut().zip(keys) {
-            *slot = new_press(prior, now);
-            prior = now;
+            *slot = prior.new_press(now);
         }
         out
     }

@@ -3,7 +3,8 @@
 //! Use by the binary's `led` module roughly follows:
 //!
 //! -   The [`tick::Planner`] is created from a delay and a refresh interval.
-//! -   Whether a USB key press is new is checked with [`press::new_press`].
+//! -   Whether a USB key press is new is [`press::PriorKey`]'s call, from
+//!     the key it holds between reports.
 //! -   Updating the LED is helped by [`tick::wrapped_between`].
 //! -   A [`tick::Plan`] is created from
 //!     a press arrival time and a last LED wrap time, using the planner.

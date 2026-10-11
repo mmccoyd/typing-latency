@@ -16,13 +16,12 @@
 )]
 
 use core::num::NonZeroU16;
-use core::sync::atomic::{AtomicU8, Ordering};
 
 use embassy_rp::interrupt::typelevel::{Handler, USBCTRL_IRQ};
 use embassy_rp::pac;
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
-use tlt_fake_core::led::press::new_press;
+use tlt_fake_core::led::press::PriorKey;
 use tlt_fake_core::led::tick::{Planner, wrapped_between};
 use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 
@@ -209,47 +208,5 @@ impl Arrival {
     #[inline(always)]
     fn read_report() -> UsbReport {
         todo!("DPRAM read at the buffer address, phase 4")
-    }
-}
-
-/// The prior key's cell: the one word of state Arrival keeps between reports.
-///
-/// Only the handler touches it, in one swap per report.
-struct PriorKey(AtomicU8);
-
-impl PriorKey {
-    /// No key, as before the first report.
-    const fn new() -> Self {
-        Self(AtomicU8::new(Self::encode(None)))
-    }
-
-    /// This report's key, if it's a new press, remembering it for the next.
-    ///
-    /// A report with no key clears the memory, so a release or an
-    /// `ErrorRollOver` makes the next press of the same key new.
-    #[inline(always)]
-    fn new_press(&self, now: Option<Key>) -> Option<Key> {
-        let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));
-        new_press(prior, now)
-    }
-
-    /// A key as the stored byte.
-    #[inline(always)]
-    const fn encode(key: Option<Key>) -> u8 {
-        match key {
-            None => 0,
-            Some(Key::Hash) => 1,
-            Some(Key::Backspace) => 2,
-        }
-    }
-
-    /// The stored byte as a key; only `encode` writes it.
-    #[inline(always)]
-    const fn decode(byte: u8) -> Option<Key> {
-        match byte {
-            1 => Some(Key::Hash),
-            2 => Some(Key::Backspace),
-            _ => None,
-        }
     }
 }
