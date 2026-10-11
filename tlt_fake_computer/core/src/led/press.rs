@@ -121,10 +121,7 @@ impl PriorKey {
     #[inline(always)]
     pub fn new_press(&self, now: Option<Key>) -> Option<Key> {
         let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));
-        match now {
-            Some(key) if prior != Some(key) => Some(key),
-            _ => None,
-        }
+        now.filter(|&key| prior != Some(key))
     }
 
     /// A key as the stored byte.
