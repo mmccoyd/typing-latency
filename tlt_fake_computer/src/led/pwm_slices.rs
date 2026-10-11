@@ -219,11 +219,7 @@ impl PwmSlices {
     }
 
     /// The LED slice's compare register address: the plan channel's target.
-    #[expect(
-        clippy::unused_self,
-        reason = "the &self is proof the slices run; \
-                  the address goes by number, as the handler side does"
-    )]
+    #[expect(clippy::unused_self, reason = "proof the slices run")]
     pub(super) const fn compare_register(&self) -> *mut u32 {
         pac::PWM.ch(LED_SLICE).cc().as_ptr().cast()
     }
@@ -236,11 +232,7 @@ impl PwmSlices {
         not(debug_assertions),
         expect(dead_code, reason = "the system check, a debug build's, is its caller")
     )]
-    #[expect(
-        clippy::unused_self,
-        reason = "the &self is proof the slices run; \
-                  the read goes by number, as the handler side does"
-    )]
+    #[expect(clippy::unused_self, reason = "proof the slices run")]
     #[inline(always)]
     pub(super) fn next_is(&self, key: Key) -> bool {
         pac::PWM.ch(LED_SLICE).cc().read().0 == Self::cc_word(key.lights_led())
@@ -250,11 +242,7 @@ impl PwmSlices {
     ///
     /// Through the GPIO input register, for `debug_press` and the system
     /// check's spin on the flip, from RAM, so it inlines.
-    #[expect(
-        clippy::unused_self,
-        reason = "the &self is proof the slices run; \
-                  the read goes by number, as the handler side does"
-    )]
+    #[expect(clippy::unused_self, reason = "proof the slices run")]
     #[inline(always)]
     pub(super) fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
@@ -339,10 +327,7 @@ impl LedRest {
     /// The detach path, so a press in flight when the tester leaves can't
     /// leave the LED lit.
     #[expect(dead_code, reason = "the host bus task calls it on detach, phase 2")]
-    #[expect(
-        clippy::unused_self,
-        reason = "the handle is proof the slices run; the write goes by number, as the handler side does"
-    )]
+    #[expect(clippy::unused_self, reason = "proof the slices run")]
     pub(crate) fn rest(self) {
         PwmSlices::write_from_next(Key::RESTING);
     }

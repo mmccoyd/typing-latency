@@ -92,11 +92,7 @@ impl Wrap {
     /// The stamp is zero until then, and a wrap's stamp can't be zero, since
     /// time has passed since boot. `LedPath::start` calls it before
     /// returning, so every reader of the stamp sees a real tick.
-    #[expect(
-        clippy::unused_self,
-        reason = "the &self is proof the stamp channel is armed; \
-                  the stamp is this module's static"
-    )]
+    #[expect(clippy::unused_self, reason = "proof the stamp channel is armed")]
     pub(super) fn wait_first_wrap(&self) {
         while WRAP_STAMP.load().raw() == 0 {}
     }
