@@ -5,9 +5,11 @@
 //!
 //! The word rolls over every 71 minutes, so two stamps compare by
 //! their distance, never by magnitude.
-//! `Micros32` makes that the only comparison there is, and `Span32` is the
-//! distance, bounded to a minute.
-//! `BoundedUs` is a span with bounds in its type, for the build parameters.
+//!
+//! -   `Micros32` makes that the only comparison there is.
+//! -   `Span32` is the distance, bounded to a minute.
+//! -   `BoundedUs` is a span with bounds in its type, for the build parameters.
+//!
 //! The log carries 64-bit times, widened from the low word by
 //! Scribe, which knows the full clock.
 
@@ -64,6 +66,22 @@ impl Micros32 {
         ahead >= 0
     }
 
+    /// Where this time falls in a cycle of `interval`: the span since the
+    /// last multiple of it.
+    ///
+    /// Multiples are counted from the word's zero, so the phase shifts at a
+    /// rollover; the slices are aligned and check 2 reads the offset at boot.
+    ///
+    /// # Panics
+    ///
+    /// On a zero interval.
+    pub const fn phase_in(self, interval: Span32) -> Span32 {
+        match self.0.checked_rem(interval.0) {
+            Some(us) => Span32(us),
+            None => panic!("a phase in a zero interval"),
+        }
+    }
+
     /// The low word of a full 64-bit time, which `widen` gets back.
     pub const fn low_word(time_us: u64) -> Self {
         #[expect(clippy::cast_possible_truncation, reason = "the low word is the point")]
@@ -110,6 +128,9 @@ impl Micros32 {
 pub struct Span32(u32);
 
 impl Span32 {
+    /// No span.
+    pub const ZERO: Self = Self(0);
+
     /// The widest span: a minute.
     pub const MAX: Self = Self(60_000_000);
 
@@ -285,6 +306,22 @@ mod tests {
     fn widen_rejects_an_impossible_rollover() {
         let now = 5_u64;
         Micros32::new(u32::MAX - 3).widen(now);
+    }
+
+    #[test]
+    fn phase_is_the_span_since_the_last_multiple() {
+        let interval = Span32::from_us(10_000);
+        assert_eq!(
+            Micros32::new(100_007).phase_in(interval),
+            Span32::from_us(7)
+        );
+        assert_eq!(Micros32::new(100_000).phase_in(interval), Span32::ZERO);
+    }
+
+    #[test]
+    #[should_panic(expected = "zero interval")]
+    fn phase_rejects_a_zero_interval() {
+        Micros32::new(7).phase_in(Span32::ZERO);
     }
 
     #[test]

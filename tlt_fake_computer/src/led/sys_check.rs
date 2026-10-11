@@ -204,7 +204,7 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
 
     // Checks 1 to 4, each relying on the one before
     let wrap_step_us = wrap_step(slices).await.us();
-    let offset_us = tick_offset();
+    let offset_us = tick_offset().us();
     let (first, copy_cycles) = copy_lands(slices, cycles).await;
     let (second, tick_at, copy_flip_at, write_flip_at) = write_lands_at_wrap(slices).await;
 
@@ -235,7 +235,7 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
 async fn wrap_step(slices: &PwmSlices) -> Span32 {
     slices_in_step(slices);
     let mut prior = after_next_wrap(slices).await;
-    let mut step = Span32::from_us(0);
+    let mut step = Span32::ZERO;
     for _ in 0..WRAP_SAMPLES {
         let stamp = after_next_wrap(slices).await;
         step = stamp.since(prior).max(step);
@@ -258,27 +258,23 @@ fn slices_in_step(slices: &PwmSlices) {
                 slices.stamp_counter(),
             )
         });
-        if !wrapped_between(reads.0, reads.2) {
+        // No wrap between the outer reads when the second isn't the smaller
+        if reads.2 >= reads.0 {
             break reads;
         }
     };
     defmt::assert!(
         before <= led && led <= after,
         "slices out of step: timestamp counter {}..{} around LED counter {}",
-        before,
-        after,
-        led
+        before.us(),
+        after.us(),
+        led.us()
     );
 }
 
 /// Check 2: the ticks sit on the clock's multiples of the interval.
-fn tick_offset() -> u32 {
-    #[expect(
-        clippy::arithmetic_side_effects,
-        reason = "the interval is a build parameter of at least 2 ms"
-    )]
-    let offset_us = WRAP_STAMP.load().raw() % INTERVAL.us();
-    offset_us
+fn tick_offset() -> Span32 {
+    WRAP_STAMP.load().phase_in(INTERVAL)
 }
 
 /// Check 3: the copy lands in the register within the gap Arrival spins for.
@@ -401,7 +397,7 @@ async fn press_at_phase(slices: &PwmSlices, phase: Span32, key: Key) -> Keypress
 ///
 /// Around the wrap when the phase is behind the counter.
 async fn until_phase(slices: &PwmSlices, phase: Span32) {
-    let counter = Span32::from_us(u32::from(slices.led_counter()));
+    let counter = slices.led_counter();
     let to_phase = if counter < phase {
         phase.minus(counter)
     } else {
@@ -416,8 +412,7 @@ async fn until_phase(slices: &PwmSlices, phase: Span32) {
 /// check 1 rather than hanging the check.
 async fn after_next_wrap(slices: &PwmSlices) -> Micros32 {
     // The counter runs to TOP, the interval less one, so it's under the interval
-    let counter = Span32::from_us(u32::from(slices.led_counter()));
-    let remaining = INTERVAL.minus(counter);
+    let remaining = INTERVAL.minus(slices.led_counter());
     Timer::after(clock::duration(remaining.plus(SETTLE))).await;
     WRAP_STAMP.load()
 }

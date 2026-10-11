@@ -27,7 +27,7 @@ use embassy_rp::peripherals::{PIN_15, PWM_SLICE4, PWM_SLICE7};
 use embassy_rp::pwm::{Config, Pwm, PwmBatch, Slice};
 use fixed::FixedU16;
 use fixed::types::extra::U4;
-use tlt_fake_core::{Key, Plan, params};
+use tlt_fake_core::{Key, Plan, Span32, params};
 
 use super::clock;
 use super::wrap::HELD_WORD;
@@ -184,10 +184,7 @@ impl PwmSlices {
         // offset.
         led.set_counter(0);
         stamp.set_counter(0);
-        while !clock::now()
-            .raw()
-            .is_multiple_of(u32::from(params::LED_REFRESH_INTERVAL.us()))
-        {}
+        while clock::now().phase_in(params::LED_REFRESH_INTERVAL.span()) != Span32::ZERO {}
 
         // One `EN` write starts both in the same cycle
         PwmBatch::set_enabled(true, |batch| {
@@ -198,24 +195,24 @@ impl PwmSlices {
         Self { led, stamp }
     }
 
-    /// Returns the LED slice counter microseconds into the current period.
+    /// Returns the LED slice counter: the span into the current period.
     #[cfg_attr(
         not(debug_assertions),
         expect(dead_code, reason = "the system check, a debug build's, is its caller")
     )]
-    pub(super) fn led_counter(&self) -> u16 {
-        self.led.counter()
+    pub(super) fn led_counter(&self) -> Span32 {
+        Span32::from_us(u32::from(self.led.counter()))
     }
 
-    /// Returns the timestamp slice counter microseconds into the current period.
+    /// Returns the timestamp slice counter: the span into the current period.
     ///
     /// That it matches the LED slice counter is checked in the system check.
     #[cfg_attr(
         not(debug_assertions),
         expect(dead_code, reason = "the system check, a debug build's, is its caller")
     )]
-    pub(super) fn stamp_counter(&self) -> u16 {
-        self.stamp.counter()
+    pub(super) fn stamp_counter(&self) -> Span32 {
+        Span32::from_us(u32::from(self.stamp.counter()))
     }
 
     /// The LED slice's compare register address: the plan channel's target.
