@@ -6,6 +6,8 @@
 //!
 //! -   Thread mode [`PwmSlices`]:
 //!     -   Constructor: [`PwmSlices::new`]
+//!     -   Wrap's channel setup: `compare_register()`, and the wrap DREQ
+//!         constants
 //!     -   System check read-only: `led_counter()`, `stamp_counter()`,
 //!         `next_is()`
 //!     -   Debugging press log read-only: `pin_is_high()`
@@ -27,10 +29,14 @@
 use embassy_rp::Peri;
 use embassy_rp::gpio::Pin;
 use embassy_rp::pac;
+use embassy_rp::pac::dma::vals::TreqSel;
 use embassy_rp::peripherals::{PIN_15, PWM_SLICE4, PWM_SLICE7};
-use embassy_rp::pwm::{Pwm, Slice};
+use embassy_rp::pwm::{Config, Pwm, PwmBatch, Slice};
+use fixed::FixedU16;
+use fixed::types::extra::U4;
 use tlt_fake_core::{Key, Plan, params};
 
+use super::clock;
 use super::wrap::HELD_WORD;
 
 /// The LED pin: GP15, the external LED.
@@ -51,6 +57,22 @@ const LED_SLICE: usize = 7;
 /// `PwmSlices::new` checks it against the slice it's handed.
 const STAMP_SLICE: usize = 4;
 
+/// The LED slice's wrap DREQ: paces the plan channel.
+pub(super) const LED_WRAP_DREQ: TreqSel = TreqSel::PwmWrap7;
+
+/// The timestamp slice's wrap DREQ: paces the stamp channel.
+pub(super) const STAMP_WRAP_DREQ: TreqSel = TreqSel::PwmWrap4;
+
+// Assert each wrap DREQ is its slice's number up from `PwmWrap0`
+const _: () = assert!(
+    LED_WRAP_DREQ.to_bits() as usize == TreqSel::PwmWrap0.to_bits() as usize + LED_SLICE,
+    "LED_WRAP_DREQ names LED_SLICE"
+);
+const _: () = assert!(
+    STAMP_WRAP_DREQ.to_bits() as usize == TreqSel::PwmWrap0.to_bits() as usize + STAMP_SLICE,
+    "STAMP_WRAP_DREQ names STAMP_SLICE"
+);
+
 /// The slice divider: 150, for a 1 MHz count.
 ///
 /// From the RP2350's 150 MHz system clock.
@@ -60,21 +82,6 @@ pub(super) const DIVIDER: u8 = 150;
 ///
 /// The parameter and the register share a width.
 pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
-
-/// Creates a slice compare register word to set the LED lit or not.
-///
-/// The slice's counter-compare register, CC, is one word: channel A in the low
-/// half, B in the high half. The LED is on B: 0 for off, TOP plus 1 for on.
-/// A stays 0 throughout.
-/// The word stays inside the LED path; everything outside it speaks in `Key`s.
-#[expect(
-    clippy::arithmetic_side_effects,
-    reason = "TOP is at most the interval's upper bound, 19_999"
-)]
-#[inline(always)]
-pub(super) const fn cc_word(lit: bool) -> u32 {
-    if lit { (TOP as u32 + 1) << 16 } else { 0 }
-}
 
 /// The two PWM slices, the LED slice on GP15 and the timestamp slice.
 ///
@@ -94,30 +101,96 @@ pub(crate) struct PwmSlices {
     stamp: Pwm<'static>,
 }
 
+/// Compare register word creation helpers.
+impl PwmSlices {
+    /// Creates a slice compare register word to set the LED lit or not.
+    ///
+    /// The slice's counter-compare register, CC, is one word: channel A in
+    /// the low half, B in the high half.
+    /// The LED is on B, from [`Self::cc_b`]; A stays 0 throughout.
+    /// The word stays inside the LED path; everything outside it speaks in
+    /// `Key`s.
+    #[inline(always)]
+    pub(super) const fn cc_word(lit: bool) -> u32 {
+        (Self::cc_b(lit) as u32) << 16
+    }
+
+    /// Creates the LED channel's compare value for a lit or unlit LED.
+    ///
+    /// 0 for off, TOP plus 1 for on: the two values a channel holds without a
+    /// pulse. The value is the driver `Config`'s `compare_b` at init, and the
+    /// high half of [`Self::cc_word`] after.
+    #[inline(always)]
+    const fn cc_b(lit: bool) -> u16 {
+        if lit { TOP + 1 } else { 0 }
+    }
+}
+
 /// The thread-side interface.
 impl PwmSlices {
     /// Construct, configuring both slices and starting them together.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "the body moves them into the drivers, phase 1"
-    )]
+    ///
+    /// The LED shows `BLANK` from the start, and the first wrap lands on a
+    /// multiple of the interval from the clock's zero.
     pub(super) fn new(
         led_slice: Peri<'static, PWM_SLICE7>,
         stamp_slice: Peri<'static, PWM_SLICE4>,
         led_pin: Peri<'static, PIN_15>,
     ) -> Self {
+        // Configure both slices stopped, at rest, then align their counters to
+        // the clock and enable them in one write, so they wrap in step.
+
         // The handler side addresses the hardware by number,
         // so the numbers have to be those of the peripherals taken here
         defmt::assert_eq!(led_slice.number(), LED_SLICE);
         defmt::assert_eq!(stamp_slice.number(), STAMP_SLICE);
         defmt::assert_eq!(usize::from(led_pin.pin()), LED_PIN);
 
-        // TODO: seed the compare register with `Key::RESTING`'s word through
-        // the driver's `Config`; the default of 0 is `CHAR` on a light
-        // background, shown until the first wrap copies the held word in.
-        // TODO: enable the LED pad's input, off at reset and left off by the
-        // driver for an output, so `pin_is_high` can read the level back.
-        todo!("slice configuration and synchronous start, phase 1 second half")
+        // One configuration for both: a microsecond count, one wrap per
+        // interval, and the compare at rest.
+        // The register is seeded here so boot shows `BLANK`
+        // on either background;
+        // the default of 0 is `CHAR` on a light one.
+        // Enable stays off until both counters are written.
+        let mut config = Config::default();
+        config.divider = FixedU16::<U4>::from_num(DIVIDER);
+        config.top = TOP;
+        config.compare_b = Self::cc_b(Key::RESTING.lights_led());
+        config.enable = false;
+
+        // The drivers write the configuration and take the pin for PWM
+        let led = Pwm::new_output_b(led_slice, led_pin, config.clone());
+        let stamp = Pwm::new_free(stamp_slice, config);
+
+        // Enable input read on the LED pin, for debug printing its state.
+        // The driver enables the pad's input only for a count input, so the
+        // level `pin_is_high` reads back needs it set here.
+        // Erratum E9's leakage doesn't apply here as it
+        // needs the output buffer off, and the slice drives this pad.
+        pac::PADS_BANK0.gpio(LED_PIN).modify(|w| w.set_ie(true));
+
+        // Set both counters to the clock modulo the interval,
+        // so the wraps land on the interval's multiples.
+        // The cycles that elapse between this time read and the
+        // enable that follows it
+        // are the offset the system check measures.
+        #[expect(
+            clippy::arithmetic_side_effects,
+            reason = "the interval is at least 2_000, so the divisor isn't 0"
+        )]
+        let phase =
+            u16::try_from(clock::now().raw() % u32::from(params::LED_REFRESH_INTERVAL.us()))
+                .expect("a remainder of a u16 fits a u16");
+        led.set_counter(phase);
+        stamp.set_counter(phase);
+
+        // One `EN` write starts both in the same cycle
+        PwmBatch::set_enabled(true, |batch| {
+            batch.enable(&led);
+            batch.enable(&stamp);
+        });
+
+        Self { led, stamp }
     }
 
     /// Returns the LED slice counter microseconds into the current period.
@@ -132,6 +205,16 @@ impl PwmSlices {
         self.stamp.counter()
     }
 
+    /// The LED slice's compare register address: the plan channel's target.
+    #[expect(
+        clippy::unused_self,
+        reason = "the &self is proof the slices run; \
+                  the address goes by number, as the handler side does"
+    )]
+    pub(super) const fn compare_register(&self) -> *mut u32 {
+        pac::PWM.ch(LED_SLICE).cc().as_ptr().cast()
+    }
+
     /// Whether the compare register holds this key's level: Next's plan.
     ///
     /// The system check polls it to time the copy gap.
@@ -141,7 +224,7 @@ impl PwmSlices {
                   the read goes by number, as the handler side does"
     )]
     pub(super) fn next_is(&self, key: Key) -> bool {
-        pac::PWM.ch(LED_SLICE).cc().read().0 == cc_word(key.lights_led())
+        pac::PWM.ch(LED_SLICE).cc().read().0 == Self::cc_word(key.lights_led())
     }
 
     /// Whether the LED pin is high: the pad read back.
@@ -199,7 +282,7 @@ impl PwmSlices {
     #[inline(always)]
     fn write_from_next(key: Key) {
         HELD_WORD.store(key);
-        Self::write_compare(cc_word(key.lights_led()));
+        Self::write_compare(Self::cc_word(key.lights_led()));
     }
 
     /// Writes the LED slice compare register as a whole word.

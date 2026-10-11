@@ -84,7 +84,7 @@ cortex-m-rt = "0.7.0"
 # Fake's host-testable logic shared with the firmware
 tlt-fake-core = { path = "core" }
 
-# Tentative: PWM clock divider type, FixedU16<U4>
+# PWM clock divider type, FixedU16<U4>, for the slice `Config`
 fixed = "1.23.1"
 # Tentative: 'static resources handed to spawned tasks
 static_cell = "2.1"
