@@ -32,7 +32,7 @@ pub const INPUT_PROCESSING_DELAY: BoundedUs<1_000, { LED_REFRESH_INTERVAL.us() }
 // LED_BACKGROUND
 
 /// Whether `CHAR` (`#`) turns the LED on (dark) or off (light).
-pub const LED_BACKGROUND: Background = parse_background(env!("LED_BACKGROUND"));
+pub const LED_BACKGROUND: Background = Background::parse(env!("LED_BACKGROUND"));
 
 /// The background: the LED's resting state.
 ///
@@ -46,6 +46,17 @@ pub enum Background {
 }
 
 impl Background {
+    /// The parameter's spelling, `dark` or `light` exactly, as a background.
+    ///
+    /// Anything else fails the build.
+    const fn parse(s: &str) -> Self {
+        match s.as_bytes() {
+            b"dark" => Self::Dark,
+            b"light" => Self::Light,
+            _ => panic!("LED_BACKGROUND must be dark or light"),
+        }
+    }
+
     /// The parameter's spelling, for the `sys_config` line.
     pub const fn name(self) -> &'static str {
         match self {
@@ -55,7 +66,7 @@ impl Background {
     }
 }
 
-// Private utilities for compile-time parsing
+// Private utility for compile-time parsing
 
 /// Number parser: decimal digits to a `u16`.
 ///
@@ -87,32 +98,6 @@ const fn parse_u16(s: &str) -> u16 {
     value
 }
 
-/// Background parser: `dark` or `light`, exactly.
-///
-/// Anything else fails the build.
-const fn parse_background(s: &str) -> Background {
-    if str_eq(s, "dark") {
-        Background::Dark
-    } else if str_eq(s, "light") {
-        Background::Light
-    } else {
-        panic!("LED_BACKGROUND must be dark or light")
-    }
-}
-
-/// String equality, byte-wise, since `==` on `str` isn't const.
-const fn str_eq(a: &str, b: &str) -> bool {
-    let (mut a, mut b) = (a.as_bytes(), b.as_bytes());
-    // Walk both while both have a byte; equal strings run out together
-    while let ([x, xs @ ..], [y, ys @ ..]) = (a, b) {
-        if *x != *y {
-            return false;
-        }
-        (a, b) = (xs, ys);
-    }
-    a.is_empty() && b.is_empty()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -126,8 +111,8 @@ mod tests {
 
     #[test]
     fn parses_both_backgrounds() {
-        assert_eq!(parse_background("dark"), Background::Dark);
-        assert_eq!(parse_background("light"), Background::Light);
+        assert_eq!(Background::parse("dark"), Background::Dark);
+        assert_eq!(Background::parse("light"), Background::Light);
         assert_eq!(Background::Light.name(), "light");
     }
 
@@ -157,6 +142,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "dark or light")]
     fn rejects_an_unknown_background() {
-        parse_background("grey");
+        Background::parse("grey");
     }
 }
