@@ -54,7 +54,7 @@ mod clock;
 mod pwm_slices;
 mod scribe;
 #[cfg(debug_assertions)]
-mod sys_check;
+pub(crate) mod sys_check;
 mod wrap;
 
 pub(crate) use arrival::Arrival;
@@ -63,17 +63,22 @@ pub(crate) use scribe::scribe;
 
 use embassy_rp::Peri;
 use embassy_rp::peripherals::{DMA_CH0, DMA_CH1, PIN_15, PWM_SLICE4, PWM_SLICE7};
+use static_cell::StaticCell;
 
 use pwm_slices::PwmSlices;
 use wrap::Wrap;
 
+/// The slices, parked for the program by `start`.
+///
+/// Dropping a slice driver stops its slice, and `main` returns.
+static SLICES: StaticCell<PwmSlices> = StaticCell::new();
+
+/// Wrap, parked for the program by `start`, beside the slices it paces by.
+static WRAP: StaticCell<Wrap> = StaticCell::new();
+
 /// The LED path's peripherals: taken at boot so nothing else can.
 ///
 /// `start` consumes them.
-#[expect(
-    dead_code,
-    reason = "main calls start once the constructors have bodies"
-)]
 pub(crate) struct LedPath {
     /// The LED slice: its channel B drives the LED pin.
     pub led_slice: Peri<'static, PWM_SLICE7>,
@@ -88,30 +93,20 @@ pub(crate) struct LedPath {
 }
 
 impl LedPath {
-    /// Starts the LED path: the slices, Wrap on their wraps, the first wrap,
-    /// the system check.
+    /// Starts the LED path: the slices, Wrap on their wraps, the first wrap.
     ///
     /// Each step takes the one before it, so they can't run out of order.
-    /// The caller keeps the slices and Wrap for the life of the program, since
-    /// dropping the slices stops them, and hands the rest handle to the host
-    /// bus task for its detach write.
-    #[expect(
-        dead_code,
-        reason = "main calls start once the constructors have bodies"
-    )]
-    pub(crate) fn start(self) -> (PwmSlices, Wrap, LedRest) {
+    /// The slices and Wrap are parked here for the life of the program, and
+    /// the references go to the system check and Scribe; the rest handle goes
+    /// to the host bus task for its detach write.
+    /// Can run only once, since the peripherals are move-only tokens.
+    pub(crate) fn start(self) -> (&'static PwmSlices, &'static Wrap, LedRest) {
         let slices = PwmSlices::new(self.led_slice, self.stamp_slice, self.led_pin);
         let wrap = Wrap::new(self.plan_ch, self.stamp_ch, &slices);
         // The stamp is zero until the first wrap, at most one interval away
         wrap.wait_first_wrap();
         let rest = LedRest::new(&slices);
 
-        // The hardware facts the design builds on, before USB can interrupt.
-        // TODO: the call moves to `main`, awaited after Scribe is spawned,
-        // when `start` is wired; see `docs/10_internals/sys_check.md`.
-        #[cfg(debug_assertions)]
-        sys_check::run(&slices, &wrap);
-
-        (slices, wrap, rest)
+        (SLICES.init(slices), WRAP.init(wrap), rest)
     }
 }

@@ -18,8 +18,9 @@
 //! `USBCTRL_IRQ` alone runs at P0.
 //!
 //! `main` brings the board up in dependency order:
-//! clocks, priorities, the LED path's peripherals, the tasks,
-//! then the `sys_boot` and `sys_config` lines.
+//! clocks, priorities, the LED path started, the tasks,
+//! the `sys_boot` and `sys_config` lines,
+//! then the system check in a debug build.
 //!
 //! Where things are:
 //!
@@ -83,7 +84,8 @@ fn set_priorities() {
     interrupt::UART0_IRQ.set_priority(Priority::P1);
 }
 
-/// Init, set priorities, the interrupt binding, and the boot lines.
+/// Init, set priorities, start the LED path, the tasks, the boot lines, and
+/// the system check.
 ///
 /// Runs on embassy-rp's executor, entered through `cortex_m_rt::entry`,
 /// as Embassy's own rp examples do.
@@ -96,19 +98,18 @@ async fn main(spawner: Spawner) {
     let p = embassy_rp::init(Config::default());
     set_priorities();
 
-    // Take the LED path's peripherals before anything else can.
-    // `LedPath::start` runs them, once its constructors have bodies.
-    #[expect(
-        clippy::no_effect_underscore_binding,
-        reason = "holds the peripherals until main calls start"
-    )]
-    let _led_path = led::LedPath {
+    // Take the LED path's peripherals before anything else can, and start
+    // it: slices running, Wrap armed, the first wrap stamped, both parked.
+    // Scribe takes the slices in phase 4; the rest handle goes to the host
+    // bus task for its detach write, phase 2.
+    let led_path = led::LedPath {
         led_slice: p.PWM_SLICE7,
         stamp_slice: p.PWM_SLICE4,
         led_pin: p.PIN_15,
         plan_ch: p.DMA_CH0,
         stamp_ch: p.DMA_CH1,
     };
+    let (slices, wrap, _rest) = led_path.start();
 
     // The task function hands back the token, or a pool-exhausted error
     spawner.spawn(unwrap!(led::scribe()));
@@ -121,4 +122,8 @@ async fn main(spawner: Spawner) {
         params::LED_BACKGROUND.name(),
         UART_BAUD_RATE,
     );
+
+    // The hardware facts the design builds on, before USB can interrupt
+    #[cfg(debug_assertions)]
+    led::sys_check::run(slices, wrap).await;
 }

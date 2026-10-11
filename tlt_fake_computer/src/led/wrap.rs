@@ -6,9 +6,6 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-// Declared ahead of the setup that uses them.
-#![expect(dead_code, reason = "LedPath::start calls Wrap::new")]
-
 use core::sync::atomic::{AtomicU32, Ordering, compiler_fence};
 
 use embassy_rp::Peri;
@@ -39,9 +36,17 @@ pub(super) static HELD_WORD: HeldWord = HeldWord::new();
 pub(crate) struct Wrap {
     /// The plan channel: the held word into the compare register,
     /// paced by the LED slice's wrap DREQ.
+    #[expect(
+        dead_code,
+        reason = "held so the channel stays owned; the hardware runs it"
+    )]
     plan: Channel<'static, Blocking>,
     /// The stamp channel: `TIMERAWL` into the wrap stamp,
     /// paced by the timestamp slice's wrap DREQ.
+    #[expect(
+        dead_code,
+        reason = "held so the channel stays owned; the hardware runs it"
+    )]
     stamp: Channel<'static, Blocking>,
 }
 

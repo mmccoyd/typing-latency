@@ -53,10 +53,12 @@ Embassy or a register.
             `replaced_press`, or `late_press`.
 -   `src/`
     -   `main.rs`: init, priorities, the interrupt binding, taking the
-        peripherals, spawning the tasks.
+        peripherals, starting the LED path, spawning the tasks, the boot
+        lines, then the system check in a debug build.
     -   `led.rs`: the path's crate-facing face: the module tree,
-        the re-exports, and `LedPath`, which takes the path's
-        peripherals and starts it in order.
+        the re-exports, `LedPath`, which takes the path's
+        peripherals and starts it in order, and the two cells that
+        park the slices and Wrap for the program.
     -   `led/`
         -   `clock.rs`: `now()`, the timer's low word.
         -   `pwm_slices.rs`: `PwmSlices`, both slices' configuration,

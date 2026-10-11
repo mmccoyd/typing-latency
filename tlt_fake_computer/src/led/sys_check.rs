@@ -10,20 +10,15 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-// Declared ahead of the call that runs it.
-#![expect(dead_code, reason = "LedPath::start runs it")]
-
 use super::pwm_slices::PwmSlices;
 use super::wrap::Wrap;
 
 /// Runs the check.
 ///
 /// Takes the running slices and armed channels, so it can't run before
-/// either. Nothing yet.
-// TODO: becomes `async` and is awaited from `main` after Scribe is spawned,
-// when `start` is wired; see `docs/10_internals/sys_check.md`.
+/// either. `main` awaits it after Scribe is spawned. Nothing yet.
 #[expect(
-    clippy::missing_const_for_fn,
-    reason = "the body reads hardware, phase 1"
+    clippy::unused_async,
+    reason = "the checks' Timer waits land with their bodies, phase 1"
 )]
-pub(super) fn run(_slices: &PwmSlices, _wrap: &Wrap) {}
+pub(crate) async fn run(_slices: &PwmSlices, _wrap: &Wrap) {}

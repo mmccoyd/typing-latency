@@ -19,13 +19,6 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-// Declared ahead of the units that use them.
-#![expect(
-    dead_code,
-    reason = "LedPath::start constructs it; \
-              Wrap, Arrival, and the system check use it"
-)]
-
 use embassy_rp::Peri;
 use embassy_rp::gpio::Pin;
 use embassy_rp::pac;
@@ -96,8 +89,10 @@ pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
+    #[expect(dead_code, reason = "the system check reads it through led_counter")]
     led: Pwm<'static>,
     /// The timestamp slice's driver: held, since dropping it stops the slice.
+    #[expect(dead_code, reason = "the system check reads it through stamp_counter")]
     stamp: Pwm<'static>,
 }
 
@@ -194,6 +189,7 @@ impl PwmSlices {
     }
 
     /// Returns the LED slice counter microseconds into the current period.
+    #[expect(dead_code, reason = "the system check calls it, phase 1")]
     pub(super) fn led_counter(&self) -> u16 {
         self.led.counter()
     }
@@ -201,6 +197,7 @@ impl PwmSlices {
     /// Returns the timestamp slice counter microseconds into the current period.
     ///
     /// That it matches the LED slice counter is checked in the system check.
+    #[expect(dead_code, reason = "the system check calls it, phase 1")]
     pub(super) fn stamp_counter(&self) -> u16 {
         self.stamp.counter()
     }
@@ -218,6 +215,7 @@ impl PwmSlices {
     /// Whether the compare register holds this key's level: Next's plan.
     ///
     /// The system check polls it to time the copy gap.
+    #[expect(dead_code, reason = "the system check calls it, phase 1")]
     #[expect(
         clippy::unused_self,
         reason = "the &self is proof the slices run; \
@@ -317,6 +315,7 @@ impl LedRest {
     /// which the copy repeats at After and every tick past it.
     /// The detach path, so a press in flight when the tester leaves can't
     /// leave the LED lit.
+    #[expect(dead_code, reason = "the host bus task calls it on detach, phase 2")]
     #[expect(
         clippy::unused_self,
         reason = "the handle is proof the slices run; the write goes by number, as the handler side does"
