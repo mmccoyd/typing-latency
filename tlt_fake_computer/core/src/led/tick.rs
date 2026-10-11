@@ -8,6 +8,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+use core::num::NonZeroU16;
+
 use crate::time::{Micros32, Span32};
 
 /// The named tick, with its time, a press lands on, or that it missed.
@@ -117,10 +119,13 @@ impl Planner {
 
 /// Whether a wrap landed between two counter reads: a smaller second read.
 ///
-/// Assumes first isn't 0.
+/// The first read is settled, past 0, as its type says: at 0 the wrap has
+/// happened but its copy and stamp may not have landed, so what's read
+/// between the two counter reads could describe the old ticks.
+/// `Arrival::settled_counter` spins past it.
 #[inline(always)]
-pub const fn wrapped_between(first: u16, second: u16) -> bool {
-    second < first
+pub const fn wrapped_between(first: NonZeroU16, second: u16) -> bool {
+    second < first.get()
 }
 
 #[cfg(test)]
@@ -209,5 +214,20 @@ mod tests {
     #[should_panic(expected = "longer than the refresh interval")]
     fn rejects_a_delay_longer_than_the_interval() {
         Planner::new(Span32::from_us(10_000), Span32::from_us(10_001));
+    }
+
+    /// A settled counter read, as `Arrival::settled_counter` returns one.
+    const fn settled(counter: u16) -> NonZeroU16 {
+        match NonZeroU16::new(counter) {
+            Some(settled) => settled,
+            None => panic!("a settled read is past 0"),
+        }
+    }
+
+    #[test]
+    fn a_wrap_between_reads_is_a_smaller_second_read() {
+        assert!(wrapped_between(settled(9_000), 5));
+        assert!(!wrapped_between(settled(5), 9_000));
+        assert!(!wrapped_between(settled(5), 5));
     }
 }

@@ -15,6 +15,7 @@
     expect(dead_code, reason = "the USB handler calls on_report in phase 4")
 )]
 
+use core::num::NonZeroU16;
 use core::sync::atomic::{AtomicU8, Ordering};
 
 use embassy_rp::interrupt::typelevel::{Handler, USBCTRL_IRQ};
@@ -163,13 +164,14 @@ impl Arrival {
     /// At 0 the wrap has happened but Wrap's copy and stamp may not have landed,
     /// so the stamp and register could still describe the old ticks.
     /// The spin is a microsecond at most.
+    /// The system check's timed spin starts from one too.
     #[inline(always)]
-    fn settled_counter() -> u16 {
+    pub(super) fn settled_counter() -> NonZeroU16 {
         loop {
-            let counter = PwmSlices::counter();
-            if counter != 0 {
-                return counter;
-            }
+            let Some(counter) = NonZeroU16::new(PwmSlices::counter()) else {
+                continue;
+            };
+            return counter;
         }
     }
 

@@ -419,14 +419,15 @@ async fn after_next_wrap(slices: &PwmSlices) -> Micros32 {
 
 /// Cycles from the wrap until the register holds a key's word.
 ///
-/// Spins for the wrap, the counter dropping, then times the spin on the
-/// register. Runs from RAM, like Arrival's handler, so a flash fetch isn't
-/// in the count; the fences keep the reads inside the two counter reads.
+/// Spins for the wrap from a settled counter read, the counter dropping,
+/// then times the spin on the register. Runs from RAM, like Arrival's
+/// handler, so a flash fetch isn't in the count; the fences keep the reads
+/// inside the two counter reads.
 /// A copy that never lands counts the spin's bound.
 #[inline(never)]
 #[unsafe(link_section = ".data.ram_func")]
 fn cycles_until_copy(slices: &PwmSlices, key: Key, cycles: CycleCounter) -> Cycles {
-    let before = PwmSlices::counter();
+    let before = Arrival::settled_counter();
     while !wrapped_between(before, PwmSlices::counter()) {}
 
     compiler_fence(Ordering::SeqCst);
