@@ -54,8 +54,9 @@
 
 use heapless::Deque;
 
+use crate::time::Micros32;
+
 use super::press::{Key, Keypress};
-use super::time::Micros32;
 
 /// Scribe's state: the presses waiting for their ticks.
 ///

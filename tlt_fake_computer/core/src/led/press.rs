@@ -6,9 +6,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::params::{self, Background};
+use crate::time::Micros32;
 
 use super::tick::Plan;
-use super::time::Micros32;
 
 /// A key the fake acts on: either `Hash` or `Backspace`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

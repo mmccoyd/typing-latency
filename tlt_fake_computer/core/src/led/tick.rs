@@ -8,7 +8,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-use super::time::Micros32;
+use crate::time::{Micros32, Span32};
 
 /// The named tick, with its time, a press lands on, or that it missed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,17 +36,15 @@ impl Plan {
 /// Plans when a press changes the LED, for a refresh interval and delay.
 ///
 /// Built once from the build parameters; tests can build it with any timing.
-/// The spans are plain microseconds, as `Micros32::plus` takes them;
-/// `Micros32` is for points in time.
 ///
 /// The delay is at most one interval, as the build parameters bound it,
 /// so a press is never planned past After.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Planner {
-    /// Microseconds between refresh ticks.
-    interval_us: u32,
-    /// Microseconds from a press's arrival to the first tick it may use.
-    delay_us: u32,
+    /// The span between refresh ticks.
+    interval: Span32,
+    /// The span from a press's arrival to the first tick it may use.
+    delay: Span32,
 }
 
 impl Planner {
@@ -56,15 +54,12 @@ impl Planner {
     ///
     /// When the delay is longer than the interval; at compile time when
     /// built in a `const`.
-    pub const fn new(interval_us: u32, delay_us: u32) -> Self {
+    pub const fn new(interval: Span32, delay: Span32) -> Self {
         assert!(
-            delay_us <= interval_us,
+            delay.us() <= interval.us(),
             "a processing delay longer than the refresh interval"
         );
-        Self {
-            interval_us,
-            delay_us,
-        }
+        Self { interval, delay }
     }
 
     /// Returns the tick a press lands on, or that it missed.
@@ -88,9 +83,9 @@ impl Planner {
     ///
     /// ```
     /// use tlt_fake_core::led::tick::{Plan, Planner};
-    /// use tlt_fake_core::Micros32;
+    /// use tlt_fake_core::{Micros32, Span32};
     ///
-    /// let planner = Planner::new(10_000, 1_000);
+    /// let planner = Planner::new(Span32::from_us(10_000), Span32::from_us(1_000));
     /// let current_start = Micros32::new(100_000);
     /// let plan = |arrival_us| planner.plan(Micros32::new(arrival_us), current_start);
     ///
@@ -106,8 +101,8 @@ impl Planner {
     #[inline(always)]
     pub const fn plan(self, arrival: Micros32, current_start: Micros32) -> Plan {
         // Find press's desired time, compare with Current and Next to decide
-        let desired = arrival.plus(self.delay_us);
-        let next = current_start.plus(self.interval_us);
+        let desired = arrival.plus(self.delay);
+        let next = current_start.plus(self.interval);
         if desired.at_or_before(current_start) {
             // Current's tick or an earlier one, which has gone
             Plan::Late
@@ -115,7 +110,7 @@ impl Planner {
             Plan::Next(next)
         } else {
             // The delay is at most an interval, so After is as far as it goes
-            Plan::After(next.plus(self.interval_us))
+            Plan::After(next.plus(self.interval))
         }
     }
 }
@@ -141,7 +136,7 @@ mod tests {
     }
 
     /// Ticks every 10 ms, a 1 ms delay.
-    const PLANNER: Planner = Planner::new(10_000, 1_000);
+    const PLANNER: Planner = Planner::new(Span32::from_us(10_000), Span32::from_us(1_000));
 
     /// Current's start at 100 ms, so Next's tick is at 110 ms.
     const CURRENT_START: Micros32 = Micros32::new(100_000);
@@ -187,23 +182,23 @@ mod tests {
 
     #[test]
     fn next_across_the_timer_rollover() {
-        let arrival = ROLLOVER_START.plus(3_000);
-        let next = ROLLOVER_START.plus(10_000);
+        let arrival = ROLLOVER_START.plus(Span32::from_us(3_000));
+        let next = ROLLOVER_START.plus(Span32::from_us(10_000));
         assert_eq!(PLANNER.plan(arrival, ROLLOVER_START), Plan::Next(next));
     }
 
     #[test]
     fn after_across_the_timer_rollover() {
-        let arrival = ROLLOVER_START.plus(9_001);
-        let after = ROLLOVER_START.plus(20_000);
+        let arrival = ROLLOVER_START.plus(Span32::from_us(9_001));
+        let after = ROLLOVER_START.plus(Span32::from_us(20_000));
         assert_eq!(PLANNER.plan(arrival, ROLLOVER_START), Plan::After(after));
     }
 
     #[test]
     fn a_delay_of_one_interval_still_plans_after_at_most() {
-        let planner = Planner::new(10_000, 10_000);
+        let planner = Planner::new(Span32::from_us(10_000), Span32::from_us(10_000));
         // Just past Current's start, the delay ends just past Next's tick
-        let arrival = CURRENT_START.plus(1);
+        let arrival = CURRENT_START.plus(Span32::from_us(1));
         assert_eq!(
             planner.plan(arrival, CURRENT_START),
             Plan::After(Micros32::new(120_000))
@@ -213,6 +208,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "longer than the refresh interval")]
     fn rejects_a_delay_longer_than_the_interval() {
-        Planner::new(10_000, 10_001);
+        Planner::new(Span32::from_us(10_000), Span32::from_us(10_001));
     }
 }

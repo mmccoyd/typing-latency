@@ -117,7 +117,7 @@ fn print(line: Line, slices: &PwmSlices) {
                 clippy::arithmetic_side_effects,
                 reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
             )]
-            let tick_us = arrival_us + u64::from(tick.since(line.arrival));
+            let tick_us = arrival_us + u64::from(tick.since(line.arrival).us());
             info!(
                 "event=replaced_press key={} arrival_us={} tick_us={}",
                 key, arrival_us, tick_us
@@ -134,7 +134,7 @@ fn print(line: Line, slices: &PwmSlices) {
         // `fake_us` is now, so a later `wrap_us` can be told apart
         // from a print that ran late.
         Fate::Press(tick) => {
-            let latency_us = tick.since(line.arrival);
+            let latency_us = tick.since(line.arrival).us();
             let tick_us = tick.widen(now_us);
             info!(
                 "event=press key={} arrival_us={} frame={} tick_us={} latency_us={}",

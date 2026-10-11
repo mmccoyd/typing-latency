@@ -66,8 +66,8 @@ impl Arrival {
     ///
     /// The system check plans its synthetic presses with it.
     pub(super) const PLANNER: Planner = Planner::new(
-        params::LED_REFRESH_INTERVAL.us() as u32,
-        params::INPUT_PROCESSING_DELAY.us() as u32,
+        params::LED_REFRESH_INTERVAL.span(),
+        params::INPUT_PROCESSING_DELAY.span(),
     );
 
     /// The HID interrupt slot: 1.

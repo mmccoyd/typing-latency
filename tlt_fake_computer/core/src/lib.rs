@@ -5,6 +5,7 @@
 //! -   Hardware-independent logic behind each unit of the binary:
 //!     [`cdc`], [`led`]
 //! -   Types the binary units pass
+//! -   Time as the timer's 32-bit word sees it: [`time`]
 //! -   Build parameters: [`params`]
 //!
 //! Builds and tests on the host with no hardware dependencies.
@@ -21,9 +22,10 @@
 pub mod cdc;
 pub mod led;
 pub mod params;
+pub mod time;
 
 // The value types the units pass between them, at the root;
 // each unit's logic stays in its module, which names the unit.
 pub use led::press::{Key, Keypress, UsbReport};
 pub use led::tick::Plan;
-pub use led::time::Micros32;
+pub use time::{Micros32, Span32};

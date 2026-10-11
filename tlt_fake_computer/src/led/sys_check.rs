@@ -22,47 +22,47 @@ use defmt::{Format, info};
 use embassy_time::{Instant, Timer};
 use tlt_fake_core::led::scribe::{Fate, Line, Scribe};
 use tlt_fake_core::led::tick::wrapped_between;
-use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
+use tlt_fake_core::{Key, Keypress, Micros32, Plan, Span32, UsbReport, params};
 
 use super::arrival::{Arrival, KEYPRESSES};
 use super::clock;
 use super::pwm_slices::PwmSlices;
 use super::wrap::{WRAP_STAMP, Wrap};
 
-/// The refresh interval, as a plain span.
-const INTERVAL_US: u32 = params::LED_REFRESH_INTERVAL.us() as u32;
+/// The refresh interval.
+const INTERVAL: Span32 = params::LED_REFRESH_INTERVAL.span();
 
-/// The processing delay, as a plain span.
-const DELAY_US: u32 = params::INPUT_PROCESSING_DELAY.us() as u32;
+/// The processing delay.
+const DELAY: Span32 = params::INPUT_PROCESSING_DELAY.span();
 
 // The check needs room in a period for a press planned for Next: check 4's
 // press lands mid-way through that room, with a margin for the timer's wake.
 const _: () = assert!(
-    INTERVAL_US - DELAY_US >= 1_000,
+    INTERVAL.minus(DELAY).us() >= 1_000,
     "the system check needs INPUT_PROCESSING_DELAY_US at least 1000 under \
      LED_REFRESH_INTERVAL_US; a release build has no check"
 );
 
-/// Microseconds the timer waits past a counter target, covering its wake.
-const SETTLE_US: u32 = 100;
+/// How long the timer waits past a counter target, covering its wake.
+const SETTLE: Span32 = Span32::from_us(100);
 
 /// Counter at which check 3's press is made: its delay ends past Next's tick,
 /// so the plan is After and `commit` writes the held word alone.
-const AFTER_PHASE_US: u32 = INTERVAL_US - DELAY_US + SETTLE_US;
+const AFTER_PHASE: Span32 = INTERVAL.minus(DELAY).plus(SETTLE);
 
 /// Counter at which check 3 starts spinning for the wrap, so the timed spin
 /// starts within a few hundred microseconds of it.
-const WRAP_APPROACH_US: u32 = INTERVAL_US - 300;
+const WRAP_APPROACH: Span32 = INTERVAL.minus(Span32::from_us(300));
 
 // Check 3's press is made and committed before its approach to the wrap
 const _: () = assert!(
-    AFTER_PHASE_US + 2 * SETTLE_US <= WRAP_APPROACH_US,
+    AFTER_PHASE.plus(SETTLE.times(2)).us() <= WRAP_APPROACH.us(),
     "check 3's press must come before its approach to the wrap"
 );
 
 /// Counter at which check 4's press is made: the middle of the room a Next
 /// plan has, at least a millisecond before the wrap.
-const NEXT_PHASE_US: u32 = (INTERVAL_US - DELAY_US) / 2;
+const NEXT_PHASE: Span32 = Span32::from_us(INTERVAL.minus(DELAY).us() / 2);
 
 /// Wraps check 1 steps the stamp across.
 const WRAP_SAMPLES: u32 = 3;
@@ -75,9 +75,9 @@ const COPY_SPIN_PASSES: u32 = 10_000;
 /// cycles a pass.
 const FLIP_SPIN_PASSES: u32 = 4_000_000;
 
-/// Intervals check 6 waits past its press's tick, so Scribe's lines land
-/// before the results line.
-const SCRIBE_SETTLE_INTERVALS: u64 = 3;
+/// How long check 6 waits past its press's tick, three intervals, so Scribe's
+/// lines land before the results line.
+const SCRIBE_SETTLE: Span32 = INTERVAL.times(3);
 
 /// The results line: the five measured values, printed as this struct.
 ///
@@ -203,7 +203,7 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
     );
 
     // Checks 1 to 4, each relying on the one before
-    let wrap_step_us = wrap_step(slices).await;
+    let wrap_step_us = wrap_step(slices).await.us();
     let offset_us = tick_offset();
     let (first, copy_cycles) = copy_lands(slices, cycles).await;
     let (second, tick_us, copy_flip_at, write_flip_at) = write_lands_at_wrap(slices).await;
@@ -213,9 +213,9 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
     let _ = (first, second);
 
     // Check 6: Scribe's lines for the second press land before the results
-    Timer::at(Instant::from_micros(tick_us.saturating_add(
-        SCRIBE_SETTLE_INTERVALS.saturating_mul(u64::from(INTERVAL_US)),
-    )))
+    Timer::at(Instant::from_micros(
+        tick_us.saturating_add(u64::from(SCRIBE_SETTLE.us())),
+    ))
     .await;
 
     let results = SysCheck {
@@ -235,16 +235,16 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
 ///
 /// Returns the largest step seen, so a stuck stamp reads 0 and a lost pulse
 /// reads two intervals.
-async fn wrap_step(slices: &PwmSlices) -> u32 {
+async fn wrap_step(slices: &PwmSlices) -> Span32 {
     slices_in_step(slices);
     let mut prior = after_next_wrap(slices).await;
-    let mut step_us = 0;
+    let mut step = Span32::from_us(0);
     for _ in 0..WRAP_SAMPLES {
         let stamp = after_next_wrap(slices).await;
-        step_us = stamp.since(prior).max(step_us);
+        step = stamp.since(prior).max(step);
         prior = stamp;
     }
-    step_us
+    step
 }
 
 /// Asserts the two counters agree, within the skew of the reads.
@@ -276,7 +276,12 @@ fn slices_in_step(slices: &PwmSlices) {
 
 /// Check 2: the ticks sit on the clock's multiples of the interval.
 fn tick_offset() -> u32 {
-    WRAP_STAMP.load().raw() % INTERVAL_US
+    #[expect(
+        clippy::arithmetic_side_effects,
+        reason = "the interval is a build parameter of at least 2 ms"
+    )]
+    let offset_us = WRAP_STAMP.load().raw() % INTERVAL.us();
+    offset_us
 }
 
 /// Check 3: the copy lands in the register within the gap Arrival spins for.
@@ -285,7 +290,7 @@ fn tick_offset() -> u32 {
 /// from the next wrap until the register shows it are the copy's.
 /// Returns the press too, for check 5.
 async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Keypress, Cycles) {
-    let press = press_at_phase(slices, AFTER_PHASE_US, Key::Hash).await;
+    let press = press_at_phase(slices, AFTER_PHASE, Key::Hash).await;
     defmt::assert!(
         matches!(press.plan, Plan::After(_)),
         "check 3's press wasn't planned for After"
@@ -293,7 +298,7 @@ async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Keypress, Cycl
     PwmSlices::commit(press.plan, press.key);
 
     // Close to the wrap on the timer, then the timed spin from RAM
-    until_phase(slices, WRAP_APPROACH_US).await;
+    until_phase(slices, WRAP_APPROACH).await;
     let copy_cycles = cycles_until_copy(slices, press.key, cycles);
     (press, copy_cycles)
 }
@@ -312,10 +317,10 @@ async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Keypress, Cycl
 async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, u64, u16, u16) {
     // The `#` reaches the pin at check 3's After tick, the next wrap, which
     // also puts this press's tick past it
-    until_phase(slices, WRAP_APPROACH_US).await;
+    until_phase(slices, WRAP_APPROACH).await;
     let copy_flip_at = counter_at_pin_flip(slices);
 
-    let press = press_at_phase(slices, NEXT_PHASE_US, Key::Backspace).await;
+    let press = press_at_phase(slices, NEXT_PHASE, Key::Backspace).await;
     let Plan::Next(tick) = press.plan else {
         defmt::panic!("check 4's press wasn't planned for Next");
     };
@@ -323,14 +328,14 @@ async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, u64, u16, u16) {
     // The expectation, in `press`'s fields; the tick is placed from the
     // arrival, since it's still ahead of now
     let arrival_us = press.arrival.widen(Instant::now().as_micros());
-    let latency_us = tick.since(press.arrival);
-    let tick_us = arrival_us.saturating_add(u64::from(latency_us));
+    let latency = tick.since(press.arrival);
+    let tick_us = arrival_us.saturating_add(u64::from(latency.us()));
     info!(
         "event=sys_check_expect key={} arrival_us={} tick_us={} latency_us={}",
         press.key.name(),
         arrival_us,
         tick_us,
-        latency_us
+        latency.us()
     );
 
     PwmSlices::commit(press.plan, press.key);
@@ -383,8 +388,8 @@ fn scribe_seam(first: Keypress, second: Keypress) {
 ///
 /// The arrival is now, so Scribe can widen it; the frame is 0, since USB
 /// hasn't started; the report is the key as the tester sends it.
-async fn press_at_phase(slices: &PwmSlices, phase_us: u32, key: Key) -> Keypress {
-    until_phase(slices, phase_us).await;
+async fn press_at_phase(slices: &PwmSlices, phase: Span32, key: Key) -> Keypress {
+    until_phase(slices, phase).await;
     let arrival = clock::now();
     let plan = Arrival::PLANNER.plan(arrival, WRAP_STAMP.load());
     Keypress {
@@ -399,18 +404,14 @@ async fn press_at_phase(slices: &PwmSlices, phase_us: u32, key: Key) -> Keypress
 /// Waits on the timer until the LED counter is just past a phase.
 ///
 /// Around the wrap when the phase is behind the counter.
-async fn until_phase(slices: &PwmSlices, phase_us: u32) {
-    let counter = u32::from(slices.led_counter());
-    #[expect(
-        clippy::arithmetic_side_effects,
-        reason = "u16 values in u32, and the subtraction is guarded"
-    )]
-    let to_phase_us = if counter < phase_us {
-        phase_us - counter
+async fn until_phase(slices: &PwmSlices, phase: Span32) {
+    let counter = Span32::from_us(u32::from(slices.led_counter()));
+    let to_phase = if counter < phase {
+        phase.minus(counter)
     } else {
-        INTERVAL_US + phase_us - counter
+        INTERVAL.plus(phase).minus(counter)
     };
-    Timer::after_micros(u64::from(to_phase_us.saturating_add(SETTLE_US))).await;
+    Timer::after_micros(u64::from(to_phase.plus(SETTLE).us())).await;
 }
 
 /// Waits on the timer until just past the next wrap, returning the stamp.
@@ -418,12 +419,10 @@ async fn until_phase(slices: &PwmSlices, phase_us: u32) {
 /// Not a wait on the stamp itself, so a stamp that doesn't move shows in
 /// check 1 rather than hanging the check.
 async fn after_next_wrap(slices: &PwmSlices) -> Micros32 {
-    #[expect(
-        clippy::arithmetic_side_effects,
-        reason = "the counter runs to TOP, the interval less one"
-    )]
-    let remaining_us = INTERVAL_US - u32::from(slices.led_counter());
-    Timer::after_micros(u64::from(remaining_us.saturating_add(SETTLE_US))).await;
+    // The counter runs to TOP, the interval less one, so it's under the interval
+    let counter = Span32::from_us(u32::from(slices.led_counter()));
+    let remaining = INTERVAL.minus(counter);
+    Timer::after_micros(u64::from(remaining.plus(SETTLE).us())).await;
     WRAP_STAMP.load()
 }
 

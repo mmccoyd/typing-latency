@@ -36,13 +36,14 @@ Embassy or a register.
 
 -   `core/src/`
     -   `lib.rs`: the module tree and re-exports.
+    -   `time.rs`: `Micros32`, the timer's low word with
+        rollover-safe comparison as its only comparison, and `Span32`,
+        the span between two of them, bounded to a minute.
     -   `params.rs`: build parameters, parsed and range-checked at
         compile time.
     -   `cdc.rs`: the CDC line scanner for `device_message_us`.
     -   `led.rs`: the LED path's logic modules.
     -   `led/`
-        -   `time.rs`: `Micros32`, the timer's low word with
-            rollover-safe comparison as its only comparison.
         -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report
             decode, eight bytes to `Option<Key>`, and Arrival's
             new-press rule.
@@ -117,9 +118,9 @@ Embassy or a register.
   - `usb::lifecycle`
   - `async fn lifecycle`, or a `select` arm in `bus`; phase 2 decides.
 * - Timer
-  - `core::led::time`
-  - Hardware; `Micros32` is its value type, `led::clock::now()` its
-    read.
+  - `core::time`
+  - Hardware; `Micros32` and `Span32` are its value types,
+    `led::clock::now()` its read.
 * - USB controller
   - none
   - Hardware, driven by the host driver.

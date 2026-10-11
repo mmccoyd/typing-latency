@@ -9,6 +9,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+use crate::time::Span32;
+
 /// Time between LED refresh ticks, from `LED_REFRESH_INTERVAL_US`.
 ///
 /// Range: 2 ms (500 Hz) to 20 ms (50 Hz).
@@ -54,6 +56,11 @@ impl<const MIN: u16, const MAX: u16> BoundedUs<MIN, MAX> {
     /// The configured value.
     pub const fn us(self) -> u16 {
         self.0
+    }
+
+    /// The configured value as a span.
+    pub const fn span(self) -> Span32 {
+        Span32::from_us(self.0 as u32)
     }
 }
 

@@ -12,9 +12,8 @@
 //! -   The [`scribe::Scribe`] determines how each [`press::Keypress`]
 //!     is described in the log.
 //!
-//! Supporting type:
-//!
-//! -   [`time::Micros32`] for the press arrival and LED wrap times.
+//! Times are the timer's low word, [`crate::time::Micros32`], and the spans
+//! between them [`crate::time::Span32`].
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -22,4 +21,3 @@
 pub mod press;
 pub mod scribe;
 pub mod tick;
-pub mod time;
