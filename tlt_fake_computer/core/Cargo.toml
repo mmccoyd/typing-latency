@@ -11,5 +11,6 @@ workspace = true
 # Pure logic only, with no hardware dependencies,
 # so it builds and tests on the host as well as the board.
 [dependencies]
-# Fixed-capacity, no-heap collections: the `pre_start` line buffer.
+# Fixed-capacity, no-heap collections: the `pre_start` line buffer and
+# Scribe's queue of waiting presses.
 heapless = "0.9"

@@ -52,6 +52,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+use heapless::Deque;
+
 use super::press::Keypress;
 use super::time::Micros32;
 
@@ -63,15 +65,12 @@ use super::time::Micros32;
     dead_code,
     reason = "read once `observe` and `tick_passed` have bodies, phase 4"
 )]
-#[expect(
-    missing_copy_implementations,
-    reason = "state mutated in place; a copy would fork the waiting presses"
-)]
 pub struct Scribe {
-    /// The waiting presses, oldest first: Next's, then After's.
+    /// The waiting presses, oldest at the front: Next's, then After's.
     ///
-    /// Their ticks differ, and a `None` is never ahead of a `Some`.
-    waiting: [Option<Keypress>; 2],
+    /// Their ticks differ. A new press's tick is never before the back's, so
+    /// it replaces the back or follows it, and a passed tick settles the front.
+    waiting: Deque<Keypress, 2>,
 }
 
 /// A print line: a `Keypress` whose fate is known, and what that fate is.
@@ -101,7 +100,7 @@ impl Scribe {
     /// A fresh Scribe, with no press waiting.
     pub const fn new() -> Self {
         Self {
-            waiting: [None, None],
+            waiting: Deque::new(),
         }
     }
 
