@@ -4,3 +4,9 @@
 # Configuration that doesn't change per call belongs in a struct built once,
 # so a function takes only what varies.
 too-many-arguments-threshold = 3
+
+# `arithmetic_side_effects` flags `+` on any type pair outside this list.
+# An `Instant` plus a `Duration` is what the pair is for, and Embassy's
+# `Add` checks the sum, so the operator says it where a method would read
+# as the wrapping concern the types exist to remove.
+arithmetic-side-effects-allowed-binary = [["embassy_time::Instant", "embassy_time::Duration"]]

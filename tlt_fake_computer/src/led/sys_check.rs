@@ -206,17 +206,14 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
     let wrap_step_us = wrap_step(slices).await.us();
     let offset_us = tick_offset();
     let (first, copy_cycles) = copy_lands(slices, cycles).await;
-    let (second, tick_us, copy_flip_at, write_flip_at) = write_lands_at_wrap(slices).await;
+    let (second, tick_at, copy_flip_at, write_flip_at) = write_lands_at_wrap(slices).await;
 
     // Check 5, `scribe_seam(first, second)`, runs once `Scribe` has bodies,
     // phase 4
     let _ = (first, second);
 
     // Check 6: Scribe's lines for the second press land before the results
-    Timer::at(Instant::from_micros(
-        tick_us.saturating_add(u64::from(SCRIBE_SETTLE.us())),
-    ))
-    .await;
+    Timer::at(tick_at + clock::duration(SCRIBE_SETTLE)).await;
 
     let results = SysCheck {
         wrap_step_us,
@@ -312,9 +309,9 @@ async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Keypress, Cycl
 /// The two flips are the pin's one-count lag in each direction.
 /// The backspace's expectation prints before its commit, and the press goes
 /// to Scribe at the commit, as Arrival's would.
-/// Returns the press and its tick's 64-bit time, for checks 5 and 6, then
+/// Returns the press and its tick as an `Instant`, for checks 5 and 6, then
 /// the counter at each flip.
-async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, u64, u16, u16) {
+async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, Instant, u16, u16) {
     // The `#` reaches the pin at check 3's After tick, the next wrap, which
     // also puts this press's tick past it
     until_phase(slices, WRAP_APPROACH).await;
@@ -327,15 +324,14 @@ async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, u64, u16, u16) {
 
     // The expectation, in `press`'s fields; the tick is placed from the
     // arrival, since it's still ahead of now
-    let arrival_us = press.arrival.widen(Instant::now().as_micros());
-    let latency = tick.since(press.arrival);
-    let tick_us = arrival_us.saturating_add(u64::from(latency.us()));
+    let now = Instant::now();
+    let tick_at = clock::place(tick, press.arrival, now);
     info!(
         "event=sys_check_expect key={} arrival_us={} tick_us={} latency_us={}",
         press.key.name(),
-        arrival_us,
-        tick_us,
-        latency.us()
+        clock::widen(press.arrival, now).as_micros(),
+        tick_at.as_micros(),
+        tick.since(press.arrival).us()
     );
 
     PwmSlices::commit(press.plan, press.key);
@@ -344,7 +340,7 @@ async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, u64, u16, u16) {
         "the Keypress channel is full before USB has started"
     );
     let write_flip_at = counter_at_pin_flip(slices);
-    (press, tick_us, copy_flip_at, write_flip_at)
+    (press, tick_at, copy_flip_at, write_flip_at)
 }
 
 /// Check 5: `core`'s `Scribe` sees the two presses as the check planned them.
@@ -411,7 +407,7 @@ async fn until_phase(slices: &PwmSlices, phase: Span32) {
     } else {
         INTERVAL.plus(phase).minus(counter)
     };
-    Timer::after_micros(u64::from(to_phase.plus(SETTLE).us())).await;
+    Timer::after(clock::duration(to_phase.plus(SETTLE))).await;
 }
 
 /// Waits on the timer until just past the next wrap, returning the stamp.
@@ -422,7 +418,7 @@ async fn after_next_wrap(slices: &PwmSlices) -> Micros32 {
     // The counter runs to TOP, the interval less one, so it's under the interval
     let counter = Span32::from_us(u32::from(slices.led_counter()));
     let remaining = INTERVAL.minus(counter);
-    Timer::after_micros(u64::from(remaining.plus(SETTLE).us())).await;
+    Timer::after(clock::duration(remaining.plus(SETTLE))).await;
     WRAP_STAMP.load()
 }
 

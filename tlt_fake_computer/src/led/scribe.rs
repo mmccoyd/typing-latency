@@ -26,6 +26,7 @@ use tlt_fake_core::Micros32;
 use tlt_fake_core::led::scribe::{Fate, Line, Scribe};
 
 use super::arrival::KEYPRESSES;
+use super::clock;
 use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
 
@@ -98,31 +99,26 @@ fn just_past(_tick: Micros32) -> Instant {
 /// `docs/09_reference/swd_log.md` is the contract,
 /// and its examples are what the parser is tested against.
 fn print(line: Line, slices: &PwmSlices) {
-    let now_us = Instant::now().as_micros();
-    let arrival_us = line.arrival.widen(now_us);
+    let now = Instant::now();
+    let arrival = clock::widen(line.arrival, now);
     let key = line.key.name();
     match line.fate {
         // `late_press`: its tick had gone when it arrived, so there's none to
         // print; `fake_us` is now
         Fate::Late => info!(
             "event=late_press key={} arrival_us={} fake_us={}",
-            key, arrival_us, now_us
+            key,
+            arrival.as_micros(),
+            now.as_micros()
         ),
-        // `replaced_press`: the tick a later press took
-        Fate::Replaced(tick) => {
-            // The tick is placed from the 32-bit arrival rather than widened directly,
-            // since for a `replaced_press` it's still ahead, past what `widen` takes.
-            // The tick's 64-bit time: the arrival's, plus the span from it to the tick.
-            #[expect(
-                clippy::arithmetic_side_effects,
-                reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
-            )]
-            let tick_us = arrival_us + u64::from(tick.since(line.arrival).us());
-            info!(
-                "event=replaced_press key={} arrival_us={} tick_us={}",
-                key, arrival_us, tick_us
-            );
-        }
+        // `replaced_press`: the tick a later press took, still ahead of now,
+        // so placed from the arrival rather than widened
+        Fate::Replaced(tick) => info!(
+            "event=replaced_press key={} arrival_us={} tick_us={}",
+            key,
+            arrival.as_micros(),
+            clock::place(tick, line.arrival, now).as_micros()
+        ),
         // `press`: the press that held its tick; the created latency is the
         // tick delta.
         //
@@ -134,17 +130,24 @@ fn print(line: Line, slices: &PwmSlices) {
         // `fake_us` is now, so a later `wrap_us` can be told apart
         // from a print that ran late.
         Fate::Press(tick) => {
-            let latency_us = tick.since(line.arrival).us();
-            let tick_us = tick.widen(now_us);
+            let tick_at = clock::widen(tick, now);
             info!(
                 "event=press key={} arrival_us={} frame={} tick_us={} latency_us={}",
-                key, arrival_us, line.usb_frame, tick_us, latency_us
+                key,
+                arrival.as_micros(),
+                line.usb_frame,
+                tick_at.as_micros(),
+                tick.since(line.arrival).us()
             );
-            let wrap_us = WRAP_STAMP.load().widen(now_us);
+            let wrap_at = clock::widen(WRAP_STAMP.load(), now);
             let pin = if slices.pin_is_high() { "high" } else { "low" };
             debug!(
                 "event=debug_press key={} tick_us={} wrap_us={} pin={} fake_us={}",
-                key, tick_us, wrap_us, pin, now_us
+                key,
+                tick_at.as_micros(),
+                wrap_at.as_micros(),
+                pin,
+                now.as_micros()
             );
         }
     }

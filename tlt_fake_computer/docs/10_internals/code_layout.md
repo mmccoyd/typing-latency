@@ -61,7 +61,8 @@ Embassy or a register.
         peripherals and starts it in order, and the two cells that
         park the slices and Wrap for the program.
     -   `led/`
-        -   `clock.rs`: `now()`, the timer's low word.
+        -   `clock.rs`: `now()`, the timer's low word, and the crossings
+            from `Micros32` and `Span32` to `Instant` and `Duration`.
         -   `pwm_slices.rs`: `PwmSlices`, both slices' configuration,
             alignment, and synchronous start.
         -   `wrap.rs`: `Wrap`, the two DMA channels, with the wrap
