@@ -110,7 +110,7 @@ pub(crate) struct PwmSlices {
 
 /// Compare register word creation helpers.
 impl PwmSlices {
-    /// Creates a slice compare register word to set the LED lit or not.
+    /// Creates a slice compare register word to set the LED for the `Key`.
     ///
     /// The slice's counter-compare register, CC, is one word: channel A in
     /// the low half, B in the high half.
@@ -118,18 +118,18 @@ impl PwmSlices {
     /// The word stays inside the LED path; everything outside it speaks in
     /// `Key`s.
     #[inline(always)]
-    pub(super) const fn cc_word(lit: bool) -> u32 {
-        (Self::cc_b(lit) as u32) << 16
+    pub(super) const fn cc_word(key: Key) -> u32 {
+        (Self::cc_b(key) as u32) << 16
     }
 
-    /// Creates the LED channel's compare value for a lit or unlit LED.
+    /// Creates the LED channel's compare value for a `Key`.
     ///
     /// 0 for off, TOP plus 1 for on: the two values a channel holds without a
     /// pulse. The value is the driver `Config`'s `compare_b` at init, and the
     /// high half of [`Self::cc_word`] after.
     #[inline(always)]
-    const fn cc_b(lit: bool) -> u16 {
-        if lit { TOP + 1 } else { 0 }
+    const fn cc_b(key: Key) -> u16 {
+        if key.lights_led() { TOP + 1 } else { 0 }
     }
 }
 
@@ -162,7 +162,7 @@ impl PwmSlices {
         let mut config = Config::default();
         config.divider = FixedU16::<U4>::from_num(DIVIDER);
         config.top = TOP;
-        config.compare_b = Self::cc_b(Key::RESTING.lights_led());
+        config.compare_b = Self::cc_b(Key::RESTING);
         config.enable = false;
 
         // The drivers write the configuration and take the pin for PWM
@@ -232,7 +232,7 @@ impl PwmSlices {
     #[expect(clippy::unused_self, reason = "proof the slices run")]
     #[inline(always)]
     pub(super) fn next_is(&self, key: Key) -> bool {
-        pac::PWM.ch(LED_SLICE).cc().read().0 == Self::cc_word(key.lights_led())
+        pac::PWM.ch(LED_SLICE).cc().read().0 == Self::cc_word(key)
     }
 
     /// Whether the LED pin is high: the pad read back.
@@ -288,7 +288,7 @@ impl PwmSlices {
     #[inline(always)]
     fn write_from_next(key: Key) {
         HELD_WORD.store(key);
-        Self::write_compare(Self::cc_word(key.lights_led()));
+        Self::write_compare(Self::cc_word(key));
     }
 
     /// Writes the LED slice compare register as a whole word.

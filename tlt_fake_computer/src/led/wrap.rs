@@ -185,16 +185,13 @@ pub(super) struct HeldWord(AtomicU32);
 impl HeldWord {
     /// A held word at rest, `BLANK`, as a detach leaves it.
     pub(super) const fn new() -> Self {
-        Self(AtomicU32::new(PwmSlices::cc_word(
-            Key::RESTING.lights_led(),
-        )))
+        Self(AtomicU32::new(PwmSlices::cc_word(Key::RESTING)))
     }
 
     /// Holds a key's level for the After tick.
     #[inline(always)]
     pub(super) fn store(&self, key: Key) {
-        self.0
-            .store(PwmSlices::cc_word(key.lights_led()), Ordering::Relaxed);
+        self.0.store(PwmSlices::cc_word(key), Ordering::Relaxed);
     }
 
     /// The address the plan channel reads from.
