@@ -3,9 +3,8 @@
 The order the Rust fake lands in, from docs-only to a working device,
 with each phase ending in something measured.
 `../10_internals/rust_pwm_plan.md` is the design the phases build.
-Status: phase 1 is declared and its tick runs on the board, with the
-system check and the press-path bodies pending; the later phases are
-the plan.
+Status: phases 0 and 1 are done, as of 2026-10-11; the later phases
+are the plan.
 
 ## Early checks
 
@@ -101,6 +100,11 @@ the timed path goes in.
             phase, so the bracket's `press` line is also phase 4's.
     -   Proves the tick with no probe and retires the datasheet
         dependencies.
+    -   Done 2026-10-11: the check's bracket reads as its page expects,
+        in `test(fake): body: system check, run on the board`, so the
+        tick is measured and the datasheet dependencies are retired.
+        Arrival's and Scribe's bodies were never in this phase; they're
+        phase 4, with check 5's wiring.
 2.  **Host enumeration.**
     -   Attach the tester and enumerate it.
     -   Count enumerations on a cold tester boot.
