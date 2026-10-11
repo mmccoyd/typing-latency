@@ -3,7 +3,8 @@
 The sketch for the HID-to-LED path with a PWM slice driving the pin,
 the USB arrival interrupt deciding what the press does,
 and DMA carrying each plan forward at the wrap.
-Status: first cut is in code, with bodies pending, and it builds.
+Status: the slices and Wrap run on the board; Arrival's and Scribe's
+bodies are pending.
 
 (pwm-terms)=
 ## Terms
@@ -98,9 +99,9 @@ under PWM slice and Timer and DMA.
 -   The compare register holds both of the slice's channels in one word,
     and the copy writes the whole word,
     so the held word carries the unused channel's half too.
--   At boot, write both slice counters to the clock modulo the interval
-    before enabling, so wraps land on multiples of the interval from
-    clock zero.
+-   At boot, write both slice counters to 0 and enable them as the clock
+    reaches a multiple of the interval, so wraps land on multiples of
+    the interval from clock zero.
 
 ## Around a wrap
 

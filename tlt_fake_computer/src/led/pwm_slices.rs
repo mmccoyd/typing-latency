@@ -89,10 +89,22 @@ pub(super) const TOP: u16 = params::LED_REFRESH_INTERVAL.us() - 1;
 pub(crate) struct PwmSlices {
     /// The LED slice's driver: held, since dropping it stops the slice
     /// and releases the pin.
-    #[expect(dead_code, reason = "the system check reads it through led_counter")]
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(
+            dead_code,
+            reason = "read through led_counter by the system check, a debug build's"
+        )
+    )]
     led: Pwm<'static>,
     /// The timestamp slice's driver: held, since dropping it stops the slice.
-    #[expect(dead_code, reason = "the system check reads it through stamp_counter")]
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(
+            dead_code,
+            reason = "read through stamp_counter by the system check, a debug build's"
+        )
+    )]
     stamp: Pwm<'static>,
 }
 
@@ -164,20 +176,18 @@ impl PwmSlices {
         // needs the output buffer off, and the slice drives this pad.
         pac::PADS_BANK0.gpio(LED_PIN).modify(|w| w.set_ie(true));
 
-        // Set both counters to the clock modulo the interval,
-        // so the wraps land on the interval's multiples.
-        // The cycles that elapse between this time read and the
-        // enable that follows it
-        // are the offset the system check measures.
-        #[expect(
-            clippy::arithmetic_side_effects,
-            reason = "the interval is at least 2_000, so the divisor isn't 0"
-        )]
-        let phase =
-            u16::try_from(clock::now().raw() % u32::from(params::LED_REFRESH_INTERVAL.us()))
-                .expect("a remainder of a u16 fits a u16");
-        led.set_counter(phase);
-        stamp.set_counter(phase);
+        // Both counters at 0, enabled as the clock reaches a multiple of the
+        // interval, so the wraps land on the multiples.
+        // The spin is at most one interval, before anything else runs.
+        // The enable lands within the multiple's microsecond: the spin's
+        // exit and one write, which the system check measures as the
+        // offset.
+        led.set_counter(0);
+        stamp.set_counter(0);
+        while !clock::now()
+            .raw()
+            .is_multiple_of(u32::from(params::LED_REFRESH_INTERVAL.us()))
+        {}
 
         // One `EN` write starts both in the same cycle
         PwmBatch::set_enabled(true, |batch| {
@@ -189,7 +199,10 @@ impl PwmSlices {
     }
 
     /// Returns the LED slice counter microseconds into the current period.
-    #[expect(dead_code, reason = "the system check calls it, phase 1")]
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(dead_code, reason = "the system check, a debug build's, is its caller")
+    )]
     pub(super) fn led_counter(&self) -> u16 {
         self.led.counter()
     }
@@ -197,7 +210,10 @@ impl PwmSlices {
     /// Returns the timestamp slice counter microseconds into the current period.
     ///
     /// That it matches the LED slice counter is checked in the system check.
-    #[expect(dead_code, reason = "the system check calls it, phase 1")]
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(dead_code, reason = "the system check, a debug build's, is its caller")
+    )]
     pub(super) fn stamp_counter(&self) -> u16 {
         self.stamp.counter()
     }
@@ -214,25 +230,32 @@ impl PwmSlices {
 
     /// Whether the compare register holds this key's level: Next's plan.
     ///
-    /// The system check polls it to time the copy gap.
-    #[expect(dead_code, reason = "the system check calls it, phase 1")]
+    /// The system check polls it to time the copy gap, from RAM, so it
+    /// inlines.
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(dead_code, reason = "the system check, a debug build's, is its caller")
+    )]
     #[expect(
         clippy::unused_self,
         reason = "the &self is proof the slices run; \
                   the read goes by number, as the handler side does"
     )]
+    #[inline(always)]
     pub(super) fn next_is(&self, key: Key) -> bool {
         pac::PWM.ch(LED_SLICE).cc().read().0 == Self::cc_word(key.lights_led())
     }
 
     /// Whether the LED pin is high: the pad read back.
     ///
-    /// Through the GPIO input register, for `debug_press`.
+    /// Through the GPIO input register, for `debug_press` and the system
+    /// check's spin on the flip, from RAM, so it inlines.
     #[expect(
         clippy::unused_self,
         reason = "the &self is proof the slices run; \
                   the read goes by number, as the handler side does"
     )]
+    #[inline(always)]
     pub(super) fn pin_is_high(&self) -> bool {
         pac::IO_BANK0.gpio(LED_PIN).status().read().infrompad()
     }
@@ -248,8 +271,8 @@ impl PwmSlices {
 /// `LedPath::start` builds the `PwmSlices` before the USB interrupt can fire,
 /// so the slices are running whenever Arrival calls these.
 ///
-/// `LedRest` shares `write_from_next`, from thread mode.
-// TODO: the system check calls `commit` too, as the real write path.
+/// `LedRest` shares `write_from_next`, from thread mode, and the system check
+/// calls `commit`, as the real write path.
 impl PwmSlices {
     /// Returns the slice counter, as Arrival reads it around its decision.
     #[inline(always)]

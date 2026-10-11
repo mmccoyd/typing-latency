@@ -8,8 +8,12 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-// Declared ahead of the handler that calls them.
-#![expect(dead_code, reason = "the USB handler calls on_report in phase 4")]
+// Declared ahead of the handler that calls them. A debug build's system check
+// names `on_report` for its placement, which keeps the path live there.
+#![cfg_attr(
+    not(debug_assertions),
+    expect(dead_code, reason = "the USB handler calls on_report in phase 4")
+)]
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
@@ -59,7 +63,9 @@ impl Handler<USBCTRL_IRQ> for Arrival {
 /// Arrival has no `self`; `on_interrupt` calls `on_report` from phase 4.
 impl Arrival {
     /// The planner, with the build's interval and delay.
-    const PLANNER: Planner = Planner::new(
+    ///
+    /// The system check plans its synthetic presses with it.
+    pub(super) const PLANNER: Planner = Planner::new(
         params::LED_REFRESH_INTERVAL.us() as u32,
         params::INPUT_PROCESSING_DELAY.us() as u32,
     );
@@ -80,10 +86,10 @@ impl Arrival {
     /// Placed in `.data`, so the reset handler copies it into RAM and no
     /// flash fetch is on the path; its helpers are `inline(always)` to run
     /// from there too. `inline(never)` keeps it out of the trampoline, which
-    /// stays in flash.
+    /// stays in flash. The system check reports where the address landed.
     #[inline(never)]
     #[unsafe(link_section = ".data.ram_func")]
-    fn on_report() {
+    pub(super) fn on_report() {
         /// The prior key in the last HID report, for detecting a new press.
         ///
         /// Local to `on_report`, so nothing else can name it.
@@ -188,6 +194,7 @@ impl Arrival {
     ///
     /// The driver programmed it into the slot's control word. Interrupt endpoint
     /// `n` is control word `n - 1`, as EP0 has none.
+    #[expect(dead_code, reason = "read_report reads at it, phase 4")]
     #[inline(always)]
     fn hid_buffer_address() -> u16 {
         pac::USB_DPRAM

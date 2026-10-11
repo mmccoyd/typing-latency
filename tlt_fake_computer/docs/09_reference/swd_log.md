@@ -75,11 +75,11 @@ Fake's status:
         the filter at `debug`.
         The results line is the check's struct, so its fields are
         `field: value` in braces:<br>
-        `event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0 }`.<br>
-        Expected: the step equals the interval, the offset is 0,
+        `event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 1, copy_cycles: Count(31), copy_flip_at: 1, write_flip_at: 1 }`.<br>
+        Expected: the step equals the interval, the offset is 0 or 1,
         the count is well under a microsecond (150 cycles), or
         `Unavailable` on a chip with no cycle counter,
-        and `flip_at` is 0.
+        and each flip is at 0 or 1.
         The Scribe check has no field: a mismatch halts the board
         after an `error` line, before the results line,
         and the bracket never closes.

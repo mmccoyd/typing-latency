@@ -74,6 +74,19 @@ pub struct Keypress {
 pub struct UsbReport(pub [u8; 8]);
 
 impl UsbReport {
+    /// The report the tester sends for a key: a modifier byte, a reserved
+    /// byte, then the keycode in the first of six slots.
+    ///
+    /// `#` is keycode `0x20` under the left shift, `0x02`; backspace is
+    /// `0x2A` with no modifier. The system check's synthetic presses carry
+    /// these.
+    pub const fn pressing(key: Key) -> Self {
+        match key {
+            Key::Hash => Self([0x02, 0, 0x20, 0, 0, 0, 0, 0]),
+            Key::Backspace => Self([0, 0, 0x2A, 0, 0, 0, 0, 0]),
+        }
+    }
+
     /// The key this report presses, if the fake acts on it.
     ///
     /// `#` with a shift held, or backspace with none.

@@ -3,7 +3,9 @@
 The order the Rust fake lands in, from docs-only to a working device,
 with each phase ending in something measured.
 `../10_internals/rust_pwm_plan.md` is the design the phases build.
-Status: phase 1 is declared, bodies pending; the later phases are the plan.
+Status: phase 1 is declared and its tick runs on the board, with the
+system check and the press-path bodies pending; the later phases are
+the plan.
 
 ## Early checks
 
@@ -64,22 +66,39 @@ the timed path goes in.
     -   `Planner::plan` in `core` has its body, as of 2026-10-10:
         a docstring example and host tests cover the three plans,
         both boundaries, and the timer rollover.
-    -   Still to do, in order:
+    -   The tick runs on the board, as of 2026-10-10:
         -   `PwmSlices::new`: both slices configured, with the compare
             register seeded with `Key::RESTING`'s word through the
             driver's `Config`, so boot shows `BLANK` on either
-            background; counters aligned to the clock, enabled in one
+            background; counters at 0, enabled on a spin to the
+            clock's next multiple of the interval, in one
             `EN` write, and the LED pad's input enabled for the
             read-back.
-        -   `Wrap::new`: both channels armed on their wrap DREQs, then
-            `start`'s wait for the first wrap, at most one interval, so
-            the stamp is valid before it returns.
-        -   `LedPath::start` wired into `main`, the slices parked for
-            Scribe, and Scribe spawned before the check.
+        -   `Wrap::new`: both channels armed on their wrap DREQs,
+            endless, with no interrupt.
+        -   `LedPath::start` wired into `main`: it parks the slices and
+            Wrap for the program and waits for the first wrap, at most
+            one interval, so the stamp is valid before it returns;
+            `main` spawns Scribe, prints the boot lines, then awaits
+            the check.
+        -   The board boots and prints `sys_boot` and `sys_config`,
+            which proves the wraps and the stamp channel, since `start`
+            can't return without the first stamp.
+    -   Run on the board 2026-10-11, every field as expected:
         -   The debug-build system check, whose `sys_check` bracket
             confirms the hardware facts the design builds on and runs
             one press through Scribe; the page is
             `../10_internals/sys_check.md`.
+            Its check 1 settled the one reading taken from the
+            datasheet without a test: the count in the DMA's endless
+            mode isn't consumed.
+            Check 2 first read 8, the code between the clock read and
+            the enable; the counters now start at 0 on a spin to the
+            clock's multiple, and it reads 1, the divider's phase.
+            Check 5, the seam with `core`'s `Scribe`, waits for
+            Scribe's bodies in phase 4 and isn't called until then,
+            and the Scribe task drops check 6's press until the same
+            phase, so the bracket's `press` line is also phase 4's.
     -   Proves the tick with no probe and retires the datasheet
         dependencies.
 2.  **Host enumeration.**

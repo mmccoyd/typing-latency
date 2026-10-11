@@ -52,6 +52,26 @@ see [Log filter](#log-filter).
 
 The host needs the build tools from [Rust toolchain](rust_toolchain.md).
 
+### Debug build
+
+```bash
+cd tlt_fake_computer
+cargo build
+```
+
+The ELF lands at<br>
+`tlt_fake_computer/target/thumbv8m.main-none-eabihf/debug/tlt-fake-computer`.
+
+A debug build compiles in the [system check](../10_internals/sys_check.md),
+which a release build leaves out.
+The check runs once at boot, before USB starts,
+and prints its bracket of `sys_check` lines after `sys_config`.
+It takes about a dozen refresh intervals and blinks the LED once.
+Its `debug_press` line needs the log filter at `debug`, as above;
+the rest of the bracket shows at the `info` default.
+
+Reflash a debug build whenever the numbers are wanted again.
+
 ## Host tests
 
 ```bash
@@ -82,3 +102,26 @@ and the `BOOTSEL` button isn't needed.
 through the runner in `.cargo/config.toml`.
 `cargo run` in the container builds, then fails at the runner,
 as there's no USB to reach the probe.
+
+### Flash a debug build
+
+The same command, with the debug ELF:
+
+```bash
+cd tlt_fake_computer
+probe-rs run --chip RP235x \
+    target/thumbv8m.main-none-eabihf/debug/tlt-fake-computer
+```
+
+Or `cargo run` with no `--release`, on the host,
+to build and flash it in one step.
+The log then shows the system check's bracket after `sys_config`;
+[System check](../10_internals/sys_check.md) has the expected lines.
+To see its `debug_press` line too, raise the filter for the run:
+
+```bash
+DEFMT_LOG=info,tlt_fake_computer=debug cargo run
+```
+
+The filter is compiled in,
+so changing it rebuilds the firmware before the flash.

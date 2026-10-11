@@ -8,7 +8,9 @@ It checks the [Implementation background](background.md)
 through the code that relies on them,
 so the tick is proven with no probe and the datasheet dependencies are confirmed.
 It leaves the path as it found it.
-Status: draft, 2026-10-08.
+Status: in code and run on the board 2026-10-11, every field as
+expected across seven flashes; check 5 and the `press` line of check 6
+wait for Scribe's bodies, phase 4.
 
 ## When it runs
 
@@ -92,16 +94,32 @@ holds `BLANK` at the start.
     -   Expected: the interval.
         A stamp that doesn't move means the stamp channel isn't pacing;
         a step of two intervals means a pulse was lost.
+        Measured 10000 on 2026-10-11, which also settles that the
+        count in the DMA's endless mode isn't consumed.
 2.  **The ticks sit on the clock's multiples.**
     -   Method: take the stamp modulo the interval.
         The spec puts the refresh ticks on multiples of the interval from
-        the clock's zero, and `PwmSlices::new` writes both counters to the
-        clock modulo the interval before the one `EN` write.
-        The cycles between those writes, and the divider's phase at
-        enable, are the error.
+        the clock's zero, and `PwmSlices::new` writes both counters to 0,
+        spins until the clock reads a multiple, then issues the one `EN`
+        write.
+        The spin's exit and that write land within the multiple's
+        microsecond, and the divider's phase at enable adds under a
+        count, so the error is below the timer's resolution.
     -   Prints: `offset_us`, the stamp modulo the interval.
-    -   Expected: 0.
-        A 1 is the divider's phase, worth knowing and not a fault.
+    -   Expected: 0 or 1.
+        The slice counts on the PLL's clock and the stamp reads the
+        crystal's timer, so their microsecond edges sit at a fixed
+        phase to each other; when that phase plus the stamp channel's
+        latency after the wrap crosses a timer edge, the stamp floors
+        to the multiple plus one.
+        Measured 1 on 2026-10-11, in seven flashes, and left as is:
+        nothing plans against the multiples, only against the stamp.
+        Writing the counters to 1 would hide it, at the risk of ticks
+        on 9999 if the phase ever falls short on another board or
+        build, which only a debug build could see.
+        The first version wrote the counters to the clock modulo the
+        interval instead of spinning, and the code between that read
+        and the enable, cold from flash, measured 8.
 3.  **DMA reads the timer and writes the register, and the copy
     lands within the gap [Arrival]{.hid} spins for.**
     -   Method: make a synthetic press of `#` planned for After,
@@ -114,25 +132,49 @@ holds `BLANK` at the start.
         the timer read is real.
     -   Prints: `copy_cycles`, the cycles until the copy lands.
     -   Expected: well under a microsecond, which is 150 cycles;
-        a dozen is the expectation.
+        a dozen is the expectation, and 31 was measured on 2026-10-11,
+        the spin's detection of the wrap included.
         A copy that never lands reads as the spin's bound.
         If the chip turns out not to have a cycle counter,
         the field prints `Unavailable` and the method is reassessed.
-4.  **The register is double-buffered: a write lands at the wrap and
-    not before.**
-    -   Method: once check 3's tick has passed, so the two presses' ticks
-        differ, make a synthetic press of backspace mid-period, planned
-        for Next, so `commit` writes the register.
+4.  **The register is double-buffered: each path's level reaches the pin
+    at the wrap and not before.**
+    -   Method: first the `#` from check 3, which the copy carried into
+        the register, reaches the pin at its After tick: approach that
+        wrap on the timer, then spin on the pin's level until it flips,
+        noting the counter.
+        That tick having passed, the two presses' ticks differ, so make
+        a synthetic press of backspace mid-period, planned for Next, so
+        `commit` writes the register.
         Send it to [Scribe]{.scribe} as check 6 says,
-        then spin on the pin's level until it flips, noting the counter.
+        then spin on the pin's level until it flips again, noting the
+        counter.
         The pin read needs the pad's input enabled, which `new` does.
         It runs at the build's interval, on the slice as `new` configured
         it: a mid-period write leaves at least a millisecond before the
         wrap, and the slice is tested as the firmware will use it.
-    -   Prints: `flip_at`, the counter when the pin flips.
-    -   Expected: 0.
-        Any other value is the write reaching the pin early, and the
-        design's "last write before the wrap wins" doesn't hold.
+    -   Prints: `copy_flip_at`, the counter when the `#` reached the
+        pin, and `write_flip_at`, the counter when the backspace did.
+        On a dark background the first is the pin rising and the second
+        falling; a light background swaps them.
+    -   Expected: 0 or 1, both.
+        A 1 is the pin still at the old level for up to a count after
+        the wrap.
+        Both at 1 is the slice registering its output on the divided
+        clock, a lag the same in each direction.
+        The `#`'s at 0 and the backspace's at 1 is the slice
+        dropping the output for a compare
+        of 0 one count after the wrap, so the LED turns off a count
+        later than it turns on.
+        Measured 1 and 1 on 2026-10-11, in five flashes, after the
+        backspace's alone read 1 in seven.
+        The lag is the same in each direction,
+        so the pin follows every tick by a count, and the
+        pin-to-tick distance the design budgets at 25 µs is that
+        microsecond.
+        A value near the press's phase is the write reaching the pin
+        early, and the design's "last write before the wrap wins"
+        doesn't hold.
 
 ### Scribe, the core
 
@@ -195,7 +237,7 @@ event=sys_check_start next=blank held=blank pin=low waiting=0 arrival=ram
 event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000
 event=press key=backspace arrival_us=322000 frame=0 tick_us=330000 latency_us=8000
 event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low
-event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 0, copy_cycles: Count(12), flip_at: 0 }
+event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 1, copy_cycles: Count(31), copy_flip_at: 1, write_flip_at: 1 }
 event=sys_check_end next=blank held=blank pin=low waiting=0
 ```
 
@@ -218,7 +260,7 @@ shape, and the rule that a `press` inside the bracket is the check's.
 
 The results line is the one line in the log whose fields are
 `field: value` inside braces rather than `key=value`.
-The check collects the four results into one struct and prints it
+The check collects the five results into one struct and prints it
 with `defmt`'s derived `Format`, so the numbers have names in one
 place and the line is the struct.
 `copy_cycles` is an enum, `Count(12)` or `Unavailable`, printed as the
