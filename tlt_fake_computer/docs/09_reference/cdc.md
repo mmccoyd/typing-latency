@@ -32,11 +32,10 @@ The rules, in the order the stream meets them:
 -   A `"type": ` line of any kind inside an open `pre_start` ends it
     the same way, then opens a new one if it's a `pre_start`.
     That covers a document that lost its `}`.
--   A line longer than the line buffer is dropped whole,
-    up to its newline, with no log of its own.
-    If it was the value line, the `}` reports the loss.
-    A dropped `type` line is a silently missed `pre_start`,
-    which is acceptable for a document whose lines are all short.
+-   A line is judged by at most its first 128 bytes;
+    the rest, up to its newline, is ignored.
+    The prefixes and a well-formed value sit well inside that,
+    so a `pre_start` whose lines are all short is always seen.
 -   A detach ends the stream and resets the scanner.
     A `pre_start` open at the detach is a cut-off one,
     logged as `error_test_pre_start`.

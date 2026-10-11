@@ -1,8 +1,8 @@
 //! Scanner for the CDC `pre_start` message time.
 //!
 //! It works one byte at a time, with no regex or JSON parser.
-//! A line buffer across packets, overlong lines dropped,
-//! and two prefix checks.
+//! A line buffer across packets, holding a line's first [`MAX_LINE`]
+//! bytes, and two prefix checks.
 //! The task feeds it the stream's bytes and tells it when the stream ends;
 //! it reads no clock, and the task stamps what it returns.
 //! Bodies land in phase 3.
@@ -15,10 +15,13 @@
 
 use heapless::Vec;
 
-/// The longest line kept; anything longer is dropped whole.
+/// How much of a line is judged; the rest of a longer one is ignored.
 pub const MAX_LINE: usize = 128;
 
 /// The scanner's state: the current line and whether a `pre_start` is open.
+///
+/// A line past `MAX_LINE` bytes saturates `line`, which the prefix checks
+/// and the value parse read as the line.
 #[derive(Debug)]
 #[expect(
     dead_code,
@@ -27,9 +30,6 @@ pub const MAX_LINE: usize = 128;
 pub struct Scanner {
     /// The current line's bytes so far, kept across packet boundaries.
     line: Vec<u8, MAX_LINE>,
-    /// Whether the rest of the current line is being dropped, it having
-    /// outgrown `line`.
-    skipping: bool,
     /// Whether the lines being scanned are inside a `pre_start` document.
     in_pre_start: bool,
 }
@@ -52,7 +52,6 @@ impl Scanner {
     pub const fn new() -> Self {
         Self {
             line: Vec::new(),
-            skipping: false,
             in_pre_start: false,
         }
     }
