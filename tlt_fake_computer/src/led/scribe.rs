@@ -23,7 +23,7 @@
 use defmt::{debug, info};
 use embassy_time::{Instant, TimeoutError, with_deadline};
 use tlt_fake_core::Micros32;
-use tlt_fake_core::led::scribe::{Line, LineKind, Scribe};
+use tlt_fake_core::led::scribe::{Fate, Line, Scribe};
 
 use super::arrival::KEYPRESSES;
 use super::pwm_slices::PwmSlices;
@@ -97,61 +97,52 @@ fn just_past(_tick: Micros32) -> Instant {
 /// names and units are an interface.
 /// `docs/09_reference/swd_log.md` is the contract,
 /// and its examples are what the parser is tested against.
-///
-/// The tick is placed from the arrival rather than widened, since for a
-/// `replaced_press` it's still ahead, past what `widen` takes.
 fn print(line: Line, slices: &PwmSlices) {
     let now_us = Instant::now().as_micros();
-    let press = line.press;
-    let arrival_us = press.arrival.widen(now_us);
-    // `late_press`: a press whose tick had gone when it arrived, so its plan
-    // carries none to print; `fake_us` is now
-    let Some(tick) = press.plan.tick() else {
-        info!(
+    let arrival_us = line.arrival.widen(now_us);
+    let key = line.key.name();
+    match line.fate {
+        // `late_press`: its tick had gone when it arrived, so there's none to
+        // print; `fake_us` is now
+        Fate::Late => info!(
             "event=late_press key={} arrival_us={} fake_us={}",
-            press.key.name(),
-            arrival_us,
-            now_us
-        );
-        return;
-    };
-    let tick_delta_us = u64::from(tick.since(press.arrival));
-    #[expect(
-        clippy::arithmetic_side_effects,
-        reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
-    )]
-    let tick_us = arrival_us + tick_delta_us;
-    match line.kind {
-        // Printed above, from the plan: the late press is the one with no tick
-        LineKind::Late => {}
-        // `replaced_press`: a press whose tick a later press took
-        LineKind::Replaced => info!(
-            "event=replaced_press key={} arrival_us={} tick_us={}",
-            press.key.name(),
-            arrival_us,
-            tick_us
+            key, arrival_us, now_us
         ),
+        // `replaced_press`: the tick a later press took
+        Fate::Replaced(tick) => {
+            // The tick is placed from the 32-bit arrival rather than widened directly,
+            // since for a `replaced_press` it's still ahead, past what `widen` takes.
+            // The tick's 64-bit time: the arrival's, plus the span from it to the tick.
+            #[expect(
+                clippy::arithmetic_side_effects,
+                reason = "u64 microseconds; a sum past 2^64 is 584 thousand years"
+            )]
+            let tick_us = arrival_us + u64::from(tick.since(line.arrival));
+            info!(
+                "event=replaced_press key={} arrival_us={} tick_us={}",
+                key, arrival_us, tick_us
+            );
+        }
         // `press`: the press that held its tick; the created latency is the
-        // tick delta. Then `debug_press`, what the hardware did at that tick,
-        // read here, after it: a `wrap_us` equal to `tick_us` means the tick
+        // tick delta.
+        //
+        // `debug_press` line data is also collected for
+        // what the hardware did on its most recent tick,
+        // which should be the press's tick.
+        // Read here, after it: a `wrap_us` equal to `tick_us` means the tick
         // landed when planned.
-        LineKind::Press => {
+        Fate::Press(tick) => {
+            let latency_us = tick.since(line.arrival);
+            let tick_us = tick.widen(now_us);
             info!(
                 "event=press key={} arrival_us={} frame={} tick_us={} latency_us={}",
-                press.key.name(),
-                arrival_us,
-                press.usb_frame,
-                tick_us,
-                tick_delta_us
+                key, arrival_us, line.usb_frame, tick_us, latency_us
             );
             let wrap_us = WRAP_STAMP.load().widen(now_us);
             let pin = if slices.pin_is_high() { "high" } else { "low" };
             debug!(
                 "event=debug_press key={} tick_us={} wrap_us={} pin={}",
-                press.key.name(),
-                tick_us,
-                wrap_us,
-                pin
+                key, tick_us, wrap_us, pin
             );
         }
     }

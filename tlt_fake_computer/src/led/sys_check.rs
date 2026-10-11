@@ -20,7 +20,7 @@ use core::sync::atomic::{Ordering, compiler_fence};
 use cortex_m::peripheral::DWT;
 use defmt::{Format, info};
 use embassy_time::{Instant, Timer};
-use tlt_fake_core::led::scribe::{Line, LineKind, Scribe};
+use tlt_fake_core::led::scribe::{Fate, Line, Scribe};
 use tlt_fake_core::led::tick::wrapped_between;
 use tlt_fake_core::{Key, Keypress, Micros32, Plan, UsbReport, params};
 
@@ -362,9 +362,17 @@ fn scribe_seam(first: Keypress, second: Keypress) {
         );
     }
     for press in [first, second] {
+        // The press's own line, with its planned tick held; the check planned
+        // both presses ahead, so a plan with no tick is itself a failure
+        let expected = press.plan.tick().map(|tick| Line {
+            fate: Fate::Press(tick),
+            key: press.key,
+            arrival: press.arrival,
+            usb_frame: press.usb_frame,
+        });
         let line = scribe.tick_passed();
         defmt::assert!(
-            line.is_some_and(|line| line.kind == LineKind::Press && line.press == press),
+            expected.is_some_and(|expected| line == Some(expected)),
             "event=sys_check_error call=tick_passed returned={}",
             line_name(line)
         );
@@ -474,17 +482,17 @@ const fn level_name(key: Option<Key>) -> &'static str {
     }
 }
 
-/// A `Scribe` return for the error line: the line's kind and key, or none.
+/// A `Scribe` return for the error line: the line's fate and key, or none.
 const fn line_name(line: Option<Line>) -> &'static str {
     match line {
         None => "none",
-        Some(line) => match (line.kind, line.press.key) {
-            (LineKind::Late, Key::Hash) => "late_press hash",
-            (LineKind::Late, Key::Backspace) => "late_press backspace",
-            (LineKind::Replaced, Key::Hash) => "replaced_press hash",
-            (LineKind::Replaced, Key::Backspace) => "replaced_press backspace",
-            (LineKind::Press, Key::Hash) => "press hash",
-            (LineKind::Press, Key::Backspace) => "press backspace",
+        Some(line) => match (line.fate, line.key) {
+            (Fate::Late, Key::Hash) => "late_press hash",
+            (Fate::Late, Key::Backspace) => "late_press backspace",
+            (Fate::Replaced(_), Key::Hash) => "replaced_press hash",
+            (Fate::Replaced(_), Key::Backspace) => "replaced_press backspace",
+            (Fate::Press(_), Key::Hash) => "press hash",
+            (Fate::Press(_), Key::Backspace) => "press backspace",
         },
     }
 }

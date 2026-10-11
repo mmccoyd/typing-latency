@@ -2,7 +2,7 @@
 //!
 //! Arrival sends one `Keypress` per new press, via the channel and the task.
 //! A `Keypress` has two moments, received and tick passed and
-//! each ends as one `Line`, of a `LineKind`:
+//! each ends as one `Line`, with a `Fate`:
 //!
 //! -   `Late`:
 //!     Arrival found its tick already gone,
@@ -54,7 +54,7 @@
 
 use heapless::Deque;
 
-use super::press::Keypress;
+use super::press::{Key, Keypress};
 use super::time::Micros32;
 
 /// Scribe's state: the presses waiting for their ticks.
@@ -73,27 +73,32 @@ pub struct Scribe {
     waiting: Deque<Keypress, 2>,
 }
 
-/// A print line: a `Keypress` whose fate is known, and what that fate is.
+/// Line to print a `Keypress` whose fate is known.
 ///
-/// The task adds what only the device has: the 64-bit times, `fake_us`,
-/// and for a `Press` the stamp and pin reads of its `debug_press`.
+/// Holds what the print needs from the `Keypress` and its `Plan`.
+///
+/// Times are 32-bit; the task widens them in its 64-bit context.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Line {
-    /// Which line the press gets.
-    pub kind: LineKind,
-    /// The press the line is about.
-    pub press: Keypress,
+    /// Which fate the press gets.
+    pub fate: Fate,
+    /// The `Key` the press asked for.
+    pub key: Key,
+    /// The start time of the USB report's arrival interrupt.
+    pub arrival: Micros32,
+    /// The USB frame number at arrival. Eleven bits, wrapping every 2.048 s.
+    pub usb_frame: u16,
 }
 
-/// The fates a `Keypress` can have, one line each.
+/// Fate for a `Keypress`, with its tick if one was planned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LineKind {
+pub enum Fate {
     /// Its tick had gone when it arrived.
     Late,
-    /// A later press took its tick.
-    Replaced,
-    /// It held its tick and set the LED.
-    Press,
+    /// A later press took the tick it carries.
+    Replaced(Micros32),
+    /// It held the tick it carries, and set the LED.
+    Press(Micros32),
 }
 
 impl Scribe {
