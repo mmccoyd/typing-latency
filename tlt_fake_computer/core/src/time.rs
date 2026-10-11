@@ -7,6 +7,7 @@
 //! their distance, never by magnitude.
 //! `Micros32` makes that the only comparison there is, and `Span32` is the
 //! distance, bounded to a minute.
+//! `BoundedUs` is a span with bounds in its type, for the build parameters.
 //! The log carries 64-bit times, widened from the low word by
 //! Scribe, which knows the full clock.
 
@@ -61,6 +62,12 @@ impl Micros32 {
             "times more than a minute apart"
         );
         ahead >= 0
+    }
+
+    /// The low word of a full 64-bit time, which `widen` gets back.
+    pub const fn low_word(time_us: u64) -> Self {
+        #[expect(clippy::cast_possible_truncation, reason = "the low word is the point")]
+        Self(time_us as u32)
     }
 
     /// Full 64-bit time of a recent `Micros32`, given the clock now.
@@ -156,6 +163,41 @@ impl Span32 {
     }
 }
 
+/// A span with its range in the type, checked against `MIN..=MAX` when built.
+///
+/// The build parameters' type, so an out-of-range value fails the build.
+/// A `u16`: 65 ms covers any interval or delay, and the PWM slice's TOP,
+/// the interval less one, is a 16-bit register.
+#[derive(Clone, Copy, Debug)]
+pub struct BoundedUs<const MIN: u16, const MAX: u16>(u16);
+
+impl<const MIN: u16, const MAX: u16> BoundedUs<MIN, MAX> {
+    /// The smallest allowed value.
+    pub const MIN_US: u16 = MIN;
+
+    /// The largest allowed value.
+    pub const MAX_US: u16 = MAX;
+
+    /// Checks a value against the type's range.
+    ///
+    /// Out of range panics with `out_of_range`, which fails the build when
+    /// built in a `const`; a const panic can't format the bounds in.
+    pub(crate) const fn new(us: u16, out_of_range: &str) -> Self {
+        assert!((MIN <= us && us <= MAX), "{}", out_of_range);
+        Self(us)
+    }
+
+    /// The configured value.
+    pub const fn us(self) -> u16 {
+        self.0
+    }
+
+    /// The configured value as a span.
+    pub const fn span(self) -> Span32 {
+        Span32::from_us(self.0 as u32)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -246,6 +288,13 @@ mod tests {
     }
 
     #[test]
+    fn low_word_is_what_widen_gets_back() {
+        let now = clock(3, 40_000);
+        assert_eq!(Micros32::low_word(now), Micros32::new(40_000));
+        assert_eq!(Micros32::low_word(now).widen(now), now);
+    }
+
+    #[test]
     fn spans_add_subtract_and_repeat() {
         let interval = Span32::from_us(10_000);
         let delay = Span32::from_us(1_000);
@@ -291,5 +340,18 @@ mod tests {
     #[should_panic(expected = "shorter one")]
     fn minus_rejects_a_longer_subtrahend() {
         let _ = Span32::from_us(1).minus(Span32::from_us(2));
+    }
+
+    #[test]
+    fn a_bounded_value_is_a_span() {
+        let bounded = BoundedUs::<1, 10>::new(7, "X must be 1 to 10");
+        assert_eq!(bounded.us(), 7);
+        assert_eq!(bounded.span(), Span32::from_us(7));
+    }
+
+    #[test]
+    #[should_panic(expected = "X must be 1 to 10")]
+    fn rejects_an_out_of_range_value() {
+        BoundedUs::<1, 10>::new(11, "X must be 1 to 10");
     }
 }

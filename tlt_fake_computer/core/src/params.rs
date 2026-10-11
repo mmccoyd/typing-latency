@@ -9,13 +9,13 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-use crate::time::Span32;
+use crate::time::BoundedUs;
 
 /// Time between LED refresh ticks, from `LED_REFRESH_INTERVAL_US`.
 ///
 /// Range: 2 ms (500 Hz) to 20 ms (50 Hz).
 pub const LED_REFRESH_INTERVAL: BoundedUs<2_000, 20_000> = BoundedUs::new(
-    env!("LED_REFRESH_INTERVAL_US"),
+    parse_u16(env!("LED_REFRESH_INTERVAL_US")),
     "LED_REFRESH_INTERVAL_US must be 2000 to 20000",
 );
 
@@ -25,44 +25,9 @@ pub const LED_REFRESH_INTERVAL: BoundedUs<2_000, 20_000> = BoundedUs::new(
 ///
 /// Range: 1 ms, the budget for press planning, to one refresh interval.
 pub const INPUT_PROCESSING_DELAY: BoundedUs<1_000, { LED_REFRESH_INTERVAL.us() }> = BoundedUs::new(
-    env!("INPUT_PROCESSING_DELAY_US"),
+    parse_u16(env!("INPUT_PROCESSING_DELAY_US")),
     "INPUT_PROCESSING_DELAY_US must be 1000 to LED_REFRESH_INTERVAL_US",
 );
-
-/// A build parameter in microseconds, range-checked against `MIN..=MAX` when built.
-///
-/// A `u16`: 65 ms covers any interval or delay, and the PWM slice's TOP,
-/// the interval less one, is a 16-bit register.
-#[derive(Clone, Copy, Debug)]
-pub struct BoundedUs<const MIN: u16, const MAX: u16>(u16);
-
-impl<const MIN: u16, const MAX: u16> BoundedUs<MIN, MAX> {
-    /// The smallest allowed value.
-    pub const MIN_US: u16 = MIN;
-
-    /// The largest allowed value.
-    pub const MAX_US: u16 = MAX;
-
-    /// Parses a parameter and checks it against the type's range.
-    ///
-    /// Out of range fails the build with `out_of_range`,
-    /// since a const panic can't format the bounds in.
-    const fn new(raw: &str, out_of_range: &str) -> Self {
-        let us = parse_u16(raw);
-        assert!((MIN <= us && us <= MAX), "{}", out_of_range);
-        Self(us)
-    }
-
-    /// The configured value.
-    pub const fn us(self) -> u16 {
-        self.0
-    }
-
-    /// The configured value as a span.
-    pub const fn span(self) -> Span32 {
-        Span32::from_us(self.0 as u32)
-    }
-}
 
 // LED_BACKGROUND
 
@@ -193,11 +158,5 @@ mod tests {
     #[should_panic(expected = "dark or light")]
     fn rejects_an_unknown_background() {
         parse_background("grey");
-    }
-
-    #[test]
-    #[should_panic(expected = "X must be 1 to 10")]
-    fn rejects_an_out_of_range_value() {
-        BoundedUs::<1, 10>::new("11", "X must be 1 to 10");
     }
 }

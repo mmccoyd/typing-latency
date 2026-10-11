@@ -32,6 +32,18 @@ pub(super) const fn widen(stamp: Micros32, now: Instant) -> Instant {
     Instant::from_micros(stamp.widen(now.as_micros()))
 }
 
+/// The low word of a time on the executor's clock.
+///
+/// For comparing a stamp against one `Instant::now()` read with
+/// `at_or_before`, so a wait's deadline and its low word agree.
+#[expect(
+    dead_code,
+    reason = "just_past places a tick against its one clock read, phase 4"
+)]
+pub(super) const fn low_word(now: Instant) -> Micros32 {
+    Micros32::low_word(now.as_micros())
+}
+
 /// A span as a length on the executor's timer.
 pub(super) const fn duration(span: Span32) -> Duration {
     Duration::from_micros(span.us() as u64)

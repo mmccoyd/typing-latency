@@ -37,8 +37,10 @@ Embassy or a register.
 -   `core/src/`
     -   `lib.rs`: the module tree and re-exports.
     -   `time.rs`: `Micros32`, the timer's low word with
-        rollover-safe comparison as its only comparison, and `Span32`,
-        the span between two of them, bounded to a minute.
+        rollover-safe comparison as its only comparison; `Span32`,
+        the span between two of them, bounded to a minute; and
+        `BoundedUs`, a span with its range in the type, for the build
+        parameters.
     -   `params.rs`: build parameters, parsed and range-checked at
         compile time.
     -   `cdc.rs`: the CDC line scanner for `device_message_us`.
@@ -214,8 +216,9 @@ Embassy or a register.
   - `defmt-rtt`'s static.
 * - Build parameters
   - `core::params`
-  - `const` items, one per parameter: `BoundedUs<MIN, MAX>` for the
-    interval and delay, with the range in the type, and `Background`.
+  - `const` items, one per parameter: `core::time`'s
+    `BoundedUs<MIN, MAX>` for the interval and delay, with the range in
+    the type, and `Background`.
 * - Interrupt priorities
   - `main`
   - `fn set_priorities()`.
