@@ -131,6 +131,8 @@ fn print(line: Line, slices: &PwmSlices) {
         // which should be the press's tick.
         // Read here, after it: a `wrap_us` equal to `tick_us` means the tick
         // landed when planned.
+        // `fake_us` is now, so a later `wrap_us` can be told apart
+        // from a print that ran late.
         Fate::Press(tick) => {
             let latency_us = tick.since(line.arrival);
             let tick_us = tick.widen(now_us);
@@ -141,8 +143,8 @@ fn print(line: Line, slices: &PwmSlices) {
             let wrap_us = WRAP_STAMP.load().widen(now_us);
             let pin = if slices.pin_is_high() { "high" } else { "low" };
             debug!(
-                "event=debug_press key={} tick_us={} wrap_us={} pin={}",
-                key, tick_us, wrap_us, pin
+                "event=debug_press key={} tick_us={} wrap_us={} pin={} fake_us={}",
+                key, tick_us, wrap_us, pin, now_us
             );
         }
     }

@@ -41,9 +41,11 @@ From HID:
 -   `debug_press`, at `debug` level,
     so only with the [log filter](build_parameters.md) admitting it:
     the key, its tick time, the wrap stamp read after the tick,
-    and the LED pin's level then:<br>
-    `event=debug_press key=hash tick_us=350000 wrap_us=350000 pin=high`.<br>
+    the LED pin's level then, and the current time:<br>
+    `event=debug_press key=hash tick_us=350000 wrap_us=350000 pin=high fake_us=350120`.<br>
     A `wrap_us` equal to `tick_us` means the tick landed when planned.
+    One later by whole intervals means the print ran late,
+    which `fake_us` shows; the remainder is the tick's offset.
 
 From CDC:
 

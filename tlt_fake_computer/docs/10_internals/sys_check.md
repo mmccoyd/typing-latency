@@ -236,7 +236,7 @@ by eye.
 event=sys_check_start next=blank held=blank pin=low waiting=0 arrival=ram
 event=sys_check_expect key=backspace arrival_us=322000 tick_us=330000 latency_us=8000
 event=press key=backspace arrival_us=322000 frame=0 tick_us=330000 latency_us=8000
-event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low
+event=debug_press key=backspace tick_us=330000 wrap_us=330000 pin=low fake_us=330120
 event=sys_check SysCheck { wrap_step_us: 10000, offset_us: 1, copy_cycles: Count(31), copy_flip_at: 1, write_flip_at: 1 }
 event=sys_check_end next=blank held=blank pin=low waiting=0
 ```
