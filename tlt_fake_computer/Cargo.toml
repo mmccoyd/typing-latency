@@ -118,8 +118,8 @@ debug = true
 # Lints
 
 # Lints both crates opt into with `[lints] workspace = true`.
-# They're the floor; what a lint can't see is under "Rust conventions"
-# in CLAUDE.md. Thresholds are in clippy.toml.
+# They're the floor; what a lint can't see is in RUST.md.
+# Thresholds are in clippy.toml.
 [workspace.lints.rust]
 missing_docs = "warn"
 # in the binary `pub` says nothing; `pub(crate)` and `pub(super)` say reach

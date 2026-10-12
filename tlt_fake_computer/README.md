@@ -9,3 +9,5 @@ Status: Spec and PWM design written; the Rust firmware runs its PWM
 and DMA refresh tick on the board, with USB and the press path still
 to come.
 
+The Rust conventions, for writing or reviewing the firmware, are in
+[`RUST.md`](RUST.md); the lint floor is `Cargo.toml` and `clippy.toml`.
