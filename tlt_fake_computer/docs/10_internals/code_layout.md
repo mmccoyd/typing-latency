@@ -73,8 +73,18 @@ Embassy or a register.
         -   `arrival.rs`: the `Arrival` handler, with the Keypress
             channel.
         -   `scribe.rs`: the `scribe` task.
-        -   `sys_check.rs`: the system check and its `sys_check`
-            lines, debug builds only.
+        -   `sys_check.rs`: the system check, debug builds only:
+            `run` and the results line.
+        -   `sys_check/`
+            -   `state.rs`: `PathState`, the bracket's start and end
+                lines, and where Arrival's handler landed.
+            -   `rig.rs`: what the checks are run with: the cycle
+                counter, the waits to a counter phase or past a wrap,
+                the synthetic press, and the timed spins from RAM.
+            -   `slices.rs`: checks 1 to 4, the slices and DMA, with
+                check 6's send.
+            -   `scribe_seam.rs`: check 5, the seam with `core`'s
+                `Scribe`.
     -   `usb/`
         -   `bus.rs`: the `bus` task, a `select` over the bus event and
             the device work.
