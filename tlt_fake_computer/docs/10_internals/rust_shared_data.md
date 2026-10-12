@@ -32,7 +32,9 @@ Each row uses one of four:
     so none of them uses the M33's compare-and-swap.
 -   Critical section: masks all interrupts for the access.
 -   Channel: `embassy-sync` `Channel` with a `CriticalSectionRawMutex`,
-    pushed with `try_send` from a handler and awaited by a task.
+    pushed with `try_send` from a handler and awaited by a task;
+    or its `Signal`, which keeps the latest value only, where a reader
+    wants the current state and not the history.
 
 ## LED path
 
@@ -165,13 +167,19 @@ Each row uses one of four:
     Always `TIMERAWL`: `TIMELR` latches the high word on each read,
     a side effect a DMA read mustn't have.
     `embassy-time` reads the raw pair too.
-* - HID and CDC interface state
-  - Host bus task
-  - Lifecycle timers
-  - Tentative: owned by the host bus task,
-    reported by channel or signal
-  - Whether each interface opened,
-    so loss is logged only if it had.
+* - Status
+  - `main`, ending the boot flash.<br>
+    Host bus task, reporting each interface's outcome
+  - Status LED task
+  - Critical section for the change;
+    the color after it by Signal
+  - Each interface's `Link`, waiting, open, or failed, and whether the
+    boot flash is on.<br>
+    The color is derived, never stored: red if HID failed, else blue
+    if CDC failed, else green if booting, else off, so the LED can't
+    disagree with the lifecycle.
+    A detach returns a link to waiting, which is the spec's "clears
+    red."
 * - UART transmit
   - [Forwarder]{.cdc}, by DMA
   - The Debug Probe
@@ -181,8 +189,7 @@ Each row uses one of four:
 * - RTT buffer
   - [Scribe]{.scribe}.<br>
     [Forwarder]{.cdc}.<br>
-    Host bus task.<br>
-    Lifecycle timers
+    Host bus task
   - The Debug Probe, over SWD
   - Atomic, dropping on contention
   - The `defmt` log frames.

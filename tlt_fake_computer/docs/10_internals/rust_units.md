@@ -90,24 +90,34 @@ and every critical section any of them takes masks the handlers above.
     Scans for `pre_start`, writes packets to the UART by DMA.
 * - Host bus task
   - Bus events (attach and detach) and device work
-  - CrS: The driver's.<br>
+  - CrS: The driver's, and one per outcome reported to the status,
+    tens of cycles.<br>
     Log: one log frame per lifecycle event: attach, detach, and each
-    interface's connect, refused, or loss.<br>
-    Enumerates, then opens HID with `KbdHandler`, which needs the boot
-    protocol the tester advertises, and CDC with `CdcAcmHost`,
+    interface's connect, refused, timeout, or loss.<br>
+    Enumerates, then opens HID with `HidHost`, setting the boot
+    protocol and the idle rate, and CDC with `CdcAcmHost`,
     setting DTR once per enumeration.
+    Each open runs under its connect timeout as a deadline from the
+    attach, so the spec's lifecycle timers are the opens' deadlines.
+    Each outcome goes to the status, whose `Link` per interface
+    holds whether it opened, so loss is logged only if it had.
     Runs as a `select` over the bus event and the device work,
-    since the driver never errors a pending read on detach;
-    the shipped keyboard example hangs there.
+    since a detach doesn't end a pending read at once: the detach
+    interrupt wakes no transfer, so a read runs on to its timeout.
+    The `select` also drops an open still waiting, which is the
+    spec's "stops the timer."
     On detach, drops the handlers, frees the address,
-    writes `BLANK` to the LED path, and loops.<br>
-    Tentative: also owns the lifecycle timers below.
-* - Lifecycle timers
-  - `embassy-time` after an attach
-  - CrS: One per attach, queuing the timer, tens of cycles.<br>
-    Log: One log frame on timeout.<br>
-    Sets the status LED red or blue if HID or CDC hasn't opened.<br>
-    Tentative: a task of its own or part of the host bus task.
+    writes `BLANK` to the LED path, reports the detach to both
+    links, and loops.
+* - Status LED task
+  - The status color changing
+  - CrS: One per color read, tens of cycles.<br>
+    Owns the NeoPixel driver and writes it when the color changes,
+    so no reporter waits on the PIO.
+    Never logs.
+    The status starts booting; `main` ends the flash at `BOOT_FLASH`
+    from power on, and the host bus task reports each interface's
+    outcomes.
 ```
 
 ## Peripherals
@@ -192,8 +202,10 @@ Only the UART's DMA raises an interrupt, its transfer completing.
     A frame that doesn't fit a full buffer is dropped whole.<br>
     Handlers never log, short of a panic.
 * - Status RGB LED
-  - The lifecycle timers and the host bus task
-  - Shows the current connection state.
+  - The status LED task, over a PIO state machine and a DMA channel
+  - Shows the status's color: red over blue over green, or off.
+    The PIO and the DMA channel each raise an interrupt the driver
+    uses to hand the write back to the task.
 ```
 
 ## Priorities
@@ -217,8 +229,10 @@ can take P1 by moving the rest down to P2.
     Delayed only by interrupt entry and critical sections.
     [Wrap]{.led} is DMA, so it needs no level.
 * - P1
-  - `TIMER0_IRQ_0`, UART, DMA
+  - `TIMER0_IRQ_0`, UART, DMA, `PIO0_IRQ_0`
   - Nothing on the press path.
+    The DMA and PIO interrupts are the status LED driver's;
+    [Wrap]{.led}'s channels raise none.
 ```
 
 ## System check

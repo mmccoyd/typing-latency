@@ -111,9 +111,15 @@ the timed path goes in.
     -   Survive detach and reattach.
     -   Show the status LED states on the PIO NeoPixel breakout,
         and the lifecycle log lines.
-    -   Settles the enumeration policy, whether `board_boot` can be
-        expected, and whether the lifecycle timers are a task of their
-        own or part of the host bus task.
+    -   Settles the enumeration policy and whether `board_boot` can be
+        expected.
+    -   Settled 2026-10-11, before the USB code: the lifecycle timers
+        are the opens' deadlines inside the host bus task, counted
+        from the attach, and the status LED is a task of its own, fed
+        by a static `Status` that derives its color from each
+        interface's `Link`, host-tested against the spec's lifecycle
+        and priority lists.
+        The status LED and the boot flash run on the board.
 3.  **CDC to UART, with DTR.**
     -   Forward packets.
     -   Parse `pre_start` and stamp it.

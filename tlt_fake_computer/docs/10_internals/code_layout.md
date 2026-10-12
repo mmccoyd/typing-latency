@@ -5,7 +5,8 @@ Where each [unit](rust_units.md) and each piece of
 the file tree, then a map from unit to module and from data item to
 its path and type.<br>
 Status: matches the declared code, bodies pending;
-`usb/` and `forwarder.rs` arrive with phases 2 and 3.
+`core/src/status.rs`, `core/src/usb.rs`, `status_led.rs`, and `usb/`
+arrive with phase 2, `forwarder.rs` with phase 3.
 
 Three rules shape it:
 
@@ -44,6 +45,11 @@ Embassy or a register.
     -   `params.rs`: build parameters, parsed and range-checked at
         compile time.
     -   `cdc.rs`: the CDC line scanner for `device_message_us`.
+    -   `status.rs`: `Status`, a `Link` per interface and the boot
+        flash, and the `Color` it derives by the spec's priority rule.
+    -   `usb.rs`: `Link`, one interface's lifecycle, waiting, open, or
+        failed, and the log name each `Outcome` earns, with
+        `Interface`.
     -   `led.rs`: the LED path's logic modules.
     -   `led/`
         -   `press.rs`: `Key`, `Keypress`, `UsbReport`, the report
@@ -58,7 +64,8 @@ Embassy or a register.
 -   `src/`
     -   `main.rs`: init, priorities, the interrupt binding, taking the
         peripherals, starting the LED path, spawning the tasks, the boot
-        lines, then the system check in a debug build.
+        lines, the system check in a debug build, then the end of the
+        boot flash.
     -   `led.rs`: the path's crate-facing face: the module tree,
         the re-exports, `LedPath`, which takes the path's
         peripherals and starts it in order, and the two cells that
@@ -86,14 +93,18 @@ Embassy or a register.
                 check 6's send.
             -   `scribe_seam.rs`: check 5, the seam with `core`'s
                 `Scribe`.
+    -   `status_led.rs`: `STATUS`, the one `Status`, which `main` and
+        the bus task change, and the `status_led` task, which owns the
+        NeoPixel and writes it when the color changes.
     -   `usb/`
         -   `bus.rs`: the `bus` task, a `select` over the bus event and
-            the device work.
-        -   `hid.rs`: opening the HID interface with `KbdHandler`.
+            the device work, with each open under its connect timeout
+            as a deadline from the attach and each outcome reported to
+            `STATUS`.
+        -   `hid.rs`: opening the HID interface with `HidHost`, setting
+            the boot protocol and the idle rate.
         -   `cdc.rs`: opening the CDC interface with `CdcAcmHost` and
             setting DTR.
-        -   `lifecycle.rs`: the connect timers and the status LED.
-            Tentative, pending phase 2's split decision.
     -   `forwarder.rs`: the `forwarder` task, CDC to UART by DMA.
 
 ## Units to modules
@@ -128,10 +139,11 @@ Embassy or a register.
   - `async fn forwarder`, with `core::cdc::Scanner` as its state.
 * - Host bus task
   - `usb::bus`
-  - `async fn bus`, calling `usb::hid::open` and `usb::cdc::open`.
-* - Lifecycle timers
-  - `usb::lifecycle`
-  - `async fn lifecycle`, or a `select` arm in `bus`; phase 2 decides.
+  - `async fn bus`, calling `usb::hid::open` and `usb::cdc::open`
+    under their deadlines and reporting each `Outcome` to `STATUS`.
+* - Status LED task
+  - `status_led`
+  - `async fn status_led`, awaiting `STATUS`'s color and writing it.
 * - Timer
   - `core::time`
   - Hardware; `Micros32` and `Span32` are its value types,
@@ -152,9 +164,9 @@ Embassy or a register.
   - none
   - `defmt-rtt`, linked from `main`.
 * - Status RGB LED
-  - `usb::lifecycle`
+  - `status_led`
   - `struct StatusLed`, the NeoPixel breakout on GP16,
-    through a PIO state machine and a DMA channel.
+    through a PIO state machine and a DMA channel, owned by the task.
 * - System check
   - `led::sys_check`
   - `async fn run(&slices, &wrap)`, awaited from `main` after Scribe
@@ -217,9 +229,11 @@ Embassy or a register.
 * - Timer low word
   - `led::clock`
   - `clock::now()`, a `Micros32` from `TIMERAWL`.
-* - HID and CDC interface state
-  - `usb::bus`
-  - Locals of the task, reported by `Signal`; tentative.
+* - Status
+  - `status_led::STATUS`
+  - `status_led::StatusCell`, with `observe(interface, outcome)` and
+    `boot_flash_done()` its only writes and `changed()` the task's
+    await; `core::status::Status` inside.
 * - UART transmit
   - `forwarder`
   - The `Uart`'s DMA write, awaited.
