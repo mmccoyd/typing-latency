@@ -64,7 +64,11 @@ and needs faster hardware for the fake.
 ### Idle rate
 
 The fake sets the idle rate to 0,
-so the tester sends a report only when its keys change.
+so the tester sends a report only when its report changes.
+
+The fake accepts a stall on this request, as the HID spec allows,
+and a tester that keeps a nonzero idle rate only repeats unchanged
+reports, which the fake ignores.
 
 ### Connection lifecycle
 
@@ -75,11 +79,11 @@ The timer below runs only while the tester is attached.
 -   Attach:
     -   Starts the [`HID_CONNECT_TIMEOUT`](build_parameters.md) timer.
 -   Open attempt:
-    -   If the interface accepts the boot protocol and idle rate:
+    -   If the interface accepts the boot protocol:
         -   Stops the timer.
         -   Clears red from the status LED.
         -   Logs a `hid_connect` message.
-    -   Otherwise, if either request stalls:
+    -   Otherwise, if the boot-protocol request stalls:
         -   Stops the timer.
         -   Sets the status LED to red.
         -   Logs a `hid_refused` message.
