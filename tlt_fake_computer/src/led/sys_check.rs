@@ -32,7 +32,7 @@ use tlt_fake_core::{Span32, params};
 use super::clock;
 use super::pwm_slices::PwmSlices;
 use super::wrap::Wrap;
-use rig::{CycleCounter, Cycles};
+use rig::{Cycles, Rig};
 use slices::{copy_lands, tick_offset, wrap_step, write_lands_at_wrap};
 use state::{PathState, arrival_placement};
 
@@ -79,9 +79,10 @@ struct SysCheck {
 /// Takes the running slices and armed channels, so it can't run before
 /// either. `main` awaits it after Scribe is spawned.
 pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
-    // The counter first, so check 3 has it; then the state the path starts in
-    let cycles = CycleCounter::start();
-    let state = PathState::read(slices).await;
+    // The rig first, which starts the cycle counter; then the state the path
+    // starts in
+    let rig = Rig::new(slices);
+    let state = PathState::read(&rig).await;
     info!(
         "event=sys_check_start {} arrival={}",
         state,
@@ -89,10 +90,10 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
     );
 
     // Checks 1 to 4, each relying on the one before
-    let wrap_step_us = wrap_step(slices).await.us();
+    let wrap_step_us = wrap_step(&rig).await.us();
     let offset_us = tick_offset().us();
-    let (first, copy_cycles) = copy_lands(slices, cycles).await;
-    let (second, tick_at, copy_flip_at, write_flip_at) = write_lands_at_wrap(slices).await;
+    let (first, copy_cycles) = copy_lands(&rig).await;
+    let (second, tick_at, copy_flip_at, write_flip_at) = write_lands_at_wrap(&rig).await;
 
     // Check 5, `scribe_seam::check(first, second)`, runs once `Scribe` has
     // bodies, phase 4
@@ -109,6 +110,6 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
         write_flip_at,
     };
     info!("event=sys_check {}", results);
-    let end_state = PathState::read(slices).await;
+    let end_state = PathState::read(&rig).await;
     info!("event=sys_check_end {}", end_state);
 }

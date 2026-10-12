@@ -16,10 +16,7 @@ use defmt::info;
 use embassy_time::Instant;
 use tlt_fake_core::{Key, Keypress, Plan, Span32};
 
-use super::rig::{
-    CycleCounter, Cycles, SETTLE, after_next_wrap, counter_at_pin_flip, cycles_until_copy,
-    press_at_phase, until_phase,
-};
+use super::rig::{Cycles, Rig, SETTLE};
 use super::{DELAY, INTERVAL};
 use crate::led::arrival::KEYPRESSES;
 use crate::led::clock;
@@ -52,12 +49,12 @@ const WRAP_SAMPLES: u32 = 3;
 ///
 /// Returns the largest step seen, so a stuck stamp reads 0 and a lost pulse
 /// reads two intervals.
-pub(super) async fn wrap_step(slices: &PwmSlices) -> Span32 {
-    slices_in_step(slices);
-    let mut prior = after_next_wrap(slices).await;
+pub(super) async fn wrap_step(rig: &Rig<'_>) -> Span32 {
+    slices_in_step(rig.slices);
+    let mut prior = rig.after_next_wrap().await;
     let mut step = Span32::ZERO;
     for _ in 0..WRAP_SAMPLES {
-        let stamp = after_next_wrap(slices).await;
+        let stamp = rig.after_next_wrap().await;
         step = stamp.since(prior).max(step);
         prior = stamp;
     }
@@ -102,8 +99,8 @@ pub(super) fn tick_offset() -> Span32 {
 /// A `#` planned for After puts its word in the held word alone; the cycles
 /// from the next wrap until the register shows it are the copy's.
 /// Returns the press too, for check 5.
-pub(super) async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Keypress, Cycles) {
-    let press = press_at_phase(slices, AFTER_PHASE, Key::Hash).await;
+pub(super) async fn copy_lands(rig: &Rig<'_>) -> (Keypress, Cycles) {
+    let press = rig.press_at_phase(AFTER_PHASE, Key::Hash).await;
     defmt::assert!(
         matches!(press.plan, Plan::After(_)),
         "check 3's press wasn't planned for After"
@@ -111,8 +108,8 @@ pub(super) async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Key
     PwmSlices::commit(press.plan, press.key);
 
     // Close to the wrap on the timer, then the timed spin from RAM
-    until_phase(slices, WRAP_APPROACH).await;
-    let copy_cycles = cycles_until_copy(slices, press.key, cycles);
+    rig.until_phase(WRAP_APPROACH).await;
+    let copy_cycles = rig.cycles_until_copy(press.key);
     (press, copy_cycles)
 }
 
@@ -127,13 +124,13 @@ pub(super) async fn copy_lands(slices: &PwmSlices, cycles: CycleCounter) -> (Key
 /// to Scribe at the commit, as Arrival's would.
 /// Returns the press and its tick as an `Instant`, for checks 5 and 6, then
 /// the counter at each flip.
-pub(super) async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, Instant, u16, u16) {
+pub(super) async fn write_lands_at_wrap(rig: &Rig<'_>) -> (Keypress, Instant, u16, u16) {
     // The `#` reaches the pin at check 3's After tick, the next wrap, which
     // also puts this press's tick past it
-    until_phase(slices, WRAP_APPROACH).await;
-    let copy_flip_at = counter_at_pin_flip(slices);
+    rig.until_phase(WRAP_APPROACH).await;
+    let copy_flip_at = rig.counter_at_pin_flip();
 
-    let press = press_at_phase(slices, NEXT_PHASE, Key::Backspace).await;
+    let press = rig.press_at_phase(NEXT_PHASE, Key::Backspace).await;
     let Plan::Next(tick) = press.plan else {
         defmt::panic!("check 4's press wasn't planned for Next");
     };
@@ -155,6 +152,6 @@ pub(super) async fn write_lands_at_wrap(slices: &PwmSlices) -> (Keypress, Instan
         KEYPRESSES.try_send(press).is_ok(),
         "the Keypress channel is full before USB has started"
     );
-    let write_flip_at = counter_at_pin_flip(slices);
+    let write_flip_at = rig.counter_at_pin_flip();
     (press, tick_at, copy_flip_at, write_flip_at)
 }

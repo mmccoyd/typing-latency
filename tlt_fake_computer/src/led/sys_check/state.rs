@@ -9,9 +9,8 @@
 use defmt::Format;
 use tlt_fake_core::Key;
 
-use super::rig::{after_next_wrap, register_key};
+use super::rig::Rig;
 use crate::led::arrival::{Arrival, KEYPRESSES};
-use crate::led::pwm_slices::PwmSlices;
 
 /// The path's state, as both bracket lines print it.
 ///
@@ -33,13 +32,13 @@ impl PathState {
     /// The held word has no reader by design, so the register is read, then
     /// after a wrap read again as `held`, the copy having moved the word in.
     /// The pin then shows the first read's level, which confirms it.
-    pub(super) async fn read(slices: &PwmSlices) -> Self {
-        let next = register_key(slices);
-        after_next_wrap(slices).await;
+    pub(super) async fn read(rig: &Rig<'_>) -> Self {
+        let next = rig.register_key();
+        rig.after_next_wrap().await;
         Self {
             next,
-            held: register_key(slices),
-            pin_high: slices.pin_is_high(),
+            held: rig.register_key(),
+            pin_high: rig.slices.pin_is_high(),
             waiting: KEYPRESSES.len(),
         }
     }

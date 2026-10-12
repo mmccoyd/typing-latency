@@ -78,9 +78,10 @@ Embassy or a register.
         -   `sys_check/`
             -   `state.rs`: `PathState`, the bracket's start and end
                 lines, and where Arrival's handler landed.
-            -   `rig.rs`: what the checks are run with: the cycle
-                counter, the waits to a counter phase or past a wrap,
-                the synthetic press, and the timed spins from RAM.
+            -   `rig.rs`: `Rig`, what the checks are run with: the
+                slices and the cycle counter, with the waits to a
+                counter phase or past a wrap, the synthetic press, and
+                the timed spins from RAM as its methods.
             -   `slices.rs`: checks 1 to 4, the slices and DMA, with
                 check 6's send.
             -   `scribe_seam.rs`: check 5, the seam with `core`'s
