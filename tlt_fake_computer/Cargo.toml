@@ -65,6 +65,12 @@ embassy-usb-host = {
     rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
     features = ["defmt"],
 }
+# The host stack's event and error types, which the bus task matches on
+embassy-usb-driver = {
+    git = "https://github.com/embassy-rs/embassy",
+    rev = "c10220c3553c962f7fe9610ad1cea72ecf03bc05",
+    features = ["defmt"],
+}
 
 # Logging over SWD, and panics reported through it
 defmt = "1.0.1"

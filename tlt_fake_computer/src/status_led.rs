@@ -56,7 +56,6 @@ impl StatusCell {
 
     /// Reports what happened to an interface; returns the log event's name,
     /// if the spec logs one.
-    #[expect(dead_code, reason = "the bus task reports outcomes in phase 2")]
     pub(crate) fn observe(&self, interface: Interface, outcome: Outcome) -> Option<&'static str> {
         self.update(|status| status.observe(interface, outcome))
     }

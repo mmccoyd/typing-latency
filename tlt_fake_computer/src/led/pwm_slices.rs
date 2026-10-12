@@ -323,7 +323,6 @@ impl LedRest {
     /// which the copy repeats at After and every tick past it.
     /// The detach path, so a press in flight when the tester leaves can't
     /// leave the LED lit.
-    #[expect(dead_code, reason = "the host bus task calls it on detach, phase 2")]
     #[expect(clippy::unused_self, reason = "proof the slices run")]
     pub(crate) fn rest(self) {
         PwmSlices::write_from_next(Key::RESTING);

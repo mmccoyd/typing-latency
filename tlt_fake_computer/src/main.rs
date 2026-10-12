@@ -14,14 +14,16 @@
 //!
 //! Everything slower is an Embassy task on the thread-mode
 //! executor: [`led::scribe`] logs each press after its tick,
-//! [`status_led::status_led`] writes the status LED when its color changes;
-//! the USB bus and the CDC forwarder follow in later phases.
+//! [`status_led::status_led`] writes the status LED when its color changes,
+//! [`usb::bus`] serves the tester's attach, enumeration, and opens;
+//! the CDC forwarder follows in phase 3.
 //! `USBCTRL_IRQ` alone runs at P0.
 //!
 //! `main` brings the board up in dependency order:
 //! clocks, priorities, the LED path started, the tasks,
 //! the `sys_boot` and `sys_config` lines,
 //! the system check in a debug build,
+//! the USB host after it,
 //! then the end of the boot flash.
 //!
 //! Where things are:
@@ -29,6 +31,7 @@
 //! -   [`led`]: the HID to LED path, from report arrival to the pin and the
 //!     log.
 //! -   [`status_led`]: the status LED and the status it shows.
+//! -   [`usb`]: the USB host, the bus task and the two interfaces' opens.
 //! -   [`tlt_fake_core`]: the logic with no hardware in it, tested on the
 //!     host, and the build [`params`].
 //!
@@ -48,6 +51,7 @@
 
 mod led;
 mod status_led;
+mod usb;
 
 use defmt::{info, unwrap};
 use embassy_executor::Spawner;
@@ -59,17 +63,14 @@ use embassy_time::{Instant, Timer};
 use tlt_fake_core::params;
 use {defmt_rtt as _, panic_probe as _};
 
-// Linked but unused until the host-enumeration phase
-use embassy_usb_host as _;
-
 /// UART Baud rate for forwarding the CDC data.
 ///
 // TODO: the UART baud becomes a constant beside the UART setup,
 // when the forwarder lands in phase 3 in forwarder.rs.
 const UART_BAUD_RATE: u32 = 115_200;
 
-// Arrival runs first on the USB interrupt, then the driver's handler.
-// Irqs itself is handed to the driver in the host-enumeration phase.
+// Arrival runs first on the USB interrupt, then the driver's handler;
+// the bus task hands Irqs to the driver.
 // The PIO and DMA handlers are the status LED driver's; Wrap's channels
 // raise no interrupt.
 bind_interrupts!(
@@ -111,7 +112,7 @@ async fn main(spawner: Spawner) {
     // Take the LED path's peripherals before anything else can, and start
     // it: slices running, Wrap armed, the first wrap stamped, both parked.
     // Scribe takes the slices in phase 4; the rest handle goes to the host
-    // bus task for its detach write, phase 2.
+    // bus task for its detach write.
     let led_path = led::LedPath {
         led_slice: p.PWM_SLICE7,
         stamp_slice: p.PWM_SLICE4,
@@ -119,7 +120,7 @@ async fn main(spawner: Spawner) {
         plan_ch: p.DMA_CH0,
         stamp_ch: p.DMA_CH1,
     };
-    let (slices, wrap, _rest) = led_path.start();
+    let (slices, wrap, rest) = led_path.start();
 
     // Each task function hands back its token, or a pool-exhausted error.
     // The status LED first, so the boot green shows before the lines print.
@@ -138,6 +139,10 @@ async fn main(spawner: Spawner) {
     // The hardware facts the design builds on, before USB can interrupt
     #[cfg(debug_assertions)]
     led::sys_check::run(slices, wrap).await;
+
+    // USB starts after the check: the bus task takes the controller and
+    // enables its interrupt
+    spawner.spawn(unwrap!(usb::bus(p.USB, rest)));
 
     // The boot flash runs from power on, the clock's zero, not from here
     Timer::at(Instant::from_ticks(0) + status_led::BOOT_FLASH).await;
