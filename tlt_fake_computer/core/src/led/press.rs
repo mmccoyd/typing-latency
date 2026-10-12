@@ -34,6 +34,7 @@ impl Key {
     }
 
     /// Whether it lights the LED on the given background.
+    #[inline(always)]
     pub const fn lights_led_on(self, background: Background) -> bool {
         match (background, self) {
             (Background::Dark, Self::Hash) | (Background::Light, Self::Backspace) => true,

@@ -24,6 +24,7 @@ pub struct Micros32(u32);
 
 impl Micros32 {
     /// A time from the raw timer word.
+    #[inline(always)]
     pub const fn new(raw: u32) -> Self {
         Self(raw)
     }
@@ -35,6 +36,7 @@ impl Micros32 {
 
     /// This time plus a span, wrapping.
     #[must_use]
+    #[inline(always)]
     pub const fn plus(self, span: Span32) -> Self {
         Self(self.0.wrapping_add(span.0))
     }
@@ -57,6 +59,7 @@ impl Micros32 {
     /// # Panics
     ///
     /// When they're more than `Span32::MAX` apart either way.
+    #[inline(always)]
     pub const fn at_or_before(self, other: Self) -> bool {
         let ahead = other.0.wrapping_sub(self.0).cast_signed();
         assert!(
