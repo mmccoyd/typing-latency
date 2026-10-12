@@ -34,7 +34,7 @@ not to be a realistic computer.
 ## Hardware shape
 
 -   Raspberry Pi Pico 2 with headers or Pico 2 W with headers,
-    both RP2350 boards; the build is in `docs/03_build/pico_2.md`.
+    both RP2350 boards; the build is in `docs/03_build/building.md`.
     The firmware moved here from the Pimoroni Tiny 2040 on 2026-10-05,
     so a page that still says RP2040, GP7, or Cortex-M0+ predates the move.
     Alternatives in `dev_docs/microcontroller_board_options.md`.

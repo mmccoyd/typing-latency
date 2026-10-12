@@ -51,7 +51,7 @@ the timed path goes in.
         [Code layout](../10_internals/code_layout.md) exists,
         with `todo!()` where a body is due:
         -   `core`: the parameters, `Key`, `Keypress`, `UsbReport`,
-            `Micros32`, `Plan`, `Planner`, the new-press rule,
+            `Micros32`, `Plan`, `Planner`, `Span32`, the new-press rule,
             `Scribe` with its three calls, and the `pre_start` `Scanner`.
         -   `led`: `LedPath` taking the peripherals, `PwmSlices` owning
             both slices, `Wrap` owning both DMA channels, the `Arrival`
