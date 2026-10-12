@@ -3,7 +3,7 @@
 //! Defines:
 //!
 //! -   Hardware-independent logic behind each unit of the binary:
-//!     [`cdc`], [`led`]
+//!     [`cdc`], [`led`], [`usb`], [`status`]
 //! -   Types the binary units pass
 //! -   Time as the timer's 32-bit word sees it: [`time`]
 //! -   Build parameters: [`params`]
@@ -22,7 +22,9 @@
 pub mod cdc;
 pub mod led;
 pub mod params;
+pub mod status;
 pub mod time;
+pub mod usb;
 
 // The value types the units pass between them, at the root;
 // each unit's logic stays in its module, which names the unit.

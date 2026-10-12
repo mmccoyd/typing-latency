@@ -13,19 +13,22 @@
 //! and DMA carries the plan to the pin at the tick.
 //!
 //! Everything slower is an Embassy task on the thread-mode
-//! executor: [`led::scribe`] logs each press after its tick;
+//! executor: [`led::scribe`] logs each press after its tick,
+//! [`status_led::status_led`] writes the status LED when its color changes;
 //! the USB bus and the CDC forwarder follow in later phases.
 //! `USBCTRL_IRQ` alone runs at P0.
 //!
 //! `main` brings the board up in dependency order:
 //! clocks, priorities, the LED path started, the tasks,
 //! the `sys_boot` and `sys_config` lines,
-//! then the system check in a debug build.
+//! the system check in a debug build,
+//! then the end of the boot flash.
 //!
 //! Where things are:
 //!
 //! -   [`led`]: the HID to LED path, from report arrival to the pin and the
 //!     log.
+//! -   [`status_led`]: the status LED and the status it shows.
 //! -   [`tlt_fake_core`]: the logic with no hardware in it, tested on the
 //!     host, and the build [`params`].
 //!
@@ -44,13 +47,15 @@
 #![no_main]
 
 mod led;
+mod status_led;
 
 use defmt::{info, unwrap};
 use embassy_executor::Spawner;
 use embassy_rp::bind_interrupts;
 use embassy_rp::config::Config;
 use embassy_rp::interrupt::{self, InterruptExt, Priority};
-use embassy_rp::peripherals::USB;
+use embassy_rp::peripherals::{DMA_CH2, PIO0, USB};
+use embassy_time::{Instant, Timer};
 use tlt_fake_core::params;
 use {defmt_rtt as _, panic_probe as _};
 
@@ -65,9 +70,13 @@ const UART_BAUD_RATE: u32 = 115_200;
 
 // Arrival runs first on the USB interrupt, then the driver's handler.
 // Irqs itself is handed to the driver in the host-enumeration phase.
+// The PIO and DMA handlers are the status LED driver's; Wrap's channels
+// raise no interrupt.
 bind_interrupts!(
     struct Irqs {
         USBCTRL_IRQ => led::Arrival, embassy_rp::usb::host::InterruptHandler<USB>;
+        PIO0_IRQ_0 => embassy_rp::pio::InterruptHandler<PIO0>;
+        DMA_IRQ_0 => embassy_rp::dma::InterruptHandler<DMA_CH2>;
     }
 );
 
@@ -82,6 +91,7 @@ fn set_priorities() {
     interrupt::TIMER0_IRQ_0.set_priority(Priority::P1);
     interrupt::DMA_IRQ_0.set_priority(Priority::P1);
     interrupt::UART0_IRQ.set_priority(Priority::P1);
+    interrupt::PIO0_IRQ_0.set_priority(Priority::P1);
 }
 
 /// Init, set priorities, start the LED path, the tasks, the boot lines, and
@@ -111,7 +121,9 @@ async fn main(spawner: Spawner) {
     };
     let (slices, wrap, _rest) = led_path.start();
 
-    // The task function hands back the token, or a pool-exhausted error
+    // Each task function hands back its token, or a pool-exhausted error.
+    // The status LED first, so the boot green shows before the lines print.
+    spawner.spawn(unwrap!(status_led::status_led(p.PIO0, p.PIN_16, p.DMA_CH2)));
     spawner.spawn(unwrap!(led::scribe()));
 
     info!("event=sys_boot version={}", env!("CARGO_PKG_VERSION"));
@@ -126,4 +138,8 @@ async fn main(spawner: Spawner) {
     // The hardware facts the design builds on, before USB can interrupt
     #[cfg(debug_assertions)]
     led::sys_check::run(slices, wrap).await;
+
+    // The boot flash runs from power on, the clock's zero, not from here
+    Timer::at(Instant::from_ticks(0) + status_led::BOOT_FLASH).await;
+    status_led::STATUS.boot_flash_done();
 }

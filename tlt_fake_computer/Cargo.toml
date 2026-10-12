@@ -89,6 +89,8 @@ tlt-fake-core = { path = "core" }
 
 # PWM clock divider type, FixedU16<U4>, for the slice `Config`
 fixed = "1.23.1"
+# RGB8, the color type embassy-rp's WS2812 driver takes, for the status LED
+smart-leds-trait = "0.3.2"
 # Tentative: 'static resources handed to spawned tasks
 static_cell = "2.1"
 
