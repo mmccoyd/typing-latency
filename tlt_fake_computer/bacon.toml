@@ -27,6 +27,12 @@ need_stdout = false
 command = ["cargo", "clippy", "--workspace"]
 need_stdout = false
 
+# The release build, where an `expect` under
+# `cfg_attr(not(debug_assertions), …)` is what can warn.
+[jobs.clippy-release]
+command = ["cargo", "clippy", "--workspace", "--release"]
+need_stdout = false
+
 # The core crate's unit tests, on the host target.
 [jobs.test]
 command = ["cargo", "test-host"]
@@ -42,4 +48,5 @@ need_stdout = false
 # opens the browser once, and goes back to the previous job.
 [keybindings]
 c = "job:clippy"
+alt-c = "job:clippy-release"
 d = "job:doc"
