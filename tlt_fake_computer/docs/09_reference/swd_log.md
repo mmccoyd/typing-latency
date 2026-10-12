@@ -29,6 +29,9 @@ From HID:
     `event=press key=hash arrival_us=339019 frame=339 tick_us=350000 latency_us=10981`.<br>
     With hardware setting the LED pin,
     the created latency, `latency_us`, is `tick_us - arrival_us`.
+    A detach between a press's write and its tick resets the LED to
+    `BLANK` instead, and the line still prints as planned, since the
+    [System reference](system.md) lets a detach drop pending updates.
 -   `replaced_press`:
     what the press was, its arrival time, and the tick:<br>
     `event=replaced_press key=hash arrival_us=337000 tick_us=350000`.<br>

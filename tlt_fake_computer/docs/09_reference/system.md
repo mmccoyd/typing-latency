@@ -9,9 +9,9 @@ and shows some status updates on an RGB LED.
 1.  Sets the LED to `BLANK`.
 1.  Flashes the status LED green for half a second, without blocking,
     as a booting indicator.
+1.  Logs the `sys_boot` and `sys_config` messages.
 1.  In debug: runs the LED path's system check and logs its
     `sys_check` lines.
-1.  Logs the `sys_boot` and `sys_config` messages.
 1.  Starts the USB host and waits for attach.
 
 ## Outputs

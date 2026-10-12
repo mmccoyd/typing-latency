@@ -334,17 +334,17 @@ Running:
 
 ## Testable core
 
-The decision in step 6 is a pure function.
-Its arguments are:
+Steps 5 to 7 are pure functions in `core`, each host-tested:
 
--   the report,
--   the prior level,
--   the arrival stamp,
--   the wrap stamp,
--   the counter values before and after,
--   and the two build parameters.
+-   `UsbReport::key`, from eight bytes to the key the fake acts on, or none;
+    an `ErrorRollOver` report decodes as none.
+-   `PriorKey::new_press`, the new-press rule: a held key is one press,
+    a release between makes a second, a switched key is new.
+-   `Planner::plan`, from the arrival and the Current interval's start
+    to Next, After, or Late: the three plans, both boundaries, the
+    delay of a whole interval, and the timer rollover.
+-   `wrapped_between`, whether a wrap landed between two counter reads,
+    from a settled first read.
 
-So the native harness covers the tick math, the hold case,
-the late case, and the wrap-during-handler case.
-
-The spin at 0 stays on the device; the function never sees a 0.
+The spin at 0, the stamp and counter reads, and the redo loop stay on
+the device in `Arrival::plan_and_write`; the functions never see a 0.
