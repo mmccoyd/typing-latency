@@ -74,12 +74,15 @@ left to defaults, generated Rust comes out as C with Rust syntax,
 and `RUST.md` is the correction.
 
 Before presenting Rust, run these,
-since the edit hook runs only `rustfmt` on the one file
-and the rustdoc lints run only under `cargo doc`:
+since the edit hook runs only `rustfmt` on the one file,
+the `rustdoc` lints run only under `cargo doc`,
+and an `expect` under `cfg_attr(not(debug_assertions), …)` can only
+warn in a release build:
 
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace
+cargo clippy --workspace --release
 cargo test-host
 cargo clippy-host
 cargo doc --workspace --no-deps --document-private-items

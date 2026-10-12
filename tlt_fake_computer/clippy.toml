@@ -10,3 +10,18 @@ too-many-arguments-threshold = 3
 # `Add` checks the sum, so the operator says it where a method would read
 # as the wrapping concern the types exist to remove.
 arithmetic-side-effects-allowed-binary = [["embassy_time::Instant", "embassy_time::Duration"]]
+
+# `large_stack_frames` defaults to 512 000 bytes, more than the RP2350's RAM,
+# so it could never fire. The largest frame is the bus task's device work,
+# an async fn whose number is its future, at 15.4 KB; a jump past this is
+# worth a look. A task's future lives in its static pool, not on the stack.
+stack-size-threshold = 16384
+
+# `large_stack_arrays` defaults to 16 KiB; the configuration descriptor
+# buffer, the largest array here, is 512 bytes
+array-size-threshold = 1024
+
+# Nothing here is published, so core's `pub` items get the lints the
+# binary's `pub(crate)` ones do: `unused_self`, `wrong_self_convention`,
+# `needless_pass_by_ref_mut`, and the rest that spare an exported API
+avoid-breaking-exported-api = false

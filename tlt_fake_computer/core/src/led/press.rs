@@ -106,6 +106,7 @@ impl UsbReport {
 /// Only the handler touches it, in one swap per report, so it lives in a
 /// static local to `Arrival::on_report`. A `Key` or none, as one byte; the
 /// byte never leaves the cell.
+#[derive(Debug)]
 pub struct PriorKey(AtomicU8);
 
 impl PriorKey {

@@ -48,6 +48,15 @@
 
 #![no_std]
 #![no_main]
+// The cycle counter and the critical section are the system check's,
+// a debug build's; a release build has no user for either crate
+#![cfg_attr(
+    not(debug_assertions),
+    expect(
+        unused_crate_dependencies,
+        reason = "cortex_m and critical_section serve the system check, a debug build's"
+    )
+)]
 
 mod led;
 mod status_led;
@@ -57,7 +66,7 @@ use defmt::{info, unwrap};
 use embassy_executor::Spawner;
 use embassy_rp::bind_interrupts;
 use embassy_rp::config::Config;
-use embassy_rp::interrupt::{self, InterruptExt, Priority};
+use embassy_rp::interrupt::{self, InterruptExt as _, Priority};
 use embassy_rp::peripherals::{DMA_CH2, PIO0, USB};
 use embassy_time::{Instant, Timer};
 use tlt_fake_core::params;

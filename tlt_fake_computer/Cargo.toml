@@ -133,6 +133,13 @@ unused_qualifications = "warn"
 single_use_lifetimes = "warn"
 let_underscore_drop = "warn"
 variant_size_differences = "warn"
+# a dependency listed and no longer used
+unused_crate_dependencies = "warn"
+# every core type is host-tested, so each needs `Debug` for `assert_eq!`;
+# the binary exports nothing, so the lint is silent there
+missing_debug_implementations = "warn"
+# elided lifetimes in paths and the rest of the 2018 idioms, as a group
+rust_2018_idioms = { level = "warn", priority = -1 }
 
 
 # Past pedantic, the singles are grouped by what they protect.
@@ -194,6 +201,8 @@ rest_pat_in_fully_bound_structs = "warn"
 partial_pub_fields = "warn"
 # an enum match names every variant: if the enum already says it, carry it
 wildcard_enum_match_arm = "warn"
+# a field is private or `pub`; a `pub(super)` field is a method not yet written
+field_scoped_visibility_modifiers = "warn"
 
 # Style and hygiene:
 equatable_if_let = "warn" # nursery
@@ -207,6 +216,14 @@ tests_outside_test_module = "warn"
 use_self = "warn" # nursery
 # a function that could be `const`, so it can feed a `const` item
 missing_const_for_fn = "warn" # nursery
+# a trait imported only for its methods is `use Trait as _`
+unused_trait_names = "warn"
+# the layout is `name.rs` beside `name/`, never `mod.rs`
+mod_module_files = "warn"
+# a `loop` with no exit is in a function that says `-> !`
+infinite_loop = "warn"
+# a stub is `todo!("what, which phase")`, never `unimplemented!`
+unimplemented = "warn"
 
 # Docs:
 # one doc comment per item, private ones included

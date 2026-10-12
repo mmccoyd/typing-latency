@@ -20,11 +20,11 @@
 // SPDX-License-Identifier: MIT
 
 use embassy_rp::Peri;
-use embassy_rp::gpio::Pin;
+use embassy_rp::gpio::Pin as _;
 use embassy_rp::pac;
 use embassy_rp::pac::dma::vals::TreqSel;
 use embassy_rp::peripherals::{PIN_15, PWM_SLICE4, PWM_SLICE7};
-use embassy_rp::pwm::{Config, Pwm, PwmBatch, Slice};
+use embassy_rp::pwm::{Config, Pwm, PwmBatch, Slice as _};
 use fixed::FixedU16;
 use fixed::types::extra::U4;
 use tlt_fake_core::{Key, Plan, Span32, params};
