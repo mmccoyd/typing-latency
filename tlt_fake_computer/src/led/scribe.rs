@@ -38,7 +38,7 @@ use super::wrap::WRAP_STAMP;
 /// Receives and drops until phase 4, then its body becomes `log_presses`,
 /// and it takes the `&'static PwmSlices` that needs.
 #[embassy_executor::task]
-pub(crate) async fn scribe() {
+pub(crate) async fn scribe() -> ! {
     loop {
         let _keypress = KEYPRESSES.receive().await;
     }

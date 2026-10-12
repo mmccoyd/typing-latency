@@ -141,7 +141,7 @@ pub(crate) async fn status_led(
     pio: Peri<'static, PIO0>,
     pin: Peri<'static, PIN_16>,
     dma: Peri<'static, DMA_CH2>,
-) {
+) -> ! {
     let mut led = StatusLed::new(pio, pin, dma);
     // The pixel is dark at power on, so the first color always writes
     let mut shown = Color::Off;

@@ -126,6 +126,7 @@ impl Scribe {
     /// It returns a `Line` for the late press.
     /// Calling `next_tick()` would immediately signal that
     /// more `Line`s remained for `tick_passed` to retrieve.
+    #[must_use = "a dropped `Line` is a press missing from the log"]
     #[expect(clippy::needless_pass_by_ref_mut, reason = "the body lands in phase 4")]
     pub fn observe(&mut self, _keypress: Keypress) -> Option<Line> {
         todo!("replaced_press and late_press, phase 4")
@@ -145,6 +146,7 @@ impl Scribe {
     /// so `observe` has to see it first.
     ///
     /// Returns the press's `Press` line, or `None` if no press was waiting.
+    #[must_use = "a dropped `Line` is a press missing from the log"]
     #[expect(clippy::needless_pass_by_ref_mut, reason = "the body lands in phase 4")]
     pub fn tick_passed(&mut self) -> Option<Line> {
         todo!("press, phase 4")

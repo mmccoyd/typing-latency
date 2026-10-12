@@ -57,6 +57,7 @@ impl Scanner {
     }
 
     /// Feeds one byte of the stream.
+    #[must_use = "a dropped `Found` is a `pre_start` left unstamped"]
     #[expect(clippy::needless_pass_by_ref_mut, reason = "the body lands in phase 3")]
     pub fn feed(&mut self, _byte: u8) -> Found {
         todo!("pre_start scan, phase 3")
@@ -65,6 +66,7 @@ impl Scanner {
     /// Ends the stream, at a detach: back to a fresh scanner.
     ///
     /// Returns `Malformed` if a `pre_start` was open, the cut-off case.
+    #[must_use = "a dropped `Found` is a cut-off `pre_start` left unlogged"]
     #[expect(clippy::needless_pass_by_ref_mut, reason = "the body lands in phase 3")]
     pub fn end_of_stream(&mut self) -> Found {
         todo!("cut-off pre_start and reset, phase 3")

@@ -39,9 +39,8 @@ const FLIP_SPIN_PASSES: u32 = 4_000_000;
 /// What the checks are run against: the running slices and the cycle
 /// counter as the check found it.
 pub(super) struct Rig<'a> {
-    /// The running slices; the checks read them directly for what no
-    /// method here wraps.
-    pub(super) slices: &'a PwmSlices,
+    /// The running slices.
+    slices: &'a PwmSlices,
     /// The M33's cycle counter, started by `new`.
     cycles: CycleCounter,
 }
@@ -74,6 +73,11 @@ impl<'a> Rig<'a> {
             slices,
             cycles: CycleCounter::start(),
         }
+    }
+
+    /// The running slices, for the checks' reads that no method here wraps.
+    pub(super) const fn slices(&self) -> &'a PwmSlices {
+        self.slices
     }
 
     /// Makes a synthetic press at a counter phase, planned as Arrival would.
@@ -170,13 +174,19 @@ impl CycleCounter {
     ///
     /// Trace is off after a power-on reset with no debugger attached, and the
     /// counter may ignore its enable without it, so both are set here.
+    ///
+    /// # Panics
+    ///
+    /// When something took the core peripherals before the check.
     fn start() -> Self {
         if !DWT::has_cycle_counter() {
             return Self::Absent;
         }
         // Embassy leaves the core peripherals untaken on the RP2350
-        let mut core = cortex_m::Peripherals::take()
-            .expect("the core peripherals are free until the check takes them");
+        let mut core = defmt::unwrap!(
+            cortex_m::Peripherals::take(),
+            "the core peripherals are free until the check takes them"
+        );
         core.DCB.enable_trace();
         core.DWT.enable_cycle_counter();
         Self::Running

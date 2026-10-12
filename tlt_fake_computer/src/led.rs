@@ -92,6 +92,30 @@ pub(crate) struct LedPath {
     pub stamp_ch: Peri<'static, DMA_CH1>,
 }
 
+/// The started LED path's handles: what `LedPath::start` hands back.
+///
+/// The slices and Wrap are parked for the program; the references are
+/// what reaches them.
+pub(crate) struct LedHandles {
+    /// The running slices: the system check's, and Scribe's from phase 4.
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(
+            dead_code,
+            reason = "the system check, a debug build's, reads it until Scribe takes it in phase 4"
+        )
+    )]
+    pub slices: &'static PwmSlices,
+    /// Wrap, armed: the system check's proof the channels run.
+    #[cfg_attr(
+        not(debug_assertions),
+        expect(dead_code, reason = "the system check, a debug build's, is its reader")
+    )]
+    pub wrap: &'static Wrap,
+    /// The rest handle, for the host bus task's detach write.
+    pub rest: LedRest,
+}
+
 impl LedPath {
     /// Starts the LED path: the slices, Wrap on their wraps, the first wrap.
     ///
@@ -100,13 +124,17 @@ impl LedPath {
     /// the references go to the system check and Scribe; the rest handle goes
     /// to the host bus task for its detach write.
     /// Can run only once, since the peripherals are move-only tokens.
-    pub(crate) fn start(self) -> (&'static PwmSlices, &'static Wrap, LedRest) {
+    pub(crate) fn start(self) -> LedHandles {
         let slices = PwmSlices::new(self.led_slice, self.stamp_slice, self.led_pin);
         let wrap = Wrap::new(self.plan_ch, self.stamp_ch, &slices);
         // The stamp is zero until the first wrap, at most one interval away
         wrap.wait_first_wrap();
         let rest = LedRest::new(&slices);
 
-        (SLICES.init(slices), WRAP.init(wrap), rest)
+        LedHandles {
+            slices: SLICES.init(slices),
+            wrap: WRAP.init(wrap),
+            rest,
+        }
     }
 }

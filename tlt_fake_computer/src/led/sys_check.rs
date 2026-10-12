@@ -92,22 +92,21 @@ pub(crate) async fn run(slices: &PwmSlices, _wrap: &Wrap) {
     // Checks 1 to 4, each relying on the one before
     let wrap_step_us = wrap_step(&rig).await.us();
     let offset_us = tick_offset().us();
-    let (first, copy_cycles) = copy_lands(&rig).await;
-    let (second, tick_at, copy_flip_at, write_flip_at) = write_lands_at_wrap(&rig).await;
+    let (_first, copy_cycles) = copy_lands(&rig).await;
+    let landing = write_lands_at_wrap(&rig).await;
 
-    // Check 5, `scribe_seam::check(first, second)`, runs once `Scribe` has
-    // bodies, phase 4
-    let _ = (first, second);
+    // Check 5, `scribe_seam::check(first, landing.press)`, runs once
+    // `Scribe` has bodies, phase 4
 
     // Check 6: Scribe's lines for the second press land before the results
-    Timer::at(tick_at + clock::duration(SCRIBE_SETTLE)).await;
+    Timer::at(landing.tick_at + clock::duration(SCRIBE_SETTLE)).await;
 
     let results = SysCheck {
         wrap_step_us,
         offset_us,
         copy_cycles,
-        copy_flip_at,
-        write_flip_at,
+        copy_flip_at: landing.copy_flip_at,
+        write_flip_at: landing.write_flip_at,
     };
     info!("event=sys_check {}", results);
     let end_state = PathState::read(&rig).await;

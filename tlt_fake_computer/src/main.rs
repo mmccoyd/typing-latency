@@ -129,7 +129,7 @@ async fn main(spawner: Spawner) {
         plan_ch: p.DMA_CH0,
         stamp_ch: p.DMA_CH1,
     };
-    let (slices, wrap, rest) = led_path.start();
+    let led_handles = led_path.start();
 
     // Each task function hands back its token, or a pool-exhausted error.
     // The status LED first, so the boot green shows before the lines print.
@@ -147,11 +147,11 @@ async fn main(spawner: Spawner) {
 
     // The hardware facts the design builds on, before USB can interrupt
     #[cfg(debug_assertions)]
-    led::sys_check::run(slices, wrap).await;
+    led::sys_check::run(led_handles.slices, led_handles.wrap).await;
 
     // USB starts after the check: the bus task takes the controller and
     // enables its interrupt
-    spawner.spawn(unwrap!(usb::bus(p.USB, rest)));
+    spawner.spawn(unwrap!(usb::bus(p.USB, led_handles.rest)));
 
     // The boot flash runs from power on, the clock's zero, not from here
     Timer::at(Instant::from_ticks(0) + status_led::BOOT_FLASH).await;

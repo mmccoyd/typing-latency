@@ -86,6 +86,7 @@ impl Link {
     /// // Detached again, never having reopened: nothing to lose
     /// assert_eq!(hid.observe(Outcome::Detached), None);
     /// ```
+    #[must_use = "a dropped name is an event missing from the log"]
     pub const fn observe(&mut self, outcome: Outcome) -> Option<&'static str> {
         // Loss is the one outcome whose log depends on the state; the rest log by table
         let (state, logged) = match outcome {
@@ -184,8 +185,8 @@ mod tests {
     #[test]
     fn a_reattach_restarts_from_waiting() {
         let mut hid = Link::new(Interface::Hid);
-        hid.observe(Outcome::TimedOut);
-        hid.observe(Outcome::Detached);
+        let _ = hid.observe(Outcome::TimedOut);
+        let _ = hid.observe(Outcome::Detached);
         assert_eq!(hid, Link::new(Interface::Hid));
     }
 }

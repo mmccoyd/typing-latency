@@ -51,7 +51,7 @@ static BUS_STATE: BusState = BusState::new();
 /// Takes the USB peripheral, binding `Irqs` to the driver, and the LED's
 /// rest handle for the detach write.
 #[embassy_executor::task]
-pub(crate) async fn bus(usb: Peri<'static, USB>, rest: LedRest) {
+pub(crate) async fn bus(usb: Peri<'static, USB>, rest: LedRest) -> ! {
     let driver = Driver::new(usb, crate::Irqs);
     let (mut controller, handle) = embassy_usb_host::bus(driver, &BUS_STATE);
     loop {
@@ -123,6 +123,10 @@ async fn serve(handle: &Handle, speed: Speed, attached_at: Instant) -> Infallibl
 ///
 /// A failure leaves no device, so both opens run out their deadlines; the
 /// spec's lifecycle has no enumeration branch.
+///
+/// # Panics
+///
+/// When the driver reports more configuration bytes than `config` holds.
 async fn enumerate<'a>(
     handle: &'a Handle,
     speed: Speed,
@@ -130,9 +134,8 @@ async fn enumerate<'a>(
 ) -> Option<Device<'a>> {
     match handle.enumerate(BusRoute::Direct(speed), config).await {
         Ok((info, len)) => {
-            let config = config
-                .get(..len)
-                .expect("the driver wrote len bytes into config");
+            let config =
+                defmt::unwrap!(config.get(..len), "the driver wrote len bytes into config");
             Some(Device {
                 info,
                 config,

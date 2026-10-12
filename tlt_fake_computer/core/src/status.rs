@@ -80,6 +80,7 @@ impl Status {
     /// assert_eq!(status.observe(Interface::Cdc, Outcome::Detached), None);
     /// assert_eq!(status.color(), Color::Off);
     /// ```
+    #[must_use = "a dropped name is an event missing from the log"]
     pub const fn observe(
         &mut self,
         interface: Interface,
@@ -119,20 +120,20 @@ mod tests {
     fn after_boot(hid: Outcome, cdc: Outcome) -> Status {
         let mut status = Status::new();
         status.boot_flash_done();
-        status.observe(Interface::Hid, hid);
-        status.observe(Interface::Cdc, cdc);
+        let _ = status.observe(Interface::Hid, hid);
+        let _ = status.observe(Interface::Cdc, cdc);
         status
     }
 
     #[test]
     fn red_outranks_blue_outranks_green() {
         let mut both_down = Status::new();
-        both_down.observe(Interface::Hid, Outcome::TimedOut);
-        both_down.observe(Interface::Cdc, Outcome::TimedOut);
+        let _ = both_down.observe(Interface::Hid, Outcome::TimedOut);
+        let _ = both_down.observe(Interface::Cdc, Outcome::TimedOut);
         assert_eq!(both_down.color(), Color::Red, "red over blue over green");
 
         let mut cdc_down = Status::new();
-        cdc_down.observe(Interface::Cdc, Outcome::ReadFailed);
+        let _ = cdc_down.observe(Interface::Cdc, Outcome::ReadFailed);
         assert_eq!(cdc_down.color(), Color::Blue, "blue over green");
 
         assert_eq!(Status::new().color(), Color::Green);
@@ -168,9 +169,9 @@ mod tests {
     #[test]
     fn a_detach_clears_the_colors() {
         let mut status = after_boot(Outcome::Stalled, Outcome::Stalled);
-        status.observe(Interface::Hid, Outcome::Detached);
+        let _ = status.observe(Interface::Hid, Outcome::Detached);
         assert_eq!(status.color(), Color::Blue);
-        status.observe(Interface::Cdc, Outcome::Detached);
+        let _ = status.observe(Interface::Cdc, Outcome::Detached);
         assert_eq!(status.color(), Color::Off);
     }
 }

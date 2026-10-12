@@ -38,7 +38,7 @@ impl PathState {
         Self {
             next,
             held: rig.register_key(),
-            pin_high: rig.slices.pin_is_high(),
+            pin_high: rig.slices().pin_is_high(),
             waiting: KEYPRESSES.len(),
         }
     }

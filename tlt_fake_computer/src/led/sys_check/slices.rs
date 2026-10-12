@@ -50,7 +50,7 @@ const WRAP_SAMPLES: u32 = 3;
 /// Returns the largest step seen, so a stuck stamp reads 0 and a lost pulse
 /// reads two intervals.
 pub(super) async fn wrap_step(rig: &Rig<'_>) -> Span32 {
-    slices_in_step(rig.slices);
+    slices_in_step(rig.slices());
     let mut prior = rig.after_next_wrap().await;
     let mut step = Span32::ZERO;
     for _ in 0..WRAP_SAMPLES {
@@ -68,15 +68,15 @@ pub(super) async fn wrap_step(rig: &Rig<'_>) -> Span32 {
 /// outer reads makes them incomparable, so the reads are taken again.
 fn slices_in_step(slices: &PwmSlices) {
     let (before, led, after) = loop {
-        let reads = critical_section::with(|_cs| {
+        let reads @ (first, _, last) = critical_section::with(|_cs| {
             (
                 slices.stamp_counter(),
                 slices.led_counter(),
                 slices.stamp_counter(),
             )
         });
-        // No wrap between the outer reads when the second isn't the smaller
-        if reads.2 >= reads.0 {
+        // No wrap between the outer reads when the last isn't the smaller
+        if last >= first {
             break reads;
         }
     };
@@ -122,9 +122,7 @@ pub(super) async fn copy_lands(rig: &Rig<'_>) -> (Keypress, Cycles) {
 /// The two flips are the pin's one-count lag in each direction.
 /// The backspace's expectation prints before its commit, and the press goes
 /// to Scribe at the commit, as Arrival's would.
-/// Returns the press and its tick as an `Instant`, for checks 5 and 6, then
-/// the counter at each flip.
-pub(super) async fn write_lands_at_wrap(rig: &Rig<'_>) -> (Keypress, Instant, u16, u16) {
+pub(super) async fn write_lands_at_wrap(rig: &Rig<'_>) -> WriteLanding {
     // The `#` reaches the pin at check 3's After tick, the next wrap, which
     // also puts this press's tick past it
     rig.until_phase(WRAP_APPROACH).await;
@@ -153,5 +151,29 @@ pub(super) async fn write_lands_at_wrap(rig: &Rig<'_>) -> (Keypress, Instant, u1
         "the Keypress channel is full before USB has started"
     );
     let write_flip_at = rig.counter_at_pin_flip();
-    (press, tick_at, copy_flip_at, write_flip_at)
+    WriteLanding {
+        press,
+        tick_at,
+        copy_flip_at,
+        write_flip_at,
+    }
+}
+
+/// What check 4 hands on: its backspace for checks 5 and 6, and the
+/// counter at each flip for the results line.
+pub(super) struct WriteLanding {
+    /// The backspace, planned for Next and sent to Scribe.
+    #[expect(
+        dead_code,
+        reason = "check 5 takes it once `Scribe` has bodies, phase 4"
+    )]
+    pub press: Keypress,
+    /// The backspace's tick, placed as an `Instant`, for check 6's wait.
+    pub tick_at: Instant,
+    /// The LED counter when check 3's `#`, carried by the copy, reached
+    /// the pin.
+    pub copy_flip_at: u16,
+    /// The LED counter when the backspace, written to the register,
+    /// reached the pin.
+    pub write_flip_at: u16,
 }

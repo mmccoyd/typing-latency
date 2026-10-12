@@ -120,6 +120,7 @@ impl PriorKey {
     ///
     /// A report with no key clears the memory, so a release or an
     /// `ErrorRollOver` makes the next press of the same key new.
+    #[must_use = "the key is already remembered, so a dropped press is lost"]
     #[inline(always)]
     pub fn new_press(&self, now: Option<Key>) -> Option<Key> {
         let prior = Self::decode(self.0.swap(Self::encode(now), Ordering::Relaxed));

@@ -18,6 +18,8 @@
 
 // no_std for the board, std under `cargo test-host`
 #![cfg_attr(not(test), no_std)]
+// Nothing in core touches hardware, so nothing needs `unsafe`
+#![forbid(unsafe_code)]
 
 pub mod cdc;
 pub mod led;
