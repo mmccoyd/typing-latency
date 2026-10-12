@@ -94,21 +94,33 @@ and every critical section any of them takes masks the handlers above.
     tens of cycles.<br>
     Log: one log frame per lifecycle event: attach, detach, and each
     interface's connect, refused, timeout, or loss.<br>
-    Enumerates, then opens HID with `HidHost`, setting the boot
-    protocol and the idle rate, and CDC with `CdcAcmHost`,
-    setting DTR once per enumeration.
+    Per attach, a `select` over the bus event and the device work,
+    since a detach doesn't end a pending read: in the pinned driver,
+    the detach interrupt wakes no transfer, an interrupt read returns
+    only on a packet, and a bulk read has no timeout.<br>
+    The device work, in order:<br>
+    Enumerates.<br>
+    Opens HID with `HidHost`, setting the boot protocol and the idle
+    rate; `HidHost::set_idle` folds a STALL into success, so the
+    refused branch is the boot-protocol request's alone.<br>
+    Opens CDC with `CdcAcmHost`, setting DTR once per
+    enumeration.<br>
     Each open runs under its connect timeout as a deadline from the
-    attach, so the spec's lifecycle timers are the opens' deadlines.
+    attach, so the spec's lifecycle timers are the opens' deadlines,
+    and the `select` dropping an open still waiting is the spec's
+    "stops the timer."
+    What the lifecycle lists no outcome for, a failed enumeration, a
+    missing interface, or a request with no answer, is left to its
+    deadline, which reports the timeout.<br>
     Each outcome goes to the status, whose `Link` per interface
-    holds whether it opened, so loss is logged only if it had.
-    Runs as a `select` over the bus event and the device work,
-    since a detach doesn't end a pending read at once: the detach
-    interrupt wakes no transfer, so a read runs on to its timeout.
-    The `select` also drops an open still waiting, which is the
-    spec's "stops the timer."
-    On detach, drops the handlers, frees the address,
-    writes `BLANK` to the LED path, reports the detach to both
-    links, and loops.
+    holds whether it opened, so loss is logged only if it had.<br>
+    Keeps the HID interrupt endpoint polled: each read re-arms it,
+    and a report left unread would hold the next.
+    The report's bytes are [Arrival]{.hid}'s, read from the buffer in
+    the handler; the task drops its copy.<br>
+    On detach: drops the handlers and the device, which frees the
+    address; writes `BLANK` to the LED path; reports the detach to
+    both links; loops.
 * - Status LED task
   - The status color changing
   - CrS: One per color read, tens of cycles.<br>

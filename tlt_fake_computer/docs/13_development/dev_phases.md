@@ -3,7 +3,7 @@
 The order the Rust fake lands in, from docs-only to a working device,
 with each phase ending in something measured.
 `../10_internals/rust_pwm_plan.md` is the design the phases build.
-Status: phases 0 and 1 are done, as of 2026-10-11; the later phases
+Status: phases 0 to 2 are done, as of 2026-10-12; the later phases
 are the plan.
 
 ## Early checks
@@ -14,11 +14,15 @@ since a failure changes the plan.
 -   Detach and reattach.
     The tester's `Setup()` reattaches to add HID only if CDC has
     already mounted, so a cold tester boot is expected to present as
-    one enumeration, not two; that's unmeasured, and phase 2 counts it.
+    one enumeration, not two.
     A reflash or reset of the tester mid-session detaches and
     reattaches regardless.
     The host stack has to survive that and reopen both interfaces,
     with the LED back at `BLANK`.
+    Measured 2026-10-12: one enumeration in each case, the tester
+    plugged into a running fake, reset while attached, or present at
+    the fake's boot, and a reset's detach reopens both interfaces
+    half a second later.
 -   DTR on the CDC interface.
     Settled by reading: the tester's CDC `write()` loops on the DTR
     state, so the fake sends `SET_CONTROL_LINE_STATE` with DTR set
@@ -120,6 +124,13 @@ the timed path goes in.
         interface's `Link`, host-tested against the spec's lifecycle
         and priority lists.
         The status LED and the boot flash run on the board.
+    -   Done 2026-10-12, in `test(fake): USB host: attach, open HID
+        and CDC`, run on the board first: the enumeration counts
+        above, both interfaces open within 6 ms of the attach, and a
+        detach logs both losses.
+        The red and blue states are unprovoked, since the tester
+        accepts both requests; whether `board_boot` can be expected
+        waits on phase 3's stream.
 3.  **CDC to UART, with DTR.**
     -   Forward packets.
     -   Parse `pre_start` and stamp it.

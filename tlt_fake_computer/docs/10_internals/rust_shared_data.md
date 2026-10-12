@@ -135,10 +135,13 @@ Each row uses one of four:
 * - HID IN endpoint buffer
   - The USB controller
   - [Arrival]{.hid}.<br>
-    Class handler
+    Host bus task, through the class driver's read
   - Hardware, DPRAM
   - The eight-byte report.
-    Valid once `BUFF_STATUS` is set, not while bytes are landing.
+    Valid once `BUFF_STATUS` is set, not while bytes are landing,
+    and until the bus task's read re-arms the endpoint, which it does
+    only after the driver's handler has run, so [Arrival]{.hid}
+    always reads first.
 * - USB frame number
   - The USB controller
   - [Arrival]{.hid}.<br>

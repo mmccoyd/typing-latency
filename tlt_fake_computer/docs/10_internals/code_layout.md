@@ -5,8 +5,7 @@ Where each [unit](rust_units.md) and each piece of
 the file tree, then a map from unit to module and from data item to
 its path and type.<br>
 Status: matches the declared code, bodies pending;
-`core/src/status.rs`, `core/src/usb.rs`, `status_led.rs`, and `usb/`
-arrive with phase 2, `forwarder.rs` with phase 3.
+`forwarder.rs` arrives with phase 3.
 
 Three rules shape it:
 
@@ -96,13 +95,18 @@ Embassy or a register.
     -   `status_led.rs`: `STATUS`, the one `Status`, which `main` and
         the bus task change, and the `status_led` task, which owns the
         NeoPixel and writes it when the color changes.
+    -   `usb.rs`: the host's crate-facing face: the module tree, the
+        bus handle's type, `Device`, the enumerated tester holding its
+        address until the detach drops it, and the wait that leaves an
+        open to its deadline.
     -   `usb/`
         -   `bus.rs`: the `bus` task, a `select` over the bus event and
             the device work, with each open under its connect timeout
             as a deadline from the attach and each outcome reported to
-            `STATUS`.
+            `STATUS`; the `usb_attach` and `usb_detach` lines.
         -   `hid.rs`: opening the HID interface with `HidHost`, setting
-            the boot protocol and the idle rate.
+            the boot protocol and the idle rate, and `poll`, which keeps
+            its interrupt endpoint read and so re-armed.
         -   `cdc.rs`: opening the CDC interface with `CdcAcmHost` and
             setting DTR.
     -   `forwarder.rs`: the `forwarder` task, CDC to UART by DMA.
@@ -140,7 +144,8 @@ Embassy or a register.
 * - Host bus task
   - `usb::bus`
   - `async fn bus`, calling `usb::hid::open` and `usb::cdc::open`
-    under their deadlines and reporting each `Outcome` to `STATUS`.
+    under their deadlines, reporting each `Outcome` to `STATUS`, then
+    `usb::hid::poll` until the detach.
 * - Status LED task
   - `status_led`
   - `async fn status_led`, awaiting `STATUS`'s color and writing it.
@@ -257,5 +262,6 @@ Embassy or a register.
     after the slices are running.
 * - HID interrupt slot
   - `led::arrival`
-  - `Arrival::HID_INT_EP`, an associated const, 1.
+  - `Arrival::HID_INT_EP`, an associated const, 1: the one interrupt
+    pipe the fake opens, allocated in `usb::hid::open`.
 ```
