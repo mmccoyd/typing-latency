@@ -5,11 +5,10 @@
 
 namespace typing_latency_tester {
 
-RefreshDelay::RefreshDelay(Board& board, float refresh_hz, size_t passes,
-                           size_t sub_intervals)
+RefreshDelay::RefreshDelay(Board& board, double refresh_interval_us,
+                           size_t passes, size_t sub_intervals)
     : board_(board),
-      refresh_hz_(refresh_hz),
-      refresh_width_us_(1'000'000.0 / refresh_hz),
+      refresh_width_us_(refresh_interval_us),
       sub_interval_width_us_(refresh_width_us_ / sub_intervals),
       offset_width_us_(sub_interval_width_us_ / passes) {}
 
@@ -22,8 +21,7 @@ impl::Microseconds RefreshDelay::OffsetOf(impl::Microseconds time) const {
 double RefreshDelay::OffsetOfDouble(impl::Microseconds time) const {
   // Going through double math to avoid drift from an integer elapsed_width.
   const impl::Microseconds elapsed = time - start_time_;
-  const double elapsed_seconds = elapsed.count() / 1'000'000.0;
-  const double elapsed_intervals = elapsed_seconds * refresh_hz_;
+  const double elapsed_intervals = elapsed.count() / refresh_width_us_;
   const double elapsed_partial =
       elapsed_intervals - static_cast<uint32_t>(elapsed_intervals);
   return elapsed_partial * refresh_width_us_;

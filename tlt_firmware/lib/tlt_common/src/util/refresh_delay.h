@@ -58,12 +58,12 @@ namespace typing_latency_tester {
 /// With floating point
 ///
 ///     elapsed = new_time - start
-///     elapsed_intervals = (elapsed / 1,000,000.0) * Hz
+///     elapsed_intervals = elapsed / refresh_width_us
 ///     interval_fraction = elapsed_intervals - int(elapsed_intervals)
 ///     current_within = floor(interval_fraction * refresh_width_us)
 ///
-/// But using the modular version will drift if our Hz doesn't
-/// evenly divide a second into micro seconds,
+/// But using the modular version will drift if the refresh interval
+/// isn't a whole number of microseconds,
 /// as that small error will add up as the elapsed time gets large
 ///
 /// ## Target time within interval
@@ -120,7 +120,7 @@ namespace typing_latency_tester {
 class RefreshDelay {
  public:
   /// Save board and init sub interval widths.
-  RefreshDelay(Board& board, float refresh_hz, size_t passes,
+  RefreshDelay(Board& board, double refresh_interval_us, size_t passes,
                size_t sub_intervals);
 
   /// Sets the assumed monitor refresh interval start time.
@@ -149,8 +149,6 @@ class RefreshDelay {
   /// Board for time and delay
   Board& board_;
 
-  /// Refresh Hz
-  const double refresh_hz_;
   /// Refresh interval width, assumed
   const double refresh_width_us_;
   /// Refresh sub interval width

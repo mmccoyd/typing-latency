@@ -55,7 +55,7 @@ void SendPreStartMsg(Board& board, TltPrint& cdc) {
   SendFooter(board, cdc);
 }
 
-void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
+void SendStartMsg(Board& board, TltPrint& cdc, double refresh_interval_us,
                   const Pattern& pattern, const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
@@ -89,8 +89,9 @@ void SendStartMsg(Board& board, TltPrint& cdc, float refresh_hz,
   cdc.print(kFirmwareVersion);
   cdc.println(R"(",)");
 
+  // Hz is the user's term; the run itself works in the interval.
   cdc.print(R"(    "monitor_assumed_refresh_hz": )");
-  cdc.print(refresh_hz);
+  cdc.print(static_cast<float>(1'000'000.0 / refresh_interval_us));
   cdc.println(",");
 
   SendFooter(board, cdc);

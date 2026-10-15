@@ -13,7 +13,7 @@ using typing_latency_tester::RefreshDelay;
 TEST(Delay, CompilesAndRuns) {
   // Just ensure it compiles and runs. No test of actual delay.
   BoardFake board = BoardFake(5);
-  RefreshDelay delay = RefreshDelay(board, 60, 4, 10);
+  RefreshDelay delay = RefreshDelay(board, 1'000'000.0 / 60, 4, 10);
   delay.SetStart();
   std::ignore = delay.GetStartTime();
   std::ignore = delay.DelayUntil(0, 0);

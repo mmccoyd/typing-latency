@@ -43,7 +43,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   SendPreStartMsg(board_, cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, refresh_hz_, pattern_);
+  baseline_ = Baseline(board_, cdc, refresh_interval_us_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -70,7 +70,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // Helper to sync within monitor refresh interval
   auto refresh_delay =
-      RefreshDelay(board_, refresh_hz_, kPasses, kSubIntervals);
+      RefreshDelay(board_, refresh_interval_us_, kPasses, kSubIntervals);
 
   // Decorrelate the press schedule from the recent USB ack
   // that the run's timing is otherwise anchored to,

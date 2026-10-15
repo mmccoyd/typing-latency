@@ -25,10 +25,10 @@ class Sampler {
  public:
   /// Save arguments
   explicit Sampler(Board& board,
-                   float refresh_hz,        /// Monitor refresh rate to sync to
-                   const Pattern& pattern)  /// AB pattern to test with
+                   double refresh_interval_us,  /// Monitor refresh to sync to
+                   const Pattern& pattern)      /// AB pattern to test with
       : board_(board),
-        refresh_hz_(refresh_hz),
+        refresh_interval_us_(refresh_interval_us),
         pattern_(pattern),
         baseline_() {}
 
@@ -55,7 +55,8 @@ class Sampler {
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
 
   Board& board_;
-  const float refresh_hz_;
+  /// Monitor refresh interval the run schedules its presses against.
+  const double refresh_interval_us_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;

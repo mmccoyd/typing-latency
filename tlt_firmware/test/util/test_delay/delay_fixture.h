@@ -28,23 +28,25 @@ inline constexpr std::size_t kDelayFixtureSubIntervals = 10;
 class Delay100HzFixture : public ::testing::Test {
  protected:
   // Captured as members so tests can read them by name in messages
-  const float in_monitor_refresh_hz = 100;
+  const double in_refresh_interval_us = 1'000'000.0 / 100;
   const std::size_t in_passes = kDelayFixturePasses;
   const std::size_t in_sub_intervals = kDelayFixtureSubIntervals;
 
   BoardFake board{5};
-  RefreshDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
+  RefreshDelay delay{board, in_refresh_interval_us, in_passes,
+                     in_sub_intervals};
 };
 
 /// 60 Hz: 16,666.67 us interval, 1,666.67 us sub interval, 416.67 us pass.
 class Delay60HzFixture : public ::testing::Test {
  protected:
-  const float in_monitor_refresh_hz = 60;
+  const double in_refresh_interval_us = 1'000'000.0 / 60;
   const std::size_t in_passes = kDelayFixturePasses;
   const std::size_t in_sub_intervals = kDelayFixtureSubIntervals;
 
   BoardFake board{5};
-  RefreshDelay delay{board, in_monitor_refresh_hz, in_passes, in_sub_intervals};
+  RefreshDelay delay{board, in_refresh_interval_us, in_passes,
+                     in_sub_intervals};
 };
 
 }  // namespace typing_latency_tester

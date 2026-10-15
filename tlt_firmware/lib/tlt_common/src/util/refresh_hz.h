@@ -19,8 +19,14 @@ class RefreshHz {
   /// Select the next refresh Hz, wrapping back to the first.
   void Next() { hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size(); }
 
-  /// Return the current refresh Hz
-  [[nodiscard]] float Current() const { return kMonitorHzOptions[hz_index_]; }
+  /// Return the current refresh Hz, for display.
+  [[nodiscard]] double Current() const { return kMonitorHzOptions[hz_index_]; }
+
+  /// Return the current refresh interval in microseconds.
+  ///
+  /// The one place the user's Hz choice becomes the interval the
+  /// timing code works in.
+  [[nodiscard]] double IntervalUs() const { return 1'000'000.0 / Current(); }
 
  private:
   // Index of current Hz in kMonitorHzOptions

@@ -107,11 +107,11 @@ void Setup() {
 }
 
 void ButtonMainPressed() {
-  // Get pattern and hz; sample on board; type and send reports to board and cdc
+  // Get pattern and refresh interval; sample on board; type and send reports
   Log.traceln("--Button main: start --");
 
   const Pattern& pattern = pattern_list.Current();
-  Sampler sampler = Sampler(board, refresh_hz.Current(), pattern);
+  Sampler sampler = Sampler(board, refresh_hz.IntervalUs(), pattern);
   auto run_result = sampler.Run(serial_cdc);
   if (run_result) {
     report::UpdateCommon(sampler);
@@ -139,7 +139,7 @@ void ButtonThirdPressed() {
   Log.traceln("-- Button third: start --");
 
   refresh_hz.Next();
-  board.FormatFloatAndType(refresh_hz.Current());
+  board.FormatFloatAndType(static_cast<float>(refresh_hz.Current()));
   board.Type(" Hz set, ");  // short, as these accumulate on the line.
 
   Log.traceln("-- Button third: end --");

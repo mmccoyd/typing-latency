@@ -15,15 +15,15 @@ namespace typing_latency_tester {
 
 /// A test's baseline A and B brightness MinMax ranges from a Pattern.
 ///
-/// Main entry point is Baseline(board, data_cdc, hz, pattern).
+/// Main entry point is Baseline(board, data_cdc, refresh_interval_us, pattern).
 struct Baseline {
  public:
   /// Zeros and flagged not valid
   explicit Baseline() = default;
 
   /// Measure A and B baseline brightness and start test by logging to host
-  explicit Baseline(Board& board, TltPrint& output, float refresh_hz,
-                    const Pattern& pattern);
+  explicit Baseline(Board& board, TltPrint& output,
+                    double refresh_interval_us, const Pattern& pattern);
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)
