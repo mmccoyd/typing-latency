@@ -13,7 +13,8 @@ namespace {
 // Set in SendHeader(), used in SendFooter().
 int32_t available_for_write_start{0};
 
-// / Send message opening '{' and type field
+/// Send message opening '{' and type field
+/// The fake computer relies on this one-field-per-line, type first format.
 void SendHeader(TltPrint& cdc, const char* type) {
   available_for_write_start = cdc.availableForWrite();
   // type
@@ -31,6 +32,8 @@ void SendHeader(TltPrint& cdc, const char* type) {
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
 /// host time more predictable.
+///
+/// The fake computer relies on this one-field-per-line format.
 void SendFooter(Board& board, TltPrint& cdc) {
   cdc.print(R"(    "device_message_us": )");
   cdc.printU64(board.micros().count());
