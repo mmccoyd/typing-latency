@@ -1,26 +1,77 @@
 # Accuracy
 
-We don't yet have a reference fake-computer to verify the tester's accuracy,
-though finishing the microcontroller plus LED fake is next on our list.
+The tester records latencies in milliseconds,
+and we think it's around that accurate
+for the individual AB transition latencies,
+if the sensor position is stable.
+But over long test runs the evenness of the
+refresh interval sampling degrades
+due to clock drift between the tester and the computer's GPU.
+So the individual measurements are accurate, but the distribution
+they paint together can be artificially clumpy,
+and may leave out the bottom or top of the latency range
+of the monitor's refresh interval.
+
+We're creating a reference "computer" system with controllable latency
+to validate the accuracy of the AB transition latency measurements,
+but it isn't complete yet.
+
+## Interim handwaving
 
 In the interim,
-the USB queuing and acknowledgment graph with a
+one graph detail helps address whether the tester's clock is accurate,
+but it doesn't address whether the right thing is being measured and
+done so accurately.
+
+The USB queuing and acknowledgment graph with a
 [100 Hz](../06_examples/index.md)
 assumed monitor
 refresh rate gives an indication of how well your board's clock
 tracks with the computer's USB clock.
 High-speed USB relies on having a very accurate clock,
 so your computer's USB clock is likely more accurate than needed here.
-So the microcontroller clock not drifting from the USB clock
+The microcontroller clock not drifting from the USB clock
 goes toward answering whether the milliseconds the tester is using
 are real milliseconds.
 You can create that graph with a 100 Hz refresh rate
 even if that isn't your monitor's real refresh rate.
 
-That same graph also shows how well the tester orchestrates
-keypresses to span the refresh interval,
-which helps in answering whether the tester is likely to be timing
-the right things.
-The latencies themselves are just elapsed times from that,
-which are plotted in detail in the brightness graph.
-And the raw values and times are in the data files.
+## Reference latency system (incomplete)
+
+Our incomplete reference latency system
+is a separate microcontroller acting as a USB host with an LED.
+The tester typing `#` turns the reference's LED on,
+typing backspace turns it off.
+Its latency is configurable and should be accurate to
+better than about 30 microseconds,
+well below the tester's millisecond resolution.
+
+It logs its created latency and
+forwards the tester's observed latency to a real computer.
+On the real computer,
+those reports can be compared to assess the tester's accuracy.
+
+A diagram of its operation is below.
+For the details and the code, see its
+[`tlt_fake_computer`][fake-computer] subfolder.
+
+% Alt text copied from `tlt_fake_computer/docs/01_overview/fake_operation.md`;
+% keep the two in sync.
+```{pikchr} ../../tlt_fake_computer/docs/01_overview/fake_overview.pikchr
+---
+align: center
+alt: >-
+  The tester, upper left, plugs into the fake computer's host port.
+  The fake's LED sits above the fake, next to the light sensor.
+  Inside the fake, keypresses pass up through a fixed delay
+  to a 10 ms LED update.
+  Below, a Pi Debug Probe carries two streams to a real computer:
+  the tester's CDC results, forwarded over UART,
+  and the fake's own SWD log of when each press arrived
+  and the latency it created.
+  The real computer shows both logs side by side,
+  linked by the test's start time.
+---
+```
+
+[fake-computer]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_fake_computer
