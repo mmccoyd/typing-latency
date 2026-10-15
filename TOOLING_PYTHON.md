@@ -124,7 +124,7 @@ We look at these use environments
 -   CLI: AI agents and human checks; the canonical invocation path
 -   Neovim on host (primary editor)
 -   VS Code on host (secondary all-in-editor)
--   Neovim in container (light-duty, not the full stack)
+-   Neovim in container (primary editor)
 
 ### Tool use per environment
 
@@ -172,7 +172,7 @@ VS Code on the host runs the Pylance extension.
             `pyrightconfig.json` is the source of truth
 
 -   Neovim (container)
-    -   Deliberately minimal defaults
-    -   Configuration linked from the `tl-codev` container's
-        `/workspace/util` when needed
+    -   Real work: A full configuration linked from `tl-codev` container's
+        `/workspace/util` when needed.
+    -   Light reading or administration: `~/.config/nvim-lite.lua`.
 
