@@ -186,6 +186,9 @@ constexpr bool all_elements_one_or_greater = []() {
 static_assert(all_elements_one_or_greater,
               "All kMonitorHzOptions must be >= one.");
 
+/// Monitor resync start
+constexpr bool kMonitorRefreshResyncStart = true;
+
 // ============================
 // === Low level parameters ===
 // ============================

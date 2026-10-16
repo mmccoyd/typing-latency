@@ -3,6 +3,8 @@
 
 #include "util/refresh_delay.h"
 
+#include <cmath>
+
 namespace typing_latency_tester {
 
 RefreshDelay::RefreshDelay(Board& board, double refresh_interval_us,
@@ -23,6 +25,20 @@ double RefreshDelay::OffsetOfDouble(impl::Microseconds time) const {
   const double elapsed_partial =
       elapsed_intervals - static_cast<uint32_t>(elapsed_intervals);
   return elapsed_partial * refresh_width_us_;
+}
+
+double RefreshDelay::ResidualOf(impl::Microseconds time) const {
+  // Fold the upper half of the interval back as a negative offset.
+  const double offset = OffsetOfDouble(time);
+  return (offset > refresh_width_us_ / 2) ? offset - refresh_width_us_ : offset;
+}
+
+void RefreshDelay::AdjustStart(double delta_us) {
+  // Unsigned clock, so move by the magnitude in the sign's direction.
+  const impl::Microseconds magnitude{
+      static_cast<uint64_t>(std::round(std::fabs(delta_us)))};
+  start_time_ =
+      (delta_us < 0) ? start_time_ - magnitude : start_time_ + magnitude;
 }
 
 impl::Microseconds RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {

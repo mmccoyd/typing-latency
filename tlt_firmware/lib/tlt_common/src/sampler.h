@@ -38,9 +38,10 @@ class Sampler {
   /// # Internally
   ///
   /// - Find A and B brightness ranges
-  /// - Find observed area's refresh time, and use as monitor interval start
+  /// - Sync to the monitor refresh with one untimed transition
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
+  /// - Re-anchor the refresh start each pass from the pass's goal crossings
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters
@@ -59,6 +60,13 @@ class Sampler {
   /// Set the refresh interval start from one untimed AB transition's
   /// B goal crossing, then reset to A and settle.
   void SyncRefreshStart(RefreshDelay& refresh_delay, Brightness b_goal);
+
+  /// Move the refresh start by the mean of a pass's crossing residuals,
+  /// when there are at least two and they agree.
+  ///
+  /// Only adjusts the phase; the refresh interval length doesn't change.
+  void TrackRefreshStart(RefreshDelay& refresh_delay, const double* resid_us,
+                         size_t count);
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.

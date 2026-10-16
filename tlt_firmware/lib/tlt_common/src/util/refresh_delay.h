@@ -21,9 +21,9 @@ namespace typing_latency_tester {
 /// A small offset within the sub intervals added with each pass prevents
 /// the sub intervals from each being a clump.
 ///
-/// We don't know where the monitor's refresh interval starts,
-/// absent some analysis,
-/// so we use when we start the first AB transition as the refresh start time.
+/// The caller sets the refresh start from an observed goal crossing, with
+/// `SetStart`, and can move it during a run with `AdjustStart` as later
+/// crossings show where the monitor's lattice actually sits.
 ///
 /// For example, we might spread four AB transitions in each of five passes.
 /// If we mark the sub intervals with 0 to 3, we have:
@@ -129,8 +129,20 @@ class RefreshDelay {
   /// Sets the assumed monitor refresh interval start time to time.
   void SetStart(impl::Microseconds start) { start_time_ = start; };
 
+  /// Moves the refresh start by a signed amount of microseconds.
+  ///
+  /// The start is a phase on the refresh lattice, so a move of less than a
+  /// frame either way re-anchors the lattice, and `DelayUntil`'s targets
+  /// follow it. Rounded to a whole microsecond.
+  void AdjustStart(double delta_us);
+
   /// Returns argument offset within the monitor refresh interval.
   [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
+
+  /// Returns argument's signed offset from the nearest refresh start.
+  ///
+  /// In (-width/2, width/2] microseconds; zero sits on the lattice.
+  [[nodiscard]] double ResidualOf(impl::Microseconds time) const;
 
   /// Delays until the pass and sub interval within the monitor refresh.
   ///
@@ -159,7 +171,8 @@ class RefreshDelay {
   /// Pass offset within sub interval
   const double offset_width_us_;
 
-  /// Transition 0's start time stamp
+  /// Refresh interval start the targets are measured from; moves with
+  /// `AdjustStart`.
   impl::Microseconds start_time_{0_us};
 };
 
