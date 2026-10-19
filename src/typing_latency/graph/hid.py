@@ -16,10 +16,15 @@ y_axis_title_template = 'Within the assumed {}monitor refresh interval'
 
 
 def _create_subtitle(hz: float | None) -> str:
-    """Return subtitle with assumed refresh rate filled in."""
+    """Return subtitle with assumed refresh rate filled in.
+
+    Uses up to 3 decimal places, striping trailing 0's or `.`.
+    """
     if hz is None:
         return y_axis_title_template.format('')
-    return y_axis_title_template.format(f'{hz} Hz ')
+
+    hz_text = f'{hz:.3f}'.rstrip('0').rstrip('.')
+    return y_axis_title_template.format(f'{hz_text} Hz ')
 
 
 def create_hid_chart(trial: Trial) -> alt.Chart:
