@@ -238,6 +238,6 @@ constexpr auto kDataFormatVersion = "0.1.0";
 /// Bumped when the firmware changes, independently of the host utility
 /// and the protocol, so a capture records which build produced it.
 /// Also names the `.uf2` release assets, so the two can't disagree.
-constexpr auto kFirmwareVersion = "0.1.0-alpha.9";
+constexpr auto kFirmwareVersion = "0.1.0-alpha.10";
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
