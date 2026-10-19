@@ -84,7 +84,8 @@ The tester microcontroller firmware, when built from our source:
     To get the signal from those, you need to connect wires to the pins
     for that `UART0`; it isn't sent over the USB connection.
     On startup, it sends a short banner and a "hardware metrics" report on
-    that port: device-side numbers such as board name, free memory, clock
+    that port: device-side numbers such as board name, built date-time and
+    commit hash, free memory, clock
     rate, and timing benchmarks.
     None of it comes from or identifies the host computer.
     If something fails internally, it can send more detailed messages

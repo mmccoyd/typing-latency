@@ -18,13 +18,16 @@ alt: >-
 ---
 ```
 
-The [Raspberry Pi Pico 2] is a larger board
+The [Raspberry Pi Pico 2] is a larger RP2350 board
 with a micro-USB connector.
 Its buck-boost switching power supply (`RT6150B-33GQW`)
 is more efficient, but creates more signal noise.
 
 For embedded development,
-the Pico 2 has through-hole pins to add a debug SWD header.
+the Pico 2 has through-hole pins or a connector for the debug SWD.
+The similar [Pimoroni Pico Plus 2] is another option,
+but we've not tested it and it would need a board
+[profile added](../others.md).
 
 ## Board specs and pinout
 
@@ -58,6 +61,11 @@ The wires and rows on the right connect:
     (row 8).
 -   Button reset: Run/reset (row 11) to ground (row 13).
 
+For UART debug log monitoring, if you want it, the pins are on the left:
+
+-   Row 1: TX
+-   Row 3: GND
+
 ## Shops
 
 Pre-soldered:
@@ -72,5 +80,4 @@ you typically need to order two `1x20` headers as well.
 [Pi Pico docs]:
 https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html
 [Adafruit Pi Pico 2 pre-soldered]: https://www.adafruit.com/product/6328
-
-
+[Pimoroni Pico Plus 2]: https://shop.pimoroni.com/en-us/products/pimoroni-pico-plus-2

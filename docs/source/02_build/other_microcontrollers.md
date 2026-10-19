@@ -17,10 +17,10 @@ Boards that can be ordered with pre-soldered header pins:
 
 -   [Tiny 2350 and 2040](./other_micro/tiny_2350.md)
     (very nice useful buttons and pin labels)
--   [XIAO RP2350 and RP2040](./other_micro/xiao_rp2350.md)
-    (the lowest price and slightly smaller)
 -   [Pico 2](./other_micro/pico_2.md)
-    (twice as large)
+    (RP2350, twice as large as the Tiny)
+-   [XIAO RP2350 and RP2040](./other_micro/xiao_rp2350.md)
+    (the lowest price, miniature buttons)
 
 Boards that require soldering on the header pins:
 

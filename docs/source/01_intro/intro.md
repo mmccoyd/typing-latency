@@ -42,7 +42,7 @@ It's straightforward to build from a few parts and a wire stripper,
 and easy to use.
 The tester is like your auto mechanic's diagnostic probes,
 but it measures the typing to display latency
-of your computer system, which you may drive more often.
+of your computer system, which you might drive more often.
 
 The tester makes it easier to see whether your system's typing lag has
 changed, is long, or how it varies.
