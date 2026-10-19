@@ -39,6 +39,30 @@
                 "histogram": {
                     "type": "string",
                     "description": "Human-readable text bar chart of bin_counts, for direct display. Width is firmware-formatter dependent. Not for machine parsing — use bin_counts instead."
+                },
+
+                "observed_refresh_interval_us": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Monitor refresh interval the firmware observed during this run, in microseconds on the device clock, fitted from where this run's transitions crossed the B goal. Grade it with observed_refresh_resid_us. Compare against monitor_assumed_refresh_hz in 'start', the rate the run scheduled its presses against. Optional as a group with the other three observed_refresh_* fields: a run with too few usable transitions to fit omits all four. Accuracy is bounded by the tester board crystal, roughly thirty parts per million, not by the fit's own precision."
+                },
+
+                "observed_refresh_resid_us": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Residual scatter of the crossings about the fitted refresh lattice, in microseconds. Grades observed_refresh_interval_us. A few percent of the interval means the fit found the real lattice. Near 28.9% of it, the RMS of crossings spread uniformly across one frame (1/sqrt(12)), means the crossings bear no relation to the lattice: the monitor is not running at the assumed rate, and the interval is meaningless rather than merely imprecise."
+                },
+
+                "observed_refresh_frames": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Refresh frames spanned between the first and last fitted crossing. The fit's lever arm: precision scales with this, not with the count of transitions, so a longer run pins the interval tighter."
+                },
+
+                "observed_refresh_used": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Transitions that contributed to the fit. Falls below the length of latencies when a transition's sampling window opened already past the B goal, leaving no earlier sample to interpolate a crossing from, or when a crossing sat too far off the refresh lattice to assign a frame index and the fit skipped it."
                 }
             }
         }
