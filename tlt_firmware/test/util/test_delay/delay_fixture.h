@@ -10,9 +10,9 @@
 #ifndef TLT_FIRMWARE_TEST_UTIL_TEST_DELAY_DELAY_FIXTURE_H_
 #define TLT_FIRMWARE_TEST_UTIL_TEST_DELAY_DELAY_FIXTURE_H_
 
-#include <cstddef>
-
 #include <gtest/gtest.h>
+
+#include <cstddef>
 
 #include "board/board.h"
 #include "util/refresh_delay.h"
@@ -28,12 +28,12 @@ inline constexpr std::size_t kDelayFixtureSubIntervals = 10;
 class Delay100HzFixture : public ::testing::Test {
  protected:
   // Captured as members so tests can read them by name in messages
-  const double in_refresh_interval_us = 1'000'000.0 / 100;
+  const impl::MicrosecondsF in_refresh_interval{1'000'000.0 / 100};
   const std::size_t in_passes = kDelayFixturePasses;
   const std::size_t in_sub_intervals = kDelayFixtureSubIntervals;
 
   BoardFake board{5};
-  RefreshLattice lattice{in_refresh_interval_us};
+  RefreshLattice lattice{in_refresh_interval};
   RefreshDelay delay{board, lattice, in_passes, in_sub_intervals};
 };
 

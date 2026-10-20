@@ -12,6 +12,7 @@ using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;
 using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: Delay lands correctly when the clock runs above the 32-bit range.
 ///
@@ -20,7 +21,7 @@ using typing_latency_tester::impl::Microseconds;
 TEST(DelayHighUptime, SubIntervalAtHighUptime) {
   // 100 Hz fixture inlined: a single test at this Hz, no setup reuse
   BoardFake board{5};
-  RefreshLattice lattice{10'000.0};
+  RefreshLattice lattice{MicrosecondsF{10'000.0}};
   RefreshDelay delay{board, lattice, 4, 10};
 
   // Start the clock above the 32-bit range and begin the delay

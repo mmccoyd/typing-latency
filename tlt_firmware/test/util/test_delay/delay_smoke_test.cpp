@@ -10,12 +10,13 @@
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;
 using typing_latency_tester::RefreshLattice;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: Compiles and API calls run. No test of data or delays.
 TEST(Delay, CompilesAndRuns) {
   // Just ensure it compiles and runs. No test of actual delay.
   BoardFake board = BoardFake(5);
-  RefreshLattice lattice = RefreshLattice(1'000'000.0 / 60);
+  RefreshLattice lattice = RefreshLattice(MicrosecondsF{1'000'000.0 / 60});
   RefreshDelay delay = RefreshDelay(board, lattice, 4, 10);
   lattice.SetStart(board.micros());
   std::ignore = delay.DelayUntil(0, 0);

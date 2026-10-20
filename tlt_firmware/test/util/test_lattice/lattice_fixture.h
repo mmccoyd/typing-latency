@@ -20,11 +20,11 @@ namespace typing_latency_tester {
 /// 100 Hz: 10,000 us interval, started at 3,000 us.
 class Lattice100HzFixture : public ::testing::Test {
  protected:
-  const double in_refresh_interval_us = 1'000'000.0 / 100;
+  const impl::MicrosecondsF in_refresh_interval{1'000'000.0 / 100};
   const impl::Microseconds start_time{3'000};
   const double tolerance_us{1e-6};
 
-  RefreshLattice lattice{in_refresh_interval_us};
+  RefreshLattice lattice{in_refresh_interval};
 
   void SetUp() override { lattice.SetStart(start_time); }
 };
@@ -32,10 +32,10 @@ class Lattice100HzFixture : public ::testing::Test {
 /// 60 Hz: 16,666.67 us interval, started at 3,000 us.
 class Lattice60HzFixture : public ::testing::Test {
  protected:
-  const double in_refresh_interval_us = 1'000'000.0 / 60;
+  const impl::MicrosecondsF in_refresh_interval{1'000'000.0 / 60};
   const impl::Microseconds start_time{3'000};
 
-  RefreshLattice lattice{in_refresh_interval_us};
+  RefreshLattice lattice{in_refresh_interval};
 
   void SetUp() override { lattice.SetStart(start_time); }
 };

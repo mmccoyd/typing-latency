@@ -26,10 +26,10 @@ class Sampler {
  public:
   /// Save arguments
   explicit Sampler(Board& board,
-                   double refresh_interval_us,  /// Monitor refresh to sync to
-                   const Pattern& pattern)      /// AB pattern to test with
+                   impl::MicrosecondsF refresh_interval,  /// Monitor refresh
+                   const Pattern& pattern)  /// AB pattern to test with
       : board_(board),
-        refresh_interval_us_(refresh_interval_us),
+        refresh_interval_(refresh_interval),
         pattern_(pattern),
         baseline_() {}
 
@@ -63,7 +63,7 @@ class Sampler {
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.
-  const double refresh_interval_us_;
+  const impl::MicrosecondsF refresh_interval_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;

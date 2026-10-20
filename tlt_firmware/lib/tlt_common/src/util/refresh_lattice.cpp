@@ -4,38 +4,39 @@
 #include "util/refresh_lattice.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 
 namespace typing_latency_tester {
 
-void RefreshLattice::AdjustStart(double delta_us) {
+void RefreshLattice::AdjustStart(impl::MicrosecondsF delta) {
   // Unsigned clock, so move by the magnitude in the sign's direction.
-  const impl::Microseconds magnitude{
-      static_cast<uint64_t>(std::round(std::fabs(delta_us)))};
-  start_ = (delta_us < 0) ? start_ - magnitude : start_ + magnitude;
+  const auto magnitude =
+      std::chrono::round<impl::Microseconds>(std::chrono::abs(delta));
+  start_ = (delta.count() < 0) ? start_ - magnitude : start_ + magnitude;
 }
 
 void RefreshLattice::NoteCrossing(impl::Microseconds cross_at) {
   // Fold into the running sum and range; the first crossing seeds the range.
-  const double resid = ResidualOf(cross_at);
+  const auto resid = ResidualOf(cross_at);
   if (count_ == 0) {
-    low_us_ = resid;
-    high_us_ = resid;
+    low_ = resid;
+    high_ = resid;
   } else {
-    low_us_ = std::min(low_us_, resid);
-    high_us_ = std::max(high_us_, resid);
+    low_ = std::min(low_, resid);
+    high_ = std::max(high_, resid);
   }
-  sum_us_ += resid;
+  sum_ += resid;
   ++count_;
 }
 
-std::optional<double> RefreshLattice::EndPass() {
+std::optional<impl::MicrosecondsF> RefreshLattice::EndPass() {
   // Take this pass's set and clear for the next, whatever is decided below.
   const size_t count = count_;
-  const double sum = sum_us_;
-  const double spread = high_us_ - low_us_;
+  const auto sum = sum_;
+  const auto spread = high_ - low_;
   count_ = 0;
-  sum_us_ = 0.0;
+  sum_ = impl::MicrosecondsF{};
 
   // Tracking off: the set is observed but never applied.
   if (!track_) {
@@ -49,30 +50,34 @@ std::optional<double> RefreshLattice::EndPass() {
 
   // Only a tight set is on the lattice; a wide one is a wrong Hz or a set
   // straddling the half-frame mark.
-  if (spread > kLatticeMaxSpreadUs) {
+  if (spread > kLatticeMaxSpread) {
     return std::nullopt;
   }
 
   // Move part way toward where the set says the lattice sits.
-  const double adjust = (sum / count) * kLatticeTrackGain;
+  const auto adjust = (sum / count) * kLatticeTrackGain;
   AdjustStart(adjust);
   return adjust;
 }
 
-double RefreshLattice::OffsetOfDouble(impl::Microseconds time) const {
-  // fmod is exact, so a long elapsed span doesn't drift.
-  return std::fmod(static_cast<double>((time - start_).count()), width_us_);
+impl::MicrosecondsF RefreshLattice::OffsetOfMicroF(
+    impl::Microseconds time) const {
+  // fmod is exact, so a long elapsed span doesn't drift. The declaration
+  // widens the whole-microsecond difference to the fractional type.
+  const impl::MicrosecondsF elapsed = time - start_;
+  return impl::MicrosecondsF{std::fmod(elapsed.count(), width_.count())};
 }
 impl::Microseconds RefreshLattice::OffsetOf(impl::Microseconds time) const {
   // A time a hair before a lattice point rounds up to the width; that's 0.
-  const auto rounded = static_cast<uint32_t>(std::round(OffsetOfDouble(time)));
-  const auto width = static_cast<uint32_t>(std::round(width_us_));
-  return impl::Microseconds((rounded >= width) ? 0 : rounded);
+  const auto rounded =
+      std::chrono::round<impl::Microseconds>(OffsetOfMicroF(time));
+  const auto width = std::chrono::round<impl::Microseconds>(width_);
+  return (rounded >= width) ? impl::Microseconds{0} : rounded;
 }
-double RefreshLattice::ResidualOf(impl::Microseconds time) const {
+impl::MicrosecondsF RefreshLattice::ResidualOf(impl::Microseconds time) const {
   // Fold the upper half of the interval back as a negative offset.
-  const double offset = OffsetOfDouble(time);
-  return (offset > width_us_ / 2) ? offset - width_us_ : offset;
+  const auto offset = OffsetOfMicroF(time);
+  return (offset > width_ / 2) ? offset - width_ : offset;
 }
 
 }  // namespace typing_latency_tester

@@ -19,7 +19,7 @@ namespace typing_latency_tester {
 ///
 /// Real crossings scatter about 200 µs RMS about the lattice. A wrong Hz
 /// selection spreads them across the whole frame.
-constexpr double kLatticeMaxSpreadUs = 1000.0;
+constexpr impl::MicrosecondsF kLatticeMaxSpread{1000.0};
 
 /// Fraction of a pass's mean residual the phase moves by each pass.
 ///
@@ -59,7 +59,8 @@ constexpr double kLatticeTrackGain = 0.2;
 ///
 /// But the integer version will drift if the refresh interval isn't a whole
 /// number of microseconds, as that small error adds up as the elapsed time
-/// gets large. `fmod` on doubles is exact, so the implementation uses it.
+/// gets large. `fmod` on doubles is exact, so the implementation uses it,
+/// on `MicrosecondsF`, the fractional duration alias.
 ///
 /// A time sitting on a lattice point can read as a hair under the width
 /// rather than zero, as the double for a fractional width is itself off by
@@ -87,8 +88,8 @@ class RefreshLattice {
   /// Construct, saving the period; the phase waits for `SetStart`.
   ///
   /// With `track` false, crossings are noted but never move the phase.
-  explicit RefreshLattice(double width_us, bool track = true)
-      : width_us_(width_us), track_(track) {}
+  explicit RefreshLattice(impl::MicrosecondsF width, bool track = true)
+      : width_(width), track_(track) {}
 
   // Phase
 
@@ -99,7 +100,7 @@ class RefreshLattice {
   ///
   /// The start is a phase on the lattice, so a move of less than a frame
   /// either way re-anchors the lattice. Rounded to a whole microsecond.
-  void AdjustStart(double delta_us);
+  void AdjustStart(impl::MicrosecondsF delta);
 
   // Track
 
@@ -110,7 +111,7 @@ class RefreshLattice {
   /// residual, when the set has at least two crossings and they agree.
   ///
   /// Returns the move made, if any. Clears the set either way.
-  std::optional<double> EndPass();
+  std::optional<impl::MicrosecondsF> EndPass();
 
   // Const results about the lattice
 
@@ -118,10 +119,11 @@ class RefreshLattice {
   [[nodiscard]] impl::Microseconds StartTime() const { return start_; }
 
   /// The refresh interval width, the lattice period.
-  [[nodiscard]] double Width() const { return width_us_; }
+  [[nodiscard]] impl::MicrosecondsF Width() const { return width_; }
 
   /// Returns argument's offset within the refresh interval, unrounded.
-  [[nodiscard]] double OffsetOfDouble(impl::Microseconds time) const;
+  [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(
+      impl::Microseconds time) const;
 
   /// Returns argument's offset within the refresh interval.
   [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
@@ -129,11 +131,11 @@ class RefreshLattice {
   /// Returns argument's signed offset from the nearest refresh start.
   ///
   /// In (-width/2, width/2] microseconds; zero sits on the lattice.
-  [[nodiscard]] double ResidualOf(impl::Microseconds time) const;
+  [[nodiscard]] impl::MicrosecondsF ResidualOf(impl::Microseconds time) const;
 
  private:
   /// Refresh interval width, assumed: the lattice period.
-  const double width_us_;
+  const impl::MicrosecondsF width_;
   /// Whether `EndPass` moves the phase.
   const bool track_;
   /// Refresh start the offsets are measured from: the lattice phase.
@@ -141,9 +143,9 @@ class RefreshLattice {
 
   // The current pass's crossing residuals, as a running sum and range
   size_t count_{0};
-  double sum_us_{0.0};
-  double low_us_{0.0};
-  double high_us_{0.0};
+  impl::MicrosecondsF sum_{0.0};
+  impl::MicrosecondsF low_{0.0};
+  impl::MicrosecondsF high_{0.0};
 };
 
 }  // namespace typing_latency_tester

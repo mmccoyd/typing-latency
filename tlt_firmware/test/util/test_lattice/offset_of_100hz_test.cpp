@@ -10,6 +10,7 @@
 using typing_latency_tester::Lattice100HzFixture;
 using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: First interval
 TEST_F(Lattice100HzFixture, FirstInterval) {
@@ -33,7 +34,7 @@ TEST_F(Lattice100HzFixture, SecondInterval) {
 TEST(LatticeOffsetOf100Hz, HighUptime) {
   // Start the lattice above the 32-bit range
   const Microseconds start{0x1'0000'0000ull + 3'000};
-  RefreshLattice lattice{10'000.0};
+  RefreshLattice lattice{MicrosecondsF{10'000.0}};
   lattice.SetStart(start);
 
   // Offset partway into the interval

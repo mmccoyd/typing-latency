@@ -8,6 +8,7 @@
 
 using typing_latency_tester::Lattice60HzFixture;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: First interval
 TEST_F(Lattice60HzFixture, FirstInterval) {
@@ -36,18 +37,18 @@ TEST_F(Lattice60HzFixture, FourthInterval) {
 TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderWidth) {
   // Three widths on, which the stored width places a few femtoseconds short
   const auto on_point = start_time + Microseconds(50'000);
-  const double unrounded = lattice.OffsetOfDouble(on_point);
+  const auto unrounded = lattice.OffsetOfMicroF(on_point);
 
   // The edge is real: the unrounded offset sits just below the width
-  EXPECT_LT(unrounded, in_refresh_interval_us)
+  EXPECT_LT(unrounded, in_refresh_interval)
       << "unrounded offset is not below the width";
-  EXPECT_GT(unrounded, in_refresh_interval_us - 1e-9)
+  EXPECT_GT(unrounded, in_refresh_interval - MicrosecondsF{1e-9})
       << "unrounded offset is not within a hair of the width";
 
   // The rounded offset wraps it to zero; the residual folds it negative
   EXPECT_EQ(lattice.OffsetOf(on_point).count(), 0)
       << "OffsetOf did not treat a hair under the width as zero";
-  EXPECT_NEAR(lattice.ResidualOf(on_point), 0.0, 1e-9)
+  EXPECT_NEAR(lattice.ResidualOf(on_point).count(), 0.0, 1e-9)
       << "ResidualOf is not about zero on the lattice point";
 }
 

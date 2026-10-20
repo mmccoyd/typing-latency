@@ -111,7 +111,7 @@ void ButtonMainPressed() {
   Log.traceln("--Button main: start --");
 
   const Pattern& pattern = pattern_list.Current();
-  Sampler sampler = Sampler(board, refresh_hz.IntervalUs(), pattern);
+  Sampler sampler = Sampler(board, refresh_hz.Interval(), pattern);
   auto run_result = sampler.Run(serial_cdc);
   if (run_result) {
     report::UpdateCommon(sampler);

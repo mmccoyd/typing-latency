@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_REFRESH_HZ_H_
 
 #include "config.h"
+#include "data_types.h"
 
 namespace typing_latency_tester {
 
@@ -26,7 +27,9 @@ class RefreshHz {
   ///
   /// The one place the user's Hz choice becomes the interval the
   /// timing code works in.
-  [[nodiscard]] double IntervalUs() const { return 1'000'000.0 / Current(); }
+  [[nodiscard]] impl::MicrosecondsF Interval() const {
+    return impl::MicrosecondsF{1'000'000.0 / Current()};
+  }
 
  private:
   // Index of current Hz in kMonitorHzOptions

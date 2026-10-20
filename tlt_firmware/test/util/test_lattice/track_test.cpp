@@ -11,6 +11,7 @@ using typing_latency_tester::kLatticeTrackGain;
 using typing_latency_tester::Lattice100HzFixture;
 using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: A tight set moves the start by the gain times its mean residual
 TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
@@ -21,7 +22,7 @@ TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
 
   const auto moved = lattice.EndPass();
   ASSERT_TRUE(moved.has_value()) << "a tight set did not move the start";
-  EXPECT_NEAR(*moved, 600.0 * kLatticeTrackGain, tolerance_us)
+  EXPECT_NEAR(moved->count(), 600.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the mean residual";
   EXPECT_EQ(lattice.StartTime().count(), 3'000u + 120u)
       << "start did not move by the returned amount";
@@ -35,7 +36,7 @@ TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
 
   const auto moved = lattice.EndPass();
   ASSERT_TRUE(moved.has_value()) << "a tight late set did not move the start";
-  EXPECT_NEAR(*moved, -450.0 * kLatticeTrackGain, tolerance_us)
+  EXPECT_NEAR(moved->count(), -450.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the negative mean residual";
   EXPECT_EQ(lattice.StartTime().count(), 3'000u - 90u)
       << "start did not move back by the returned amount";
@@ -85,7 +86,7 @@ TEST_F(Lattice100HzFixture, EndPassClearsSet) {
 
 /// Test: With tracking off, crossings are noted but never move the start
 TEST(LatticeTrack, TrackingOffNeverMoves) {
-  RefreshLattice lattice{10'000.0, /*track=*/false};
+  RefreshLattice lattice{MicrosecondsF{10'000.0}, /*track=*/false};
   lattice.SetStart(Microseconds(3'000));
 
   // The same tight set that moves a tracking lattice

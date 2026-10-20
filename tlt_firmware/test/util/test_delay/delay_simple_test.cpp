@@ -8,6 +8,7 @@
 
 using typing_latency_tester::Delay100HzFixture;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: Delay to the first interval, a no-op
 TEST_F(Delay100HzFixture, SimpleFirst) {
@@ -48,7 +49,7 @@ TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
   // Start at 3,000, then learn the lattice sits 400 us later
   board.delayMicroseconds(Microseconds(3'000));
   lattice.SetStart(board.micros());
-  lattice.AdjustStart(400.0);
+  lattice.AdjustStart(MicrosecondsF{400.0});
 
   // Sub interval 1 is now 1,000 us past the moved start, at 4,400
   std::ignore = delay.DelayUntil(0, 1);

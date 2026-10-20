@@ -64,7 +64,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   SendPreStartMsg(board_, cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, refresh_interval_us_, pattern_);
+  baseline_ = Baseline(board_, cdc, refresh_interval_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -90,7 +90,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto log_level = Log.getLevel();
 
   // The monitor's refresh lattice, and the schedule of presses onto it
-  RefreshLattice lattice(refresh_interval_us_, kMonitorRefreshResync);
+  RefreshLattice lattice(refresh_interval_, kMonitorRefreshResync);
   const RefreshDelay refresh_delay(board_, lattice, kPasses, kSubIntervals);
 
   // Set the lattice's refresh start to when we see the monitor's refresh.
@@ -151,7 +151,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Re-sync the refresh start to this pass's crossing times.
     if (const auto update = lattice.EndPass(); update) {
-      Log.traceln("Refresh start moved by %D us", *update);
+      Log.traceln("Refresh start moved by %D us", update->count());
     }
   }  // end of sampling loop
 

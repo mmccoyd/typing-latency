@@ -93,8 +93,9 @@ namespace typing_latency_tester {
 ///     -   delay 8,400 = (1,000 - 2,600 + 10,000) % 10,000
 ///     -   final 14,000
 ///
-/// The implementation uses double, not integer, math, matching the lattice's
-/// offsets. See `RefreshLattice` for why integer math would drift.
+/// The implementation uses fractional `MicrosecondsF`, not integer, math,
+/// matching the lattice's offsets. See `RefreshLattice` for why integer math
+/// would drift.
 ///
 /// The lattice start is set separately, so DelayUntil(0, 0) will delay most
 /// of the refresh interval, but this way DelayUntil() can be a const method
@@ -116,7 +117,8 @@ class RefreshDelay {
   [[nodiscard]] impl::Microseconds OffsetTarget(size_t pass, size_t sub) const;
 
  private:
-  [[nodiscard]] double OffsetTargetDouble(size_t pass, size_t sub) const;
+  [[nodiscard]] impl::MicrosecondsF OffsetTargetMicroF(size_t pass,
+                                                       size_t sub) const;
 
   /// Board for time and delay
   Board& board_;
@@ -124,9 +126,9 @@ class RefreshDelay {
   const RefreshLattice& lattice_;
 
   /// Refresh sub interval width
-  const double sub_interval_width_us_;
+  const impl::MicrosecondsF sub_interval_width_;
   /// Pass offset within sub interval
-  const double offset_width_us_;
+  const impl::MicrosecondsF offset_width_;
 };
 
 }  // namespace typing_latency_tester
