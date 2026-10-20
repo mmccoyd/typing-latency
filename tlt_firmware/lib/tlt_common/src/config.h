@@ -154,8 +154,6 @@ static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
     "kABTransitionsToTime must be the product of kSubIntervals and kPasses.");
 
-// Usually below here don't need to be changed to adapt to a new board.
-
 /// Monitor assumed refresh Hz options, selectable by the user with the tester.
 //
 // The first item is the initial selection when the tester is plugged in.
@@ -187,6 +185,13 @@ constexpr bool all_elements_one_or_greater = []() {
 }();
 static_assert(all_elements_one_or_greater,
               "All kMonitorHzOptions must be >= one.");
+
+// ============================
+// === Low level parameters ===
+// ============================
+
+// Usually below here don't need to be changed to adapt to a new board,
+// or use.
 
 /// Samples extra, past an initial one, that must satisfy the B goal line.
 /// to consider that the AB transition completed
