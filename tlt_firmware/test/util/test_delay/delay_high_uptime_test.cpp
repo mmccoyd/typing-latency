@@ -6,9 +6,11 @@
 #include "board/board.h"
 #include "data_types.h"
 #include "util/refresh_delay.h"
+#include "util/refresh_lattice.h"
 
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;
+using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
 
 /// Test: Delay lands correctly when the clock runs above the 32-bit range.
@@ -18,12 +20,13 @@ using typing_latency_tester::impl::Microseconds;
 TEST(DelayHighUptime, SubIntervalAtHighUptime) {
   // 100 Hz fixture inlined: a single test at this Hz, no setup reuse
   BoardFake board{5};
-  RefreshDelay delay{board, 10'000.0, 4, 10};
+  RefreshLattice lattice{10'000.0};
+  RefreshDelay delay{board, lattice, 4, 10};
 
   // Start the clock above the 32-bit range and begin the delay
   const auto start_uptime = Microseconds(0x1'0000'0000ull + 3'000);
   board.delayMicroseconds(start_uptime);
-  delay.SetStart();
+  lattice.SetStart(board.micros());
   ASSERT_GT(board.micros().count(), 0xFFFF'FFFFull)
       << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 

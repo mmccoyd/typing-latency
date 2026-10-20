@@ -20,10 +20,11 @@ A run touches three independent time bases:
     we time that poll completion.
     This clock is the host's, not the device's.
 -   **Monitor refresh** — the screen's real refresh interval.
-    The firmware never measures it;
-    it *assumes* a rate the user selects
-    (`kMonitorHzOptions`, default options include 100 Hz) and treats the first
-    timed transition as the interval start.
+    The firmware *assumes* a rate the user selects
+    (`kMonitorHzOptions`, default options include 100 Hz).
+    It sets the start from an initial untimed sync transition
+    and updates that after every pass from the observed
+    `AB` transition `B` goal line crossings.
 
 The device and host crystals are independent,
 so the poll clock drifts slowly against the device clock.
@@ -38,10 +39,12 @@ The HID graph makes this drift directly visible (see below).
 There are `kABTransitionsToTime = kSubIntervals * kPasses` of them,
 default `3 * 10 = 30`.
 
-`RefreshDelay` spreads them evenly across the assumed refresh interval:
+`RefreshLattice` holds the assumed refresh interval and where it starts,
+and `RefreshDelay` spreads the presses evenly across it:
 
--   `SetStart()` stamps the device-clock time that counts as refresh offset 0.
--   `DelayUntil(pass, sub)` busy-delays until the target offset
+-   `RefreshLattice::SetStart()` stamps the device-clock time that counts as
+    refresh offset 0.
+-   `RefreshDelay::DelayUntil(pass, sub)` busy-delays until the target offset
     `sub * sub_width + pass * pass_offset` within the interval.
 
 At 100 Hz that's a 10,000 µs interval, handy for thinking through the clock

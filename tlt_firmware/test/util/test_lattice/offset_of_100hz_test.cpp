@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#include <gtest/gtest.h>
+
+#include "data_types.h"
+#include "lattice_fixture.h"
+#include "util/refresh_lattice.h"
+
+using typing_latency_tester::Lattice100HzFixture;
+using typing_latency_tester::RefreshLattice;
+using typing_latency_tester::impl::Microseconds;
+
+/// Test: First interval
+TEST_F(Lattice100HzFixture, FirstInterval) {
+  // Check OffsetOf at interval start is 0
+  EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0)
+      << "OffsetOf is not zero at the start of the interval";
+
+  // Check OffsetOf at 3,600 us is 600 us
+  EXPECT_EQ(lattice.OffsetOf(Microseconds(3'600)).count(), 600)
+      << "OffsetOf is not 600 us at 3,600 us";
+}
+
+/// Test: Second interval
+TEST_F(Lattice100HzFixture, SecondInterval) {
+  // Check OffsetOf at 13,600 us is 600 us
+  EXPECT_EQ(lattice.OffsetOf(Microseconds(13'600)).count(), 600)
+      << "OffsetOf is not 600 us at 13,600 us";
+}
+
+/// Test: Offsets at high uptime, above the 32-bit range
+TEST(LatticeOffsetOf100Hz, HighUptime) {
+  // Start the lattice above the 32-bit range
+  const Microseconds start{0x1'0000'0000ull + 3'000};
+  RefreshLattice lattice{10'000.0};
+  lattice.SetStart(start);
+
+  // Offset partway into the interval
+  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(300)).count(), 300)
+      << "OffsetOf is not 300 us at start + 300 us";
+
+  // Offset further into the interval
+  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(3'600)).count(), 3'600)
+      << "OffsetOf is not 3,600 us at start + 3,600 us";
+}
+
+/// Test: Fourth interval, three intervals later.
+/// Integer math still works with nice 10,000 us interval width.
+TEST_F(Lattice100HzFixture, FourthInterval) {
+  // Advance time by three intervals, which is an exact us.
+  auto new_time = start_time + Microseconds(30'000);
+
+  // Check OffsetOf at start is 0 us
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+      << "OffsetOf is not zero at the start of the fourth interval";
+}
+
+/// Test: Seventh interval, six intervals later.
+TEST_F(Lattice100HzFixture, SeventhInterval) {
+  // Advance time by six intervals, which is an exact us.
+  auto new_time = start_time + Microseconds(60'000);
+
+  // Check OffsetOf at start is 0 us
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+      << "OffsetOf is not zero at the start of the seventh interval";
+}

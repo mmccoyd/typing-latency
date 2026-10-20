@@ -17,7 +17,7 @@
 #include "pal/print.h"
 #include "pattern/key.h"
 #include "util/hid_times.h"
-#include "util/refresh_delay.h"
+#include "util/refresh_lattice.h"
 
 namespace typing_latency_tester {
 
@@ -41,7 +41,7 @@ class Sampler {
   /// - Sync to the monitor refresh with one untimed transition
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
-  /// - Re-anchor the refresh start each pass from the pass's goal crossings
+  /// - Re-sync the refresh start each pass from the pass's goal crossings
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters
@@ -57,16 +57,9 @@ class Sampler {
   /// Type keys, saving timestamps for the first key
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
 
-  /// Set the refresh interval start from one untimed AB transition's
+  /// Set the lattice's refresh start from one untimed AB transition's
   /// B goal crossing, then reset to A and settle.
-  void SyncRefreshStart(RefreshDelay& refresh_delay, Brightness b_goal);
-
-  /// Move the refresh start by the mean of a pass's crossing residuals,
-  /// when there are at least two and they agree.
-  ///
-  /// Only adjusts the phase; the refresh interval length doesn't change.
-  void TrackRefreshStart(RefreshDelay& refresh_delay, const double* resid_us,
-                         size_t count);
+  void SyncRefreshStart(RefreshLattice& lattice, Brightness b_goal);
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.

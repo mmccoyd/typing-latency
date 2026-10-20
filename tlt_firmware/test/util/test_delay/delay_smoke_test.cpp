@@ -5,18 +5,20 @@
 
 #include "board/board.h"
 #include "util/refresh_delay.h"
+#include "util/refresh_lattice.h"
 
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;
+using typing_latency_tester::RefreshLattice;
 
 /// Test: Compiles and API calls run. No test of data or delays.
 TEST(Delay, CompilesAndRuns) {
   // Just ensure it compiles and runs. No test of actual delay.
   BoardFake board = BoardFake(5);
-  RefreshDelay delay = RefreshDelay(board, 1'000'000.0 / 60, 4, 10);
-  delay.SetStart();
-  std::ignore = delay.GetStartTime();
+  RefreshLattice lattice = RefreshLattice(1'000'000.0 / 60);
+  RefreshDelay delay = RefreshDelay(board, lattice, 4, 10);
+  lattice.SetStart(board.micros());
   std::ignore = delay.DelayUntil(0, 0);
   std::ignore = delay.DelayUntil(0, 1);
-  std::ignore = delay.OffsetOf(board.micros());
+  std::ignore = delay.OffsetTarget(0, 1);
 }

@@ -1,9 +1,8 @@
-// Shared GoogleTest fixtures for refresh_delay tests
+// Shared GoogleTest fixture for refresh_delay tests
 //
-// Each fixture wires a BoardFake plus a RefreshDelay configured for one
-// monitor refresh rate (the values that vary across files in this suite).
-// Tests that need extra members (a known start_time, for example) extend
-// the fixture rather than redefining the whole setup.
+// Wires a BoardFake, a RefreshLattice at one monitor refresh rate, and the
+// RefreshDelay that schedules onto it. Tests set the lattice start from the
+// fake clock, then exercise the delay.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -17,6 +16,7 @@
 
 #include "board/board.h"
 #include "util/refresh_delay.h"
+#include "util/refresh_lattice.h"
 
 namespace typing_latency_tester {
 
@@ -33,20 +33,8 @@ class Delay100HzFixture : public ::testing::Test {
   const std::size_t in_sub_intervals = kDelayFixtureSubIntervals;
 
   BoardFake board{5};
-  RefreshDelay delay{board, in_refresh_interval_us, in_passes,
-                     in_sub_intervals};
-};
-
-/// 60 Hz: 16,666.67 us interval, 1,666.67 us sub interval, 416.67 us pass.
-class Delay60HzFixture : public ::testing::Test {
- protected:
-  const double in_refresh_interval_us = 1'000'000.0 / 60;
-  const std::size_t in_passes = kDelayFixturePasses;
-  const std::size_t in_sub_intervals = kDelayFixtureSubIntervals;
-
-  BoardFake board{5};
-  RefreshDelay delay{board, in_refresh_interval_us, in_passes,
-                     in_sub_intervals};
+  RefreshLattice lattice{in_refresh_interval_us};
+  RefreshDelay delay{board, lattice, in_passes, in_sub_intervals};
 };
 
 }  // namespace typing_latency_tester

@@ -1,0 +1,45 @@
+// Shared GoogleTest fixtures for refresh_lattice tests
+//
+// Each fixture holds a RefreshLattice at one monitor refresh rate, with its
+// start already set to a known time. No board: the lattice is pure math on
+// time stamps.
+//
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_
+#define TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_
+
+#include <gtest/gtest.h>
+
+#include "data_types.h"
+#include "util/refresh_lattice.h"
+
+namespace typing_latency_tester {
+
+/// 100 Hz: 10,000 us interval, started at 3,000 us.
+class Lattice100HzFixture : public ::testing::Test {
+ protected:
+  const double in_refresh_interval_us = 1'000'000.0 / 100;
+  const impl::Microseconds start_time{3'000};
+  const double tolerance_us{1e-6};
+
+  RefreshLattice lattice{in_refresh_interval_us};
+
+  void SetUp() override { lattice.SetStart(start_time); }
+};
+
+/// 60 Hz: 16,666.67 us interval, started at 3,000 us.
+class Lattice60HzFixture : public ::testing::Test {
+ protected:
+  const double in_refresh_interval_us = 1'000'000.0 / 60;
+  const impl::Microseconds start_time{3'000};
+
+  RefreshLattice lattice{in_refresh_interval_us};
+
+  void SetUp() override { lattice.SetStart(start_time); }
+};
+
+}  // namespace typing_latency_tester
+
+#endif  // TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_

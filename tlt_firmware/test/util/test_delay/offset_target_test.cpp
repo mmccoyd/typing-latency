@@ -13,7 +13,7 @@ using typing_latency_tester::impl::Microseconds;
 TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
   // Set a simple time and start
   board.delayMicroseconds(Microseconds(3'000));  // start don't affect test
-  delay.SetStart();
+  lattice.SetStart(board.micros());
 
   // Check OffsetTarget at interval start is 0
   EXPECT_EQ(delay.OffsetTarget(0, 0).count(), 0u)

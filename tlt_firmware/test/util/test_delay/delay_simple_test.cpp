@@ -13,9 +13,7 @@ using typing_latency_tester::impl::Microseconds;
 TEST_F(Delay100HzFixture, SimpleFirst) {
   // Set start 3,000
   board.delayMicroseconds(Microseconds(3'000));
-  delay.SetStart();
-  EXPECT_EQ(delay.GetStartTime().count(), 3'000u)
-      << "SetStart did not set the start time to the current time";
+  lattice.SetStart(board.micros());
 
   // Test delay(0, 0) target is 0, final is 3,000
   auto target = delay.DelayUntil(0, 0);
@@ -32,9 +30,7 @@ TEST_F(Delay100HzFixture, SimpleFirst) {
 TEST_F(Delay100HzFixture, SimpleSecond) {
   // Start at 3,000
   board.delayMicroseconds(Microseconds(3'000));
-  delay.SetStart();
-  EXPECT_EQ(delay.GetStartTime().count(), 3'000u)
-      << "SetStart did not set the start time to the current time";
+  lattice.SetStart(board.micros());
 
   // Move to 3,400, within first sub interval
   board.delayMicroseconds(Microseconds(400));
@@ -45,4 +41,17 @@ TEST_F(Delay100HzFixture, SimpleSecond) {
 
   EXPECT_EQ(board.micros().count(), 4'000u)
       << "DelayUntil did not get us to the second interval time";
+}
+
+/// Test: A moved lattice start moves the delay targets with it.
+TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
+  // Start at 3,000, then learn the lattice sits 400 us later
+  board.delayMicroseconds(Microseconds(3'000));
+  lattice.SetStart(board.micros());
+  lattice.AdjustStart(400.0);
+
+  // Sub interval 1 is now 1,000 us past the moved start, at 4,400
+  std::ignore = delay.DelayUntil(0, 1);
+  EXPECT_EQ(board.micros().count(), 4'400u)
+      << "DelayUntil did not follow the moved lattice start";
 }
