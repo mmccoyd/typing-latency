@@ -89,6 +89,19 @@ class SampleArray {
   bool has_latency_{false};  /// A latency index has been computed
   uint latency_idx_{0};      /// Index when target transition range is reached
   impl::Milliseconds latency_{0};
+
+  /// The `B` goal line was crossed and its interpolated time recorded.
+  ///
+  /// False means no latency, sampling started already past the goal,
+  /// or no samples.
+  bool has_cross_{false};
+  /// Time the `B` goal line was crossed, interpolated between samples,
+  /// from the same reference as Sample::Time().
+  ///
+  /// Microsecond resolution as some of that resolution can be captured.
+  ///
+  /// Use: Syncing to the monitor refresh interval.
+  impl::Microseconds cross_us_{0};
 };
 
 extern template class SampleArray<kSamplesSmall>;

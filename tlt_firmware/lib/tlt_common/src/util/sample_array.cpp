@@ -15,6 +15,46 @@ namespace typing_latency_tester {
 namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 4;
+
+/// Return interpolated time when goal was crossed, between two samples.
+///
+/// Use: The crossing time is used in recovering monitor refresh rate.
+///
+/// Inputs:
+///
+/// - `prior`: Sample short of the goal
+/// - `at`: Sample at or past the goal
+/// - `target`: Brightness goal
+impl::Microseconds InterpolateCross(const Sample& prior, const Sample& at,
+                                    Brightness target) {
+  // Integer math so the Rust port doesn't inherit soft f64 division.
+  // 32-bit math could be used, but it's left as 64-bit.
+
+  // Brightness change in span. If no change in span, return the at.Time
+  int32_t bright_change = (at.Median() - prior.Median()).value();
+  if (bright_change == 0) {
+    return at.Time();  // a valid cheap result for off-spec input
+  }
+  // Brightness change until the goal is reached, for the numerator below.
+  // If brightness change was decreasing, flip both signs
+  // so they're both non-negative for the unsigned math below.
+  int32_t til_goal = (target - prior.Median()).value();
+  if (bright_change < 0) {
+    bright_change = -bright_change;
+    til_goal = -til_goal;
+  }
+  // Clamp off-spec input to [0, bright_change], the integer form of [0, 1]
+  til_goal = std::clamp(til_goal, int32_t{0}, bright_change);
+  // Return prior + span * fraction, in integers to skip soft float.
+  // Doing time_span * (til_goal / bright_change)
+  // but as (time_span * til_goal) / bright_change.
+  // Span is ~1 ms and brightness fits 16 bits, so the product stays far
+  // below 64 bits. Division floors, matching the prior double truncation.
+  const uint64_t time_span = (at.Time() - prior.Time()).count();
+  const uint64_t into_span = (time_span * static_cast<uint64_t>(til_goal)) /
+                             static_cast<uint64_t>(bright_change);
+  return prior.Time() + impl::Microseconds(into_span);
+}
 }  // namespace
 
 // All three SampleArray constructors below keep samples 1 ms apart by aligning
@@ -112,6 +152,14 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     elapsed = (board.micros() - reference).count();
     const auto delay = (1'000 - elapsed % 1'000) % 1'000;
     board.delayMicroseconds(impl::Microseconds(delay));
+  }
+
+  // Place the goal crossing within its millisecond, by interpolation.
+  // Needs a sample before it, so runs before the worst-case fallback.
+  if (has_latency_ && latency_idx_ > 0) {
+    cross_us_ = InterpolateCross(samples_[latency_idx_ - 1],
+                                 samples_[latency_idx_], brightness_tgt);
+    has_cross_ = true;
   }
 
   //  Set latency, to worst case if needed
