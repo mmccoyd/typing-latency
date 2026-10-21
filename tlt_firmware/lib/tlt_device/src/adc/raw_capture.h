@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_CAPTURE_H_
-#define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_CAPTURE_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_RAW_CAPTURE_H_
+#define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_RAW_CAPTURE_H_
 
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/pattern.h"
 
-namespace typing_latency_tester::adc_capture {
+namespace typing_latency_tester::adc::raw_capture {
 
 /// Capture A, B, and AB transition bursts of the pattern, at full rate.
 ///
@@ -24,6 +24,6 @@ namespace typing_latency_tester::adc_capture {
 /// read the CDC port with a plain serial reader, not the host utility.
 void Run(Board& board, TltPrint& cdc, const Pattern& pattern);
 
-}  // namespace typing_latency_tester::adc_capture
+}  // namespace typing_latency_tester::adc::raw_capture
 
-#endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_CAPTURE_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_RAW_CAPTURE_H_

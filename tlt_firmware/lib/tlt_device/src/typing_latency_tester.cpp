@@ -8,7 +8,7 @@
 #include <ArduinoLog.h>
 #include <SerialUART.h>
 
-#include "adc_capture.h"
+#include "adc/raw_capture.h"
 #include "board/board.h"
 #include "board/print_impl.h"
 #include "config.h"
@@ -115,7 +115,7 @@ void ButtonMainPressed() {
 
   // Dev tool: raw ADC bursts in place of a latency test
   if constexpr (kAdcRawCapture) {
-    adc_capture::Run(board, serial_cdc, pattern);
+    adc::raw_capture::Run(board, serial_cdc, pattern);
     Log.traceln("-- Button main: end --");
     return;
   }

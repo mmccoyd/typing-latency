@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "adc_capture.h"
+#include "adc/raw_capture.h"
 
 #include <Adafruit_TinyUSB.h>
 #include <Arduino.h>
@@ -17,7 +17,7 @@
 #include "data_types.h"
 #include "util/hid_times.h"
 
-namespace typing_latency_tester::adc_capture {
+namespace typing_latency_tester::adc::raw_capture {
 
 namespace {
 
@@ -290,4 +290,4 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   Log.noticeln("ADC capture: end");
 }
 
-}  // namespace typing_latency_tester::adc_capture
+}  // namespace typing_latency_tester::adc::raw_capture
