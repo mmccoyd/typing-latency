@@ -113,13 +113,6 @@ void ButtonMainPressed() {
 
   const Pattern& pattern = pattern_list.Current();
 
-  // Dev tool: raw ADC bursts in place of a latency test
-  if constexpr (kAdcRawCapture) {
-    adc::raw_capture::Run(board, serial_cdc, pattern);
-    Log.traceln("-- Button main: end --");
-    return;
-  }
-
   Sampler sampler = Sampler(board, refresh_hz.Interval(), pattern);
   auto run_result = sampler.Run(serial_cdc);
   if (run_result) {
@@ -152,6 +145,16 @@ void ButtonThirdPressed() {
   board.Type(" Hz set, ");  // short, as these accumulate on the line.
 
   Log.traceln("-- Button third: end --");
+}
+
+void ButtonAdcCapturePressed() {
+  // Dev tool: raw ADC bursts of the current pattern, sent to the host.
+  // Its button isn't attached when the tool isn't built.
+  if constexpr (kAdcRawCapture) {
+    Log.traceln("-- Button ADC capture: start --");
+    adc::raw_capture::Run(board, serial_cdc, pattern_list.Current());
+    Log.traceln("-- Button ADC capture: end --");
+  }
 }
 
 }  // namespace typing_latency_tester

@@ -15,6 +15,8 @@
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
 auto button_third = Bounce2::Button();
+// Dev tool's button, attached only when kAdcRawCapture builds the tool
+auto button_adc_capture = Bounce2::Button();
 
 void setup() {
   typing_latency_tester::Setup();
@@ -29,6 +31,11 @@ void setup() {
   button_third.attach(kButtonThirdPin, INPUT_PULLUP);
   button_third.setPressedState(LOW);
   button_third.interval(30);
+  if constexpr (kAdcRawCapture) {
+    button_adc_capture.attach(kButtonAdcCapturePin, INPUT_PULLUP);
+    button_adc_capture.setPressedState(LOW);
+    button_adc_capture.interval(30);
+  }
 }
 
 void loop() {
@@ -45,6 +52,14 @@ void loop() {
   }
   if (button_third.pressed()) {
     typing_latency_tester::ButtonThirdPressed();
+  }
+
+  // Dev tool's button; an unattached Bounce2 button never reads pressed
+  if constexpr (kAdcRawCapture) {
+    button_adc_capture.update();
+    if (button_adc_capture.pressed()) {
+      typing_latency_tester::ButtonAdcCapturePressed();
+    }
   }
 }
 #endif  // PLATFORMIO

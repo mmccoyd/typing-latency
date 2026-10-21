@@ -41,5 +41,9 @@ void ButtonSecondPressed();
 // Select next monitor refresh frequency. Type it.
 void ButtonThirdPressed();
 
+// Dev tool, built by `kAdcRawCapture`: capture raw ADC bursts of the
+// current pattern and send them to the host.
+void ButtonAdcCapturePressed();
+
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_TYPING_LATENCY_TESTER_H_

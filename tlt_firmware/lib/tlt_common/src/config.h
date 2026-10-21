@@ -192,10 +192,19 @@ static_assert(all_elements_one_or_greater,
 constexpr bool kMonitorRefreshResync = true;
 
 /// ADC raw capture, a development tool:
-/// Whether the main button captures bursts of raw DMA-fed ADC reads
-/// to the CDC port, instead of running a latency test.
+/// Whether to build the capture of raw DMA-fed ADC reads to the CDC
+/// port, run by its own button below.
+/// The main button still runs a latency test, so one build does both.
 /// Off for releases; the bursts don't fit the host utility's protocol.
 constexpr bool kAdcRawCapture = false;
+/// The capture's button, A3 on the Tiny boards.
+/// Set it per board above if the tool is built for another.
+constexpr Pin kButtonAdcCapturePin = 29;
+static_assert(!kAdcRawCapture || (kButtonAdcCapturePin != kSensorPin &&
+                                  kButtonAdcCapturePin != kButtonMainPin &&
+                                  kButtonAdcCapturePin != kButtonSecondPin &&
+                                  kButtonAdcCapturePin != kButtonThirdPin),
+              "kButtonAdcCapturePin must be a pin the board doesn't use.");
 
 // ============================
 // === Low level parameters ===

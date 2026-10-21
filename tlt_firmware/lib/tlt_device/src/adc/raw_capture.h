@@ -20,7 +20,8 @@ namespace typing_latency_tester::adc::raw_capture {
 /// bit 15 set where the ADC flagged a conversion error.
 /// For looking at the sensor's raw signal, its noise and any backlight
 /// PWM, ahead of a DMA-fed sampler.
-/// Enabled by `kAdcRawCapture` in `config.h`, in place of a latency test;
+/// Built by `kAdcRawCapture` in `config.h` and run by its own button,
+/// `kButtonAdcCapturePin`, so a build does this and latency tests both;
 /// read the CDC port with a plain serial reader, not the host utility.
 void Run(Board& board, TltPrint& cdc, const Pattern& pattern);
 
