@@ -66,6 +66,7 @@ ProMicro
 Py
 PyData
 Pylance
+QFN
 QTPy
 Qwiic
 RO
@@ -73,10 +74,10 @@ RP2040
 RP2040's
 RP2350
 RP2350's
+RP2350A
 RTIC
 RW
 RX
-s
 SAMD21
 SAMD51
 SCK
@@ -146,6 +147,7 @@ repoints
 reseat
 reseating
 rootful
+s
 sawtooth
 subclasses
 subtest
@@ -156,6 +158,6 @@ ty
 udev
 untimed
 unversioned
-µs
 venv
 zsh
+µs

@@ -40,6 +40,7 @@ with its pogo pins to access them.
         ](https://wiki.seeedstudio.com/XIAO-RP2040/)
 -   [Seeed Studio RP2350
         ](https://wiki.seeedstudio.com/getting-started-xiao-rp2350/)
+    -   Uses the RP2350A 60-pin QFN-60 package.
 
 ## Wiring
 

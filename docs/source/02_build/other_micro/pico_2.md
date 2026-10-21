@@ -27,11 +27,12 @@ For embedded development,
 the Pico 2 has through-hole pins or a connector for the debug SWD.
 The similar [Pimoroni Pico Plus 2] is another option,
 but we've not tested it and it would need a board
-[profile added](../others.md).
+[profile added](../others.md) and uses the RP2350B 80-pin QFN-80 package.
 
 ## Board specs and pinout
 
 -   [Series documentation][Pi Pico docs].
+-   Uses the RP2350A 60-pin QFN-60 package.
 
 ## Wiring
 
