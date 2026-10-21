@@ -8,6 +8,7 @@
 #include <ArduinoLog.h>
 #include <SerialUART.h>
 
+#include "adc_capture.h"
 #include "board/board.h"
 #include "board/print_impl.h"
 #include "config.h"
@@ -111,6 +112,14 @@ void ButtonMainPressed() {
   Log.traceln("--Button main: start --");
 
   const Pattern& pattern = pattern_list.Current();
+
+  // Dev tool: raw ADC bursts in place of a latency test
+  if constexpr (kAdcRawCapture) {
+    adc_capture::Run(board, serial_cdc, pattern);
+    Log.traceln("-- Button main: end --");
+    return;
+  }
+
   Sampler sampler = Sampler(board, refresh_hz.Interval(), pattern);
   auto run_result = sampler.Run(serial_cdc);
   if (run_result) {

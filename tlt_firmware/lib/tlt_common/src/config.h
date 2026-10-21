@@ -191,6 +191,12 @@ static_assert(all_elements_one_or_greater,
 /// after each pass of `AB` transitions
 constexpr bool kMonitorRefreshResync = true;
 
+/// ADC raw capture, a development tool:
+/// Whether the main button captures bursts of raw DMA-fed ADC reads
+/// to the CDC port, instead of running a latency test.
+/// Off for releases; the bursts don't fit the host utility's protocol.
+constexpr bool kAdcRawCapture = false;
+
 // ============================
 // === Low level parameters ===
 // ============================
