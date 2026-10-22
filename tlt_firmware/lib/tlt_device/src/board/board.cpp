@@ -72,6 +72,10 @@ volatile bool hid_ack_frame_read{false};
 /// Count of stamped HID acks, to tell if our ISR timestamped the ack
 volatile uint32_t hid_ack_count{0};
 
+/// How long past a read's time `CopyReads` waits for it before calling the
+/// stream stalled. The stream's own slack is its FIFO's 16 µs.
+constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
+
 /// USB ISR: Stamp the host's ACK of a HID report
 ///
 /// Registered on USBCTRL_IRQ ahead of TinyUSB's handler,
@@ -413,6 +417,48 @@ Brightness BoardArduino::Read() const {
     return Brightness{(adc::stream::Latest() & 0x0fff) >> 2};
   }
   return Brightness{analogRead(pin_)};
+}
+
+// The PAL promises the stream's rate
+static_assert(adc::stream::kReadPeriod == kReadPeriod,
+              "The ADC stream's read period must be the PAL's.");
+
+tl::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
+    impl::Microseconds at, size_t count, uint16_t* out) {
+  namespace stream = adc::stream;
+  if (!stream::Started()) {
+    return tl::unexpected(ReadsError::kStalled);
+  }
+  const stream::Index first = stream::IndexAt(at);
+  if (count == 0) {
+    return stream::TimeOf(first);
+  }
+
+  // Wait for the last read to land: by the clock first, spinning rather
+  // than `sleep_us`, whose alarm path is a suspect in a 16 ms stall seen
+  // once on a Tiny 2040; then on the index, bounded so a stalled stream
+  // is an error, not a hang.
+  const stream::Index last = first + count - 1;
+  const impl::Microseconds last_at = stream::TimeOf(last);
+  while (micros() < last_at) {
+  }
+  const impl::Microseconds give_up = last_at + kStreamStallWait;
+  while (stream::Newest() < last) {
+    if (micros() > give_up) {
+      return tl::unexpected(ReadsError::kStalled);
+    }
+  }
+
+  // All `count` have landed, so a short copy can't happen; a lap can
+  if (!stream::Copy(first, count, out)) {
+    return tl::unexpected(ReadsError::kLapped);
+  }
+  // A lost read shifted every later index against time: re-base and say so
+  if (stream::Overflowed()) {
+    stream::Repair();
+    return tl::unexpected(ReadsError::kOverflowed);
+  }
+  return stream::TimeOf(first);
 }
 
 impl::Microseconds BoardArduino::micros() const {
