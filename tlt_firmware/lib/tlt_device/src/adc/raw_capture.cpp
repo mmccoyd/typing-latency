@@ -39,6 +39,14 @@ constexpr impl::Microseconds kBurstTimeout{500'000};
 /// the 16 ms ring stays all margin.
 constexpr impl::Microseconds kPumpPause{50};
 
+/// Pause by spinning on the clock, not `sleep_us`, whose alarm path is a
+/// suspect in a 16 ms stall of the pump seen once on a Tiny 2040.
+void PausePump(Board& board) {
+  const auto until = board.micros() + kPumpPause;
+  while (board.micros() < until) {
+  }
+}
+
 /// How a burst ended.
 struct BurstEnd {
   /// The stream's FIFO overflowed: reads were lost and indices shifted.
@@ -48,6 +56,10 @@ struct BurstEnd {
   bool lapped;
   /// The stream stopped delivering; the reads are partial.
   bool timeout;
+  /// The most reads one pump found waiting, and the read of the burst
+  /// it happened at: the longest the pump was away, and when.
+  size_t max_gap_reads;
+  size_t max_gap_at;
 };
 
 /// A burst copied out of the stream's ring as its reads land.
@@ -70,6 +82,10 @@ class Burst {
     if (!copied.has_value()) {
       lapped_ = true;  // the ring overwrote part of the span
     } else {
+      if (*copied > max_gap_reads_) {
+        max_gap_reads_ = *copied;
+        max_gap_at_ = copied_;
+      }
       copied_ += *copied;
     }
     return lapped_ || copied_ == burst.size();
@@ -80,7 +96,7 @@ class Burst {
     const auto start_us = board.micros();
     while (board.micros() - start_us < duration) {
       Pump();
-      board.delayMicroseconds(kPumpPause);
+      PausePump(board);
     }
   }
 
@@ -95,15 +111,18 @@ class Burst {
         timeout = true;
         break;
       }
-      board.delayMicroseconds(kPumpPause);
+      PausePump(board);
     }
-    return {stream::Overflowed(), lapped_, timeout};
+    return {stream::Overflowed(), lapped_, timeout, max_gap_reads_,
+            max_gap_at_};
   }
 
  private:
   stream::Index first_;
   size_t copied_{0};
   bool lapped_{false};
+  size_t max_gap_reads_{0};
+  size_t max_gap_at_{0};
 };
 
 /// Type keys, returning the first key's times, as `Sampler` does.
@@ -231,6 +250,12 @@ void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
                 const BurstInfo& info) {
   Log.noticeln("ADC capture: burst %s done, over %T lapped %T timeout %T",
                info.kind, info.end.over, info.end.lapped, info.end.timeout);
+  // The pump's longest absence, in the stream's 2 µs reads
+  Log.noticeln("ADC capture: longest pump gap %u us, at %u ms into the burst",
+               static_cast<uint32_t>(info.end.max_gap_reads *
+                                     stream::kReadPeriod.count()),
+               static_cast<uint32_t>(info.end.max_gap_at *
+                                     stream::kReadPeriod.count() / 1000));
   LogTimeBase(board);
   SendBurst(cdc, pattern, info);
   Log.noticeln("ADC capture: burst %s sent", info.kind);
