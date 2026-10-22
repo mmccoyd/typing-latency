@@ -152,8 +152,6 @@ void Start() {
 
   // ADC on the sensor at full rate, every read to the FIFO with its error
   // flag, a DMA request per read.
-  // A reset leaves analogRead()'s cached input stale only if the channel
-  // changes, and it doesn't.
   adc_init();
   adc_gpio_init(kSensorPin);
   adc_select_input(kSensorChannel);
@@ -233,7 +231,10 @@ Index IndexAt(impl::Microseconds at) {
   if (at >= pair_time) {
     return pair_index + (at - pair_time + half) / kReadPeriod;
   }
-  return pair_index - (pair_time - at + half) / kReadPeriod;
+  // Clamped at the first read: a time before the stream began would
+  // otherwise wrap the unsigned index
+  const Index back = (pair_time - at + half) / kReadPeriod;
+  return back < pair_index ? pair_index - back : 0;
 }
 
 tl::expected<size_t, Lapped> Copy(Index first, size_t max, uint16_t* out) {

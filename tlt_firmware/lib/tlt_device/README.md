@@ -15,9 +15,8 @@ It contains:
         boot-time pairing of index and `micros()`.
         Once started it owns the ADC: `adc_init` would reset it, and
         `analogRead` would wait forever on `READY` under free-running
-        conversions, so with the capture built `Board::Read` serves
-        the stream's newest read instead, until phase 4 moves
-        sampling onto the stream.
+        conversions, so `Board::Read` serves the stream's newest read
+        instead, until phase 4 moves sampling onto the stream.
     -   `raw_capture.[h|cpp]`: a dev tool behind `kAdcRawCapture` in
         `config.h`, copying bursts of raw reads out of the ring and
         sending them to the host; the stream's test harness.

@@ -404,14 +404,13 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 ///
 
 Brightness BoardArduino::Read() const {
-  // With the capture built, the stream owns the ADC, and analogRead()'s
-  // wait on READY never ends under free-running conversions.
+  // Once the stream owns the ADC, analogRead()'s wait on READY never ends
+  // under free-running conversions.
   // So serve the stream's newest read, masked of ERR and at analogRead()'s
   // 10-bit scale, until phase 4 moves sampling onto the stream.
-  if constexpr (kAdcRawCapture) {
-    if (adc::stream::Started()) {
-      return Brightness{(adc::stream::Latest() & 0x0fff) >> 2};
-    }
+  // Before the stream starts, the hardware metrics read the pin directly.
+  if (adc::stream::Started()) {
+    return Brightness{(adc::stream::Latest() & 0x0fff) >> 2};
   }
   return Brightness{analogRead(pin_)};
 }

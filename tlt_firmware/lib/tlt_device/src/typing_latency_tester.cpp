@@ -105,11 +105,9 @@ void Setup() {
   // Report hardware metrics over hardware serial port
   impl::RunHardwareMetrics(board, debug_uart);
 
-  // Dev tool: the ADC stream runs from boot, after the metrics' last
-  // analogRead, since the stream owns the ADC once started
-  if constexpr (kAdcRawCapture) {
-    adc::stream::Start();
-  }
+  // The ADC stream runs from boot, after the metrics' last analogRead,
+  // since the stream owns the ADC once started
+  adc::stream::Start();
 
   board.delay(impl::Milliseconds(500));
 }

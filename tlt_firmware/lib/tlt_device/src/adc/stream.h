@@ -74,7 +74,8 @@ void Start();
 /// read is lost; see `Overflowed`.
 [[nodiscard]] impl::Microseconds TimeOf(Index index);
 
-/// Index of the read nearest to time `at`, by the same arithmetic.
+/// Index of the read nearest to time `at`, by the same arithmetic;
+/// returns the first read, index 0, for a time before the stream began.
 [[nodiscard]] Index IndexAt(impl::Microseconds at);
 
 /// The ring overwrote reads before they were copied: the consumer fell a
