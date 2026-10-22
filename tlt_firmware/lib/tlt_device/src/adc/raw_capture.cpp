@@ -6,13 +6,11 @@
 #include <Adafruit_TinyUSB.h>
 #include <Arduino.h>
 #include <ArduinoLog.h>
-#include <hardware/adc.h>
-#include <hardware/dma.h>
-#include <hardware/sync.h>
 
 #include <array>
 #include <cstdint>
 
+#include "adc/stream.h"
 #include "config.h"
 #include "data_types.h"
 #include "util/hid_times.h"
@@ -21,24 +19,12 @@ namespace typing_latency_tester::adc::raw_capture {
 
 namespace {
 
-// The sensor's ADC channel, from its GPIO, by the core's own layout.
-// The SDK's ADC_BASE_PIN can't be used here: Arduino.h includes it before
-// the variant sets PICO_RP2350A, so it reads 40 on an RP2350A board.
-// The core's __FIRSTANALOGGPIO comes after, as analogRead() uses.
-static_assert(kSensorPin >= __FIRSTANALOGGPIO && kSensorPin < __GPIOCNT,
-              "kSensorPin must be an external ADC input.");
-constexpr uint kSensorChannel = kSensorPin - __FIRSTANALOGGPIO;
-
 /// Reads per burst: 100 ms at 500 kS/s, 100 KB.
-/// Sized to one read when the capture is off, so releases carry no buffer.
+/// Sized to one read when the capture isn't built, so releases carry no
+/// buffer.
 constexpr size_t kBurstReads = kAdcRawCapture ? 50'000 : 1;
 /// Raw reads, bit 15 set where the ADC flagged a conversion error.
 std::array<uint16_t, kBurstReads> burst;
-
-/// Reads left at which the tail runs with interrupts off, 200 µs.
-/// The FIFO holds 8 reads, 16 µs, between the DMA finishing and the ADC
-/// stopping; an interrupt there would set OVER after the burst is whole.
-constexpr uint32_t kTailReads = 100;
 
 /// Settling time after typing, before an A or B burst.
 constexpr impl::Milliseconds kSettle{300};
@@ -46,91 +32,79 @@ constexpr impl::Milliseconds kSettle{300};
 constexpr impl::Milliseconds kTransitionLead{10};
 /// Pause before and after the whole capture, as `Baseline` uses.
 constexpr impl::Milliseconds kDelayToSee{400};
-
-/// DMA channel, claimed once on first use.
-int dma_channel = -1;
-
-/// Start a burst into `burst`: DMA first, then the free-running ADC.
-/// Returns the micros() time just before the ADC starts.
-impl::Microseconds StartBurst(Board& board) {
-  if (dma_channel < 0) {
-    dma_channel = dma_claim_unused_channel(true);
-  }
-
-  // ADC on the sensor at full rate, every read to the FIFO with its
-  // error flag, a DMA request per read.
-  // A reset leaves analogRead()'s cached input stale only if the channel
-  // changes, and it doesn't.
-  adc_init();
-  adc_gpio_init(kSensorPin);
-  adc_select_input(kSensorChannel);
-  adc_set_clkdiv(0.0f);
-  // Clear stale flags before the setup: a plain write zeroes the rest of
-  // FCS, so after it, it would turn the FIFO and its DREQ back off.
-  adc_hw->fcs = ADC_FCS_OVER_BITS | ADC_FCS_UNDER_BITS;  // write 1 clears
-  adc_fifo_setup(true, true, 1, true, false);
-  adc_fifo_drain();
-
-  // 16-bit reads from the FIFO into the buffer, paced by the ADC
-  dma_channel_config config = dma_channel_get_default_config(dma_channel);
-  channel_config_set_transfer_data_size(&config, DMA_SIZE_16);
-  channel_config_set_read_increment(&config, false);
-  channel_config_set_write_increment(&config, true);
-  channel_config_set_dreq(&config, DREQ_ADC);
-  dma_channel_configure(dma_channel, &config, burst.data(), &adc_hw->fifo,
-                        burst.size(), true);
-
-  // Read i lands 2 µs × (i + 1) after the ADC starts
-  const auto start_us = board.micros();
-  adc_run(true);
-  return start_us;
-}
-
-/// Wait past the 100 ms burst before giving up on the DMA.
+/// Wait past the 100 ms burst before giving up on the stream.
 constexpr impl::Microseconds kBurstTimeout{500'000};
+/// Pause between pumps of a burst: a sub-sample's worth of reads, so each
+/// pump copies about 25 rather than polling the ring at a few MHz, while
+/// the 16 ms ring stays all margin.
+constexpr impl::Microseconds kPumpPause{50};
 
 /// How a burst ended.
 struct BurstEnd {
-  /// The FIFO overflowed: the DMA fell behind within the burst.
+  /// The stream's FIFO overflowed: reads were lost and indices shifted.
   bool over;
-  /// The DMA didn't finish in time; the reads are partial.
+  /// The ring overwrote reads before they were copied: the CPU was away
+  /// longer than the ring covers.
+  bool lapped;
+  /// The stream stopped delivering; the reads are partial.
   bool timeout;
 };
 
-/// Wait for the burst to fill, stop the ADC, and report how it ended.
-BurstEnd FinishBurst(Board& board, impl::Microseconds start_us) {
-  // Most of the burst runs with interrupts on, so typing still works.
-  // A timeout reports the DMA and ADC state rather than hanging silently.
-  bool timeout = false;
-  while (dma_channel_hw_addr(dma_channel)->transfer_count > kTailReads) {
-    if (board.micros() - start_us > kBurstTimeout) {
-      Log.errorln("ADC capture: DMA timeout, %u left, ADC CS 0x%x FCS 0x%x",
-                  dma_channel_hw_addr(dma_channel)->transfer_count,
-                  adc_hw->cs, adc_hw->fcs);
-      dma_channel_abort(dma_channel);
-      timeout = true;
-      break;
+/// A burst copied out of the stream's ring as its reads land.
+///
+/// The stream runs regardless; a burst is just a span of its indices,
+/// pumped into `burst` while the CPU is free so the ring never laps it.
+class Burst {
+ public:
+  /// Begin with the next read to land.
+  Burst() : first_(stream::Newest() + 1) {}
+
+  /// Index of the burst's first read.
+  [[nodiscard]] stream::Index First() const { return first_; }
+
+  /// Copy what has landed since the last pump.
+  /// True once the burst is whole, or lapped, since the rest is gone.
+  bool Pump() {
+    const auto copied = stream::Copy(first_ + copied_, burst.size() - copied_,
+                                     &burst[copied_]);
+    if (!copied.has_value()) {
+      lapped_ = true;  // the ring overwrote part of the span
+    } else {
+      copied_ += *copied;
+    }
+    return lapped_ || copied_ == burst.size();
+  }
+
+  /// Pump for `duration`, in place of a plain delay.
+  void PumpFor(Board& board, impl::Milliseconds duration) {
+    const auto start_us = board.micros();
+    while (board.micros() - start_us < duration) {
+      Pump();
+      board.delayMicroseconds(kPumpPause);
     }
   }
 
-  // The tail and the stop run with interrupts off, so OVER means the
-  // DMA fell behind within the burst, not that the stop came late.
-  const uint32_t irq_state = save_and_disable_interrupts();
-  if (!timeout) {
-    dma_channel_wait_for_finish_blocking(dma_channel);
+  /// Pump until the burst is whole or the timeout, and report how it ended.
+  BurstEnd Finish(Board& board) {
+    const auto start_us = board.micros();
+    bool timeout = false;
+    while (!Pump()) {
+      if (board.micros() - start_us > kBurstTimeout) {
+        Log.errorln("ADC capture: stream stalled, %u of %u copied, laps %u",
+                    copied_, burst.size(), stream::Laps());
+        timeout = true;
+        break;
+      }
+      board.delayMicroseconds(kPumpPause);
+    }
+    return {stream::Overflowed(), lapped_, timeout};
   }
-  adc_run(false);
-  restore_interrupts(irq_state);
 
-  // Read OVER, then leave the ADC idle with the FIFO off, per adc.md
-  while (!(adc_hw->cs & ADC_CS_READY_BITS)) {
-  }
-  const bool over = (adc_hw->fcs & ADC_FCS_OVER_BITS) != 0;
-  adc_fifo_drain();
-  adc_fifo_setup(false, false, 0, false, false);
-  adc_hw->fcs = ADC_FCS_OVER_BITS | ADC_FCS_UNDER_BITS;
-  return {over, timeout};
-}
+ private:
+  stream::Index first_;
+  size_t copied_{0};
+  bool lapped_{false};
+};
 
 /// Type keys, returning the first key's times, as `Sampler` does.
 HidTimes TypeTimed(Board& board, const KeySeq& keys) {
@@ -170,7 +144,7 @@ void PrintReadsHex(TltPrint& cdc) {
 /// What one burst saw, beyond the reads in `burst`.
 struct BurstInfo {
   const char* kind;
-  impl::Microseconds start_us;
+  stream::Index first;
   BurstEnd end;
   /// Transition burst only: micros() before typing B, and B's first key.
   bool has_press;
@@ -188,8 +162,11 @@ void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
   cdc.print(pattern.name);
   cdc.print(R"(", "burst": ")");
   cdc.print(info.kind);
+  // Read i landed at start_us + i × read_us
   cdc.print(R"(", "clkdiv": 0, "read_us": 2, "start_us": )");
-  cdc.printU64(info.start_us.count());
+  cdc.printU64(stream::TimeOf(info.first).count());
+  cdc.print(R"(, "start_index": )");
+  cdc.printU64(info.first);
 
   // The transition's timing, in the fields `Sampler` reports
   if (info.has_press) {
@@ -203,6 +180,8 @@ void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
 
   cdc.print(R"(, "over": )");
   cdc.print(info.end.over ? "true" : "false");
+  cdc.print(R"(, "lapped": )");
+  cdc.print(info.end.lapped ? "true" : "false");
   cdc.print(R"(, "timeout": )");
   cdc.print(info.end.timeout ? "true" : "false");
   cdc.print(R"(, "count": )");
@@ -234,11 +213,25 @@ void DrainCdc(Board& board, TltPrint& cdc) {
                static_cast<uint32_t>((board.micros() - start_us).count()));
 }
 
+/// Log the stream's time base against the clock: the newest read's time
+/// by index arithmetic minus micros() now, which should sit within a few
+/// µs of zero for as long as the stream runs. Drift here means the pairing
+/// or the shared-crystal assumption is wrong.
+void LogTimeBase(Board& board) {
+  const stream::Index newest = stream::Newest();
+  const int64_t skew_us =
+      stream::TimeOf(newest).count() - board.micros().count();
+  Log.noticeln("ADC stream: index %u, laps %u, index time minus micros %d us",
+               static_cast<uint32_t>(newest), stream::Laps(),
+               static_cast<int32_t>(skew_us));
+}
+
 /// Log a burst's end to the debug UART, send it to the host, and drain.
 void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
                 const BurstInfo& info) {
-  Log.noticeln("ADC capture: burst %s done, over %T timeout %T; sending",
-               info.kind, info.end.over, info.end.timeout);
+  Log.noticeln("ADC capture: burst %s done, over %T lapped %T timeout %T",
+               info.kind, info.end.over, info.end.lapped, info.end.timeout);
+  LogTimeBase(board);
   SendBurst(cdc, pattern, info);
   Log.noticeln("ADC capture: burst %s sent", info.kind);
   DrainCdc(board, cdc);
@@ -249,8 +242,9 @@ void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
                  const char* kind) {
   board.delay(kSettle);
   Log.noticeln("ADC capture: burst %s start", kind);
-  BurstInfo info{kind, StartBurst(board), {}, false, {}, {}};
-  info.end = FinishBurst(board, info.start_us);
+  Burst reads;
+  BurstInfo info{kind, reads.First(), {}, false, {}, {}};
+  info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 }
 
@@ -258,6 +252,14 @@ void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
 
 void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   Log.noticeln("ADC capture: start, pattern %s", pattern.name);
+  if (!stream::Started()) {
+    Log.warningln("ADC capture: stream not started at boot; starting now");
+    stream::Start();
+  }
+  if (stream::Overflowed()) {
+    Log.warningln("ADC capture: stream overflowed before this capture");
+    stream::Repair();
+  }
 
   // Clear and set up A, as `Baseline` and `Sampler` do
   board.Type(pattern.clear_and_at_sensor);
@@ -271,16 +273,18 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   board.Type(pattern.b_from_a);
   SteadyBurst(board, cdc, pattern, "b");
 
-  // Back to A, settle, and start the burst just before typing B,
-  // so the transition lands inside it
+  // Back to A, settle, and start the burst just before typing B, so the
+  // transition lands inside it. The ring covers the typing's ack waits,
+  // pumped either side of them; `lapped` says if it didn't.
   board.Type(pattern.a_from_b);
   board.delay(kSettle);
   Log.noticeln("ADC capture: burst ab start");
-  BurstInfo info{"ab", StartBurst(board), {}, true, {}, {}};
-  board.delay(kTransitionLead);
+  Burst reads;
+  BurstInfo info{"ab", reads.First(), {}, true, {}, {}};
+  reads.PumpFor(board, kTransitionLead);
   info.type_pre_us = board.micros();
   info.press = TypeTimed(board, pattern.b_from_a);
-  info.end = FinishBurst(board, info.start_us);
+  info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 
   // Return to center

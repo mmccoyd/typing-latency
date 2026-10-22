@@ -15,6 +15,7 @@
 #include <array>
 #include <charconv>
 
+#include "adc/stream.h"
 #include "config.h"
 
 ///
@@ -402,7 +403,18 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 /// === Brightness and Timing ===
 ///
 
-Brightness BoardArduino::Read() const { return Brightness{analogRead(pin_)}; }
+Brightness BoardArduino::Read() const {
+  // With the capture built, the stream owns the ADC, and analogRead()'s
+  // wait on READY never ends under free-running conversions.
+  // So serve the stream's newest read, masked of ERR and at analogRead()'s
+  // 10-bit scale, until phase 4 moves sampling onto the stream.
+  if constexpr (kAdcRawCapture) {
+    if (adc::stream::Started()) {
+      return Brightness{(adc::stream::Latest() & 0x0fff) >> 2};
+    }
+  }
+  return Brightness{analogRead(pin_)};
+}
 
 impl::Microseconds BoardArduino::micros() const {
   // 64-bit hardware counter (low 32 bits are Arduino's wrapping ::micros()).

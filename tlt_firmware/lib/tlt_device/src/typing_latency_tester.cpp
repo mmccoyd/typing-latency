@@ -9,6 +9,7 @@
 #include <SerialUART.h>
 
 #include "adc/raw_capture.h"
+#include "adc/stream.h"
 #include "board/board.h"
 #include "board/print_impl.h"
 #include "config.h"
@@ -103,6 +104,12 @@ void Setup() {
 
   // Report hardware metrics over hardware serial port
   impl::RunHardwareMetrics(board, debug_uart);
+
+  // Dev tool: the ADC stream runs from boot, after the metrics' last
+  // analogRead, since the stream owns the ADC once started
+  if constexpr (kAdcRawCapture) {
+    adc::stream::Start();
+  }
 
   board.delay(impl::Milliseconds(500));
 }
