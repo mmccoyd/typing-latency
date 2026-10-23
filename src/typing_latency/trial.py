@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pyarrow as pa
 
-from typing_latency import context, data, util
+from typing_latency import config, context, data, util
 
 
 class Trial:
@@ -64,15 +64,23 @@ class Trial:
         self._pre_ab = data.PreAB.from_dict(doc)
 
     def add_ab(self, doc: Mapping[str, Any]) -> None:
-        """Store series, time, brightness mean of three, mad, and latency."""
+        """Store series, time, brightness, mad, and latency.
+
+        Brightness is from the per-ms means, not the medians: under PWM or
+        a mid-ms edge, the median snaps to one level. Smoothed by a rolling
+        mean when `config.BRIGHTNESS_ROLLING_MEAN` is set.
+        """
         # Parse to arrow, create RecordBatch, append to member batches list
         # Parse input
         times_ms_np = np.array(doc['time_ms_samples'], dtype=np.int16)
         time_ms = pa.array(times_ms_np)
 
-        bright = util.rolling_mean(
-            np.array(doc['bright_samples'], dtype=np.int16)
-        )
+        # Brightness as float32 either way, for Altair
+        means = np.array(doc['mean_samples'], dtype=np.int16)
+        if config.BRIGHTNESS_ROLLING_MEAN:
+            bright = util.rolling_mean(means)
+        else:
+            bright = pa.array(means.astype(np.float32), type=pa.float32())
         mad = pa.array(np.array(doc['mad_samples'], dtype=np.int16), pa.int16())
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())

@@ -5,12 +5,18 @@
 
 import altair as alt
 
+from typing_latency import config
 from typing_latency import trial as m_trial
 
 from .theme import BLUES_SCALE
 
 BRIGHTNESS_TITLE = 'Brightness vs. time after device queues first key press'
-BRIGHTNESS_Y_AXIS_TITLE = 'Rolling mean of three'
+# Names the smoothing the trace has, which the config toggles
+BRIGHTNESS_Y_AXIS_TITLE = (
+    'Rolling mean of three ms means'
+    if config.BRIGHTNESS_ROLLING_MEAN
+    else 'Mean of each ms'
+)
 
 
 def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
