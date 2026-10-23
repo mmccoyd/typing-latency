@@ -235,7 +235,7 @@ static_assert(kSamplesExtraSatisfy >= 1);
 constexpr size_t kSamplesExtraTail = 40;
 
 /// JSON schema protocol version
-constexpr auto kDataFormatVersion = "0.1.0";
+constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 
 /// Firmware version, this artifact's own version, not the release tag.
 /// Bumped when the firmware changes, independently of the host utility

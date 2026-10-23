@@ -10,6 +10,7 @@
 
 #include "config.h"
 #include "interpolate.h"
+#include "ms_window.h"
 
 namespace typing_latency_tester {
 
@@ -186,6 +187,14 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "mad_samples"    : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
+      samples_cnt_);
+  out.println(",");
+
+  // The mean keeps sub-code steps inside; the wire carries whole codes
+  out.print(R"(    "mean_samples"   : )");
+  PrintArray<int>(
+      out, samples_, "%*d",
+      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
       samples_cnt_);
   out.println(",");
 

@@ -5,6 +5,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
+
+#include "ms_window.h"
 
 namespace typing_latency_tester {
 
@@ -24,6 +27,14 @@ Sample::Sample(Board& board, impl::Microseconds reference)
     samp = board.Read();
     board.delayMicroseconds(kMicroDelay);
   }
+  // Save mean, rounded half up to whole codes, as the burst path is
+  // whole-code throughout: reads are never negative
+  int32_t sum = 0;
+  for (const auto& samp : samps) {
+    sum += samp.value();
+  }
+  mean_ =
+      SubSampleFromCodes(Brightness{(sum + kBurstSamples / 2) / kBurstSamples});
   // Save median
   std::sort(samps.begin(), samps.end());
   median_ = samps[mid_idx];
