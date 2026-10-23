@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -14,6 +15,7 @@
 #include "config.h"
 #include "data_types.h"
 #include "util/hid_times.h"
+#include "util/ms_window.h"
 
 namespace typing_latency_tester::adc::raw_capture {
 
@@ -262,7 +264,94 @@ void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
   DrainCdc(board, cdc);
 }
 
-/// Burst on a settled screen, then send it.
+/// Ms windows reduced for timing, and how far back they start: well
+/// inside the ring's 16 ms, so the reads are there and nothing blocks.
+constexpr uint32_t kTimedWindows = 8;
+constexpr impl::Microseconds kTimedLead{10'000};
+
+void TimeReduceParts(Board& board, impl::Microseconds reference);
+
+/// Time `ReduceMs` on the ms just streamed and log the spread to the
+/// UART, against the budget in the notes' `reduction_cost.md`. The
+/// reduction has no caller in a test yet, so this is where it's measured;
+/// the copy out of the ring is included and is a small part.
+void TimeReduce(Board& board) {
+  const impl::Microseconds reference = board.micros() - kTimedLead;
+  uint32_t min_us = UINT32_MAX;
+  uint32_t max_us = 0;
+  uint32_t sum_us = 0;
+  Brightness median{0};
+  for (uint32_t n = 0; n < kTimedWindows; ++n) {
+    const auto start_us = board.micros();
+    const auto window = ReduceMs(board, reference, n);
+    const auto took_us =
+        static_cast<uint32_t>((board.micros() - start_us).count());
+    if (!window.has_value()) {
+      Log.warningln("ADC capture: ReduceMs %u failed, error %d", n,
+                    static_cast<int>(window.error()));
+      return;
+    }
+    min_us = std::min(min_us, took_us);
+    max_us = std::max(max_us, took_us);
+    sum_us += took_us;
+    median = window->sample.Median();
+  }
+  // The last window's median says the reads were real, at the burst's level
+  Log.noticeln("ADC capture: ReduceMs x%u: min %u, mean %u, max %u us, "
+               "last median %d",
+               kTimedWindows, min_us, sum_us / kTimedWindows, max_us,
+               median.value());
+  TimeReduceParts(board, reference);
+}
+
+/// Split the cost: the copy out of the ring alone, then `Reduce` on those
+/// reads, on a flat window, and on an all-flagged one. Flat has no walks
+/// and no tail inserts, so it's the clear and the binning; all-flagged
+/// bins nothing and takes every fallback, so it's the clear and the loop.
+/// Each `Reduce` is run twice and the second timed, past any cache misses.
+void TimeReduceParts(Board& board, impl::Microseconds reference) {
+  constexpr impl::Microseconds kMillisecond{1'000};
+  static std::array<uint16_t, kReadsPerMs> reads;
+  const auto start_us = board.micros();
+  const auto copied =
+      board.CopyReads(reference - kMillisecond / 2, reads.size(), reads.data());
+  const auto copy_us =
+      static_cast<uint32_t>((board.micros() - start_us).count());
+  if (!copied.has_value()) {
+    Log.warningln("ADC capture: CopyReads for the parts failed, error %d",
+                  static_cast<int>(copied.error()));
+    return;
+  }
+  const auto time_twice = [&board](const char* kind) {
+    Reduce(reads, impl::Microseconds{0});
+    const auto from_us = board.micros();
+    const auto window = Reduce(reads, impl::Microseconds{0});
+    const auto took_us =
+        static_cast<uint32_t>((board.micros() - from_us).count());
+    Log.noticeln("ADC capture: Reduce %s: %u us, median %d", kind, took_us,
+                 window.sample.Median().value());
+  };
+  Log.noticeln("ADC capture: CopyReads: %u us", copy_us);
+  // A bare pass over the reads, counting the flagged, for the cost of one
+  // visit to all 500 on this chip; `volatile` keeps it from being folded
+  const auto visit_from_us = board.micros();
+  volatile uint32_t flagged = 0;
+  for (const uint16_t read : reads) {
+    if ((read & 0x8000) != 0) {
+      flagged = flagged + 1;
+    }
+  }
+  Log.noticeln("ADC capture: visit 500: %u us, %u flagged",
+               static_cast<uint32_t>((board.micros() - visit_from_us).count()),
+               static_cast<uint32_t>(flagged));
+  time_twice("data");
+  reads.fill(600);
+  time_twice("flat");
+  reads.fill(0x8000);
+  time_twice("flagged");
+}
+
+/// Burst on a settled screen, time the reduction on its tail, then send it.
 void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
                  const char* kind) {
   board.delay(kSettle);
@@ -270,6 +359,7 @@ void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
   Burst reads;
   BurstInfo info{kind, reads.First(), {}, false, {}, {}};
   info.end = reads.Finish(board);
+  TimeReduce(board);
   LogAndSend(board, cdc, pattern, info);
 }
 

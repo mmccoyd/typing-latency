@@ -22,6 +22,9 @@ class Sample {
   Sample() = default;
   /// Create by reading sensor
   explicit Sample(Board& board, impl::Microseconds reference);
+  /// Create from values: time from a reference, median, and MAD
+  Sample(impl::Microseconds time, Brightness median, Brightness mad)
+      : time_(time), median_(median), mad_(mad) {}
 
   /// Median brightness
   [[nodiscard]] Brightness Median() const { return median_; }

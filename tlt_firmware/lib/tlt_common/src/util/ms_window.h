@@ -1,0 +1,116 @@
+// One millisecond of the sensor stream, reduced: its Sample for the report,
+// and the sub-samples the crossing is placed among
+//
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_
+
+#include <tl/expected.h>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+#include "../data_types.h"
+#include "pal/board.h"
+#include "sample.h"
+
+// The millisecond window
+//
+// Millisecond `n` from a reference is the reads in (n − 0.5, n + 0.5] ms
+// from it, so its timestamp and the period it represents agree.
+// The first half of ms 0 precedes the reference,
+// so sub-sample times from it are signed.
+//
+// Two reductions run over the window's 500 reads, in one pass each:
+//
+// -   Per ms, the median and MAD of all the reads, by a histogram over the
+//     4,096 codes, for the report's `Sample`.
+//     The MAD is around that raw-read median and reports the sensor noise.
+// -   Per sub-sample of 25 reads, a trimmed mean for the crossing: the sum
+//     of the middle `kSubSampleScale` reads by rank, the rest trimmed.
+//     A wild read lands in the trim where it would pull a mean, and the sum
+//     keeps the sub-code bits a median of whole codes gives up.
+//     The sum isn't divided; its unit is `1 / kSubSampleScale` code, as a
+//     `CleanedBright`, so the goal is scaled to it once instead.
+//
+// A read the ADC flagged, bit 15, is left out of both; its slot still
+// counts in time. In a sub-sample, the trim absorbs the flagged slots: the
+// middle count is fixed and the trim is what's left of the kept reads, so
+// the unit holds exactly, and robustness shrinks as flags accumulate rather
+// than resolution. Nothing is kept per read.
+
+namespace typing_latency_tester {
+
+/// Reads in the 1 ms window, how fast the ADC is read
+constexpr size_t kReadsPerMs = 1'000 / kReadPeriod.count();
+/// Reads per sub-sample, how many reads are processed together.
+constexpr size_t kSubSampleReads = 25;
+/// Sub-samples per ms
+constexpr size_t kSubSamplesPerMs = kReadsPerMs / kSubSampleReads;
+static_assert(kReadsPerMs % kSubSampleReads == 0,
+              "Sub-samples must tile the ms window.");
+
+/// Reads trimmed off each end of a sub-sample, by rank, when none is
+/// flagged: the captures never showed more than 3 tail reads on a side
+constexpr size_t kSubSampleTrim = 5;
+/// Reads summed for a sub-sample, the middle by rank, and so the units of
+/// `CleanedBright` per code in a sub-sample
+constexpr size_t kSubSampleScale = kSubSampleReads - 2 * kSubSampleTrim;
+static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
+
+/// A sub-sample's unit from a brightness in codes
+constexpr CleanedBright SubSampleFromCodes(Brightness codes) {
+  return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
+}
+
+/// One ms of the stream, reduced.
+struct MsWindow {
+  /// The sample from reads centered on its timestamp from the reference
+  Sample sample;
+  /// The sub-samples the crossing is placed between, in units of
+  /// `1 / kSubSampleScale` code; not reported
+  std::array<CleanedBright, kSubSamplesPerMs> sub_samples;
+  /// How many reads the ADC flagged, left out of every reduction
+  uint16_t flagged;
+};
+
+/// Reduce a window's reads, stamped `time`: the pure part, for tests.
+///
+/// A sub-sample with fewer than `kSubSampleScale` reads unflagged, mostly
+/// broken, takes the ms median in its unit, so it can't fake a crossing.
+MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
+                impl::Microseconds time);
+
+/// Reduce ms `n` of `reference`, blocking until its reads have landed.
+///
+/// The reference must be at least half a ms into the stream, as a press
+/// timestamp is. An error is the stream's: see `ReadsError`.
+tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
+                                            impl::Microseconds reference,
+                                            uint32_t n);
+
+/// Center of sub-sample `k` of ms `n`, in µs from the reference.
+///
+/// The block's center: the reads that make the trimmed mean are picked by
+/// rank, which the noise sets, so their positions carry no information.
+constexpr int64_t SubSampleCenterUs(uint32_t n, size_t k) {
+  constexpr int64_t kMicroPerMilli = 1'000;
+  constexpr int64_t kSubSampleUs = kSubSampleReads * kReadPeriod.count();
+
+  // Ms n's window is centered on its timestamp, so it opens half a ms before
+  const int64_t ms_stamp_us = kMicroPerMilli * n;
+  const int64_t window_start_us = ms_stamp_us - kMicroPerMilli / 2;
+
+  // Sub-sample k opens k blocks in; its center is half a block further.
+  // The cast keeps this signed where size_t is 64-bit, as on the native host.
+  const int64_t sub_start_us =
+      window_start_us + static_cast<int64_t>(k) * kSubSampleUs;
+  return sub_start_us + kSubSampleUs / 2;
+}
+
+}  // namespace typing_latency_tester
+
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_

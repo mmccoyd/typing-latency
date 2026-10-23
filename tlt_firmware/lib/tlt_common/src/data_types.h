@@ -13,14 +13,18 @@
 
 namespace typing_latency_tester {
 
-/// Brightness reading from the light sensor.
+/// Brightness in whole ADC codes: a sensor read, or a value made from reads.
+///
+/// A read's 12 bits are stored, but the ADC's effective bits are fewer,
+/// 8.7 on the RP2040 and 9.2 on the RP2350, so its low ~3 bits are noise.
+/// Averaging recovers bits from there: see `CleanedBright`.
 class Brightness {
  public:
   Brightness() = default;
   constexpr explicit Brightness(int32_t value) : value_(value) {}
 
   // Value access
-  [[nodiscard]] int32_t value() const { return value_; }
+  [[nodiscard]] constexpr int32_t value() const { return value_; }
   explicit operator int32_t() const { return value_; }
 
   // Comparison
@@ -55,6 +59,57 @@ class Brightness {
 inline Brightness abs(const Brightness& brightness) {
   return Brightness(std::abs(brightness.value()));
 }
+
+/// Brightness averaged from reads, in units of a fixed fraction of a code,
+/// so the average keeps its sub-code bits.
+///
+/// The steps are units, not precision. Averaging brings the ADC's noise
+/// down to about 11 effective bits, short of the 12 stored, but rounding
+/// to whole codes would add its own error at that scale and coarsen where
+/// interpolation places a crossing.
+///
+/// A sibling of `Brightness` with the same arithmetic, distinct so the two
+/// can't be compared or mixed by accident. The unit comes from where the
+/// value was made; the sub-sample reduction in `util/ms_window.h` sets it.
+/// A code value enters through `FromCodes` with that count.
+class CleanedBright {
+ public:
+  CleanedBright() = default;
+  constexpr explicit CleanedBright(int32_t value) : value_(value) {}
+
+  /// `codes` in units of `1 / per_code` code, exactly
+  static constexpr CleanedBright FromCodes(Brightness codes, int32_t per_code) {
+    return CleanedBright(codes.value() * per_code);
+  }
+
+  // Value access
+  [[nodiscard]] constexpr int32_t value() const { return value_; }
+
+  // Comparison
+  constexpr bool operator==(const CleanedBright& other) const {
+    return value_ == other.value_;
+  }
+  constexpr bool operator!=(const CleanedBright& other) const {
+    return !(*this == other);
+  }
+  constexpr bool operator<(const CleanedBright& other) const {
+    return value_ < other.value_;
+  }
+  constexpr bool operator<=(const CleanedBright& other) const {
+    return !(other.value_ < value_);
+  }
+
+  // Math
+  constexpr CleanedBright operator+(const CleanedBright& other) const {
+    return CleanedBright(value_ + other.value_);
+  }
+  constexpr CleanedBright operator-(const CleanedBright& other) const {
+    return CleanedBright(value_ - other.value_);
+  }
+
+ private:
+  int32_t value_{};
+};
 
 namespace impl {
 

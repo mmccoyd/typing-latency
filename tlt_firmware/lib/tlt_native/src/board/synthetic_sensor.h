@@ -1,0 +1,74 @@
+// A sensor's reads as a function of time, for the fake stream
+//
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
+
+#include <algorithm>
+#include <cstdint>
+
+#include "data_types.h"
+
+namespace typing_latency_tester {
+
+/// Brightness as a function of time, 12-bit: a level before and after a
+/// ramp at the crossing, uniform noise, and a PWM trough.
+///
+/// Deterministic with nothing stored per read: the noise at a time is a
+/// hash of that time and the seed, so a read re-evaluated is the same
+/// read. Pass one to `BoardFake::SetReadSource`, or wrap it in a lambda
+/// for a one-off such as a flagged read.
+struct SyntheticSensor {
+  /// Level until `step_at`, and from `step_at + rise` on
+  uint16_t before{400};
+  uint16_t after{2000};
+  /// When the ramp between them starts, and how long it takes; 0 steps
+  impl::Microseconds step_at{0};
+  impl::Microseconds rise{0};
+  /// Noise amplitude, uniform in ± this many codes
+  uint16_t noise{0};
+  /// Backlight PWM: each period opens with a trough `pwm_low` long that
+  /// takes `pwm_depth` codes off; a period of 0 is no PWM
+  impl::Microseconds pwm_period{0};
+  impl::Microseconds pwm_low{0};
+  uint16_t pwm_depth{0};
+  uint64_t seed{1};
+
+  [[nodiscard]] uint16_t operator()(impl::Microseconds at) const {
+    const uint64_t t = at.count();
+    // The level: before, on the ramp, or after
+    int64_t level = before;
+    if (t >= step_at.count() + rise.count()) {
+      level = after;
+    } else if (t >= step_at.count()) {
+      const int64_t span = static_cast<int64_t>(after) - before;
+      level += span * static_cast<int64_t>(t - step_at.count()) /
+               static_cast<int64_t>(rise.count());
+    }
+    // The trough, at the start of each PWM period
+    if (pwm_period.count() > 0 && t % pwm_period.count() < pwm_low.count()) {
+      level -= pwm_depth;
+    }
+    // Noise from a hash of the time, so it's fixed per read
+    if (noise > 0) {
+      const int64_t span = 2 * static_cast<int64_t>(noise) + 1;
+      level += static_cast<int64_t>(Mix(t ^ seed) % span) - noise;
+    }
+    return static_cast<uint16_t>(std::clamp<int64_t>(level, 0, 0x0fff));
+  }
+
+ private:
+  /// splitmix64's finalizer: a well-mixed 64 bits from any input
+  static uint64_t Mix(uint64_t x) {
+    x += 0x9e3779b97f4a7c15ULL;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+  }
+};
+
+}  // namespace typing_latency_tester
+
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
