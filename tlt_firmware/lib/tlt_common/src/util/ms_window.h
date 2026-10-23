@@ -36,6 +36,10 @@
 //     The sum isn't divided; its unit is `1 / kSubSampleScale` code, as a
 //     `CleanedBright`, so the goal is scaled to it once instead.
 //
+// The `Sample`'s mean comes from the sub-samples, not the raw reads, so it
+// keeps their trim: the mean of the ms's sub-samples, in their unit, so it
+// compares with them and the goal. Only the report rounds it to codes.
+//
 // A read the ADC flagged, bit 15, is left out of both; its slot still
 // counts in time. In a sub-sample, the trim absorbs the flagged slots: the
 // middle count is fixed and the trim is what's left of the kept reads, so
@@ -64,6 +68,13 @@ static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
 /// A sub-sample's unit from a brightness in codes
 constexpr CleanedBright SubSampleFromCodes(Brightness codes) {
   return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
+}
+
+/// Whole codes from a brightness in the sub-sample's unit, rounded half up,
+/// for the wire: a cleaned brightness is never negative
+constexpr Brightness CodesFromSubSample(CleanedBright sub) {
+  constexpr auto kScale = static_cast<int32_t>(kSubSampleScale);
+  return Brightness{(sub.value() + kScale / 2) / kScale};
 }
 
 /// One ms of the stream, reduced.

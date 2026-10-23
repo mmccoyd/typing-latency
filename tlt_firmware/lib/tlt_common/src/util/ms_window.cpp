@@ -193,13 +193,20 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
     median = Brightness{code};
     mad = Brightness{DeviationAtRank(code, MedianRank(counted))};
   }
-  window.sample = Sample(time, median, mad);
   ClearBins();
 
-  // The sub-samples, each from its own 25 reads
+  // The sub-samples, each from its own 25 reads, summed for the ms mean
+  int32_t sub_sum = 0;
   for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
     window.sub_samples[k] = SubSample(&reads[k * kSubSampleReads], median);
+    sub_sum += window.sub_samples[k].value();
   }
+
+  // The ms mean is the sub-samples' mean in their own unit, rounded half
+  // up, none being negative; whole codes wait for the wire
+  constexpr auto kSubs = static_cast<int32_t>(kSubSamplesPerMs);
+  const CleanedBright mean{(sub_sum + kSubs / 2) / kSubs};
+  window.sample = Sample(time, median, mad, mean);
   return window;
 }
 

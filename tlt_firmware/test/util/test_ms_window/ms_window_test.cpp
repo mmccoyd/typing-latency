@@ -21,6 +21,7 @@
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::Brightness;
 using typing_latency_tester::CleanedBright;
+using typing_latency_tester::CodesFromSubSample;
 using typing_latency_tester::kReadPeriod;
 using typing_latency_tester::kReadsPerMs;
 using typing_latency_tester::kSubSampleReads;
@@ -106,6 +107,7 @@ TEST(Reduce, FlatWindowIsItsLevel) {
   EXPECT_EQ(window.sample.Time(), Microseconds(5'000));
   EXPECT_EQ(window.sample.Median(), Brightness{1234});
   EXPECT_EQ(window.sample.Mad(), Brightness{0});
+  EXPECT_EQ(window.sample.Mean(), SubSampleFromCodes(Brightness{1234}));
   EXPECT_EQ(window.flagged, 0);
   for (const auto& sub : window.sub_samples) {
     EXPECT_EQ(sub, SubSampleFromCodes(Brightness{1234}));
@@ -192,6 +194,41 @@ TEST(Reduce, StepSplitsTheSubSamples) {
   EXPECT_EQ(window.sample.Median(), Brightness{2000});
 }
 
+/// Test: A step part way through the ms leaves the mean at the light the
+/// window averaged, where the median snaps to the larger side
+TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
+  SyntheticSensor sensor;
+  sensor.before = 400;
+  sensor.after = 2000;
+  sensor.step_at = kReadPeriod * (8 * kSubSampleReads);
+
+  const auto window = Reduce(FromSensor(sensor), Microseconds(0));
+
+  // Eight sub-samples at 400 and twelve at 2000
+  EXPECT_EQ(window.sample.Mean(),
+            SubSampleFromCodes(Brightness{(8 * 400 + 12 * 2000) / 20}));
+  EXPECT_EQ(window.sample.Median(), Brightness{2000});
+}
+
+/// Test: The mean keeps the sub-code part whole codes would round away
+TEST(Reduce, MeanKeepsItsSubCodePart) {
+  // One sub-sample 4 codes high is 60 units over the ms's 20, so 3 each
+  auto reads = Flat(1000);
+  std::fill_n(reads.begin(), kSubSampleReads, uint16_t{1004});
+
+  const auto window = Reduce(reads, Microseconds(0));
+
+  EXPECT_EQ(window.sample.Mean(), CleanedBright{15 * 1000 + 3});
+}
+
+/// Test: The wire's whole codes round half up: 7.5 of the 15 units a code
+/// can't occur, so 7 rounds down and 8 up
+TEST(CodesFromSubSample, RoundsHalfUp) {
+  EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000}), Brightness{1000});
+  EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000 + 7}), Brightness{1000});
+  EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000 + 8}), Brightness{1001});
+}
+
 /// Test: A step inside a sub-sample blends in proportion, where a median
 /// would snap to whichever side holds more reads
 TEST(Reduce, StepInsideASubSampleBlends) {
@@ -220,6 +257,7 @@ TEST(Reduce, WildTailReadIsRejected) {
   EXPECT_EQ(window.sub_samples[3], SubSampleFromCodes(Brightness{1000}));
   EXPECT_EQ(window.sample.Median(), Brightness{1000});
   EXPECT_EQ(window.sample.Mad(), Brightness{0});
+  EXPECT_EQ(window.sample.Mean(), SubSampleFromCodes(Brightness{1000}));
 }
 
 /// Test: One more wild read than the trim on a side leaks in at the
