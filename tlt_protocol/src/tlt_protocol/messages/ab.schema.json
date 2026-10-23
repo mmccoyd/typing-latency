@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/ab.schema.json",
     "title": "ab — one timed A to B brightness transition.",
-    "description": "Emitted once per ab transition during a test run. (sub_interval, pass) identifies the slot and id is a sequential counter. Cross-field invariants are enforced by a separate Python check (not by this schema). 1) bright_samples, mad_samples, and time_ms_samples are co-indexed and equal length. 2) time_ms_samples is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms equals one of the time_ms_samples entries, the sample time at which the brightness transition was detected.",
+    "description": "Emitted once per ab transition during a test run. (sub_interval, pass) identifies the slot and id is a sequential counter. Cross-field invariants are enforced by a separate Python check (not by this schema). 1) bright_samples, mad_samples, mean_samples, and time_ms_samples are co-indexed and equal length. 2) time_ms_samples is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms equals one of the time_ms_samples entries, the sample time at which the brightness transition was detected.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -15,10 +15,12 @@
                 "hid_press_que_timestamp_us",
                 "hid_press_que_from_refresh_us",
                 "hid_press_ack_from_press_us",
+                "hid_press_ack_frame",
                 "hid_release_que_from_press_us",
                 "hid_release_ack_from_press_us",
                 "bright_samples",
                 "mad_samples",
+                "mean_samples",
                 "time_ms_samples",
                 "latency_ms"
             ],
@@ -60,7 +62,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 2047,
-                    "description": "USB frame number of the press-ack, from the start-of-frame (SOF) packet that opened the ack's 1 ms frame. The bus carries it as 11 bits, so it wraps every 2.048 seconds. The USB host sees the same number for the same frame, which links this transition to a host-side log of the same HID report. Optional: captures from firmware before 0.1.0-alpha.10 don't carry it."
+                    "description": "USB frame number of the press-ack, from the start-of-frame (SOF) packet that opened the ack's 1 ms frame. The bus carries it as 11 bits, so it wraps every 2.048 seconds. The USB host sees the same number for the same frame, which links this transition to a host-side log of the same HID report."
                 },
                 "hid_release_que_from_press_us": {
                     "type": "integer",
@@ -85,11 +87,17 @@
                     "items": { "type": "integer", "minimum": 0 },
                     "description": "Per-sample median absolute deviation of brightness, in raw sensor units."
                 },
+                "mean_samples": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "integer", "minimum": 0 },
+                    "description": "Per-sample brightness mean, in raw sensor units, rounded to whole units. A mean of trimmed means over the sample's millisecond, so a single wild read doesn't move it. Where the median snaps to one level, under a PWM-dimmed display or a transition inside the millisecond, the mean is the light the millisecond averaged."
+                },
                 "time_ms_samples": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
-                    "description": "Per-sample time since press, in milliseconds. Sampled at a 1 ms interval, so values form a sequence with step 1. Co-indexed with bright_samples and mad_samples."
+                    "description": "Per-sample time since press, in milliseconds. Sampled at a 1 ms interval, so values form a sequence with step 1. Co-indexed with bright_samples, mad_samples, and mean_samples."
                 },
 
                 "latency_ms": {

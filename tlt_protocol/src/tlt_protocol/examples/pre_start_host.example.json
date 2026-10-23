@@ -1,6 +1,6 @@
 {
     "type": "pre_start",
-    "data_format_version": "0.1.0",
+    "data_format_version": "0.2.0-alpha.1",
     "host_static": {
         "time": "2026-05-11-183647",
         "cpu_arch": "X86_64",

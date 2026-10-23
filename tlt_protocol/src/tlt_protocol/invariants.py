@@ -83,7 +83,7 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
 def check_ab(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for ab messages.
 
-    Checks bright/mad/time_ms sample arrays are the same length,
+    Checks bright/mad/mean/time_ms sample arrays are the same length,
     each new time_ms_samples value is one more than the prior,
     and latency_ms is present in the time_ms_samples array.
     """
@@ -92,13 +92,16 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     # Input arrays
     bright = doc['bright_samples']
     mad = doc['mad_samples']
+    mean = doc['mean_samples']
     time_ms = doc['time_ms_samples']
-    # 1. The three per-sample arrays are co-indexed, so they must agree on length
-    if not (len(bright) == len(mad) == len(time_ms)):
+    # 1. The four per-sample arrays are co-indexed, so they must agree on length
+    if not (len(bright) == len(mad) == len(mean) == len(time_ms)):
         errors.append(
-            f'bright_samples/mad_samples/time_ms_samples unequal length: '
+            f'bright_samples/mad_samples/mean_samples/time_ms_samples '
+            f'unequal length: '
             f'len(bright_samples)={len(bright)}, '
             f'len(mad_samples)={len(mad)}, '
+            f'len(mean_samples)={len(mean)}, '
             f'len(time_ms_samples)={len(time_ms)}',
         )
     # 2. time_ms_samples is sampled every millisecond, so it must be

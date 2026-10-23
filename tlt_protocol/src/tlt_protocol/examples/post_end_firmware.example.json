@@ -1,5 +1,5 @@
 {
     "type": "post_end",
-    "data_format_version": "0.1.0",
+    "data_format_version": "0.2.0-alpha.1",
     "device_message_us": 37571462
 }

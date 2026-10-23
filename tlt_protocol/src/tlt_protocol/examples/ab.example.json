@@ -1,6 +1,6 @@
 {
     "type": "ab",
-    "data_format_version": "0.1.0",
+    "data_format_version": "0.2.0-alpha.1",
     "id": 0,
     "sub_interval": 0,
     "pass": 0,
@@ -12,6 +12,7 @@
     "hid_release_ack_from_press_us": 1556,
     "bright_samples": [15, 16, 41, 45],
     "mad_samples": [0, 1, 0, 0],
+    "mean_samples": [15, 17, 38, 45],
     "time_ms_samples": [8, 9, 10, 11],
     "latency_ms": 10,
     "device_message_us": 273944441

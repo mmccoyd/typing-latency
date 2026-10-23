@@ -128,6 +128,8 @@ at a different location.
 -   *Minor* bump on field renames, removals, or type changes.
 -   Minor bump on new fields or new message types.
 -   Patch bump on documentation-only changes.
+-   A pre-release suffix, such as `0.2.0-alpha.1`,
+    while a new shape is still in development.
 
 `firmware_version` tracks firmware changes, independent of protocol
 changes.

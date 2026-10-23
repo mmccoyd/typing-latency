@@ -10,6 +10,8 @@ everywhere, including CI, with no mount at all.
 
 Each source skips on its own when its files are absent, so a missing
 notes mount doesn't take the doc examples down with it.
+A stream written to another ``data_format_version`` skips too, as the
+schemas describe only the current wire shape.
 
 Docs whose ``type`` has no schema yet are skipped silently; as
 more schemas land in the package, the tests pick them up
@@ -27,7 +29,11 @@ from typing import Any
 
 import pytest
 
-from tlt_protocol import StreamValidator, build_stream_validator
+from tlt_protocol import (
+    DATA_FORMAT_VERSION,
+    StreamValidator,
+    build_stream_validator,
+)
 
 # Default points at the maintainer's notes-repo mount; override
 # via TLT_CAPTURES_DIR to redirect for a contributor or CI.
@@ -70,9 +76,19 @@ def _split_docs(text: str) -> list[dict[str, Any]]:
 
 
 def _stream_failures(validator: StreamValidator, path: Path) -> list[str]:
-    """Return one message per invalid doc in the stream at ``path``."""
+    """Return one message per invalid doc in the stream at ``path``.
+
+    Skips the stream if it was written to another wire shape: the
+    schemas describe only the current ``DATA_FORMAT_VERSION``, and a
+    recorded stream can't be brought forward without inventing values.
+    """
+    docs = _split_docs(path.read_text())
+    # A stream carries one version on every envelope; the first says it
+    version = docs[0].get('data_format_version') if docs else None
+    if version != DATA_FORMAT_VERSION:
+        pytest.skip(f'data_format_version {version}, not {DATA_FORMAT_VERSION}')
     failures: list[str] = []
-    for idx, doc in enumerate(_split_docs(path.read_text())):
+    for idx, doc in enumerate(docs):
         doc_type = doc.get('type', '<no-type>')
         # Skip types with no schema yet; a stream may include
         # firmware messages ahead of the host's schema set.
