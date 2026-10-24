@@ -18,27 +18,37 @@ using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
-/// Test: One-sample dip restarts the in-target counter; latch is the second
-/// rise.
+namespace {
+/// The reference every array here is timed from: a press stamp well into
+/// the stream
+constexpr Microseconds kReference{10'000};
+}  // namespace
+
+/// Test: One-ms dip restarts the in-target wait; latch is the second rise.
 TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
-  // Rise above target, dip back below for one sample, rise again — confirms
-  // a partial run of in-target samples gets cleared on excursion
+  // Rise above target, dip back below for one ms, rise again — confirms
+  // a partial run of in-target sub-samples gets cleared on excursion
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(100)},      // below tgt: samples 0,1
-      {Microseconds(2'000), Brightness(450)},  // above tgt: samples 2..5
-      {Microseconds(6'000), Brightness(100)},  // dip below: sample 6
-      {Microseconds(7'000), Brightness(450)},  // above again: sample 7..
+      {Microseconds(0), Brightness(100)},  // below tgt: ms 0, 1
+      {kReference + Microseconds(1'500), Brightness(450)},  // above: ms 2..5
+      {kReference + Microseconds(5'500), Brightness(100)},  // dip: ms 6
+      {kReference + Microseconds(6'500), Brightness(450)},  // above: ms 7..
   });
+  board.delayMicroseconds(kReference);
 
-  // Target 300, rising direction; one-sample dip should restart the count
-  const auto arr = SampleArrayLarge(board, Microseconds(0), Brightness(300),
+  // Target 300, rising direction; one-ms dip should restart the wait
+  const auto arr = SampleArrayLarge(board, kReference, Brightness(300),
                                     Direction::kIncrease);
 
-  // Latch comes from the second rise (sample 7), not the truncated first run
+  // Latch comes from the second rise (sample 7), not the truncated first
+  // run, and the crossing is placed at the second rise: the goal is 200 of
+  // the 350 up, so 28 µs past the sub-sample centered 25 µs before it
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 7u);
   EXPECT_EQ(arr.latency_, Milliseconds(7));
+  EXPECT_TRUE(arr.has_cross_);
+  EXPECT_EQ(arr.cross_us_, Microseconds(6'503));
 
   // 7 pre-latch + 1 latch + extra satisfying + extra tail
   EXPECT_EQ(arr.samples_cnt_,

@@ -9,7 +9,7 @@
 #include <cstdio>
 
 #include "config.h"
-#include "interpolate.h"
+#include "crossing.h"
 #include "ms_window.h"
 
 namespace typing_latency_tester {
@@ -18,123 +18,102 @@ namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 4;
 
-/// A sample as one end of the crossing's straddling pair, in codes
-BrightnessAt<Brightness> AsBrightnessAt(const Sample& sample) {
-  return {static_cast<int64_t>(sample.Time().count()), sample.Median()};
+/// Reduce ms `n` of the reference, or log why the stream couldn't deliver
+/// it. The array ends on the first ms it can't have: the reads from a
+/// lapped or overflowed stream aren't times anything can trust.
+///
+/// An error checking wrapper around `ReduceMs`.
+tl::expected<MsWindow, ReadsError> TakeMs(Board& board,
+                                          impl::Microseconds reference,
+                                          uint32_t n) {
+  auto window = ReduceMs(board, reference, n);
+  if (!window) {
+    Log.warningln("Sample array ends at ms %u: stream error %d", n,
+                  static_cast<int>(window.error()));
+  }
+  return window;
 }
 }  // namespace
 
-// All three SampleArray constructors below keep samples 1 ms apart by aligning
-// each new sample's start to the same sub-ms phase as `reference`.
-// The phase is derived from elapsed time `micros() - reference`, not from
-// the absolute `micros()` value.
-// As our microseconds are 64-bit, we don't have to worry about wrapping.
+// Each constructor below walks the stream a ms at a time from its
+// reference; `ReduceMs` blocks until ms n has landed, and windows asked for
+// consecutive n tile, so nothing here times itself against the clock.
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             const std::function<bool(Brightness)>& finished) {
-  // Align to the next ms boundary in elapsed time
-  auto elapsed = (board.micros() - reference).count();
-  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
-  board.delayMicroseconds(impl::Microseconds(start_delay));
-  auto i = 0u;
-  for (; i < samples_.max_size(); ++i) {
-    // Get burst, then delay till start of next burst
-    samples_[i] = Sample(board, reference);
-    elapsed = (board.micros() - reference).count();
-    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
-    board.delayMicroseconds(impl::Microseconds(delay));
-    if (finished(samples_[i].Median())) {
+  for (uint32_t n = 0; n < samples_.max_size(); ++n) {
+    const auto window = TakeMs(board, reference, n);
+    if (!window) {
+      break;
+    }
+    samples_[n] = window->sample;
+    ++samples_cnt_;
+    if (finished(samples_[n].Median())) {
       break;
     }
   }
-  // Clamp count to max array size. Otherwise never finished sets to n + 1.
-  samples_cnt_ = std::min<std::size_t>(i + 1, samples_.max_size());
 }
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, uint n) {
   Log.traceln("-- SampleArray(board, n): start --");
-  // Sample n times
-  auto reference = board.micros();
-  // Align to the next ms boundary in elapsed time (see note above)
-  auto elapsed = (board.micros() - reference).count();
-  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
-  board.delayMicroseconds(impl::Microseconds(start_delay));
-  auto i = 0u;
-  for (; i < samples_.max_size(); ++i) {
-    if (i == n) {
+  // Sample n times, from now
+  const auto reference = board.micros();
+  const auto count = std::min<std::size_t>(n, samples_.max_size());
+  for (uint32_t i = 0; i < count; ++i) {
+    const auto window = TakeMs(board, reference, i);
+    if (!window) {
       break;
     }
-    // Get burst, then delay till start of next burst
-    samples_[i] = Sample(board, reference);
-    elapsed = (board.micros() - reference).count();
-    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
-    board.delayMicroseconds(impl::Microseconds(delay));
+    samples_[i] = window->sample;
+    ++samples_cnt_;
   }
-  samples_cnt_ = i;
   Log.traceln("-- SampleArray(board, n): end --");
 }
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             Brightness brightness_tgt, Direction direction) {
-  // Align to the next ms boundary in elapsed time (see note above)
-  auto elapsed = (board.micros() - reference).count();
-  const auto start_delay = (1'000 - elapsed % 1'000) % 1'000;
-  board.delayMicroseconds(impl::Microseconds(start_delay));
-  auto satisfied_tgt = false;
-  auto in_tgt_cnt = 0;
-  auto i = 0u;
-  for (; i < samples_.max_size(); ++i) {
-    // Get sample
-    samples_[i] = Sample(board, reference);
+  // Store ms samples, feed each to tracker to decide when crossed and done
+  CrossingTracker tracker(brightness_tgt, direction);
+  // For each sample: store, check if done
+  for (uint32_t n = 0; n < samples_.max_size(); ++n) {
+    const auto window = TakeMs(board, reference, n);
+    if (!window) {
+      break;
+    }
+    samples_[n] = window->sample;
     ++samples_cnt_;
-    const auto brightness = samples_[i].Median();
 
-    // Stop sampling if satisfied target and have all the extra we need
-    if (satisfied_tgt) {
-      if (samples_cnt_ - (latency_idx_ + 1) ==
-          kSamplesExtraSatisfy + kSamplesExtraTail) {
-        break;
-      }
-    }
-    // Check if satisfied target range (or past) long enough
-    if (!satisfied_tgt) {
-      if (direction == Direction::kIncrease ? brightness < brightness_tgt
-                                            : brightness_tgt < brightness) {
-        in_tgt_cnt = 0;
-      } else {
-        ++in_tgt_cnt;
-        if (in_tgt_cnt == kSamplesExtraSatisfy) {
-          satisfied_tgt = true;
-          // Set attributes
-          has_latency_ = true;
-          latency_idx_ = i - (in_tgt_cnt - 1);
-        }
+    // Feed the tracker until it confirms the crossing; the latency is the
+    // ms the confirmed run began in, some ms back by now
+    if (!has_latency_ && tracker.Feed(n, window->sub_samples)) {
+      has_latency_ = true;
+      latency_idx_ = tracker.RunStartMs();
+      // Place the goal crossing between the straddling pair.
+      // A crossing before the reference, in ms 0's first half, is a change
+      // already under way at the press, not this transition's, so it isn't
+      // one to sync the refresh lattice to.
+      const auto cross = tracker.CrossUs();
+      if (cross && *cross >= 0) {
+        cross_us_ = impl::Microseconds(static_cast<uint64_t>(*cross));
+        has_cross_ = true;
       }
     }
 
-    // Wait till next sample
-    elapsed = (board.micros() - reference).count();
-    const auto delay = (1'000 - elapsed % 1'000) % 1'000;
-    board.delayMicroseconds(impl::Microseconds(delay));
+    // Stop once past the latency by the satisfying wait and the extra tail
+    if (has_latency_ && samples_cnt_ - (latency_idx_ + 1) ==
+                            kSamplesExtraSatisfy + kSamplesExtraTail) {
+      break;
+    }
   }
 
-  // Place the goal crossing within its millisecond, by interpolation.
-  // Needs a sample before it, so runs before the worst-case fallback.
-  if (has_latency_ && latency_idx_ > 0) {
-    // Non-negative: both samples' times are, and the result lies between
-    cross_us_ = impl::Microseconds(InterpolateCross(
-        AsBrightnessAt(samples_[latency_idx_ - 1]),
-        AsBrightnessAt(samples_[latency_idx_]), brightness_tgt));
-    has_cross_ = true;
-  }
-
-  //  Set latency, to worst case if needed
+  // Set ms latency, to worst case if needed: the last sample taken, whether
+  // the array filled or the stream ended it
   if (!has_latency_) {
     has_latency_ = true;
-    latency_idx_ = samples_.max_size() - 1;
+    latency_idx_ = samples_cnt_ > 0 ? samples_cnt_ - 1 : 0;
   }
   latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1'000);
 }

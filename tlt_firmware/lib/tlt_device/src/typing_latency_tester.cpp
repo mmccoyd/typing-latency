@@ -102,12 +102,12 @@ void Setup() {
   // Debug: Log if and when got the USB serial
   Log.infoln("USB serial at %d ms.", got_serial_ms);
 
+  // The ADC stream runs from boot, and owns the ADC once started; every
+  // sample is reduced from it, the metrics' bursts included
+  adc::stream::Start();
+
   // Report hardware metrics over hardware serial port
   impl::RunHardwareMetrics(board, debug_uart);
-
-  // The ADC stream runs from boot, after the metrics' last analogRead,
-  // since the stream owns the ADC once started
-  adc::stream::Start();
 
   board.delay(impl::Milliseconds(500));
 }

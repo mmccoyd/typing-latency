@@ -18,19 +18,27 @@ using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
+namespace {
+/// The reference every array here is timed from: a press stamp well into
+/// the stream, as ms 0's window opens half a ms before it
+constexpr Microseconds kReference{10'000};
+}  // namespace
+
 // === Increasing ===
 
-/// Test: Increasing: latency index, latency, and how many read.
+/// Test: Increasing: latency index, latency, crossing, and how many read.
 TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
-  // Board: Low for first 5 ms, then strictly above the target
+  // Board: Low through ms 4, then strictly above the target from ms 5's
+  // window on
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
       {Microseconds(0), Brightness(50)},
-      {Microseconds(5'000), Brightness(150)},
+      {kReference + Microseconds(4'500), Brightness(150)},
   });
+  board.delayMicroseconds(kReference);
 
-  // Sample with target 100 and rising direction; reference at "now" = 0
-  const auto arr = SampleArrayLarge(board, Microseconds(0), Brightness(100),
+  // Sample with target 100 and rising direction
+  const auto arr = SampleArrayLarge(board, kReference, Brightness(100),
                                     Direction::kIncrease);
 
   // Latency is 5 ms.
@@ -43,19 +51,25 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.samples_cnt_,
             5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
 
+  // The crossing is placed between the sub-samples straddling the step,
+  // centered 25 µs either side of it, so it lands on the step
+  EXPECT_TRUE(arr.has_cross_);
+  EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
+
   // Spot-check that the recorded medians track the scripted timeline
   EXPECT_EQ(arr.samples_[0].Median(), Brightness(50));
   EXPECT_EQ(arr.samples_[5].Median(), Brightness(150));
 }
 
-/// Test: 15 ms reference time: latency index, latency, and how many read.
+/// Test: Reference far from the clock's start: sample times are from the
+/// reference, and the step lands the same.
 TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
-  // Board: Timeline shifted forward to match the shifted reference;
-  // sample i still sees brightness for absolute board time = 15000 + i ms
+  // Board: Timeline anchored at the reference; sample i sees the
+  // brightness at board time 15,000 + i ms
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(15'000), Brightness(50)},
-      {Microseconds(20'000), Brightness(150)},
+      {Microseconds(0), Brightness(50)},
+      {Microseconds(15'000 + 4'500), Brightness(150)},
   });
 
   // Advance the fake clock so "now" == reference; sample 0's Time() is 0
@@ -66,7 +80,41 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
                                     Brightness(100), Direction::kIncrease);
 
   // Latency is 5 ms
-  // Behaves identically as when reference=0. As Time() is reference-relative.
+  // Behaves identically as with any reference, as Time() is
+  // reference-relative
+  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_EQ(arr.latency_idx_, 5u);
+  EXPECT_EQ(arr.latency_, Milliseconds(5));
+  EXPECT_EQ(arr.samples_[5].Time(), Microseconds(5'000));
+  EXPECT_EQ(arr.samples_cnt_,
+            5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+}
+
+/// Test: Sub-ms reference time, with the array started after it: the
+/// windows center on the reference's ms marks, not on the start.
+//
+// Reference time will be: 3,200 us.
+// With sub-ms phase 200 us (3'200 = 3 ms + 200 us).
+//
+// Call sample array some time after that; the ms already past are still
+// in the stream, so the array starts at ms 0 regardless.
+TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
+  // Board: Timeline anchored at the reference, with the rising edge
+  // between ms 4 and 5 from it
+  BoardFakeScripted board{2};
+  board.SetBrightnessTimeline({
+      {Microseconds(0), Brightness(50)},
+      {Microseconds(3'200 + 4'500), Brightness(150)},
+  });
+
+  // Pre-advance 700 us past the reference; the array still opens at ms 0
+  board.delayMicroseconds(Microseconds(3'900));
+
+  const auto arr = SampleArrayLarge(board, Microseconds(3'200), Brightness(100),
+                                    Direction::kIncrease);
+
+  // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
+  EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
@@ -74,52 +122,21 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
             5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
 }
 
-/// Test: Sub-ms reference time, check shifted sample alignment.
-//
-// Reference time will be: 3,200 us.
-// With sub-ms phase 200 us (3'200 = 3 ms + 200 us).
-//
-// Call sample array some time after that.
-// The constructor captures elapsed = micros - reference
-// as an unsigned value, so reference must be
-// at or before "now" — otherwise the elapsed value wraps to a huge number
-TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
-  // Board: Timeline anchored at the reference, with the rising edge 5 ms later
-  BoardFakeScripted board{2};
-  board.SetBrightnessTimeline({
-      {Microseconds(3'200), Brightness(50)},
-      {Microseconds(8'200), Brightness(150)},
-  });
-
-  // Pre-advance 700 us past reference so the constructor must add 300 us of
-  // alignment delay to land on the next ms-from-reference boundary
-  board.delayMicroseconds(Microseconds(3'900));
-
-  const auto arr = SampleArrayLarge(board, Microseconds(3'200), Brightness(100),
-                                    Direction::kIncrease);
-
-  // Sample 0's Time() is 1 ms (700 us already elapsed + 300 us alignment),
-  // so the rising edge at +5 ms lands on sample 4
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, 4u);
-  EXPECT_EQ(arr.latency_, Milliseconds(5));
-  EXPECT_EQ(arr.samples_cnt_,
-            4u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
-}
-
 // === Decreasing ===
 
 /// Test: Decreasing: how many read and latency index.
 TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
-  // Board: high for first 4 ms, then strictly below target.
+  // Board: high through ms 3, then strictly below target from ms 4's
+  // window on
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
       {Microseconds(0), Brightness(400)},
-      {Microseconds(4'000), Brightness(180)},
+      {kReference + Microseconds(3'500), Brightness(180)},
   });
+  board.delayMicroseconds(kReference);
 
-  // Construct with target 250 and falling direction; reference at "now" = 0
-  const auto arr = SampleArrayLarge(board, Microseconds(0), Brightness(250),
+  // Construct with target 250 and falling direction
+  const auto arr = SampleArrayLarge(board, kReference, Brightness(250),
                                     Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there
@@ -130,6 +147,12 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   // 4 pre-latch + 1 latch + 10 extra satisfying + 40 extra tail = 55
   EXPECT_EQ(arr.samples_cnt_,
             4u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+
+  // The fall is placed the same way as a rise, linearly between the
+  // straddling sub-samples' levels: the goal is 150 of the 220 down from
+  // 400 to 180, so 34 µs past the sub-sample centered 25 µs before the step
+  EXPECT_TRUE(arr.has_cross_);
+  EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge
   EXPECT_EQ(arr.samples_[0].Median(), Brightness(400));

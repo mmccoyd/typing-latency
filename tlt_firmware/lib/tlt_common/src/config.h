@@ -196,7 +196,7 @@ constexpr bool kMonitorRefreshResync = true;
 /// port, run by its own button below.
 /// The main button still runs a latency test, so one build does both.
 /// Off for releases; the bursts don't fit the host utility's protocol.
-constexpr bool kAdcRawCapture = false;
+constexpr bool kAdcRawCapture = true;
 /// The capture's button, A3 on the Tiny boards.
 /// Set it per board above if the tool is built for another.
 constexpr Pin kButtonAdcCapturePin = 29;
@@ -213,17 +213,16 @@ static_assert(!kAdcRawCapture || (kButtonAdcCapturePin != kSensorPin &&
 // Usually below here don't need to be changed to adapt to a new board,
 // or use.
 
-/// Samples extra, past an initial one, that must satisfy the B goal line.
-/// to consider that the AB transition completed
+/// Milliseconds in a row, the initial one included, that must satisfy the
+/// B goal line to consider that the AB transition completed
 /// at the initial sample of that sequence.
-/// Samples are 1 ms apart.
+/// Applied to the sub-samples within them, `kSubSamplesToSatisfy`.
 ///
 /// For example:
 /// If this is 3,
-/// there need to be 4 samples in a row satisfying the goal line.
-/// Making a 3 millisecond span known to satisfy, initial plus 3 more.
-/// For samples of `AAAAA..BBB..BBBB..`,
-/// the transition is complete at the B starting the BBBB sequence,
+/// there need to be 3 ms of sub-samples in a row satisfying the goal line.
+/// For samples of `AAAAA..BB..BBB..`,
+/// the transition is complete at the B starting the BBB sequence,
 /// not at the first B.
 constexpr size_t kSamplesExtraSatisfy = 10;
 static_assert(kSamplesExtraSatisfy >= 1);

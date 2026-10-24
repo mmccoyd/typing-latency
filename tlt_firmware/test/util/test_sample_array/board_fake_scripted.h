@@ -1,4 +1,4 @@
-// BoardFake whose Read() returns a scripted, time-keyed brightness
+// BoardFake whose sensor stream follows a scripted, time-keyed brightness
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_TEST_UTIL_TEST_SAMPLE_ARRAY_BOARD_FAKE_SCRIPTED_H_
 
 #include <algorithm>
+#include <cstdint>
 #include <utility>
 #include <vector>
 
@@ -16,21 +17,25 @@
 
 namespace typing_latency_tester {
 
-/// BoardFake variant whose Read() follows a piecewise-constant time line.
+/// BoardFake variant whose stream reads follow a piecewise-constant time
+/// line, installed as the stream's `ReadSource`.
 ///
 /// Caller supplies a list of (time, brightness) steps sorted ascending by
-/// time. Read() returns the brightness from the latest step whose time is
-/// less than or equal to the current micros(). Before the first step (or
-/// when the time line is empty), Read() returns Brightness{0}.
+/// time. A read at a time is the brightness from the latest step at or
+/// before it, as a 12-bit code with no flag. Before the first step (or
+/// when the time line is empty), a read is 0.
 ///
 /// Example: {
 ///   {Microseconds(1'000), Brightness(200)},
 ///   {Microseconds(2'000), Brightness(100)},
 /// }
 ///
-/// Would return 0; until
-/// starting at 1'000, return 200;
-/// then at and after 2'000 return 100.
+/// Would read 0; until
+/// starting at 1'000, read 200;
+/// then at and after 2'000 read 100.
+///
+/// Steps on half-ms boundaries from a `SampleArray`'s reference keep each
+/// ms window at one level, since ms n's window opens half a ms before n.
 class BoardFakeScripted : public BoardFake {
  public:
   /// One step in the scripted brightness time line
@@ -44,24 +49,24 @@ class BoardFakeScripted : public BoardFake {
 
   /// Replace the brightness time line. Steps must be sorted by `at` ascending.
   void SetBrightnessTimeline(std::vector<Step> timeline) {
-    timeline_ = std::move(timeline);
-  }
-
-  /// Return the brightness from the latest step at or before now
-  [[nodiscard]] Brightness Read() const override {
-    const auto now = micros();
-    // Find first step strictly after now; the one before it is the answer
-    const auto next = std::upper_bound(
-        timeline_.begin(), timeline_.end(), now,
-        [](impl::Microseconds t, const Step& s) { return t < s.at; });
-    if (next == timeline_.begin()) {
-      return Brightness{0};
-    }
-    return std::prev(next)->value;
+    SetReadSource([timeline = std::move(timeline)](impl::Microseconds at) {
+      return ValueAt(timeline, at);
+    });
   }
 
  private:
-  std::vector<Step> timeline_;
+  /// The brightness from the latest step at or before `at`, as a read
+  static uint16_t ValueAt(const std::vector<Step>& timeline,
+                          impl::Microseconds at) {
+    // Find first step strictly after `at`; the one before it is the answer
+    const auto next = std::upper_bound(
+        timeline.begin(), timeline.end(), at,
+        [](impl::Microseconds t, const Step& s) { return t < s.at; });
+    if (next == timeline.begin()) {
+      return 0;
+    }
+    return static_cast<uint16_t>(std::prev(next)->value.value());
+  }
 };
 
 }  // namespace typing_latency_tester

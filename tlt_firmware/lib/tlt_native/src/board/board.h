@@ -30,7 +30,7 @@ class BoardFake : public Board {
   /// Ignores its pin argument, there to match other board implementations.
   explicit BoardFake(uint32_t) {}
 
-  /// Replace the stream's source; the default is flat at `Read()`'s 10,
+  /// Replace the stream's source; the default is flat at 40, `Read()`'s 10
   /// at the stream's 12-bit scale.
   void SetReadSource(ReadSource source) { source_ = std::move(source); }
 

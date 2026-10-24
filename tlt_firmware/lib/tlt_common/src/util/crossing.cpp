@@ -9,12 +9,13 @@ bool CrossingTracker::Feed(
     uint32_t n,
     const std::array<CleanedBright, kSubSamplesPerMs>& sub_samples) {
   for (size_t k = 0; k < kSubSamplesPerMs && !found_; ++k) {
-    Step(SubSampleCenterUs(n, k), sub_samples[k]);
+    Step(n, SubSampleCenterUs(n, k), sub_samples[k]);
   }
   return found_;
 }
 
-void CrossingTracker::Step(int64_t time_us, CleanedBright sub_sample) {
+void CrossingTracker::Step(uint32_t n, int64_t time_us,
+                           CleanedBright sub_sample) {
   // Short of the goal resets the wait; at or past it extends the run
   const bool is_short = direction_ == Direction::kIncrease
                             ? sub_sample < goal_
@@ -25,6 +26,7 @@ void CrossingTracker::Step(int64_t time_us, CleanedBright sub_sample) {
     // A run starting here straddles the goal with the sub-sample before
     if (in_run_ == 0) {
       run_start_ = {time_us, sub_sample};
+      run_start_ms_ = n;
       prior_ = last_;
       has_prior_ = has_last_;
     }

@@ -23,10 +23,29 @@ TEST(SampleArrayPredicateExhaust, CountClampsToCapacity) {
   board.SetBrightnessTimeline({
       {Microseconds(0), Brightness(100)},
   });
+  board.delayMicroseconds(Microseconds(10'000));
 
   // finished() returns false forever -> loop runs to max_size().
-  const auto arr = SampleArraySmall(
-      board, Microseconds(0), [](Brightness) { return false; });
+  const auto arr = SampleArraySmall(board, Microseconds(10'000),
+                                    [](Brightness) { return false; });
 
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
+}
+
+/// Test: predicate==true on a sample keeps that sample and stops.
+TEST(SampleArrayPredicate, StopsOnTheSampleThatFinishes) {
+  BoardFakeScripted board{2};
+  board.SetBrightnessTimeline({
+      {Microseconds(0), Brightness(100)},
+      {Microseconds(10'000 + 2'500), Brightness(300)},
+  });
+  board.delayMicroseconds(Microseconds(10'000));
+
+  // Finish on the first sample at or past 200: ms 3
+  const auto arr = SampleArraySmall(
+      board, Microseconds(10'000),
+      [](Brightness b) { return Brightness(200) <= b; });
+
+  EXPECT_EQ(arr.samples_cnt_, 4u);
+  EXPECT_EQ(arr.samples_[3].Median(), Brightness(300));
 }

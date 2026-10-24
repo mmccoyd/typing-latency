@@ -22,17 +22,15 @@
 namespace typing_latency_tester {
 
 /// Sub-samples in a row at or past the goal needed to confirm a crossing:
-/// the `kSamplesExtraSatisfy` ms of 1 ms samples the burst sampler waits, as
-/// sub-samples.
+/// the `kSamplesExtraSatisfy` ms of 1 ms samples the burst sampler waited,
+/// as sub-samples.
 constexpr size_t kSubSamplesToSatisfy = kSamplesExtraSatisfy * kSubSamplesPerMs;
 
-/// Iterator body
 /// Feed each ms's sub-samples in order, to find
 /// the `B` goal crossing:
 /// the first sub-sample at or past the goal
 /// with the next `kSubSamplesToSatisfy - 1` also there,
 /// any one short resetting the wait.
-/// As `SampleArray` does on 1 ms samples.
 ///
 /// Keeps only the count of the current run, where it began, and the
 /// straddling pair: the last sub-sample short of the goal and the first at
@@ -56,8 +54,11 @@ class CrossingTracker {
   /// Whether the crossing is confirmed.
   [[nodiscard]] bool Found() const { return found_; }
 
+  /// The ms whose window holds the confirmed run's first sub-sample.
+  /// `latency_ms` is this, the full ms.
+  [[nodiscard]] uint32_t RunStartMs() const { return run_start_ms_; }
+
   /// Center time of the confirmed run's first sub-sample.
-  /// `latency_ms` comes from this.
   [[nodiscard]] int64_t RunStartUs() const { return run_start_.time_us; }
 
   /// The goal crossing interpolated between the straddling pair; none
@@ -66,22 +67,33 @@ class CrossingTracker {
   [[nodiscard]] tl::expected<int64_t, bool> CrossUs() const;
 
  private:
-  /// One sub-sample, in order
-  void Step(int64_t time_us, CleanedBright sub_sample);
+  /// Process the next sub-sample of ms `n`; the sub-samples need to be
+  /// fed to it in time order
+  void Step(uint32_t n, int64_t time_us, CleanedBright sub_sample);
 
   CleanedBright goal_;
   Direction direction_;
 
+  /// Whether the crossing was found
   bool found_{false};
+
   /// Sub-samples in the current run at or past the goal
   size_t in_run_{0};
-  /// The run's first sub-sample, and the one short of the goal before it
-  BrightnessAt<CleanedBright> run_start_{};
-  BrightnessAt<CleanedBright> prior_{};
+
+  /// Whether a prior brightness exists just before the current run
   bool has_prior_{false};
-  /// The sub-sample fed last, to become `prior_` if a run starts next
-  BrightnessAt<CleanedBright> last_{};
+  /// The prior brightness, if such exists
+  BrightnessAt<CleanedBright> prior_{};
+
+  /// The run's first sub-sample
+  BrightnessAt<CleanedBright> run_start_{};
+  /// The index of the ms with the run's first sub-sample
+  uint32_t run_start_ms_{0};
+
+  /// Whether a last fed brightness exists
   bool has_last_{false};
+  /// The last fed sub-sample, to become `prior_` if a run starts next
+  BrightnessAt<CleanedBright> last_{};
 };
 
 }  // namespace typing_latency_tester
