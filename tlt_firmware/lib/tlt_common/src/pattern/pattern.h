@@ -8,7 +8,7 @@
 
 #include <utility>
 
-#include "key.h"
+#include "pattern/key.h"
 
 namespace typing_latency_tester {
 

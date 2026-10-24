@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "key.h"
+#include "pattern/key.h"
 
 #ifdef ARDUINO
 #include <class/hid/hid.h>

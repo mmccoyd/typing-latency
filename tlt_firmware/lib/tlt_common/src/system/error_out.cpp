@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "error_out.h"
+#include "system/error_out.h"
 
 #include <Adafruit_USBD_CDC.h>
 

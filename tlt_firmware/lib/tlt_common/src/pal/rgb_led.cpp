@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "rgb_led.h"
+#include "pal/rgb_led.h"
 
-#include "../config.h"  // IWYU pragma: keep, used for PIN_NEOPIXEL
+#include "config.h"  // IWYU pragma: keep, used for PIN_NEOPIXEL
 
 // Cores beyond Adafruit support a NeoPixel or compatible,
 // so enable it generally.

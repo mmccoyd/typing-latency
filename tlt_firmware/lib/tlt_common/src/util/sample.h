@@ -7,7 +7,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
 
-#include "../data_types.h"
+#include "data_types.h"
 
 namespace typing_latency_tester {
 

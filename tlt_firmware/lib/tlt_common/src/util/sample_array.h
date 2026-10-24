@@ -9,12 +9,12 @@
 #include <array>
 #include <functional>
 
-#include "../data_types.h"
-#include "ms_window.h"
+#include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "sample.h"
-#include "util.h"
+#include "util/ms_window.h"
+#include "util/sample.h"
+#include "util/util.h"
 
 namespace typing_latency_tester {
 

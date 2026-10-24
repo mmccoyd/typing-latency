@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "pattern_list.h"
+#include "pattern/pattern_list.h"
 
 #ifdef ARDUINO
 #include <class/hid/hid.h>
@@ -13,7 +13,7 @@
 #include <tuple>
 #include <type_traits>
 
-#include "key.h"
+#include "pattern/key.h"
 
 namespace typing_latency_tester {
 

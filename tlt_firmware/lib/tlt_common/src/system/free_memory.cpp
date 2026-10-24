@@ -1,7 +1,7 @@
 // Copyright authors at https://github.com/mpflaga/Arduino-MemoryFree
 // SPDX-License-Identifier: MIT
 
-#include "free_memory.h"
+#include "system/free_memory.h"
 
 namespace typing_latency_tester::impl {
 

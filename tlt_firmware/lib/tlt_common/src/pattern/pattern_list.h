@@ -6,7 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_PATTERN_LIST_H_
 
-#include "pattern.h"
+#include "pattern/pattern.h"
 
 namespace typing_latency_tester {
 

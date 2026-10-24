@@ -13,11 +13,11 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "../data_types.h"
 #include "config.h"
-#include "interpolate.h"
-#include "ms_window.h"
-#include "util.h"
+#include "data_types.h"
+#include "util/interpolate.h"
+#include "util/ms_window.h"
+#include "util/util.h"
 
 namespace typing_latency_tester {
 

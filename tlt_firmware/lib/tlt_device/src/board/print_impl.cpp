@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "print_impl.h"
+#include "board/print_impl.h"
 
 #include <ArduinoLog.h>
 

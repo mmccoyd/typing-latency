@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "sample_array.h"
+#include "util/sample_array.h"
 
 #include <ArduinoLog.h>
 
@@ -9,8 +9,8 @@
 #include <cstdio>
 
 #include "config.h"
-#include "crossing.h"
-#include "ms_window.h"
+#include "util/crossing.h"
+#include "util/ms_window.h"
 
 namespace typing_latency_tester {
 

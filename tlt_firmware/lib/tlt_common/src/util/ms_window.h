@@ -13,9 +13,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "../data_types.h"
+#include "data_types.h"
 #include "pal/board.h"
-#include "sample.h"
+#include "util/sample.h"
 
 // The millisecond window
 //

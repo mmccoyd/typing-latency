@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cstdint>
 
-#include "../data_types.h"
+#include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
 
