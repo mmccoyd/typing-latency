@@ -29,7 +29,7 @@
 //
 namespace typing_latency_tester {
 
-// Setup board, start USB serial, report metrics.
+// Setup board, start USB serial, report metrics, set status LED.
 void Setup();
 
 // Sample latency with pattern and hz. Type report and send data to host.

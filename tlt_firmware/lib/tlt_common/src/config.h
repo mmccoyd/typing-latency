@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 // spellchecker:ignore BBBBXXXXX, SPARKFUN
 
@@ -35,6 +36,11 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
+// RGB LED, active low: the pin sinks the current
+#define HAVE_RGB_LED_PINS
+constexpr Pin kLedRedPin = 18;
+constexpr Pin kLedGreenPin = 19;
+constexpr Pin kLedBluePin = 20;
 #endif
 
 // === User custom board (my_foo_board)
@@ -68,6 +74,11 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
+// RGB LED, active low: the pin sinks the current
+#define HAVE_RGB_LED_PINS
+constexpr Pin kLedRedPin = 18;
+constexpr Pin kLedGreenPin = 19;
+constexpr Pin kLedBluePin = 20;
 #endif
 
 #ifdef ARDUINO_ADAFRUIT_QTPY_RP2040
@@ -76,6 +87,7 @@ constexpr Pin kSensorPin = 27;       // Labeled A2, chip pin 27
 constexpr Pin kButtonMainPin = 4;    // Labeled MI, chip pin 4
 constexpr Pin kButtonSecondPin = 6;  // Labeled SCK, chip pin 6
 constexpr Pin kButtonThirdPin = 3;   // Labeled MO, chip pin 3
+#define HAVE_NEOPIXEL
 #endif
 
 #ifdef ARDUINO_SPARKFUN_PROMICRO_RP2040
@@ -101,7 +113,8 @@ constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
 constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
 constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
 constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                               // ARDUINO_SEEED_XIAO_RP2040
+#define HAVE_NEOPIXEL
+#endif  // ARDUINO_SEEED_XIAO_RP2040
 
 #ifdef ARDUINO_SEEED_XIAO_RP2350
 constexpr auto kBoardName = "Seeed Studio XIAO RP2350";
@@ -109,7 +122,15 @@ constexpr Pin kSensorPin = 28;       // A2 is chip pin 28
 constexpr Pin kButtonMainPin = 4;    // D9 is chip pin 4
 constexpr Pin kButtonSecondPin = 2;  // D8 is chip pin 2
 constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
-#endif                               // ARDUINO_SEEED_XIAO_RP2350
+#define HAVE_NEOPIXEL
+// The core's variant omits the WS2812 pins, so supply Seeed's wiki values
+#ifndef PIN_NEOPIXEL
+#define PIN_NEOPIXEL (22u)
+#endif
+#ifndef NEOPIXEL_POWER
+#define NEOPIXEL_POWER (23u)
+#endif
+#endif  // ARDUINO_SEEED_XIAO_RP2350
 
 // Native build, for testing on the native host computer.
 #ifndef ARDUINO
@@ -241,5 +262,25 @@ constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 /// and the protocol, so a capture records which build produced it.
 /// Also names the `.uf2` release assets, so the two can't disagree.
 constexpr auto kFirmwareVersion = "0.1.0-alpha.10";
+
+// Colors for the status LED.
+// Here so they can be turned off or dimmed further if desired.
+
+/// Status color set briefly at firmware boot.
+/// Default off.
+constexpr uint32_t kStatusColorBoot = 0x00'00'00'00u;
+/// Status color set once UART is up and while setup is still running.
+/// Default yellow (red+green), for nothing definitive yet.
+// Different from the Tiny's hardware power-on weak red+green+blue
+constexpr uint32_t kStatusColorSetupRunning = 0x00'10'04'00u;
+/// Status color set once USB CDC is up.
+/// Default green, for all good with logging up.
+constexpr uint32_t kStatusColorUsbCdcUp = 0x00'00'10'00u;
+/// Status color set once USB CDC startup timed out.
+/// Default blue, for tester up, but logging might not be.
+constexpr uint32_t kStatusColorUsbCdcStartTimeout = 0x00'00'00'10u;
+/// Status color for fatal error.
+/// Default red.
+constexpr uint32_t kStatusColorFatalError = 0x00'50'00'00u;
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_

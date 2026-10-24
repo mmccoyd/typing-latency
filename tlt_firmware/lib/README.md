@@ -206,6 +206,7 @@ So `Serial1` is used only within `tlt_device/`.
 ## Isolated library uses
 
 -   `Adafruit_NeoPixel` is only used in `pal/rgb_led.cpp` and is `ifdef` guarded.
+    So is that file's `<Arduino.h>`, for `analogWrite()` on the RGB LED pins.
 
 -   The button library `Bounce2` is used by the thin main Arduino sketch
     `tlt_firmware/src/main.cpp`.

@@ -5,6 +5,7 @@
 
 #include <Adafruit_USBD_CDC.h>
 
+#include "config.h"
 #include "pal/rgb_led.h"
 
 namespace typing_latency_tester {
@@ -20,7 +21,7 @@ auto entered_second_death = false;
   if (!entered_first_death) {
     entered_first_death = true;
     // Set LED to red
-    rgb_led::Color(0x00'50'00'00u);
+    rgb_led::Color(kStatusColorFatalError);
     // Try serial message
     SerialTinyUSB.print("\nFATAL ERROR: ");
     SerialTinyUSB.print(msg);
@@ -31,7 +32,7 @@ auto entered_second_death = false;
   // On second death, just try to show red
   if (!entered_second_death) {
     entered_second_death = true;
-    rgb_led::Color(0x00'50'00'00u);
+    rgb_led::Color(kStatusColorFatalError);
   }
 
   // On third death, just hang

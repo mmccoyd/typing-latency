@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 #include <SerialUART.h>
+#include <sys/types.h>
 
 #include "adc/raw_capture.h"
 #include "adc/stream.h"
@@ -41,8 +42,7 @@ int StartUsbSerial() {
   const auto looking_for_serial_ms = ::millis();
   while (true) {
     if (SerialTinyUSB) {
-      // Serial up
-      rgb_led::Color(0x00'00'20'00u);  // Green
+      // USB CDC Serial up
       // Report that as JSON compatible
       ::delay(10);  // A little more time for the listener
       // Send a one-line message that the board is up
@@ -64,8 +64,7 @@ int StartUsbSerial() {
       return got_serial_ms;
     }
     if (::millis() - looking_for_serial_ms > 3'000) {
-      // Give up on serial.
-      rgb_led::Color(0x00'00'00'20u);  // Blue
+      // Give up on USB serial.
       return -1;
     }
   }
@@ -78,6 +77,9 @@ void Setup() {
   // Init debug UART0 and Log; Setup board; Start USB serial; Report metrics.
   const auto log_setup_start_ms = ::millis();
 
+  // LED: Off
+  rgb_led::Setup(kStatusColorBoot);
+
   // Debug: Hardware serial UART0
   Serial1.begin(kDebugUartBaudrate);
   // Init ArduinoLog on Serial1, with custom suffix of CR
@@ -89,8 +91,8 @@ void Setup() {
   Log.infoln("Begin: Typing Latency Tester UART0 debug.");
   Log.infoln("Setup started at %u ms.", log_setup_start_ms);
 
-  // LED
-  rgb_led::Setup(0x00'10'10'00u);  // Yellow
+  // LED: UART up
+  rgb_led::Color(kStatusColorSetupRunning);
 
   // Keyboard HID: Setup
   board.Setup();
@@ -110,6 +112,13 @@ void Setup() {
   impl::RunBootMetrics(board, debug_uart);
 
   board.delay(impl::Milliseconds(500));
+
+  // LED: Ready, and whether USD CDC came up before its timeout
+  if (got_serial_ms >= 0) {
+    rgb_led::Color(kStatusColorUsbCdcUp);
+  } else {
+    rgb_led::Color(kStatusColorUsbCdcStartTimeout);
+  }
 }
 
 void ButtonMainPressed() {

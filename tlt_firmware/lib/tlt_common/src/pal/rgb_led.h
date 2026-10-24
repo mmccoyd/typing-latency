@@ -1,4 +1,5 @@
-/// Wrap optional RGB LED NeoPixel and its conditional includes
+/// Wrap optional RGB LED, NeoPixel or three PWM pins, and its conditional
+/// includes
 //
 // In separate files just to remove the conditional
 // compilation clutter from the main board file.
@@ -21,12 +22,13 @@
 //
 // Instead, for testing it is backed by real and fake versions of
 // `Adafruit_NeoPixel.h`. With the fake one doing some mock tests.
+// Boards with a discrete RGB LED drive its pins with PWM instead.
 namespace typing_latency_tester::rgb_led {
 
 /// Init the pixel
 void Setup(uint32_t color = 0x00'00'00'00u);
 
-/// Color as WGRB color. Such as with 0x00'ff'00'99u
+/// Color as WRGB color. Such as with 0x00'ff'00'99u
 void Color(uint32_t color);
 
 }  // namespace typing_latency_tester::rgb_led
