@@ -31,15 +31,15 @@
                 "a_base_brights": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "type": "integer", "minimum": 0 },
+                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
                     "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's mean_samples, so the host plots them alike."
                 },
                 "a_separation": {
                     "type": "object",
                     "required": ["min", "max"],
                     "properties": {
-                        "min": { "type": "integer", "minimum": 0 },
-                        "max": { "type": "integer", "minimum": 0 }
+                        "min": { "$ref": "../common.schema.json#/$defs/brightness_code" },
+                        "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
                     "description": "Min and max of the sub-samples seen while in the A state, in whole sensor codes: the trimmed means of 25 reads, 20 per millisecond, that the device's crossing wait compares against, so a brief trough the millisecond means average out still widens the range. Contains the min and max of a_base_brights, which the cross-field invariant check confirms. min ≤ max."
@@ -48,23 +48,22 @@
                 "b_base_brights": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "type": "integer", "minimum": 0 },
+                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
                     "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as a_base_brights. Same length as a_base_brights."
                 },
                 "b_separation": {
                     "type": "object",
                     "required": ["min", "max"],
                     "properties": {
-                        "min": { "type": "integer", "minimum": 0 },
-                        "max": { "type": "integer", "minimum": 0 }
+                        "min": { "$ref": "../common.schema.json#/$defs/brightness_code" },
+                        "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
                     "description": "Min and max of the sub-samples seen while in the B state, in whole sensor codes, as a_separation. The device pads its goal off this range, so under PWM dimming its min catches troughs the millisecond means hide. Contains the min and max of b_base_brights, which the cross-field invariant check confirms. min ≤ max."
                 },
 
                 "b_goal": {
-                    "type": "integer",
-                    "minimum": 0,
+                    "$ref": "../common.schema.json#/$defs/brightness_code",
                     "description": "Brightness threshold the device watched for to mark the A→B transition complete, in whole sensor codes, rounded from the sub-code unit the device compares in. The same value the firmware measured latency_ms against, to within that rounding, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation inside the B range edge that faces A, the padding floored in the device's unit of a fifteenth of a code, so it reaches 0 only when the gap is under a fifth of a code, leaving b_goal on that edge."
                 },
 

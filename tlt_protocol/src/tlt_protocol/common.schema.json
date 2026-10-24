@@ -32,6 +32,12 @@
             "type": "string",
             "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
             "description": "Version of the firmware build that produced the stream, so a capture carries the identity of the build behind it. Distinct from data_format_version, which versions the wire shape: firmware bumps on its own schedule, independently of the protocol and the host utility. Full semver including an optional pre-release, such as 0.1.0-alpha.9, since firmware ships pre-release builds; the same string names the .uf2 release assets."
+        },
+        "brightness_code": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4095,
+            "description": "A brightness in whole sensor codes: the light sensor's 12-bit ADC reading, 0 to 4095, or a statistic of such readings rounded to a whole code. The tester's own scale, with no calibration to a physical unit; only differences and ratios within one run mean anything. Captures from before the 12-bit stream top out at 1023."
         }
     }
 }
