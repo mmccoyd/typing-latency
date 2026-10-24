@@ -13,8 +13,8 @@
 #include "util/sample_array.h"
 
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::CleanedBright;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -30,11 +30,11 @@ class FakeBoardScriptN : public ::testing::Test {
  protected:
   FakeBoardScriptN() {
     board.SetBrightnessTimeline({
-        {kStart - Microseconds(500), Brightness(100)},
-        {kStart + Microseconds(500), Brightness(200)},
-        {kStart + Microseconds(1'500), Brightness(300)},
-        {kStart + Microseconds(2'500), Brightness(400)},
-        {kStart + Microseconds(3'500), Brightness(500)},
+        {kStart - Microseconds(500), RawBright(100)},
+        {kStart + Microseconds(500), RawBright(200)},
+        {kStart + Microseconds(1'500), RawBright(300)},
+        {kStart + Microseconds(2'500), RawBright(400)},
+        {kStart + Microseconds(3'500), RawBright(500)},
     });
     board.delayMicroseconds(kStart);
   }
@@ -61,16 +61,16 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
 
   // Each window falls fully inside its step, so the median equals the
   // scripted brightness for that ms
-  EXPECT_EQ(arr.samples_[0].Median(), Brightness(100));
-  EXPECT_EQ(arr.samples_[1].Median(), Brightness(200));
-  EXPECT_EQ(arr.samples_[2].Median(), Brightness(300));
-  EXPECT_EQ(arr.samples_[3].Median(), Brightness(400));
+  EXPECT_EQ(arr.samples_[0].Median(), RawBright(100));
+  EXPECT_EQ(arr.samples_[1].Median(), RawBright(200));
+  EXPECT_EQ(arr.samples_[2].Median(), RawBright(300));
+  EXPECT_EQ(arr.samples_[3].Median(), RawBright(400));
 
   // There should be no variation within the sample, and the mean is the
   // level too, in the sub-sample's unit
-  EXPECT_EQ(arr.samples_[0].Mad(), Brightness(0));
-  EXPECT_EQ(arr.samples_[1].Mad(), Brightness(0));
-  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(Brightness(200)));
+  EXPECT_EQ(arr.samples_[0].Mad(), RawBright(0));
+  EXPECT_EQ(arr.samples_[1].Mad(), RawBright(0));
+  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
 
   // Sample i is at i ms relative to the reference (board.micros() at ctor)
   EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
@@ -83,8 +83,8 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
 
   // The sub-samples spanned the four levels, in their unit
   const auto range = arr.ToMinMax();
-  EXPECT_EQ(range.min, SubSampleFromCodes(Brightness(100)));
-  EXPECT_EQ(range.max, SubSampleFromCodes(Brightness(400)));
+  EXPECT_EQ(range.min, SubSampleFromCodes(RawBright(100)));
+  EXPECT_EQ(range.max, SubSampleFromCodes(RawBright(400)));
 }
 
 /// Test: The range spans the sub-samples, not the ms means: a step inside
@@ -95,18 +95,18 @@ TEST(SubSampleRange, StepInsideAWindowWidensIt) {
   // reach 300
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {kStart - Microseconds(500), Brightness(100)},
-      {kStart + Microseconds(1'000), Brightness(300)},
+      {kStart - Microseconds(500), RawBright(100)},
+      {kStart + Microseconds(1'000), RawBright(300)},
   });
   board.delayMicroseconds(kStart);
 
   const auto arr = SampleArraySmall(board, 2);
 
   ASSERT_EQ(arr.samples_cnt_, 2u);
-  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(Brightness(200)));
+  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
   const auto range = arr.ToMinMax();
-  EXPECT_EQ(range.min, SubSampleFromCodes(Brightness(100)));
-  EXPECT_EQ(range.max, SubSampleFromCodes(Brightness(300)));
+  EXPECT_EQ(range.min, SubSampleFromCodes(RawBright(100)));
+  EXPECT_EQ(range.max, SubSampleFromCodes(RawBright(300)));
 }
 
 /// Test: An empty array has a zero range.

@@ -13,8 +13,8 @@
 #include "util/util.h"
 
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -32,15 +32,15 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
   // (short of the goal is strict <, so equal must count as satisfied)
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(400)},  // below: ms 0..2
-      {kReference + Microseconds(2'500), Brightness(600)},  // at tgt: ms 3..
+      {Microseconds(0), RawBright(400)},                   // below: ms 0..2
+      {kReference + Microseconds(2'500), RawBright(600)},  // at tgt: ms 3..
   });
   board.delayMicroseconds(kReference);
 
   // Target 600, rising direction; post-step brightness equals tgt exactly
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(600)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(600)),
+                       Direction::kIncrease);
 
   // Latch at sample 3 — equal-to-target counts
   EXPECT_TRUE(arr.has_latency_);
@@ -57,16 +57,16 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
   // Falling step that lands exactly on the target. Equality case for kDecrease
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(900)},  // above: ms 0, 1
-      {kReference + Microseconds(1'500), Brightness(700)},  // at tgt: ms 2..
+      {Microseconds(0), RawBright(900)},                   // above: ms 0, 1
+      {kReference + Microseconds(1'500), RawBright(700)},  // at tgt: ms 2..
   });
   board.delayMicroseconds(kReference);
 
   // Target 700, falling direction; short of the goal is tgt < brightness,
   // so equal counts
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(700)),
-                                    Direction::kDecrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(700)),
+                       Direction::kDecrease);
 
   // Latch at sample 2 — equal-to-target satisfies on the falling side too
   EXPECT_TRUE(arr.has_latency_);
@@ -84,15 +84,15 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
   // the count() / 1'000 conversion at a non-zero, non-boundary index
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(20)},  // below tgt: ms 0..7
-      {kReference + Microseconds(7'500), Brightness(120)},  // above: ms 8..
+      {Microseconds(0), RawBright(20)},                    // below tgt: ms 0..7
+      {kReference + Microseconds(7'500), RawBright(120)},  // above: ms 8..
   });
   board.delayMicroseconds(kReference);
 
   // Target 80, rising direction; latch should land at sample 8
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(80)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(80)),
+                       Direction::kIncrease);
 
   // latency_ is sample[idx].Time() / 1000 — verifies the ms conversion
   EXPECT_TRUE(arr.has_latency_);
@@ -112,14 +112,14 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   // the window's 500 reads are still at 50
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(50)},
-      {kReference + Microseconds(5'210), Brightness(150)},
+      {Microseconds(0), RawBright(50)},
+      {kReference + Microseconds(5'210), RawBright(150)},
   });
   board.delayMicroseconds(kReference);
 
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(100)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
+                       Direction::kIncrease);
 
   // Sub-sample 14 of ms 5 opens at 5,200 with 5 reads at 50 and 20 at
   // 150; the trim drops the 5 low reads, so it's fully at 150 and starts
@@ -131,5 +131,5 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'200));
-  EXPECT_EQ(arr.samples_[5].Median(), Brightness(50));
+  EXPECT_EQ(arr.samples_[5].Median(), RawBright(50));
 }

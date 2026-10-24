@@ -26,8 +26,8 @@ namespace typing_latency_tester {
 /// when the time line is empty), a read is 0.
 ///
 /// Example: {
-///   {Microseconds(1'000), Brightness(200)},
-///   {Microseconds(2'000), Brightness(100)},
+///   {Microseconds(1'000), RawBright(200)},
+///   {Microseconds(2'000), RawBright(100)},
 /// }
 ///
 /// Would read 0; until
@@ -41,7 +41,7 @@ class BoardFakeScripted : public BoardFake {
   /// One step in the scripted brightness time line
   struct Step {
     impl::Microseconds at;
-    Brightness value;
+    RawBright value;
   };
 
   // Inherit BoardFake's (uint32_t) constructor

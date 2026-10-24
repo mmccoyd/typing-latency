@@ -18,37 +18,35 @@ namespace typing_latency_tester {
 /// A read's 12 bits are stored, but the ADC's effective bits are fewer,
 /// 8.7 on the RP2040 and 9.2 on the RP2350, so its low ~3 bits are noise.
 /// Averaging recovers bits from there: see `CleanedBright`.
-class Brightness {
+class RawBright {
  public:
-  Brightness() = default;
-  constexpr explicit Brightness(int32_t value) : value_(value) {}
+  RawBright() = default;
+  constexpr explicit RawBright(int32_t value) : value_(value) {}
 
   // Value access
   [[nodiscard]] constexpr int32_t value() const { return value_; }
   explicit operator int32_t() const { return value_; }
 
   // Comparison
-  bool operator==(const Brightness& other) const {
+  bool operator==(const RawBright& other) const {
     return value_ == other.value_;
   }
-  bool operator!=(const Brightness& other) const { return !(*this == other); }
-  bool operator<(const Brightness& other) const {
-    return value_ < other.value_;
-  }
-  bool operator<=(const Brightness& other) const {
+  bool operator!=(const RawBright& other) const { return !(*this == other); }
+  bool operator<(const RawBright& other) const { return value_ < other.value_; }
+  bool operator<=(const RawBright& other) const {
     return !(other.value_ < value_);
   }
 
   // Math
-  Brightness operator+(const Brightness& other) const {
-    return Brightness(value_ + other.value_);
+  RawBright operator+(const RawBright& other) const {
+    return RawBright(value_ + other.value_);
   }
-  Brightness operator-(const Brightness& other) const {
-    return Brightness(value_ - other.value_);
+  RawBright operator-(const RawBright& other) const {
+    return RawBright(value_ - other.value_);
   }
   /// Return float multiple, floored to nearest integer
-  Brightness operator*(float multiplier) const {
-    return Brightness(static_cast<int32_t>(std::floor(value_ * multiplier)));
+  RawBright operator*(float multiplier) const {
+    return RawBright(static_cast<int32_t>(std::floor(value_ * multiplier)));
   }
 
  private:
@@ -56,8 +54,8 @@ class Brightness {
 };
 
 // Math
-inline Brightness abs(const Brightness& brightness) {
-  return Brightness(std::abs(brightness.value()));
+inline RawBright abs(const RawBright& brightness) {
+  return RawBright(std::abs(brightness.value()));
 }
 
 /// Brightness averaged from reads, in units of a fixed fraction of a code,
@@ -68,7 +66,7 @@ inline Brightness abs(const Brightness& brightness) {
 /// to whole codes would add its own error at that scale and coarsen where
 /// interpolation places a crossing.
 ///
-/// A sibling of `Brightness` with the same arithmetic, distinct so the two
+/// A sibling of `RawBright` with the same arithmetic, distinct so the two
 /// can't be compared or mixed by accident. The unit comes from where the
 /// value was made; the sub-sample reduction in `util/ms_window.h` sets it.
 /// A code value enters through `FromCodes` with that count.
@@ -78,7 +76,7 @@ class CleanedBright {
   constexpr explicit CleanedBright(int32_t value) : value_(value) {}
 
   /// `codes` in units of `1 / per_code` code, exactly
-  static constexpr CleanedBright FromCodes(Brightness codes, int32_t per_code) {
+  static constexpr CleanedBright FromCodes(RawBright codes, int32_t per_code) {
     return CleanedBright(codes.value() * per_code);
   }
 

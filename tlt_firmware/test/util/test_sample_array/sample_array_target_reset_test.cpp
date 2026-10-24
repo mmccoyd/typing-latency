@@ -13,8 +13,8 @@
 #include "util/util.h"
 
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -32,17 +32,17 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   // a partial run of in-target sub-samples gets cleared on excursion
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(100)},  // below tgt: ms 0, 1
-      {kReference + Microseconds(1'500), Brightness(450)},  // above: ms 2..5
-      {kReference + Microseconds(5'500), Brightness(100)},  // dip: ms 6
-      {kReference + Microseconds(6'500), Brightness(450)},  // above: ms 7..
+      {Microseconds(0), RawBright(100)},                   // below tgt: ms 0, 1
+      {kReference + Microseconds(1'500), RawBright(450)},  // above: ms 2..5
+      {kReference + Microseconds(5'500), RawBright(100)},  // dip: ms 6
+      {kReference + Microseconds(6'500), RawBright(450)},  // above: ms 7..
   });
   board.delayMicroseconds(kReference);
 
   // Target 300, rising direction; one-ms dip should restart the wait
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(300)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(300)),
+                       Direction::kIncrease);
 
   // Latch comes from the second rise (sample 7), not the truncated first
   // run, and the crossing is placed at the second rise: the goal is 200 of
@@ -58,7 +58,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
             7u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
 
   // Sanity-check the dip and the ramps on either side
-  EXPECT_EQ(arr.samples_[5].Median(), Brightness(450));
-  EXPECT_EQ(arr.samples_[6].Median(), Brightness(100));
-  EXPECT_EQ(arr.samples_[7].Median(), Brightness(450));
+  EXPECT_EQ(arr.samples_[5].Median(), RawBright(450));
+  EXPECT_EQ(arr.samples_[6].Median(), RawBright(100));
+  EXPECT_EQ(arr.samples_[7].Median(), RawBright(450));
 }

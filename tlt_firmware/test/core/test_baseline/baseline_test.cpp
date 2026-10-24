@@ -14,18 +14,18 @@
 #include "util/util.h"
 
 using typing_latency_tester::Baseline;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::CleanedBright;
 using typing_latency_tester::CodesFromSubSample;
 using typing_latency_tester::Direction;
 using typing_latency_tester::MinMax;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SubSampleFromCodes;
 
 namespace {
 /// A range given in codes, as the sub-samples' unit
 MinMax Codes(int32_t min, int32_t max) {
-  return {SubSampleFromCodes(Brightness(min)),
-          SubSampleFromCodes(Brightness(max))};
+  return {SubSampleFromCodes(RawBright(min)),
+          SubSampleFromCodes(RawBright(max))};
 }
 }  // namespace
 
@@ -36,8 +36,8 @@ TEST(BaselineGoal, RisingPadsBelowBMin) {
 
   EXPECT_EQ(baseline.direction_, Direction::kIncrease);
   EXPECT_FALSE(baseline.overlap_);
-  EXPECT_EQ(baseline.separation_, SubSampleFromCodes(Brightness(90)));
-  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(Brightness(170)));
+  EXPECT_EQ(baseline.separation_, SubSampleFromCodes(RawBright(90)));
+  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(170)));
 }
 
 /// Test: Falling, the goal sits a third of the gap above B's maximum.
@@ -45,8 +45,8 @@ TEST(BaselineGoal, FallingPadsAboveBMax) {
   const Baseline baseline(Codes(200, 220), Codes(100, 110));
 
   EXPECT_EQ(baseline.direction_, Direction::kDecrease);
-  EXPECT_EQ(baseline.separation_, SubSampleFromCodes(Brightness(90)));
-  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(Brightness(140)));
+  EXPECT_EQ(baseline.separation_, SubSampleFromCodes(RawBright(90)));
+  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(140)));
 }
 
 /// Test: The padding is a third of the gap in the sub-samples' unit, so a
@@ -55,9 +55,9 @@ TEST(BaselineGoal, FallingPadsAboveBMax) {
 TEST(BaselineGoal, PaddingFloorsInSubSampleUnits) {
   // A gap of one code, 15 units, pads 5 units
   const Baseline one_code(Codes(100, 110), Codes(111, 120));
-  EXPECT_EQ(one_code.separation_, SubSampleFromCodes(Brightness(1)));
+  EXPECT_EQ(one_code.separation_, SubSampleFromCodes(RawBright(1)));
   EXPECT_EQ(one_code.BGoal(),
-            SubSampleFromCodes(Brightness(111)) - CleanedBright(5));
+            SubSampleFromCodes(RawBright(111)) - CleanedBright(5));
 
   // A gap of two units floors to no padding
   const MinMax a{CleanedBright(1500), CleanedBright(1650)};
@@ -73,7 +73,7 @@ TEST(BaselineGoal, OverlapHasNoPadding) {
 
   EXPECT_TRUE(baseline.overlap_);
   EXPECT_EQ(baseline.separation_, CleanedBright(0));
-  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(Brightness(140)));
+  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(140)));
 }
 
 /// Test: The wire gets the goal in whole codes, rounded half up, as the
@@ -82,7 +82,7 @@ TEST(BaselineGoal, WireRoundsToCodes) {
   // A gap of 10 codes pads 50 units, 3 codes and a third
   const Baseline baseline(Codes(100, 110), Codes(120, 130));
 
-  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(Brightness(120)) -
-                                  CleanedBright(50));
-  EXPECT_EQ(CodesFromSubSample(baseline.BGoal()), Brightness(117));
+  EXPECT_EQ(baseline.BGoal(),
+            SubSampleFromCodes(RawBright(120)) - CleanedBright(50));
+  EXPECT_EQ(CodesFromSubSample(baseline.BGoal()), RawBright(117));
 }

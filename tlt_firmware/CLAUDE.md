@@ -19,7 +19,7 @@ lib/
 | Path | Purpose |
 |---|---|
 | `config.h` | Board pin assignments, test parameters (sub-intervals, passes, Hz options) |
-| `data_types.h` | `Brightness` strong type, `Milliseconds`/`Microseconds` chrono aliases |
+| `data_types.h` | `RawBright` and `CleanedBright` strong types, `Milliseconds`/`Microseconds` chrono |
 | `sampler.cpp/h` | Core `Sampler` class — runs AB transition timing loop |
 | `baseline.cpp/h` | Establishes A/B brightness baseline ranges before timing |
 | `report/` | Builds and sends JSON report documents over serial |
@@ -94,7 +94,7 @@ pio run -e pimoroni_tiny2040-debug
 
 - `-Wall` enabled; `-Wextra` disabled (triggers on third-party headers)
 - `cpplint` enforced (see `CPPLINT.cfg` in `tlt_firmware/`)
-- `constexpr` and strong types preferred (`Brightness`, chrono duration aliases)
+- `constexpr` and strong types preferred (`RawBright`, `CleanedBright`, chrono duration aliases)
 - `tl::expected<T, E>` for error propagation — no exceptions
 - All boards share `tlt_common`; board-specific code stays in `tlt_device`
 - Pin assignments and test parameters live in `config.h`

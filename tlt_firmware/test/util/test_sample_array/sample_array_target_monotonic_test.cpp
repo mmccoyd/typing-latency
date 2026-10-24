@@ -13,8 +13,8 @@
 #include "util/util.h"
 
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -34,15 +34,15 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   // window on
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(50)},
-      {kReference + Microseconds(4'500), Brightness(150)},
+      {Microseconds(0), RawBright(50)},
+      {kReference + Microseconds(4'500), RawBright(150)},
   });
   board.delayMicroseconds(kReference);
 
   // Sample with target 100 and rising direction
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(100)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
+                       Direction::kIncrease);
 
   // Latency is 5 ms.
   // First sample at or above target is index 5; the satisfy run starts there
@@ -60,8 +60,8 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
 
   // Spot-check that the recorded medians track the scripted timeline
-  EXPECT_EQ(arr.samples_[0].Median(), Brightness(50));
-  EXPECT_EQ(arr.samples_[5].Median(), Brightness(150));
+  EXPECT_EQ(arr.samples_[0].Median(), RawBright(50));
+  EXPECT_EQ(arr.samples_[5].Median(), RawBright(150));
 }
 
 /// Test: Reference far from the clock's start: sample times are from the
@@ -71,8 +71,8 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   // brightness at board time 15,000 + i ms
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(50)},
-      {Microseconds(15'000 + 4'500), Brightness(150)},
+      {Microseconds(0), RawBright(50)},
+      {Microseconds(15'000 + 4'500), RawBright(150)},
   });
 
   // Advance the fake clock so "now" == reference; sample 0's Time() is 0
@@ -80,7 +80,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
 
   // Sample
   const auto arr = SampleArrayLarge(board, Microseconds(15'000),
-                                    SubSampleFromCodes(Brightness(100)),
+                                    SubSampleFromCodes(RawBright(100)),
                                     Direction::kIncrease);
 
   // Latency is 5 ms
@@ -107,15 +107,15 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   // between ms 4 and 5 from it
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(50)},
-      {Microseconds(3'200 + 4'500), Brightness(150)},
+      {Microseconds(0), RawBright(50)},
+      {Microseconds(3'200 + 4'500), RawBright(150)},
   });
 
   // Pre-advance 700 us past the reference; the array still opens at ms 0
   board.delayMicroseconds(Microseconds(3'900));
 
   const auto arr = SampleArrayLarge(board, Microseconds(3'200),
-                                    SubSampleFromCodes(Brightness(100)),
+                                    SubSampleFromCodes(RawBright(100)),
                                     Direction::kIncrease);
 
   // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
@@ -135,15 +135,15 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   // window on
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(400)},
-      {kReference + Microseconds(3'500), Brightness(180)},
+      {Microseconds(0), RawBright(400)},
+      {kReference + Microseconds(3'500), RawBright(180)},
   });
   board.delayMicroseconds(kReference);
 
   // Construct with target 250 and falling direction
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(250)),
-                                    Direction::kDecrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(250)),
+                       Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there
   EXPECT_TRUE(arr.has_latency_);
@@ -161,6 +161,6 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge
-  EXPECT_EQ(arr.samples_[0].Median(), Brightness(400));
-  EXPECT_EQ(arr.samples_[4].Median(), Brightness(180));
+  EXPECT_EQ(arr.samples_[0].Median(), RawBright(400));
+  EXPECT_EQ(arr.samples_[4].Median(), RawBright(180));
 }

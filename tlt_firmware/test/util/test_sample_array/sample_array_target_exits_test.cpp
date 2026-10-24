@@ -15,9 +15,9 @@
 
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesSmall;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
@@ -36,14 +36,14 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   // Brightness stays below target for the full Small array — never satisfies
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(150)},
+      {Microseconds(0), RawBright(150)},
   });
   board.delayMicroseconds(kReference);
 
   // Target 500, rising direction; brightness stays at 150 — never satisfied
-  const auto arr = SampleArraySmall(board, kReference,
-                                    SubSampleFromCodes(Brightness(500)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArraySmall(board, kReference, SubSampleFromCodes(RawBright(500)),
+                       Direction::kIncrease);
 
   // Loop fills the full Small array
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
@@ -61,14 +61,14 @@ TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
   // Brightness above target from before the reference — latches at index 0
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(175)},
+      {Microseconds(0), RawBright(175)},
   });
   board.delayMicroseconds(kReference);
 
   // Target 75, rising direction; first sub-sample already past target
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(75)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
+                       Direction::kIncrease);
 
   // Latch is sample 0, and nothing precedes the run to straddle the goal
   EXPECT_TRUE(arr.has_latency_);
@@ -90,14 +90,14 @@ TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
   // the crossing they place precedes the press
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
-      {Microseconds(0), Brightness(20)},
-      {kReference - Microseconds(300), Brightness(175)},
+      {Microseconds(0), RawBright(20)},
+      {kReference - Microseconds(300), RawBright(175)},
   });
   board.delayMicroseconds(kReference);
 
-  const auto arr = SampleArrayLarge(board, kReference,
-                                    SubSampleFromCodes(Brightness(75)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
+                       Direction::kIncrease);
 
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 0u);
@@ -112,9 +112,9 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   BoardFake board{2};
   board.delayMicroseconds(BoardFake::kRingSpan + Microseconds(5'000));
 
-  const auto arr = SampleArrayLarge(board, Microseconds(1'000),
-                                    SubSampleFromCodes(Brightness(75)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArrayLarge(board, Microseconds(1'000),
+                       SubSampleFromCodes(RawBright(75)), Direction::kIncrease);
 
   // Nothing filled in; the fallback pins the latency to the one slot there is
   EXPECT_EQ(arr.samples_cnt_, 0u);

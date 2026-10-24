@@ -17,10 +17,10 @@
 #include "util/util.h"
 
 using typing_latency_tester::BoardFake;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::CrossingTracker;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSubSamplesToSatisfy;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::ReduceMs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
@@ -35,7 +35,7 @@ constexpr Microseconds kReference{10'000};
 /// Feed the tracker ms by ms from the fake stream until it finds the
 /// crossing or `max_ms` have gone by, as the sampler will; the goal is
 /// given in codes and scaled to the sub-samples' unit as `Baseline` would
-CrossingTracker Track(BoardFake& board, Brightness goal, Direction direction,
+CrossingTracker Track(BoardFake& board, RawBright goal, Direction direction,
                       uint32_t max_ms) {
   CrossingTracker tracker(SubSampleFromCodes(goal), direction);
   for (uint32_t n = 0; n < max_ms; ++n) {
@@ -69,7 +69,7 @@ TEST(CrossingTracker, StepIsPlacedBetweenTheStraddlingPair) {
   BoardFake board{2};
   board.SetReadSource(RisingStep());
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
   // The step at 7,230 lands 10 of sub-sample 14's 25 reads past it, so
@@ -91,7 +91,7 @@ TEST(CrossingTracker, FallIsPlacedTheSameWay) {
   sensor.after = 400;
   board.SetReadSource(sensor);
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kDecrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kDecrease, 60);
 
   ASSERT_TRUE(tracker.Found());
   EXPECT_EQ(tracker.RunStartUs(), 7'275);
@@ -113,7 +113,7 @@ TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
     return read;
   });
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
   // The first clean sub-sample is ms 13's first, centered 12,525; its
@@ -131,7 +131,7 @@ TEST(CrossingTracker, DipAboveTheGoalKeepsTheWait) {
   sensor.pwm_depth = 500;  // troughs at 1500, past the goal of 1200
   board.SetReadSource(sensor);
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
   EXPECT_EQ(tracker.RunStartUs(), 7'275);
@@ -147,7 +147,7 @@ TEST(CrossingTracker, TroughsBelowTheGoalEveryPeriodNeverConfirm) {
   sensor.pwm_depth = 1000;  // troughs at 1000, short of the goal
   board.SetReadSource(sensor);
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   EXPECT_FALSE(tracker.Found());
 }
@@ -160,7 +160,7 @@ TEST(CrossingTracker, NoCrossingIsNotFound) {
   sensor.step_at = Microseconds(1'000'000);
   board.SetReadSource(sensor);
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   EXPECT_FALSE(tracker.Found());
 }
@@ -173,7 +173,7 @@ TEST(CrossingTracker, AlreadyPastTheGoalHasNoPair) {
   sensor.step_at = Microseconds(1'000'000);
   board.SetReadSource(sensor);
 
-  const auto tracker = Track(board, Brightness{1200}, Direction::kIncrease, 60);
+  const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
   EXPECT_EQ(tracker.RunStartUs(), -475);

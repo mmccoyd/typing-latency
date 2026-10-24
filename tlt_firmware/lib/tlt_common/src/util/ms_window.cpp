@@ -129,7 +129,7 @@ void TakeIntoTail(Tail& tail, size_t& n, uint16_t code, Beats beats) {
 /// less them. Past the first few reads most cost two compares and no
 /// insert. It stays a pass of its own: folding the ms binning into it
 /// timed 35 µs a ms slower on the 2040, the M0+ spilling registers.
-CleanedBright SubSample(const uint16_t* reads, Brightness fallback) {
+CleanedBright SubSample(const uint16_t* reads, RawBright fallback) {
   Tail lows;
   Tail highs;
   size_t n_low = 0;
@@ -186,12 +186,12 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
   // The ms median and MAD from the walks; zeros if nothing was binned
   MsWindow window{};
   window.flagged = static_cast<uint16_t>(reads.size() - counted);
-  Brightness median{0};
-  Brightness mad{0};
+  RawBright median{0};
+  RawBright mad{0};
   if (counted > 0) {
     const uint16_t code = CodeAtRank(MedianRank(counted));
-    median = Brightness{code};
-    mad = Brightness{DeviationAtRank(code, MedianRank(counted))};
+    median = RawBright{code};
+    mad = RawBright{DeviationAtRank(code, MedianRank(counted))};
   }
   ClearBins();
 

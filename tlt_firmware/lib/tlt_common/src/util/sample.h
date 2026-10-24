@@ -30,14 +30,14 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create from values: time from a reference, median, MAD, and mean
-  Sample(impl::Microseconds time, Brightness median, Brightness mad,
+  Sample(impl::Microseconds time, RawBright median, RawBright mad,
          CleanedBright mean)
       : time_(time), median_(median), mad_(mad), mean_(mean) {}
 
   /// Median brightness
-  [[nodiscard]] Brightness Median() const { return median_; }
+  [[nodiscard]] RawBright Median() const { return median_; }
   /// Median Absolute  Deviation (MAD) from the median brightness
-  [[nodiscard]] Brightness Mad() const { return mad_; }
+  [[nodiscard]] RawBright Mad() const { return mad_; }
   /// Mean brightness, in units of `1 / kSubSampleScale` code
   [[nodiscard]] CleanedBright Mean() const { return mean_; }
   /// Time of the sample's millisecond, from the reference
@@ -47,8 +47,8 @@ class Sample {
   // The public methods are const,
   // but the data isn't, to make creation simpler.
   impl::Microseconds time_{0_us};
-  Brightness median_{0};
-  Brightness mad_{0};
+  RawBright median_{0};
+  RawBright mad_{0};
   CleanedBright mean_{0};
 };
 }  // namespace typing_latency_tester

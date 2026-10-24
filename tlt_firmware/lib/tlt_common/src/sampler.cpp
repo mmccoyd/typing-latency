@@ -21,7 +21,7 @@ namespace {
 /// Minimum brightness separation needed between A and B
 /// spans the sub-samples saw, in codes.
 /// With 10-bit reads, it was 3, so with 12 bits, it's 12.
-constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(Brightness{12});
+constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 }  // namespace
 
 HidTimes Sampler::TypeTimed(const KeySeq& keys) {

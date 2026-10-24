@@ -16,9 +16,9 @@
 #include "util/util.h"
 
 using typing_latency_tester::BoardFake;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesSmall;
+using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -39,9 +39,9 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
 
   // Target 100 with rising direction; brightness is constant 40, never
   // satisfies
-  const auto arr = SampleArraySmall(board, reference,
-                                    SubSampleFromCodes(Brightness(100)),
-                                    Direction::kIncrease);
+  const auto arr =
+      SampleArraySmall(board, reference, SubSampleFromCodes(RawBright(100)),
+                       Direction::kIncrease);
 
   // Worst-case fallback fires: full Small array, latency pinned to last slot
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
@@ -58,6 +58,6 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   EXPECT_EQ(arr.samples_[19].Time(), Microseconds(19'000));
 
   // Median is the fake stream's constant 40 on every sample
-  EXPECT_EQ(arr.samples_[0].Median(), Brightness(40));
-  EXPECT_EQ(arr.samples_[4].Median(), Brightness(40));
+  EXPECT_EQ(arr.samples_[0].Median(), RawBright(40));
+  EXPECT_EQ(arr.samples_[4].Median(), RawBright(40));
 }

@@ -68,15 +68,15 @@ constexpr size_t kSubSampleScale = kSubSampleReads - 2 * kSubSampleTrim;
 static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
 
 /// A sub-sample's unit from a brightness in codes
-constexpr CleanedBright SubSampleFromCodes(Brightness codes) {
+constexpr CleanedBright SubSampleFromCodes(RawBright codes) {
   return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
 }
 
 /// Whole codes from a brightness in the sub-sample's unit, rounded half up,
 /// for the wire: a cleaned brightness is never negative
-constexpr Brightness CodesFromSubSample(CleanedBright sub) {
+constexpr RawBright CodesFromSubSample(CleanedBright sub) {
   constexpr auto kScale = static_cast<int32_t>(kSubSampleScale);
-  return Brightness{(sub.value() + kScale / 2) / kScale};
+  return RawBright{(sub.value() + kScale / 2) / kScale};
 }
 
 /// One ms of the stream, reduced.

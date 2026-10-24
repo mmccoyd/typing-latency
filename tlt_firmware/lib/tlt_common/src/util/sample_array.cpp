@@ -57,7 +57,7 @@ void SampleArray<N>::Store(uint32_t n, const MsWindow& window) {
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            const std::function<bool(Brightness)>& finished) {
+                            const std::function<bool(RawBright)>& finished) {
   for (uint32_t n = 0; n < samples_.max_size(); ++n) {
     const auto window = TakeMs(board, reference, n);
     if (!window) {

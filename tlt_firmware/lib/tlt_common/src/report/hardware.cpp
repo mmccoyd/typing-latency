@@ -153,7 +153,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     uint32_t max_us = 0;
     uint32_t sum_us = 0;
     uint32_t timed = 0;
-    Brightness median{0};
+    RawBright median{0};
     for (uint32_t n = 0; n < kTimedWindows; ++n) {
       const auto start_micros = board.micros();
       const auto window = ReduceMs(board, reference, n);
@@ -194,7 +194,7 @@ void RunHardwareMetrics(Board& board, TltPrint& out) {
     auto start_micros = board.micros();
     auto samples_to_take = 15u;
     auto bursts_array =
-        SampleArraySmall(board, start_micros, [&samples_to_take](Brightness) {
+        SampleArraySmall(board, start_micros, [&samples_to_take](RawBright) {
           --samples_to_take;
           return samples_to_take == 0;
         });
