@@ -196,7 +196,7 @@ The tester references `Serial1` in:
 
 -   `typing_latency_tester`: `Serial1.begin(baud)` and `Log.begin(level, &Serial1)`
 -   `typing_latency_tester`: `debug_uart` wraps `Serial1`, and
-    `RunHardwareMetrics(board, debug_uart)` prints through it
+    `RunBootMetrics(board, debug_uart)` prints through it
 -   Other places at times for debugging.
 
 Native sends its prints through the abstracted `TltPrint`,

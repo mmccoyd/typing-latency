@@ -16,8 +16,8 @@
 #include "data_types.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
+#include "report/boot_metrics.h"
 #include "report/final.h"
-#include "report/hardware.h"
 #include "report/message.h"
 #include "sampler.h"
 #include "util/refresh_hz.h"
@@ -107,7 +107,7 @@ void Setup() {
   adc::stream::Start();
 
   // Report hardware metrics over hardware serial port
-  impl::RunHardwareMetrics(board, debug_uart);
+  impl::RunBootMetrics(board, debug_uart);
 
   board.delay(impl::Milliseconds(500));
 }
