@@ -59,7 +59,7 @@ class Sampler {
 
   /// Set the lattice's refresh start from one untimed AB transition's
   /// B goal crossing, then reset to A and settle.
-  void SyncRefreshStart(RefreshLattice& lattice, Brightness b_goal);
+  void SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal);
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.

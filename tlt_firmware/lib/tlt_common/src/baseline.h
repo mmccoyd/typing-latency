@@ -15,6 +15,12 @@ namespace typing_latency_tester {
 
 /// A test's baseline A and B brightness MinMax ranges from a Pattern.
 ///
+/// The ranges, their separation, and the goal are in the sub-samples' unit,
+/// `CleanedBright`: the ranges span the sub-samples each state's sampling
+/// saw, so a trough the crossing wait would see widens the range it sits
+/// in, and the goal compares with sub-samples and ms means directly.
+/// The wire and the user get whole codes.
+///
 /// Main entry point is Baseline(board, data_cdc, refresh_interval, pattern).
 struct Baseline {
  public:
@@ -32,13 +38,15 @@ struct Baseline {
     ComputeRelations();
   }
 
-  /// Brightness goal the sampler treats as completing the A->B transition.
+  /// Brightness goal the sampler treats as completing the A->B transition,
+  /// in the sub-samples' unit.
   ///
   /// The single source of truth for the threshold: the sampler watches
-  /// for it and the host receives it in the start message.
+  /// for it and the host receives it in the start message, rounded to
+  /// whole codes.
   /// The host might do other things,
   /// but this is what the device measured latency against.
-  [[nodiscard]] Brightness BGoal() const;
+  [[nodiscard]] CleanedBright BGoal() const;
 
   /// Print baseline A to USB serial
   void SerialPrintA(TltPrint& cdc, bool trailing_comma = true) const;
@@ -50,15 +58,15 @@ struct Baseline {
   // Data
 
   bool valid = false;
-  MinMax min_max_a;  /// Brightness
-  MinMax min_max_b;  /// Brightness
+  MinMax min_max_a;  /// Span of A's sub-samples
+  MinMax min_max_b;  /// Span of B's sub-samples
 
   // Data relation
 
   bool overlap_{true};  /// Ranges overlap
   Direction direction_{
       Direction::kIncrease};  /// Direction of change from A to B
-  Brightness separation_{0};  /// Size of range between A and B
+  CleanedBright separation_{0};  /// Size of the gap between A and B
 
  private:
   /// Derive overlap, separation, and direction from the A and B ranges.

@@ -68,11 +68,12 @@ void Baseline::ComputeRelations() {
       min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
 }
 
-Brightness Baseline::BGoal() const {
-  // Padding of one third the separation, floored toward zero
-  // by Brightness's * operator.
-  // At separation 0-2 this is 0, so the goal sits on the B range edge.
-  const Brightness padding{separation_ * 0.3333333f};
+CleanedBright Baseline::BGoal() const {
+  // Padding of one third the separation,
+  // floored by integer division in the sub-samples' unit.
+  // It's zero only for a gap under 3 units, a fifth of a
+  // code, where the goal sits on the B range edge.
+  const CleanedBright padding{separation_.value() / 3};
   // The goal sits one padding into the gap, from the inner B range edge.
   return direction_ == Direction::kIncrease ? min_max_b.min - padding
                                             : min_max_b.max + padding;

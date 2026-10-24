@@ -3,6 +3,8 @@
 
 #include "util.h"
 
+#include "ms_window.h"
+
 namespace typing_latency_tester {
 
 bool operator<(const MinMax& lhs, const MinMax& rhs) {
@@ -12,19 +14,21 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
   return lhs.max < rhs.max;
 }
 
+// Both prints round to whole codes, the wire's and the user's unit
+
 void MinMax::SerialPrint(TltPrint& output) const {
   output.print(R"({ "min": )");
-  output.print(min.value());
+  output.print(CodesFromSubSample(min).value());
   output.print(R"(, "max": )");
-  output.print(max.value());
+  output.print(CodesFromSubSample(max).value());
   output.print(R"( })");
 }
 
 void MinMax::TypeShort(Board& board) const {
   board.Type("[");
-  board.FormatAndType(min.value());
+  board.FormatAndType(CodesFromSubSample(min).value());
   board.Type(" ");
-  board.FormatAndType(max.value());
+  board.FormatAndType(CodesFromSubSample(max).value());
   board.Type("]");
 }
 

@@ -11,6 +11,7 @@
 
 #include "board/board.h"
 #include "data_types.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 #include "util/util.h"
 
@@ -19,6 +20,7 @@ using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesSmall;
 using typing_latency_tester::SampleArraySmall;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -37,8 +39,9 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
 
   // Target 100 with rising direction; brightness is constant 40, never
   // satisfies
-  const auto arr =
-      SampleArraySmall(board, reference, Brightness(100), Direction::kIncrease);
+  const auto arr = SampleArraySmall(board, reference,
+                                    SubSampleFromCodes(Brightness(100)),
+                                    Direction::kIncrease);
 
   // Worst-case fallback fires: full Small array, latency pinned to last slot
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);

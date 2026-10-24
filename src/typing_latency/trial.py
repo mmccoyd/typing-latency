@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pyarrow as pa
 
-from typing_latency import config, context, data, util
+from typing_latency import context, data, util
 
 
 class Trial:
@@ -33,9 +33,14 @@ class Trial:
         self._pattern: str = ''
         self._tester_board: str = ''
         self._assumed_refresh_hz: float | None = None
-        # Pretest A and B brightness
+        # Pretest A and B brightness, empty until the start message
         self._pre_ab: data.PreAB = data.PreAB.from_dict(
-            {'a_base_brights': [0], 'b_base_brights': [0]}
+            {
+                'a_base_brights': [0],
+                'a_separation': {'min': 0, 'max': 0},
+                'b_base_brights': [0],
+                'b_separation': {'min': 0, 'max': 0},
+            }
         )
         # Batched bright vs time with: series, time, brightness, and mad
         self._batches: list[pa.RecordBatch] = []
@@ -75,12 +80,9 @@ class Trial:
         times_ms_np = np.array(doc['time_ms_samples'], dtype=np.int16)
         time_ms = pa.array(times_ms_np)
 
-        # Brightness as float32 either way, for Altair
+        # Brightness as float32, smoothed or not with every other trace
         means = np.array(doc['mean_samples'], dtype=np.int16)
-        if config.BRIGHTNESS_ROLLING_MEAN:
-            bright = util.rolling_mean(means)
-        else:
-            bright = pa.array(means.astype(np.float32), type=pa.float32())
+        bright = util.bright_trace(means)
         mad = pa.array(np.array(doc['mad_samples'], dtype=np.int16), pa.int16())
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
@@ -138,7 +140,7 @@ class Trial:
         return self._pre_ab
 
     def get_bright_table(self) -> pa.Table:
-        """Return table of bright mean-of-three vs time within each series.
+        """Return table of brightness vs time within each series.
 
         Table schema:
         - time_ms: int16

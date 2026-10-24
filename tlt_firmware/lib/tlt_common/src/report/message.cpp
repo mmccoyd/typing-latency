@@ -4,6 +4,7 @@
 #include "report/message.h"
 
 #include "config.h"
+#include "util/ms_window.h"
 
 namespace typing_latency_tester {
 
@@ -75,8 +76,9 @@ void SendStartMsg(Board& board, TltPrint& cdc,
 
   baseline.SerialPrintB(cdc);
 
+  // The goal in whole codes, the wire's unit, as the ranges above are
   cdc.print(R"(    "b_goal": )");
-  cdc.print(baseline.BGoal().value());
+  cdc.print(CodesFromSubSample(baseline.BGoal()).value());
   cdc.println(",");
 
   // Tester identity, repeated per run so a capture carries its own

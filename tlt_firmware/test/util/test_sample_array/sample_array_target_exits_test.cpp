@@ -9,6 +9,7 @@
 #include "board_fake_scripted.h"
 #include "config.h"
 #include "data_types.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 #include "util/util.h"
 
@@ -19,6 +20,7 @@ using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesSmall;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SampleArraySmall;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -39,7 +41,8 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   board.delayMicroseconds(kReference);
 
   // Target 500, rising direction; brightness stays at 150 — never satisfied
-  const auto arr = SampleArraySmall(board, kReference, Brightness(500),
+  const auto arr = SampleArraySmall(board, kReference,
+                                    SubSampleFromCodes(Brightness(500)),
                                     Direction::kIncrease);
 
   // Loop fills the full Small array
@@ -63,7 +66,8 @@ TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
   board.delayMicroseconds(kReference);
 
   // Target 75, rising direction; first sub-sample already past target
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(75),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(75)),
                                     Direction::kIncrease);
 
   // Latch is sample 0, and nothing precedes the run to straddle the goal
@@ -91,7 +95,8 @@ TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
   });
   board.delayMicroseconds(kReference);
 
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(75),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(75)),
                                     Direction::kIncrease);
 
   EXPECT_TRUE(arr.has_latency_);
@@ -107,7 +112,8 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   BoardFake board{2};
   board.delayMicroseconds(BoardFake::kRingSpan + Microseconds(5'000));
 
-  const auto arr = SampleArrayLarge(board, Microseconds(1'000), Brightness(75),
+  const auto arr = SampleArrayLarge(board, Microseconds(1'000),
+                                    SubSampleFromCodes(Brightness(75)),
                                     Direction::kIncrease);
 
   // Nothing filled in; the fallback pins the latency to the one slot there is

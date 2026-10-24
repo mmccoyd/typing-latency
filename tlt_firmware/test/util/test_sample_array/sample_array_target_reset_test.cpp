@@ -8,6 +8,7 @@
 #include "board_fake_scripted.h"
 #include "config.h"
 #include "data_types.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 #include "util/util.h"
 
@@ -15,6 +16,7 @@ using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::SampleArrayLarge;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -38,7 +40,8 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   board.delayMicroseconds(kReference);
 
   // Target 300, rising direction; one-ms dip should restart the wait
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(300),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(300)),
                                     Direction::kIncrease);
 
   // Latch comes from the second rise (sample 7), not the truncated first

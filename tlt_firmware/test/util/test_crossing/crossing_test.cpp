@@ -22,6 +22,7 @@ using typing_latency_tester::CrossingTracker;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSubSamplesToSatisfy;
 using typing_latency_tester::ReduceMs;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
 
@@ -32,10 +33,11 @@ namespace {
 constexpr Microseconds kReference{10'000};
 
 /// Feed the tracker ms by ms from the fake stream until it finds the
-/// crossing or `max_ms` have gone by, as the sampler will
+/// crossing or `max_ms` have gone by, as the sampler will; the goal is
+/// given in codes and scaled to the sub-samples' unit as `Baseline` would
 CrossingTracker Track(BoardFake& board, Brightness goal, Direction direction,
                       uint32_t max_ms) {
-  CrossingTracker tracker(goal, direction);
+  CrossingTracker tracker(SubSampleFromCodes(goal), direction);
   for (uint32_t n = 0; n < max_ms; ++n) {
     const auto window = ReduceMs(board, kReference, n);
     EXPECT_TRUE(window.has_value()) << "ms " << n;

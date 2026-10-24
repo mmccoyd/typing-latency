@@ -8,6 +8,7 @@
 #include "baseline.h"
 #include "config.h"
 #include "report/message.h"
+#include "util/ms_window.h"
 #include "util/refresh_delay.h"
 #include "util/refresh_lattice.h"
 #include "util/sample_array.h"
@@ -18,7 +19,9 @@ namespace typing_latency_tester {
 
 namespace {
 /// Minimum brightness separation needed between A and B
-constexpr Brightness kSeparationNeeded{3};
+/// spans the sub-samples saw, in codes.
+/// With 10-bit reads, it was 3, so with 12 bits, it's 12.
+constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(Brightness{12});
 }  // namespace
 
 HidTimes Sampler::TypeTimed(const KeySeq& keys) {
@@ -37,7 +40,7 @@ HidTimes Sampler::TypeTimed(const KeySeq& keys) {
   return ret_val;
 }
 
-void Sampler::SyncRefreshStart(RefreshLattice& lattice, Brightness b_goal) {
+void Sampler::SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal) {
   // Find when the monitor refresh reaches us, with one sample transition.
   // Use that as the start of the refresh interval we will span.
   // Consistency runs around +- 1 ms, which makes this useful.
@@ -84,7 +87,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Sample the AB transitions
 
   // Brightness goal the sampler watches for; also sent to host in 'start'.
-  const Brightness b_goal = baseline_.BGoal();
+  const CleanedBright b_goal = baseline_.BGoal();
 
   /// Log: cache the log level
   auto log_level = Log.getLevel();

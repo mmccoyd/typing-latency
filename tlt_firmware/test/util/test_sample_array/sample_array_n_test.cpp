@@ -14,6 +14,7 @@
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Brightness;
+using typing_latency_tester::CleanedBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
@@ -79,4 +80,43 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
   // The array blocked until its last window had landed, half a ms past
   // sample 3's time
   EXPECT_EQ(board.micros(), kStart + Microseconds(3'500));
+
+  // The sub-samples spanned the four levels, in their unit
+  const auto range = arr.ToMinMax();
+  EXPECT_EQ(range.min, SubSampleFromCodes(Brightness(100)));
+  EXPECT_EQ(range.max, SubSampleFromCodes(Brightness(400)));
+}
+
+/// Test: The range spans the sub-samples, not the ms means: a step inside
+/// a window reaches it where the means stop short.
+TEST(SubSampleRange, StepInsideAWindowWidensIt) {
+  // Ms 1's window, 500 to 1,500 past the start, holds 100 for its first
+  // half and 300 for its second, so its mean is 200 and its sub-samples
+  // reach 300
+  BoardFakeScripted board{2};
+  board.SetBrightnessTimeline({
+      {kStart - Microseconds(500), Brightness(100)},
+      {kStart + Microseconds(1'000), Brightness(300)},
+  });
+  board.delayMicroseconds(kStart);
+
+  const auto arr = SampleArraySmall(board, 2);
+
+  ASSERT_EQ(arr.samples_cnt_, 2u);
+  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(Brightness(200)));
+  const auto range = arr.ToMinMax();
+  EXPECT_EQ(range.min, SubSampleFromCodes(Brightness(100)));
+  EXPECT_EQ(range.max, SubSampleFromCodes(Brightness(300)));
+}
+
+/// Test: An empty array has a zero range.
+TEST(SubSampleRange, EmptyIsZeros) {
+  BoardFakeScripted board{2};
+  board.delayMicroseconds(kStart);
+
+  const auto arr = SampleArraySmall(board, 0);
+
+  const auto range = arr.ToMinMax();
+  EXPECT_EQ(range.min, CleanedBright(0));
+  EXPECT_EQ(range.max, CleanedBright(0));
 }

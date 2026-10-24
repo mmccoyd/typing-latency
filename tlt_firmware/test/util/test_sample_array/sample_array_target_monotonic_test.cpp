@@ -8,6 +8,7 @@
 #include "board_fake_scripted.h"
 #include "config.h"
 #include "data_types.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 #include "util/util.h"
 
@@ -15,6 +16,7 @@ using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::SampleArrayLarge;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -38,7 +40,8 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   board.delayMicroseconds(kReference);
 
   // Sample with target 100 and rising direction
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(100),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(100)),
                                     Direction::kIncrease);
 
   // Latency is 5 ms.
@@ -77,7 +80,8 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
 
   // Sample
   const auto arr = SampleArrayLarge(board, Microseconds(15'000),
-                                    Brightness(100), Direction::kIncrease);
+                                    SubSampleFromCodes(Brightness(100)),
+                                    Direction::kIncrease);
 
   // Latency is 5 ms
   // Behaves identically as with any reference, as Time() is
@@ -110,7 +114,8 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   // Pre-advance 700 us past the reference; the array still opens at ms 0
   board.delayMicroseconds(Microseconds(3'900));
 
-  const auto arr = SampleArrayLarge(board, Microseconds(3'200), Brightness(100),
+  const auto arr = SampleArrayLarge(board, Microseconds(3'200),
+                                    SubSampleFromCodes(Brightness(100)),
                                     Direction::kIncrease);
 
   // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
@@ -136,7 +141,8 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   board.delayMicroseconds(kReference);
 
   // Construct with target 250 and falling direction
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(250),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(250)),
                                     Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there

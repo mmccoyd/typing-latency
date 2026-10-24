@@ -35,6 +35,22 @@ tl::expected<MsWindow, ReadsError> TakeMs(Board& board,
 }
 }  // namespace
 
+template <std::size_t N>
+void SampleArray<N>::Store(uint32_t n, const MsWindow& window) {
+  samples_[n] = window.sample;
+  // The span starts at the first window's; later ones widen it
+  const auto [low, high] = std::minmax_element(window.sub_samples.cbegin(),
+                                               window.sub_samples.cend());
+  if (samples_cnt_ == 0) {
+    sub_min_ = *low;
+    sub_max_ = *high;
+  } else {
+    sub_min_ = std::min(sub_min_, *low);
+    sub_max_ = std::max(sub_max_, *high);
+  }
+  ++samples_cnt_;
+}
+
 // Each constructor below walks the stream a ms at a time from its
 // reference; `ReduceMs` blocks until ms n has landed, and windows asked for
 // consecutive n tile, so nothing here times itself against the clock.
@@ -47,8 +63,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     if (!window) {
       break;
     }
-    samples_[n] = window->sample;
-    ++samples_cnt_;
+    Store(n, *window);
     if (finished(samples_[n].Median())) {
       break;
     }
@@ -66,15 +81,14 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
     if (!window) {
       break;
     }
-    samples_[i] = window->sample;
-    ++samples_cnt_;
+    Store(i, *window);
   }
   Log.traceln("-- SampleArray(board, n): end --");
 }
 
 template <std::size_t N>
 SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            Brightness brightness_tgt, Direction direction) {
+                            CleanedBright brightness_tgt, Direction direction) {
   // Store ms samples, feed each to tracker to decide when crossed and done
   CrossingTracker tracker(brightness_tgt, direction);
   // For each sample: store, check if done
@@ -83,8 +97,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     if (!window) {
       break;
     }
-    samples_[n] = window->sample;
-    ++samples_cnt_;
+    Store(n, *window);
 
     // Feed the tracker until it confirms the crossing; the latency is the
     // ms the confirmed run began in, some ms back by now
@@ -203,8 +216,10 @@ void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
   out.print("    \"");
   out.print(key);
   out.print("\": ");
+  // The means, the one statistic the graph plots, in the wire's whole codes
   PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
+      out, samples_, "%*d",
+      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
       samples_cnt_);
 }
 
@@ -252,13 +267,7 @@ void SampleArray<N>::PrintDebug(TltPrint& out) const {
 
 template <std::size_t N>
 MinMax SampleArray<N>::ToMinMax() const {
-  if (samples_cnt_ == 0) {
-    return {};
-  }
-  auto minmax = std::minmax_element(
-      samples_.cbegin(), samples_.cbegin() + samples_cnt_,
-      [](const Sample& a, const Sample& b) { return a.Median() < b.Median(); });
-  return {(*minmax.first).Median(), (*minmax.second).Median()};
+  return {sub_min_, sub_max_};
 }
 
 // Instantiate the array sizes we use

@@ -37,13 +37,14 @@ constexpr size_t kSubSamplesToSatisfy = kSamplesExtraSatisfy * kSubSamplesPerMs;
 /// or past it, captured when the run starts and dropped on a reset. Times
 /// are µs from the reference, signed: the first half of ms 0 precedes it.
 ///
-/// The goal arrives in codes and is scaled to the sub-samples' unit once,
-/// here, so every comparison and the interpolation stay in that unit.
+/// The goal arrives in the sub-samples' unit,
+/// as `Baseline` makes it from their span,
+/// so every comparison and the interpolation stay in that unit.
 class CrossingTracker {
  public:
   // Create from goal and direction to cross it
-  CrossingTracker(Brightness goal, Direction direction)
-      : goal_(SubSampleFromCodes(goal)), direction_(direction) {}
+  CrossingTracker(CleanedBright goal, Direction direction)
+      : goal_(goal), direction_(direction) {}
 
   /// Feed ms `n`'s sub-samples, in order, `n` counting up by one per call
   /// from 0.

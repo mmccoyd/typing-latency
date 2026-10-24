@@ -13,7 +13,11 @@ HISTOGRAM_STEP_SIZE_MS = 2
 """
 
 BRIGHTNESS_ROLLING_MEAN = True
-"""Smooth the brightness trace with a rolling mean of three samples.
+"""Smooth the brightness traces, the AB ones and the A and B dots before
+them, with a rolling mean of three samples.
+
+Default is true, as it smooths out the display of a hand held test,
+which is the more common type.
 
 -   True smooths over 3 ms, from when each sample was a median of a few
     reads and noisier.

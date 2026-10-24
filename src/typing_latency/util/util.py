@@ -11,6 +11,8 @@ import numpy as np
 import pyarrow as pa
 from numpy.typing import NDArray
 
+from typing_latency import config
+
 
 class Range(NamedTuple):
     """Minimum and maximum of some data."""
@@ -19,8 +21,20 @@ class Range(NamedTuple):
     max: int
 
 
-def rolling_mean_with_times(arr: NDArray[np.int16]) -> pa.Table:
-    """Return Table with rolling means with of three, and times of 0 to n-1.
+def bright_trace(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
+    """Return the brightness trace to plot, as float32 for Altair.
+
+    The one smoothing choice for every trace: rolled by three when
+    `config.BRIGHTNESS_ROLLING_MEAN` is set, else the per-ms means as
+    sent, each already an average over its millisecond.
+    """
+    if config.BRIGHTNESS_ROLLING_MEAN:
+        return rolling_mean(arr)
+    return pa.array(arr.astype(np.float32), type=pa.float32())
+
+
+def bright_with_times(arr: NDArray[np.int16]) -> pa.Table:
+    """Return Table of the brightness trace, with times of 0 to n-1.
 
     Table schema, using float32 for Altair compatibility:
     -   'time_ms': pa.int16
@@ -29,7 +43,7 @@ def rolling_mean_with_times(arr: NDArray[np.int16]) -> pa.Table:
     return pa.table(
         {
             'time_ms': pa.array(range(len(arr)), type=pa.int16()),
-            'bright': rolling_mean(arr),
+            'bright': bright_trace(arr),
         }
     )
 

@@ -8,6 +8,7 @@
 #include "board_fake_scripted.h"
 #include "config.h"
 #include "data_types.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 #include "util/util.h"
 
@@ -15,6 +16,7 @@ using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Brightness;
 using typing_latency_tester::Direction;
 using typing_latency_tester::SampleArrayLarge;
+using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
@@ -36,7 +38,8 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
   board.delayMicroseconds(kReference);
 
   // Target 600, rising direction; post-step brightness equals tgt exactly
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(600),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(600)),
                                     Direction::kIncrease);
 
   // Latch at sample 3 — equal-to-target counts
@@ -61,7 +64,8 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
 
   // Target 700, falling direction; short of the goal is tgt < brightness,
   // so equal counts
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(700),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(700)),
                                     Direction::kDecrease);
 
   // Latch at sample 2 — equal-to-target satisfies on the falling side too
@@ -86,7 +90,8 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
   board.delayMicroseconds(kReference);
 
   // Target 80, rising direction; latch should land at sample 8
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(80),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(80)),
                                     Direction::kIncrease);
 
   // latency_ is sample[idx].Time() / 1000 — verifies the ms conversion
@@ -112,7 +117,8 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   });
   board.delayMicroseconds(kReference);
 
-  const auto arr = SampleArrayLarge(board, kReference, Brightness(100),
+  const auto arr = SampleArrayLarge(board, kReference,
+                                    SubSampleFromCodes(Brightness(100)),
                                     Direction::kIncrease);
 
   // Sub-sample 14 of ms 5 opens at 5,200 with 5 reads at 50 and 20 at

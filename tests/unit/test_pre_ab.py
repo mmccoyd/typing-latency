@@ -2,65 +2,96 @@
 
 import pytest
 
-from typing_latency import util
+from typing_latency import config, util
 from typing_latency.data.pre_ab import PreAB
 
 
-def test_from_dict_a_less_than_b() -> None:
-    """Docstring example: A below B; b_goal comes from the device."""
+def test_from_dict_a_less_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Docstring example: A below B; ranges and b_goal come from the device."""
+    monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
         'a_base_brights': [9, 12, 15, 12, 9],
+        'a_separation': {'min': 8, 'max': 16},
         'b_base_brights': [30, 33, 36, 33, 30],
-        'b_goal': 26,
+        'b_separation': {'min': 29, 'max': 37},
+        'b_goal': 25,
     }
     pre = PreAB.from_dict(doc)
 
-    assert pre.a_range_original == util.Range(9, 15)
-    assert pre.b_range_original == util.Range(30, 36)
+    # The bars are the device's ranges, wider than the dots they contain
+    assert pre.a_range_original == util.Range(8, 16)
+    assert pre.b_range_original == util.Range(29, 37)
     assert pre.overlap is False
-    # Taken verbatim from the device, not re-derived (the old host formula
-    # would have given 25 for this gap).
-    assert pre.b_goal == 26
+    # Taken verbatim from the device, not re-derived
+    assert pre.b_goal == 25
 
+    # The dots are the means as sent
     a_table = pre.a_bright.to_pydict()
     assert a_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert a_table['bright'] == pytest.approx([10, 12, 13, 12, 10])
+    assert a_table['bright'] == pytest.approx([9, 12, 15, 12, 9])
 
     b_table = pre.b_bright.to_pydict()
     assert b_table['time_ms'] == [0, 1, 2, 3, 4]
+    assert b_table['bright'] == pytest.approx([30, 33, 36, 33, 30])
+
+
+def test_from_dict_rolling_toggle_smooths_the_dots(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Docstring example with the toggle on: the dots roll by three."""
+    monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', True)
+    doc = {
+        'a_base_brights': [9, 12, 15, 12, 9],
+        'a_separation': {'min': 8, 'max': 16},
+        'b_base_brights': [30, 33, 36, 33, 30],
+        'b_separation': {'min': 29, 'max': 37},
+        'b_goal': 25,
+    }
+    pre = PreAB.from_dict(doc)
+
+    a_table = pre.a_bright.to_pydict()
+    assert a_table['bright'] == pytest.approx([10, 12, 13, 12, 10])
+    b_table = pre.b_bright.to_pydict()
     assert b_table['bright'] == pytest.approx([31, 33, 34, 33, 31])
+    # The bars don't smooth; they're the device's
+    assert pre.a_range_original == util.Range(8, 16)
+    assert pre.b_range_original == util.Range(29, 37)
 
 
-def test_from_dict_a_greater_than_b() -> None:
+def test_from_dict_a_greater_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
     """Flipped: A above B; b_goal still comes from the device."""
+    monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
         'a_base_brights': [30, 33, 36, 33, 30],
+        'a_separation': {'min': 29, 'max': 37},
         'b_base_brights': [9, 12, 15, 12, 9],
-        'b_goal': 19,
+        'b_separation': {'min': 8, 'max': 16},
+        'b_goal': 20,
     }
     pre = PreAB.from_dict(doc)
 
-    assert pre.a_range_original == util.Range(30, 36)
-    assert pre.b_range_original == util.Range(9, 15)
+    assert pre.a_range_original == util.Range(29, 37)
+    assert pre.b_range_original == util.Range(8, 16)
     assert pre.overlap is False
-    # Taken verbatim from the device (the old host formula would have
-    # given 20 for this gap).
-    assert pre.b_goal == 19
+    assert pre.b_goal == 20
 
     a_table = pre.a_bright.to_pydict()
     assert a_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert a_table['bright'] == pytest.approx([31, 33, 34, 33, 31])
+    assert a_table['bright'] == pytest.approx([30, 33, 36, 33, 30])
 
     b_table = pre.b_bright.to_pydict()
     assert b_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert b_table['bright'] == pytest.approx([10, 12, 13, 12, 10])
+    assert b_table['bright'] == pytest.approx([9, 12, 15, 12, 9])
 
 
-def test_from_dict_overlap_full() -> None:
+def test_from_dict_overlap_full(monkeypatch: pytest.MonkeyPatch) -> None:
     """A and B ranges intersect across many values — overlap, no goal."""
+    monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
         'a_base_brights': [9, 12, 15, 18, 21],
+        'a_separation': {'min': 9, 'max': 21},
         'b_base_brights': [15, 18, 21, 24, 27],
+        'b_separation': {'min': 15, 'max': 27},
         'b_goal': 18,
     }
     pre = PreAB.from_dict(doc)
@@ -72,21 +103,23 @@ def test_from_dict_overlap_full() -> None:
     # Overlap drops the line even though the device sent a b_goal.
     assert pre.b_goal is None
 
-    # Rolling means still calculated.
+    # The dots are still calculated.
     a_table = pre.a_bright.to_pydict()
     assert a_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert a_table['bright'] == pytest.approx([10, 12, 15, 18, 20])
+    assert a_table['bright'] == pytest.approx([9, 12, 15, 18, 21])
 
     b_table = pre.b_bright.to_pydict()
     assert b_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert b_table['bright'] == pytest.approx([16, 18, 21, 24, 26])
+    assert b_table['bright'] == pytest.approx([15, 18, 21, 24, 27])
 
 
 def test_from_dict_overlap_shared_endpoint() -> None:
     """A.max == B.min — shared integer counts as overlap."""
     doc = {
         'a_base_brights': [9, 12, 15, 12, 9],
+        'a_separation': {'min': 9, 'max': 15},
         'b_base_brights': [15, 18, 21, 18, 15],
+        'b_separation': {'min': 15, 'max': 21},
         'b_goal': 15,
     }
     pre = PreAB.from_dict(doc)
@@ -98,35 +131,36 @@ def test_from_dict_overlap_shared_endpoint() -> None:
     # Overlap drops the line even though the device sent a b_goal.
     assert pre.b_goal is None
 
-    a_table = pre.a_bright.to_pydict()
-    assert a_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert a_table['bright'] == pytest.approx([10, 12, 13, 12, 10])
 
-    b_table = pre.b_bright.to_pydict()
-    assert b_table['time_ms'] == [0, 1, 2, 3, 4]
-    assert b_table['bright'] == pytest.approx([16, 18, 19, 18, 16])
+def test_from_dict_overlap_is_of_the_ranges_not_the_dots() -> None:
+    """The device's ranges can overlap where the dots they contain don't."""
+    doc = {
+        'a_base_brights': [10, 11, 10],
+        'a_separation': {'min': 8, 'max': 14},
+        'b_base_brights': [16, 17, 16],
+        'b_separation': {'min': 13, 'max': 19},
+        'b_goal': 13,
+    }
+    pre = PreAB.from_dict(doc)
+
+    assert pre.overlap is True
+    assert pre.b_goal is None
 
 
 def test_from_dict_touching() -> None:
     """A.max + 1 == B.min — adjacent integers, no overlap; goal at B.min."""
     doc = {
-        'a_base_brights': [2, 5],
-        'b_base_brights': [6, 9],
+        'a_base_brights': [3, 4],
+        'a_separation': {'min': 2, 'max': 5},
+        'b_base_brights': [7, 8],
+        'b_separation': {'min': 6, 'max': 9},
         'b_goal': 6,
     }
     pre = PreAB.from_dict(doc)
 
     assert pre.a_range_original == util.Range(2, 5)
     assert pre.b_range_original == util.Range(6, 9)
-    # No shared integer, but a gap of 1 floors the device's padding to 0,
-    # so its b_goal sits on the B edge (6).
+    # No shared integer; a gap of one code pads a third of it, which the
+    # device rounds back onto the B edge (6) for the wire.
     assert pre.overlap is False
     assert pre.b_goal == 6
-
-    a_table = pre.a_bright.to_pydict()
-    assert a_table['time_ms'] == [0, 1]
-    assert a_table['bright'] == pytest.approx([3, 4])
-
-    b_table = pre.b_bright.to_pydict()
-    assert b_table['time_ms'] == [0, 1]
-    assert b_table['bright'] == pytest.approx([7, 8])

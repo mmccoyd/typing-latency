@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "../data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
 
@@ -17,34 +18,36 @@ namespace typing_latency_tester {
 /// For whether brightness is expected to increase or decrease.
 enum class Direction : uint8_t { kIncrease, kDecrease };
 
-/// Min and max light values summarizing some data
+/// Min and max of the sub-samples a baseline saw, in their unit, so the
+/// range and the goal it pads compare with what the crossing wait sees.
+/// The prints round to whole codes.
 struct MinMax {
   MinMax() = default;
-  MinMax(Brightness min, Brightness max) : min(min), max(max) {}
+  MinMax(CleanedBright min, CleanedBright max) : min(min), max(max) {}
   MinMax(const MinMax& other) = default;
   MinMax& operator=(const MinMax& other) = default;
 
-  Brightness min;
-  Brightness max;
+  CleanedBright min;
+  CleanedBright max;
 
   // Returns separation between ranges
-  [[nodiscard]] Brightness Separation(const MinMax& other) const {
+  [[nodiscard]] CleanedBright Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
-    return std::max({Brightness{0}, ab, ba});
+    return std::max({CleanedBright{0}, ab, ba});
   }
   // Returns whether value is within the range
-  [[nodiscard]] bool Contains(Brightness val) const {
+  [[nodiscard]] bool Contains(CleanedBright val) const {
     return min <= val && val <= max;
   }
 
   [[nodiscard]] bool Overlap(const MinMax& other) const {
-    return Separation(other) == Brightness{0};
+    return Separation(other) == CleanedBright{0};
   }
 
-  /// Prints to a serial as {"min": 15, "max": 20}
+  /// Prints to a serial as {"min": 15, "max": 20}, in whole codes
   void SerialPrint(TltPrint& output) const;
-  // Prints to keyboard
+  // Prints to keyboard, in whole codes
   void TypeShort(Board& board) const;
 };
 

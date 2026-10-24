@@ -10,6 +10,7 @@
 #include <functional>
 
 #include "../data_types.h"
+#include "ms_window.h"
 #include "pal/board.h"
 #include "pal/print.h"
 #include "sample.h"
@@ -51,6 +52,7 @@ class SampleArray {
 
   /// Sample brightness until the goal is met and stayed at or beyond, as
   /// `CrossingTracker` confirms it among the sub-samples, then for a tail.
+  /// The `B` goal line is in the sub-samples' unit, as `Baseline` makes it.
   ///
   /// `latency_idx_` is the ms holding the
   /// first sub-sample when the `B` goal line
@@ -70,15 +72,16 @@ class SampleArray {
   /// ```
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
-              Brightness brightness_tgt, Direction direction);
+              CleanedBright brightness_tgt, Direction direction);
 
   // Prints
 
-  /// Print all, readable within JSON: median, MAD, time_ms
+  /// Print all, readable within JSON: median, MAD, mean, time_ms
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
   void Print(TltPrint& out, bool trailing_comma = true) const;
-  /// Print brightness only, readable within JSON, prefixed by "    <key>: "
+  /// Print the ms means only, in whole codes, readable within JSON,
+  /// prefixed by "    <key>: "
   ///
   /// As indented line, but no enclosing braces nor comma newline
   void PrintBright(TltPrint& out, const char* key) const;
@@ -88,13 +91,24 @@ class SampleArray {
 
   // Convert
 
-  /// Sample to get MinMax range, using a SampleArray
+  /// The range the sub-samples spanned,
+  /// what a crossing wait compares against.
+  /// It's a range that is a little wider than a MinMax on the ms means
+  /// would create, as each ms mean averages 20 sub-samples.
+  /// Zeros when empty.
   [[nodiscard]] MinMax ToMinMax() const;
 
   // Data raw
 
   std::array<Sample, N> samples_;
   uint samples_cnt_{0};  /// How many samples are in sample array
+
+  /// Lowest and highest sub-sample over every ms taken, so the baseline's
+  /// ranges see the same troughs the wait does.
+  /// The samples themselves keep only the ms reductions,
+  /// not the sub-sample ranges.
+  CleanedBright sub_min_{0};
+  CleanedBright sub_max_{0};
 
   // Data derived
 
@@ -115,6 +129,11 @@ class SampleArray {
   ///
   /// Use: Syncing to the monitor refresh interval.
   impl::Microseconds cross_us_{0};
+
+ private:
+  /// Keep ms `n`'s window: its sample, and its sub-samples' span folded
+  /// into the array's
+  void Store(uint32_t n, const MsWindow& window);
 };
 
 extern template class SampleArray<kSamplesSmall>;

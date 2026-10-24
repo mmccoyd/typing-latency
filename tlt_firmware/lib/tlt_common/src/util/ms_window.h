@@ -19,8 +19,10 @@
 
 // The millisecond window
 //
-// Millisecond `n` from a reference is the reads in (n − 0.5, n + 0.5] ms
+// Millisecond `n` from a reference is the reads in [n − 0.5, n + 0.5) ms
 // from it, so its timestamp and the period it represents agree.
+// Half-open, as `CopyReads` takes the read at the start and the 499 after
+// it, so consecutive windows tile the stream.
 // The first half of ms 0 precedes the reference,
 // so sub-sample times from it are signed.
 //

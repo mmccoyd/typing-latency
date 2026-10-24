@@ -26,7 +26,7 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for start messages.
 
     Checks arrays for A and B base have the same length,
-    that each per-state separation matches the min/max of its
+    that each per-state separation contains the min/max of its
     corresponding base brightness array, and that b_goal sits in the
     gap between the ranges when they don't overlap.
     """
@@ -42,16 +42,18 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
             f'len(a_base_brights)={len(base_a)}, '
             f'len(b_base_brights)={len(base_b)}',
         )
-    # 2. Each per-state separation must be {min, max} of the same state's
-    #    baseline array — the firmware derives it from the array it emits
+    # 2. Each per-state separation spans the sub-samples the firmware's
+    #    crossing wait compares against, and the array holds their per-ms
+    #    means, so the range contains the array's min and max; it's wider
+    #    by the sub-sample noise the means average out
     for state in ('a', 'b'):
         base = doc[f'{state}_base_brights']
         sep = doc[f'{state}_separation']
-        expected = {'min': min(base), 'max': max(base)}
-        if sep != expected:
+        if not (sep['min'] <= min(base) and max(base) <= sep['max']):
             errors.append(
-                f'{state}_separation does not match {state}_base_brights '
-                f'range: {state}_separation={sep}, expected={expected}',
+                f'{state}_separation does not contain {state}_base_brights '
+                f'range: {state}_separation={sep}, '
+                f'array spans {min(base)} to {max(base)}',
             )
     # 3. b_goal is the device's transition threshold. When the ranges are
     #    separated it sits in the gap on the B side; bounds are inclusive

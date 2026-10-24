@@ -15,10 +15,15 @@ from typing_latency import util
 class PreAB(NamedTuple):
     """Pretest A and B brightness, range, and goal line for ab transition.
 
-    Tables a_bright and b_bright have brightness rolling means of three,
+    Tables a_bright and b_bright hold the per-ms brightness means,
+    smoothed or not by the one rolling-mean toggle the AB traces use,
     with schema:
     -   'time_ms': pa.int16
     -   'bright': pa.float32
+
+    The ranges are the device's, the span of the sub-samples its crossing
+    wait compares against, so they sit a little wider than the dots,
+    which average 20 sub-samples each.
 
     Overlap between A and B shouldn't occur in full test runs,
     but can in runs aborted for lack of AB separation.
@@ -41,51 +46,59 @@ class PreAB(NamedTuple):
     def from_dict(cls, doc: Mapping[str, Any]) -> Self:
         """Create PreAB from a start doc's A and B brightness data.
 
-        The dict has lists 'a_base_brights' and 'b_base_brights' —
-        raw int16 brightness samples — and 'b_goal', the brightness
-        threshold the device measured latency against. The goal is
-        taken from the device, not re-derived here, so the plotted line
-        matches the level latency was measured against. Table time_ms
-        is the sample index.
+        The dict has lists 'a_base_brights' and 'b_base_brights', the
+        per-ms brightness means as int16; 'a_separation' and
+        'b_separation', each state's range as the device measured it;
+        and 'b_goal', the brightness threshold the device measured
+        latency against. Ranges and goal are taken from the device, not
+        re-derived here, so the bars and line match what latency was
+        measured against. Table time_ms is the sample index.
 
         Overlap (A and B sharing at least one integer value) leaves
         `b_goal` as None and flags `overlap = True`; the rest is
         still calculated.
 
-        Example:
+        Example, with `config.BRIGHTNESS_ROLLING_MEAN` off:
             a_base_brights:    [9, 12, 15, 12, 9]
+            a_separation:      {'min': 8, 'max': 16}
             b_base_brights:    [30, 33, 36, 33, 30]
-            b_goal:            26
+            b_separation:      {'min': 29, 'max': 37}
+            b_goal:            25
             =>
-            a_bright.bright:   [10, 12, 13, 12, 10]
+            a_bright.bright:   [ 9, 12, 15, 12,  9]
             a_bright.time_ms:  [ 0,  1,  2,  3,  4]
-            b_bright.bright:   [31, 33, 34, 33, 31]
+            b_bright.bright:   [30, 33, 36, 33, 30]
             b_bright.time_ms:  [ 0,  1,  2,  3,  4]
-            a_range_original:  Range(9, 15)
-            b_range_original:  Range(30, 36)
-            b_goal:            26
+            a_range_original:  Range(8, 16)
+            b_range_original:  Range(29, 37)
+            b_goal:            25
             overlap:           false
 
+        With the toggle on, a_bright.bright is [10, 12, 13, 12, 10] and
+        b_bright.bright [31, 33, 34, 33, 31], rolled by three.
+
         """
-        # parse to np.array, grab min, max, convert to rolling
+        # The dots: the per-ms means, under the same smoothing as the traces
         a_orig = np.array(doc['a_base_brights'], dtype=np.int16)
         b_orig = np.array(doc['b_base_brights'], dtype=np.int16)
-        a_range = util.Range(a_orig.min(), a_orig.max())
-        b_range = util.Range(b_orig.min(), b_orig.max())
+        # The bars: the device's ranges, which span its sub-samples
+        a_range = util.Range(
+            int(doc['a_separation']['min']), int(doc['a_separation']['max'])
+        )
+        b_range = util.Range(
+            int(doc['b_separation']['min']), int(doc['b_separation']['max'])
+        )
 
         # Overlap: ranges share at least one integer — no useful threshold.
-        # Cast to Python bool; numpy comparisons return np.bool_.
-        overlap = bool(
-            a_range.max >= b_range.min and b_range.max >= a_range.min
-        )
+        overlap = a_range.max >= b_range.min and b_range.max >= a_range.min
         # The device measured latency against b_goal and sends it, so use
         # that value verbatim. Overlap (an aborted run) has no meaningful
         # threshold, so drop the line.
         b_goal: int | None = None if overlap else int(doc['b_goal'])
 
         return cls(
-            util.rolling_mean_with_times(a_orig),
-            util.rolling_mean_with_times(b_orig),
+            util.bright_with_times(a_orig),
+            util.bright_with_times(b_orig),
             a_range,
             b_range,
             b_goal,
