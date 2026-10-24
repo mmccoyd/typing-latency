@@ -30,8 +30,8 @@ class BoardFake : public Board {
   /// Ignores its pin argument, there to match other board implementations.
   explicit BoardFake(uint32_t) {}
 
-  /// Replace the stream's source; the default is flat at 40, `Read()`'s 10
-  /// at the stream's 12-bit scale.
+  /// Replace the stream's source; the default is flat at 40, 10 at the
+  /// stream's 12-bit scale.
   void SetReadSource(ReadSource source) { source_ = std::move(source); }
 
   /// No nothing and return true.
@@ -49,9 +49,6 @@ class BoardFake : public Board {
   /// Type nothing and return 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
-
-  /// Read fake sensor value of 10.
-  [[nodiscard]] Brightness Read() const override;
 
   /// Evaluate the source per read, advancing the clock to the span's end
   /// as `delay` would; lapped if the span is older than `kRingSpan`.

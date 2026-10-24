@@ -21,8 +21,6 @@ namespace typing_latency_tester::adc::raw_capture {
 /// For looking at the sensor's raw signal, its noise and any backlight
 /// PWM, and as the stream's test harness: a burst is the stream's reads,
 /// copied out of its ring as they land.
-/// After each steady burst, `ReduceMs` is timed on the ring's last ms and
-/// the spread logged to the UART, the reduction's only caller for now.
 /// Built by `kAdcRawCapture` in `config.h` and run by its own button,
 /// `kButtonAdcCapturePin`, so a build does this and latency tests both;
 /// read the CDC port with a plain serial reader, not the host utility.

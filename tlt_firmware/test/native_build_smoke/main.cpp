@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
+#include <cstdint>
 #include <cstdio>
 
 // #include <ArduinoLog.h>
@@ -21,8 +22,9 @@ int main() {
   auto time_val = board.micros();
   (void)time_val;
 
-  auto brightness = board.Read();
-  (void)brightness;
+  uint16_t read = 0;
+  auto copied = board.CopyReads(time_val, 1, &read);
+  (void)copied;
 
   // Init ArduinoLog with our own Print implementation
   // auto print_fake = PrintFake();

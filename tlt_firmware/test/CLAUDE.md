@@ -53,13 +53,14 @@ themselves. Adding a new suite needs no `platformio.ini` change.
 
 ## Stubbing the board
 
-`Board` (`tlt_common/src/pal/board.h`) is the abstract interface.
 Use `BoardFake` from `tlt_native`—the clock starts at 0 and advances
-only on `delay*()` calls, and `Read()` returns `Brightness{10}`.
-For tests that need scripted brightness, extend `BoardFake` rather
+only on `delay*()` calls, and its sensor stream is a function of time,
+flat at 40 of 4,095 until `SetReadSource` replaces it.
+For tests that need scripted brightness, give it a `ReadSource` rather
 than mocking `Board` directly. The canonical example is
 `BoardFakeScripted` in `test/util/test_sample_array/board_fake_scripted.h`,
-which adds a piecewise-constant brightness time line.
+which feeds a piecewise-constant brightness time line.
+
 
 ## Shared helpers
 

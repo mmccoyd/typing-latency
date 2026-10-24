@@ -404,20 +404,8 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 }
 
 ///
-/// === Brightness and Timing ===
+/// === Sensor stream and Timing ===
 ///
-
-Brightness BoardArduino::Read() const {
-  // Once the stream owns the ADC, analogRead()'s wait on READY never ends
-  // under free-running conversions.
-  // So serve the stream's newest read, masked of ERR and at analogRead()'s
-  // 10-bit scale, until phase 4 moves sampling onto the stream.
-  // Before the stream starts, the hardware metrics read the pin directly.
-  if (adc::stream::Started()) {
-    return Brightness{(adc::stream::Latest() & 0x0fff) >> 2};
-  }
-  return Brightness{analogRead(pin_)};
-}
 
 // The PAL promises the stream's rate
 static_assert(adc::stream::kReadPeriod == kReadPeriod,

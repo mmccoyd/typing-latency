@@ -1,4 +1,4 @@
-/// Interface to type, read brightness, get time, or delay
+/// Interface to type, copy the sensor stream, get time, or delay
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -34,7 +34,7 @@ enum class ReadsError : uint8_t {
   kStalled,
 };
 
-/// Interface to type, read brightness, get time, or delay
+/// Interface to type, copy the sensor stream, get time, or delay
 class Board {
  public:
   virtual ~Board() = default;
@@ -52,10 +52,6 @@ class Board {
   virtual HidTimes Type(const Key& key) = 0;
   /// Type Keys, waiting for final release ack
   virtual size_t Type(const KeySeq& keys) = 0;
-
-  /// Read light sensor
-  [[nodiscard]] virtual Brightness Read()
-      const = 0;  // reading doesn't change real board
 
   /// Copy `count` reads of the sensor stream, from the one nearest `at`,
   /// into `out`, blocking until the last has landed.

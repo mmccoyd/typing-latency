@@ -7,8 +7,6 @@
 
 namespace typing_latency_tester {
 
-Brightness BoardFake::Read() const { return Brightness{10}; }
-
 tl::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
     impl::Microseconds at, size_t count, uint16_t* out) {
   // Block until the last read has landed: the clock moves as delay does

@@ -5,35 +5,40 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdint>
+
 #include "board/board.h"
 #include "data_types.h"
 #include "pal/board.h"
 
 using typing_latency_tester::Board;
 using typing_latency_tester::BoardFake;
-using typing_latency_tester::Brightness;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
-// User of sensor
+// User of sensor: one read of the stream, through the base class
 class TakesASensor {
  public:
-  explicit TakesASensor(const Board& board) : board_(board) {}
+  explicit TakesASensor(Board& board) : board_(board) {}
 
-  [[nodiscard]] Brightness UseSensor() const { return board_.Read(); }
+  [[nodiscard]] uint16_t UseSensor() const {
+    uint16_t read = 0;
+    (void)board_.CopyReads(Microseconds(1'000), 1, &read);
+    return read;
+  }
 
  private:
-  const Board& board_;
+  Board& board_;
 };
 
-/// Test: Client code can get board sensor value
+/// Test: Client code can get a sensor read through the board base class
 TEST(Sensor, PassAsBaseAndReturnAValue) {
   // Concrete class
-  const Board& board = BoardFake(2);
+  BoardFake board = BoardFake(2);
 
   // Ensure it compiles, runs, and returns a value.
   auto fred = TakesASensor(board);
-  Brightness val = fred.UseSensor();
+  uint16_t val = fred.UseSensor();
   // No test of value, as it could change if we update code
   (void)val;
 }

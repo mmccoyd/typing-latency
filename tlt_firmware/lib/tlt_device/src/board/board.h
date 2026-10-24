@@ -18,7 +18,9 @@ namespace typing_latency_tester {
 /// Type, read light sensor, get time, or delay on Arduino
 class BoardArduino : public Board {
  public:
-  explicit BoardArduino(uint32_t pin) : pin_(pin) {}
+  /// The sensor pin is the ADC stream's, `kSensorPin`; the argument stays
+  /// so the device and the fakes construct alike.
+  explicit BoardArduino(uint32_t) {}
 
   // Prevent copying and moving the singleton
   BoardArduino(const BoardArduino&) = delete;
@@ -37,7 +39,6 @@ class BoardArduino : public Board {
   HidTimes Type(const Key& key) override;
   size_t Type(const KeySeq& keys) override;
 
-  [[nodiscard]] Brightness Read() const override;
   /// From the ADC stream's ring, once it's started.
   [[nodiscard]] tl::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) override;
@@ -48,9 +49,6 @@ class BoardArduino : public Board {
   void delayMicroseconds(impl::Microseconds us) override;
   void delay(impl::Milliseconds ms) override;
   void DelayRandomMicros(impl::Microseconds max) override;
-
- private:
-  uint32_t pin_;
 };
 
 }  // namespace typing_latency_tester
