@@ -17,7 +17,7 @@ namespace {
 /// Ms windows reduced for timing, and how far back they start: well inside
 /// the ring's 16 ms, so every read is there and no window blocks.
 constexpr uint32_t kTimedWindows = 8;
-constexpr impl::Milliseconds kTimedLead{10};
+constexpr Milliseconds kTimedLead{10};
 /// Raw reads shown from the first timed window, for the sensor's level and
 /// noise by eye
 constexpr size_t kRawReadsShown = 100;
@@ -27,8 +27,8 @@ void RunReduceTiming(Board& board, TltPrint& out) {
   // Only the copy and the reduction are in the time. The report can run
   // right after the stream starts, so first let the lead's worth of reads
   // land.
-  board.delay(kTimedLead + impl::Milliseconds{2});
-  const impl::Microseconds reference = board.micros() - kTimedLead;
+  board.delay(kTimedLead + Milliseconds{2});
+  const Microseconds reference = board.micros() - kTimedLead;
 
   // Raw reads from the first window, 12 bits with bit 15 where the ADC
   // flagged the read

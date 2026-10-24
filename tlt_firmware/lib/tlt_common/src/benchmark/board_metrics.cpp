@@ -14,7 +14,7 @@ namespace typing_latency_tester::impl {
 void PrintMicrosCallTime(Board& board, TltPrint& out) {
   // Array to store several timer samples in
   const auto kMicroSampleCount = 101u;
-  std::array<impl::Microseconds, kMicroSampleCount> micro_samples;
+  std::array<Microseconds, kMicroSampleCount> micro_samples;
   // Get the time and store
   for (auto& sample : micro_samples) {
     sample = board.micros();

@@ -23,6 +23,7 @@ lib/
 | `sampler.cpp/h` | Core `Sampler` class — runs AB transition timing loop |
 | `baseline.cpp/h` | Establishes A/B brightness baseline ranges before timing |
 | `report/` | Builds and sends JSON report documents over serial |
+| `benchmark/`   | Boot timings checking the code fits the compute budget: board, `ReduceMs`, synthetic |
 | `pattern/` | Key sequence patterns used for typing during tests |
 | `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.cpp/h` |
 | `system/` | Error handling (`error_out`) and free memory utilities |

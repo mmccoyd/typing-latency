@@ -168,8 +168,7 @@ CleanedBright SubSample(const uint16_t* reads, RawBright fallback) {
 
 }  // namespace
 
-MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
-                impl::Microseconds time) {
+MsStats MedianMad(const std::array<uint16_t, kReadsPerMs>& reads) {
   // Bin every unflagged read, at both levels, into bins the last ms left
   // zero
   size_t counted = 0;
@@ -184,29 +183,44 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
   }
 
   // The ms median and MAD from the walks; zeros if nothing was binned
-  MsWindow window{};
-  window.flagged = static_cast<uint16_t>(reads.size() - counted);
-  RawBright median{0};
-  RawBright mad{0};
+  MsStats stats{};
+  stats.counted = static_cast<uint16_t>(counted);
   if (counted > 0) {
     const uint16_t code = CodeAtRank(MedianRank(counted));
-    median = RawBright{code};
-    mad = RawBright{DeviationAtRank(code, MedianRank(counted))};
+    stats.median = RawBright{code};
+    stats.mad = RawBright{DeviationAtRank(code, MedianRank(counted))};
   }
   ClearBins();
+  return stats;
+}
 
-  // The sub-samples, each from its own 25 reads, summed for the ms mean
-  int32_t sub_sum = 0;
+std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
+    const std::array<uint16_t, kReadsPerMs>& reads, RawBright fallback) {
+  // Each from its own 25 reads
+  std::array<CleanedBright, kSubSamplesPerMs> subs;
   for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
-    window.sub_samples[k] = SubSample(&reads[k * kSubSampleReads], median);
-    sub_sum += window.sub_samples[k].value();
+    subs[k] = SubSample(&reads[k * kSubSampleReads], fallback);
   }
+  return subs;
+}
+
+MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
+                impl::Microseconds time) {
+  // The histogram half, then the sub-samples, falling back on its median
+  const MsStats stats = MedianMad(reads);
+  MsWindow window{};
+  window.flagged = static_cast<uint16_t>(reads.size() - stats.counted);
+  window.sub_samples = SubSamples(reads, stats.median);
 
   // The ms mean is the sub-samples' mean in their own unit, rounded half
   // up, none being negative; whole codes wait for the wire
+  int32_t sub_sum = 0;
+  for (const CleanedBright sub : window.sub_samples) {
+    sub_sum += sub.value();
+  }
   constexpr auto kSubs = static_cast<int32_t>(kSubSamplesPerMs);
   const CleanedBright mean{(sub_sum + kSubs / 2) / kSubs};
-  window.sample = Sample(time, median, mad, mean);
+  window.sample = Sample(time, stats.median, stats.mad, mean);
   return window;
 }
 

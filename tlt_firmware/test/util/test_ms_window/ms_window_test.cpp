@@ -14,8 +14,8 @@
 #include <cstdlib>
 #include <numeric>
 
+#include "benchmark/synthetic_sensor.h"
 #include "board/board.h"
-#include "board/synthetic_sensor.h"
 #include "data_types.h"
 
 using typing_latency_tester::BoardFake;

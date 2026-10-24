@@ -97,6 +97,22 @@ struct MsWindow {
 MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
                 impl::Microseconds time);
 
+// `Reduce`'s two halves, apart so the boot report can time each
+
+/// The ms's raw median and MAD over its unflagged reads, by the histogram,
+/// and how many reads it counted; zeros if none.
+struct MsStats {
+  RawBright median{0};
+  RawBright mad{0};
+  uint16_t counted{0};
+};
+[[nodiscard]] MsStats MedianMad(const std::array<uint16_t, kReadsPerMs>& reads);
+
+/// The ms's sub-samples, each the trimmed mean of its 25 reads, or
+/// `fallback` for one mostly flagged.
+[[nodiscard]] std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
+    const std::array<uint16_t, kReadsPerMs>& reads, RawBright fallback);
+
 /// Reduce ms `n` of `reference`, blocking until its reads have landed.
 ///
 /// The reference must be at least half a ms into the stream, as a press

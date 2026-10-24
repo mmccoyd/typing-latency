@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
-#define TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_BENCHMARK_SYNTHETIC_SENSOR_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_BENCHMARK_SYNTHETIC_SENSOR_H_
 
 #include <algorithm>
 #include <cstdint>
@@ -20,6 +20,8 @@ namespace typing_latency_tester {
 /// hash of that time and the seed, so a read re-evaluated is the same
 /// read. Pass one to `BoardFake::SetReadSource`, or wrap it in a lambda
 /// for a one-off such as a flagged read.
+/// Constexpr, so the boot report's synthetic load can build its reads at
+/// compile time.
 struct SyntheticSensor {
   /// Level until `step_at`, and from `step_at + rise` on
   uint16_t before{400};
@@ -36,7 +38,7 @@ struct SyntheticSensor {
   uint16_t pwm_depth{0};
   uint64_t seed{1};
 
-  [[nodiscard]] uint16_t operator()(impl::Microseconds at) const {
+  [[nodiscard]] constexpr uint16_t operator()(impl::Microseconds at) const {
     const uint64_t t = at.count();
     // The level: before, on the ramp, or after
     int64_t level = before;
@@ -61,7 +63,7 @@ struct SyntheticSensor {
 
  private:
   /// splitmix64's finalizer: a well-mixed 64 bits from any input
-  static uint64_t Mix(uint64_t x) {
+  static constexpr uint64_t Mix(uint64_t x) {
     x += 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
     x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
@@ -71,4 +73,4 @@ struct SyntheticSensor {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_BOARD_SYNTHETIC_SENSOR_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_BENCHMARK_SYNTHETIC_SENSOR_H_
