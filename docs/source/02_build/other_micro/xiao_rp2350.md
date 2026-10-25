@@ -70,6 +70,11 @@ and three columns free to its right.
     -   Button D9: 5th pin down, Main button
     -   Button D8: 6th pin down, Second button
 
+For UART debug log monitoring, if you want it:
+
+-   TX: Bottom pin on the left, at 921,600 baud
+-   GND: 2nd pin on the right.
+
 ## Shops
 
 -   RP2040

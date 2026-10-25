@@ -79,3 +79,7 @@ to wire the needed reset button.
     -   Button GP7: 10th pin down, Second button
     -   Button GP9: 12th (last) pin down, Main button
 
+For UART debug log monitoring, if you want it:
+
+-   TX: TX 1st pin on the right, at 921,600 baud
+-   GND: GND 3rd or 4th pin on the right.

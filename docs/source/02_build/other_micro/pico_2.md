@@ -62,10 +62,10 @@ The wires and rows on the right connect:
     (row 8).
 -   Button reset: Run/reset (row 11) to ground (row 13).
 
-For UART debug log monitoring, if you want it, the pins are on the left:
+For UART debug log monitoring, if you want it:
 
--   Row 1: TX
--   Row 3: GND
+-   Row 1: TX on the left, at 921,600 baud
+-   Row 3: GND on the left
 
 ## Shops
 

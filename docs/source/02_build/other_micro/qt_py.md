@@ -55,6 +55,11 @@ though the internal 2040 pins used differ.
     -   Button MI: 5th pin down, Main button
     -   Button SCK: 6th pin down, Second button
 
+For UART debug log monitoring, if you want it:
+
+-   TX: A1 2nd pin on the left, at 921,600 baud
+-   GND: GND 2nd pin on the right.
+
 ## Shops
 
 -   [Adafruit][QT Py RP2040]

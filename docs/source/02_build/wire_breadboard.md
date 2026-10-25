@@ -21,10 +21,9 @@ matches the pin locations for the Tiny 2350.
 The only differences are that the Tiny 2350 has a built-in reset button
 and that putting the third button on the left allows a tighter layout.
 
-The organizing idea behind the button locations is that
-`Run Test` is used most frequently, so it has the convenient spot in the corner,
-`Change Pattern` is near it, and
-`Change Hz` is off to the side, as the least frequently needed.
+The button layout puts the main button, `Run Test`, conveniently in the corner,
+`Change Pattern` near it, and
+`Change Hz` off to the side, as the least frequently needed.
 
 ## Wiring
 
