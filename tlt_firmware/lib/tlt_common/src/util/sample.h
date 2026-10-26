@@ -14,7 +14,7 @@ namespace typing_latency_tester {
 /// Median, mean, time, and MAD brightness of the 500 stream reads in the
 /// millisecond window centered on its time
 ///
-/// A struct created from existing data.
+/// A read-only record: set once by its constructor, read through getters.
 ///
 /// Made by `Reduce` in `ms_window.h`, which is where the window and its
 /// reductions are described. The time is from some external reference,
@@ -36,7 +36,7 @@ class Sample {
 
   /// Median brightness
   [[nodiscard]] RawBright Median() const { return median_; }
-  /// Median Absolute  Deviation (MAD) from the median brightness
+  /// Median Absolute Deviation (MAD) from the median brightness
   [[nodiscard]] RawBright Mad() const { return mad_; }
   /// Mean brightness, in units of `1 / kSubSampleScale` code
   [[nodiscard]] CleanedBright Mean() const { return mean_; }

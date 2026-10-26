@@ -134,10 +134,10 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
 namespace {
 /// Print array as column aligned
 template <typename T, std::size_t N>
-void PrintArray(TltPrint& out,                             //
-                const std::array<Sample, N>& burst_array,  //
+void PrintArray(TltPrint& out,                         //
+                const std::array<Sample, N>& samples,  //
                 const char* format,  /// format string, matched to T
-                const std::function<T(const Sample& burst)>& val_fn,  ///
+                const std::function<T(const Sample& sample)>& val_fn,  ///
                 uint count  /// max to print
 ) {
   // Print all values
@@ -147,7 +147,7 @@ void PrintArray(TltPrint& out,                             //
   out.print("[");
   // For each value
   auto index = 0u;
-  for (const auto& v : burst_array) {
+  for (const auto& v : samples) {
     // Format for width and leading spaces -> "  3" or "122"
     const auto val = val_fn(v);
     std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);

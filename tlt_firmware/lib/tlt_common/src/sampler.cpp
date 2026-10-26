@@ -7,10 +7,10 @@
 
 #include "baseline.h"
 #include "config.h"
-#include "report/message.h"
-#include "util/ms_window.h"
 #include "refresh/delay.h"
 #include "refresh/lattice.h"
+#include "report/message.h"
+#include "util/ms_window.h"
 #include "util/sample_array.h"
 
 namespace typing_latency_tester {
@@ -20,7 +20,8 @@ namespace typing_latency_tester {
 namespace {
 /// Minimum brightness separation needed between A and B
 /// spans the sub-samples saw, in codes.
-/// With 10-bit reads, it was 3, so with 12 bits, it's 12.
+/// The last two bits of the RawBright are noise,
+/// so this is 3 above the noise (3 * 4 = 12).
 constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 }  // namespace
 

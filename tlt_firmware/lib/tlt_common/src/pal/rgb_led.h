@@ -1,8 +1,5 @@
-/// Wrap optional RGB LED, NeoPixel or three PWM pins, and its conditional
+/// Wrap optional RGB LED, NeoPixel or three PWM pins, and their conditional
 /// includes
-//
-// In separate files just to remove the conditional
-// compilation clutter from the main board file.
 //
 // On native platform does nothing.
 //
@@ -25,7 +22,7 @@
 // Boards with a discrete RGB LED drive its pins with PWM instead.
 namespace typing_latency_tester::rgb_led {
 
-/// Init the pixel
+/// Init the NeoPixel and power, or bare pins
 void Setup(uint32_t color = 0x00'00'00'00u);
 
 /// Color as WRGB color. Such as with 0x00'ff'00'99u

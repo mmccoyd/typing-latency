@@ -22,8 +22,8 @@
 namespace typing_latency_tester {
 
 /// Sub-samples in a row at or past the goal needed to confirm a crossing:
-/// the `kSamplesExtraSatisfy` ms of 1 ms samples the burst sampler waited,
-/// as sub-samples.
+/// the `kSamplesExtraSatisfy` ms wait from `config.h`, in sub-samples,
+/// as the tracker counts sub-samples, not ms.
 constexpr size_t kSubSamplesToSatisfy = kSamplesExtraSatisfy * kSubSamplesPerMs;
 
 /// Feed each ms's sub-samples in order, to find

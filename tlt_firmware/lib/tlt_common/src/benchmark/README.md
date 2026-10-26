@@ -5,7 +5,7 @@ Classes for measuring that the code fits in the device's compute budget.
 Simple board metrics:
 
 -   `board_metrics.{h|cpp}`: small boot checks of the clock call,
-    print lines, and sensor bursts.
+    print lines, and sensor stream.
 
 Read stream reduction metrics:
 

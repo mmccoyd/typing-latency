@@ -74,7 +74,7 @@ void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
 }  // namespace
 
 void Setup() {
-  // Init debug UART0 and Log; Setup board; Start USB serial; Report metrics.
+  // Init UART0 and Log; Setup board; Start USB CDC; Start ADC; Report metrics.
   const auto log_setup_start_ms = ::millis();
 
   // LED: Off
@@ -113,7 +113,7 @@ void Setup() {
 
   board.delay(impl::Milliseconds(500));
 
-  // LED: Ready, and whether USD CDC came up before its timeout
+  // LED: Ready, and whether USB CDC came up before its timeout
   if (got_serial_ms >= 0) {
     rgb_led::Color(kStatusColorUsbCdcUp);
   } else {

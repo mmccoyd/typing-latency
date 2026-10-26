@@ -55,7 +55,7 @@ void RunBootMetrics(Board& board, TltPrint& out) {
   // sensor at boot can't show: PWM troughs, fast edges, a filled array
   RunSyntheticLoad(board, out);
 
-  PrintSensorBursts(board, out);
+  PrintSensorStream(board, out);
 
   // Milliseconds now, the document's last key, so no comma
   out.print(R"(    "Clock now, ms": )");

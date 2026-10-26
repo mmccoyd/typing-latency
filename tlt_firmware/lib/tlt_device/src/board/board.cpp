@@ -72,10 +72,6 @@ volatile bool hid_ack_frame_read{false};
 /// Count of stamped HID acks, to tell if our ISR timestamped the ack
 volatile uint32_t hid_ack_count{0};
 
-/// How long past a read's time `CopyReads` waits for it before calling the
-/// stream stalled. The stream's own slack is its FIFO's 16 µs.
-constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
-
 /// USB ISR: Stamp the host's ACK of a HID report
 ///
 /// Registered on USBCTRL_IRQ ahead of TinyUSB's handler,
@@ -192,7 +188,9 @@ bool BoardArduino::Setup() {
     irq_add_shared_handler(USBCTRL_IRQ, StampHidAck,
                            PICO_SHARED_IRQ_HANDLER_HIGHEST_ORDER_PRIORITY);
     // Top NVIC priority, so other ISRs don't delay the stamp.
-    // Shouldn't affect brightness measures, done in the main loop, not an ISR.
+    // The sensor's reads are DMA-timed, so this costs them nothing.
+    // The stream's own lap IRQ sits at the lowest priority for the same
+    // reason, see adc/stream.cpp.
     irq_set_priority(USBCTRL_IRQ, 0);
   }
 
@@ -406,6 +404,10 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 ///
 /// === Sensor stream and Timing ===
 ///
+
+/// How long past a read's time `CopyReads` waits for it before calling the
+/// stream stalled. The stream's own slack is its FIFO's 16 µs.
+constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
 
 // The PAL promises the stream's rate
 static_assert(adc::stream::kReadPeriod == kReadPeriod,

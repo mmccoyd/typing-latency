@@ -1,4 +1,4 @@
-// Small timing checks at boot: the clock call, print lines, sensor bursts
+// Small timing checks at boot: the clock call, print lines, sensor stream
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -23,8 +23,8 @@ void PrintStaticLineTime(Board& board, TltPrint& out);
 /// Print three lines with a value, then the mean µs each took to print
 void PrintDynamicLineTime(Board& board, TltPrint& out);
 
-/// Sample a short array of 15 bursts, 1 ms apart, and print it
-void PrintSensorBursts(Board& board, TltPrint& out);
+/// Sample 15 cleaned sensor readings, 1 ms apart, and print them
+void PrintSensorStream(Board& board, TltPrint& out);
 
 }  // namespace typing_latency_tester::impl
 

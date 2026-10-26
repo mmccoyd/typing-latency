@@ -67,16 +67,16 @@ void PrintDynamicLineTime(Board& board, TltPrint& out) {
   out.println(",");
 }
 
-void PrintSensorBursts(Board& board, TltPrint& out) {
-  out.println(R"(    "Sensor Bursts": "timed 1 ms apart.",)");
+void PrintSensorStream(Board& board, TltPrint& out) {
+  out.println(R"(    "Sensor Stream": "15 ms, timed 1 ms apart.",)");
   auto start_micros = board.micros();
   auto samples_to_take = 15u;
-  auto bursts_array =
+  auto samples =
       SampleArraySmall(board, start_micros, [&samples_to_take](RawBright) {
         --samples_to_take;
         return samples_to_take == 0;
       });
-  bursts_array.Print(out);
+  samples.Print(out);
 }
 
 }  // namespace typing_latency_tester::impl

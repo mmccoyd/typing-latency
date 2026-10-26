@@ -1,4 +1,4 @@
-// Test Sensor and SensorArduino
+// Test the fake board's sensor stream and clock through the Board base
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -32,7 +32,7 @@ class TakesASensor {
 };
 
 /// Test: Client code can get a sensor read through the board base class
-TEST(Sensor, PassAsBaseAndReturnAValue) {
+TEST(Board, SensorReadThroughBase) {
   // Concrete class
   BoardFake board = BoardFake(2);
 

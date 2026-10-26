@@ -1,4 +1,4 @@
-/// Type, read light sensor, get time, and delay on native platform
+/// Type, copy the sensor stream, get time, and delay on the native platform
 
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -30,11 +30,10 @@ class BoardFake : public Board {
   /// Ignores its pin argument, there to match other board implementations.
   explicit BoardFake(uint32_t) {}
 
-  /// Replace the stream's source; the default is flat at 40, 10 at the
-  /// stream's 12-bit scale.
+  /// Replace the stream's source; the default is flat at 40
   void SetReadSource(ReadSource source) { source_ = std::move(source); }
 
-  /// No nothing and return true.
+  /// Do nothing and return true.
   bool Setup() { return true; }
 
   /// Type nothing and return 0.
@@ -68,7 +67,7 @@ class BoardFake : public Board {
  private:
   impl::Microseconds micro_{0};
   impl::Milliseconds milli_{0};
-  ReadSource source_{[](impl::Microseconds) { return uint16_t{10 << 2}; }};
+  ReadSource source_{[](impl::Microseconds) { return uint16_t{40}; }};
 };
 
 }  // namespace typing_latency_tester

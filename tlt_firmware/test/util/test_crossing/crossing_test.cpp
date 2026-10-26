@@ -59,7 +59,7 @@ SyntheticSensor RisingStep() {
 
 }  // namespace
 
-/// Test: The wait is today's 10 ms, as sub-samples
+/// Test: The wait is `kSamplesExtraSatisfy` ms, as sub-samples
 TEST(CrossingTracker, WaitIsTenMsOfSubSamples) {
   EXPECT_EQ(kSubSamplesToSatisfy, 200u);
 }
@@ -138,7 +138,7 @@ TEST(CrossingTracker, DipAboveTheGoalKeepsTheWait) {
 }
 
 /// Test: PWM troughs below the goal every period never let the wait
-/// complete, as today's rule on 1 ms samples wouldn't either
+/// complete
 TEST(CrossingTracker, TroughsBelowTheGoalEveryPeriodNeverConfirm) {
   BoardFake board{2};
   auto sensor = RisingStep();
