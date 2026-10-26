@@ -22,6 +22,7 @@ The two routes to building the core
     The firmware's top level code, backed by Arduino device access.
     Holds `main`'s `typing_latency_tester.cpp`
     plus Arduino backed: `board/` for the HID keyboard,
+    `adc/` reading the sensor,
     CDC serial output, and UART debug log.
     It's wrapped by the thin top-level Arduino `main.cpp` sketch.
     Compiled only for the microcontroller environments.
@@ -52,8 +53,9 @@ implementations that differ in three ways.
 Fully split with the platform abstraction layer (PAL)
 between `tlt_device` and `tlt_native`:
 
--   `board/board.{cpp,h}`: HID keyboard, brightness, and time on the
-    device; stubs on the host as tests need.
+-   `board/board.{cpp,h}`: HID keyboard, `CopyReads` for brightness,
+    and time on the device;
+    stubs on the host as tests need.
     `tlt_common` calls through the abstract `Board` in `pal/board.h`,
     so the environment picks which library supplies the concrete class.
 -   `board/print_impl.{cpp,h}`: Serial on the device;

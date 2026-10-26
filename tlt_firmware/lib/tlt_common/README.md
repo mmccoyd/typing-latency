@@ -17,9 +17,4 @@ There are two include file exceptions:
 -   `pal/rgb_led.cpp`: In a `ifdef` uses `<Adafruit_NeoPixel.h>`
 -   `system/error_out.cpp`: Uses `<Adafruit_USBD_CDC.h>`
 
-There is one framework exception:
-
--   Sampler relies on `board.wait()` running the `tinyusb.task()`
-    to update the USB stack state.
-
 <!-- spellchecker:ignore USBD -->

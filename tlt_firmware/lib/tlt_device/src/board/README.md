@@ -46,8 +46,8 @@ In Pico-core the hierarchy is:
 -   USB Keyboard: to via Adafruit tiny usb
     Adafruit_TinyUSB
     class/hid/hid
--   Sensor: from pin and ADC
-    Arduino
+-   Sensor: `CopyReads` from `adc/`
+    pico-sdk ADC and DMA, see `../adc/README.md`
 -   time and delay
     Arduino
 
