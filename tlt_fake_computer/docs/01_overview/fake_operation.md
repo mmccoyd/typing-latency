@@ -46,13 +46,13 @@ matching the logs.
 The event both devices see is the USB start-of-frame (SOF)
 and the ack/arrival interrupt that soon follows.
 Both stamp in their own interrupt handler,
-within roughly 18 us,
+within roughly 18 µs,
 plus a tail if a critical section is running elsewhere.
 
 The fake plans its latency from that timestamp.
 Below, it says that the press is ready for the LED at
 6,000 from arrival,
-which is 6,002 us from when the tester timestamped the ack.
+which is 6,002 µs from when the tester timestamped the ack.
 
 At the next LED refresh, that change gets set on the LED pin,
 for a 10,981 created latency,
@@ -61,13 +61,13 @@ or 10,983 from the tester's ack.
 An ideal tester and LED would see that and 
 report it as the observed latency of 10,983.
 The user latency would include the initial wait for the USB polling,
-here 600 us.
+here 600 µs.
 
 As the tester truncates its latency reports to milliseconds,
 it would report 11 ms.
 
 ```text
-Location & event   Tester      Fake     From ack   Note  (times in us)
+Location & event   Tester      Fake     From ack   Note  (times in µs)
 ----------------   ------      ----     --------   ----------------------
 Test pre_start    200,000   300,000            -   Different events in reality
 
@@ -108,7 +108,7 @@ Tester ab document:
 
 With the above ideal tester,
 the observed latency differs from the created latency
-only by 2 us,
+only by 2 µs,
 the difference between the USB timestamps
 (ack versus arrival).
 The reported user latency is within a millisecond of
@@ -351,14 +351,14 @@ In the above example,
 the `pre_start` message says the test started at tester time
 200,000 and fake time 300,000.
 So the JSON `ab` message with press queue at 238,417
-occurred 38,417 us after the test start.
-And it got its ack 39,017 us after the test start.
+occurred 38,417 µs after the test start.
+And it got its ack 39,017 µs after the test start.
 
 The SWD line, `event=press`, above
 is the fake's matching created latency line,
-with an arrival time 39,019 us after the test start,
+with an arrival time 39,019 µs after the test start,
 on the fake's clock.
-The fake produced 10,981 us of created latency.
+The fake produced 10,981 µs of created latency.
 
 From the CDC JSON, the conversion from tester user latency milliseconds
 to tester observed latency microseconds gives 10,400 to 11,399,
