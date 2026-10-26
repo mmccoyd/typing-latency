@@ -21,7 +21,7 @@
 #include "report/final.h"
 #include "report/message.h"
 #include "sampler.h"
-#include "util/refresh_hz.h"
+#include "refresh/hz.h"
 
 namespace typing_latency_tester {
 

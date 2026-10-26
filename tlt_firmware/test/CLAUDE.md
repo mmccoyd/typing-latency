@@ -7,7 +7,7 @@ Device builds skip these via `test_ignore = *` in `platformio.ini`.
 
 ```bash
 pio test -e native_test                       # full suite
-pio test -e native_test -f util/test_delay    # one group
+pio test -e native_test -f refresh/test_delay    # one group
 ```
 
 `main_test.cpp` must `return RUN_ALL_TESTS();`—discarding

@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_REFRESH_DELAY_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_REFRESH_DELAY_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_DELAY_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_DELAY_H_
 
 #include <cstddef>
 
 #include "data_types.h"
 #include "pal/board.h"
-#include "util/refresh_lattice.h"
+#include "refresh/lattice.h"
 
 namespace typing_latency_tester {
 
@@ -132,4 +132,4 @@ class RefreshDelay {
 };
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_REFRESH_DELAY_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_DELAY_H_

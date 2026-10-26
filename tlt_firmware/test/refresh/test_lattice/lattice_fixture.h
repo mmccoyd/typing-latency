@@ -1,4 +1,4 @@
-// Shared GoogleTest fixtures for refresh_lattice tests
+// Shared GoogleTest fixtures for RefreshLattice tests
 //
 // Each fixture holds a RefreshLattice at one monitor refresh rate, with its
 // start already set to a known time. No board: the lattice is pure math on
@@ -13,7 +13,7 @@
 #include <gtest/gtest.h>
 
 #include "data_types.h"
-#include "util/refresh_lattice.h"
+#include "refresh/lattice.h"
 
 namespace typing_latency_tester {
 

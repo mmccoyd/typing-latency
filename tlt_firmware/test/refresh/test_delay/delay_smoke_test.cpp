@@ -4,8 +4,8 @@
 #include <gtest/gtest.h>
 
 #include "board/board.h"
-#include "util/refresh_delay.h"
-#include "util/refresh_lattice.h"
+#include "refresh/delay.h"
+#include "refresh/lattice.h"
 
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::RefreshDelay;

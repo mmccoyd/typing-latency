@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/refresh_lattice.h"
+#include "refresh/lattice.h"
 
 #include <algorithm>
 #include <chrono>

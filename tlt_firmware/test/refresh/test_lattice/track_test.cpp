@@ -5,7 +5,7 @@
 
 #include "data_types.h"
 #include "lattice_fixture.h"
-#include "util/refresh_lattice.h"
+#include "refresh/lattice.h"
 
 using typing_latency_tester::kLatticeTrackGain;
 using typing_latency_tester::Lattice100HzFixture;

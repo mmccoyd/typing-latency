@@ -17,7 +17,7 @@
 #include "pal/print.h"
 #include "pattern/key.h"
 #include "util/hid_times.h"
-#include "util/refresh_lattice.h"
+#include "refresh/lattice.h"
 
 namespace typing_latency_tester {
 

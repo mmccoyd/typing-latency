@@ -1,0 +1,14 @@
+# Monitor refresh
+
+The monitor's refresh interval as the tester sees it:
+which rate is assumed, where each interval starts,
+and when within one to press the next key.
+
+-   `lattice.{h|cpp}`: `RefreshLattice`, the refresh period and a start
+    tracked from observed `B` goal crossings; what the delay schedules onto.
+-   `delay.{h|cpp}`: `RefreshDelay`, which spreads a run's AB transitions
+    evenly across the refresh interval, in sub intervals shifted a little
+    each pass, and delays until each target.
+-   `hz.h`: `RefreshHz`, the assumed refresh rate, selected from
+    `kMonitorHzOptions` in `config.h`, and the one place it becomes an
+    interval.

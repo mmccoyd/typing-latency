@@ -1,4 +1,4 @@
-// Shared GoogleTest fixture for refresh_delay tests
+// Shared GoogleTest fixture for RefreshDelay tests
 //
 // Wires a BoardFake, a RefreshLattice at one monitor refresh rate, and the
 // RefreshDelay that schedules onto it. Tests set the lattice start from the
@@ -15,12 +15,12 @@
 #include <cstddef>
 
 #include "board/board.h"
-#include "util/refresh_delay.h"
-#include "util/refresh_lattice.h"
+#include "refresh/delay.h"
+#include "refresh/lattice.h"
 
 namespace typing_latency_tester {
 
-// Counts shared by every refresh_delay fixture below
+// Counts for the RefreshDelay fixture below
 inline constexpr std::size_t kDelayFixturePasses = 4;
 inline constexpr std::size_t kDelayFixtureSubIntervals = 10;
 
