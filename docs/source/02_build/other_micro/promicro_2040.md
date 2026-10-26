@@ -69,17 +69,17 @@ to wire the needed reset button.
 <!-- vale Google.Ordinal = NO -->
 
 -   Left:
-    -   Ground GND: 2nd pin down
-    -   Reset RST: 3rd pin down, connect to ground via an extra button
-    -   Power 3V3: 4th pin down, Sensor power lead (long)
-    -   Analog A0: 8th pin down, Sensor return lead (short)
+    -   Ground: `GND` 2nd pin down
+    -   Reset: `RST` 3rd pin down, connect to ground via an extra button
+    -   Power: `3V3` 4th pin down, Sensor power lead (long)
+    -   Sensor: `A0` 8th pin down, Sensor return lead (short)
 -   Right:
-    -   Ground GND: 3rd pin down
-    -   Button GP3: 6th pin down, Third button
-    -   Button GP7: 10th pin down, Second button
-    -   Button GP9: 12th (last) pin down, Main button
+    -   Ground: `GND` 3rd pin down
+    -   Button Hz: `3` 6th pin down
+    -   Button Pattern: `7` 10th pin down
+    -   Button Run: `9` 12th (last) pin down
 
 For UART debug log monitoring, if you want it:
 
--   TX: TX 1st pin on the right, at 921,600 baud
--   GND: GND 3rd or 4th pin on the right.
+-   TX: `TX` 1st pin on the right, at 921,600 baud
+-   GND: `GND` 3rd or 4th pin on the right.

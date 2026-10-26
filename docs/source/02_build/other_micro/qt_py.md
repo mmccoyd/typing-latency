@@ -47,18 +47,18 @@ though the internal 2040 pins used differ.
 <!-- vale Google.Ordinal = NO -->
 
 -   Left:
-    -   Analog A2: 3rd pin down, sensor return lead (short)
+    -   Sensor: `A2` 3rd pin down, sensor return lead (short)
 -   Right:
-    -   Ground GND: 2nd pin down
-    -   Power 3V: 3rd pin down, sensor power lead (long)
-    -   Button MO: 4th pin down, Third button
-    -   Button MI: 5th pin down, Main button
-    -   Button SCK: 6th pin down, Second button
+    -   Ground: `GND` 2nd pin down
+    -   Power: `3V` 3rd pin down, sensor power lead (long)
+    -   Button Hz: `MO` 4th pin down, to GND two pins above
+    -   Button Run: `MI` 5th pin down
+    -   Button Pattern: `SCK` 6th pin down
 
 For UART debug log monitoring, if you want it:
 
--   TX: A1 2nd pin on the left, at 921,600 baud
--   GND: GND 2nd pin on the right.
+-   TX: `A1` 2nd pin on the left, at 921,600 baud
+-   GND: `GND` 2nd pin on the right.
 
 ## Shops
 

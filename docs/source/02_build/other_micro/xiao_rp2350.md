@@ -61,19 +61,23 @@ and three columns free to its right.
 
 <!-- vale Google.Ordinal = NO -->
 
+The XIAO boards have no pin labels on top,
+so these name each pin by its position and GP number,
+with the pinout diagram's D name after.
+
 -   Left:
-    -   Analog A2 at D2: 3rd pin down, Sensor return lead (short)
+    -   Sensor: 3rd pin down `GP28`, A2 and D2, sensor return lead (short)
 -   Right:
-    -   Ground: 2nd pin down
-    -   Power 3V: 3rd pin down, Sensor power lead (long)
-    -   Button D10: 4th pin down, Third button
-    -   Button D9: 5th pin down, Main button
-    -   Button D8: 6th pin down, Second button
+    -   Ground: 2nd pin down `GND`
+    -   Power: 3rd pin down `3V3`, sensor power lead (long)
+    -   Button Hz: 4th pin down `GP3`, D10, to GND two pins above
+    -   Button Run: 5th pin down `GP4`, D9
+    -   Button Pattern: 6th pin down `GP2`, D8
 
 For UART debug log monitoring, if you want it:
 
--   TX: Bottom pin on the left, at 921,600 baud
--   GND: 2nd pin on the right.
+-   TX: Bottom pin on the left `GP0`, D6, at 921,600 baud
+-   GND: 2nd pin on the right `GND`.
 
 ## Shops
 

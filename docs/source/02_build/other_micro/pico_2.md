@@ -44,28 +44,25 @@ Position the microcontroller so that its top pins
 are in the breadboards row one,
 with two empty columns on either side.
 
-On the left side, the buttons go between:
+The Pico has no pin labels on top,
+so these name each pin by its breadboard row and GP number.
 
--   Button GP4: (row 6) to ground (row 8), Third button
--   Button GP8: (row 11) to ground (row 13), Second button
--   Button GP15: (row 20) to ground (row 18), Main button
-
-The wires and rows on the right connect:
-
--   Power 3V (row 5) to
-    row 27 for the plug and wire to the phototransistor power lead (long).
--   Row 26 joins:
-    -   The plug and wire from the phototransistor return lead (short),
-    -   To the analog input ADC1 (row 9), and
-    -   One end of the resistor.
--   Row 22 links the other end of the resistor to the ADC-specific ground
-    (row 8).
--   Button reset: Run/reset (row 11) to ground (row 13).
+-   Left, each button spanning from its pin row to a ground row:
+    -   Button Hz: row 6 `GP4`, to ground row 8
+    -   Button Pattern: row 11 `GP8`, to ground row 13
+    -   Button Run: row 20 `GP15`, to ground row 18
+-   Right:
+    -   Power: row 5 `3V3`, wired to row 27 for the sensor power
+        lead (long)
+    -   Sensor: row 9 `GP27` ADC1, wired to row 26, which joins the
+        sensor return lead (short) and one end of the resistor
+    -   Ground: row 8 `AGND`, wired to row 22, the resistor's other end
+    -   Button Reset: row 11 `RUN`, to ground row 13
 
 For UART debug log monitoring, if you want it:
 
--   Row 1: TX on the left, at 921,600 baud
--   Row 3: GND on the left
+-   TX: row 1 `GP0` on the left, at 921,600 baud
+-   GND: row 3 `GND` on the left.
 
 ## Shops
 
