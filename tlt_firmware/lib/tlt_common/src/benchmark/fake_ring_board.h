@@ -48,9 +48,6 @@ class FakeRingBoard final : public Board {
     real_.delayMicroseconds(us);
   }
   void delay(Milliseconds ms) override { real_.delay(ms); }
-  void DelayRandomMicros(Microseconds max) override {
-    real_.DelayRandomMicros(max);
-  }
 
   /// The reads at `at`, the ring's time 0 at slot 0, copied as the real
   /// stream copies, in two runs where the span wraps; never waits

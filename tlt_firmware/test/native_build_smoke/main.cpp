@@ -6,8 +6,6 @@
 #include <cstdint>
 #include <cstdio>
 
-// #include <ArduinoLog.h>
-
 #include "board/board.h"
 
 /// A simple main, similar to gtest's, to smoke test building common code.

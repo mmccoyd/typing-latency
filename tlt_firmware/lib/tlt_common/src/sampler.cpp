@@ -47,7 +47,7 @@ void Sampler::SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal) {
 
   // Send A to B keys, measure brightness, reset with B to A keys
   auto type_pre_us = board_.micros();
-  [[maybe_unused]] HidTimes hid_times = TypeTimed(pattern_.b_from_a);
+  board_.Type(pattern_.b_from_a);
   auto sync_sample =
       SampleArrayLarge(board_, type_pre_us, b_goal, baseline_.direction_);
   board_.Type(pattern_.a_from_b);
