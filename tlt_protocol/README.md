@@ -43,16 +43,18 @@ what each message is for.
         `data_format_version`.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
-    brightness samples with their derived min/max separations, tester
-    board name, firmware version, `B` goal line the device is using,
+    brightness samples with min/max separations
+    derived from the sub-sample spans, tester board name,
+    firmware version, `B` goal line the device is using,
     and monitor refresh-rate assumption.
     Emitted once after the baseline sweep, before the first `ab`.
 
 -   **`ab`** — One timed A to B brightness transition. HID press,
-    press-ack, release, and release-ack timings; per-sample
-    brightness, MAD, and time-since-press arrays; and the measured
-    `latency_ms` for the transition. Emitted once per transition
-    during the run.
+    press-ack, press_ack_frame, release, and release-ack timings;
+    per-sample mean brightness, median brightness, MAD,
+    and time-since-press arrays;
+    and the measured `latency_ms` for the transition.
+    Emitted once per transition during the run.
 
 -   **`end`** — Run summary. Structured `latencies` array, histogram
     `bin_counts`, and the human-readable `min_median_max` and

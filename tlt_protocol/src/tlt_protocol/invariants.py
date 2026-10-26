@@ -55,11 +55,14 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
                 f'range: {state}_separation={sep}, '
                 f'array spans {min(base)} to {max(base)}',
             )
-    # 3. b_goal is the device's transition threshold. When the ranges are
-    #    separated it sits in the gap on the B side; bounds are inclusive
-    #    of the B edge because a separation of 1-2 floors the padding to 0,
-    #    leaving b_goal exactly on that edge. Overlap (an aborted run)
-    #    makes b_goal meaningless, so skip the check there.
+    # 3. b_goal is the device's transition threshold.
+    #    When the ranges are separated it sits in the gap on the B side.
+    #    Bounds are inclusive of the B edge:
+    #    the device pads in a sub-code unit, and both the
+    #    goal and the ranges are rounded to whole codes for the wire,
+    #    so a padding under half a code can round onto that edge.
+    #    Overlap (an aborted run) makes b_goal meaningless,
+    #    so skip the check there.
     #    This is a deliberately loose sanity bound, not a re-derivation of
     #    the firmware's padding formula, so it stays valid if that changes.
     b_goal = doc['b_goal']
