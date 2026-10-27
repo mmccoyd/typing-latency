@@ -36,11 +36,12 @@ with its pogo pins to access them.
 
 ## Board specs and pinout
 
--   [Seeed Studio RP2040
-        ](https://wiki.seeedstudio.com/XIAO-RP2040/)
--   [Seeed Studio RP2350
-        ](https://wiki.seeedstudio.com/getting-started-xiao-rp2350/)
-    -   Uses the RP2350A 60-pin QFN-60 package.
+-   [Seeed Studio RP2040](
+     https://wiki.seeedstudio.com/XIAO-RP2040/)
+        and [pinout](https://wiki.seeedstudio.com/XIAO-RP2040/#hardware-overview)
+-   [Seeed Studio RP2350](
+    https://wiki.seeedstudio.com/getting-started-xiao-rp2350/)
+    and [pinout](https://wiki.seeedstudio.com/XIAO_RP2350_Pin_Multiplexing/)
 
 ## Wiring
 
@@ -76,8 +77,8 @@ with the pinout diagram's D name after.
 
 For UART debug log monitoring, if you want it:
 
--   TX: Bottom pin on the left `GP0`, D6, at 921,600 baud
--   GND: 2nd pin on the right `GND`.
+-   Transmit: Bottom pin on the left `GP0`, D6, at 921,600 baud
+-   Ground: 2nd pin on the right `GND`.
 
 ## Shops
 

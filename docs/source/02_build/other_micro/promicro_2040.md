@@ -42,7 +42,7 @@ the Pro Micro RP2040 has solder pads on the back for debug SWD wires.
 
 -   [Guide](
 https://learn.sparkfun.com/tutorials/pro-micro-rp2040-hookup-guide)
--   [Pinout](
+    and [pinout](
 https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf)
 
 ## Wiring
@@ -81,5 +81,5 @@ to wire the needed reset button.
 
 For UART debug log monitoring, if you want it:
 
--   TX: `TX` 1st pin on the right, at 921,600 baud
--   GND: `GND` 3rd or 4th pin on the right.
+-   Transmit: `TX` 1st pin on the right, at 921,600 baud
+-   Ground: `GND` 3rd or 4th pin on the right.

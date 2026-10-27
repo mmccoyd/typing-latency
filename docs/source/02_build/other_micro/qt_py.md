@@ -35,9 +35,7 @@ on the processor.
 
 ## Board specs and pinout
 
--   [Guide][QT Py RP2040 guide]
--   [Pinout][QT Py RP2040 pinout]
-
+-   [Guide][QT Py RP2040 guide] and [pinout][QT Py RP2040 pinout]
 
 ## Wiring
 
@@ -57,8 +55,8 @@ though the internal 2040 pins used differ.
 
 For UART debug log monitoring, if you want it:
 
--   TX: `A1` 2nd pin on the left, at 921,600 baud
--   GND: `GND` 2nd pin on the right.
+-   Transmit: `A1` 2nd pin on the left, at 921,600 baud
+-   Ground: `GND` 2nd pin on the right.
 
 ## Shops
 

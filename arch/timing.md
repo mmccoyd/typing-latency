@@ -29,8 +29,8 @@ A run touches three independent time bases:
 The device and host crystals are independent,
 so the poll clock drifts slowly against the device clock.
 In practice, it's tiny:
-on a Tiny 2350, about 150 us across a 30-transition run
-(~10 ppm, ~5 us per `AB` transition).
+on a Tiny 2350, about 150 µs across a 30-transition run
+(~10 ppm, ~5 µs per `AB` transition).
 The HID graph makes this drift directly visible (see below).
 
 ## How presses are scheduled

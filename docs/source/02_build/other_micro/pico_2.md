@@ -31,8 +31,9 @@ but we've not tested it and it would need a board
 
 ## Board specs and pinout
 
--   [Series documentation][Pi Pico docs].
--   Uses the RP2350A 60-pin QFN-60 package.
+-   [Pico 2 series][Pi Pico docs]
+    and [pinouts](
+    https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#layouts)
 
 ## Wiring
 
@@ -61,8 +62,8 @@ so these name each pin by its breadboard row and GP number.
 
 For UART debug log monitoring, if you want it:
 
--   TX: row 1 `GP0` on the left, at 921,600 baud
--   GND: row 3 `GND` on the left.
+-   Transmit: row 1 `GP0` on the left, at 921,600 baud
+-   Ground: row 3 `GND` on the left.
 
 ## Shops
 
