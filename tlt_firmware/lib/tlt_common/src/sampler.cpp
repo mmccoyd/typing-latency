@@ -46,17 +46,17 @@ void Sampler::SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal) {
   // Use that as the start of the refresh interval we will span.
   // Consistency runs around +- 1 ms, which makes this useful.
 
-  // Send A to B keys, measure brightness, reset with B to A keys
-  auto type_pre_us = board_.micros();
-  board_.Type(pattern_.b_from_a);
-  auto sync_sample =
-      SampleArrayLarge(board_, type_pre_us, b_goal, baseline_.direction_);
+  // Send A to B keys, measure brightness from the press queue as the
+  // timed transitions do, reset with B to A keys
+  const HidTimes hid_times = TypeTimed(pattern_.b_from_a);
+  auto sync_sample = SampleArrayLarge(board_, hid_times.press_us, b_goal,
+                                      baseline_.direction_);
   board_.Type(pattern_.a_from_b);
 
-  // Set the refresh start to the cross detected, otherwise to our start above
-  lattice.SetStart(type_pre_us + ((sync_sample.has_cross_)
-                                      ? sync_sample.cross_us_
-                                      : impl::Milliseconds(0)));
+  // Set the refresh start to the cross detected, otherwise to the press
+  lattice.SetStart(hid_times.press_us + ((sync_sample.has_cross_)
+                                             ? sync_sample.cross_us_
+                                             : impl::Milliseconds(0)));
 
   board_.delay(impl::Milliseconds(400));
 }
@@ -113,16 +113,17 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
           refresh_delay.DelayUntil(pass, sub);  // ignore the target offset
 
       // Send A to B keys
-      auto type_pre_us = board_.micros();
       HidTimes hid_times = TypeTimed(pattern.b_from_a);
 
       // Save the press offset within the refresh interval
       hid_times.press_delta_mod_refresh_us =
           lattice.OffsetOf(hid_times.press_us);
 
-      // Collect brightness, stopping if transition completion detected
-      auto samp_array =
-          SampleArrayLarge(board_, type_pre_us, b_goal, baseline_.direction_);
+      // Collect brightness from the press queue, stopping once the
+      // transition completes. `Type` has blocked past the queue time,
+      // so the first windows come from the ADC stream's history.
+      auto samp_array = SampleArrayLarge(board_, hid_times.press_us, b_goal,
+                                         baseline_.direction_);
 
       // Log loop inner lag
       if (log_level >= LOG_LEVEL_TRACE) {
@@ -140,12 +141,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
       // Record to the lattice when the screen actually changed,
       // for this pass's re-sync of the refresh start.
-      // `type_pre_us` is the reference the crossing is timed from, so the
-      // two compose without a second clock reading.
+      // The press queue is the reference the crossing is timed from, so
+      // the two compose without a second clock reading.
       // A transition whose window opened already past the goal has no
       // crossing to place, and simply doesn't contribute.
       if (samp_array.has_cross_) {
-        lattice.NoteCrossing(type_pre_us + samp_array.cross_us_);
+        lattice.NoteCrossing(hid_times.press_us + samp_array.cross_us_);
       }
 
       // Reset with a BA transition
