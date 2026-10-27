@@ -90,7 +90,8 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
 
     Checks bright/mad/mean/time_ms sample arrays are the same length,
     each new time_ms_samples value is one more than the prior,
-    and latency_ms is present in the time_ms_samples array.
+    latency_ms is present in the time_ms_samples array,
+    and press_schedule_us is at or before hid_press_que_timestamp_us.
     """
     # Error return
     errors: list[str] = []
@@ -124,6 +125,13 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         errors.append(
             f'latency_ms={doc["latency_ms"]} is not in time_ms_samples; '
             f'must equal one of the recorded sample times',
+        )
+    # 4. The press is scheduled, then queued, so the schedule can't trail
+    #    the queue; the gap is the tester's own lag.
+    if doc['press_schedule_us'] > doc['hid_press_que_timestamp_us']:
+        errors.append(
+            f'press_schedule_us={doc["press_schedule_us"]} is after '
+            f'hid_press_que_timestamp_us={doc["hid_press_que_timestamp_us"]}',
         )
     return errors
 

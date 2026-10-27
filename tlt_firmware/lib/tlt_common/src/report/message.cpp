@@ -101,8 +101,8 @@ void SendStartMsg(Board& board, TltPrint& cdc,
 }
 
 void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
-               size_t pass, const HidTimes& hid_times,
-               const SampleArrayLarge& samp) {
+               size_t pass, impl::Microseconds press_schedule,
+               const HidTimes& hid_times, const SampleArrayLarge& samp) {
   SendHeader(cdc, "ab");
 
   cdc.print(R"(    "id": )");
@@ -114,6 +114,11 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
   cdc.println(",");
   cdc.print(R"(    "pass": )");
   cdc.print(pass);
+  cdc.println(",");
+
+  // When the press was scheduled, so the host sees our own lag to the queue
+  cdc.print(R"(    "press_schedule_us": )");
+  cdc.printU64(press_schedule.count());
   cdc.println(",");
 
   hid_times.PrintJson(cdc, true);

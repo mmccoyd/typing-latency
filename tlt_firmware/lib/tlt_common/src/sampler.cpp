@@ -112,7 +112,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       std::ignore =
           refresh_delay.DelayUntil(pass, sub);  // ignore the target offset
 
-      // Send A to B keys
+      // Send A to B keys, noting when the press was scheduled for
+      auto press_schedule = board_.micros();
       HidTimes hid_times = TypeTimed(pattern.b_from_a);
 
       // Save the press offset within the refresh interval
@@ -133,7 +134,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       }
 
       // Send log of Sample vs time to host
-      SendAbMsg(board_, cdc, id, sub, pass, hid_times,
+      SendAbMsg(board_, cdc, id, sub, pass, press_schedule, hid_times,
                 samp_array);  // Takes about 10 ms
 
       // Store latency in latencies array

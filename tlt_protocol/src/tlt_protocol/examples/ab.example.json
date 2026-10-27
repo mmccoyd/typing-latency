@@ -4,6 +4,7 @@
     "id": 0,
     "sub_interval": 0,
     "pass": 0,
+    "press_schedule_us": 273828483,
     "hid_press_que_from_refresh_us": 34,
     "hid_press_que_timestamp_us": 273828490,
     "hid_press_ack_from_press_us": 559,
