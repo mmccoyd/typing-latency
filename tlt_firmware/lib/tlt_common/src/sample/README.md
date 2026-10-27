@@ -1,0 +1,143 @@
+# Sampling
+
+Turns the sensor's ADC reads into 1 ms samples and finds when a
+transition crosses the B goal among the sub-samples.
+Also describes the reference times the `ab` message reports against.
+
+## Measurements and collections
+
+-   **Sensor read:** one ADC conversion, every 2 µs, 500 to a millisecond.
+-   **Sub-sample:** 25 reads, 50 µs, 20 to a millisecond.
+    The crossing is found among these.
+-   **Sample:** the 500 reads in a millisecond window centered on its
+    time, so sample `n` covers `n × 1,000 ± 500` µs from the sample
+    start.
+
+The ADC stream runs continuously and keeps its recent history,
+so a window can be copied after the fact.
+That lets sampling start at the press,
+though the code only gets to sampling after the key's release is
+acknowledged.
+
+## Files
+
+-   `ms_window.{h|cpp}`: copies one millisecond of reads from the ADC
+    stream and reduces it to a `Sample` and its sub-samples.
+-   `sample.h`: `Sample`, one millisecond's median, MAD, and mean,
+    stamped with the window's center.
+-   `sample_array.{h|cpp}`: `SampleArray`, a transition's samples, its
+    `latency_ms`, and its interpolated crossing.
+-   `crossing.{h|cpp}`: `CrossingTracker`, the first sub-sample past the
+    goal that stays there, and the crossing before it.
+-   `interpolate.h`: places the crossing between two sub-samples.
+-   `util.h`: `Direction` and `MinMax`, the brightness range a baseline
+    and the crossing wait compare against.
+
+## The times in an `ab` message
+
+Every time is on the device's microsecond clock,
+except the USB frame number, which counts the host's milliseconds.
+There are three absolute reference times, of which two are reported:
+the scheduled time intended for the press `S` and when
+the press was queued `Q`.
+The current presumed monitor refresh start `R` is computed
+and appears as `Q`'s offset from `R`.
+
+The tester reports the computer's latency, not the tester's own.
+The start of the latency is when the tester puts the first key
+in the USB HID queue array, time `Q`.
+The time the tester tries to schedule the press for,
+to span the refresh interval, is time `S`.
+The tester's latency and jitter in setting up the press
+for the computer is `Q` minus `S`.
+
+```text
+device µs ──────────────────────────────────────────────────────────────►
+
+schedule                  S
+                          │ scheduled time intended, to span refresh
+queue                       Q
+            R               │ queued in USB HID array (~10 µs later)
+refresh     ├───────────────┤ hid_press_que_from_refresh_us
+
+                               a                          C
+                            │  │                          │
+HID press ack               ├──┤ hid_press_ack_from_press_us
+
+                            ├─────────────────────────────┤ cross_from_press_us
+samples                     ├───────────────────────────────┤ latency_ms × 1,000
+                        ┌───────┬───────┬───────┬───────┬───────┐
+                        │ ms 0  │ ms 1  │ ms 2  │   …   │ ms n  │
+                        └───────┴───────┴───────┴───────┴───────┘
+
+                                 r  k
+HID release                      │  │
+                            ├────┤ hid_release_que_from_press_us
+                            ├───────┤ hid_release_ack_from_press_us
+```
+
+Not to scale: `S` to `Q` is ~10 µs, `Q` to the release ack about a
+millisecond, and `Q` to `C` the latency.
+
+-   `R`: the refresh start, as the tracker's lattice places it for this
+    pass.
+-   `S`: the schedule intended for the press queue.
+-   `Q`: the actual queue time and sample start;
+    window `ms 0` is centered on it, so it opens 500 µs before.
+-   `a`, `r`, `k`: the press ack, release queue, and release ack.
+-   `C`: the B goal crossing, inside window `ms n`, whose center is
+    `latency_ms` × 1,000 µs after `Q`.
+
+| JSON key | Base | Meaning |
+|---|---|---|
+| `press_schedule_us` | device boot | `S`, when the press was scheduled; `Q` − `S` is the tester's own lag |
+| `hid_press_que_timestamp_us` | device boot | `Q`, when the press began queuing |
+| `hid_press_que_from_refresh_us` | `R`, modulo the width | where the press sat in the refresh, as the tracker saw it |
+| `hid_press_ack_from_press_us` | `Q` | when the host polled the press |
+| `hid_press_ack_frame` | host USB frames | the frame of that poll, on the host's clock |
+| `hid_release_que_from_press_us` | `Q` | when the release began queuing, right after the press ack |
+| `hid_release_ack_from_press_us` | `Q` | when the host polled the release, a frame or more later |
+| `time_ms_samples` | `Q` | each sample's window center, in ms |
+| `latency_ms` | `Q` | the sample holding the first sub-sample of the run confirming the B goal crossing |
+| `cross_from_press_us` | `Q` | `C`, the B goal crossing, interpolated |
+| `device_message_us` | device boot | when the message was written |
+
+Why each base:
+
+-   **`R`, the refresh start,** is where the tracker puts the start of
+    a refresh.
+    The unreported sync transition sets it to that transition's crossing,
+    and each pass end moves it by part of the pass's mean crossing
+    residual.
+    It's sent only through `hid_press_que_from_refresh_us`;
+    `Q` minus that offset recovers it, modulo the width.
+-   **`S`, the press schedule intended,**
+    is a clock read taken just before `Board::Type`, in `Sampler::Run`:
+    the time the refresh delay intended to type at.
+    It's sent as `press_schedule_us`,
+    so the host can see the tester's own lag, `Q` − `S`.
+-   **`Q`, the press queue,** is the moment the measurement starts.
+    `Type` blocks until the release is acknowledged, so `Q` is known
+    only a millisecond or more after it;
+    the samples are copied from the ADC stream's history,
+    so they still start from `Q`.
+    It's absolute, so the host can line a transition up with other
+    times: the refresh lattice, the USB frames, a host-side log.
+    The other HID times are offsets from it, which keeps them small.
+-   **The USB frame** is the host's clock, the one time here not on
+    the device's crystal.
+
+### Where `latency_ms` and the crossing agree
+
+They're the same event at two resolutions.
+`CrossingTracker` finds the first sub-sample at or past the goal that
+stays there for the satisfying wait.
+`latency_ms` is the sample whose window holds that sub-sample.
+The crossing is interpolated between it and the sub-sample before, so it
+can sit up to one sub-sample earlier than the start of the latency's
+ms window.
+
+Because a window is centered on its ms, `latency_ms` is the crossing
+rounded, not floored:
+a crossing at 9,612 µs from `Q` is `latency_ms` 10.
+
