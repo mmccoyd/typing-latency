@@ -9,7 +9,7 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/pattern.h"
-#include "util/util.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester {
 

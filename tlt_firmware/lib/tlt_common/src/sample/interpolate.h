@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_INTERPOLATE_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_INTERPOLATE_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_INTERPOLATE_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_INTERPOLATE_H_
 
 #include <algorithm>
 #include <cstdint>
@@ -65,4 +65,4 @@ int64_t InterpolateCross(BrightnessAt<B> prior, BrightnessAt<B> at,
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_INTERPOLATE_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_INTERPOLATE_H_

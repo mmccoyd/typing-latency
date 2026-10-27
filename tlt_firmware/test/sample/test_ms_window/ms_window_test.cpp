@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/ms_window.h"
+#include "sample/ms_window.h"
 
 #include <gtest/gtest.h>
 

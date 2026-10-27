@@ -10,8 +10,8 @@
 #include "refresh/delay.h"
 #include "refresh/lattice.h"
 #include "report/message.h"
-#include "util/ms_window.h"
-#include "util/sample_array.h"
+#include "sample/ms_window.h"
+#include "sample/sample_array.h"
 
 namespace typing_latency_tester {
 

@@ -7,7 +7,7 @@
 
 #include "board_fake_scripted.h"
 #include "data_types.h"
-#include "util/sample_array.h"
+#include "sample/sample_array.h"
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::kSamplesSmall;

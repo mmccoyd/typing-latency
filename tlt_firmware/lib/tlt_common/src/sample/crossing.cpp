@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/crossing.h"
+#include "sample/crossing.h"
 
 namespace typing_latency_tester {
 

@@ -4,8 +4,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_H_
 
 #include "data_types.h"
 
@@ -52,4 +52,4 @@ class Sample {
   CleanedBright mean_{0};
 };
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_H_

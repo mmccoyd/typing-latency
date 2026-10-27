@@ -4,8 +4,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_CROSSING_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_CROSSING_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
 
 #include <tl/expected.h>
 
@@ -15,9 +15,9 @@
 
 #include "config.h"
 #include "data_types.h"
-#include "util/interpolate.h"
-#include "util/ms_window.h"
-#include "util/util.h"
+#include "sample/interpolate.h"
+#include "sample/ms_window.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester {
 
@@ -99,4 +99,4 @@ class CrossingTracker {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_CROSSING_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_

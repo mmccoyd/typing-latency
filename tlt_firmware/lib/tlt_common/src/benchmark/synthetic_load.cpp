@@ -25,9 +25,9 @@
 #include "benchmark/fake_ring_board.h"
 #include "benchmark/stats.h"
 #include "benchmark/synthetic_sensor.h"
-#include "util/ms_window.h"
-#include "util/sample_array.h"
-#include "util/util.h"
+#include "sample/ms_window.h"
+#include "sample/sample_array.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester::impl {
 

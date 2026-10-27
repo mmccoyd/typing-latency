@@ -7,7 +7,7 @@
 #include <cstdint>
 
 #include "data_types.h"
-#include "util/sample_array.h"
+#include "sample/sample_array.h"
 
 namespace typing_latency_tester::impl {
 

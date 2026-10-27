@@ -4,7 +4,7 @@
 #include "report/message.h"
 
 #include "config.h"
-#include "util/ms_window.h"
+#include "sample/ms_window.h"
 
 namespace typing_latency_tester {
 

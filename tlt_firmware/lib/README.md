@@ -65,7 +65,7 @@ Arduino's include name,
 but resolved to the `tlt_native_arduino` fake on the host:
 
 -   `<ArduinoLog.h>`: by `baseline.cpp`, `sampler.cpp`, and
-    `util/sample_array.cpp`
+    `sample/sample_array.cpp`
 -   `<Adafruit_USBD_CDC.h>`: by `system/error_out.cpp`, the one place
     `tlt_common` uses `SerialTinyUSB` directly
 -   `<Adafruit_NeoPixel.h>`: by `pal/rgb_led.cpp`, inside its

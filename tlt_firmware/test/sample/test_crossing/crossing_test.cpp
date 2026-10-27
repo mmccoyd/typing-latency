@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/crossing.h"
+#include "sample/crossing.h"
 
 #include <gtest/gtest.h>
 
@@ -13,8 +13,8 @@
 #include "benchmark/synthetic_sensor.h"
 #include "board/board.h"
 #include "data_types.h"
-#include "util/ms_window.h"
-#include "util/util.h"
+#include "sample/ms_window.h"
+#include "sample/util.h"
 
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::CrossingTracker;

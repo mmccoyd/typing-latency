@@ -68,7 +68,7 @@ inline RawBright abs(const RawBright& brightness) {
 ///
 /// A sibling of `RawBright` with the same arithmetic, distinct so the two
 /// can't be compared or mixed by accident. The unit comes from where the
-/// value was made; the sub-sample reduction in `util/ms_window.h` sets it.
+/// value was made; the sub-sample reduction in `sample/ms_window.h` sets it.
 /// A code value enters through `FromCodes` with that count.
 class CleanedBright {
  public:

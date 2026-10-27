@@ -10,8 +10,8 @@
 #include <gtest/gtest.h>
 
 #include "data_types.h"
-#include "util/ms_window.h"
-#include "util/util.h"
+#include "sample/ms_window.h"
+#include "sample/util.h"
 
 using typing_latency_tester::Baseline;
 using typing_latency_tester::CleanedBright;

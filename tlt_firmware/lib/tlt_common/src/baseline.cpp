@@ -7,7 +7,7 @@
 
 #include "pal/board.h"
 #include "report/message.h"
-#include "util/util.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester {
 namespace {

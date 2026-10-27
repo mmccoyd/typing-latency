@@ -9,8 +9,8 @@
 
 #include "board_fake_scripted.h"
 #include "data_types.h"
-#include "util/ms_window.h"
-#include "util/sample_array.h"
+#include "sample/ms_window.h"
+#include "sample/sample_array.h"
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::CleanedBright;

@@ -22,7 +22,7 @@ test/
   main_test.cpp                         gtest entry
 ```
 
-`<group>` is loosely the area under test, for example `board/` or `util/`.
+`<group>` is loosely the area under test, for example `board/` or `sample/`.
 Test file names end in `_test.cpp`—a project rule, not a pio rule.
 
 `test/native_build_smoke/` isn't a test suite. It's the source for the
@@ -33,7 +33,7 @@ suite.
 ## Auto-discovery
 
 PlatformIO walks `test/` and treats any directory whose name starts with
-`test_` as a discoverable suite. Parent directories like `util/` are
+`test_` as a discoverable suite. Parent directories like `sample/` are
 namespacing—they don't need the `test_` prefix and aren't suites
 themselves. Adding a new suite needs no `platformio.ini` change.
 
@@ -58,7 +58,7 @@ only on `delay*()` calls, and its sensor stream is a function of time,
 flat at 40 of 4,095 until `SetReadSource` replaces it.
 For tests that need scripted brightness, give it a `ReadSource` rather
 than mocking `Board` directly. The canonical example is
-`BoardFakeScripted` in `test/util/test_sample_array/board_fake_scripted.h`,
+`BoardFakeScripted` in `test/sample/test_sample_array/board_fake_scripted.h`,
 which feeds a piecewise-constant brightness time line.
 
 
@@ -72,8 +72,8 @@ up needed by more than one place, promote in stages:
     duplicated copy if a second consumer ever shows up; the benefit
     is no premature abstraction and no cross-suite coupling.
 2.  **Promote to a `_shared/` directory** within the smallest parent
-    that contains every consumer (for example, `test/util/_shared/`
-    if two `util/test_*` suites need it).
+    that contains every consumer (for example, `test/sample/_shared/`
+    if two `sample/test_*` suites need it).
 3.  **Promote to `tlt_native`** (or another production lib) if the
     helper is a fake of a production interface. `BoardFake` itself
     took this path—a fake of `Board` belongs alongside `Board`.

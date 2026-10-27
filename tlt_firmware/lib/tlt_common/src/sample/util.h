@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_UTIL_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_UTIL_H_
 
 #include <algorithm>
 #include <cstdint>
@@ -55,4 +55,4 @@ struct MinMax {
 bool operator<(const MinMax& lhs, const MinMax& rhs);
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_UTIL_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_UTIL_H_

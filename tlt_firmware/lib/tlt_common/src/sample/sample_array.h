@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_ARRAY_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_ARRAY_H_
 
 #include <array>
 #include <functional>
@@ -12,9 +12,9 @@
 #include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "util/ms_window.h"
-#include "util/sample.h"
-#include "util/util.h"
+#include "sample/ms_window.h"
+#include "sample/sample.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester {
 
@@ -146,4 +146,4 @@ using SampleArrayLarge = SampleArray<kSamplesLarge>;
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_SAMPLE_ARRAY_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_ARRAY_H_

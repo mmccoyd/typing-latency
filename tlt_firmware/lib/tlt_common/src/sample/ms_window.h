@@ -4,8 +4,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_
 
 #include <tl/expected.h>
 
@@ -15,7 +15,7 @@
 
 #include "data_types.h"
 #include "pal/board.h"
-#include "util/sample.h"
+#include "sample/sample.h"
 
 // The millisecond window
 //
@@ -142,4 +142,4 @@ constexpr int64_t SubSampleCenterUs(uint32_t n, size_t k) {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MS_WINDOW_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_

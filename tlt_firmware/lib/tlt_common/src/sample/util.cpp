@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/util.h"
+#include "sample/util.h"
 
-#include "util/ms_window.h"
+#include "sample/ms_window.h"
 
 namespace typing_latency_tester {
 

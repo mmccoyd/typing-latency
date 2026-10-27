@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "util/interpolate.h"
+#include "sample/interpolate.h"
 
 #include <gtest/gtest.h>
 

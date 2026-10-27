@@ -28,7 +28,9 @@ lib/
 | `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.cpp/h` |
 | `system/` | Error handling (`error_out`) and free memory utilities |
 | `refresh/` | Monitor refresh: the `RefreshLattice` start tracker, `RefreshDelay` scheduling, `RefreshHz` selection |
-| `util/`   | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `hid_times` |
+| `sample/` | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `Direction` and `MinMax` |
+| `util/`   | `hid_times`, the key press and ack times |
+
 
 ## Tech stack
 
