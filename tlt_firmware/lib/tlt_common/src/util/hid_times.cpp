@@ -6,12 +6,13 @@
 namespace typing_latency_tester {
 
 void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
-  out.print(R"(    "hid_press_que_timestamp_us": )");
-  out.printU64(press_us.count());
-  out.println(",");
-
+  // que_from_refresh sent before que_timestamp, as it's the period prior
   out.print(R"(    "hid_press_que_from_refresh_us": )");
   out.print(static_cast<uint32_t>(press_delta_mod_refresh_us.count()));
+  out.println(",");
+
+  out.print(R"(    "hid_press_que_timestamp_us": )");
+  out.printU64(press_us.count());
   out.println(",");
 
   out.print(
@@ -19,8 +20,7 @@ void HidTimes::PrintJson(TltPrint& out, bool trailing_comma) const {
   out.print(static_cast<uint32_t>(press_ack_delay_us.count()));
   out.println(",");
 
-  out.print(
-      R"(    "hid_press_ack_frame":           )");  // up to four digits
+  out.print(R"(    "hid_press_ack_frame":           )");  // up to four digits
   out.print(static_cast<uint32_t>(press_ack_frame));
   out.println(",");
 
