@@ -125,6 +125,15 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
 
   samp.Print(cdc);
 
+  // The crossing, when one was placed, the finer latency beside the ms.
+  // The samples are timed from the press queue, so it's already from the
+  // press. The footer follows, so the ending comma is needed.
+  if (samp.has_cross_) {
+    cdc.print(R"(    "cross_from_press_us": )");
+    cdc.print(static_cast<uint32_t>(samp.cross_us_.count()));
+    cdc.println(",");
+  }
+
   SendFooter(board, cdc);
 }
 

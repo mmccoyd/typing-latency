@@ -27,6 +27,8 @@ void SendStartMsg(Board& board, TltPrint& cdc,
 ///
 /// `press_schedule` is when the press was scheduled, from device boot;
 /// the gap to the press queue is the tester's own lag.
+/// `samp` is timed from the press queue, so its crossing, when there is
+/// one, goes out as `cross_from_press_us`.
 void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
                size_t pass, impl::Microseconds press_schedule,
                const HidTimes& hid_times, const SampleArrayLarge& samp);

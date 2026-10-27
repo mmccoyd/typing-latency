@@ -91,7 +91,8 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     Checks bright/mad/mean/time_ms sample arrays are the same length,
     each new time_ms_samples value is one more than the prior,
     latency_ms is present in the time_ms_samples array,
-    and press_schedule_us is at or before hid_press_que_timestamp_us.
+    press_schedule_us is at or before hid_press_que_timestamp_us,
+    and cross_from_press_us, when present, falls at latency_ms.
     """
     # Error return
     errors: list[str] = []
@@ -133,6 +134,18 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
             f'press_schedule_us={doc["press_schedule_us"]} is after '
             f'hid_press_que_timestamp_us={doc["hid_press_que_timestamp_us"]}',
         )
+    # 5. The crossing is the event latency_ms bins, so it lies in that
+    #    ms's window, centered on it. It may precede the window by up to a
+    #    sub-sample, 50 µs, from the interpolation.
+    cross = doc.get('cross_from_press_us')
+    if cross is not None:
+        center = doc['latency_ms'] * 1000
+        if not center - 550 <= cross < center + 500:
+            errors.append(
+                f'cross_from_press_us={cross} is outside latency_ms='
+                f'{doc["latency_ms"]}; expected '
+                f'{center - 550} <= cross_from_press_us < {center + 500}',
+            )
     return errors
 
 

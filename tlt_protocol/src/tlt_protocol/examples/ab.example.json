@@ -16,5 +16,6 @@
     "mean_samples": [15, 17, 38, 45],
     "time_ms_samples": [8, 9, 10, 11],
     "latency_ms": 10,
+    "cross_from_press_us": 9612,
     "device_message_us": 273944441
 }
