@@ -36,10 +36,10 @@ class Trial:
         # Pretest A and B brightness, empty until the start message
         self._pre_ab: data.PreAB = data.PreAB.from_dict(
             {
-                'a_base_brights': [0],
-                'a_separation': {'min': 0, 'max': 0},
-                'b_base_brights': [0],
-                'b_separation': {'min': 0, 'max': 0},
+                'bright_a_base_mean': [0],
+                'bright_a_base_range': {'min': 0, 'max': 0},
+                'bright_b_base_mean': [0],
+                'bright_b_base_range': {'min': 0, 'max': 0},
             }
         )
         # Batched bright vs time with: series, time, brightness, and mad
@@ -77,13 +77,13 @@ class Trial:
         """
         # Parse to arrow, create RecordBatch, append to member batches list
         # Parse input
-        times_ms_np = np.array(doc['time_ms_samples'], dtype=np.int16)
+        times_ms_np = np.array(doc['bright_ms'], dtype=np.int16)
         time_ms = pa.array(times_ms_np)
 
         # Brightness as float32, smoothed or not with every other trace
-        means = np.array(doc['mean_samples'], dtype=np.int16)
+        means = np.array(doc['bright_mean'], dtype=np.int16)
         bright = util.bright_trace(means)
-        mad = pa.array(np.array(doc['mad_samples'], dtype=np.int16), pa.int16())
+        mad = pa.array(np.array(doc['bright_mad'], dtype=np.int16), pa.int16())
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
         sub_interval = pa.array(

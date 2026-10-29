@@ -46,10 +46,10 @@ class PreAB(NamedTuple):
     def from_dict(cls, doc: Mapping[str, Any]) -> Self:
         """Create PreAB from a start doc's A and B brightness data.
 
-        The dict has lists 'a_base_brights' and 'b_base_brights', the
-        per-ms brightness means as int16; 'a_separation' and
-        'b_separation', each state's range as the device measured it;
-        and 'b_goal', the brightness threshold the device measured
+        The dict has lists 'bright_a_base_mean' and 'bright_b_base_mean', the
+        per-ms brightness means as int16; 'bright_a_base_range' and
+        'bright_b_base_range', each state's range as the device measured it;
+        and 'bright_b_goal', the brightness threshold the device measured
         latency against. Ranges and goal are taken from the device, not
         re-derived here, so the bars and line match what latency was
         measured against. Table time_ms is the sample index.
@@ -59,11 +59,11 @@ class PreAB(NamedTuple):
         still calculated.
 
         Example, with `config.BRIGHTNESS_ROLLING_MEAN` off:
-            a_base_brights:    [9, 12, 15, 12, 9]
-            a_separation:      {'min': 8, 'max': 16}
-            b_base_brights:    [30, 33, 36, 33, 30]
-            b_separation:      {'min': 29, 'max': 37}
-            b_goal:            25
+            bright_a_base_mean:   [9, 12, 15, 12, 9]
+            bright_a_base_range:  {'min': 8, 'max': 16}
+            bright_b_base_mean:   [30, 33, 36, 33, 30]
+            bright_b_base_range:  {'min': 29, 'max': 37}
+            bright_b_goal:        25
             =>
             a_bright.bright:   [ 9, 12, 15, 12,  9]
             a_bright.time_ms:  [ 0,  1,  2,  3,  4]
@@ -79,22 +79,24 @@ class PreAB(NamedTuple):
 
         """
         # The dots: the per-ms means, under the same smoothing as the traces
-        a_orig = np.array(doc['a_base_brights'], dtype=np.int16)
-        b_orig = np.array(doc['b_base_brights'], dtype=np.int16)
+        a_orig = np.array(doc['bright_a_base_mean'], dtype=np.int16)
+        b_orig = np.array(doc['bright_b_base_mean'], dtype=np.int16)
         # The bars: the device's ranges, which span its sub-samples
         a_range = util.Range(
-            int(doc['a_separation']['min']), int(doc['a_separation']['max'])
+            int(doc['bright_a_base_range']['min']),
+            int(doc['bright_a_base_range']['max']),
         )
         b_range = util.Range(
-            int(doc['b_separation']['min']), int(doc['b_separation']['max'])
+            int(doc['bright_b_base_range']['min']),
+            int(doc['bright_b_base_range']['max']),
         )
 
         # Overlap: ranges share at least one integer — no useful threshold.
         overlap = a_range.max >= b_range.min and b_range.max >= a_range.min
-        # The device measured latency against b_goal and sends it, so use
+        # The device measured latency against its goal and sends it, so use
         # that value verbatim. Overlap (an aborted run) has no meaningful
         # threshold, so drop the line.
-        b_goal: int | None = None if overlap else int(doc['b_goal'])
+        b_goal: int | None = None if overlap else int(doc['bright_b_goal'])
 
         return cls(
             util.bright_with_times(a_orig),
