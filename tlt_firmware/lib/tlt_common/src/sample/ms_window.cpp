@@ -220,7 +220,7 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
   }
   constexpr auto kSubs = static_cast<int32_t>(kSubSamplesPerMs);
   const CleanedBright mean{(sub_sum + kSubs / 2) / kSubs};
-  window.sample = Sample(time, stats.median, stats.mad, mean);
+  window.sample = Sample(mean, stats.median, stats.mad, time);
   return window;
 }
 

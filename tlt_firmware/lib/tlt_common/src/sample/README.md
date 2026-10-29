@@ -23,7 +23,7 @@ acknowledged.
 
 -   `ms_window.{h|cpp}`: copies one millisecond of reads from the ADC
     stream and reduces it to a `Sample` and its sub-samples.
--   `sample.h`: `Sample`, one millisecond's median, MAD, and mean,
+-   `sample.h`: `Sample`, one millisecond's mean, median, and MAD,
     stamped with the window's center.
 -   `sample_array.{h|cpp}`: `SampleArray`, a transition's samples, its
     `latency_ms`, and its interpolated crossing.
@@ -52,32 +52,46 @@ The tester's latency and jitter in setting up the press
 for the computer is `Q` minus `S`.
 
 ```text
-device µs ──────────────────────────────────────────────────────────────►
+device µs ─────────────────────────────────────────────────🡆
 
-schedule                  S
-                          │ scheduled time intended, to span refresh
-queue                       Q
-            R               │ queued in USB HID array (~10 µs later)
-refresh     ├───────────────┤ hid_press_que_from_refresh_us
+==== Location within the interval ====
 
-                               a                          C
-                            │  │                          │
-HID press ack               ├──┤ hid_press_ack_from_press_us
+schedule                 S: schedule time intended, to span refresh (reported)
+                         │
+            R: refresh start
+refresh     ├──────────────┤ hid_press_que_from_refresh_us
 
-                            ├─────────────────────────────┤ cross_from_press_us
-samples                     ├───────────────────────────────┤ latency_ms × 1,000
-                        ┌───────┬───────┬───────┬───────┬───────┐
-                        │ ms 0  │ ms 1  │ ms 2  │   …   │ ms n  │
-                        └───────┴───────┴───────┴───────┴───────┘
 
+==== Transition Latency ====
+
+queue                      Q: queue in USB HID array (reported, ~10 µs after S)
+                           │  a: ack                     C: cross
+                           │  │                          │
+HID press ack              ├──┤ hid_press_ack_from_press_us
+                       ┌───────┬───────┬───────┬───────┬───────┬───────┬───────┐
+                       │ ms 0  │ ms 1  │ ms 2  │   …   │ ms n  │   …   │ ms z  │
+                       └───────┴───────┴───────┴───────┴───────┴───────┴───────┘
+Bright mean               20      20      20              49              60
+`B` goal line cross        ├─────────────────────────────┤ cross_from_press_us
+Latency reported           ├───────────────────────────────┤ latency_ms × 1,000
+
+
+==== Extra data ====
                                  r  k
 HID release                      │  │
-                            ├────┤ hid_release_que_from_press_us
-                            ├───────┤ hid_release_ack_from_press_us
+                           ├─────┤ hid_release_que_from_press_us
+                           ├────────┤ hid_release_ack_from_press_us
+
+Bright median             20      21      20              50              61
+       MAD                 0       1       0               3               1
+       time                0       1       2               n               z
+
 ```
 
 Not to scale: `S` to `Q` is ~10 µs, `Q` to the release ack about a
 millisecond, and `Q` to `C` the latency.
+The brightness readings are from the protocol's `ab.example.json`,
+where `n` is 10 and the last sample, `z`, is 13.
 
 -   `R`: the refresh start, as the tracker's lattice places it for this
     pass.
