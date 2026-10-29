@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/start.schema.json",
     "title": "start — test run metadata, emitted once per run.",
-    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the per-millisecond A and B baseline brightness means, the min/max range of the sub-samples each state's sweep saw, the B goal brightness the device measured latency against, the tester board name, the firmware version, and the user-selected monitor refresh-rate assumption. The tester_board and firmware_version pair repeats what board_boot already sent, so a run carries its own provenance: a host that attaches after bring-up never sees board_boot. Cross-field invariants enforced by a separate Python check (not by this schema): (1) a_base_brights and b_base_brights are equal length (both come from the same baseline sweep size); (2) a_separation and b_separation each contain the min and max of the corresponding <state>_base_brights array, since the range spans the sub-samples whose per-millisecond means the array holds; (3) when the A and B ranges don't overlap, b_goal lies between them, on the B side of the gap.",
+    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the per-millisecond A and B baseline brightness means, the min/max range of the sub-samples each state's sweep saw, the B goal brightness the device measured latency against, the tester board name, the firmware version, and the user-selected monitor refresh-rate assumption. The tester_board and firmware_version pair repeats what board_boot already sent, so a run carries its own provenance: a host that attaches after bring-up never sees board_boot. Cross-field invariants enforced by a separate Python check (not by this schema): (1) bright_a_base_mean and bright_b_base_mean are equal length (both come from the same baseline sweep size); (2) bright_a_base_range and bright_b_base_range each contain the min and max of the corresponding bright_<state>_base_mean array, since the range spans the sub-samples whose per-millisecond means the array holds; (3) when the A and B ranges don't overlap, bright_b_goal lies between them, on the B side of the gap.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -10,11 +10,11 @@
             "required": [
                 "type",
                 "pattern",
-                "a_base_brights",
-                "a_separation",
-                "b_base_brights",
-                "b_separation",
-                "b_goal",
+                "bright_a_base_mean",
+                "bright_a_base_range",
+                "bright_b_base_mean",
+                "bright_b_base_range",
+                "bright_b_goal",
                 "tester_board",
                 "firmware_version",
                 "monitor_assumed_refresh_hz"
@@ -28,13 +28,13 @@
                     "description": "Name of the key-sequence pattern in use. Open string, user-extensible — never an enum."
                 },
 
-                "a_base_brights": {
+                "bright_a_base_mean": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
-                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's mean_samples, so the host plots them alike."
+                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's bright_mean, so the host plots them alike."
                 },
-                "a_separation": {
+                "bright_a_base_range": {
                     "type": "object",
                     "required": ["min", "max"],
                     "properties": {
@@ -42,16 +42,16 @@
                         "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
-                    "description": "Min and max of the sub-samples seen while in the A state, in whole sensor codes: the trimmed means of 25 reads, 20 per millisecond, that the device's crossing wait compares against, so a brief trough the millisecond means average out still widens the range. Contains the min and max of a_base_brights, which the cross-field invariant check confirms. min ≤ max."
+                    "description": "Min and max of the sub-samples seen while in the A state, in whole sensor codes: the trimmed means of 25 reads, 20 per millisecond, that the device's crossing wait compares against, so a brief trough the millisecond means average out still widens the range. Contains the min and max of bright_a_base_mean, which the cross-field invariant check confirms. min ≤ max."
                 },
 
-                "b_base_brights": {
+                "bright_b_base_mean": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
-                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as a_base_brights. Same length as a_base_brights."
+                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as bright_a_base_mean. Same length as bright_a_base_mean."
                 },
-                "b_separation": {
+                "bright_b_base_range": {
                     "type": "object",
                     "required": ["min", "max"],
                     "properties": {
@@ -59,12 +59,12 @@
                         "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
-                    "description": "Min and max of the sub-samples seen while in the B state, in whole sensor codes, as a_separation. The device pads its goal off this range, so under PWM dimming its min catches troughs the millisecond means hide. Contains the min and max of b_base_brights, which the cross-field invariant check confirms. min ≤ max."
+                    "description": "Min and max of the sub-samples seen while in the B state, in whole sensor codes, as bright_a_base_range. The device pads its goal off this range, so under PWM dimming its min catches troughs the millisecond means hide. Contains the min and max of bright_b_base_mean, which the cross-field invariant check confirms. min ≤ max."
                 },
 
-                "b_goal": {
+                "bright_b_goal": {
                     "$ref": "../common.schema.json#/$defs/brightness_code",
-                    "description": "Brightness threshold the device watched for to mark the A→B transition complete, in whole sensor codes, rounded from the sub-code unit the device compares in. The same value the firmware measured latency_ms against, to within that rounding, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation inside the B range edge that faces A, the padding floored in the device's unit of a fifteenth of a code, so it reaches 0 only when the gap is under a fifth of a code, leaving b_goal on that edge."
+                    "description": "Brightness threshold the device watched for to mark the A→B transition complete, in whole sensor codes, rounded from the sub-code unit the device compares in. The same value the firmware measured latency_ms against, to within that rounding, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation inside the B range edge that faces A, the padding floored in the device's unit of a fifteenth of a code, so it reaches 0 only when the gap is under a fifth of a code, leaving bright_b_goal on that edge."
                 },
 
                 "tester_board": {

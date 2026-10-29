@@ -43,8 +43,8 @@ what each message is for.
         `data_format_version`.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
-    brightness samples with min/max separations
-    derived from the sub-sample spans, tester board name,
+    brightness means with the min/max ranges
+    of their sub-samples, tester board name,
     firmware version, `B` goal line the device is using,
     and monitor refresh-rate assumption.
     Emitted once after the baseline sweep, before the first `ab`.
@@ -56,7 +56,7 @@ what each message is for.
     and the measured `latency_ms` for the transition.
     Emitted once per transition during the run.
 
--   **`end`** — Run summary. Structured `latencies` array, histogram
+-   **`end`** — Run summary. Structured `latencies_ms` array, histogram
     `bin_counts`, and the human-readable `min_median_max` and
     `histogram` strings. Emitted once after the final `ab`.
 
@@ -101,7 +101,7 @@ Inside `src/tlt_protocol/`:
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
 -   `invariants.py` — cross-field rules that schemas can't express
-    (for example, `ab.time_ms_samples` increments by one each step).
+    (for example, `ab.bright_ms` increments by one each step).
     `StreamValidator.validate` runs these after schema validation.
 -   `py.typed` — PEP 561 marker so type checkers treat the installed
     package as typed.
@@ -146,7 +146,7 @@ changes.
 -   Property names use `snake_case` to mirror Python naming.
 -   `tester_board` and `pattern` are user-extensible strings, not enums.
 -   `end.min_median_max` and `end.histogram` stay as human-readable summary strings.
-    The structured arrays next to them (`latencies`, `bin_counts`)
+    The structured arrays next to them (`latencies_ms`, `bin_counts`)
     are the machine-readable form.
 -   The `hardware_metrics` debugging message is out of scope for this schema.
     `hardware_metrics` is emitted over the hardware debug UART, not USB CDC,
@@ -155,7 +155,7 @@ changes.
 
 ## Microsecond counters
 
-`device_message_us` and `ab.hid_press_que_timestamp_us` are
+`device_message_us` and `ab.hid_press_que_us` are
 microsecond timestamps
 from the firmware's `board.micros()` clock,
 zeroed at device boot.

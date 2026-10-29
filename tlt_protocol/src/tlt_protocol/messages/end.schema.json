@@ -2,14 +2,14 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/end.schema.json",
     "title": "end — test completion summary, emitted once per run.",
-    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies array, a histogram of bin counts, and two human-readable strings (min_median_max, histogram) for direct display. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies) — the histogram bins all and only the recorded latencies.",
+    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, and two human-readable strings (min_median_max, histogram) for direct display. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
             "type": "object",
             "required": [
                 "type",
-                "latencies",
+                "latencies_ms",
                 "min_median_max",
                 "bin_counts",
                 "histogram"
@@ -17,7 +17,7 @@
             "properties": {
                 "type": { "const": "end" },
 
-                "latencies": {
+                "latencies_ms": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
@@ -26,14 +26,14 @@
 
                 "min_median_max": {
                     "type": "string",
-                    "description": "Human-readable min/median/max of latencies, formatted for direct display. Width is firmware-formatter dependent. Not for machine parsing — derive stats from latencies instead."
+                    "description": "Human-readable min/median/max of latencies_ms, formatted for direct display. Width is firmware-formatter dependent. Not for machine parsing — derive stats from latencies_ms instead."
                 },
 
                 "bin_counts": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
-                    "description": "Histogram bin counts over latencies. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
+                    "description": "Histogram bin counts over latencies_ms. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
                 },
 
                 "histogram": {
@@ -62,7 +62,7 @@
                 "observed_refresh_used": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Transitions that contributed to the fit. Falls below the length of latencies when a transition's sampling window opened already past the B goal, leaving no earlier sample to interpolate a crossing from, or when a crossing sat too far off the refresh lattice to assign a frame index and the fit skipped it."
+                    "description": "Transitions that contributed to the fit. Falls below the length of latencies_ms when a transition's sampling window opened already past the B goal, leaving no earlier sample to interpolate a crossing from, or when a crossing sat too far off the refresh lattice to assign a frame index and the fit skipped it."
                 }
             }
         }
