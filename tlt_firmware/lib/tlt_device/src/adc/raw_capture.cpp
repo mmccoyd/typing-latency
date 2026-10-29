@@ -191,7 +191,7 @@ void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
   if (info.has_press) {
     cdc.print(R"(, "type_pre_us": )");
     cdc.printU64(info.type_pre_us.count());
-    cdc.print(R"(, "hid_press_que_timestamp_us": )");
+    cdc.print(R"(, "hid_press_que_us":)");
     cdc.printU64(info.press.press_us.count());
     cdc.print(R"(, "hid_press_ack_from_press_us": )");
     cdc.printU64(info.press.press_ack_delay_us.count());

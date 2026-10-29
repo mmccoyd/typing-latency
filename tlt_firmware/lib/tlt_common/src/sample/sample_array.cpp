@@ -170,27 +170,27 @@ void PrintArray(TltPrint& out,                         //
 
 template <std::size_t N>
 void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
-  out.print(R"(    "bright_samples" : )");
-  PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
-      samples_cnt_);
-  out.println(",");
-
-  out.print(R"(    "mad_samples"    : )");
-  PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
-      samples_cnt_);
-  out.println(",");
-
-  // The mean keeps sub-code steps inside; the wire carries whole codes
-  out.print(R"(    "mean_samples"   : )");
+  // Mean first, as the main per-sample reading
+  out.print(R"(    "bright_mean"  : )");
   PrintArray<int>(
       out, samples_, "%*d",
       [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
       samples_cnt_);
   out.println(",");
 
-  out.print(R"(    "time_ms_samples": )");
+  out.print(R"(    "bright_median": )");
+  PrintArray<int>(
+      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
+      samples_cnt_);
+  out.println(",");
+
+  out.print(R"(    "bright_mad"   : )");
+  PrintArray<int>(
+      out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
+      samples_cnt_);
+  out.println(",");
+
+  out.print(R"(    "bright_ms"    : )");
   PrintArray<uint>(
       out, samples_, "%*u",
       [](const Sample& b) { return b.Time().count() / 1'000; }, samples_cnt_);

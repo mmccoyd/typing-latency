@@ -91,13 +91,13 @@ millisecond, and `Q` to `C` the latency.
 | JSON key | Base | Meaning |
 |---|---|---|
 | `press_schedule_us` | device boot | `S`, when the press was scheduled; `Q` − `S` is the tester's own lag |
-| `hid_press_que_timestamp_us` | device boot | `Q`, when the press began queuing |
+| `hid_press_que_us` | device boot | `Q`, when the press began queuing |
 | `hid_press_que_from_refresh_us` | `R`, modulo the width | where the press sat in the refresh, as the tracker saw it |
 | `hid_press_ack_from_press_us` | `Q` | when the host polled the press |
 | `hid_press_ack_frame` | host USB frames | the frame of that poll, on the host's clock |
 | `hid_release_que_from_press_us` | `Q` | when the release began queuing, right after the press ack |
 | `hid_release_ack_from_press_us` | `Q` | when the host polled the release, a frame or more later |
-| `time_ms_samples` | `Q` | each sample's window center, in ms |
+| `bright_ms` | `Q` | each sample's window center, in ms |
 | `latency_ms` | `Q` | the sample holding the first sub-sample of the run confirming the B goal crossing |
 | `cross_from_press_us` | `Q` | `C`, the B goal crossing, interpolated |
 | `device_message_us` | device boot | when the message was written |

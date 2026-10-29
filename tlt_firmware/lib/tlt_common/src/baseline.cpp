@@ -80,7 +80,7 @@ CleanedBright Baseline::BGoal() const {
 }
 
 void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {
-  cdc.print(R"(    "a_separation": )");
+  cdc.print(R"(    "bright_a_base_range": )");
   min_max_a.SerialPrint(cdc);
   if (trailing_comma) {
     cdc.println(",");
@@ -90,7 +90,7 @@ void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {
 }
 
 void Baseline::SerialPrintB(TltPrint& cdc, bool trailing_comma) const {
-  cdc.print(R"(    "b_separation": )");
+  cdc.print(R"(    "bright_b_base_range": )");
   min_max_b.SerialPrint(cdc);
   if (trailing_comma) {
     cdc.println(",");

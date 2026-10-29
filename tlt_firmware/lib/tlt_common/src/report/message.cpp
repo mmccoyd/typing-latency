@@ -66,18 +66,18 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(pattern.name);
   cdc.println(R"(",)");
 
-  base_a.PrintBright(cdc, "a_base_brights");
+  base_a.PrintBright(cdc, "bright_a_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintA(cdc);
 
-  base_b.PrintBright(cdc, "b_base_brights");
+  base_b.PrintBright(cdc, "bright_b_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintB(cdc);
 
   // The goal in whole codes, the wire's unit, as the ranges above are
-  cdc.print(R"(    "b_goal": )");
+  cdc.print(R"(    "bright_b_goal": )");
   cdc.print(CodesFromSubSample(baseline.BGoal()).value());
   cdc.println(",");
 
@@ -144,7 +144,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   SendHeader(serial_cdc, "end");
 
   // Latencies
-  serial_cdc.print(R"(    "latencies": [)");
+  serial_cdc.print(R"(    "latencies_ms": [)");
   constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
     serial_cdc.print(static_cast<uint32_t>(sampler.GetLatencies()[i].count()));

@@ -76,7 +76,7 @@ class SampleArray {
 
   // Prints
 
-  /// Print all, readable within JSON: median, MAD, mean, time_ms
+  /// Print all, readable within JSON: mean, median, and MAD in whole codes; ms
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
   void Print(TltPrint& out, bool trailing_comma = true) const;

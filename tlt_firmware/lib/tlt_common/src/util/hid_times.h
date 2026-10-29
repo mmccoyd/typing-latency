@@ -27,7 +27,7 @@ namespace typing_latency_tester {
 /// plus an illustrative frame number):
 ///
 ///     field                        value      JSON key
-///     press_us                     159302344  hid_press_que_timestamp_us
+///     press_us                     159302344  hid_press_que_us
 ///     press_ack_delay_us                 135  hid_press_ack_from_press_us
 ///     release_delay_us                   139  hid_release_que_from_press_us
 ///     release_ack_delay_us              1135  hid_release_ack_from_press_us
