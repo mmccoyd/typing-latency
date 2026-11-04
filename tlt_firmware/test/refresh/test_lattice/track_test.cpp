@@ -24,7 +24,9 @@ TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
   ASSERT_TRUE(moved.has_value()) << "a tight set did not move the start";
   EXPECT_NEAR(moved->count(), 600.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the mean residual";
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u + 120u)
+  // The start holds whole microseconds, so it's within half of one
+  EXPECT_NEAR(static_cast<double>(lattice.StartTime().count()),
+              3'000.0 + 600.0 * kLatticeTrackGain, 0.5)
       << "start did not move by the returned amount";
 }
 
@@ -38,7 +40,9 @@ TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
   ASSERT_TRUE(moved.has_value()) << "a tight late set did not move the start";
   EXPECT_NEAR(moved->count(), -450.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the negative mean residual";
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u - 90u)
+  // The start holds whole microseconds, so it's within half of one
+  EXPECT_NEAR(static_cast<double>(lattice.StartTime().count()),
+              3'000.0 - 450.0 * kLatticeTrackGain, 0.5)
       << "start did not move back by the returned amount";
 }
 

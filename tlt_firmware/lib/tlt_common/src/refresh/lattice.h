@@ -23,8 +23,8 @@ constexpr impl::MicrosecondsF kLatticeMaxSpread{1000.0};
 
 /// Fraction of a pass's mean residual the phase moves by each pass.
 ///
-/// Partial, to damp the `B` crossing jitter rather than chase it.
-constexpr double kLatticeTrackGain = 0.2;
+/// Set to the full residual, as the measured crossing has little jitter.
+constexpr double kLatticeTrackGain = 1.0;
 
 /// The monitor refresh interval, on the device's clock.
 ///
@@ -107,7 +107,7 @@ class RefreshLattice {
   /// Add a `B` goal crossing to the current pass's set.
   void NoteCrossing(impl::Microseconds cross_at);
 
-  /// End the pass: moves the start by a fraction of the set's mean
+  /// End the pass: moves the start by the gain times the set's mean
   /// residual, when the set has at least two crossings and they agree.
   ///
   /// Returns the move made, if any. Clears the set either way.

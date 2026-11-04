@@ -121,8 +121,7 @@ Why each base:
 -   **`R`, the refresh start,** is where the tracker puts the start of
     a refresh.
     The unreported sync transition sets it to that transition's crossing,
-    and each pass end moves it by part of the pass's mean crossing
-    residual.
+    and each pass end moves it by the pass's mean crossing residual.
     It's sent only through `hid_press_que_from_refresh_us`;
     `Q` minus that offset recovers it, modulo the width.
 -   **`S`, the press schedule intended,**

@@ -54,7 +54,7 @@ std::optional<impl::MicrosecondsF> RefreshLattice::EndPass() {
     return std::nullopt;
   }
 
-  // Move part way toward where the set says the lattice sits.
+  // Move by the gain toward where the set says the lattice sits.
   const auto adjust = (sum / count) * kLatticeTrackGain;
   AdjustStart(adjust);
   return adjust;
