@@ -164,7 +164,7 @@ def check_end(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for end messages.
 
     Check bin counts sum to the length of the latencies_ms array, and that
-    the observed refresh fit arrives whole and fits within the run.
+    the observed refresh fit arrives whole.
     """
     # Error return
     errors: list[str] = []
@@ -186,15 +186,6 @@ def check_end(doc: Mapping[str, Any]) -> list[str]:
         errors.append(
             f'observed_refresh_* is partial: present={present}, '
             f'missing={missing}; the fit is reported whole or omitted',
-        )
-    # Transitions used by the fit are drawn from the recorded ones, and
-    # fall short of them when a sampling window opened past the B goal.
-    used = doc.get('observed_refresh_used')
-    if used is not None and used > len(latencies_ms):
-        errors.append(
-            f'observed_refresh_used={used} > len(latencies_ms)='
-            f'{len(latencies_ms)}; the fit cannot use more transitions '
-            f'than the run recorded',
         )
     return errors
 

@@ -97,6 +97,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // This run's crossings start the fit over
   crossings_ = CrossingWindow{};
   fitted_width_.reset();
+  refresh_fit_.reset();
 
   // Tell host, over serial USB, that we are starting
   SendPreStartMsg(board_, cdc);
@@ -208,16 +209,16 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Fit the refresh width from the latest crossings, and log what it saw.
   // Timed, as it has all pairs of crossings to compare.
   const auto fit_begin = board_.micros();
-  const auto fit = crossings_.Fit(start_width_);
+  refresh_fit_ = crossings_.Fit(start_width_);
   const auto fit_took = board_.micros() - fit_begin;
   Log.infoln("Refresh fit: started from width %D us", start_width_.count());
-  if (fit) {
-    fit->LogObserved();
+  if (refresh_fit_) {
+    refresh_fit_->LogObserved();
 
     // Offer a width still good at the run's end, for later runs to start from.
     // With resync off, the width stays as selected.
-    if (kMonitorRefreshResync && fit->IsAdoptable(refresh_interval_)) {
-      fitted_width_ = fit->width;
+    if (kMonitorRefreshResync && refresh_fit_->IsAdoptable(refresh_interval_)) {
+      fitted_width_ = refresh_fit_->width;
     }
   } else {
     Log.infoln("Refresh fit: none, from %u crossings",

@@ -177,6 +177,28 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(histogram);
   serial_cdc.println(R"(",)");
 
+  // Observed monitor refresh interval, fit from the run's latest crossings.
+  // Optional on the wire as a group: a run without a fit omits all four
+  // rather than sending a placeholder interval.
+  // How to grade the fit is in the end schema's field descriptions.
+  if (const auto& fit = sampler.GetRefreshFit(); fit) {
+    serial_cdc.print(R"(    "observed_refresh_interval_us": )");
+    serial_cdc.print(static_cast<float>(fit->width.count()));
+    serial_cdc.println(",");
+
+    serial_cdc.print(R"(    "observed_refresh_resid_us": )");
+    serial_cdc.print(static_cast<float>(fit->resid_rms.count()));
+    serial_cdc.println(",");
+
+    serial_cdc.print(R"(    "observed_refresh_frames": )");
+    serial_cdc.print(fit->frames);
+    serial_cdc.println(",");
+
+    serial_cdc.print(R"(    "observed_refresh_used": )");
+    serial_cdc.print(fit->used);
+    serial_cdc.println(",");
+  }
+
   SendFooter(board, serial_cdc);
 }
 

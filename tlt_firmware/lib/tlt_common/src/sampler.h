@@ -63,6 +63,10 @@ class Sampler {
   [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedWidth() const {
     return fitted_width_;
   }
+  /// The fit of the run's latest crossings, good enough to adopt or not.
+  [[nodiscard]] const std::optional<RefreshFit>& GetRefreshFit() const {
+    return refresh_fit_;
+  }
 
  private:
   /// Type keys, saving timestamps for the first key
@@ -95,6 +99,8 @@ class Sampler {
   CrossingWindow crossings_;
   /// See `GetFittedWidth`.
   std::optional<impl::MicrosecondsF> fitted_width_;
+  /// See `GetRefreshFit`.
+  std::optional<RefreshFit> refresh_fit_;
 };
 
 }  // namespace typing_latency_tester
