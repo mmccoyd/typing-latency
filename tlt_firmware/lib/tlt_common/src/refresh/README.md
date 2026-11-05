@@ -9,6 +9,8 @@ and when within one to press the next key.
 -   `delay.{h|cpp}`: `RefreshDelay`, which spreads a run's AB transitions
     evenly across the refresh interval, in sub intervals shifted a little
     each pass, and delays until each target.
+-   `fit.{h|cpp}`: `FitRefresh`, the refresh width from a line fit of a run's
+    `B` goal crossings.
 -   `hz.h`: `RefreshHz`, the assumed refresh rate, selected from
     `kMonitorHzOptions` in `config.h`, and the one place it becomes an
     interval.

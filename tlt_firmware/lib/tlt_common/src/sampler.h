@@ -17,6 +17,7 @@
 #include "pal/print.h"
 #include "pattern/key.h"
 #include "refresh/delay.h"
+#include "refresh/fit.h"
 #include "refresh/lattice.h"
 #include "util/hid_times.h"
 
@@ -43,6 +44,7 @@ class Sampler {
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Re-sync the refresh start each pass from the pass's goal crossings
+  /// - Fit the refresh width from the latest goal crossings, and log it
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters
@@ -57,6 +59,9 @@ class Sampler {
  private:
   /// Type keys, saving timestamps for the first key
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
+
+  /// Add a B goal crossing to the lattice's pass set and the fit's window.
+  void NoteCrossing(RefreshLattice& lattice, impl::Microseconds cross_at);
 
   /// Set the lattice's refresh start from the B goal crossings of a pass's
   /// worth of untimed AB transitions, each reset to A and settled.
@@ -76,6 +81,8 @@ class Sampler {
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
+  /// The run's latest B goal crossings, for the refresh width fit.
+  CrossingWindow crossings_;
 };
 
 }  // namespace typing_latency_tester

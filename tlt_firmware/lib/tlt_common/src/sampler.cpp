@@ -41,6 +41,12 @@ HidTimes Sampler::TypeTimed(const KeySeq& keys) {
   return ret_val;
 }
 
+void Sampler::NoteCrossing(RefreshLattice& lattice,
+                           impl::Microseconds cross_at) {
+  lattice.NoteCrossing(cross_at);
+  crossings_.Note(cross_at);
+}
+
 void Sampler::SyncRefreshStart(RefreshLattice& lattice,
                                const RefreshDelay& refresh_delay,
                                CleanedBright b_goal) {
@@ -66,7 +72,7 @@ void Sampler::SyncRefreshStart(RefreshLattice& lattice,
         lattice.SetStart(cross_at);
         lattice_started = true;
       }
-      lattice.NoteCrossing(cross_at);
+      NoteCrossing(lattice, cross_at);
     }
 
     // Reset by sending B to A keys
@@ -85,6 +91,9 @@ void Sampler::SyncRefreshStart(RefreshLattice& lattice,
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   Log.traceln("--- Run start ---");
+
+  // This run's crossings start the fit over
+  crossings_ = CrossingWindow{};
 
   // Tell host, over serial USB, that we are starting
   SendPreStartMsg(board_, cdc);
@@ -169,7 +178,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       // A transition whose window opened already past the goal has no
       // crossing to place, and simply doesn't contribute.
       if (samp_array.has_cross_) {
-        lattice.NoteCrossing(hid_times.press_us + samp_array.cross_us_);
+        NoteCrossing(lattice, hid_times.press_us + samp_array.cross_us_);
       }
 
       // Reset with a BA transition
@@ -182,6 +191,20 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       Log.traceln("Refresh start moved by %D us", update->count());
     }
   }  // end of sampling loop
+
+  // Fit the refresh width from the latest crossings, and log what it saw.
+  // Timed, as it has all pairs of crossings to compare.
+  const auto fit_begin = board_.micros();
+  const auto fit = crossings_.Fit(refresh_interval_);
+  const auto fit_took = board_.micros() - fit_begin;
+  if (fit) {
+    fit->LogObserved();
+  } else {
+    Log.infoln("Refresh fit: none, from %u crossings",
+               static_cast<unsigned>(crossings_.Count()));
+  }
+  Log.infoln("Refresh fit: took %u us",
+             static_cast<unsigned>(fit_took.count()));
 
   // Return to center
   board_.Type(pattern.sensor_from_a);
