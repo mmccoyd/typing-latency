@@ -16,7 +16,7 @@
 //
 // -   board: BoardArduino to delay, type, and observe brightness
 // -   pattern_list: PatternList for the current pattern
-// -   refresh_hz: RefreshHz for the current assumed Hz rate
+// -   refresh_hz: RefreshHz for the currently selected Hz rate
 // -   carried_refresh_period: refresh period fitted by an earlier test
 //
 // ButtonMain creates and disposes of

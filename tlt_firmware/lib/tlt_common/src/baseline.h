@@ -21,7 +21,8 @@ namespace typing_latency_tester {
 /// in, and the goal compares with sub-samples and ms means directly.
 /// The wire and the user get whole codes.
 ///
-/// Main entry point is Baseline(board, data_cdc, refresh_interval, pattern).
+/// Main entry point is
+/// Baseline(board, data_cdc, selected_period, start_period, pattern).
 struct Baseline {
  public:
   /// Zeros and flagged not valid
@@ -29,8 +30,8 @@ struct Baseline {
 
   /// Measure A and B baseline brightness and start test by logging to host
   explicit Baseline(Board& board, TltPrint& output,
-                    impl::MicrosecondsF refresh_interval,
-                    const Pattern& pattern);
+                    impl::MicrosecondsF selected_period,
+                    impl::MicrosecondsF start_period, const Pattern& pattern);
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)

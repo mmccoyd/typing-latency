@@ -175,7 +175,7 @@ static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
     "kABTransitionsToTime must be the product of kSubIntervals and kPasses.");
 
-/// Monitor assumed refresh Hz options, selectable by the user with the tester.
+/// Monitor refresh Hz options, selectable by the user with the tester.
 //
 // The first item is the initial selection when the tester is plugged in.
 // Options can be added or removed in the source as desired.

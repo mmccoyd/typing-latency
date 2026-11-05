@@ -64,6 +64,10 @@ class Sampler {
   [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedPeriod() const {
     return fitted_period_;
   }
+  /// The period the run's last presses were scheduled against.
+  [[nodiscard]] impl::MicrosecondsF GetFinalPeriod() const {
+    return final_period_;
+  }
   /// The fit of the run's latest crossings, good enough to adopt or not.
   [[nodiscard]] const std::optional<RefreshFit>& GetRefreshFit() const {
     return refresh_fit_;
@@ -100,6 +104,8 @@ class Sampler {
   CrossingWindow crossings_;
   /// See `GetFittedPeriod`.
   std::optional<impl::MicrosecondsF> fitted_period_;
+  /// See `GetFinalPeriod`.
+  impl::MicrosecondsF final_period_{0.0};
   /// See `GetRefreshFit`.
   std::optional<RefreshFit> refresh_fit_;
 };

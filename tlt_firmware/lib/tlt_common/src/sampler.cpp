@@ -103,7 +103,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   SendPreStartMsg(board_, cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, refresh_interval_, pattern_);
+  baseline_ = Baseline(board_, cdc, refresh_interval_, start_period_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -192,6 +192,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       board_.Type(pattern.a_from_b);
       board_.delay(impl::Milliseconds(400));
     }
+
+    // The period this pass's presses used, before the fit below can replace
+    // it. The last pass's is the run's final period.
+    final_period_ = lattice.Period();
 
     // Re-sync the refresh start to this pass's crossing times.
     if (const auto update = lattice.EndPass(); update) {

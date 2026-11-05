@@ -28,7 +28,7 @@ constexpr double kLatticeTrackGain = 1.0;
 
 /// The monitor refresh interval, on the device's clock.
 ///
-/// A lattice with the period of the assumed refresh interval,
+/// A lattice with the refresh period in use (Period),
 /// and a phase (StartTime).
 /// The StartTime is the device-clock time
 /// when one of the monitor's refresh interval starts was observed.

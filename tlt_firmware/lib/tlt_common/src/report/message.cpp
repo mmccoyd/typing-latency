@@ -57,7 +57,8 @@ void SendPreStartMsg(Board& board, TltPrint& cdc) {
 }
 
 void SendStartMsg(Board& board, TltPrint& cdc,
-                  impl::MicrosecondsF refresh_interval, const Pattern& pattern,
+                  impl::MicrosecondsF selected_period,
+                  impl::MicrosecondsF start_period, const Pattern& pattern,
                   const SampleArraySmall& base_a,
                   const SampleArraySmall& base_b, const Baseline& baseline) {
   SendHeader(cdc, "start");
@@ -92,9 +93,13 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(kFirmwareVersion);
   cdc.println(R"(",)");
 
-  // Hz is the user's term; the run itself works in the interval.
-  cdc.print(R"(    "monitor_assumed_refresh_hz": )");
-  cdc.print(static_cast<float>(1'000'000.0 / refresh_interval.count()));
+  // Hz is the user's term; the run itself works in the period.
+  cdc.print(R"(    "monitor_rate_selected_hz": )");
+  cdc.print(static_cast<float>(1'000'000.0 / selected_period.count()));
+  cdc.println(",");
+
+  cdc.print(R"(    "monitor_period_start_us": )");
+  cdc.print(static_cast<float>(start_period.count()));
   cdc.println(",");
 
   SendFooter(board, cdc);
@@ -177,12 +182,17 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(histogram);
   serial_cdc.println(R"(",)");
 
-  // Observed monitor refresh interval, fit from the run's latest crossings.
+  // The period the run's last presses were scheduled against
+  serial_cdc.print(R"(    "monitor_period_final_us": )");
+  serial_cdc.print(static_cast<float>(sampler.GetFinalPeriod().count()));
+  serial_cdc.println(",");
+
+  // Observed monitor refresh period, fit from the run's latest crossings.
   // Optional on the wire as a group: a run without a fit omits all four
-  // rather than sending a placeholder interval.
+  // rather than sending a placeholder period.
   // How to grade the fit is in the end schema's field descriptions.
   if (const auto& fit = sampler.GetRefreshFit(); fit) {
-    serial_cdc.print(R"(    "observed_refresh_interval_us": )");
+    serial_cdc.print(R"(    "observed_refresh_period_us": )");
     serial_cdc.print(static_cast<float>(fit->period.count()));
     serial_cdc.println(",");
 

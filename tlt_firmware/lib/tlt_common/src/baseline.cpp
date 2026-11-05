@@ -19,7 +19,8 @@ constexpr auto kSamplesToTake{30};
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
 Baseline::Baseline(Board& board, TltPrint& cdc,
-                   impl::MicrosecondsF refresh_interval, const Pattern& pat)
+                   impl::MicrosecondsF selected_period,
+                   impl::MicrosecondsF start_period, const Pattern& pat)
     : valid(true) {
   // Type pattern, wait a bit, sample light, clear pattern
   Log.traceln("-- Baseline(board, pattern): start --");
@@ -48,8 +49,9 @@ Baseline::Baseline(Board& board, TltPrint& cdc,
   // B goal the sampler will use.
   ComputeRelations();
 
-  // Send base A B brightness, separation, and B goal to host
-  SendStartMsg(board, cdc, refresh_interval, pat, base_a, base_b, *this);
+  // Send base A B brightness, ranges, and B goal to host
+  SendStartMsg(board, cdc, selected_period, start_period, pat, base_a, base_b,
+               *this);
 
   // A - so we can exit
   board.Type(pat.a_from_b);
