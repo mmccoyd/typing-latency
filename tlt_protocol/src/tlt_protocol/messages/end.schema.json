@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/end.schema.json",
     "title": "end — test completion summary, emitted once per run.",
-    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, and two human-readable strings (min_median_max, histogram) for direct display. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
+    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, two human-readable strings (min_median_max, histogram) for direct display, the refresh period the run ends scheduling against, and the optional observed_refresh_* group with the period this run's crossings fit. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -12,7 +12,8 @@
                 "latencies_ms",
                 "min_median_max",
                 "bin_counts",
-                "histogram"
+                "histogram",
+                "monitor_period_final_us"
             ],
             "properties": {
                 "type": { "const": "end" },
@@ -41,16 +42,22 @@
                     "description": "Human-readable text bar chart of bin_counts, for direct display. Width is firmware-formatter dependent. Not for machine parsing — use bin_counts instead."
                 },
 
-                "observed_refresh_interval_us": {
+                "monitor_period_final_us": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "description": "Monitor refresh interval the firmware observed during this run, in microseconds on the device clock, fitted from where this run's latest transitions crossed the B goal. Grade it with observed_refresh_resid_us and observed_refresh_used. Compare against monitor_assumed_refresh_hz in 'start', the rate selected for the run. Optional as a group with the other three observed_refresh_* fields: a run omits all four when too few crossings, or no majority of them, lie on a line, as when the monitor isn't running at the assumed rate. Accuracy is bounded by the tester board crystal, roughly thirty parts per million, not by the fit's own precision."
+                    "description": "Refresh period the run's last presses were scheduled against, in microseconds on the device clock. Equals monitor_period_start_us in 'start' when the run adopted no fit before them. Compare observed_refresh_period_us, which reports the run's final fit whether or not it was good enough to adopt."
+                },
+
+                "observed_refresh_period_us": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Monitor refresh period the firmware observed during this run, in microseconds on the device clock, fitted from where this run's latest transitions crossed the B goal. Grade it with observed_refresh_resid_us and observed_refresh_used. Compare against monitor_rate_selected_hz in 'start'. Optional as a group with the other three observed_refresh_* fields: a run omits all four when too few crossings, or no majority of them, lie on a line, as when the monitor isn't running at the selected rate. Accuracy is bounded by the tester board crystal, not by the fit's own precision; two boards can read the same monitor about a hundred parts per million apart."
                 },
 
                 "observed_refresh_resid_us": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "Residual scatter about the fitted refresh lattice of the crossings kept on it, in microseconds. Grades observed_refresh_interval_us: tens of microseconds is typical of a clean run. Crossings far off the lattice are dropped rather than counted here, so they lower observed_refresh_used instead of raising this."
+                    "description": "Residual scatter about the fitted refresh lattice of the crossings kept on it, in microseconds. Grades observed_refresh_period_us: tens of microseconds is typical of a clean run. Crossings far off the lattice are dropped rather than counted here, so they lower observed_refresh_used instead of raising this."
                 },
 
                 "observed_refresh_frames": {

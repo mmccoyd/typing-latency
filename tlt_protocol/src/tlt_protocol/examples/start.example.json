@@ -9,6 +9,7 @@
     "bright_b_goal": 47,
     "tester_board": "Pimoroni Tiny 2040",
     "firmware_version": "0.1.0-alpha.9",
-    "monitor_assumed_refresh_hz": 75,
+    "monitor_rate_selected_hz": 75,
+    "monitor_period_start_us": 13333.333,
     "device_message_us": 42459603
 }

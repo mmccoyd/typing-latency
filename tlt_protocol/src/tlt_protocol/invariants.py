@@ -153,7 +153,7 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
 # The observed refresh fit is reported as a whole or not at all, so a
 # reader can test one field and rely on the rest.
 OBSERVED_REFRESH_FIELDS = (
-    'observed_refresh_interval_us',
+    'observed_refresh_period_us',
     'observed_refresh_resid_us',
     'observed_refresh_frames',
     'observed_refresh_used',
@@ -179,7 +179,7 @@ def check_end(doc: Mapping[str, Any]) -> list[str]:
             f'histogram must bin all and only the recorded latencies',
         )
     # The refresh fit group is all-or-nothing; a partial group would let a
-    # reader find an interval with no residual to judge it by.
+    # reader find a period with no residual to judge it by.
     present = [f for f in OBSERVED_REFRESH_FIELDS if f in doc]
     if present and len(present) != len(OBSERVED_REFRESH_FIELDS):
         missing = [f for f in OBSERVED_REFRESH_FIELDS if f not in doc]
