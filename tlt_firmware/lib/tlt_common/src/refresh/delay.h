@@ -26,7 +26,7 @@ namespace typing_latency_tester {
 ///
 /// The refresh interval itself, its width and where it starts, is the
 /// `RefreshLattice` this schedules onto. The caller seeds and tracks the
-/// lattice's start, and the targets here follow it.
+/// lattice's start and width, and the targets here follow them.
 ///
 /// For example, we might spread four AB transitions in each of five passes.
 /// If we mark the sub intervals with 0 to 3, we have:
@@ -51,8 +51,7 @@ namespace typing_latency_tester {
 ///
 /// ## Target time within interval
 ///
-/// These depend just on the interval and pass,
-/// and can be precalculated as a table.
+/// These depend just on the interval and pass.
 ///
 /// Integer
 ///
@@ -102,7 +101,7 @@ namespace typing_latency_tester {
 /// with the same behavior regardless of the sub interval and pass.
 class RefreshDelay {
  public:
-  /// Construct: save board and lattice, and init sub interval widths.
+  /// Construct: save board, lattice, and how to divide the interval.
   RefreshDelay(Board& board, const RefreshLattice& lattice, size_t passes,
                size_t sub_intervals);
 
@@ -122,13 +121,14 @@ class RefreshDelay {
 
   /// Board for time and delay
   Board& board_;
-  /// The refresh interval scheduled onto; its start may move under us.
+  /// The refresh interval scheduled onto; its start and width may move under
+  /// us.
   const RefreshLattice& lattice_;
 
-  /// Refresh sub interval width
-  const impl::MicrosecondsF sub_interval_width_;
-  /// Pass offset within sub interval
-  const impl::MicrosecondsF offset_width_;
+  /// Passes dividing a sub interval
+  const size_t passes_;
+  /// Sub intervals dividing the refresh interval
+  const size_t sub_intervals_;
 };
 
 }  // namespace typing_latency_tester

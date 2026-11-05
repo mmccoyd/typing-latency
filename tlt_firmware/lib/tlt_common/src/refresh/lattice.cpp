@@ -16,6 +16,16 @@ void RefreshLattice::AdjustStart(impl::MicrosecondsF delta) {
   start_ = (delta.count() < 0) ? start_ - magnitude : start_ + magnitude;
 }
 
+void RefreshLattice::Adopt(impl::MicrosecondsF width,
+                           impl::Microseconds start) {
+  // Tracking off: the lattice stays as selected, whatever the crossings say.
+  if (!track_) {
+    return;
+  }
+  width_ = width;
+  start_ = start;
+}
+
 void RefreshLattice::NoteCrossing(impl::Microseconds cross_at) {
   // Fold into the running sum and range; the first crossing seeds the range.
   const auto resid = ResidualOf(cross_at);

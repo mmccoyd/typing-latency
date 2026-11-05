@@ -11,15 +11,18 @@ RefreshDelay::RefreshDelay(Board& board, const RefreshLattice& lattice,
                            size_t passes, size_t sub_intervals)
     : board_(board),
       lattice_(lattice),
-      sub_interval_width_(lattice.Width() / sub_intervals),
-      offset_width_(sub_interval_width_ / passes) {}
+      passes_(passes),
+      sub_intervals_(sub_intervals) {}
 
 impl::Microseconds RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {
   return std::chrono::round<impl::Microseconds>(OffsetTargetMicroF(pass, sub));
 }
 impl::MicrosecondsF RefreshDelay::OffsetTargetMicroF(size_t pass,
                                                      size_t sub) const {
-  return sub * sub_interval_width_ + pass * offset_width_;
+  // From the lattice's current width, which a fit can replace mid run
+  const auto sub_interval_width = lattice_.Width() / sub_intervals_;
+  const auto offset_width = sub_interval_width / passes_;
+  return sub * sub_interval_width + pass * offset_width;
 }
 
 namespace {

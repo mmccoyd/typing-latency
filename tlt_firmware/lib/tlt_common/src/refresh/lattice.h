@@ -37,7 +37,8 @@ constexpr double kLatticeTrackGain = 1.0;
 /// residual from the nearest lattice point,
 /// and `RefreshDelay` schedules presses onto it.
 ///
-/// The firmware never measures the period; the user selects it.
+/// The user selects the period's starting value, and a fit of the crossings
+/// can replace it with `Adopt`, which moves the phase with it.
 ///
 /// The phase comes from the sensor:
 /// the caller seeds it with `SetStart` from one observed crossing,
@@ -87,7 +88,8 @@ class RefreshLattice {
  public:
   /// Construct, saving the period; the phase waits for `SetStart`.
   ///
-  /// With `track` false, crossings are noted but never move the phase.
+  /// With `track` false, crossings are noted but never move the phase,
+  /// and the width stays as given.
   explicit RefreshLattice(impl::MicrosecondsF width, bool track = true)
       : width_(width), track_(track) {}
 
@@ -101,6 +103,13 @@ class RefreshLattice {
   /// The start is a phase on the lattice, so a move of less than a frame
   /// either way re-anchors the lattice. Rounded to a whole microsecond.
   void AdjustStart(impl::MicrosecondsF delta);
+
+  /// Replaces the width, and the start with a recent time on the new lattice.
+  ///
+  /// The two move together: offsets count whole widths from the start, so a
+  /// new width against an old start would shift the phase by the difference
+  /// in width times the frames between them.
+  void Adopt(impl::MicrosecondsF width, impl::Microseconds start);
 
   // Track
 
@@ -134,8 +143,8 @@ class RefreshLattice {
   [[nodiscard]] impl::MicrosecondsF ResidualOf(impl::Microseconds time) const;
 
  private:
-  /// Refresh interval width, assumed: the lattice period.
-  const impl::MicrosecondsF width_;
+  /// Refresh interval width, selected then fitted: the lattice period.
+  impl::MicrosecondsF width_;
   /// Whether `EndPass` moves the phase.
   const bool track_;
   /// Refresh start the offsets are measured from: the lattice phase.

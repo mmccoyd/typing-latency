@@ -12,6 +12,7 @@
 #include <optional>
 
 #include "data_types.h"
+#include "refresh/lattice.h"
 
 namespace typing_latency_tester {
 
@@ -31,10 +32,30 @@ constexpr size_t kMinFitCrossings = 6;
 /// on a dimmed monitor can put a whole pass of them milliseconds early.
 constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 
+/// Fewest crossings to adopt a fit from: the sync's set and three timed passes.
+///
+/// A standard error from fewer can read low by chance.
+constexpr size_t kMinAdoptCrossings = 12;
+
+/// Highest standard error of the width to adopt it at, in ppm.
+///
+/// A width error only adds up over about 1.5 s between anchor and press, so
+/// 10 ppm is about 15 µs. It reads low when crossings wander slowly, so it's
+/// a noise trigger, not a bound on the width's true error.
+constexpr double kMaxAdoptSePpm = 10.0;
+
+/// Farthest a fitted width can be from the selected one, in ppm, to adopt it.
+///
+/// That spans mode rounding, crystals, and 59.94 Hz with 60 selected.
+/// Wanting more means the wrong Hz is selected.
+constexpr double kMaxAdoptFromSelectedPpm = 1'500.0;
+
 /// A line fit of a run's crossings to the monitor's refresh lattice.
 struct RefreshFit {
   /// Fitted refresh width, on the device's clock.
   impl::MicrosecondsF width{0.0};
+  /// Where the line sits at the latest crossing kept, a time on its lattice.
+  impl::Microseconds line_end{0};
   /// Scatter of the kept crossings about the line.
   impl::MicrosecondsF resid_rms{0.0};
   /// Standard error of the width, from that scatter and the lever arm.
@@ -43,6 +64,9 @@ struct RefreshFit {
   uint32_t frames{0};
   /// Crossings kept on the line.
   uint32_t used{0};
+
+  /// Whether this fit is good enough to schedule presses on.
+  [[nodiscard]] bool IsAdoptable(impl::MicrosecondsF selected_width) const;
 
   /// Log the fitted width, its rate, and how well the crossings support it.
   void LogObserved() const;
@@ -113,6 +137,14 @@ class CrossingWindow {
   std::array<impl::Microseconds, kMaxFitCrossings> crossings_{};
   size_t count_{0};
 };
+
+/// Put the lattice on a fit of the window, if the fit is good enough.
+///
+/// Fits from `seed_width`, and judges the fit against `selected_width`.
+/// Returns whether the lattice took the fit.
+bool AdoptFit(RefreshLattice& lattice, const CrossingWindow& window,
+              impl::MicrosecondsF seed_width,
+              impl::MicrosecondsF selected_width);
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_FIT_H_

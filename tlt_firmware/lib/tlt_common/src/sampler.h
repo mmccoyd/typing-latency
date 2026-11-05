@@ -44,7 +44,8 @@ class Sampler {
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Re-sync the refresh start each pass from the pass's goal crossings
-  /// - Fit the refresh width from the latest goal crossings, and log it
+  /// - Fit the refresh width from the latest goal crossings each pass,
+  ///   and schedule on it once it's good enough
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters

@@ -192,6 +192,36 @@ TEST(RefreshFitBadCrossings, WholeBadPassIsLeftOut) {
   }
 }
 
+/// Test: the line's end sits on the latest crossing of a clean lattice.
+TEST(RefreshFitLineEnd, SitsOnTheLatestCrossing) {
+  const auto crossings = Lattice(1'000'000.0 / 59.972, kMaxFitCrossings, 31);
+
+  const auto fit = Fit(crossings, kSeed60Hz);
+
+  ASSERT_TRUE(fit);
+  const double off_us =
+      static_cast<double>(fit->line_end.count()) -
+      static_cast<double>(crossings.back().count());
+  EXPECT_NEAR(off_us, 0.0, 2.0);
+}
+
+/// Test: with the latest pass bad, the line's end stays on the true lattice.
+TEST(RefreshFitLineEnd, StaysOnTheLatticeThroughABadLastPass) {
+  const double width_us = 1'000'000.0 / 59.972;
+  auto crossings = Lattice(width_us, 12, 31);
+  const auto last_good = crossings[8];
+  for (size_t i = 9; i < 12; ++i) {
+    crossings[i] -= impl::Microseconds{4'000};
+  }
+
+  const auto fit = Fit(crossings, kSeed60Hz);
+
+  ASSERT_TRUE(fit);
+  const double off_us = static_cast<double>(fit->line_end.count()) -
+                        static_cast<double>(last_good.count());
+  EXPECT_NEAR(off_us, 0.0, 2.0);
+}
+
 /// Test: a window not yet full holds and fits all its crossings.
 TEST(CrossingWindowFill, HoldsAllUntilFull) {
   CrossingWindow window;

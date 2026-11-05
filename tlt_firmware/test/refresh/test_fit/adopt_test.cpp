@@ -1,0 +1,176 @@
+// Tests of adopting a refresh width fit onto the lattice
+//
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <tuple>
+
+#include "data_types.h"
+#include "refresh/fit.h"
+#include "refresh/lattice.h"
+
+namespace typing_latency_tester {
+
+namespace {
+
+constexpr impl::MicrosecondsF kSeed60Hz{1'000'000.0 / 60.0};
+
+/// Time between the transitions of a run, about what a real one takes.
+constexpr uint64_t kTransitionGapUs = 520'000;
+/// The monitor's real width, 480 ppm wide of the 60 Hz label.
+const double kMonitorWidthUs = 1'000'000.0 / 59.972;
+
+/// A fit good enough to adopt, for tests to spoil one field of.
+RefreshFit AdoptableFit() {
+  RefreshFit fit;
+  fit.width = impl::MicrosecondsF{1'000'000.0 / 59.972};
+  fit.width_se = impl::MicrosecondsF{0.05};
+  fit.used = kMinAdoptCrossings;
+  return fit;
+}
+
+/// The crossing for a press: the next refresh of the monitor after it.
+impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
+  const double frames =
+      std::ceil(static_cast<double>(press_us) / kMonitorWidthUs);
+  return impl::Microseconds{
+      static_cast<uint64_t>(std::llround(frames * kMonitorWidthUs))};
+}
+
+}  // namespace
+
+/// Test: a fit with enough crossings, low noise, and in range is adoptable.
+TEST(RefreshFitAdoptable, GoodFitIsAdoptable) {
+  EXPECT_TRUE(AdoptableFit().IsAdoptable(kSeed60Hz));
+}
+
+/// Test: too few crossings aren't adoptable, however low the noise reads.
+TEST(RefreshFitAdoptable, TooFewCrossingsAreNot) {
+  auto fit = AdoptableFit();
+  fit.used = kMinAdoptCrossings - 1;
+
+  EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
+}
+
+/// Test: a width with too much noise isn't adoptable.
+TEST(RefreshFitAdoptable, NoisyWidthIsNot) {
+  auto fit = AdoptableFit();
+  fit.width_se = fit.width * (kMaxAdoptSePpm * 1.1 / 1e6);
+
+  EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
+}
+
+/// Test: 59.94 Hz with 60 selected is in range, either side of the selection.
+TEST(RefreshFitAdoptable, RangeSpansNtscConfusion) {
+  auto fit = AdoptableFit();
+  fit.width = impl::MicrosecondsF{1'000'000.0 / 59.94};
+  EXPECT_TRUE(fit.IsAdoptable(kSeed60Hz));
+
+  fit.width = impl::MicrosecondsF{1'000'000.0 / 60.06};
+  EXPECT_TRUE(fit.IsAdoptable(kSeed60Hz));
+}
+
+/// Test: a width past the range, either side, means the wrong Hz is selected.
+TEST(RefreshFitAdoptable, PastTheRangeIsNot) {
+  auto fit = AdoptableFit();
+  fit.width = kSeed60Hz * (1.0 + 1'600e-6);
+  EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
+
+  fit.width = kSeed60Hz * (1.0 - 1'600e-6);
+  EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
+}
+
+/// Test: adopting replaces both the lattice's width and its start.
+TEST(LatticeAdopt, ReplacesWidthAndStart) {
+  RefreshLattice lattice{kSeed60Hz};
+  lattice.SetStart(impl::Microseconds{3'000});
+
+  lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
+
+  EXPECT_DOUBLE_EQ(lattice.Width().count(), 16'674.0);
+  EXPECT_EQ(lattice.StartTime().count(), 9'000'000u);
+  EXPECT_NEAR(lattice.OffsetOfMicroF(impl::Microseconds{9'016'674}).count(),
+              0.0, 1e-6);
+}
+
+/// Test: with tracking off, the lattice stays as selected.
+TEST(LatticeAdopt, TrackingOffKeepsTheLattice) {
+  RefreshLattice lattice{kSeed60Hz, false};
+  lattice.SetStart(impl::Microseconds{3'000});
+
+  lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
+
+  EXPECT_DOUBLE_EQ(lattice.Width().count(), kSeed60Hz.count());
+  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
+}
+
+/// Test: too little in the window leaves the lattice alone.
+TEST(AdoptFitDecision, ThinWindowLeavesTheLattice) {
+  RefreshLattice lattice{kSeed60Hz};
+  lattice.SetStart(impl::Microseconds{3'000});
+  CrossingWindow window;
+  for (size_t i = 0; i < kMinAdoptCrossings - 1; ++i) {
+    window.Note(NextMonitorCrossing(5'000'000 + i * kTransitionGapUs));
+  }
+
+  EXPECT_FALSE(AdoptFit(lattice, window, kSeed60Hz, kSeed60Hz));
+  EXPECT_DOUBLE_EQ(lattice.Width().count(), kSeed60Hz.count());
+  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
+}
+
+/// Test: over a run, adoption takes crossings from lag onto the lattice.
+TEST(AdoptFitDecision, ClosedLoopRemovesTheLag) {
+  constexpr size_t kPerPass = 3;
+  constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
+  constexpr double kTrackerLagUs = 700.0;
+
+  RefreshLattice lattice{kSeed60Hz};
+  CrossingWindow window;
+  uint64_t press_us = 5'000'000;
+  bool seeded = false;
+  size_t first_adopted_pass = kPassesRun;
+  double last_pass_worst_us = 0.0;
+  double before_adopting_worst_us = 0.0;
+
+  for (size_t pass = 0; pass < kPassesRun; ++pass) {
+    double worst_us = 0.0;
+    for (size_t sub = 0; sub < kPerPass; ++sub) {
+      const auto cross_at = NextMonitorCrossing(press_us);
+      if (!seeded) {
+        lattice.SetStart(cross_at);
+        seeded = true;
+      }
+      worst_us =
+          std::max(worst_us, std::fabs(lattice.ResidualOf(cross_at).count()));
+      lattice.NoteCrossing(cross_at);
+      window.Note(cross_at);
+      press_us += kTransitionGapUs;
+    }
+    if (first_adopted_pass == kPassesRun) {
+      before_adopting_worst_us = worst_us;
+    }
+    last_pass_worst_us = worst_us;
+
+    // The same order as a run's pass end: the tracker, then the fit
+    std::ignore = lattice.EndPass();
+    if (AdoptFit(lattice, window, kSeed60Hz, kSeed60Hz) &&
+        first_adopted_pass == kPassesRun) {
+      first_adopted_pass = pass;
+    }
+  }
+
+  // Twelve crossings is the end of the fourth, the sync's set plus three
+  EXPECT_EQ(first_adopted_pass, 3u);
+  EXPECT_NEAR(lattice.Width().count(), kMonitorWidthUs, 0.02);
+  // The seed's width lags by about 480 ppm over each anchor's age...
+  EXPECT_GT(before_adopting_worst_us, kTrackerLagUs);
+  // ...and the fitted one leaves only rounding
+  EXPECT_LT(last_pass_worst_us, 5.0);
+}
+
+}  // namespace typing_latency_tester

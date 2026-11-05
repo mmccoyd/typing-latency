@@ -5,6 +5,8 @@
 
 #include <ArduinoLog.h>
 
+#include <optional>
+
 #include "baseline.h"
 #include "config.h"
 #include "refresh/delay.h"
@@ -131,6 +133,9 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Set the lattice's refresh start to when we see the monitor's refresh.
   SyncRefreshStart(lattice, refresh_delay, b_goal);
 
+  // The pass whose end first put the lattice on the fit, for the log
+  std::optional<size_t> first_adopted_pass;
+
   // Type A to B and check brightness, over sub intervals and passes
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
@@ -190,6 +195,13 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     if (const auto update = lattice.EndPass(); update) {
       Log.traceln("Refresh start moved by %D us", update->count());
     }
+
+    // Once the fit is good enough, put the lattice on it. Its line replaces
+    // that move, so a bad pass doesn't pull the lattice off.
+    if (AdoptFit(lattice, crossings_, refresh_interval_, refresh_interval_) &&
+        !first_adopted_pass) {
+      first_adopted_pass = pass;
+    }
   }  // end of sampling loop
 
   // Fit the refresh width from the latest crossings, and log what it saw.
@@ -205,6 +217,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   }
   Log.infoln("Refresh fit: took %u us",
              static_cast<unsigned>(fit_took.count()));
+  if (first_adopted_pass) {
+    Log.infoln("Refresh fit: adopted from the end of pass %u",
+               static_cast<unsigned>(*first_adopted_pass));
+  } else {
+    Log.infoln("Refresh fit: never adopted");
+  }
 
   // Return to center
   board_.Type(pattern.sensor_from_a);

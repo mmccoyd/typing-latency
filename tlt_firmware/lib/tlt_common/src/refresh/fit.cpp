@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <tuple>
 
@@ -197,11 +198,34 @@ std::optional<RefreshFit> FitRefresh(const impl::Microseconds* crossings,
 
   RefreshFit fit;
   fit.width = impl::MicrosecondsF{seed_us + line.slope};
+  fit.line_end =
+      crossings[0] +
+      std::chrono::round<impl::Microseconds>(impl::MicrosecondsF{
+          line.intercept + (seed_us + line.slope) * last_frame});
   fit.resid_rms = impl::MicrosecondsF{resid_rms};
   fit.width_se = impl::MicrosecondsF{resid_rms / std::sqrt(frame_spread)};
   fit.frames = static_cast<uint32_t>(last_frame - first_frame);
   fit.used = static_cast<uint32_t>(used);
   return fit;
+}
+
+bool RefreshFit::IsAdoptable(impl::MicrosecondsF selected_width) const {
+  const double se_ppm = width_se / width * 1e6;
+  const double from_selected_ppm =
+      std::fabs(width / selected_width - 1.0) * 1e6;
+  return used >= kMinAdoptCrossings && se_ppm < kMaxAdoptSePpm &&
+         from_selected_ppm <= kMaxAdoptFromSelectedPpm;
+}
+
+bool AdoptFit(RefreshLattice& lattice, const CrossingWindow& window,
+              impl::MicrosecondsF seed_width,
+              impl::MicrosecondsF selected_width) {
+  const auto fit = window.Fit(seed_width);
+  if (!fit || !fit->IsAdoptable(selected_width)) {
+    return false;
+  }
+  lattice.Adopt(fit->width, fit->line_end);
+  return true;
 }
 
 void CrossingWindow::Note(impl::Microseconds cross_at) {
