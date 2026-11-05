@@ -24,9 +24,9 @@ namespace typing_latency_tester {
 /// A small offset within the sub intervals added with each pass prevents
 /// the sub intervals from each being a clump.
 ///
-/// The refresh interval itself, its width and where it starts, is the
+/// The refresh interval itself, its period and where it starts, is the
 /// `RefreshLattice` this schedules onto. The caller seeds and tracks the
-/// lattice's start and width, and the targets here follow them.
+/// lattice's start and period, and the targets here follow them.
 ///
 /// For example, we might spread four AB transitions in each of five passes.
 /// If we mark the sub intervals with 0 to 3, we have:
@@ -41,7 +41,7 @@ namespace typing_latency_tester {
 ///
 /// To manage this we use:
 ///
-/// -   the lattice: a prior refresh interval start, and the interval width
+/// -   the lattice: a prior refresh interval start, and the refresh period
 /// -   current time
 /// -   sub interval we want to target
 /// -   current pass
@@ -64,9 +64,9 @@ namespace typing_latency_tester {
 ///
 /// ## Delay
 ///
-/// Delay is just the difference, modulo the interval width.
+/// Delay is just the difference, modulo the refresh period.
 ///
-///     delay = (target - current + interval_width) % interval_width
+///     delay = (target - current + period) % period
 ///
 /// ## Examples
 ///
@@ -121,7 +121,7 @@ class RefreshDelay {
 
   /// Board for time and delay
   Board& board_;
-  /// The refresh interval scheduled onto; its start and width may move under
+  /// The refresh interval scheduled onto; its start and period may move under
   /// us.
   const RefreshLattice& lattice_;
 

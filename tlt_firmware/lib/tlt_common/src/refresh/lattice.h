@@ -28,7 +28,7 @@ constexpr double kLatticeTrackGain = 1.0;
 
 /// The monitor refresh interval, on the device's clock.
 ///
-/// A lattice with the period (Width) of the assumed refresh interval,
+/// A lattice with the period of the assumed refresh interval,
 /// and a phase (StartTime).
 /// The StartTime is the device-clock time
 /// when one of the monitor's refresh interval starts was observed.
@@ -57,15 +57,15 @@ constexpr double kLatticeTrackGain = 1.0;
 ///
 /// With floating point
 ///
-///     current_within = fmod(new_time - start, refresh_width_us)
+///     current_within = fmod(new_time - start, refresh_period_us)
 ///
 /// But the integer version will drift if the refresh interval isn't a whole
 /// number of microseconds, as that small error adds up as the elapsed time
 /// gets large. `fmod` on doubles is exact, so the implementation uses it,
 /// on `MicrosecondsF`, the fractional duration alias.
 ///
-/// A time sitting on a lattice point can read as a hair under the width
-/// rather than zero, as the double for a fractional width is itself off by
+/// A time sitting on a lattice point can read as a hair under the period
+/// rather than zero, as the double for a fractional period is itself off by
 /// a hair. The rounded offset treats that as zero; the residual folds it
 /// negative on its own.
 ///
@@ -90,9 +90,9 @@ class RefreshLattice {
   /// Construct, saving the period; the phase waits for `SetStart`.
   ///
   /// With `track` false, crossings are noted but never move the phase,
-  /// and the width stays as given.
-  explicit RefreshLattice(impl::MicrosecondsF width, bool track = true)
-      : width_(width), track_(track) {}
+  /// and the period stays as given.
+  explicit RefreshLattice(impl::MicrosecondsF period, bool track = true)
+      : period_(period), track_(track) {}
 
   // Phase
 
@@ -105,12 +105,12 @@ class RefreshLattice {
   /// either way re-anchors the lattice. Rounded to a whole microsecond.
   void AdjustStart(impl::MicrosecondsF delta);
 
-  /// Replaces the width, and the start with a recent time on the new lattice.
+  /// Replaces the period, and the start with a recent time on the new lattice.
   ///
-  /// The two move together: offsets count whole widths from the start, so a
-  /// new width against an old start would shift the phase by the difference
-  /// in width times the frames between them.
-  void Adopt(impl::MicrosecondsF width, impl::Microseconds start);
+  /// The two move together: offsets count whole periods from the start, so a
+  /// new period against an old start would shift the phase by the difference
+  /// in period times the frames between them.
+  void Adopt(impl::MicrosecondsF period, impl::Microseconds start);
 
   // Track
 
@@ -128,8 +128,8 @@ class RefreshLattice {
   /// The refresh start, for logging and scheduling.
   [[nodiscard]] impl::Microseconds StartTime() const { return start_; }
 
-  /// The refresh interval width, the lattice period.
-  [[nodiscard]] impl::MicrosecondsF Width() const { return width_; }
+  /// The refresh period.
+  [[nodiscard]] impl::MicrosecondsF Period() const { return period_; }
 
   /// Returns argument's offset within the refresh interval, unrounded.
   [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(
@@ -140,12 +140,12 @@ class RefreshLattice {
 
   /// Returns argument's signed offset from the nearest refresh start.
   ///
-  /// In (-width/2, width/2] microseconds; zero sits on the lattice.
+  /// In (-period/2, period/2] microseconds; zero sits on the lattice.
   [[nodiscard]] impl::MicrosecondsF ResidualOf(impl::Microseconds time) const;
 
  private:
-  /// Refresh interval width, selected then fitted: the lattice period.
-  impl::MicrosecondsF width_;
+  /// Refresh period, selected then fitted.
+  impl::MicrosecondsF period_;
   /// Whether `EndPass` moves the phase.
   const bool track_;
   /// Refresh start the offsets are measured from: the lattice phase.

@@ -28,7 +28,7 @@ std::array<double, kMaxFitPairs> median_scratch;
 /// A crossing as its frame count and its distance from the seed's line.
 ///
 /// Fitting that small distance keeps the sums well away from the run's
-/// squared microseconds, and its slope is the width's distance from the seed.
+/// squared microseconds, and its slope is the period's distance from the seed.
 struct FitPoint {
   double frame;
   double from_seed_us;
@@ -122,16 +122,16 @@ std::array<char, 24> Fixed(double value, int places) {
 
 std::optional<RefreshFit> FitRefresh(const impl::Microseconds* crossings,
                                      size_t count,
-                                     impl::MicrosecondsF seed_width) {
+                                     impl::MicrosecondsF seed_period) {
   // Return early if bad input
   if (crossings == nullptr || count < kMinFitCrossings ||
-      count > kMaxFitCrossings || seed_width.count() <= 0.0) {
+      count > kMaxFitCrossings || seed_period.count() <= 0.0) {
     return std::nullopt;
   }
 
   // Skipping can leave too few to fit
   std::array<FitPoint, kMaxFitCrossings> points;
-  const double seed_us = seed_width.count();
+  const double seed_us = seed_period.count();
   const size_t kept = CountFrames(crossings, count, seed_us, points);
   if (kept < kMinFitCrossings) {
     return std::nullopt;
@@ -197,34 +197,34 @@ std::optional<RefreshFit> FitRefresh(const impl::Microseconds* crossings,
   const double resid_rms = std::sqrt(sum_resid_sq / (used - 2.0));
 
   RefreshFit fit;
-  fit.width = impl::MicrosecondsF{seed_us + line.slope};
+  fit.period = impl::MicrosecondsF{seed_us + line.slope};
   fit.line_end =
       crossings[0] +
       std::chrono::round<impl::Microseconds>(impl::MicrosecondsF{
           line.intercept + (seed_us + line.slope) * last_frame});
   fit.resid_rms = impl::MicrosecondsF{resid_rms};
-  fit.width_se = impl::MicrosecondsF{resid_rms / std::sqrt(frame_spread)};
+  fit.period_se = impl::MicrosecondsF{resid_rms / std::sqrt(frame_spread)};
   fit.frames = static_cast<uint32_t>(last_frame - first_frame);
   fit.used = static_cast<uint32_t>(used);
   return fit;
 }
 
-bool RefreshFit::IsAdoptable(impl::MicrosecondsF selected_width) const {
-  const double se_ppm = width_se / width * 1e6;
+bool RefreshFit::IsAdoptable(impl::MicrosecondsF selected_period) const {
+  const double se_ppm = period_se / period * 1e6;
   const double from_selected_ppm =
-      std::fabs(width / selected_width - 1.0) * 1e6;
+      std::fabs(period / selected_period - 1.0) * 1e6;
   return used >= kMinAdoptCrossings && se_ppm < kMaxAdoptSePpm &&
          from_selected_ppm <= kMaxAdoptFromSelectedPpm;
 }
 
 bool AdoptFit(RefreshLattice& lattice, const CrossingWindow& window,
-              impl::MicrosecondsF seed_width,
-              impl::MicrosecondsF selected_width) {
-  const auto fit = window.Fit(seed_width);
-  if (!fit || !fit->IsAdoptable(selected_width)) {
+              impl::MicrosecondsF seed_period,
+              impl::MicrosecondsF selected_period) {
+  const auto fit = window.Fit(seed_period);
+  if (!fit || !fit->IsAdoptable(selected_period)) {
     return false;
   }
-  lattice.Adopt(fit->width, fit->line_end);
+  lattice.Adopt(fit->period, fit->line_end);
   return true;
 }
 
@@ -239,12 +239,12 @@ void CrossingWindow::Note(impl::Microseconds cross_at) {
 
 void RefreshFit::LogObserved() const {
   // Enough places to show a few ppm, which the rate's Hz alone wouldn't
-  const auto width_text = Fixed(width.count(), 3);
-  const auto hz_text = Fixed(1'000'000.0 / width.count(), 3);
-  const auto se_text = Fixed(width_se.count() / width.count() * 1e6, 1);
+  const auto period_text = Fixed(period.count(), 3);
+  const auto hz_text = Fixed(1'000'000.0 / period.count(), 3);
+  const auto se_text = Fixed(period_se.count() / period.count() * 1e6, 1);
   const auto rms_text = Fixed(resid_rms.count(), 1);
-  Log.infoln("Refresh fit: width %s us, %s Hz, se %s ppm, rms %s us",
-             width_text.data(), hz_text.data(), se_text.data(),
+  Log.infoln("Refresh fit: period %s us, %s Hz, se %s ppm, rms %s us",
+             period_text.data(), hz_text.data(), se_text.data(),
              rms_text.data());
   Log.infoln("Refresh fit: %u crossings over %u frames",
              static_cast<unsigned>(used), static_cast<unsigned>(frames));

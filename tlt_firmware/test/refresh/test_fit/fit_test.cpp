@@ -1,4 +1,4 @@
-// Tests of FitRefresh, the monitor refresh width fit
+// Tests of FitRefresh, the monitor refresh period fit
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -16,9 +16,9 @@ namespace typing_latency_tester {
 
 namespace {
 
-/// Seed width for a 100 Hz selection.
+/// Seed period for a 100 Hz selection.
 constexpr impl::MicrosecondsF kSeed100Hz{1'000'000.0 / 100.0};
-/// Seed width for a 60 Hz selection.
+/// Seed period for a 60 Hz selection.
 constexpr impl::MicrosecondsF kSeed60Hz{1'000'000.0 / 60.0};
 
 /// Build crossings on an exact lattice, one per transition.
@@ -27,13 +27,13 @@ constexpr impl::MicrosecondsF kSeed60Hz{1'000'000.0 / 60.0};
 /// for the settle and report time between them. Alternating the gap by
 /// one keeps the frame counts from being a plain arithmetic sequence,
 /// which is what a real run's variable sampling produces.
-std::vector<impl::Microseconds> Lattice(double width_us, size_t count,
+std::vector<impl::Microseconds> Lattice(double period_us, size_t count,
                                         int frame_gap) {
   std::vector<impl::Microseconds> crossings;
   crossings.reserve(count);
   int frame = 0;
   for (size_t i = 0; i < count; ++i) {
-    crossings.emplace_back(std::llround(5'000'000.0 + frame * width_us));
+    crossings.emplace_back(std::llround(5'000'000.0 + frame * period_us));
     frame += frame_gap + static_cast<int>(i % 2);
   }
   return crossings;
@@ -47,13 +47,13 @@ std::optional<RefreshFit> Fit(const std::vector<impl::Microseconds>& crossings,
 
 }  // namespace
 
-/// Test: an exact lattice recovers its width, well under a microsecond.
-TEST(RefreshFitExact, RecoversWidthFromCleanLattice) {
-  // True width a little off the selected 100 Hz, as a real monitor is
+/// Test: an exact lattice recovers its period, well under a microsecond.
+TEST(RefreshFitExact, RecoversPeriodFromCleanLattice) {
+  // True period a little off the selected 100 Hz, as a real monitor is
   const auto fit = Fit(Lattice(10'000.15, kMaxFitCrossings, 47), kSeed100Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 10'000.15, 0.01);
+  EXPECT_NEAR(fit->period.count(), 10'000.15, 0.01);
   EXPECT_EQ(fit->used, kMaxFitCrossings);
   // Rounding crossings to whole microseconds is the only scatter here
   EXPECT_LT(fit->resid_rms.count(), 1.0);
@@ -71,11 +71,11 @@ TEST(RefreshFitMissedFrames, FrameSlipsDoNotBreakTheFit) {
   const auto fit = Fit(crossings, kSeed100Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 10'000.15, 0.01);
+  EXPECT_NEAR(fit->period.count(), 10'000.15, 0.01);
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
-/// Test: scatter about the lattice shows up in the grades, not the width.
+/// Test: scatter about the lattice shows up in the grades, not the period.
 TEST(RefreshFitJitter, JitterRaisesTheGradesOnly) {
   auto crossings = Lattice(10'000.15, kMaxFitCrossings, 47);
   for (size_t i = 0; i < crossings.size(); ++i) {
@@ -85,10 +85,10 @@ TEST(RefreshFitJitter, JitterRaisesTheGradesOnly) {
   const auto fit = Fit(crossings, kSeed100Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 10'000.15, 0.5);
+  EXPECT_NEAR(fit->period.count(), 10'000.15, 0.5);
   EXPECT_EQ(fit->used, kMaxFitCrossings);
   EXPECT_GT(fit->resid_rms.count(), 50.0);
-  EXPECT_GT(fit->width_se.count(), 0.0);
+  EXPECT_GT(fit->period_se.count(), 0.0);
 }
 
 /// Test: crossings with no lattice near the seed give no fit.
@@ -142,7 +142,7 @@ TEST(RefreshFitSeedRange, RoundedModeRecoversFromLabel) {
       Fit(Lattice(1'000'000.0 / 59.972, kMaxFitCrossings, 31), kSeed60Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 1'000'000.0 / 59.972, 0.02);
+  EXPECT_NEAR(fit->period.count(), 1'000'000.0 / 59.972, 0.02);
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
@@ -152,7 +152,7 @@ TEST(RefreshFitSeedRange, NtscRateRecoversFromSixtyHertzSeed) {
       Fit(Lattice(1'000'000.0 / 59.94, kMaxFitCrossings, 31), kSeed60Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 1'000'000.0 / 59.94, 0.02);
+  EXPECT_NEAR(fit->period.count(), 1'000'000.0 / 59.94, 0.02);
   EXPECT_EQ(fit->used, kMaxFitCrossings);
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
@@ -166,7 +166,7 @@ TEST(RefreshFitBadCrossings, OffLatticeCrossingIsSkipped) {
 
   ASSERT_TRUE(fit);
   EXPECT_EQ(fit->used, kMaxFitCrossings - 1);
-  EXPECT_NEAR(fit->width.count(), 10'000.15, 0.01);
+  EXPECT_NEAR(fit->period.count(), 10'000.15, 0.01);
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
@@ -175,10 +175,10 @@ TEST(RefreshFitBadCrossings, WholeBadPassIsLeftOut) {
   // The shape of the run at pass 3: the sync's set and three timed passes
   constexpr size_t kPassSize = 3;
   constexpr size_t kSets = 4;
-  const double width_us = 1'000'000.0 / 59.972;
+  const double period_us = 1'000'000.0 / 59.972;
 
   for (size_t bad_set = 0; bad_set < kSets; ++bad_set) {
-    auto crossings = Lattice(width_us, kPassSize * kSets, 31);
+    auto crossings = Lattice(period_us, kPassSize * kSets, 31);
     for (size_t i = 0; i < kPassSize; ++i) {
       crossings[bad_set * kPassSize + i] -= impl::Microseconds{4'000};
     }
@@ -187,7 +187,7 @@ TEST(RefreshFitBadCrossings, WholeBadPassIsLeftOut) {
 
     ASSERT_TRUE(fit) << "bad set " << bad_set;
     EXPECT_EQ(fit->used, kPassSize * (kSets - 1)) << "bad set " << bad_set;
-    EXPECT_NEAR(fit->width.count(), width_us, 0.02) << "bad set " << bad_set;
+    EXPECT_NEAR(fit->period.count(), period_us, 0.02) << "bad set " << bad_set;
     EXPECT_LT(fit->resid_rms.count(), 1.0) << "bad set " << bad_set;
   }
 }
@@ -207,8 +207,8 @@ TEST(RefreshFitLineEnd, SitsOnTheLatestCrossing) {
 
 /// Test: with the latest pass bad, the line's end stays on the true lattice.
 TEST(RefreshFitLineEnd, StaysOnTheLatticeThroughABadLastPass) {
-  const double width_us = 1'000'000.0 / 59.972;
-  auto crossings = Lattice(width_us, 12, 31);
+  const double period_us = 1'000'000.0 / 59.972;
+  auto crossings = Lattice(period_us, 12, 31);
   const auto last_good = crossings[8];
   for (size_t i = 9; i < 12; ++i) {
     crossings[i] -= impl::Microseconds{4'000};
@@ -246,12 +246,12 @@ TEST(CrossingWindowFill, LongRunStaysAtTheWindow) {
   const auto fit = window.Fit(kSeed60Hz);
   ASSERT_TRUE(fit);
   EXPECT_EQ(fit->used, kMaxFitCrossings);
-  EXPECT_NEAR(fit->width.count(), 1'000'000.0 / 59.94, 0.02);
+  EXPECT_NEAR(fit->period.count(), 1'000'000.0 / 59.94, 0.02);
 }
 
 /// Test: a full window fits only its latest crossings, following a change.
 TEST(CrossingWindowFill, FollowsTheLatestCrossings) {
-  // A stretch at one width, then a full window's worth at another
+  // A stretch at one period, then a full window's worth at another
   CrossingWindow window;
   const auto older = Lattice(10'000.15, 20, 47);
   for (const auto cross_at : older) {
@@ -264,7 +264,7 @@ TEST(CrossingWindowFill, FollowsTheLatestCrossings) {
   const auto fit = window.Fit(kSeed100Hz);
 
   ASSERT_TRUE(fit);
-  EXPECT_NEAR(fit->width.count(), 10'000.60, 0.01);
+  EXPECT_NEAR(fit->period.count(), 10'000.60, 0.01);
 }
 
 /// Test: a first crossing far off skips the rest, giving no fit, not a bad one.

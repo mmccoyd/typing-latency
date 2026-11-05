@@ -28,7 +28,7 @@ class HidTimes:
     Together, they help to show
     a) if the device and host are sending and receiving the USB reports
     with the expected timing and delays, and
-    b) how the queuing times evenly span the width of the monitor
+    b) how the queuing times evenly span the period of the monitor
     refresh interval and if they do so correctly.
     """
 

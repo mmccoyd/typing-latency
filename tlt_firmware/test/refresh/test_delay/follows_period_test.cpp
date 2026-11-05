@@ -1,4 +1,4 @@
-// Tests that RefreshDelay's targets follow the lattice's width
+// Tests that RefreshDelay's targets follow the lattice's period
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -12,8 +12,8 @@
 
 namespace typing_latency_tester {
 
-/// Test: a width the lattice adopts mid run moves the targets with it.
-TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedWidth) {
+/// Test: a period the lattice adopts mid run moves the targets with it.
+TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u);
 
   // 0.1% wide of 10,000 us, so 1,001 us sub intervals and 250.25 us offsets

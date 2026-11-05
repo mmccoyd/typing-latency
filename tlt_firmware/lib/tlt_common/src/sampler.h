@@ -28,13 +28,14 @@ namespace typing_latency_tester {
 class Sampler {
  public:
   /// Save arguments
-  explicit Sampler(Board& board,
-                   impl::MicrosecondsF refresh_interval,  /// Selected refresh
-                   impl::MicrosecondsF start_width,  /// Width to schedule from
-                   const Pattern& pattern)           /// AB pattern to test with
+  explicit Sampler(
+      Board& board,
+      impl::MicrosecondsF refresh_interval,  /// Selected refresh
+      impl::MicrosecondsF start_period,      /// Period to schedule from
+      const Pattern& pattern)                /// AB pattern to test with
       : board_(board),
         refresh_interval_(refresh_interval),
-        start_width_(start_width),
+        start_period_(start_period),
         pattern_(pattern),
         baseline_() {}
 
@@ -47,7 +48,7 @@ class Sampler {
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Re-sync the refresh start each pass from the pass's goal crossings
-  /// - Fit the refresh width from the latest goal crossings each pass,
+  /// - Fit the refresh period from the latest goal crossings each pass,
   ///   and schedule on it once it's good enough
   tl::expected<void, bool> Run(TltPrint& cdc);
 
@@ -59,9 +60,9 @@ class Sampler {
   GetLatencies() const {
     return latencies_;
   }
-  /// The width fitted by the run's end, if still good enough to start from.
-  [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedWidth() const {
-    return fitted_width_;
+  /// The period fitted by the run's end, if still good enough to start from.
+  [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedPeriod() const {
+    return fitted_period_;
   }
   /// The fit of the run's latest crossings, good enough to adopt or not.
   [[nodiscard]] const std::optional<RefreshFit>& GetRefreshFit() const {
@@ -90,15 +91,15 @@ class Sampler {
   Board& board_;
   /// Monitor refresh interval the user selected, which bounds any fit.
   const impl::MicrosecondsF refresh_interval_;
-  /// Width the run schedules its presses against until it adopts a fit.
-  const impl::MicrosecondsF start_width_;
+  /// Period the run schedules its presses against until it adopts a fit.
+  const impl::MicrosecondsF start_period_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
-  /// The run's latest B goal crossings, for the refresh width fit.
+  /// The run's latest B goal crossings, for the refresh period fit.
   CrossingWindow crossings_;
-  /// See `GetFittedWidth`.
-  std::optional<impl::MicrosecondsF> fitted_width_;
+  /// See `GetFittedPeriod`.
+  std::optional<impl::MicrosecondsF> fitted_period_;
   /// See `GetRefreshFit`.
   std::optional<RefreshFit> refresh_fit_;
 };

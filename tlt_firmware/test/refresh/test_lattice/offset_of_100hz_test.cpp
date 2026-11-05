@@ -47,7 +47,7 @@ TEST(LatticeOffsetOf100Hz, HighUptime) {
 }
 
 /// Test: Fourth interval, three intervals later.
-/// Integer math still works with nice 10,000 us interval width.
+/// Integer math still works with nice 10,000 us refresh period.
 TEST_F(Lattice100HzFixture, FourthInterval) {
   // Advance time by three intervals, which is an exact us.
   auto new_time = start_time + Microseconds(30'000);

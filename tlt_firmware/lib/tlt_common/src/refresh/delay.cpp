@@ -19,8 +19,8 @@ impl::Microseconds RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {
 }
 impl::MicrosecondsF RefreshDelay::OffsetTargetMicroF(size_t pass,
                                                      size_t sub) const {
-  // From the lattice's current width, which a fit can replace mid run
-  const auto sub_interval_width = lattice_.Width() / sub_intervals_;
+  // From the lattice's current period, which a fit can replace mid run
+  const auto sub_interval_width = lattice_.Period() / sub_intervals_;
   const auto offset_width = sub_interval_width / passes_;
   return sub * sub_interval_width + pass * offset_width;
 }
@@ -37,7 +37,7 @@ impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   const auto target_offset{OffsetTargetMicroF(pass, sub)};
   const auto delay_f = (target_offset >= near_offset)
                            ? (target_offset - near_offset)
-                           : (target_offset + lattice_.Width()) - near_offset;
+                           : (target_offset + lattice_.Period()) - near_offset;
   const auto delay = std::chrono::round<impl::Microseconds>(delay_f);
 
   // Delay till the planned near future plus the delay til target offset

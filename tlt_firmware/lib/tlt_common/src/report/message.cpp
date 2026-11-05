@@ -183,7 +183,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   // How to grade the fit is in the end schema's field descriptions.
   if (const auto& fit = sampler.GetRefreshFit(); fit) {
     serial_cdc.print(R"(    "observed_refresh_interval_us": )");
-    serial_cdc.print(static_cast<float>(fit->width.count()));
+    serial_cdc.print(static_cast<float>(fit->period.count()));
     serial_cdc.println(",");
 
     serial_cdc.print(R"(    "observed_refresh_resid_us": )");

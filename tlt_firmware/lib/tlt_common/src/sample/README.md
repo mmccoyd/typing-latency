@@ -106,7 +106,7 @@ where `n` is 10 and the last sample, `z`, is 13.
 |---|---|---|
 | `press_schedule_us` | device boot | `S`, when the press was scheduled; `Q` − `S` is the tester's own lag |
 | `hid_press_que_us` | device boot | `Q`, when the press began queuing |
-| `hid_press_que_from_refresh_us` | `R`, modulo the width | where the press sat in the refresh, as the tracker saw it |
+| `hid_press_que_from_refresh_us` | `R`, modulo the period | where the press sat in the refresh, as the tracker saw it |
 | `hid_press_ack_from_press_us` | `Q` | when the host polled the press |
 | `hid_press_ack_frame` | host USB frames | the frame of that poll, on the host's clock |
 | `hid_release_que_from_press_us` | `Q` | when the release began queuing, right after the press ack |
@@ -124,7 +124,7 @@ Why each base:
     and each pass end moves it by the pass's mean crossing residual,
     or onto the fitted line once that fit is good enough.
     It's sent only through `hid_press_que_from_refresh_us`;
-    `Q` minus that offset recovers it, modulo the width.
+    `Q` minus that offset recovers it, modulo the period.
 -   **`S`, the press schedule intended,**
     is a clock read taken just before `Board::Type`, in `Sampler::Run`:
     the time the refresh delay intended to type at.

@@ -96,7 +96,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // This run's crossings start the fit over
   crossings_ = CrossingWindow{};
-  fitted_width_.reset();
+  fitted_period_.reset();
   refresh_fit_.reset();
 
   // Tell host, over serial USB, that we are starting
@@ -129,7 +129,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto log_level = Log.getLevel();
 
   // The monitor's refresh lattice, and the schedule of presses onto it
-  RefreshLattice lattice(start_width_, kMonitorRefreshResync);
+  RefreshLattice lattice(start_period_, kMonitorRefreshResync);
   const RefreshDelay refresh_delay(board_, lattice, kPasses, kSubIntervals);
 
   // Set the lattice's refresh start to when we see the monitor's refresh.
@@ -200,25 +200,25 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Once the fit is good enough, put the lattice on it. Its line replaces
     // that move, so a bad pass doesn't pull the lattice off.
-    if (AdoptFit(lattice, crossings_, start_width_, refresh_interval_) &&
+    if (AdoptFit(lattice, crossings_, start_period_, refresh_interval_) &&
         !first_adopted_pass) {
       first_adopted_pass = pass;
     }
   }  // end of sampling loop
 
-  // Fit the refresh width from the latest crossings, and log what it saw.
+  // Fit the refresh period from the latest crossings, and log what it saw.
   // Timed, as it has all pairs of crossings to compare.
   const auto fit_begin = board_.micros();
-  refresh_fit_ = crossings_.Fit(start_width_);
+  refresh_fit_ = crossings_.Fit(start_period_);
   const auto fit_took = board_.micros() - fit_begin;
-  Log.infoln("Refresh fit: started from width %D us", start_width_.count());
+  Log.infoln("Refresh fit: started from period %D us", start_period_.count());
   if (refresh_fit_) {
     refresh_fit_->LogObserved();
 
-    // Offer a width still good at the run's end, for later runs to start from.
-    // With resync off, the width stays as selected.
+    // Offer a period still good at the run's end, for later runs to start from.
+    // With resync off, the period stays as selected.
     if (kMonitorRefreshResync && refresh_fit_->IsAdoptable(refresh_interval_)) {
-      fitted_width_ = refresh_fit_->width;
+      fitted_period_ = refresh_fit_->period;
     }
   } else {
     Log.infoln("Refresh fit: none, from %u crossings",

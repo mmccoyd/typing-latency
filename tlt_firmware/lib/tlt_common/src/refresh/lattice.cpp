@@ -16,13 +16,13 @@ void RefreshLattice::AdjustStart(impl::MicrosecondsF delta) {
   start_ = (delta.count() < 0) ? start_ - magnitude : start_ + magnitude;
 }
 
-void RefreshLattice::Adopt(impl::MicrosecondsF width,
+void RefreshLattice::Adopt(impl::MicrosecondsF period,
                            impl::Microseconds start) {
   // Tracking off: the lattice stays as selected, whatever the crossings say.
   if (!track_) {
     return;
   }
-  width_ = width;
+  period_ = period;
   start_ = start;
 }
 
@@ -75,19 +75,19 @@ impl::MicrosecondsF RefreshLattice::OffsetOfMicroF(
   // fmod is exact, so a long elapsed span doesn't drift. The declaration
   // widens the whole-microsecond difference to the fractional type.
   const impl::MicrosecondsF elapsed = time - start_;
-  return impl::MicrosecondsF{std::fmod(elapsed.count(), width_.count())};
+  return impl::MicrosecondsF{std::fmod(elapsed.count(), period_.count())};
 }
 impl::Microseconds RefreshLattice::OffsetOf(impl::Microseconds time) const {
-  // A time a hair before a lattice point rounds up to the width; that's 0.
+  // A time a hair before a lattice point rounds up to the period; that's 0.
   const auto rounded =
       std::chrono::round<impl::Microseconds>(OffsetOfMicroF(time));
-  const auto width = std::chrono::round<impl::Microseconds>(width_);
-  return (rounded >= width) ? impl::Microseconds{0} : rounded;
+  const auto period = std::chrono::round<impl::Microseconds>(period_);
+  return (rounded >= period) ? impl::Microseconds{0} : rounded;
 }
 impl::MicrosecondsF RefreshLattice::ResidualOf(impl::Microseconds time) const {
   // Fold the upper half of the interval back as a negative offset.
   const auto offset = OffsetOfMicroF(time);
-  return (offset > width_ / 2) ? offset - width_ : offset;
+  return (offset > period_ / 2) ? offset - period_ : offset;
 }
 
 }  // namespace typing_latency_tester

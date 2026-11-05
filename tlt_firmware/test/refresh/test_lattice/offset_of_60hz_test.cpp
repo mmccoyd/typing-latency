@@ -22,7 +22,7 @@ TEST_F(Lattice60HzFixture, FirstInterval) {
 }
 
 /// Test: Fourth interval, three intervals later.
-/// Should be zero, but 16,666.67 us interval width messes up integer math.
+/// Should be zero, but 16,666.67 us refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, FourthInterval) {
   // Advance time by three intervals, which is an exact us.
   auto new_time = start_time + Microseconds(50'000);
@@ -32,28 +32,28 @@ TEST_F(Lattice60HzFixture, FourthInterval) {
       << "OffsetOf is not zero at the start of the fourth interval";
 }
 
-/// Test: A time on a lattice point can read a hair under the width, as the
-/// stored fractional width is itself a hair large. OffsetOf calls that zero.
-TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderWidth) {
-  // Three widths on, which the stored width places a few femtoseconds short
+/// Test: A time on a lattice point can read a hair under the period, as the
+/// stored fractional period is itself a hair large. OffsetOf calls that zero.
+TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderPeriod) {
+  // Three periods on, which the stored period places a few femtoseconds short
   const auto on_point = start_time + Microseconds(50'000);
   const auto unrounded = lattice.OffsetOfMicroF(on_point);
 
-  // The edge is real: the unrounded offset sits just below the width
+  // The edge is real: the unrounded offset sits just below the period
   EXPECT_LT(unrounded, in_refresh_interval)
-      << "unrounded offset is not below the width";
+      << "unrounded offset is not below the period";
   EXPECT_GT(unrounded, in_refresh_interval - MicrosecondsF{1e-9})
-      << "unrounded offset is not within a hair of the width";
+      << "unrounded offset is not within a hair of the period";
 
   // The rounded offset wraps it to zero; the residual folds it negative
   EXPECT_EQ(lattice.OffsetOf(on_point).count(), 0)
-      << "OffsetOf did not treat a hair under the width as zero";
+      << "OffsetOf did not treat a hair under the period as zero";
   EXPECT_NEAR(lattice.ResidualOf(on_point).count(), 0.0, 1e-9)
       << "ResidualOf is not about zero on the lattice point";
 }
 
 /// Test: Seventh interval, six intervals later.
-/// Should be zero, but 16,666.67 us interval width messes up integer math.
+/// Should be zero, but 16,666.67 us refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, SeventhInterval) {
   // Advance time by six intervals, which is an exact us.
   auto new_time = start_time + Microseconds(100'000);
