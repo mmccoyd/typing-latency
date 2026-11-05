@@ -41,7 +41,7 @@ constexpr double kLatticeTrackGain = 1.0;
 ///
 /// The phase comes from the sensor:
 /// the caller seeds it with `SetStart` from one observed crossing,
-/// then feeds each later crossing to `NoteCrossing` and
+/// then feeds crossings to `NoteCrossing` and
 /// calls `EndPass` to let a pass's crossings move the phase.
 ///
 /// ## A time's offset within the interval

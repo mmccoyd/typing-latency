@@ -41,24 +41,46 @@ HidTimes Sampler::TypeTimed(const KeySeq& keys) {
   return ret_val;
 }
 
-void Sampler::SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal) {
-  // Find when the monitor refresh reaches us, with one sample transition.
-  // Use that as the start of the refresh interval we will span.
-  // Consistency runs around +- 1 ms, which makes this useful.
+void Sampler::SyncRefreshStart(RefreshLattice& lattice,
+                               const RefreshDelay& refresh_delay,
+                               CleanedBright b_goal) {
+  // Measure a pass's worth of untimed transitions,
+  // using the same steps as a normal timed pass,
+  // except for the ab message.
+  // Use their mean crossing as the start of the refresh interval.
+  bool lattice_started = false;
+  HidTimes hid_times;
+  for (auto sub = 0u; sub < kSubIntervals; ++sub) {
+    // Wait until the sub interval's slot, with an arbitrary phase until seeded
+    std::ignore = refresh_delay.DelayUntil(0, sub);
 
-  // Send A to B keys, measure brightness from the press queue as the
-  // timed transitions do, reset with B to A keys
-  const HidTimes hid_times = TypeTimed(pattern_.b_from_a);
-  auto sync_sample = SampleArrayLarge(board_, hid_times.press_us, b_goal,
-                                      baseline_.direction_);
-  board_.Type(pattern_.a_from_b);
+    // Send A to B keys; measure brightness from the press queue
+    hid_times = TypeTimed(pattern_.b_from_a);
+    auto sync_sample = SampleArrayLarge(board_, hid_times.press_us, b_goal,
+                                        baseline_.direction_);
 
-  // Set the refresh start to the cross detected, otherwise to the press
-  lattice.SetStart(hid_times.press_us + ((sync_sample.has_cross_)
-                                             ? sync_sample.cross_us_
-                                             : impl::Milliseconds(0)));
+    // Seed the refresh start with the first crossing and add each to the set
+    if (sync_sample.has_cross_) {
+      const auto cross_at = hid_times.press_us + sync_sample.cross_us_;
+      if (!lattice_started) {
+        lattice.SetStart(cross_at);
+        lattice_started = true;
+      }
+      lattice.NoteCrossing(cross_at);
+    }
 
-  board_.delay(impl::Milliseconds(400));
+    // Reset by sending B to A keys
+    board_.Type(pattern_.a_from_b);
+    board_.delay(impl::Milliseconds(400));
+  }
+
+  // If no crossing, set the refresh start to the last press
+  if (!lattice_started) {
+    lattice.SetStart(hid_times.press_us);
+  }
+
+  // Move the start to where the set says the lattice sits
+  std::ignore = lattice.EndPass();
 }
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
@@ -98,7 +120,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   const RefreshDelay refresh_delay(board_, lattice, kPasses, kSubIntervals);
 
   // Set the lattice's refresh start to when we see the monitor's refresh.
-  SyncRefreshStart(lattice, b_goal);
+  SyncRefreshStart(lattice, refresh_delay, b_goal);
 
   // Type A to B and check brightness, over sub intervals and passes
   auto id = 0u;

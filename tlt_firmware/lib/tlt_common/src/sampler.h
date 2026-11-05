@@ -16,8 +16,9 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/key.h"
-#include "util/hid_times.h"
+#include "refresh/delay.h"
 #include "refresh/lattice.h"
+#include "util/hid_times.h"
 
 namespace typing_latency_tester {
 
@@ -38,7 +39,7 @@ class Sampler {
   /// # Internally
   ///
   /// - Find A and B brightness ranges
-  /// - Sync to the monitor refresh with one untimed transition
+  /// - Sync to the monitor refresh with a pass's worth of untimed transitions
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Re-sync the refresh start each pass from the pass's goal crossings
@@ -57,9 +58,17 @@ class Sampler {
   /// Type keys, saving timestamps for the first key
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
 
-  /// Set the lattice's refresh start from one untimed AB transition's
-  /// B goal crossing, then reset to A and settle.
-  void SyncRefreshStart(RefreshLattice& lattice, CleanedBright b_goal);
+  /// Set the lattice's refresh start from the B goal crossings of a pass's
+  /// worth of untimed AB transitions, each reset to A and settled.
+  ///
+  /// A full pass is used so the measurement is spaced like an extra pass
+  /// just before pass 0.
+  /// That way how pass 0 is spaced, based on the pre pass,
+  /// matches how pass n is spaced, based on pass n - 1.
+  /// It also creates a better start estimate than using just one crossing.
+  void SyncRefreshStart(RefreshLattice& lattice,
+                        const RefreshDelay& refresh_delay,
+                        CleanedBright b_goal);
 
   Board& board_;
   /// Monitor refresh interval the run schedules its presses against.
