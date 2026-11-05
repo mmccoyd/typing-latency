@@ -123,6 +123,58 @@ TEST(AdoptFitDecision, ThinWindowLeavesTheLattice) {
   EXPECT_EQ(lattice.StartTime().count(), 3'000u);
 }
 
+/// Test: the range stays around the selected width, not a carried seed.
+TEST(AdoptFitDecision, JudgesAgainstSelectedNotSeed) {
+  // A monitor past the range of 60 Hz, though near the seed carried in
+  const double width_us = kSeed60Hz.count() * (1.0 + 1'600e-6);
+  const impl::MicrosecondsF seed{kSeed60Hz.count() * (1.0 + 1'500e-6)};
+  RefreshLattice lattice{seed};
+  lattice.SetStart(impl::Microseconds{3'000});
+  CrossingWindow window;
+  for (size_t i = 0; i < kMaxFitCrossings; ++i) {
+    window.Note(impl::Microseconds{static_cast<uint64_t>(
+        std::llround(5'000'000.0 + static_cast<double>(i * 31) * width_us))});
+  }
+
+  EXPECT_FALSE(AdoptFit(lattice, window, seed, kSeed60Hz));
+  EXPECT_DOUBLE_EQ(lattice.Width().count(), seed.count());
+  EXPECT_TRUE(window.Fit(seed));
+}
+
+/// Test: a run starting from a carried width has no lag from its first pass.
+TEST(AdoptFitDecision, CarriedWidthStartsOnTheLattice) {
+  constexpr size_t kPerPass = 3;
+  constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
+
+  const impl::MicrosecondsF carried{kMonitorWidthUs};
+  RefreshLattice lattice{carried};
+  CrossingWindow window;
+  uint64_t press_us = 5'000'000;
+  bool seeded = false;
+  double worst_us = 0.0;
+
+  for (size_t pass = 0; pass < kPassesRun; ++pass) {
+    for (size_t sub = 0; sub < kPerPass; ++sub) {
+      const auto cross_at = NextMonitorCrossing(press_us);
+      if (!seeded) {
+        lattice.SetStart(cross_at);
+        seeded = true;
+      }
+      worst_us =
+          std::max(worst_us, std::fabs(lattice.ResidualOf(cross_at).count()));
+      lattice.NoteCrossing(cross_at);
+      window.Note(cross_at);
+      press_us += kTransitionGapUs;
+    }
+
+    // The same order as a run's pass end: the tracker, then the fit
+    std::ignore = lattice.EndPass();
+    std::ignore = AdoptFit(lattice, window, carried, kSeed60Hz);
+  }
+
+  EXPECT_LT(worst_us, 5.0);
+}
+
 /// Test: over a run, adoption takes crossings from lag onto the lattice.
 TEST(AdoptFitDecision, ClosedLoopRemovesTheLag) {
   constexpr size_t kPerPass = 3;

@@ -9,6 +9,7 @@
 #include <tl/expected.h>
 
 #include <array>
+#include <optional>
 
 #include "baseline.h"
 #include "config.h"
@@ -28,10 +29,12 @@ class Sampler {
  public:
   /// Save arguments
   explicit Sampler(Board& board,
-                   impl::MicrosecondsF refresh_interval,  /// Monitor refresh
-                   const Pattern& pattern)  /// AB pattern to test with
+                   impl::MicrosecondsF refresh_interval,  /// Selected refresh
+                   impl::MicrosecondsF start_width,  /// Width to schedule from
+                   const Pattern& pattern)           /// AB pattern to test with
       : board_(board),
         refresh_interval_(refresh_interval),
+        start_width_(start_width),
         pattern_(pattern),
         baseline_() {}
 
@@ -56,6 +59,10 @@ class Sampler {
   GetLatencies() const {
     return latencies_;
   }
+  /// The width fitted by the run's end, if still good enough to start from.
+  [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedWidth() const {
+    return fitted_width_;
+  }
 
  private:
   /// Type keys, saving timestamps for the first key
@@ -77,13 +84,17 @@ class Sampler {
                         CleanedBright b_goal);
 
   Board& board_;
-  /// Monitor refresh interval the run schedules its presses against.
+  /// Monitor refresh interval the user selected, which bounds any fit.
   const impl::MicrosecondsF refresh_interval_;
+  /// Width the run schedules its presses against until it adopts a fit.
+  const impl::MicrosecondsF start_width_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
   /// The run's latest B goal crossings, for the refresh width fit.
   CrossingWindow crossings_;
+  /// See `GetFittedWidth`.
+  std::optional<impl::MicrosecondsF> fitted_width_;
 };
 
 }  // namespace typing_latency_tester

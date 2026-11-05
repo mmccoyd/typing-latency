@@ -37,8 +37,9 @@ constexpr double kLatticeTrackGain = 1.0;
 /// residual from the nearest lattice point,
 /// and `RefreshDelay` schedules presses onto it.
 ///
-/// The user selects the period's starting value, and a fit of the crossings
-/// can replace it with `Adopt`, which moves the phase with it.
+/// The user selects the period, or a fit from an earlier test starts it,
+/// and a fit of the crossings can replace it with `Adopt`, which moves the
+/// phase with it.
 ///
 /// The phase comes from the sensor:
 /// the caller seeds it with `SetStart` from one observed crossing,

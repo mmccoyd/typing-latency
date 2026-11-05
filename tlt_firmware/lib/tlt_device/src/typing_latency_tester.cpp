@@ -9,6 +9,8 @@
 #include <SerialUART.h>
 #include <sys/types.h>
 
+#include <optional>
+
 #include "adc/raw_capture.h"
 #include "adc/stream.h"
 #include "board/board.h"
@@ -30,6 +32,9 @@ BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
 // User selections
 PatternList pattern_list;
 RefreshHz refresh_hz;
+// State
+/// Refresh width fitted by an earlier test, in RAM until the Hz changes.
+std::optional<impl::MicrosecondsF> carried_refresh_width;
 // Outputs
 WrapArduinoPrint serial_cdc(SerialTinyUSB);
 WrapArduinoPrint debug_uart(Serial1);
@@ -127,8 +132,18 @@ void ButtonMainPressed() {
 
   const Pattern& pattern = pattern_list.Current();
 
-  Sampler sampler = Sampler(board, refresh_hz.Interval(), pattern);
+  // Start from a width an earlier test fitted, else from the selected Hz
+  const auto selected_width = refresh_hz.Interval();
+  Sampler sampler =
+      Sampler(board, selected_width,
+              carried_refresh_width.value_or(selected_width), pattern);
   auto run_result = sampler.Run(serial_cdc);
+
+  // Keep a good fit for the next test; a run without one keeps the last
+  if (const auto fitted_width = sampler.GetFittedWidth(); fitted_width) {
+    carried_refresh_width = fitted_width;
+  }
+
   if (run_result) {
     report::UpdateCommon(sampler);
     report::SendTypedReport(board, sampler);
@@ -151,10 +166,11 @@ void ButtonSecondPressed() {
 }
 
 void ButtonThirdPressed() {
-  // Advance refresh_hz to next; type the new Hz.
+  // Advance refresh_hz to next; forget any fit of the old Hz; type the new Hz.
   Log.traceln("-- Button third: start --");
 
   refresh_hz.Next();
+  carried_refresh_width.reset();
   board.FormatFloatAndType(static_cast<float>(refresh_hz.Current()));
   board.Type(" Hz set, ");  // short, as these accumulate on the line.
 
