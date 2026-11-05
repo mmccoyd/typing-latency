@@ -116,9 +116,9 @@ start the `tlt-graph serial` command on that serial port.
 tlt-graph serial <your port from above>
 ```
 
-### Set the assumed monitor Hz rate
+### Select the monitor Hz rate
 
-The tester assumes a monitor refresh Hz rate, defaulting to 60 Hz.
+The tester needs to know the monitor refresh Hz rate, defaulting to 60 Hz.
 It uses the rate to space out the AB repetitions within a test,
 so the initial queuing times are spread evenly across the
 monitor refresh interval.
@@ -353,7 +353,7 @@ alt: >-
 
 A quiet machine with a 60 Hz screen:
 latencies run from 23 to 40 ms,
-a 17 ms range matching the 60 Hz refresh interval's width,
+a 17 ms range matching the 60 Hz refresh period,
 and the brightness traces fall as one group.
 ```
 

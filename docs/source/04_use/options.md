@@ -11,12 +11,12 @@ appended to the current line.
 The tester doesn't type the return or tab keys as a safety measure to prevent
 it from submitting a form or a command.
 
-## Change assumed monitor refresh rate
+## Change monitor refresh rate
 
 The graphs look tidier if the tester knows the refresh rate
 the screen is using,
 as that helps in evenly spreading the samples out
-across the refresh interval.
+across the refresh period.
 But that's only possible with fixed refresh rates.
 The list that the `Change Hz` button cycles through
 can be edited in `tlt_firmware/lib/tlt_common/src/config.h`,

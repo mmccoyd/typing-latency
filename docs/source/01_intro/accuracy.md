@@ -25,8 +25,7 @@ done so accurately.
 
 The USB queuing and acknowledgment graph with a
 [100 Hz](../06_examples/index.md)
-assumed monitor
-refresh rate gives an indication of how well your board's clock
+monitor refresh rate gives an indication of how well your board's clock
 tracks with the computer's USB clock.
 High-speed USB relies on having a very accurate clock,
 so your computer's USB clock is likely more accurate than needed here.

@@ -56,9 +56,9 @@ The tester microcontroller firmware, when built from our source:
     When you press the second tester button,
     the firmware internally changes the pattern used for the next
     test and types the name of the new pattern.
--   **Switches assumed monitor Hz on user request**:
+-   **Switches selected monitor Hz on user request**:
     When you press the third tester button,
-    the firmware internally changes the Hz used for the next
+    the firmware internally changes the Hz initially used for the next
     test and types the new Hz rate.
 -   **Sends brightness vs. time data as a serial device over USB**:
     Over the USB port, it registers itself as a serial port.

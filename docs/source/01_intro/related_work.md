@@ -200,7 +200,7 @@ from the USB keyboard events out at the microcontroller
 to the photon brightness changing on screen in an editor.
 Their typed output histogram is the format we copied for our work.
 Our work adds options to change the typed test pattern,
-evenly spans the assumed switchable monitor refresh interval,
+evenly spans the switchable monitor refresh period,
 and creates summary graphs.
 
 ## Human factors
