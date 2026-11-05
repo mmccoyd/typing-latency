@@ -6,25 +6,66 @@
 import altair as alt
 import pyarrow as pa
 
+from typing_latency.data import RefreshPeriods
 from typing_latency.trial import Trial
 
 from .theme import BLUES_SCALE
 
 TITLE = 'USB queue and acknowledge of the press of each first key'
 X_AXIS_TITLE = 'Milliseconds'
-y_axis_title_template = 'Within the assumed {}monitor refresh interval'
+y_axis_title_template = 'Within the {}monitor refresh{}'
+OBSERVED_INCONSISTENT = ' (observed is inconsistent)'
+# A few ppm at most, and above the wire's float32 rounding of the period
+SAME_PERIOD_US = 0.01
 
 
-def _create_subtitle(hz: float | None) -> str:
-    """Return subtitle with the selected refresh rate filled in.
+def _fit_hz_text(period_us: float) -> str:
+    """Return a fitted period's rate, as text, in Hz.
 
-    Uses up to 3 decimal places, striping trailing 0's or `.`.
+    Uses 2 decimal places, as tester board clocks differ in the third.
     """
-    if hz is None:
-        return y_axis_title_template.format('')
+    return f'{1_000_000.0 / period_us:.2f} Hz'
 
-    hz_text = f'{hz:.3f}'.rstrip('0').rstrip('.')
-    return y_axis_title_template.format(f'{hz_text} Hz ')
+
+def create_subtitle(periods: RefreshPeriods) -> str:
+    """Return subtitle naming the refresh period the test presses used.
+
+    Adds what this test's fit observed, if that adds something.
+    Before the `end` message, as on a live graph, it names no period,
+    as which one the test ends on isn't known yet.
+    """
+    hz = periods.selected_hz
+    used_us = periods.final_us
+    if hz is None or used_us is None:
+        return y_axis_title_template.format('', '')
+
+    # A used period different from the selected came from a fit
+    used_fit = None
+    if abs(used_us - 1_000_000.0 / hz) >= SAME_PERIOD_US:
+        used_fit = _fit_hz_text(used_us)
+    observed_fit = None
+    if periods.observed_us is not None:
+        observed_fit = _fit_hz_text(periods.observed_us)
+
+    # What the presses used. Selected uses up to 3 decimal places,
+    # striping trailing 0's or `.`
+    if used_fit is None:
+        hz_text = f'{hz:.3f}'.rstrip('0').rstrip('.')
+        used = f'selected {hz_text} Hz '
+    elif observed_fit is None:
+        used = f'earlier fit {used_fit} '
+    else:
+        used = f'fit {used_fit} '
+
+    # What this test observed, omitted when it's the fit already named
+    if observed_fit is None:
+        observed = OBSERVED_INCONSISTENT
+    elif observed_fit == used_fit:
+        observed = ''
+    else:
+        observed = f' (observed {observed_fit})'
+
+    return y_axis_title_template.format(used, observed)
 
 
 def create_hid_chart(trial: Trial) -> alt.Chart:
@@ -36,7 +77,6 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     Points of the same transition series are connected by lines.
     """
     df_hid_times = trial.get_hid_times()  # combine_chunks here did no good
-    selected_hz = trial.get_selected_refresh_hz()
 
     # Wide table columns
     series = df_hid_times['series'].combine_chunks()
@@ -76,7 +116,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     y_axis = alt.Y(
         'value_type_str:N',
         sort=axis_sort_order,
-        title=_create_subtitle(selected_hz),
+        title=create_subtitle(trial.get_refresh_periods()),
         axis=alt.Axis(
             offset=35,
             domain=False,

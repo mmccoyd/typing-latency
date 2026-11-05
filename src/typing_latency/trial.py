@@ -32,7 +32,8 @@ class Trial:
         # Device start data
         self._pattern: str = ''
         self._tester_board: str = ''
-        self._selected_refresh_hz: float | None = None
+        # Monitor refresh rate selected and periods, from start and end
+        self._refresh_periods: data.RefreshPeriods = data.RefreshPeriods()
         # Pretest A and B brightness, empty until the start message
         self._pre_ab: data.PreAB = data.PreAB.from_dict(
             {
@@ -62,10 +63,10 @@ class Trial:
             self._context_dynamic = doc['host_dynamic']
 
     def add_start(self, doc: Mapping[str, Any]) -> None:
-        """Store pattern name and pre a and b brightness."""
+        """Store pattern name, refresh rate, and pre a and b brightness."""
         self._pattern = doc['pattern']
         self._tester_board = doc.get('tester_board', '')
-        self._selected_refresh_hz = doc.get('monitor_rate_selected_hz', None)
+        self._refresh_periods.add_start(doc)
         self._pre_ab = data.PreAB.from_dict(doc)
 
     def add_ab(self, doc: Mapping[str, Any]) -> None:
@@ -105,8 +106,8 @@ class Trial:
         self._hid_times.append(doc)
 
     def add_end(self, doc: Mapping[str, Any]) -> None:
-        """Do nothing, as yet."""
-        del doc
+        """Store the refresh periods the test ended with."""
+        self._refresh_periods.add_end(doc)
 
     def add_post_end(self, doc: Mapping[str, Any]) -> None:
         """Store CPU percent during trial."""
@@ -180,6 +181,6 @@ class Trial:
         """Return CPU percent during trial."""
         return self._cpu_percent_during
 
-    def get_selected_refresh_hz(self) -> float | None:
-        """Return the monitor refresh rate selected, in Hz."""
-        return self._selected_refresh_hz
+    def get_refresh_periods(self) -> data.RefreshPeriods:
+        """Return the monitor refresh rate selected and the periods."""
+        return self._refresh_periods
