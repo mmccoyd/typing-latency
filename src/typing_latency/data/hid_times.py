@@ -18,7 +18,7 @@ class HidTimes:
     The press queue has an absolute time stamp, microseconds from
     device boot.
     The press queue also has a delta from the first press queue,
-    modulo the assumed monitor refresh interval.
+    modulo the monitor refresh period in use for that press.
 
     The press acknowledgment, release queue, and release acknowledgment times
     are kept as delays from their matching press queue time.
@@ -64,7 +64,7 @@ class HidTimes:
         """Return press and ack times from first transitions press in ms."""
         # Data ranges: pa.uint32 is used even within the monitor refresh interval.
         # More than one pass through the monitor refresh interval might be desired.
-        # Currently the only way to do that is to falsely assume a low Hz rate.
+        # Currently the only way to do that is to falsely select a low Hz rate.
         # uint16 over flows below a 30 Hz refresh of 33,333.3 microseconds.
         thousand: float = 1000.0
         series = pa.array(range(len(self.press_us)), type=pa.uint16())

@@ -32,7 +32,7 @@ class Trial:
         # Device start data
         self._pattern: str = ''
         self._tester_board: str = ''
-        self._assumed_refresh_hz: float | None = None
+        self._selected_refresh_hz: float | None = None
         # Pretest A and B brightness, empty until the start message
         self._pre_ab: data.PreAB = data.PreAB.from_dict(
             {
@@ -65,7 +65,7 @@ class Trial:
         """Store pattern name and pre a and b brightness."""
         self._pattern = doc['pattern']
         self._tester_board = doc.get('tester_board', '')
-        self._assumed_refresh_hz = doc.get('monitor_assumed_refresh_hz', None)
+        self._selected_refresh_hz = doc.get('monitor_rate_selected_hz', None)
         self._pre_ab = data.PreAB.from_dict(doc)
 
     def add_ab(self, doc: Mapping[str, Any]) -> None:
@@ -180,6 +180,6 @@ class Trial:
         """Return CPU percent during trial."""
         return self._cpu_percent_during
 
-    def get_assumed_refresh_hz(self) -> float | None:
-        """Return assumed monitor refresh rate in Hz."""
-        return self._assumed_refresh_hz
+    def get_selected_refresh_hz(self) -> float | None:
+        """Return the monitor refresh rate selected, in Hz."""
+        return self._selected_refresh_hz

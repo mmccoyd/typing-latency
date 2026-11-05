@@ -16,7 +16,7 @@ y_axis_title_template = 'Within the assumed {}monitor refresh interval'
 
 
 def _create_subtitle(hz: float | None) -> str:
-    """Return subtitle with assumed refresh rate filled in.
+    """Return subtitle with the selected refresh rate filled in.
 
     Uses up to 3 decimal places, striping trailing 0's or `.`.
     """
@@ -36,7 +36,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     Points of the same transition series are connected by lines.
     """
     df_hid_times = trial.get_hid_times()  # combine_chunks here did no good
-    assumed_hz = trial.get_assumed_refresh_hz()
+    selected_hz = trial.get_selected_refresh_hz()
 
     # Wide table columns
     series = df_hid_times['series'].combine_chunks()
@@ -76,7 +76,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     y_axis = alt.Y(
         'value_type_str:N',
         sort=axis_sort_order,
-        title=_create_subtitle(assumed_hz),
+        title=_create_subtitle(selected_hz),
         axis=alt.Axis(
             offset=35,
             domain=False,
