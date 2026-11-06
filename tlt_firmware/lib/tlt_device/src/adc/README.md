@@ -15,4 +15,4 @@ Both use the pico-sdk ADC and DMA directly, not Arduino's `analogRead`.
 -   `raw_capture.{h|cpp}`: a dev tool behind `kAdcRawCapture` in
     `config.h`, copying bursts of raw reads out of the ring and
     sending them to the host as `adc_raw` documents; the stream's test
-    harness, run by its own button.
+    harness, run by the dev button.

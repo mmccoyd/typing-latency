@@ -39,9 +39,9 @@ void ButtonSecondPressed();
 /// Select next monitor refresh Hz, type it, and clear the earlier fit.
 void ButtonThirdPressed();
 
-/// Dev tool, built by `kAdcRawCapture`: capture raw ADC bursts of the
-/// current pattern and send them to the host.
-void ButtonAdcCapturePressed();
+/// Dev slot: when `kAdcRawCapture` builds the ADC raw capture, send raw
+/// bursts of the current pattern to the host; with no tool built, only log.
+void ButtonDevPressed();
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_TYPING_LATENCY_TESTER_H_

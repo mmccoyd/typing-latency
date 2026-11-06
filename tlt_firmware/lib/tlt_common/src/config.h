@@ -212,20 +212,24 @@ static_assert(all_elements_one_or_greater,
 /// after each pass of `AB` transitions
 constexpr bool kMonitorRefreshResync = true;
 
+// ============================
+// === Development tools    ===
+// ============================
+
 /// ADC raw capture, a development tool:
 /// Whether to build the capture of raw DMA-fed ADC reads to the CDC
-/// port, run by its own button below.
+/// port, run by the dev button below.
 /// The main button still runs a latency test, so one build does both.
 /// Off for releases; the bursts don't fit the host utility's protocol.
-constexpr bool kAdcRawCapture = true;
-/// The capture's button, A3 on the Tiny boards.
-/// Set it per board above if the tool is built for another.
-constexpr Pin kButtonAdcCapturePin = 29;
-static_assert(!kAdcRawCapture || (kButtonAdcCapturePin != kSensorPin &&
-                                  kButtonAdcCapturePin != kButtonMainPin &&
-                                  kButtonAdcCapturePin != kButtonSecondPin &&
-                                  kButtonAdcCapturePin != kButtonThirdPin),
-              "kButtonAdcCapturePin must be a pin the board doesn't use.");
+constexpr bool kAdcRawCapture = false;
+/// The dev button, A3 on the Tiny boards: runs whichever dev tool is
+/// built, and only logs the press when none is.
+/// Set it per board above if a tool is built for another.
+constexpr Pin kButtonDevPin = 29;
+static_assert(kButtonDevPin != kSensorPin && kButtonDevPin != kButtonMainPin &&
+                  kButtonDevPin != kButtonSecondPin &&
+                  kButtonDevPin != kButtonThirdPin,
+              "kButtonDevPin must be a pin the board doesn't use.");
 
 // ============================
 // === Low level parameters ===

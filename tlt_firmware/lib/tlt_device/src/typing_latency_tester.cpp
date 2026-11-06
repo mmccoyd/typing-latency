@@ -180,13 +180,15 @@ void ButtonThirdPressed() {
   Log.traceln("-- Button third: end --");
 }
 
-void ButtonAdcCapturePressed() {
-  // Dev tool: raw ADC bursts of the current pattern, sent to the host.
-  // Its button isn't attached when the tool isn't built.
+void ButtonDevPressed() {
+  // Dev slot: run whichever dev tool is built, else just say so
   if constexpr (kAdcRawCapture) {
-    Log.traceln("-- Button ADC capture: start --");
+    // Raw ADC bursts of the current pattern, sent to the host
+    Log.traceln("-- Button dev: ADC capture start --");
     adc::raw_capture::Run(board, serial_cdc, pattern_list.Current());
-    Log.traceln("-- Button ADC capture: end --");
+    Log.traceln("-- Button dev: ADC capture end --");
+  } else {
+    Log.infoln("Button dev: no dev tool built");
   }
 }
 
