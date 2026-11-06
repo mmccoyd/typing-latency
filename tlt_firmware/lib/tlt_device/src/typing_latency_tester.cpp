@@ -19,7 +19,7 @@
 #include "data_types.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
-#include "refresh/hz.h"
+#include "refresh/user_hz_selection.h"
 #include "report/boot_metrics.h"
 #include "report/final.h"
 #include "report/message.h"
@@ -32,7 +32,7 @@ BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
 
 // User selections
 PatternList pattern_list;
-RefreshHz refresh_hz;
+UserHzSelection hz_selection;
 
 // State
 /// Refresh period fitted by an earlier test, saved until the Hz changes.
@@ -136,7 +136,7 @@ void ButtonMainPressed() {
   const Pattern& pattern = pattern_list.Current();
 
   // Start from a period an earlier test fitted, else from the selected Hz
-  const auto selected_period = refresh_hz.Interval();
+  const auto selected_period = hz_selection.Period();
   Sampler sampler =
       Sampler(board, selected_period,
               earlier_fit_period.value_or(selected_period), pattern);
@@ -172,9 +172,9 @@ void ButtonThirdPressed() {
   // Advance refresh_hz to next; forget any fit of the old Hz; type the new Hz.
   Log.traceln("-- Button third: start --");
 
-  refresh_hz.Next();
+  hz_selection.Next();
   earlier_fit_period.reset();
-  board.FormatFloatAndType(static_cast<float>(refresh_hz.Current()));
+  board.FormatFloatAndType(static_cast<float>(hz_selection.Current()));
   board.Type(" Hz set, ");  // short, as these accumulate on the line.
 
   Log.traceln("-- Button third: end --");

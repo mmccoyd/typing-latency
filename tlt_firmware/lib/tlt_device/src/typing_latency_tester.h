@@ -9,7 +9,7 @@
 //
 // -   A BoardArduino to delay, type, and observe brightness
 // -   A PatternList for the current pattern, which ButtonSecond advances
-// -   A RefreshHz for the selected rate, which ButtonThird advances
+// -   A UserHzSelection for the selected rate, which ButtonThird advances
 // -   A refresh period from an earlier test's fit at the selected Hz.
 //     ButtonThird clears it, as a fit belongs to one Hz.
 //

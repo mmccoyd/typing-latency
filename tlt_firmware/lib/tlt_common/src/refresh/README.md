@@ -11,6 +11,6 @@ and when within one to press the next key.
     each pass, and delays until each target.
 -   `fit.{h|cpp}`: `FitRefresh`, the refresh width from a line fit of a run's
     `B` goal crossings.
--   `hz.h`: `RefreshHz`, the assumed refresh rate, selected from
-    `kMonitorHzOptions` in `config.h`, and the one place it becomes an
-    interval.
+-   `user_hz_selection.h`: `UserHzSelection`, the refresh rate the user selected
+    from `kMonitorHzOptions` in `config.h`, and the one place it becomes a
+    period

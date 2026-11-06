@@ -1,21 +1,21 @@
-// Manage monitor refresh rate selection.
+// User selected monitor refresh Hz.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_HZ_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_HZ_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_USER_HZ_SELECTION_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_USER_HZ_SELECTION_H_
 
 #include "config.h"
 #include "data_types.h"
 
 namespace typing_latency_tester {
 
-/// User selection of monitor refresh Hz
+/// User selected monitor refresh Hz
 ///
 /// Selection is from among those in kMonitorHzOptions in `config.h`.
 /// Which has at least one element, and whose elements are positive numeric.
-class RefreshHz {
+class UserHzSelection {
  public:
   /// Select the next refresh Hz, wrapping back to the first.
   void Next() { hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size(); }
@@ -23,11 +23,11 @@ class RefreshHz {
   /// Return the current refresh Hz, for display.
   [[nodiscard]] double Current() const { return kMonitorHzOptions[hz_index_]; }
 
-  /// Return the current refresh interval in microseconds.
+  /// Return the current refresh period in microseconds.
   ///
-  /// The one place the user's Hz choice becomes the interval the
+  /// The one place the user's Hz choice becomes the period the
   /// timing code works in.
-  [[nodiscard]] impl::MicrosecondsF Interval() const {
+  [[nodiscard]] impl::MicrosecondsF Period() const {
     return impl::MicrosecondsF{1'000'000.0 / Current()};
   }
 
@@ -38,4 +38,4 @@ class RefreshHz {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_HZ_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_USER_HZ_SELECTION_H_
