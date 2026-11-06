@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "refresh/fit.h"
+#include "refresh/crossing_window.h"
 
 #include <gtest/gtest.h>
 

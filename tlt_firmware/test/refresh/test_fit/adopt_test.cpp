@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "data_types.h"
+#include "refresh/crossing_window.h"
 #include "refresh/fit.h"
 #include "refresh/lattice.h"
 

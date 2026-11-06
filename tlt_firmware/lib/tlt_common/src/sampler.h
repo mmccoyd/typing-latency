@@ -17,6 +17,7 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/key.h"
+#include "refresh/crossing_window.h"
 #include "refresh/delay.h"
 #include "refresh/fit.h"
 #include "refresh/lattice.h"
