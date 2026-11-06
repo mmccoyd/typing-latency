@@ -23,6 +23,8 @@ constexpr size_t kMinFitCrossings = 6;
 /// Comparing all pairs grows with the square of this, so it stays fixed for
 /// any length of test. The tracker re-anchors each pass, so a period error only
 /// adds up over about 1.5 s, and this many pin the period well past that need.
+/// Sized for three sub intervals per pass, the sync's set and 10 timed passes,
+/// at about half a second a transition for the 17 s.
 constexpr size_t kMaxFitCrossings = 33;
 
 /// Farthest a crossing can sit from the line and still count as on it.
@@ -66,8 +68,8 @@ constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 ///
 /// No fit when `count` is under `kMinFitCrossings` or over `kMaxFitCrossings`,
 /// when the seed is unusable, when every crossing is on one frame,
-/// or when under `kMinFitCrossings`, or no majority of `count`, stay on the
-/// line.
+/// or when the crossings left on the line are fewer than
+/// `kMinFitCrossings` or not a majority of `count`.
 /// The first crossing roots the count, so a first crossing far enough off
 /// skips the rest and leaves no fit.
 [[nodiscard]] std::optional<RefreshFit> FitCrossings(
