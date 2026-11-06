@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <tuple>
+#include <vector>
 
 #include "data_types.h"
 #include "refresh/crossing_window.h"
@@ -29,7 +30,7 @@ const double kMonitorPeriodUs = 1'000'000.0 / 59.972;
 /// A fit good enough to adopt, for tests to spoil one field of.
 RefreshFit AdoptableFit() {
   RefreshFit fit;
-  fit.period = impl::MicrosecondsF{1'000'000.0 / 59.972};
+  fit.period = impl::MicrosecondsF{kMonitorPeriodUs};
   fit.period_se = impl::MicrosecondsF{0.05};
   fit.used = kMinAdoptCrossings;
   return fit;
@@ -49,6 +50,48 @@ bool FitAndAdopt(RefreshLattice& lattice, const CrossingWindow& window,
   const auto fit = window.Fit(seed);
   return fit && fit->IsAdoptable(selected) &&
          lattice.Adopt(fit->period, fit->line_end);
+}
+
+/// What one pass of a simulated run saw.
+struct PassResult {
+  /// Largest crossing residual from the lattice during the pass.
+  double worst_us;
+  /// Whether the pass's end adopted a fit.
+  bool adopted;
+};
+
+/// Run the sync's set and ten timed passes at 60 Hz selected on the monitor.
+std::vector<PassResult> RunPasses(RefreshLattice& lattice,
+                                  impl::MicrosecondsF seed) {
+  constexpr size_t kPerPass = 3;
+  constexpr size_t kPassesRun = 11;
+
+  CrossingWindow window;
+  uint64_t press_us = 5'000'000;
+  bool seeded = false;
+  std::vector<PassResult> passes;
+
+  for (size_t pass = 0; pass < kPassesRun; ++pass) {
+    double worst_us = 0.0;
+    for (size_t sub = 0; sub < kPerPass; ++sub) {
+      const auto cross_at = NextMonitorCrossing(press_us);
+      if (!seeded) {
+        lattice.SetStart(cross_at);
+        seeded = true;
+      }
+      worst_us =
+          std::max(worst_us, std::fabs(lattice.ResidualOf(cross_at).count()));
+      lattice.NoteCrossing(cross_at);
+      window.Note(cross_at);
+      press_us += kTransitionGapUs;
+    }
+
+    // The same order as a run's pass end: the tracker, then the fit
+    std::ignore = lattice.EndPass();
+    const bool adopted = FitAndAdopt(lattice, window, seed, kSeed60Hz);
+    passes.push_back({worst_us, adopted});
+  }
+  return passes;
 }
 
 }  // namespace
@@ -121,7 +164,7 @@ TEST(LatticeAdopt, TrackingOffKeepsTheLattice) {
 }
 
 /// Test: the range stays around the selected period, not a carried seed.
-TEST(RunAdoption,JudgesAgainstSelectedNotSeed) {
+TEST(RunAdoption, JudgesAgainstSelectedNotSeed) {
   // A monitor past the range of 60 Hz, though near the seed carried in
   const double period_us = kSeed60Hz.count() * (1.0 + 1'600e-6);
   const impl::MicrosecondsF seed{kSeed60Hz.count() * (1.0 + 1'500e-6)};
@@ -139,87 +182,33 @@ TEST(RunAdoption,JudgesAgainstSelectedNotSeed) {
 }
 
 /// Test: a run starting from a carried period has no lag from its first pass.
-TEST(RunAdoption,CarriedPeriodStartsOnTheLattice) {
-  constexpr size_t kPerPass = 3;
-  constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
-
+TEST(RunAdoption, CarriedPeriodStartsOnTheLattice) {
   const impl::MicrosecondsF carried{kMonitorPeriodUs};
   RefreshLattice lattice{carried};
-  CrossingWindow window;
-  uint64_t press_us = 5'000'000;
-  bool seeded = false;
-  double worst_us = 0.0;
 
-  for (size_t pass = 0; pass < kPassesRun; ++pass) {
-    for (size_t sub = 0; sub < kPerPass; ++sub) {
-      const auto cross_at = NextMonitorCrossing(press_us);
-      if (!seeded) {
-        lattice.SetStart(cross_at);
-        seeded = true;
-      }
-      worst_us =
-          std::max(worst_us, std::fabs(lattice.ResidualOf(cross_at).count()));
-      lattice.NoteCrossing(cross_at);
-      window.Note(cross_at);
-      press_us += kTransitionGapUs;
-    }
-
-    // The same order as a run's pass end: the tracker, then the fit
-    std::ignore = lattice.EndPass();
-    std::ignore = FitAndAdopt(lattice, window, carried, kSeed60Hz);
+  for (const auto& pass : RunPasses(lattice, carried)) {
+    EXPECT_LT(pass.worst_us, 5.0);
   }
-
-  EXPECT_LT(worst_us, 5.0);
 }
 
 /// Test: over a run, adoption takes crossings from lag onto the lattice.
-TEST(RunAdoption,ClosedLoopRemovesTheLag) {
-  constexpr size_t kPerPass = 3;
-  constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
+TEST(RunAdoption, ClosedLoopRemovesTheLag) {
   constexpr double kTrackerLagUs = 700.0;
 
   RefreshLattice lattice{kSeed60Hz};
-  CrossingWindow window;
-  uint64_t press_us = 5'000'000;
-  bool seeded = false;
-  size_t first_adopted_pass = kPassesRun;
-  double last_pass_worst_us = 0.0;
-  double before_adopting_worst_us = 0.0;
-
-  for (size_t pass = 0; pass < kPassesRun; ++pass) {
-    double worst_us = 0.0;
-    for (size_t sub = 0; sub < kPerPass; ++sub) {
-      const auto cross_at = NextMonitorCrossing(press_us);
-      if (!seeded) {
-        lattice.SetStart(cross_at);
-        seeded = true;
-      }
-      worst_us =
-          std::max(worst_us, std::fabs(lattice.ResidualOf(cross_at).count()));
-      lattice.NoteCrossing(cross_at);
-      window.Note(cross_at);
-      press_us += kTransitionGapUs;
-    }
-    if (first_adopted_pass == kPassesRun) {
-      before_adopting_worst_us = worst_us;
-    }
-    last_pass_worst_us = worst_us;
-
-    // The same order as a run's pass end: the tracker, then the fit
-    std::ignore = lattice.EndPass();
-    if (FitAndAdopt(lattice, window, kSeed60Hz, kSeed60Hz) &&
-        first_adopted_pass == kPassesRun) {
-      first_adopted_pass = pass;
-    }
-  }
+  const auto passes = RunPasses(lattice, kSeed60Hz);
+  const auto first_adopted =
+      std::find_if(passes.begin(), passes.end(),
+                   [](const PassResult& pass) { return pass.adopted; });
 
   // Twelve crossings is the end of the fourth, the sync's set plus three
-  EXPECT_EQ(first_adopted_pass, 3u);
+  ASSERT_NE(first_adopted, passes.end());
+  EXPECT_EQ(first_adopted - passes.begin(), 3);
   EXPECT_NEAR(lattice.Period().count(), kMonitorPeriodUs, 0.02);
   // The seed's period lags by about 480 ppm over each anchor's age...
-  EXPECT_GT(before_adopting_worst_us, kTrackerLagUs);
+  EXPECT_GT(first_adopted->worst_us, kTrackerLagUs);
   // ...and the fitted one leaves only rounding
-  EXPECT_LT(last_pass_worst_us, 5.0);
+  EXPECT_LT(passes.back().worst_us, 5.0);
 }
 
 }  // namespace typing_latency_tester
