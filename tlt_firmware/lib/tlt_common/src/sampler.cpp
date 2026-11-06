@@ -103,7 +103,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   SendPreStartMsg(board_, cdc);
 
   // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, refresh_interval_, start_period_, pattern_);
+  baseline_ = Baseline(board_, cdc, selected_period_, start_period_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {
@@ -204,7 +204,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Once the fit is good enough, put the lattice on it. Its line replaces
     // that move, so a bad pass doesn't pull the lattice off.
-    if (AdoptFit(lattice, crossings_, start_period_, refresh_interval_) &&
+    if (AdoptFit(lattice, crossings_, start_period_, selected_period_) &&
         !first_adopted_pass) {
       first_adopted_pass = pass;
     }
@@ -221,7 +221,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
     // Offer a period still good at the run's end, for later runs to start from.
     // With resync off, the period stays as selected.
-    if (kMonitorRefreshResync && refresh_fit_->IsAdoptable(refresh_interval_)) {
+    if (kMonitorRefreshResync && refresh_fit_->IsAdoptable(selected_period_)) {
       fitted_period_ = refresh_fit_->period;
     }
   } else {

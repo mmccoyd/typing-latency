@@ -2,48 +2,45 @@
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
+//
+// Its functions define board setup and the actions of four buttons.
+//
+// State shared by its functions, reset on board reset:
+//
+// -   A BoardArduino to delay, type, and observe brightness
+// -   A PatternList for the current pattern, which ButtonSecond advances
+// -   A RefreshHz for the selected rate, which ButtonThird advances
+// -   A refresh period from an earlier test's fit at the selected Hz.
+//     ButtonThird clears it, as a fit belongs to one Hz.
+//
+// Output goes through two WrapArduinoPrint:
+//
+// -   USB CDC, for the result data to the host
+// -   UART, for low level debug logging
 
 #ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_TYPING_LATENCY_TESTER_H_
 #define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_TYPING_LATENCY_TESTER_H_
 
-// Links board, pattern list, Hz, buttons, configuration, and outputs.
-//
-// Use: At global scope in the Arduino sketch .ino.
-//
-// # Internals
-//
-// Namespace holds
-//
-// -   board: BoardArduino to delay, type, and observe brightness
-// -   pattern_list: PatternList for the current pattern
-// -   refresh_hz: RefreshHz for the currently selected Hz rate
-// -   carried_refresh_period: refresh period fitted by an earlier test
-//
-// ButtonMain creates and disposes of
-//
-// -   Sampler: to type, sample the latency, and report
-//
-// Output through instances of WrapArduinoPrint
-//
-// -   serial_cdc: USB to send the result data to the host
-// -   debug_uart: as a low level debug channel
-//
 namespace typing_latency_tester {
 
-// Setup board, start USB serial, report metrics, set status LED.
+/// Set up board, start USB serial, report metrics, and set status LED.
 void Setup();
 
-// Sample latency with pattern and hz. Type report and send data to host.
+/// Sample latency, type the report, and send data to the host.
+///
+/// Uses the current pattern, the selected Hz, and the earlier fit period.
+/// It replaces that period with the run's own fit if the run's is good enough.
+/// Creates and disposes of a `Sampler` per test.
 void ButtonMainPressed();
 
-// Select next pattern. Type its name.
+/// Select next pattern. Type its name.
 void ButtonSecondPressed();
 
-// Select next monitor refresh frequency. Type it.
+/// Select next monitor refresh Hz, type it, and clear the earlier fit.
 void ButtonThirdPressed();
 
-// Dev tool, built by `kAdcRawCapture`: capture raw ADC bursts of the
-// current pattern and send them to the host.
+/// Dev tool, built by `kAdcRawCapture`: capture raw ADC bursts of the
+/// current pattern and send them to the host.
 void ButtonAdcCapturePressed();
 
 }  // namespace typing_latency_tester

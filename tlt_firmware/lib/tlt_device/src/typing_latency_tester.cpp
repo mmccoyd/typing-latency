@@ -19,22 +19,25 @@
 #include "data_types.h"
 #include "pal/rgb_led.h"
 #include "pattern/pattern_list.h"
+#include "refresh/hz.h"
 #include "report/boot_metrics.h"
 #include "report/final.h"
 #include "report/message.h"
 #include "sampler.h"
-#include "refresh/hz.h"
 
 namespace typing_latency_tester {
 
 namespace {
 BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
+
 // User selections
 PatternList pattern_list;
 RefreshHz refresh_hz;
+
 // State
-/// Refresh period fitted by an earlier test, in RAM until the Hz changes.
-std::optional<impl::MicrosecondsF> carried_refresh_period;
+/// Refresh period fitted by an earlier test, saved until the Hz changes.
+std::optional<impl::MicrosecondsF> earlier_fit_period;
+
 // Outputs
 WrapArduinoPrint serial_cdc(SerialTinyUSB);
 WrapArduinoPrint debug_uart(Serial1);
@@ -136,12 +139,12 @@ void ButtonMainPressed() {
   const auto selected_period = refresh_hz.Interval();
   Sampler sampler =
       Sampler(board, selected_period,
-              carried_refresh_period.value_or(selected_period), pattern);
+              earlier_fit_period.value_or(selected_period), pattern);
   auto run_result = sampler.Run(serial_cdc);
 
   // Keep a good fit for the next test; a run without one keeps the last
   if (const auto fitted_period = sampler.GetFittedPeriod(); fitted_period) {
-    carried_refresh_period = fitted_period;
+    earlier_fit_period = fitted_period;
   }
 
   if (run_result) {
@@ -170,7 +173,7 @@ void ButtonThirdPressed() {
   Log.traceln("-- Button third: start --");
 
   refresh_hz.Next();
-  carried_refresh_period.reset();
+  earlier_fit_period.reset();
   board.FormatFloatAndType(static_cast<float>(refresh_hz.Current()));
   board.Type(" Hz set, ");  // short, as these accumulate on the line.
 

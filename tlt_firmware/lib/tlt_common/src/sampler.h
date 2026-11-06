@@ -27,14 +27,14 @@ namespace typing_latency_tester {
 // Measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
-  /// Save arguments
+  /// Construct by saving arguments
   explicit Sampler(
       Board& board,
-      impl::MicrosecondsF refresh_interval,  /// Selected refresh
-      impl::MicrosecondsF start_period,      /// Period to schedule from
-      const Pattern& pattern)                /// AB pattern to test with
+      impl::MicrosecondsF selected_period,  /// Selected refresh period
+      impl::MicrosecondsF start_period,     /// Period to schedule from
+      const Pattern& pattern)               /// AB pattern to test with
       : board_(board),
-        refresh_interval_(refresh_interval),
+        selected_period_(selected_period),
         start_period_(start_period),
         pattern_(pattern),
         baseline_() {}
@@ -93,8 +93,8 @@ class Sampler {
                         CleanedBright b_goal);
 
   Board& board_;
-  /// Monitor refresh interval the user selected, which bounds any fit.
-  const impl::MicrosecondsF refresh_interval_;
+  /// Monitor refresh period the user selected, which bounds any fit.
+  const impl::MicrosecondsF selected_period_;
   /// Period the run schedules its presses against until it adopts a fit.
   const impl::MicrosecondsF start_period_;
   const Pattern& pattern_;
