@@ -138,12 +138,11 @@ class CrossingWindow {
   size_t count_{0};
 };
 
-/// Put the lattice on a fit of the window, if the fit is good enough.
+/// Put the lattice on the fit, if the fit is good enough.
 ///
-/// Fits from `seed_period`, and judges the fit against `selected_period`.
-/// Returns whether the lattice took the fit.
-bool AdoptFit(RefreshLattice& lattice, const CrossingWindow& window,
-              impl::MicrosecondsF seed_period,
+/// Judges the fit against `selected_period`. Returns whether the lattice took
+/// it, which it won't with tracking off.
+bool AdoptFit(RefreshLattice& lattice, const RefreshFit& fit,
               impl::MicrosecondsF selected_period);
 
 }  // namespace typing_latency_tester

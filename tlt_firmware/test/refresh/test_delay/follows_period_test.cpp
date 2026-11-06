@@ -17,7 +17,8 @@ TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u);
 
   // 0.1% wide of 10,000 us, so 1,001 us sub intervals and 250.25 us offsets
-  lattice.Adopt(impl::MicrosecondsF{10'010.0}, impl::Microseconds{3'000});
+  ASSERT_TRUE(
+      lattice.Adopt(impl::MicrosecondsF{10'010.0}, impl::Microseconds{3'000}));
 
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'001u);
   EXPECT_EQ(delay.OffsetTarget(2, 3).count(), 3'504u);
@@ -25,7 +26,7 @@ TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
 
 /// Test: the delay lands on the adopted lattice, from its new start.
 TEST_F(Delay100HzFixture, DelayLandsOnTheAdoptedLattice) {
-  lattice.Adopt(impl::MicrosecondsF{10'010.0}, board.micros());
+  ASSERT_TRUE(lattice.Adopt(impl::MicrosecondsF{10'010.0}, board.micros()));
 
   std::ignore = delay.DelayUntil(0, 1);
 

@@ -42,6 +42,13 @@ impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
       static_cast<uint64_t>(std::llround(frames * kMonitorPeriodUs))};
 }
 
+/// Fit the window and offer the fit to the lattice, as a run's pass end does.
+bool FitAndAdopt(RefreshLattice& lattice, const CrossingWindow& window,
+                 impl::MicrosecondsF seed, impl::MicrosecondsF selected) {
+  const auto fit = window.Fit(seed);
+  return fit && AdoptFit(lattice, *fit, selected);
+}
+
 }  // namespace
 
 /// Test: a fit with enough crossings, low noise, and in range is adoptable.
@@ -90,7 +97,8 @@ TEST(LatticeAdopt, ReplacesPeriodAndStart) {
   RefreshLattice lattice{kSeed60Hz};
   lattice.SetStart(impl::Microseconds{3'000});
 
-  lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
+  ASSERT_TRUE(lattice.Adopt(impl::MicrosecondsF{16'674.0},
+                            impl::Microseconds{9'000'000}));
 
   EXPECT_DOUBLE_EQ(lattice.Period().count(), 16'674.0);
   EXPECT_EQ(lattice.StartTime().count(), 9'000'000u);
@@ -103,22 +111,22 @@ TEST(LatticeAdopt, TrackingOffKeepsTheLattice) {
   RefreshLattice lattice{kSeed60Hz, false};
   lattice.SetStart(impl::Microseconds{3'000});
 
-  lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
+  EXPECT_FALSE(lattice.Adopt(impl::MicrosecondsF{16'674.0},
+                             impl::Microseconds{9'000'000}));
 
   EXPECT_DOUBLE_EQ(lattice.Period().count(), kSeed60Hz.count());
   EXPECT_EQ(lattice.StartTime().count(), 3'000u);
 }
 
-/// Test: too little in the window leaves the lattice alone.
-TEST(AdoptFitDecision, ThinWindowLeavesTheLattice) {
-  RefreshLattice lattice{kSeed60Hz};
+/// Test: with tracking off, a good fit isn't reported as adopted.
+TEST(AdoptFitDecision, TrackingOffReportsNotAdopted) {
+  RefreshLattice lattice{kSeed60Hz, false};
   lattice.SetStart(impl::Microseconds{3'000});
-  CrossingWindow window;
-  for (size_t i = 0; i < kMinAdoptCrossings - 1; ++i) {
-    window.Note(NextMonitorCrossing(5'000'000 + i * kTransitionGapUs));
-  }
+  const RefreshFit fit = AdoptableFit();
+  ASSERT_TRUE(fit.IsAdoptable(kSeed60Hz));
 
-  EXPECT_FALSE(AdoptFit(lattice, window, kSeed60Hz, kSeed60Hz));
+  EXPECT_FALSE(AdoptFit(lattice, fit, kSeed60Hz));
+
   EXPECT_DOUBLE_EQ(lattice.Period().count(), kSeed60Hz.count());
   EXPECT_EQ(lattice.StartTime().count(), 3'000u);
 }
@@ -136,7 +144,7 @@ TEST(AdoptFitDecision, JudgesAgainstSelectedNotSeed) {
         std::llround(5'000'000.0 + static_cast<double>(i * 31) * period_us))});
   }
 
-  EXPECT_FALSE(AdoptFit(lattice, window, seed, kSeed60Hz));
+  EXPECT_FALSE(FitAndAdopt(lattice, window, seed, kSeed60Hz));
   EXPECT_DOUBLE_EQ(lattice.Period().count(), seed.count());
   EXPECT_TRUE(window.Fit(seed));
 }
@@ -169,7 +177,7 @@ TEST(AdoptFitDecision, CarriedPeriodStartsOnTheLattice) {
 
     // The same order as a run's pass end: the tracker, then the fit
     std::ignore = lattice.EndPass();
-    std::ignore = AdoptFit(lattice, window, carried, kSeed60Hz);
+    std::ignore = FitAndAdopt(lattice, window, carried, kSeed60Hz);
   }
 
   EXPECT_LT(worst_us, 5.0);
@@ -210,7 +218,7 @@ TEST(AdoptFitDecision, ClosedLoopRemovesTheLag) {
 
     // The same order as a run's pass end: the tracker, then the fit
     std::ignore = lattice.EndPass();
-    if (AdoptFit(lattice, window, kSeed60Hz, kSeed60Hz) &&
+    if (FitAndAdopt(lattice, window, kSeed60Hz, kSeed60Hz) &&
         first_adopted_pass == kPassesRun) {
       first_adopted_pass = pass;
     }

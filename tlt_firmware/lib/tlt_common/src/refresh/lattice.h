@@ -110,7 +110,10 @@ class RefreshLattice {
   /// The two move together: offsets count whole periods from the start, so a
   /// new period against an old start would shift the phase by the difference
   /// in period times the frames between them.
-  void Adopt(impl::MicrosecondsF period, impl::Microseconds start);
+  ///
+  /// Returns whether it did; with tracking off the lattice stays as given.
+  [[nodiscard]] bool Adopt(impl::MicrosecondsF period,
+                           impl::Microseconds start);
 
   // Track
 

@@ -217,15 +217,10 @@ bool RefreshFit::IsAdoptable(impl::MicrosecondsF selected_period) const {
          from_selected_ppm <= kMaxAdoptFromSelectedPpm;
 }
 
-bool AdoptFit(RefreshLattice& lattice, const CrossingWindow& window,
-              impl::MicrosecondsF seed_period,
+bool AdoptFit(RefreshLattice& lattice, const RefreshFit& fit,
               impl::MicrosecondsF selected_period) {
-  const auto fit = window.Fit(seed_period);
-  if (!fit || !fit->IsAdoptable(selected_period)) {
-    return false;
-  }
-  lattice.Adopt(fit->period, fit->line_end);
-  return true;
+  return fit.IsAdoptable(selected_period) &&
+         lattice.Adopt(fit.period, fit.line_end);
 }
 
 void CrossingWindow::Note(impl::Microseconds cross_at) {

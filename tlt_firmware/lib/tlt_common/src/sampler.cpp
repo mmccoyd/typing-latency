@@ -137,6 +137,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // The pass whose end first put the lattice on the fit, for the log
   std::optional<size_t> first_adopted_pass;
+  // Whether the latest pass end's fit was adopted
+  bool adopted = false;
+  // How long the latest fit took, as it compares all pairs of crossings
+  impl::Microseconds fit_took{0};
 
   // Type A to B and check brightness, over sub intervals and passes
   auto id = 0u;
@@ -202,28 +206,29 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       Log.traceln("Refresh start moved by %D us", update->count());
     }
 
-    // Once the fit is good enough, put the lattice on it. Its line replaces
-    // that move, so a bad pass doesn't pull the lattice off.
-    if (AdoptFit(lattice, crossings_, start_period_, selected_period_) &&
-        !first_adopted_pass) {
+    // Fit the refresh period from the latest crossings, and once the fit is
+    // good enough, put the lattice on it. Its line replaces that move, so a
+    // bad pass doesn't pull the lattice off.
+    const auto fit_begin = board_.micros();
+    refresh_fit_ = crossings_.Fit(start_period_);
+    fit_took = board_.micros() - fit_begin;
+    adopted =
+        refresh_fit_ && AdoptFit(lattice, *refresh_fit_, selected_period_);
+    if (adopted && !first_adopted_pass) {
       first_adopted_pass = pass;
     }
   }  // end of sampling loop
 
-  // Fit the refresh period from the latest crossings, and log what it saw.
-  // Timed, as it has all pairs of crossings to compare.
-  const auto fit_begin = board_.micros();
-  refresh_fit_ = crossings_.Fit(start_period_);
-  const auto fit_took = board_.micros() - fit_begin;
+  // Offer the period the lattice ended on, for later runs to start from.
+  // Adopted at the last pass end means still good, and tracking on.
+  if (adopted) {
+    fitted_period_ = refresh_fit_->period;
+  }
+
+  // Log what the run's last fit saw
   Log.infoln("Refresh fit: started from period %D us", start_period_.count());
   if (refresh_fit_) {
     refresh_fit_->LogObserved();
-
-    // Offer a period still good at the run's end, for later runs to start from.
-    // With resync off, the period stays as selected.
-    if (kMonitorRefreshResync && refresh_fit_->IsAdoptable(selected_period_)) {
-      fitted_period_ = refresh_fit_->period;
-    }
   } else {
     Log.infoln("Refresh fit: none, from %u crossings",
                static_cast<unsigned>(crossings_.Count()));

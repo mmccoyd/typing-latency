@@ -16,14 +16,15 @@ void RefreshLattice::AdjustStart(impl::MicrosecondsF delta) {
   start_ = (delta.count() < 0) ? start_ - magnitude : start_ + magnitude;
 }
 
-void RefreshLattice::Adopt(impl::MicrosecondsF period,
+bool RefreshLattice::Adopt(impl::MicrosecondsF period,
                            impl::Microseconds start) {
   // Tracking off: the lattice stays as selected, whatever the crossings say.
   if (!track_) {
-    return;
+    return false;
   }
   period_ = period;
   start_ = start;
+  return true;
 }
 
 void RefreshLattice::NoteCrossing(impl::Microseconds cross_at) {
