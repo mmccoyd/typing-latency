@@ -47,7 +47,8 @@ impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
 bool FitAndAdopt(RefreshLattice& lattice, const CrossingWindow& window,
                  impl::MicrosecondsF seed, impl::MicrosecondsF selected) {
   const auto fit = window.Fit(seed);
-  return fit && AdoptFit(lattice, *fit, selected);
+  return fit && fit->IsAdoptable(selected) &&
+         lattice.Adopt(fit->period, fit->line_end);
 }
 
 }  // namespace
@@ -119,21 +120,8 @@ TEST(LatticeAdopt, TrackingOffKeepsTheLattice) {
   EXPECT_EQ(lattice.StartTime().count(), 3'000u);
 }
 
-/// Test: with tracking off, a good fit isn't reported as adopted.
-TEST(AdoptFitDecision, TrackingOffReportsNotAdopted) {
-  RefreshLattice lattice{kSeed60Hz, false};
-  lattice.SetStart(impl::Microseconds{3'000});
-  const RefreshFit fit = AdoptableFit();
-  ASSERT_TRUE(fit.IsAdoptable(kSeed60Hz));
-
-  EXPECT_FALSE(AdoptFit(lattice, fit, kSeed60Hz));
-
-  EXPECT_DOUBLE_EQ(lattice.Period().count(), kSeed60Hz.count());
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
-}
-
 /// Test: the range stays around the selected period, not a carried seed.
-TEST(AdoptFitDecision, JudgesAgainstSelectedNotSeed) {
+TEST(RunAdoption,JudgesAgainstSelectedNotSeed) {
   // A monitor past the range of 60 Hz, though near the seed carried in
   const double period_us = kSeed60Hz.count() * (1.0 + 1'600e-6);
   const impl::MicrosecondsF seed{kSeed60Hz.count() * (1.0 + 1'500e-6)};
@@ -151,7 +139,7 @@ TEST(AdoptFitDecision, JudgesAgainstSelectedNotSeed) {
 }
 
 /// Test: a run starting from a carried period has no lag from its first pass.
-TEST(AdoptFitDecision, CarriedPeriodStartsOnTheLattice) {
+TEST(RunAdoption,CarriedPeriodStartsOnTheLattice) {
   constexpr size_t kPerPass = 3;
   constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
 
@@ -185,7 +173,7 @@ TEST(AdoptFitDecision, CarriedPeriodStartsOnTheLattice) {
 }
 
 /// Test: over a run, adoption takes crossings from lag onto the lattice.
-TEST(AdoptFitDecision, ClosedLoopRemovesTheLag) {
+TEST(RunAdoption,ClosedLoopRemovesTheLag) {
   constexpr size_t kPerPass = 3;
   constexpr size_t kPassesRun = 11;  // the sync's set and ten timed
   constexpr double kTrackerLagUs = 700.0;

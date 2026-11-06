@@ -13,8 +13,6 @@
 
 namespace typing_latency_tester {
 
-class RefreshLattice;
-
 /// Fewest crossings to adopt a fit from: the sync's set and three timed passes.
 ///
 /// A standard error from fewer can read low by chance.
@@ -54,13 +52,6 @@ struct RefreshFit {
   /// Log the fitted period, its rate, and how well the crossings support it.
   void LogObserved() const;
 };
-
-/// Put the lattice on the fit, if the fit is good enough.
-///
-/// Judges the fit against `selected_period`. Returns whether the lattice took
-/// it, which it won't with tracking off.
-bool AdoptFit(RefreshLattice& lattice, const RefreshFit& fit,
-              impl::MicrosecondsF selected_period);
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_FIT_H_

@@ -212,8 +212,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
     const auto fit_begin = board_.micros();
     refresh_fit_ = crossings_.Fit(start_period_);
     fit_took = board_.micros() - fit_begin;
-    adopted =
-        refresh_fit_ && AdoptFit(lattice, *refresh_fit_, selected_period_);
+    adopted = refresh_fit_ && refresh_fit_->IsAdoptable(selected_period_) &&
+              lattice.Adopt(refresh_fit_->period, refresh_fit_->line_end);
     if (adopted && !first_adopted_pass) {
       first_adopted_pass = pass;
     }

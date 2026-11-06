@@ -10,13 +10,11 @@
 #include <cmath>
 #include <tuple>
 
-#include "refresh/lattice.h"
-
 namespace typing_latency_tester {
 
 namespace {
 
-/// Render to a fixed number of places, as ArduinoLog's %D only does two.
+/// Format to a fixed number of places, as ArduinoLog's %D only does two.
 std::array<char, 24> Fixed(double value, int places) {
   std::array<char, 24> buf{0};
   // The only failure is a short buffer, leaving it empty, which sane values
@@ -37,7 +35,7 @@ bool RefreshFit::IsAdoptable(impl::MicrosecondsF selected_period) const {
 }
 
 void RefreshFit::LogObserved() const {
-  // Enough places to show a few ppm, which the rate's Hz alone wouldn't
+  // Use enough places to show a few ppm, which the rate's Hz alone wouldn't
   const auto period_text = Fixed(period.count(), 3);
   const auto hz_text = Fixed(1'000'000.0 / period.count(), 3);
   const auto se_text = Fixed(period_se.count() / period.count() * 1e6, 1);
@@ -47,12 +45,6 @@ void RefreshFit::LogObserved() const {
              rms_text.data());
   Log.infoln("Refresh fit: %u crossings over %u frames",
              static_cast<unsigned>(used), static_cast<unsigned>(frames));
-}
-
-bool AdoptFit(RefreshLattice& lattice, const RefreshFit& fit,
-              impl::MicrosecondsF selected_period) {
-  return fit.IsAdoptable(selected_period) &&
-         lattice.Adopt(fit.period, fit.line_end);
 }
 
 }  // namespace typing_latency_tester
