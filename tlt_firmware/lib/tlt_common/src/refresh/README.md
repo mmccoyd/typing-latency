@@ -10,7 +10,7 @@ and when within one to press the next key.
     evenly across the refresh interval, in sub intervals shifted a little
     each pass, and delays until each target.
 -   `crossing_window.{h|cpp}`: `CrossingWindow`, a run's latest `B` goal
-    crossings, and `FitRefresh`, the refresh period from a line fit of them.
+    crossings, and `FitCrossings`, the refresh period from a line fit of them.
 -   `fit.{h|cpp}`: `RefreshFit`, the result of that fit,
     and whether it's good enough to adopt.
 -   `user_hz_selection.h`: `UserHzSelection`, the refresh rate the user selected

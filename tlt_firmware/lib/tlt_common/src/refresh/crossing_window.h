@@ -70,7 +70,7 @@ constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 /// line.
 /// The first crossing roots the count, so a first crossing far enough off
 /// skips the rest and leaves no fit.
-[[nodiscard]] std::optional<RefreshFit> FitRefresh(
+[[nodiscard]] std::optional<RefreshFit> FitCrossings(
     const impl::Microseconds* crossings, size_t count,
     impl::MicrosecondsF seed_period);
 
@@ -86,10 +86,10 @@ class CrossingWindow {
   /// Crossings held.
   [[nodiscard]] size_t Count() const { return count_; }
 
-  /// Fit the crossings held; see `FitRefresh`.
+  /// Fit the crossings held; see `FitCrossings`.
   [[nodiscard]] std::optional<RefreshFit> Fit(
       impl::MicrosecondsF seed_period) const {
-    return FitRefresh(crossings_.data(), count_, seed_period);
+    return FitCrossings(crossings_.data(), count_, seed_period);
   }
 
  private:

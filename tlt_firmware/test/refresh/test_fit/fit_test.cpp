@@ -1,4 +1,4 @@
-// Tests of FitRefresh, the monitor refresh period fit
+// Tests of FitCrossings, the monitor refresh period fit
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -42,7 +42,7 @@ std::vector<impl::Microseconds> Lattice(double period_us, size_t count,
 /// Fit with the seed for the lattice's selection.
 std::optional<RefreshFit> Fit(const std::vector<impl::Microseconds>& crossings,
                               impl::MicrosecondsF seed) {
-  return FitRefresh(crossings.data(), crossings.size(), seed);
+  return FitCrossings(crossings.data(), crossings.size(), seed);
 }
 
 }  // namespace
@@ -133,7 +133,7 @@ TEST(RefreshFitGuards, BadInputGivesNoFit) {
   const auto crossings = Lattice(10'000.15, kMaxFitCrossings, 47);
 
   EXPECT_FALSE(Fit(crossings, impl::MicrosecondsF{0.0}));
-  EXPECT_FALSE(FitRefresh(nullptr, crossings.size(), kSeed100Hz));
+  EXPECT_FALSE(FitCrossings(nullptr, crossings.size(), kSeed100Hz));
 }
 
 /// Test: a monitor's real rate near its 60 Hz label recovers from that seed.

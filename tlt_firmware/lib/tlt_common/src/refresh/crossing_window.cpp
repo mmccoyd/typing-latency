@@ -106,9 +106,9 @@ std::optional<FitLine> MedianLine(
 
 }  // namespace
 
-std::optional<RefreshFit> FitRefresh(const impl::Microseconds* crossings,
-                                     size_t count,
-                                     impl::MicrosecondsF seed_period) {
+std::optional<RefreshFit> FitCrossings(const impl::Microseconds* crossings,
+                                       size_t count,
+                                       impl::MicrosecondsF seed_period) {
   // Return early if bad input
   if (crossings == nullptr || count < kMinFitCrossings ||
       count > kMaxFitCrossings || seed_period.count() <= 0.0) {
