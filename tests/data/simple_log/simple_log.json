@@ -309,6 +309,7 @@
     "bin_counts"                : [   0,   1,  11,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
     "histogram": " _9                           ",
     "monitor_period_final_us": 10001.176,
+    "monitor_period_final_source": "fit",
     "observed_refresh_period_us": 10001.219,
     "observed_refresh_resid_us": 23.251415,
     "observed_refresh_frames": 636,

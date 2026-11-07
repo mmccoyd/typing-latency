@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/end.schema.json",
     "title": "end — test completion summary, emitted once per run.",
-    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, two human-readable strings (min_median_max, histogram) for direct display, the refresh period the run ends scheduling against, and the optional observed_refresh_* group with the period this run's crossings fit. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
+    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, two human-readable strings (min_median_max, histogram) for direct display, the refresh period the run ends scheduling against and where it came from, and the optional observed_refresh_* group with the period this run's crossings fit. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -13,7 +13,8 @@
                 "min_median_max",
                 "bin_counts",
                 "histogram",
-                "monitor_period_final_us"
+                "monitor_period_final_us",
+                "monitor_period_final_source"
             ],
             "properties": {
                 "type": { "const": "end" },
@@ -45,7 +46,13 @@
                 "monitor_period_final_us": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "description": "Refresh period the run's last presses were scheduled against, in microseconds on the device clock. Equals monitor_period_start_us in 'start' when the run adopted no fit before them. Compare observed_refresh_period_us, which reports the run's final fit whether or not it was good enough to adopt."
+                    "description": "Refresh period the run's last presses were scheduled against, in microseconds on the device clock. Equals monitor_period_start_us in 'start' when the run adopted no fit before them; monitor_period_final_source says which. Compare observed_refresh_period_us, which reports the run's final fit whether or not it was good enough to adopt."
+                },
+
+                "monitor_period_final_source": {
+                    "type": "string",
+                    "enum": ["selected", "earlier_fit", "fit"],
+                    "description": "Where monitor_period_final_us came from. 'selected' is the selected rate's period and 'earlier_fit' an earlier test's fit, both carried in as monitor_period_start_us by a run that adopted no fit. 'fit' is this run's own fit: once a pass adopts one, the run stays on its fit, kept where the last adopting pass put it if a later pass's fit wasn't good enough. Sent so a reader needn't infer the source by comparing periods, which can coincide."
                 },
 
                 "observed_refresh_period_us": {
