@@ -141,7 +141,8 @@ void ButtonMainPressed() {
   auto run_result = sampler.Run(serial_cdc);
 
   // Keep a good fit for the next test; a run without one keeps the last
-  if (const auto fitted_period = sampler.GetFittedPeriod(); fitted_period) {
+  if (const auto fitted_period = sampler.GetRefreshModel().FittedPeriod();
+      fitted_period) {
     earlier_fit_period = fitted_period;
   }
 

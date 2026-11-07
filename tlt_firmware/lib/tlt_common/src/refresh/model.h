@@ -1,0 +1,139 @@
+// A monitor refresh model, learned from a run's `B` goal crossings.
+//
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_MODEL_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_MODEL_H_
+
+#include <cstddef>
+#include <optional>
+#include <tuple>
+
+#include "data_types.h"
+#include "refresh/crossing_window.h"
+#include "refresh/fit.h"
+#include "refresh/lattice.h"
+
+namespace typing_latency_tester {
+
+/// Where the period a run schedules its presses against came from.
+///
+/// A run starts on the selected rate's period or an earlier test's fit, and
+/// the first pass that adopts a fit moves it to this run's fit for good.
+enum class PeriodSource {
+  kSelected,
+  kEarlierFit,
+  kFit,
+};
+
+/// The monitor's refresh as a run sees it, fed the run's `B` goal crossings.
+///
+/// Holds
+/// - the `RefreshLattice` the run's presses are scheduled on,
+/// - the `CrossingWindow` of the run's latest crossings,
+/// - the `RefreshFit` of them.
+///
+/// Provides methods for the run's lifecycle, in the order `Sampler::Run`
+/// calls them:
+///
+/// - `SeedStart`, once, at the sync pass's first crossing
+/// - `NoteCrossing`, at each crossing of the sync and timed passes
+/// - `EndSync`, after the sync pass, moving the phase onto its crossings
+/// - `EndPass`, after each timed pass, re-syncing the phase, refitting the
+///   period, and putting the lattice on the fit once it's good enough
+/// - `LogFit`, after the last pass
+///
+/// The accessors then serve the `end` report and the next run's start.
+///
+/// It has no clock: the caller supplies the crossing times, and times the
+/// pass end itself for the log.
+class RefreshModel {
+ public:
+  /// Construct on an earlier test's fitted period when there is one, else on
+  /// the selected period.
+  RefreshModel(impl::MicrosecondsF selected_period,
+               std::optional<impl::MicrosecondsF> earlier_fit_period);
+
+  // Adding to the model
+
+  /// Seed the lattice's phase from the sync pass.
+  ///
+  /// Seeds from the first crossing or from its last press when none crossed.
+  void SeedStart(impl::Microseconds start) { lattice_.SetStart(start); }
+
+  /// Add a `B` goal crossing to the pass's set and the fit's window.
+  void NoteCrossing(impl::Microseconds cross_at) {
+    lattice_.NoteCrossing(cross_at);
+    crossings_.Note(cross_at);
+  }
+
+  /// End sync pass: move the phase to where its set says the lattice sits.
+  void EndSync() { std::ignore = lattice_.EndPass(); }
+
+  /// End timed pass: re-sync phase, refit period, put lattice on fit if good.
+  ///
+  /// The fit compares all pairs of crossings, the run's largest compute cost,
+  /// so the caller times this call.
+  void EndPass(size_t pass);
+
+  /// Log what the run's last fit saw, and how long the last pass end took.
+  void LogFit(impl::Microseconds pass_end_took) const;
+
+  // Accessors
+
+  /// The lattice presses are scheduled on, for `RefreshDelay` and offsets.
+  [[nodiscard]] const RefreshLattice& Lattice() const { return lattice_; }
+
+  /// Monitor refresh period the user selected, which bounds any fit.
+  [[nodiscard]] impl::MicrosecondsF SelectedPeriod() const {
+    return selected_period_;
+  }
+
+  /// Period the run schedules its presses against until it adopts a fit.
+  [[nodiscard]] impl::MicrosecondsF StartPeriod() const {
+    return start_period_;
+  }
+
+  /// The period fitted by the latest pass end, if good enough to start a
+  /// later run from.
+  [[nodiscard]] std::optional<impl::MicrosecondsF> FittedPeriod() const {
+    return fitted_period_;
+  }
+
+  /// The period the latest pass's presses were scheduled against.
+  [[nodiscard]] impl::MicrosecondsF FinalPeriod() const {
+    return final_period_;
+  }
+
+  /// Where that final period came from.
+  ///
+  /// Once any pass adopted, the lattice stays on this run's fit: a later pass
+  /// whose fit wasn't adoptable leaves it where the last adoption put it.
+  [[nodiscard]] PeriodSource FinalPeriodSource() const {
+    return first_adopted_pass_ ? PeriodSource::kFit : start_source_;
+  }
+
+  /// The fit of the run's latest crossings, good enough to adopt or not.
+  [[nodiscard]] const std::optional<RefreshFit>& Fit() const { return fit_; }
+
+ private:
+  // Run inputs
+  const impl::MicrosecondsF selected_period_;
+  const impl::MicrosecondsF start_period_;
+  const PeriodSource start_source_;
+
+  // Working state, fed by the passes
+  RefreshLattice lattice_;
+  CrossingWindow crossings_;
+  // Latest pass end's fit, adopted or not
+  std::optional<RefreshFit> fit_;
+  std::optional<size_t> first_adopted_pass_;
+
+  // Results, for the end report and the next run
+  impl::MicrosecondsF final_period_{0.0};
+  std::optional<impl::MicrosecondsF> fitted_period_;
+};
+
+}  // namespace typing_latency_tester
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_MODEL_H_

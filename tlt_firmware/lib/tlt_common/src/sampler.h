@@ -17,23 +17,11 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/key.h"
-#include "refresh/crossing_window.h"
 #include "refresh/delay.h"
-#include "refresh/fit.h"
-#include "refresh/lattice.h"
+#include "refresh/model.h"
 #include "util/hid_times.h"
 
 namespace typing_latency_tester {
-
-/// Where the period a run schedules its presses against came from.
-///
-/// A run starts on the selected rate's period or an earlier test's fit, and
-/// the first pass that adopts a fit moves it to this run's fit for good.
-enum class PeriodSource {
-  kSelected,
-  kEarlierFit,
-  kFit,
-};
 
 // Measures latency (once or many) of AB and BA transitions.
 class Sampler {
@@ -48,10 +36,7 @@ class Sampler {
       std::optional<impl::MicrosecondsF> earlier_fit_period,
       const Pattern& pattern)  /// AB pattern to test with
       : board_(board),
-        selected_period_(selected_period),
-        start_period_(earlier_fit_period.value_or(selected_period)),
-        start_source_(earlier_fit_period ? PeriodSource::kEarlierFit
-                                         : PeriodSource::kSelected),
+        refresh_(selected_period, earlier_fit_period),
         pattern_(pattern),
         baseline_() {}
 
@@ -76,31 +61,14 @@ class Sampler {
   GetLatencies() const {
     return latencies_;
   }
-  /// The period fitted by the run's end, if still good enough to start from.
-  [[nodiscard]] std::optional<impl::MicrosecondsF> GetFittedPeriod() const {
-    return fitted_period_;
-  }
-  /// The period the run's last presses were scheduled against.
-  [[nodiscard]] impl::MicrosecondsF GetFinalPeriod() const {
-    return final_period_;
-  }
-  /// Where that final period came from.
-  [[nodiscard]] PeriodSource GetFinalPeriodSource() const {
-    return final_source_;
-  }
-  /// The fit of the run's latest crossings, good enough to adopt or not.
-  [[nodiscard]] const std::optional<RefreshFit>& GetRefreshFit() const {
-    return refresh_fit_;
-  }
+  /// The monitor refresh as the run saw it: its periods, source, and fit.
+  [[nodiscard]] const RefreshModel& GetRefreshModel() const { return refresh_; }
 
  private:
   /// Type keys, saving timestamps for the first key
   [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
 
-  /// Add a B goal crossing to the lattice's pass set and the fit's window.
-  void NoteCrossing(RefreshLattice& lattice, impl::Microseconds cross_at);
-
-  /// Set the lattice's refresh start from the B goal crossings of a pass's
+  /// Seed the refresh model's start from the B goal crossings of a pass's
   /// worth of untimed AB transitions, each reset to A and settled.
   ///
   /// A full pass is used so the measurement is spaced like an extra pass
@@ -108,30 +76,15 @@ class Sampler {
   /// That way how pass 0 is spaced, based on the pre pass,
   /// matches how pass n is spaced, based on pass n - 1.
   /// It also creates a better start estimate than using just one crossing.
-  void SyncRefreshStart(RefreshLattice& lattice,
-                        const RefreshDelay& refresh_delay,
+  void SyncRefreshStart(const RefreshDelay& refresh_delay,
                         CleanedBright b_goal);
 
   Board& board_;
-  /// Monitor refresh period the user selected, which bounds any fit.
-  const impl::MicrosecondsF selected_period_;
-  /// Period the run schedules its presses against until it adopts a fit.
-  const impl::MicrosecondsF start_period_;
-  /// Where `start_period_` came from.
-  const PeriodSource start_source_;
+  /// The monitor's refresh lattice, crossings, and period fit.
+  RefreshModel refresh_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
-  /// The run's latest B goal crossings, for the refresh period fit.
-  CrossingWindow crossings_;
-  /// See `GetFittedPeriod`.
-  std::optional<impl::MicrosecondsF> fitted_period_;
-  /// See `GetFinalPeriod`.
-  impl::MicrosecondsF final_period_{0.0};
-  /// See `GetFinalPeriodSource`.
-  PeriodSource final_source_{PeriodSource::kSelected};
-  /// See `GetRefreshFit`.
-  std::optional<RefreshFit> refresh_fit_;
 };
 
 }  // namespace typing_latency_tester

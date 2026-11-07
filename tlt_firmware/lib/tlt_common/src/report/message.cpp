@@ -198,17 +198,18 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   // The period the run's last presses were scheduled against, and whether
   // it's the selected rate's, an earlier test's fit, or this run's fit
   serial_cdc.print(R"(    "monitor_period_final_us": )");
-  serial_cdc.print(static_cast<float>(sampler.GetFinalPeriod().count()));
+  const RefreshModel& refresh = sampler.GetRefreshModel();
+  serial_cdc.print(static_cast<float>(refresh.FinalPeriod().count()));
   serial_cdc.println(",");
   serial_cdc.print(R"(    "monitor_period_final_source": ")");
-  serial_cdc.print(PeriodSourceName(sampler.GetFinalPeriodSource()));
+  serial_cdc.print(PeriodSourceName(refresh.FinalPeriodSource()));
   serial_cdc.println(R"(",)");
 
   // Observed monitor refresh period, fit from the run's latest crossings.
   // Optional on the wire as a group: a run without a fit omits all four
   // rather than sending a placeholder period.
   // How to grade the fit is in the end schema's field descriptions.
-  if (const auto& fit = sampler.GetRefreshFit(); fit) {
+  if (const auto& fit = refresh.Fit(); fit) {
     serial_cdc.print(R"(    "observed_refresh_period_us": )");
     serial_cdc.print(static_cast<float>(fit->period.count()));
     serial_cdc.println(",");

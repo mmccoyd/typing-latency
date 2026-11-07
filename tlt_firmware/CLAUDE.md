@@ -27,7 +27,7 @@ lib/
 | `pattern/` | Key sequence patterns used for typing during tests |
 | `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.cpp/h` |
 | `system/` | Error handling (`error_out`) and free memory utilities |
-| `refresh/` | Monitor refresh: the `RefreshLattice` start tracker, `RefreshDelay` scheduling, `UserHzSelection` selection |
+| `refresh/` | Monitor refresh: `RefreshModel` entry point over the `RefreshLattice`, crossing window, and fit; `RefreshDelay` scheduling; `UserHzSelection` selection |
 | `sample/` | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `Direction` and `MinMax` |
 | `util/`   | `hid_times`, the key press and ack times |
 
