@@ -72,20 +72,19 @@ void SendPreStartMsg(Board& board, TltPrint& cdc) {
 void SendStartMsg(Board& board, TltPrint& cdc,
                   impl::MicrosecondsF selected_period,
                   impl::MicrosecondsF start_period, const Pattern& pattern,
-                  const SampleArraySmall& base_a,
-                  const SampleArraySmall& base_b, const Baseline& baseline) {
+                  const Baseline& baseline) {
   SendHeader(cdc, "start");
 
   cdc.print(R"(    "pattern": ")");
   cdc.print(pattern.name);
   cdc.println(R"(",)");
 
-  base_a.PrintBright(cdc, "bright_a_base_mean");
+  baseline.base_a_.PrintBright(cdc, "bright_a_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintA(cdc);
 
-  base_b.PrintBright(cdc, "bright_b_base_mean");
+  baseline.base_b_.PrintBright(cdc, "bright_b_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintB(cdc);

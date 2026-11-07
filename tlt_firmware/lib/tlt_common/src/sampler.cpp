@@ -89,9 +89,11 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Tell host, over serial USB, that we are starting
   SendPreStartMsg(board_, cdc);
 
-  // Create baseline brightness ranges for A and B parts of pattern.
-  baseline_ = Baseline(board_, cdc, refresh_.SelectedPeriod(),
-                       refresh_.StartPeriod(), pattern_);
+  // Measure and report pattern's baseline A and B brightness ranges
+  baseline_ = Baseline(board_, pattern_);
+  SendStartMsg(board_, cdc, refresh_.SelectedPeriod(), refresh_.StartPeriod(),
+               pattern_, baseline_);
+  baseline_.RestoreToStart(board_, pattern_);
 
   // If not enough brightness separation, tell user, return failure.
   if (baseline_.separation_ < kSeparationNeeded) {

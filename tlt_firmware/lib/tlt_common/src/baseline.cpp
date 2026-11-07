@@ -6,7 +6,6 @@
 #include <ArduinoLog.h>
 
 #include "pal/board.h"
-#include "report/message.h"
 #include "sample/util.h"
 
 namespace typing_latency_tester {
@@ -18,11 +17,8 @@ constexpr auto kSamplesToTake{30};
 }  // namespace
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(Board& board, TltPrint& cdc,
-                   impl::MicrosecondsF selected_period,
-                   impl::MicrosecondsF start_period, const Pattern& pat)
-    : valid(true) {
-  // Type pattern, wait a bit, sample light, clear pattern
+Baseline::Baseline(Board& board, const Pattern& pat) : valid(true) {
+  // Type pattern, wait a bit, sample light
   Log.traceln("-- Baseline(board, pattern): start --");
 
   // Prep: Clear window needed
@@ -36,31 +32,28 @@ Baseline::Baseline(Board& board, TltPrint& cdc,
   board.Type(pat.b_from_a);
   board.Type(pat.a_from_b);
   board.delay(kDelayToSee);
-  auto base_a = SampleArraySmall(board, kSamplesToTake);
-  min_max_a = base_a.ToMinMax();
+  base_a_ = SampleArraySmall(board, kSamplesToTake);
+  min_max_a = base_a_.ToMinMax();
 
-  // B
+  // B, left on screen for the caller to restore
   board.Type(pat.b_from_a);
   board.delay(kDelayToSee);
-  auto base_b = SampleArraySmall(board, kSamplesToTake);
-  min_max_b = base_b.ToMinMax();
+  base_b_ = SampleArraySmall(board, kSamplesToTake);
+  min_max_b = base_b_.ToMinMax();
 
-  // Derive relations before reporting so the start message can carry the
-  // B goal the sampler will use.
+  // Derive the relations the start message and the sampler read
   ComputeRelations();
 
-  // Send base A B brightness, ranges, and B goal to host
-  SendStartMsg(board, cdc, selected_period, start_period, pat, base_a, base_b,
-               *this);
+  Log.traceln("-- Baseline(board, pattern): end --");
+}
 
+void Baseline::RestoreToStart(Board& board, const Pattern& pat) const {
   // A - so we can exit
   board.Type(pat.a_from_b);
 
   // Final cleanup: Return to Sensor
   board.Type(pat.sensor_from_a);
   board.delay(kDelayToSee);  // Not really needed here, but good cleanup
-
-  Log.traceln("-- Baseline(board, pattern): end --");
 }
 
 void Baseline::ComputeRelations() {

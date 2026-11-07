@@ -9,6 +9,7 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "pattern/pattern.h"
+#include "sample/sample_array.h"
 #include "sample/util.h"
 
 namespace typing_latency_tester {
@@ -21,17 +22,18 @@ namespace typing_latency_tester {
 /// in, and the goal compares with sub-samples and ms means directly.
 /// The wire and the user get whole codes.
 ///
-/// Main entry point is
-/// Baseline(board, data_cdc, selected_period, start_period, pattern).
+/// Main entry point is Baseline(board, pattern), then RestoreToStart once
+/// the caller has reported the measurement.
 struct Baseline {
  public:
   /// Zeros and flagged not valid
   explicit Baseline() = default;
 
-  /// Measure A and B baseline brightness and start test by logging to host
-  explicit Baseline(Board& board, TltPrint& output,
-                    impl::MicrosecondsF selected_period,
-                    impl::MicrosecondsF start_period, const Pattern& pattern);
+  /// Measure A and B baseline brightness, leaving the screen showing B.
+  ///
+  /// The screen is left as sampled so the caller can use the
+  /// `Baseline::RestoreToStart` settle to drain the Run's CDC send as well.
+  explicit Baseline(Board& board, const Pattern& pattern);
 
   /// From values
   explicit Baseline(MinMax min_max_a, MinMax min_max_b)
@@ -49,6 +51,10 @@ struct Baseline {
   /// but this is what the device measured latency against.
   [[nodiscard]] CleanedBright BGoal() const;
 
+  /// Return the screen from B to A and the cursor to the sensor, and let
+  /// it settle, undoing what measuring left behind.
+  void RestoreToStart(Board& board, const Pattern& pattern) const;
+
   /// Print baseline A to USB serial
   void SerialPrintA(TltPrint& cdc, bool trailing_comma = true) const;
   /// Print baseline B to USB serial
@@ -59,6 +65,10 @@ struct Baseline {
   // Data
 
   bool valid = false;
+  /// The ms samples each state's measurement took; the start message
+  /// reports their means.
+  SampleArraySmall base_a_;
+  SampleArraySmall base_b_;
   MinMax min_max_a;  /// Span of A's sub-samples
   MinMax min_max_b;  /// Span of B's sub-samples
 
@@ -66,7 +76,7 @@ struct Baseline {
 
   bool overlap_{true};  /// Ranges overlap
   Direction direction_{
-      Direction::kIncrease};  /// Direction of change from A to B
+      Direction::kIncrease};     /// Direction of change from A to B
   CleanedBright separation_{0};  /// Size of the gap between A and B
 
  private:

@@ -19,13 +19,12 @@ void SendPreStartMsg(Board& board, TltPrint& cdc);
 
 /// Send 'start' to host.
 ///
-/// Sends: pattern, base A and B means and ranges, B goal,
+/// Sends: pattern, the baseline's A and B means, ranges, and B goal,
 /// tester board, firmware version, selected Hz, starting period.
 void SendStartMsg(Board& board, TltPrint& cdc,
                   impl::MicrosecondsF selected_period,
                   impl::MicrosecondsF start_period, const Pattern& pattern,
-                  const SampleArraySmall& base_a,
-                  const SampleArraySmall& base_b, const Baseline& baseline);
+                  const Baseline& baseline);
 
 /// Send 'ab' to host, with bright, MAD, time, and latency.
 ///
