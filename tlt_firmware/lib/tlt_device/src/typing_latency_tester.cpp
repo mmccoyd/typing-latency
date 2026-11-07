@@ -147,9 +147,9 @@ void ButtonMainPressed() {
   }
 
   if (run_result) {
-    report::UpdateCommon(sampler);
-    report::SendTypedReport(board, sampler);
-    report::SendSerialReport(board, serial_cdc, sampler);
+    const auto summary = report::Summarize(sampler);
+    report::SendTypedReport(board, summary);
+    report::SendSerialReport(board, serial_cdc, sampler, summary);
     SendPostEndMsg(board, serial_cdc);
   }
 
