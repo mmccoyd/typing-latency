@@ -136,10 +136,8 @@ void ButtonMainPressed() {
   const Pattern& pattern = pattern_list.Current();
 
   // Start from a period an earlier test fitted, else from the selected Hz
-  const auto selected_period = hz_selection.Period();
   Sampler sampler =
-      Sampler(board, selected_period,
-              earlier_fit_period.value_or(selected_period), pattern);
+      Sampler(board, hz_selection.Period(), earlier_fit_period, pattern);
   auto run_result = sampler.Run(serial_cdc);
 
   // Keep a good fit for the next test; a run without one keeps the last

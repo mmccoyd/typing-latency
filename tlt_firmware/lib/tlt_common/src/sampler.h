@@ -25,18 +25,33 @@
 
 namespace typing_latency_tester {
 
+/// Where the period a run schedules its presses against came from.
+///
+/// A run starts on the selected rate's period or an earlier test's fit, and
+/// the first pass that adopts a fit moves it to this run's fit for good.
+enum class PeriodSource {
+  kSelected,
+  kEarlierFit,
+  kFit,
+};
+
 // Measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
-  /// Construct by saving arguments
+  /// Construct by saving arguments.
+  ///
+  /// Presses start on `earlier_fit_period` when a test fitted one, else on
+  /// the selected period.
   explicit Sampler(
       Board& board,
       impl::MicrosecondsF selected_period,  /// Selected refresh period
-      impl::MicrosecondsF start_period,     /// Period to schedule from
-      const Pattern& pattern)               /// AB pattern to test with
+      std::optional<impl::MicrosecondsF> earlier_fit_period,
+      const Pattern& pattern)  /// AB pattern to test with
       : board_(board),
         selected_period_(selected_period),
-        start_period_(start_period),
+        start_period_(earlier_fit_period.value_or(selected_period)),
+        start_source_(earlier_fit_period ? PeriodSource::kEarlierFit
+                                         : PeriodSource::kSelected),
         pattern_(pattern),
         baseline_() {}
 
@@ -69,6 +84,10 @@ class Sampler {
   [[nodiscard]] impl::MicrosecondsF GetFinalPeriod() const {
     return final_period_;
   }
+  /// Where that final period came from.
+  [[nodiscard]] PeriodSource GetFinalPeriodSource() const {
+    return final_source_;
+  }
   /// The fit of the run's latest crossings, good enough to adopt or not.
   [[nodiscard]] const std::optional<RefreshFit>& GetRefreshFit() const {
     return refresh_fit_;
@@ -98,6 +117,8 @@ class Sampler {
   const impl::MicrosecondsF selected_period_;
   /// Period the run schedules its presses against until it adopts a fit.
   const impl::MicrosecondsF start_period_;
+  /// Where `start_period_` came from.
+  const PeriodSource start_source_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
@@ -107,6 +128,8 @@ class Sampler {
   std::optional<impl::MicrosecondsF> fitted_period_;
   /// See `GetFinalPeriod`.
   impl::MicrosecondsF final_period_{0.0};
+  /// See `GetFinalPeriodSource`.
+  PeriodSource final_source_{PeriodSource::kSelected};
   /// See `GetRefreshFit`.
   std::optional<RefreshFit> refresh_fit_;
 };

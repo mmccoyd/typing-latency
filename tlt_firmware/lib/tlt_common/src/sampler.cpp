@@ -98,6 +98,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   crossings_ = CrossingWindow{};
   fitted_period_.reset();
   refresh_fit_.reset();
+  final_source_ = start_source_;
 
   // Tell host, over serial USB, that we are starting
   SendPreStartMsg(board_, cdc);
@@ -218,6 +219,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       first_adopted_pass = pass;
     }
   }  // end of sampling loop
+
+  // Once any pass adopted, the lattice stayed on this run's fit: a later pass
+  // whose fit wasn't adoptable left it where the last adoption put it.
+  if (first_adopted_pass) {
+    final_source_ = PeriodSource::kFit;
+  }
 
   // Offer the period the lattice ended on, for later runs to start from.
   // Adopted at the last pass end means still good, and tracking on.

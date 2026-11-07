@@ -49,6 +49,19 @@ void SendFooter(Board& board, TltPrint& cdc) {
     board.delay(impl::Milliseconds(1));
   }
 }
+
+/// The wire spelling of a period source, as the end schema's enum lists them
+const char* PeriodSourceName(PeriodSource source) {
+  switch (source) {
+    case PeriodSource::kSelected:
+      return "selected";
+    case PeriodSource::kEarlierFit:
+      return "earlier_fit";
+    case PeriodSource::kFit:
+      return "fit";
+  }
+  return "unknown";  // unreachable with a valid enum; keeps the JSON a string
+}
 }  // namespace
 
 void SendPreStartMsg(Board& board, TltPrint& cdc) {
@@ -182,10 +195,14 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(histogram);
   serial_cdc.println(R"(",)");
 
-  // The period the run's last presses were scheduled against
+  // The period the run's last presses were scheduled against, and whether
+  // it's the selected rate's, an earlier test's fit, or this run's fit
   serial_cdc.print(R"(    "monitor_period_final_us": )");
   serial_cdc.print(static_cast<float>(sampler.GetFinalPeriod().count()));
   serial_cdc.println(",");
+  serial_cdc.print(R"(    "monitor_period_final_source": ")");
+  serial_cdc.print(PeriodSourceName(sampler.GetFinalPeriodSource()));
+  serial_cdc.println(R"(",)");
 
   // Observed monitor refresh period, fit from the run's latest crossings.
   // Optional on the wire as a group: a run without a fit omits all four
