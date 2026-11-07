@@ -13,10 +13,9 @@ from .theme import BLUES_SCALE
 
 TITLE = 'USB queue and acknowledge of the press of each first key'
 X_AXIS_TITLE = 'Milliseconds'
-y_axis_title_template = 'Within the {}monitor refresh{}'
-OBSERVED_INCONSISTENT = ' (observed is inconsistent)'
-# A few ppm at most, and above the wire's float32 rounding of the period
-SAME_PERIOD_US = 0.01
+Y_AXIS_TITLE_OPEN = 'Within the'
+Y_AXIS_TITLE_CLOSE = 'monitor refresh'
+OBSERVED_INCONSISTENT = '(observed is inconsistent)'
 
 
 def _fit_hz_text(period_us: float) -> str:
@@ -36,36 +35,42 @@ def create_subtitle(periods: RefreshPeriods) -> str:
     """
     hz = periods.selected_hz
     used_us = periods.final_us
-    if hz is None or used_us is None:
-        return y_axis_title_template.format('', '')
+    source = periods.final_source
+    if hz is None or used_us is None or source is None:
+        return f'{Y_AXIS_TITLE_OPEN} {Y_AXIS_TITLE_CLOSE}'
 
-    # A used period different from the selected came from a fit
+    # What the presses used, as the firmware names its source. Selected uses
+    # up to 3 decimal places, stripping trailing 0's or `.`
     used_fit = None
-    if abs(used_us - 1_000_000.0 / hz) >= SAME_PERIOD_US:
-        used_fit = _fit_hz_text(used_us)
+    match source:
+        case 'selected':
+            hz_text = f'{hz:.3f}'.rstrip('0').rstrip('.')
+            used = f'selected {hz_text} Hz'
+        case 'earlier_fit':
+            used_fit = _fit_hz_text(used_us)
+            used = f'earlier fit {used_fit}'
+        case 'fit':
+            used_fit = _fit_hz_text(used_us)
+            used = f'fit {used_fit}'
+        case _:
+            # The stream validator rejects any other value before graphing
+            msg = (
+                f'monitor_period_final_source {source!r} is not a known source'
+            )
+            raise ValueError(msg)
+    parts = [Y_AXIS_TITLE_OPEN, used, Y_AXIS_TITLE_CLOSE]
+
+    # What this test observed, omitted when it's the fit already named,
+    # compared as rendered text, so to the shown decimals
     observed_fit = None
     if periods.observed_us is not None:
         observed_fit = _fit_hz_text(periods.observed_us)
-
-    # What the presses used. Selected uses up to 3 decimal places,
-    # striping trailing 0's or `.`
-    if used_fit is None:
-        hz_text = f'{hz:.3f}'.rstrip('0').rstrip('.')
-        used = f'selected {hz_text} Hz '
-    elif observed_fit is None:
-        used = f'earlier fit {used_fit} '
-    else:
-        used = f'fit {used_fit} '
-
-    # What this test observed, omitted when it's the fit already named
     if observed_fit is None:
-        observed = OBSERVED_INCONSISTENT
-    elif observed_fit == used_fit:
-        observed = ''
-    else:
-        observed = f' (observed {observed_fit})'
+        parts.append(OBSERVED_INCONSISTENT)
+    elif observed_fit != used_fit:
+        parts.append(f'(observed {observed_fit})')
 
-    return y_axis_title_template.format(used, observed)
+    return ' '.join(parts)
 
 
 def create_hid_chart(trial: Trial) -> alt.Chart:
