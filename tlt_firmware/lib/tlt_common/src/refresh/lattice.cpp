@@ -16,15 +16,10 @@ void RefreshLattice::AdjustStart(impl::MicrosecondsF delta) {
   start_ = (delta.count() < 0) ? start_ - magnitude : start_ + magnitude;
 }
 
-bool RefreshLattice::Adopt(impl::MicrosecondsF period,
+void RefreshLattice::Adopt(impl::MicrosecondsF period,
                            impl::Microseconds start) {
-  // Tracking off: the lattice stays as selected, whatever the crossings say.
-  if (!track_) {
-    return false;
-  }
   period_ = period;
   start_ = start;
-  return true;
 }
 
 void RefreshLattice::NoteCrossing(impl::Microseconds cross_at) {
@@ -48,11 +43,6 @@ std::optional<impl::MicrosecondsF> RefreshLattice::EndPass() {
   const auto spread = high_ - low_;
   count_ = 0;
   sum_ = impl::MicrosecondsF{};
-
-  // Tracking off: the set is observed but never applied.
-  if (!track_) {
-    return std::nullopt;
-  }
 
   // One crossing has no spread to judge by, so it can't vouch for itself.
   if (count < 2) {

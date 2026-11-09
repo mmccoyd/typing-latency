@@ -98,4 +98,25 @@ TEST_F(RefreshModelFixture, NeverAdoptedKeepsTheStart) {
   EXPECT_FALSE(model.Fit()->IsAdoptable(kSelected100Hz));
 }
 
+/// Test: a static model keeps its synced lattice through passes that would
+/// adopt, offers no period, and reports the fit all the same.
+TEST_F(RefreshModelStaticFixture, KeepsTheLatticeAndReportsTheFit) {
+  Sync();
+  const auto synced_start = model.Lattice().StartTime();
+  for (size_t pass = 0; pass <= kAdoptingPass + 1; ++pass) {
+    Pass(pass);
+  }
+
+  EXPECT_EQ(model.Lattice().StartTime().count(), synced_start.count())
+      << "a pass end moved a static model's start";
+  EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), kSelected100Hz.count());
+  EXPECT_DOUBLE_EQ(model.FinalPeriod().count(), kSelected100Hz.count());
+  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected);
+  EXPECT_FALSE(model.FittedPeriod())
+      << "a static model offered a period to the next run";
+  ASSERT_TRUE(model.Fit()) << "a static model does not report the fit";
+  EXPECT_TRUE(model.Fit()->IsAdoptable(kSelected100Hz));
+  EXPECT_NEAR(model.Fit()->period.count(), kMonitorPeriodUs, kFitToleranceUs);
+}
+
 }  // namespace typing_latency_tester

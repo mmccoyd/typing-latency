@@ -15,7 +15,7 @@ namespace typing_latency_tester {
 
 /// Test: with no earlier fit, a run starts on the selected period.
 TEST(RefreshModelStart, SelectedPeriodWithoutAnEarlierFit) {
-  const RefreshModel model{kSelected100Hz, std::nullopt};
+  const RefreshModel model{kSelected100Hz, std::nullopt, /*adapt=*/true};
 
   EXPECT_DOUBLE_EQ(model.StartPeriod().count(), kSelected100Hz.count());
   EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), kSelected100Hz.count());
@@ -27,7 +27,7 @@ TEST(RefreshModelStart, SelectedPeriodWithoutAnEarlierFit) {
 /// Test: with an earlier fit, a run starts on it, and says so.
 TEST(RefreshModelStart, EarlierFitPeriodWhenGiven) {
   const impl::MicrosecondsF earlier{kMonitorPeriodUs};
-  const RefreshModel model{kSelected100Hz, earlier};
+  const RefreshModel model{kSelected100Hz, earlier, /*adapt=*/true};
 
   EXPECT_DOUBLE_EQ(model.StartPeriod().count(), earlier.count());
   EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), earlier.count());
@@ -59,6 +59,29 @@ TEST_F(RefreshModelFixture, SyncMovesThePhaseAndFitsNothing) {
   EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), kSelected100Hz.count());
   EXPECT_FALSE(model.Fit()) << "the sync pass fitted a period";
   EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected);
+}
+
+/// Test: a static model's sync moves the phase as an adapting model's does.
+TEST_F(RefreshModelStaticFixture, SyncMovesThePhaseAsWhenAdapting) {
+  // Feed both models the same sync pass
+  RefreshModel adapting{kSelected100Hz, std::nullopt, /*adapt=*/true};
+  const auto first = NextCrossing();
+  model.SeedStart(first);
+  adapting.SeedStart(first);
+  model.NoteCrossing(first);
+  adapting.NoteCrossing(first);
+  for (size_t sub = 1; sub < kSubs; ++sub) {
+    const auto cross_at = NextCrossing();
+    model.NoteCrossing(cross_at);
+    adapting.NoteCrossing(cross_at);
+  }
+  model.EndSync();
+  adapting.EndSync();
+
+  EXPECT_NE(model.Lattice().StartTime().count(), first.count())
+      << "the sync left a static model on its seeded start";
+  EXPECT_EQ(model.Lattice().StartTime().count(),
+            adapting.Lattice().StartTime().count());
 }
 
 }  // namespace typing_latency_tester

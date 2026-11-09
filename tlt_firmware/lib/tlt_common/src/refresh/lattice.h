@@ -88,11 +88,7 @@ constexpr double kLatticeTrackGain = 1.0;
 class RefreshLattice {
  public:
   /// Construct, saving the period; the phase waits for `SetStart`.
-  ///
-  /// With `track` false, crossings are noted but never move the phase,
-  /// and the period stays as given.
-  explicit RefreshLattice(impl::MicrosecondsF period, bool track = true)
-      : period_(period), track_(track) {}
+  explicit RefreshLattice(impl::MicrosecondsF period) : period_(period) {}
 
   // Phase
 
@@ -110,10 +106,7 @@ class RefreshLattice {
   /// The two move together: offsets count whole periods from the start, so a
   /// new period against an old start would shift the phase by the difference
   /// in period times the frames between them.
-  ///
-  /// Returns whether it did; with tracking off the lattice stays as given.
-  [[nodiscard]] bool Adopt(impl::MicrosecondsF period,
-                           impl::Microseconds start);
+  void Adopt(impl::MicrosecondsF period, impl::Microseconds start);
 
   // Track
 
@@ -149,8 +142,6 @@ class RefreshLattice {
  private:
   /// Refresh period, selected then fitted.
   impl::MicrosecondsF period_;
-  /// Whether `EndPass` moves the phase.
-  const bool track_;
   /// Refresh start the offsets are measured from: the lattice phase.
   impl::Microseconds start_{0_us};
 

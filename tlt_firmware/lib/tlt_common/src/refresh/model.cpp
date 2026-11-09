@@ -5,41 +5,48 @@
 
 #include <ArduinoLog.h>
 
-#include "config.h"
-
 namespace typing_latency_tester {
 
 RefreshModel::RefreshModel(
     impl::MicrosecondsF selected_period,
-    std::optional<impl::MicrosecondsF> earlier_fit_period)
+    std::optional<impl::MicrosecondsF> earlier_fit_period, bool adapt)
     : selected_period_(selected_period),
       start_period_(earlier_fit_period.value_or(selected_period)),
       start_source_(earlier_fit_period ? PeriodSource::kEarlierFit
                                        : PeriodSource::kSelected),
-      lattice_(start_period_, kMonitorRefreshResync) {}
+      adapt_(adapt),
+      lattice_(start_period_) {}
 
 void RefreshModel::EndPass(size_t pass) {
-  // The period this pass's presses used, before the fit below can replace
-  // it. The last pass's is the run's final period.
+  // Save the period this pass used, before the lattice is updated.
+  // On the last pass, it's the run's final period.
   final_period_ = lattice_.Period();
+
+  // Fit the refresh period from the latest crossings, needed for end report.
+  fit_ = crossings_.Fit(start_period_);
+
+  // Static model returns with the lattice unchanged.
+  if (!adapt_) {
+    return;
+  }
 
   // Re-sync the refresh start to this pass's crossing times.
   if (const auto update = lattice_.EndPass(); update) {
     Log.traceln("Refresh start moved by %D us", update->count());
   }
 
-  // Fit the refresh period from the latest crossings, and once the fit is
-  // good enough, put the lattice on it. Its line replaces that move, so a
-  // bad pass doesn't pull the lattice off.
-  fit_ = crossings_.Fit(start_period_);
-  const bool adopted = fit_ && fit_->IsAdoptable(selected_period_) &&
-                       lattice_.Adopt(fit_->period, fit_->line_end);
-  if (adopted && !first_adopted_pass_) {
-    first_adopted_pass_ = pass;
+  // Once the fit is good enough, put the lattice on it. Its line replaces
+  // that move, so a bad pass doesn't pull the lattice off.
+  const bool adopted = fit_ && fit_->IsAdoptable(selected_period_);
+  if (adopted) {
+    lattice_.Adopt(fit_->period, fit_->line_end);
+    if (!first_adopted_pass_) {
+      first_adopted_pass_ = pass;
+    }
   }
 
-  // Offer the period the lattice ended on, for later runs to start from.
-  // Adopted at this pass end means still good, and tracking on.
+  // Save the period the lattice ended on, for later runs to start from.
+  // Adopted at this pass end means the fit is good as the run ends.
   fitted_period_ = adopted ? std::optional{fit_->period} : std::nullopt;
 }
 

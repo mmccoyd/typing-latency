@@ -5,8 +5,6 @@
 
 #include <ArduinoLog.h>
 
-#include <optional>
-
 #include "baseline.h"
 #include "config.h"
 #include "refresh/delay.h"
@@ -184,8 +182,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       board_.delay(impl::Milliseconds(400));
     }
 
-    // Re-sync the refresh start, refit the period, and adopt the fit once
-    // it's good enough. Timed, as the fit is the run's largest compute cost.
+    // Update the refresh model, possibly changing the refresh lattice.
+    // Timed, as the fit is the run's largest compute cost.
     const auto end_begin = board_.micros();
     refresh_.EndPass(pass);
     pass_end_took = board_.micros() - end_begin;

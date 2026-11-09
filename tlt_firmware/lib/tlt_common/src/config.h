@@ -207,10 +207,15 @@ constexpr bool all_elements_one_or_greater = []() {
 static_assert(all_elements_one_or_greater,
               "All kMonitorHzOptions must be >= one.");
 
-/// Refresh interval resync:
-/// Whether to resync to the monitor refresh interval
-/// after each pass of `AB` transitions
-constexpr bool kMonitorRefreshResync = true;
+/// Adapt to the monitor refresh:
+/// Whether a test's timed passes adjust the tester's view of the monitor
+/// refresh interval.
+/// On, the refresh start is re-synced after each pass of `AB` transitions,
+/// the refresh period is fitted and used once the fit is good enough,
+/// and later tests start with a good fit.
+/// Off, the selected Hz and the sync before the first pass
+/// are used for the whole test.
+constexpr bool kAdaptToMonitorRefresh = true;
 
 // ============================
 // === Development tools    ===

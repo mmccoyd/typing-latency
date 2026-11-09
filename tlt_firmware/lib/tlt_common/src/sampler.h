@@ -36,7 +36,7 @@ class Sampler {
       std::optional<impl::MicrosecondsF> earlier_fit_period,
       const Pattern& pattern)  /// AB pattern to test with
       : board_(board),
-        refresh_(selected_period, earlier_fit_period),
+        refresh_(selected_period, earlier_fit_period, kAdaptToMonitorRefresh),
         pattern_(pattern),
         baseline_() {}
 
@@ -48,9 +48,7 @@ class Sampler {
   /// - Sync to the monitor refresh with a pass's worth of untimed transitions
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
-  /// - Re-sync the refresh start each pass from the pass's goal crossings
-  /// - Fit the refresh period from the latest goal crossings each pass,
-  ///   and schedule on it once it's good enough
+  /// - Update the refresh model after each pass, from its goal crossings
   tl::expected<void, bool> Run(TltPrint& cdc);
 
   // Getters

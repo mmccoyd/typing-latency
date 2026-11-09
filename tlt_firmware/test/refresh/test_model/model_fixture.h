@@ -36,8 +36,12 @@ constexpr size_t kSubs = 3;
 /// A run against the simulated monitor, pressing a key every transition.
 class RefreshModelFixture : public ::testing::Test {
  protected:
+  /// Adapting unless a derived fixture says otherwise.
+  explicit RefreshModelFixture(bool adapt = true)
+      : model{kSelected100Hz, std::nullopt, adapt} {}
+
   /// Model as a first run: no earlier fit, so it starts on the selected period.
-  RefreshModel model{kSelected100Hz, std::nullopt};
+  RefreshModel model;
 
   /// The sync pass: seed at its first crossing, note all, end the sync.
   void Sync() {
@@ -83,6 +87,12 @@ class RefreshModelFixture : public ::testing::Test {
  private:
   /// When the next key is pressed, on the device clock.
   uint64_t press_us_{5'000'000};
+};
+
+/// The same run with a static model, one its timed passes don't move.
+class RefreshModelStaticFixture : public RefreshModelFixture {
+ protected:
+  RefreshModelStaticFixture() : RefreshModelFixture(/*adapt=*/false) {}
 };
 
 }  // namespace typing_latency_tester

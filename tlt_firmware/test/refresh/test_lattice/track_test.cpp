@@ -87,18 +87,3 @@ TEST_F(Lattice100HzFixture, EndPassClearsSet) {
   EXPECT_FALSE(lattice.EndPass().has_value())
       << "a lone crossing in the second pass counted the first pass's set";
 }
-
-/// Test: With tracking off, crossings are noted but never move the start
-TEST(LatticeTrack, TrackingOffNeverMoves) {
-  RefreshLattice lattice{MicrosecondsF{10'000.0}, /*track=*/false};
-  lattice.SetStart(Microseconds(3'000));
-
-  // The same tight set that moves a tracking lattice
-  lattice.NoteCrossing(Microseconds(3'500));
-  lattice.NoteCrossing(Microseconds(13'600));
-  lattice.NoteCrossing(Microseconds(23'700));
-
-  EXPECT_FALSE(lattice.EndPass().has_value())
-      << "a non-tracking lattice moved its start";
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
-}

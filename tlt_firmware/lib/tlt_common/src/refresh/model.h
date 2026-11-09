@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_MODEL_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <tuple>
 
@@ -17,13 +18,13 @@
 
 namespace typing_latency_tester {
 
-/// Where the period a run schedules its presses against came from.
-///
-/// A run starts on the selected rate's period or an earlier test's fit, and
-/// the first pass that adopts a fit moves it to this run's fit for good.
-enum class PeriodSource {
+/// Which period a run's presses are scheduled against.
+enum class PeriodSource : std::uint8_t {
+  /// The user selected Hz, as a period
   kSelected,
+  /// Fit by an earlier run
   kEarlierFit,
+  /// Fit during this run
   kFit,
 };
 
@@ -39,21 +40,27 @@ enum class PeriodSource {
 ///
 /// - `SeedStart`, once, at the sync pass's first crossing
 /// - `NoteCrossing`, at each crossing of the sync and timed passes
-/// - `EndSync`, after the sync pass, moving the phase onto its crossings
-/// - `EndPass`, after each timed pass, re-syncing the phase, refitting the
-///   period, and putting the lattice on the fit once it's good enough
+/// - `EndSync`, after the sync pass
+/// - `EndPass`, after each timed pass
 /// - `LogFit`, after the last pass
 ///
 /// The accessors then serve the `end` report and the next run's start.
 ///
-/// It has no clock: the caller supplies the crossing times, and times the
-/// pass end itself for the log.
+/// If the model is static (`adapt` false),
+/// the whole run uses the interval start from the sync pass
+/// and the selected or earlier_fit period.
+/// It still fits the `B` goal crossings to include in the report.
+///
+/// It has no clock: the caller supplies the crossing times,
+/// and the caller times the pass end itself for the log.
 class RefreshModel {
  public:
-  /// Construct on an earlier test's fitted period when there is one, else on
-  /// the selected period.
+  /// Construct on an earlier test's fitted period, else the selected period.
+  ///
+  /// `adapt` false makes the model static; see the class comment.
   RefreshModel(impl::MicrosecondsF selected_period,
-               std::optional<impl::MicrosecondsF> earlier_fit_period);
+               std::optional<impl::MicrosecondsF> earlier_fit_period,
+               bool adapt);
 
   // Adding to the model
 
@@ -68,13 +75,14 @@ class RefreshModel {
     crossings_.Note(cross_at);
   }
 
-  /// End sync pass: move the phase to where its set says the lattice sits.
+  /// End sync pass: move the interval start onto the `B` crossings, if good.
   void EndSync() { std::ignore = lattice_.EndPass(); }
 
-  /// End timed pass: re-sync phase, refit period, put lattice on fit if good.
+  /// End timed pass: refit the period; if adapting, move the lattice.
   ///
-  /// The fit compares all pairs of crossings, the run's largest compute cost,
-  /// so the caller times this call.
+  /// If adapting, re-sync the phase to the pass's crossings
+  /// and put the lattice on the fit once it's good enough.
+  /// The fit compares all pairs of crossings, the run's largest compute cost.
   void EndPass(size_t pass);
 
   /// Log what the run's last fit saw, and how long the last pass end took.
@@ -122,12 +130,12 @@ class RefreshModel {
   const impl::MicrosecondsF selected_period_;
   const impl::MicrosecondsF start_period_;
   const PeriodSource start_source_;
+  const bool adapt_;  // Whether the timed passes' crossings change the lattice
 
   // Working state, fed by the passes
   RefreshLattice lattice_;
   CrossingWindow crossings_;
-  // Latest pass end's fit, adopted or not
-  std::optional<RefreshFit> fit_;
+  std::optional<RefreshFit> fit_;  // Latest pass end's fit, adopted or not
   std::optional<size_t> first_adopted_pass_;
 
   // Results, for the end report and the next run

@@ -48,8 +48,11 @@ impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
 bool FitAndAdopt(RefreshLattice& lattice, const CrossingWindow& window,
                  impl::MicrosecondsF seed, impl::MicrosecondsF selected) {
   const auto fit = window.Fit(seed);
-  return fit && fit->IsAdoptable(selected) &&
-         lattice.Adopt(fit->period, fit->line_end);
+  if (!fit || !fit->IsAdoptable(selected)) {
+    return false;
+  }
+  lattice.Adopt(fit->period, fit->line_end);
+  return true;
 }
 
 /// What one pass of a simulated run saw.
@@ -142,25 +145,12 @@ TEST(LatticeAdopt, ReplacesPeriodAndStart) {
   RefreshLattice lattice{kSeed60Hz};
   lattice.SetStart(impl::Microseconds{3'000});
 
-  ASSERT_TRUE(lattice.Adopt(impl::MicrosecondsF{16'674.0},
-                            impl::Microseconds{9'000'000}));
+  lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
 
   EXPECT_DOUBLE_EQ(lattice.Period().count(), 16'674.0);
   EXPECT_EQ(lattice.StartTime().count(), 9'000'000u);
   EXPECT_NEAR(lattice.OffsetOfMicroF(impl::Microseconds{9'016'674}).count(),
               0.0, 1e-6);
-}
-
-/// Test: with tracking off, the lattice stays as selected.
-TEST(LatticeAdopt, TrackingOffKeepsTheLattice) {
-  RefreshLattice lattice{kSeed60Hz, false};
-  lattice.SetStart(impl::Microseconds{3'000});
-
-  EXPECT_FALSE(lattice.Adopt(impl::MicrosecondsF{16'674.0},
-                             impl::Microseconds{9'000'000}));
-
-  EXPECT_DOUBLE_EQ(lattice.Period().count(), kSeed60Hz.count());
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
 }
 
 /// Test: the range stays around the selected period, not a carried seed.
