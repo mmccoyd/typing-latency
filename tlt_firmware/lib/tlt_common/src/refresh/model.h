@@ -116,11 +116,11 @@ class RefreshModel {
 
   /// Where that final period came from.
   ///
+  /// Recorded with the period, so the two describe the same presses:
+  /// the pass end that first adopts still reports the start period.
   /// Once any pass adopted, the lattice stays on this run's fit: a later pass
   /// whose fit wasn't adoptable leaves it where the last adoption put it.
-  [[nodiscard]] PeriodSource FinalPeriodSource() const {
-    return first_adopted_pass_ ? PeriodSource::kFit : start_source_;
-  }
+  [[nodiscard]] PeriodSource FinalPeriodSource() const { return final_source_; }
 
   /// The fit of the run's latest crossings, good enough to adopt or not.
   [[nodiscard]] const std::optional<RefreshFit>& Fit() const { return fit_; }
@@ -140,6 +140,7 @@ class RefreshModel {
 
   // Results, for the end report and the next run
   impl::MicrosecondsF final_period_{0.0};
+  PeriodSource final_source_;
   std::optional<impl::MicrosecondsF> fitted_period_;
 };
 

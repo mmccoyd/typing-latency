@@ -30,8 +30,8 @@ constexpr size_t kScatteredPasses = kMinAdoptCrossings / kSubs;
 
 }  // namespace
 
-/// Test: the final period is the one the pass's presses used, so it follows
-/// an adoption one pass late.
+/// Test: the final period and source are the pass's presses used, so they
+/// follow an adoption one pass late, together.
 TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
   Sync();
   for (size_t pass = 0; pass < kAdoptingPass; ++pass) {
@@ -43,7 +43,8 @@ TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
   // The adopting pass: its presses used the start period, the lattice is
   // already on the fit, and the fit is offered to the next run
   Pass(kAdoptingPass);
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kFit);
+  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected)
+      << "the source moved in the same pass end that adopted";
   EXPECT_DOUBLE_EQ(model.FinalPeriod().count(), kSelected100Hz.count())
       << "the final period moved in the same pass end that adopted";
   EXPECT_NEAR(model.Lattice().Period().count(), kMonitorPeriodUs,
@@ -61,7 +62,8 @@ TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
 /// whose fit isn't adoptable, but the period offered to the next run doesn't.
 TEST_F(RefreshModelFixture, SourceSticksButTheOfferDoesNot) {
   Sync();
-  for (size_t pass = 0; pass <= kAdoptingPass; ++pass) {
+  // Through the pass after adoption, the first whose presses used the fit
+  for (size_t pass = 0; pass <= kAdoptingPass + 1; ++pass) {
     Pass(pass);
   }
   ASSERT_EQ(model.FinalPeriodSource(), PeriodSource::kFit);
@@ -70,7 +72,7 @@ TEST_F(RefreshModelFixture, SourceSticksButTheOfferDoesNot) {
 
   // Enough scattered passes that the good crossings are no longer a majority
   for (size_t i = 0; i < kScatteredPasses; ++i) {
-    ScatteredPass(kAdoptingPass + 1 + i);
+    ScatteredPass(kAdoptingPass + 2 + i);
   }
 
   EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kFit)

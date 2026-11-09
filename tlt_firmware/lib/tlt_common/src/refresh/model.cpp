@@ -15,12 +15,14 @@ RefreshModel::RefreshModel(
       start_source_(earlier_fit_period ? PeriodSource::kEarlierFit
                                        : PeriodSource::kSelected),
       adapt_(adapt),
-      lattice_(start_period_) {}
+      lattice_(start_period_),
+      final_source_(start_source_) {}
 
 void RefreshModel::EndPass(size_t pass) {
-  // Save the period this pass used, before the lattice is updated.
-  // On the last pass, it's the run's final period.
+  // Save the period this pass used and its source, before the lattice is
+  // updated. On the last pass, they're the run's final period and source.
   final_period_ = lattice_.Period();
+  final_source_ = first_adopted_pass_ ? PeriodSource::kFit : start_source_;
 
   // Fit the refresh period from the latest crossings, needed for end report.
   fit_ = crossings_.Fit(start_period_);
