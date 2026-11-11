@@ -34,7 +34,7 @@ class Sample {
   Sample() = default;
   /// Create from values: mean, median, MAD, and time from a reference
   Sample(CleanedBright mean, RawBright median, RawBright mad,
-         impl::Microseconds time)
+         impl::SpanUs time)
       : mean_(mean), median_(median), mad_(mad), time_(time) {}
 
   /// Mean brightness, in units of `1 / kSubSampleScale` code
@@ -44,7 +44,7 @@ class Sample {
   /// MAD: Median Absolute Deviation from the median brightness
   [[nodiscard]] RawBright Mad() const { return mad_; }
   /// Millisecond of the sample, from the reference
-  [[nodiscard]] impl::Microseconds Time() const { return time_; }
+  [[nodiscard]] impl::SpanUs Time() const { return time_; }
 
  private:
   // The public methods are const,
@@ -52,7 +52,7 @@ class Sample {
   CleanedBright mean_{0};
   RawBright median_{0};
   RawBright mad_{0};
-  impl::Microseconds time_{0_us};
+  impl::SpanUs time_{0};
 };
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_H_

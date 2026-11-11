@@ -46,8 +46,8 @@ class BoardArduino : public Board {
   [[nodiscard]] impl::Microseconds micros() const override;
   [[nodiscard]] impl::Milliseconds millis() const override;
 
-  void delayMicroseconds(impl::Microseconds us) override;
-  void delay(impl::Milliseconds ms) override;
+  void delayMicroseconds(impl::SpanUs us) override;
+  void delay(impl::SpanMs ms) override;
 };
 
 }  // namespace typing_latency_tester

@@ -14,8 +14,8 @@ RefreshDelay::RefreshDelay(Board& board, const RefreshLattice& lattice,
       passes_(passes),
       sub_intervals_(sub_intervals) {}
 
-impl::Microseconds RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {
-  return std::chrono::round<impl::Microseconds>(OffsetTargetMicroF(pass, sub));
+impl::SpanUs RefreshDelay::OffsetTarget(size_t pass, size_t sub) const {
+  return std::chrono::round<impl::SpanUs>(OffsetTargetMicroF(pass, sub));
 }
 impl::MicrosecondsF RefreshDelay::OffsetTargetMicroF(size_t pass,
                                                      size_t sub) const {
@@ -26,10 +26,10 @@ impl::MicrosecondsF RefreshDelay::OffsetTargetMicroF(size_t pass,
 }
 
 namespace {
-const impl::Microseconds CALCULATE_BUDGET_US{500};
+const impl::SpanUs CALCULATE_BUDGET_US{500};
 }
 
-impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
+impl::SpanUs RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   // Pretend the current time is in the future to give us some compute time.
   const impl::Microseconds near_future = board_.micros() + CALCULATE_BUDGET_US;
 
@@ -38,17 +38,20 @@ impl::Microseconds RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   const auto delay_f = (target_offset >= near_offset)
                            ? (target_offset - near_offset)
                            : (target_offset + lattice_.Period()) - near_offset;
-  const auto delay = std::chrono::round<impl::Microseconds>(delay_f);
+  const auto delay = std::chrono::round<impl::SpanUs>(delay_f);
 
-  // Delay till the planned near future plus the delay til target offset
-  // Clamp to 0 if near_future is in the past
+  // Delay till the planned near future plus the delay til target offset.
+  // Clamp to 0 if near_future is in the past; else the clock difference is
+  // under the budget, so it narrows to a span.
   const auto now = board_.micros();
-  const impl::Microseconds delay_til_near =
-      (near_future > now) ? (near_future - now) : impl::Microseconds{0};
+  const impl::SpanUs delay_til_near =
+      (near_future > now)
+          ? std::chrono::duration_cast<impl::SpanUs>(near_future - now)
+          : impl::SpanUs{0};
   board_.delayMicroseconds(delay_til_near + delay);
 
   // The time we come back will be a little after the target offset.
-  return std::chrono::round<impl::Microseconds>(target_offset);
+  return std::chrono::round<impl::SpanUs>(target_offset);
 }
 
 }  // namespace typing_latency_tester

@@ -2,6 +2,19 @@
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
+//
+// Brightness readings
+//
+// -  `RawBright`: Raw sensor reading
+// -  `CleanedBright`: Brightness averaged from reads
+//
+// Time
+//
+// -  `Milliseconds`: 64-bit point in time
+// -  `Microseconds`: 64-bit point in time
+// -  `MicrosecondsF`: Double
+// -  `SpanUs`: 32-bit span the code bounds, never a time
+// -  `SpanMs`: 32-bit span the code bounds, never a time
 
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
@@ -46,7 +59,8 @@ class RawBright {
   }
   /// Return float multiple, floored to nearest integer
   RawBright operator*(float multiplier) const {
-    return RawBright(static_cast<int32_t>(std::floor(value_ * multiplier)));
+    return RawBright(static_cast<int32_t>(
+        std::floor(static_cast<float>(value_) * multiplier)));
   }
 
  private:
@@ -111,17 +125,35 @@ class CleanedBright {
 
 namespace impl {
 
-/// Milliseconds duration specialization of std::chrono::duration as uint64
+/// A millisecond point in time, as uint64 std::chrono::duration.
 ///
-/// 64-bit to ride the RP2350 native 64-bit microsecond counter and so be
-/// wrap-free, rather than the 32-bit Arduino milliseconds wrapping at ~49 days.
+/// 64-bit to be wrap-free and to match the RP2040/2350 native microsecond
+/// counter;
+/// Arduino's 32-bit millisecond wraps at ~49 days.
 using Milliseconds = std::chrono::duration<uint64_t, std::milli>;
 
-/// Microseconds duration specialization of std::chrono::duration as uint64
+/// A microsecond point in time, as uint64 std::chrono::duration.
 ///
-/// 64-bit to ride the RP2350 native 64-bit microsecond counter (time_us_64),
-/// rather than the 32-bit Arduino microseconds that wrap every ~71.6 minutes.
+/// 64-bit to be wrap-free and to match the RP2040/2350 native microsecond
+/// counter (time_us_64);
+/// Arduino's 32-bit microsecond wraps at ~71.6 minutes.
 using Microseconds = std::chrono::duration<uint64_t, std::micro>;
+
+/// Span in microseconds as uint32: a distance the code bounds.
+///
+/// Never a clock reading.
+///
+/// 32-bit microseconds wrap at ~71.6 minutes, so a span is only ever
+/// measured from a nearby reference, such as a sample, ack, or goal
+/// crossing from its key press.
+/// Chrono narrows a `Microseconds` into a span implicitly and silently,
+/// so whoever makes one keeps its bound.
+using SpanUs = std::chrono::duration<uint32_t, std::micro>;
+
+/// Span in milliseconds as uint32: a latency, or another bounded distance.
+///
+/// Never a clock reading. See `SpanUs`.
+using SpanMs = std::chrono::duration<uint32_t, std::milli>;
 
 /// Fractional microseconds, as a double count, for spans that aren't a
 /// whole number of microseconds, such as the 16,666.67 us of 60 Hz.
@@ -133,16 +165,20 @@ using MicrosecondsF = std::chrono::duration<double, std::micro>;
 
 }  // namespace impl
 
-/// Suffix of _ms on literals to create Milliseconds: 22_ms
-constexpr impl::Milliseconds operator""_ms(
+// A literal is a span, never a clock reading, so the suffixes make the
+// 32-bit types. Adding one to a `Microseconds` widens it back. The cast
+// doesn't check the wrap, so keep literals well under 71 minutes.
+
+/// Suffix of _ms on literals to create a SpanMs: 22_ms
+constexpr impl::SpanMs operator""_ms(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::Milliseconds(static_cast<uint64_t>(value));
+  return impl::SpanMs(static_cast<uint32_t>(value));
 }
 
-/// Suffix of _us on literals to create Microseconds: 12_us
-constexpr impl::Microseconds operator""_us(
+/// Suffix of _us on literals to create a SpanUs: 12_us
+constexpr impl::SpanUs operator""_us(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::Microseconds(static_cast<uint64_t>(value));
+  return impl::SpanUs(static_cast<uint32_t>(value));
 }
 
 }  // namespace typing_latency_tester

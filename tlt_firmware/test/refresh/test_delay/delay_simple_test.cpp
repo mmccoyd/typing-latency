@@ -7,13 +7,13 @@
 #include "delay_fixture.h"
 
 using typing_latency_tester::Delay100HzFixture;
-using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::SpanUs;
 using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: Delay to the first interval, a no-op
 TEST_F(Delay100HzFixture, SimpleFirst) {
   // Set start 3,000
-  board.delayMicroseconds(Microseconds(3'000));
+  board.delayMicroseconds(SpanUs{3'000});
   lattice.SetStart(board.micros());
 
   // Test delay(0, 0) target is 0, final is 3,000
@@ -30,11 +30,11 @@ TEST_F(Delay100HzFixture, SimpleFirst) {
 /// Test: Delay directly to the second interval.
 TEST_F(Delay100HzFixture, SimpleSecond) {
   // Start at 3,000
-  board.delayMicroseconds(Microseconds(3'000));
+  board.delayMicroseconds(SpanUs{3'000});
   lattice.SetStart(board.micros());
 
   // Move to 3,400, within first sub interval
-  board.delayMicroseconds(Microseconds(400));
+  board.delayMicroseconds(SpanUs{400});
 
   // Check delay(0, 1) target is 1000, final is 4000
   auto target = delay.DelayUntil(0, 1);
@@ -47,7 +47,7 @@ TEST_F(Delay100HzFixture, SimpleSecond) {
 /// Test: A moved lattice start moves the delay targets with it.
 TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
   // Start at 3,000, then learn the lattice sits 400 us later
-  board.delayMicroseconds(Microseconds(3'000));
+  board.delayMicroseconds(SpanUs{3'000});
   lattice.SetStart(board.micros());
   lattice.AdjustStart(MicrosecondsF{400.0});
 

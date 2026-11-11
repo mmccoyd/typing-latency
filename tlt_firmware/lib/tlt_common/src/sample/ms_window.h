@@ -95,7 +95,7 @@ struct MsWindow {
 /// A sub-sample with fewer than `kSubSampleScale` reads unflagged, mostly
 /// broken, takes the ms median in its unit, so it can't fake a crossing.
 MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
-                impl::Microseconds time);
+                impl::SpanUs time);
 
 // `Reduce`'s two halves, apart so the boot report can time each
 

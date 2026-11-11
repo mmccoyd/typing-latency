@@ -108,12 +108,12 @@ class RefreshDelay {
   /// Delays until the pass and sub interval within the monitor refresh.
   ///
   /// Returns target offset within the refresh interval.
-  [[nodiscard]] impl::Microseconds DelayUntil(size_t pass, size_t sub) const;
+  [[nodiscard]] impl::SpanUs DelayUntil(size_t pass, size_t sub) const;
 
   // For testing and logging
 
   /// Returns the pass and sub interval's target offset within the refresh.
-  [[nodiscard]] impl::Microseconds OffsetTarget(size_t pass, size_t sub) const;
+  [[nodiscard]] impl::SpanUs OffsetTarget(size_t pass, size_t sub) const;
 
  private:
   [[nodiscard]] impl::MicrosecondsF OffsetTargetMicroF(size_t pass,

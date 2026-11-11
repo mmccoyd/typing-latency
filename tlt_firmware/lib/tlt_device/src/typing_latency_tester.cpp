@@ -119,7 +119,7 @@ void Setup() {
   // Report hardware metrics over hardware serial port
   impl::RunBootMetrics(board, debug_uart);
 
-  board.delay(impl::Milliseconds(500));
+  board.delay(impl::SpanMs{500});
 
   // LED: Ready, and whether USB CDC came up before its timeout
   if (got_serial_ms >= 0) {

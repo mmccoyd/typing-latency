@@ -44,7 +44,7 @@ namespace typing_latency_tester::adc::stream {
 using Index = uint64_t;
 
 /// Time between reads: one conversion at the full rate, `DIV = 0`.
-constexpr impl::Microseconds kReadPeriod{2};
+constexpr impl::SpanUs kReadPeriod{2};
 
 /// Reads the ring holds, 16 ms. Sized to the longest the CPU is away
 /// while a consumer is reading, mostly a key's HID ack waits, with margin.

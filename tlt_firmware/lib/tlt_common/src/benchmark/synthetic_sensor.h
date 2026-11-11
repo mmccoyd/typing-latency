@@ -27,14 +27,14 @@ struct SyntheticSensor {
   uint16_t before{400};
   uint16_t after{2000};
   /// When the ramp between them starts, and how long it takes; 0 steps
-  impl::Microseconds step_at{0};
-  impl::Microseconds rise{0};
+  impl::SpanUs step_at{0};  // an offset on the sensor timeline
+  impl::SpanUs rise{0};
   /// Noise amplitude, uniform in ± this many codes
   uint16_t noise{0};
   /// Backlight PWM: each period opens with a trough `pwm_low` long that
   /// takes `pwm_depth` codes off; a period of 0 is no PWM
-  impl::Microseconds pwm_period{0};
-  impl::Microseconds pwm_low{0};
+  impl::SpanUs pwm_period{0};
+  impl::SpanUs pwm_low{0};
   uint16_t pwm_depth{0};
   uint64_t seed{1};
 

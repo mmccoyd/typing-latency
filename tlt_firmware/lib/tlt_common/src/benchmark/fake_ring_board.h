@@ -44,10 +44,8 @@ class FakeRingBoard final : public Board {
   // Time is the real board's
   [[nodiscard]] Microseconds micros() const override { return real_.micros(); }
   [[nodiscard]] Milliseconds millis() const override { return real_.millis(); }
-  void delayMicroseconds(Microseconds us) override {
-    real_.delayMicroseconds(us);
-  }
-  void delay(Milliseconds ms) override { real_.delay(ms); }
+  void delayMicroseconds(SpanUs us) override { real_.delayMicroseconds(us); }
+  void delay(SpanMs ms) override { real_.delay(ms); }
 
   /// The reads at `at`, the ring's time 0 at slot 0, copied as the real
   /// stream copies, in two runs where the span wraps; never waits

@@ -15,6 +15,8 @@ using typing_latency_tester::Board;
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
+using typing_latency_tester::impl::SpanMs;
+using typing_latency_tester::impl::SpanUs;
 
 // User of sensor: one read of the stream, through the base class
 class TakesASensor {
@@ -52,7 +54,7 @@ TEST(Board, TimeAdvances) {
   EXPECT_EQ(board.micros(), Microseconds(0));
   EXPECT_EQ(board.millis(), Milliseconds(0));
 
-  board.delay(Milliseconds(10));
+  board.delay(SpanMs{10});
 
   // Time is now 10ms
   EXPECT_EQ(board.micros(), Microseconds(10000));
@@ -66,14 +68,14 @@ TEST(Board, MicrosDoNotWrapAt32Bits) {
   // Initial microseconds is 0
   EXPECT_EQ(board.micros(), Microseconds(0));
 
-  // Delay to the 32-bit max microseconds
+  // Jump to the 32-bit max microseconds, the most a span delay could reach
   auto max_uint32 = 0xFFFFFFFFull;
-  board.delayMicroseconds(Microseconds(max_uint32));
+  board.AdvanceClock(Microseconds(max_uint32));
   EXPECT_EQ(board.micros(), Microseconds(max_uint32));
 
   // One more microsecond crosses 2^32, and the 64-bit clock keeps counting
   // rather than wrapping back to 0.
-  board.delayMicroseconds(Microseconds(1));
+  board.delayMicroseconds(SpanUs{1});
   EXPECT_EQ(board.micros(), Microseconds(max_uint32 + 1));
   EXPECT_GT(board.micros().count(), 0xFFFFFFFFull)
       << "clock wrapped at 2^32 — Microseconds is not 64-bit";

@@ -210,8 +210,7 @@ void log_missed_ack() {
 /// Delay from press queue time to the latest ack, ideally the USB IRQ stamp.
 ///
 /// Falls back to the callback's stamp if the IRQ didn't stamp this ack.
-impl::Microseconds AckDelayFromPress(uint32_t acks_before,
-                                     uint32_t press_us_low) {
+impl::SpanUs AckDelayFromPress(uint32_t acks_before, uint32_t press_us_low) {
   // The stamps are 32-bit, so the delta is done modulo 2^32 against the low
   // half of press_us.
   // Safe as the ack lands microseconds after the press.
@@ -220,7 +219,7 @@ impl::Microseconds AckDelayFromPress(uint32_t acks_before,
     Log.warningln("HID ack had no USB IRQ stamp. Using the callback's time.");
     ack_us = static_cast<uint32_t>(tinyusb_report_ack_time_us);
   }
-  return impl::Microseconds(ack_us - press_us_low);
+  return impl::SpanUs{ack_us - press_us_low};
 }
 
 /// USB frame number of the latest ack, ideally the USB IRQ stamp.
@@ -379,7 +378,9 @@ HidTimes BoardArduino::Type(const Key& key) {
     TinyUSBDevice.task();
   }
   const uint32_t release_acks_before = hid_ack_count;
-  times.release_delay_us = micros() - times.press_us;
+  // The same 32-bit modular delta as the acks, against the press's low half
+  times.release_delay_us =
+      impl::SpanUs{static_cast<uint32_t>(micros().count()) - press_us_low};
   usb_hid.keyboardRelease(0);
 
   // Wait for TinyUSB to finish the transfer, then take the IRQ's ack stamp
@@ -460,10 +461,10 @@ impl::Milliseconds BoardArduino::millis() const {
   // 32-bit Arduino ::millis() that wraps at ~49 days.
   return impl::Milliseconds(time_us_64() / 1'000);
 }
-void BoardArduino::delayMicroseconds(impl::Microseconds us) {
-  // sleep_us takes uint64_t natively, so no narrowing of the 64-bit count.
+void BoardArduino::delayMicroseconds(impl::SpanUs us) {
+  // sleep_us takes uint64_t, so the span's count widens into it.
   sleep_us(us.count());
 }
-void BoardArduino::delay(impl::Milliseconds ms) { ::delay(ms.count()); }
+void BoardArduino::delay(impl::SpanMs ms) { ::delay(ms.count()); }
 
 }  // namespace typing_latency_tester

@@ -36,7 +36,7 @@ class FakeBoardScriptN : public ::testing::Test {
         {kStart + Microseconds(2'500), RawBright(400)},
         {kStart + Microseconds(3'500), RawBright(500)},
     });
-    board.delayMicroseconds(kStart);
+    board.AdvanceClock(kStart);
   }
 
   BoardFakeScripted board{2};
@@ -98,7 +98,7 @@ TEST(SubSampleRange, StepInsideAWindowWidensIt) {
       {kStart - Microseconds(500), RawBright(100)},
       {kStart + Microseconds(1'000), RawBright(300)},
   });
-  board.delayMicroseconds(kStart);
+  board.AdvanceClock(kStart);
 
   const auto arr = SampleArraySmall(board, 2);
 
@@ -112,7 +112,7 @@ TEST(SubSampleRange, StepInsideAWindowWidensIt) {
 /// Test: An empty array has a zero range.
 TEST(SubSampleRange, EmptyIsZeros) {
   BoardFakeScripted board{2};
-  board.delayMicroseconds(kStart);
+  board.AdvanceClock(kStart);
 
   const auto arr = SampleArraySmall(board, 0);
 

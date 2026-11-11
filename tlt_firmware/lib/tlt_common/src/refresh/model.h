@@ -86,7 +86,7 @@ class RefreshModel {
   void EndPass(size_t pass);
 
   /// Log what the run's last fit saw, and how long the last pass end took.
-  void LogFit(impl::Microseconds pass_end_took) const;
+  void LogFit(impl::SpanUs pass_end_took) const;
 
   // Accessors
 

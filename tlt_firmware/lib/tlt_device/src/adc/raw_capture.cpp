@@ -27,17 +27,17 @@ constexpr size_t kBurstReads = kAdcRawCapture ? 50'000 : 1;
 std::array<uint16_t, kBurstReads> burst;
 
 /// Settling time after typing, before an A or B burst.
-constexpr impl::Milliseconds kSettle{300};
+constexpr impl::SpanMs kSettle{300};
 /// Lead of the transition burst's start before typing B.
-constexpr impl::Milliseconds kTransitionLead{10};
+constexpr impl::SpanMs kTransitionLead{10};
 /// Pause before and after the whole capture, as `Baseline` uses.
-constexpr impl::Milliseconds kDelayToSee{400};
+constexpr impl::SpanMs kDelayToSee{400};
 /// Wait past the 100 ms burst before giving up on the stream.
-constexpr impl::Microseconds kBurstTimeout{500'000};
+constexpr impl::SpanUs kBurstTimeout{500'000};
 /// Pause between pumps of a burst: a sub-sample's worth of reads, so each
 /// pump copies about 25 rather than polling the ring at a few MHz, while
 /// the 16 ms ring stays all margin.
-constexpr impl::Microseconds kPumpPause{50};
+constexpr impl::SpanUs kPumpPause{50};
 
 /// Pause by spinning on the clock, not `sleep_us`, whose alarm path is a
 /// suspect in a 16 ms stall of the pump seen once on a Tiny 2040.
@@ -92,7 +92,7 @@ class Burst {
   }
 
   /// Pump for `duration`, in place of a plain delay.
-  void PumpFor(Board& board, impl::Milliseconds duration) {
+  void PumpFor(Board& board, impl::SpanMs duration) {
     const auto start_us = board.micros();
     while (board.micros() - start_us < duration) {
       Pump();
@@ -212,7 +212,7 @@ void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
 }
 
 /// Longest wait for the CDC buffer to empty after a burst's send.
-constexpr impl::Microseconds kDrainTimeout{1'000'000};
+constexpr impl::SpanUs kDrainTimeout{1'000'000};
 
 /// Wait for the CDC buffer to empty, pumping TinyUSB as `Type` does.
 /// Typing then never overlaps a CDC transfer still in flight;

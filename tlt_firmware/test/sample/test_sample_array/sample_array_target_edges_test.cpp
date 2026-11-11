@@ -35,7 +35,7 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
       {Microseconds(0), RawBright(400)},                   // below: ms 0..2
       {kReference + Microseconds(2'500), RawBright(600)},  // at tgt: ms 3..
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 600, rising direction; post-step brightness equals tgt exactly
   const auto arr =
@@ -60,7 +60,7 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
       {Microseconds(0), RawBright(900)},                   // above: ms 0, 1
       {kReference + Microseconds(1'500), RawBright(700)},  // at tgt: ms 2..
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 700, falling direction; short of the goal is tgt < brightness,
   // so equal counts
@@ -87,7 +87,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
       {Microseconds(0), RawBright(20)},                    // below tgt: ms 0..7
       {kReference + Microseconds(7'500), RawBright(120)},  // above: ms 8..
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 80, rising direction; latch should land at sample 8
   const auto arr =
@@ -115,7 +115,7 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
       {Microseconds(0), RawBright(50)},
       {kReference + Microseconds(5'210), RawBright(150)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   const auto arr =
       SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),

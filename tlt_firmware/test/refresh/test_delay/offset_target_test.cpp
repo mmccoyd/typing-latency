@@ -7,12 +7,12 @@
 #include "delay_fixture.h"
 
 using typing_latency_tester::Delay100HzFixture;
-using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::SpanUs;
 
 /// Test: OffsetTarget returns expected sub interval and pass offsets
 TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
   // Set a simple time and start
-  board.delayMicroseconds(Microseconds(3'000));  // start don't affect test
+  board.delayMicroseconds(SpanUs{3'000});  // start don't affect test
   lattice.SetStart(board.micros());
 
   // Check OffsetTarget at interval start is 0

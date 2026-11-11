@@ -7,7 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
 
 #include <array>
-#include <cstdint>
+#include <cstddef>
 
 #include "pal/board.h"
 #include "pal/print.h"
@@ -20,10 +20,7 @@ namespace typing_latency_tester::report {
 ///
 /// 15 is a compact display, but will saturate on the right for long latencies.
 /// 40 shows bad latencies, but eats up comment space on right of the line.
-///
-/// uint64_t to bin against the 64-bit latency count without a width mismatch,
-/// despite the 32-bit platform.
-constexpr uint64_t kHistLen = 30;
+constexpr size_t kHistLen = 30;
 
 /// What both reports say about a run's latencies: the range text, the
 /// histogram's bin counts, and the histogram's characters.

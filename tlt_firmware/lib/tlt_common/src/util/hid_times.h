@@ -15,7 +15,7 @@ namespace typing_latency_tester {
 ///
 /// All times in microseconds.
 /// `press_us` is an absolute clock reading;
-/// the other times are deltas from it,
+/// the other times are deltas from it, as 32-bit spans,
 /// except `press_delta_mod_refresh_us`,
 /// which is `press_us`'s offset within the monitor refresh interval.
 ///
@@ -43,11 +43,11 @@ struct HidTimes {
   /// Time of starting to queue the key press, from micros clock.
   impl::Microseconds press_us{};
   /// Delay from queuing the key press till host acknowledgment.
-  impl::Microseconds press_ack_delay_us{};
+  impl::SpanUs press_ack_delay_us{};
   /// Delay from queuing the key press till release queuing.
-  impl::Microseconds release_delay_us{};
+  impl::SpanUs release_delay_us{};
   /// Delay from queuing the key press till release host acknowledge.
-  impl::Microseconds release_ack_delay_us{};
+  impl::SpanUs release_ack_delay_us{};
 
   /// USB frame number of the press's host acknowledgment, 0 to 2,047.
   ///
@@ -57,7 +57,7 @@ struct HidTimes {
   uint16_t press_ack_frame{};
 
   /// Delta of press from first transition press modulo refresh interval
-  impl::Microseconds press_delta_mod_refresh_us{};
+  impl::SpanUs press_delta_mod_refresh_us{};
 
   /// Print, suitable for JSON
   void PrintJson(TltPrint& out, bool trailing_comma = true) const;

@@ -14,6 +14,7 @@ using typing_latency_tester::kSamplesSmall;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::SpanUs;
 
 /// Test: predicate==false drives the loop to exhaustion without
 /// overshooting samples_cnt_ past the array capacity.
@@ -23,7 +24,7 @@ TEST(SampleArrayPredicateExhaust, CountClampsToCapacity) {
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(100)},
   });
-  board.delayMicroseconds(Microseconds(10'000));
+  board.delayMicroseconds(SpanUs{10'000});
 
   // finished() returns false forever -> loop runs to max_size().
   const auto arr = SampleArraySmall(board, Microseconds(10'000),
@@ -39,7 +40,7 @@ TEST(SampleArrayPredicate, StopsOnTheSampleThatFinishes) {
       {Microseconds(0), RawBright(100)},
       {Microseconds(10'000 + 2'500), RawBright(300)},
   });
-  board.delayMicroseconds(Microseconds(10'000));
+  board.delayMicroseconds(SpanUs{10'000});
 
   // Finish on the first sample at or past 200: ms 3
   const auto arr =

@@ -25,7 +25,7 @@ class BoardFake : public Board {
   using ReadSource = std::function<uint16_t(impl::Microseconds)>;
 
   /// How far back the fake stream keeps reads, as the device's ring does.
-  static constexpr impl::Microseconds kRingSpan{16'000};
+  static constexpr impl::SpanUs kRingSpan{16'000};
 
   /// Ignores its pin argument, there to match other board implementations.
   explicit BoardFake(uint32_t) {}
@@ -60,9 +60,13 @@ class BoardFake : public Board {
   [[nodiscard]] impl::Milliseconds millis() const override;
 
   /// Increment time by argument microseconds
-  void delayMicroseconds(impl::Microseconds us) override;
+  void delayMicroseconds(impl::SpanUs us) override;
   /// Increment time by argument milliseconds
-  void delay(impl::Milliseconds ms) override;
+  void delay(impl::SpanMs ms) override;
+
+  /// Jump the clock forward by a 64-bit span, which no `delay` can express:
+  /// for tests that start above the 32-bit range.
+  void AdvanceClock(impl::Microseconds by);
 
  private:
   impl::Microseconds micro_{0};

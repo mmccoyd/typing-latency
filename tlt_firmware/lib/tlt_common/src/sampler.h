@@ -55,7 +55,7 @@ class Sampler {
 
   [[nodiscard]] const Pattern& GetPattern() const { return pattern_; }
   [[nodiscard]] const Baseline& GetBaseline() const { return baseline_; }
-  [[nodiscard]] const std::array<impl::Milliseconds, kABTransitionsToTime>&
+  [[nodiscard]] const std::array<impl::SpanMs, kABTransitionsToTime>&
   GetLatencies() const {
     return latencies_;
   }
@@ -82,7 +82,7 @@ class Sampler {
   RefreshModel refresh_;
   const Pattern& pattern_;
   struct Baseline baseline_;
-  std::array<impl::Milliseconds, kABTransitionsToTime> latencies_;
+  std::array<impl::SpanMs, kABTransitionsToTime> latencies_;
 };
 
 }  // namespace typing_latency_tester

@@ -23,6 +23,7 @@ using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
+using typing_latency_tester::impl::SpanUs;
 
 namespace {
 /// The reference every array here is timed from: a press stamp well into
@@ -38,7 +39,7 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(150)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 500, rising direction; brightness stays at 150 — never satisfied
   const auto arr =
@@ -63,7 +64,7 @@ TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(175)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 75, rising direction; first sub-sample already past target
   const auto arr =
@@ -93,7 +94,7 @@ TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
       {Microseconds(0), RawBright(20)},
       {kReference - Microseconds(300), RawBright(175)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   const auto arr =
       SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
@@ -110,7 +111,7 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   // A reference older than the fake ring keeps: ms 0 is lapped before any
   // sample lands
   BoardFake board{2};
-  board.delayMicroseconds(BoardFake::kRingSpan + Microseconds(5'000));
+  board.delayMicroseconds(BoardFake::kRingSpan + SpanUs{5'000});
 
   const auto arr =
       SampleArrayLarge(board, Microseconds(1'000),

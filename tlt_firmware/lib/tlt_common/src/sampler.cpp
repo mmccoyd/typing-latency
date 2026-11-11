@@ -69,7 +69,7 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 
     // Reset by sending B to A keys
     board_.Type(pattern_.a_from_b);
-    board_.delay(impl::Milliseconds(400));
+    board_.delay(impl::SpanMs{400});
   }
 
   // If no crossing, set the refresh start to the last press
@@ -106,7 +106,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   board_.Type(pattern.a_from_sensor);
   board_.Type(pattern.b_from_a);
   board_.Type(pattern.a_from_b);
-  board_.delay(impl::Milliseconds(400));
+  board_.delay(impl::SpanMs{400});
 
   // Sample the AB transitions
 
@@ -125,7 +125,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
   // How long the latest pass end took, as its fit compares all pairs of
   // crossings
-  impl::Microseconds pass_end_took{0};
+  impl::SpanUs pass_end_took{0};
 
   // Type A to B and check brightness, over sub intervals and passes
   auto id = 0u;
@@ -179,21 +179,23 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
 
       // Reset with a BA transition
       board_.Type(pattern.a_from_b);
-      board_.delay(impl::Milliseconds(400));
+      board_.delay(impl::SpanMs{400});
     }
 
     // Update the refresh model, possibly changing the refresh lattice.
-    // Timed, as the fit is the run's largest compute cost.
+    // Timed, as the fit is the run's largest compute cost; a pass end takes
+    // milliseconds, so the clock difference narrows to a span.
     const auto end_begin = board_.micros();
     refresh_.EndPass(pass);
-    pass_end_took = board_.micros() - end_begin;
+    pass_end_took =
+        std::chrono::duration_cast<impl::SpanUs>(board_.micros() - end_begin);
   }  // end of sampling loop
 
   refresh_.LogFit(pass_end_took);
 
   // Return to center
   board_.Type(pattern.sensor_from_a);
-  board_.delay(impl::Milliseconds(400));
+  board_.delay(impl::SpanMs{400});
 
   return {};
 }

@@ -52,7 +52,7 @@ void RefreshModel::EndPass(size_t pass) {
   fitted_period_ = adopted ? std::optional{fit_->period} : std::nullopt;
 }
 
-void RefreshModel::LogFit(impl::Microseconds pass_end_took) const {
+void RefreshModel::LogFit(impl::SpanUs pass_end_took) const {
   Log.infoln("Refresh fit: started from period %D us", start_period_.count());
   if (fit_) {
     fit_->LogObserved();

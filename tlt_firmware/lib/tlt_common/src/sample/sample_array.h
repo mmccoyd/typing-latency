@@ -114,7 +114,7 @@ class SampleArray {
 
   bool has_latency_{false};  /// A latency index has been computed
   uint latency_idx_{0};      /// Index when target transition range is reached
-  impl::Milliseconds latency_{0};
+  impl::SpanMs latency_{0};
 
   /// The `B` goal line was crossed and its interpolated time recorded.
   ///
@@ -128,7 +128,7 @@ class SampleArray {
   /// Microsecond resolution as some of that resolution can be captured.
   ///
   /// Use: Syncing to the monitor refresh interval.
-  impl::Microseconds cross_us_{0};
+  impl::SpanUs cross_us_{0};
 
  private:
   /// Keep ms `n`'s window: its sample, and its sub-samples' span folded

@@ -35,6 +35,7 @@ using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::SpanUs;
 
 namespace {
 
@@ -369,7 +370,7 @@ TEST(ReduceMs, WindowIsCenteredOnTheStamp) {
 /// Test: The stream's error comes through
 TEST(ReduceMs, LappedPropagates) {
   BoardFake board{2};
-  board.delayMicroseconds(Microseconds(30'000));
+  board.delayMicroseconds(SpanUs{30'000});
 
   const auto window = ReduceMs(board, Microseconds(1'000), 0);
 

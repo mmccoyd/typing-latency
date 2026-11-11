@@ -68,12 +68,11 @@ impl::MicrosecondsF RefreshLattice::OffsetOfMicroF(
   const impl::MicrosecondsF elapsed = time - start_;
   return impl::MicrosecondsF{std::fmod(elapsed.count(), period_.count())};
 }
-impl::Microseconds RefreshLattice::OffsetOf(impl::Microseconds time) const {
+impl::SpanUs RefreshLattice::OffsetOf(impl::Microseconds time) const {
   // A time a hair before a lattice point rounds up to the period; that's 0.
-  const auto rounded =
-      std::chrono::round<impl::Microseconds>(OffsetOfMicroF(time));
-  const auto period = std::chrono::round<impl::Microseconds>(period_);
-  return (rounded >= period) ? impl::Microseconds{0} : rounded;
+  const auto rounded = std::chrono::round<impl::SpanUs>(OffsetOfMicroF(time));
+  const auto period = std::chrono::round<impl::SpanUs>(period_);
+  return (rounded >= period) ? impl::SpanUs{0} : rounded;
 }
 impl::MicrosecondsF RefreshLattice::ResidualOf(impl::Microseconds time) const {
   // Fold the upper half of the interval back as a negative offset.

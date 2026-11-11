@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 
 /// Time between the sensor stream's reads: one ADC conversion at the full
 /// rate. The stream runs from boot, so any time since names a read.
-constexpr impl::Microseconds kReadPeriod{2};
+constexpr impl::SpanUs kReadPeriod{2};
 
 /// Why `Board::CopyReads` couldn't deliver a span.
 enum class ReadsError : uint8_t {
@@ -69,9 +69,9 @@ class Board {
   [[nodiscard]] virtual impl::Milliseconds millis() const = 0;
 
   /// Pause for argument microseconds
-  virtual void delayMicroseconds(impl::Microseconds us) = 0;
+  virtual void delayMicroseconds(impl::SpanUs us) = 0;
   /// Pause for argument milliseconds
-  virtual void delay(impl::Milliseconds ms) = 0;
+  virtual void delay(impl::SpanMs ms) = 0;
 };
 
 }  // namespace typing_latency_tester

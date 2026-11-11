@@ -46,7 +46,7 @@ void SendFooter(Board& board, TltPrint& cdc) {
   cdc.flush();
   while (cdc.availableForWrite() < available_for_write_start) {
     // Wait, letting the arduino-pico core run its task() to update the state
-    board.delay(impl::Milliseconds(1));
+    board.delay(impl::SpanMs{1});
   }
 }
 
@@ -147,7 +147,7 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
   // press. The footer follows, so the ending comma is needed.
   if (samp.has_cross_) {
     cdc.print(R"(    "cross_from_press_us": )");
-    cdc.print(static_cast<uint32_t>(samp.cross_us_.count()));
+    cdc.print(samp.cross_us_.count());
     cdc.println(",");
   }
 
@@ -164,7 +164,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(R"(    "latencies_ms": [)");
   constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
-    serial_cdc.print(static_cast<uint32_t>(sampler.GetLatencies()[i].count()));
+    serial_cdc.print(sampler.GetLatencies()[i].count());
     if (i < last) {
       serial_cdc.print(", ");
     }

@@ -108,9 +108,10 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       // A crossing before the reference, in ms 0's first half, is a change
       // already under way at the press, not this transition's, so it isn't
       // one to sync the refresh lattice to.
+      // The crossing lies within the array's ms, so it fits the span.
       const auto cross = tracker.CrossUs();
       if (cross && *cross >= 0) {
-        cross_us_ = impl::Microseconds(static_cast<uint64_t>(*cross));
+        cross_us_ = impl::SpanUs{static_cast<uint32_t>(*cross)};
         has_cross_ = true;
       }
     }
@@ -128,7 +129,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     has_latency_ = true;
     latency_idx_ = samples_cnt_ > 0 ? samples_cnt_ - 1 : 0;
   }
-  latency_ = impl::Milliseconds(samples_[latency_idx_].Time().count() / 1'000);
+  latency_ =
+      std::chrono::duration_cast<impl::SpanMs>(samples_[latency_idx_].Time());
 }
 
 namespace {
@@ -193,7 +195,10 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   out.print(R"(    "bright_ms"    : )");
   PrintArray<uint>(
       out, samples_, "%*u",
-      [](const Sample& b) { return b.Time().count() / 1'000; }, samples_cnt_);
+      [](const Sample& b) {
+        return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
+      },
+      samples_cnt_);
   if (has_latency_ || trailing_comma) {
     out.println(",");
   } else {
@@ -202,7 +207,7 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
 
   if (has_latency_) {
     out.print(R"(    "latency_ms": )");
-    out.print(static_cast<uint32_t>(latency_.count()));
+    out.print(latency_.count());
     if (trailing_comma) {
       out.println(",");
     } else {
@@ -234,32 +239,30 @@ void SampleArray<N>::PrintDebug(TltPrint& out) const {
   // samp 0
   out.print("samps: {");
   out.print(" [0]: us ");
-  out.print(static_cast<unsigned long>(samples_[0].Time().count()));
+  out.print(samples_[0].Time().count());
   out.print(" med ");
   out.print(samples_[0].Median().value());
   out.print(", ");
   // samp lat
   if (has_latency_) {
     out.print("[lat]: us ");
-    out.print(
-        static_cast<unsigned long>(samples_[latency_idx_].Time().count()));
+    out.print(samples_[latency_idx_].Time().count());
     out.print(" med ");
     out.print(samples_[latency_idx_].Median().value());
     out.print(" ms ");
-    out.print(static_cast<unsigned long>(latency_.count()));
+    out.print(latency_.count());
     out.print(", ");
   }
   // samp cnt - 1
   out.print("[cnt-1]: us ");
-  out.print(
-      static_cast<unsigned long>(samples_[samples_cnt_ - 1].Time().count()));
+  out.print(samples_[samples_cnt_ - 1].Time().count());
   out.print(" med ");
   out.print(samples_[samples_cnt_ - 1].Median().value());
   out.print("}, ");
   // Cross
   if (has_cross_) {
     out.print("cross: us ");
-    out.print(static_cast<uint32_t>(cross_us_.count()));
+    out.print(cross_us_.count());
     out.print(", ");
   }
   out.println();

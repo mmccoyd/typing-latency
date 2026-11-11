@@ -19,6 +19,7 @@ using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
+using typing_latency_tester::impl::SpanUs;
 
 namespace {
 /// The reference every array here is timed from: a press stamp well into
@@ -37,7 +38,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
       {Microseconds(0), RawBright(50)},
       {kReference + Microseconds(4'500), RawBright(150)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Sample with target 100 and rising direction
   const auto arr =
@@ -76,7 +77,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   });
 
   // Advance the fake clock so "now" == reference; sample 0's Time() is 0
-  board.delayMicroseconds(Microseconds(15'000));
+  board.delayMicroseconds(SpanUs{15'000});
 
   // Sample
   const auto arr = SampleArrayLarge(board, Microseconds(15'000),
@@ -112,7 +113,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   });
 
   // Pre-advance 700 us past the reference; the array still opens at ms 0
-  board.delayMicroseconds(Microseconds(3'900));
+  board.delayMicroseconds(SpanUs{3'900});
 
   const auto arr = SampleArrayLarge(board, Microseconds(3'200),
                                     SubSampleFromCodes(RawBright(100)),
@@ -138,7 +139,7 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
       {Microseconds(0), RawBright(400)},
       {kReference + Microseconds(3'500), RawBright(180)},
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Construct with target 250 and falling direction
   const auto arr =

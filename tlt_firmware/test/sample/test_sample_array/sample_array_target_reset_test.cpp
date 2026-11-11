@@ -37,7 +37,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
       {kReference + Microseconds(5'500), RawBright(100)},  // dip: ms 6
       {kReference + Microseconds(6'500), RawBright(450)},  // above: ms 7..
   });
-  board.delayMicroseconds(kReference);
+  board.AdvanceClock(kReference);
 
   // Target 300, rising direction; one-ms dip should restart the wait
   const auto arr =

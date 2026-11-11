@@ -3,7 +3,7 @@
 
 #include "board/board.h"
 
-#include <cassert>
+#include <chrono>
 
 namespace typing_latency_tester {
 
@@ -12,7 +12,7 @@ tl::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
   // Block until the last read has landed: the clock moves as delay does
   const impl::Microseconds end = at + kReadPeriod * count;
   if (micro_ < end) {
-    delayMicroseconds(end - micro_);
+    AdvanceClock(end - micro_);
   }
   // Lapped once the span's first read is older than the ring keeps
   if (micro_ - at > kRingSpan) {
@@ -28,15 +28,13 @@ tl::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
 impl::Microseconds BoardFake::micros() const { return micro_; }
 impl::Milliseconds BoardFake::millis() const { return milli_; }
 
-void BoardFake::delayMicroseconds(impl::Microseconds us) {
-  micro_ += us;
-  milli_ += impl::Milliseconds(us.count() / 1'000);
-}
-void BoardFake::delay(impl::Milliseconds ms) {
-  // Avoid overflow when scaling to the 64-bit microsecond clock.
-  assert(ms.count() < 0xFFFF'FFFF'FFFF'FFFFull / 1'000);
-  micro_ += impl::Microseconds(ms.count() * 1'000);
-  milli_ += ms;
+void BoardFake::delayMicroseconds(impl::SpanUs us) { AdvanceClock(us); }
+void BoardFake::delay(impl::SpanMs ms) { AdvanceClock(ms); }
+
+void BoardFake::AdvanceClock(impl::Microseconds by) {
+  // The ms clock floors each advance, as the µs one is the reference
+  micro_ += by;
+  milli_ += std::chrono::duration_cast<impl::Milliseconds>(by);
 }
 
 }  // namespace typing_latency_tester

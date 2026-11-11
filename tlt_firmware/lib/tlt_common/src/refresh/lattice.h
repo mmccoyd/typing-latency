@@ -131,8 +131,9 @@ class RefreshLattice {
   [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(
       impl::Microseconds time) const;
 
-  /// Returns argument's offset within the refresh interval.
-  [[nodiscard]] impl::Microseconds OffsetOf(impl::Microseconds time) const;
+  /// Returns argument's offset within the refresh interval, a span under
+  /// one period.
+  [[nodiscard]] impl::SpanUs OffsetOf(impl::Microseconds time) const;
 
   /// Returns argument's signed offset from the nearest refresh start.
   ///

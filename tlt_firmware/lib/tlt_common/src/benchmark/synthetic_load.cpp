@@ -116,7 +116,7 @@ alignas(64) RingReads fake_ring{};
 /// Ms n's window starts at reference + n ms - 0.5 ms, read 500 n from the
 /// reference's parity: spans start on an even read, or an odd one when `odd`
 constexpr Microseconds Reference(bool odd) {
-  return Microseconds{500} + (odd ? kReadPeriod : Microseconds{0});
+  return Microseconds{500} + (odd ? kReadPeriod : SpanUs{0});
 }
 
 /// Time `Reduce`'s two halves apart over the `ms` windows a run took, on
@@ -135,8 +135,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   // Copy reads,
   for (uint32_t n = 0; n < ms; ++n) {
     // Get data. Start timestamp.
-    const Microseconds start =
-        reference + Microseconds{1'000} * n - Microseconds{500};
+    const Microseconds start = reference + SpanMs{n} - SpanUs{500};
     (void)fake.CopyReads(start, reads.size(), reads.data());
     const Microseconds t0 = board.micros();
     // Time median mad
@@ -188,7 +187,7 @@ uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
   out.print("; ");
   out.print(static_cast<uint32_t>(array.samples_cnt_));
   out.print(" ");
-  out.print(static_cast<uint32_t>(array.latency_.count()));
+  out.print(array.latency_.count());
   out.println("\",");
   return static_cast<uint32_t>(array.samples_cnt_);
 }

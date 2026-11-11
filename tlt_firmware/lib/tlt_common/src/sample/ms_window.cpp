@@ -205,7 +205,7 @@ std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
 }
 
 MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
-                impl::Microseconds time) {
+                impl::SpanUs time) {
   // The histogram half, then the sub-samples, falling back on its median
   const MsStats stats = MedianMad(reads);
   MsWindow window{};
@@ -227,11 +227,14 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
 tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
                                             impl::Microseconds reference,
                                             uint32_t n) {
-  // The window starts half a ms before the ms's stamp
-  constexpr impl::Microseconds kMillisecond{1'000};
-  const impl::Microseconds stamp = kMillisecond * n;
-  const impl::Microseconds start = reference + stamp - kMillisecond / 2;
   std::array<uint16_t, kReadsPerMs> reads;
+
+  // The nth ms window is centered on its stamp, so it opens half a ms before.
+  // The stamp is a span from the reference;
+  // n counts an array's ms, far below the 32-bit wrap.
+  const impl::SpanMs stamp{n};
+  const impl::Microseconds start = reference + stamp - impl::SpanUs{500};
+
   const auto first = board.CopyReads(start, reads.size(), reads.data());
   if (!first) {
     return tl::unexpected(first.error());

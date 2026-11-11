@@ -15,11 +15,8 @@ namespace typing_latency_tester::report {
 namespace {
 // Parameters
 
-/// Latency span in ms of each bin
-///
-/// uint64_t to divide the 64-bit latency count without a width mismatch,
-/// despite the 32-bit platform.
-constexpr uint64_t kHistBinSize = 10;
+/// Latency span of each bin
+constexpr impl::SpanMs kHistBinSize{10};
 /// Characters to represent heights of histogram within each bin
 constexpr std::array<char, 10> kHistLevelChars{
     ' ', '1', '2', '3', '4',
@@ -30,7 +27,7 @@ LatencySummary Summarize(const Sampler& sampler) {
   LatencySummary summary{};
 
   // Range of Min Median Max, from a sorted copy of the latencies
-  std::array<impl::Milliseconds, kABTransitionsToTime> sorted_lat =
+  std::array<impl::SpanMs, kABTransitionsToTime> sorted_lat =
       sampler.GetLatencies();
   std::sort(sorted_lat.begin(), sorted_lat.end());
 
@@ -38,7 +35,7 @@ LatencySummary Summarize(const Sampler& sampler) {
   // division), single middle on odd N.
   // Matches a host `int(np.median(...))`, which truncates toward zero.
   constexpr auto kN = kABTransitionsToTime;
-  impl::Milliseconds median_lat{0};
+  impl::SpanMs median_lat{0};
   if constexpr (kN % 2 == 0) {
     median_lat = (sorted_lat[kN / 2 - 1] + sorted_lat[kN / 2]) / 2;
   } else {
@@ -48,8 +45,8 @@ LatencySummary Summarize(const Sampler& sampler) {
   // overflow the 12-byte buffer. Latencies >=1000 ms are already mangled
   // by this format (per the comment below); clamping gives clean "999"
   // displays instead and satisfies -Wformat-truncation.
-  const auto clamp_3u = [](uint64_t v) {
-    return static_cast<unsigned int>(std::min<uint64_t>(v, 999u));
+  const auto clamp_3u = [](uint32_t v) {
+    return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
   };
 
   // Format "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1
@@ -64,7 +61,8 @@ LatencySummary Summarize(const Sampler& sampler) {
   auto& hist_counts = summary.hist_counts;
   for (auto& latency : sampler.GetLatencies()) {
     // Bin the latency, clamping anything past the last bin into it.
-    auto bin = std::min(latency.count() / kHistBinSize, kHistLen - 1);
+    // Dividing the two spans gives a plain bin index.
+    const auto bin = std::min<size_t>(latency / kHistBinSize, kHistLen - 1);
     ++hist_counts[bin];
   }
 

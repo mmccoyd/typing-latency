@@ -17,6 +17,7 @@ using typing_latency_tester::BoardFake;
 using typing_latency_tester::kReadPeriod;
 using typing_latency_tester::ReadsError;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::SpanUs;
 
 namespace {
 
@@ -46,7 +47,7 @@ TEST(CopyReads, BlocksUntilTheSpanHasLanded) {
 /// Test: A span already landed doesn't move the clock
 TEST(CopyReads, PastSpanLeavesTheClock) {
   BoardFake board{2};
-  board.delayMicroseconds(Microseconds(5'000));
+  board.delayMicroseconds(SpanUs{5'000});
   std::array<uint16_t, kWindow> reads{};
 
   const auto first =
@@ -97,7 +98,7 @@ TEST(CopyReads, FlaggedReadKeepsItsBit) {
 /// Test: A span older than the ring keeps is lapped
 TEST(CopyReads, OlderThanTheRingIsLapped) {
   BoardFake board{2};
-  board.delayMicroseconds(BoardFake::kRingSpan + Microseconds(1'000));
+  board.delayMicroseconds(BoardFake::kRingSpan + SpanUs{1'000});
   std::array<uint16_t, kWindow> reads{};
 
   const auto first = board.CopyReads(Microseconds(0), kWindow, reads.data());

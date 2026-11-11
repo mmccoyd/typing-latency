@@ -29,7 +29,7 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   // Start the clock just past the 32-bit range. BoardFake's default stream
   // is flat at 40, so samples are constant
   BoardFake board{5};
-  board.delayMicroseconds(Microseconds(0x1'0000'0000ull));
+  board.AdvanceClock(Microseconds(0x1'0000'0000ull));
 
   // Capture reference after advancing the clock; it matches "now" so sample
   // 0's Time() is zero
