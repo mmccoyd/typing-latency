@@ -26,8 +26,8 @@
 //
 // For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
-/// Alias for pin numbers.
-using Pin = int;
+/// Alias for pin numbers, wide enough for the RP2350's 48 GPIO pins.
+using Pin = uint8_t;
 
 // Default board, with provided firmware
 #ifdef ARDUINO_PIMORONI_TINY2350
