@@ -21,6 +21,8 @@ constexpr impl::SpanMs kHistBinSize{10};
 constexpr std::array<char, 10> kHistLevelChars{
     ' ', '1', '2', '3', '4',
     '5', '6', '7', '8', '9'};  // NOLINT(whitespace/indent_namespace)
+/// Top index into kHistLevelChars
+constexpr unsigned kHistTopLevel = kHistLevelChars.size() - 1;
 }  // namespace
 
 LatencySummary Summarize(const Sampler& sampler) {
@@ -72,8 +74,7 @@ LatencySummary Summarize(const Sampler& sampler) {
   auto& hist = summary.hist;
   std::transform(hist_counts.begin(), hist_counts.end(), hist.begin(),
                  [&max](unsigned count) {
-                   unsigned level =
-                       (count * (kHistLevelChars.size() - 1)) / max;
+                   unsigned level = (count * kHistTopLevel) / max;
                    char out = kHistLevelChars[level];
                    if (level == 0 && count > 0) {
                      out = '_';

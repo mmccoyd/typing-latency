@@ -102,3 +102,5 @@ pio run -e pimoroni_tiny2040-debug
 - `tl::expected<T, E>` for error propagation — no exceptions
 - All boards share `tlt_common`; board-specific code stays in `tlt_device`
 - Pin assignments and test parameters live in `config.h`
+- `-Wconversion` on our own libs only, via each `library.json`;
+  `system_includes.py` marks foreign headers as system so they stay quiet

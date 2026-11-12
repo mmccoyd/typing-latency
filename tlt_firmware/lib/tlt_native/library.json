@@ -1,0 +1,18 @@
+{
+    "name": "tlt_native",
+    "version": "0.1.0",
+    "description": "Links the common TLT code to testing on the development host.",
+    "authors": [
+        {
+            "name": "Michael McCoyd",
+            "email": "4062658+mmccoyd@users.noreply.github.com"
+        }
+    ],
+    "license": "MIT",
+    "build": {
+        "flags": [
+            "-Wconversion"
+        ],
+        "extraScript": "../../system_includes.py"
+    }
+}
