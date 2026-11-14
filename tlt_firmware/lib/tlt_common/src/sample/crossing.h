@@ -22,14 +22,14 @@
 namespace typing_latency_tester {
 
 /// Sub-samples in a row at or past the goal needed to confirm a crossing:
-/// the `kSamplesExtraSatisfy` ms wait from `config.h`, in sub-samples,
+/// the `kBGoalHold` wait from `config.h`, in sub-samples,
 /// as the tracker counts sub-samples, not ms.
-constexpr size_t kSubSamplesToSatisfy = kSamplesExtraSatisfy * kSubSamplesPerMs;
+constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 
 /// Feed each ms's sub-samples in order, to find
 /// the `B` goal crossing:
 /// the first sub-sample at or past the goal
-/// with the next `kSubSamplesToSatisfy - 1` also there,
+/// with the next `kBGoalHoldSubSamples - 1` also there,
 /// any one short resetting the wait.
 ///
 /// Keeps only the count of the current run, where it began, and the

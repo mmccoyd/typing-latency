@@ -8,20 +8,26 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 
 #include "benchmark/synthetic_sensor.h"
 #include "board/board.h"
+#include "config.h"
 #include "data_types.h"
 #include "sample/ms_window.h"
 #include "sample/util.h"
 
 using typing_latency_tester::BoardFake;
+using typing_latency_tester::CleanedBright;
 using typing_latency_tester::CrossingTracker;
 using typing_latency_tester::Direction;
-using typing_latency_tester::kSubSamplesToSatisfy;
+using typing_latency_tester::kBGoalHold;
+using typing_latency_tester::kSubSamplesPerMs;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::ReduceMs;
+using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
@@ -48,6 +54,21 @@ CrossingTracker Track(BoardFake& board, RawBright goal, Direction direction,
   return tracker;
 }
 
+/// The B goal hold in whole ms, the unit `Feed` steps in
+constexpr uint32_t kHoldMs = kBGoalHold.count();
+
+/// Goal, and levels past and short of it, for the sub-sample array tests
+constexpr CleanedBright kGoal{15'000};
+constexpr CleanedBright kPast{30'000};
+constexpr CleanedBright kShort{6'000};
+
+/// One ms of sub-samples, all at `level`
+std::array<CleanedBright, kSubSamplesPerMs> Fill(CleanedBright level) {
+  std::array<CleanedBright, kSubSamplesPerMs> sub_samples{};
+  sub_samples.fill(level);
+  return sub_samples;
+}
+
 /// A rise from 400 to 2000 stepping 7,230 µs after the reference
 SyntheticSensor RisingStep() {
   SyntheticSensor sensor;
@@ -59,9 +80,77 @@ SyntheticSensor RisingStep() {
 
 }  // namespace
 
-/// Test: The wait is `kSamplesExtraSatisfy` ms, as sub-samples
-TEST(CrossingTracker, WaitIsTenMsOfSubSamples) {
-  EXPECT_EQ(kSubSamplesToSatisfy, 200u);
+// The wait's edges, fed as sub-sample arrays rather than the fake stream,
+// so each run's length is exact
+
+/// Test: A run from the first sub-sample confirms on the last sub-sample
+/// of the wait's final ms, and not a ms sooner
+TEST(CrossingTracker, ConfirmsOnTheWaitsLastSubSample) {
+  CrossingTracker tracker(kGoal, Direction::kIncrease);
+
+  // Every ms before the wait's last leaves it unconfirmed
+  for (uint32_t n = 0; n + 1 < kHoldMs; ++n) {
+    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+  }
+  EXPECT_TRUE(tracker.Feed(kHoldMs - 1, Fill(kPast)));
+  EXPECT_EQ(tracker.RunStartMs(), 0u);
+}
+
+/// Test: A run one sub-sample short of the wait, then a short one,
+/// doesn't confirm; the next run must wait in full again
+TEST(CrossingTracker, OneSubSampleShortOfTheWaitDoesNotConfirm) {
+  CrossingTracker tracker(kGoal, Direction::kIncrease);
+
+  // Past for the wait's ms, but the final sub-sample is short: a run of
+  // `kBGoalHoldSubSamples - 1`
+  const uint32_t last = kHoldMs - 1;
+  for (uint32_t n = 0; n < last; ++n) {
+    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+  }
+  auto ends_short = Fill(kPast);
+  ends_short.back() = kShort;
+  EXPECT_FALSE(tracker.Feed(last, ends_short));
+
+  // The run restarting at the next ms confirms a full wait later
+  const uint32_t restart = last + 1;
+  for (uint32_t n = restart; n < restart + last; ++n) {
+    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+  }
+  EXPECT_TRUE(tracker.Feed(restart + last, Fill(kPast)));
+  EXPECT_EQ(tracker.RunStartMs(), restart);
+}
+
+/// Test: The wait counts sub-samples, not ms: a run starting mid-ms
+/// confirms partway into the ms after the wait's span
+TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
+  CrossingTracker tracker(kGoal, Direction::kIncrease);
+
+  // The run starts at sub-sample 5 of ms 0
+  constexpr size_t kStart = 5;
+  auto rises = Fill(kPast);
+  std::fill(rises.begin(), rises.begin() + kStart, kShort);
+  EXPECT_FALSE(tracker.Feed(0, rises));
+
+  // The wait's ms all pass short of the full run; the next one confirms
+  for (uint32_t n = 1; n < kHoldMs; ++n) {
+    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+  }
+  EXPECT_TRUE(tracker.Feed(kHoldMs, Fill(kPast)));
+  EXPECT_EQ(tracker.RunStartMs(), 0u);
+  EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, kStart));
+}
+
+/// Test: A short ms after the confirmation changes nothing
+TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
+  CrossingTracker tracker(kGoal, Direction::kIncrease);
+  for (uint32_t n = 0; n < kHoldMs; ++n) {
+    tracker.Feed(n, Fill(kPast));
+  }
+  ASSERT_TRUE(tracker.Found());
+
+  EXPECT_TRUE(tracker.Feed(kHoldMs, Fill(kShort)));
+  EXPECT_EQ(tracker.RunStartMs(), 0u);
+  EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, 0));
 }
 
 /// Test: A step is placed between the straddling pair of sub-samples

@@ -14,8 +14,8 @@
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
-using typing_latency_tester::kSamplesExtraSatisfy;
-using typing_latency_tester::kSamplesExtraTail;
+using typing_latency_tester::kBGoalHold;
+using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
@@ -55,7 +55,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
 
   // 5 pre-latch + 1 latch + 10 extra satisfying + 40 extra tail = 56
   EXPECT_EQ(arr.samples_cnt_,
-            5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            5u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // The crossing is placed between the sub-samples straddling the step,
   // centered 25 µs either side of it, so it lands on the step
@@ -94,7 +94,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_EQ(arr.samples_[5].Time(), Microseconds(5'000));
   EXPECT_EQ(arr.samples_cnt_,
-            5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            5u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: Sub-ms reference time, with the array started after it: the
@@ -127,7 +127,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_EQ(arr.samples_cnt_,
-            5u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            5u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 // === Decreasing ===
@@ -155,7 +155,7 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
 
   // 4 pre-latch + 1 latch + 10 extra satisfying + 40 extra tail = 55
   EXPECT_EQ(arr.samples_cnt_,
-            4u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            4u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // The fall is placed the same way as a rise, linearly between the
   // straddling sub-samples' levels: the goal is 150 of the 220 down from

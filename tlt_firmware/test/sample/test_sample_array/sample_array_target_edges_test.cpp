@@ -14,8 +14,8 @@
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
-using typing_latency_tester::kSamplesExtraSatisfy;
-using typing_latency_tester::kSamplesExtraTail;
+using typing_latency_tester::kBGoalHold;
+using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
@@ -51,7 +51,7 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
 
   // 3 pre-latch + 1 latch + extra satisfying + extra tail
   EXPECT_EQ(arr.samples_cnt_,
-            3u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            3u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: Hitting and never passing target is sufficient. Decreasing.
@@ -77,7 +77,7 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
 
   // 2 pre-latch + 1 latch + extra satisfying + extra tail
   EXPECT_EQ(arr.samples_cnt_,
-            2u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            2u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: Latency ms conversion at a non-trivial latch index.
@@ -103,7 +103,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
 
   // 8 pre-latch + 1 latch + extra satisfying + extra tail
   EXPECT_EQ(arr.samples_cnt_,
-            8u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            8u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: A step inside a ms window lands the crossing inside it, among

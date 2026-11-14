@@ -57,10 +57,10 @@ class SampleArray {
   /// `latency_idx_` is the ms holding the
   /// first sub-sample when the `B` goal line
   /// was first satisfied and then stayed satisfied.
-  /// Sampling goes on `kSamplesExtraSatisfy + kSamplesExtraTail`
+  /// Sampling goes on `kBGoalHold + kSamplingTailAfterHold`
   /// past it, the wait the tracker already spent being part of that.
   /// For example, with five ms short of the goal,
-  /// kSamplesExtraSatisfy = 10, and kSamplesExtraTail = 40,
+  /// kBGoalHold = 10 ms, and kSamplingTailAfterHold = 40 ms,
   /// this would record a latency index of 5 and 56 samples.
   ///
   /// ```

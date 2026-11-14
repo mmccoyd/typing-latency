@@ -16,8 +16,8 @@
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
-using typing_latency_tester::kSamplesExtraSatisfy;
-using typing_latency_tester::kSamplesExtraTail;
+using typing_latency_tester::kBGoalHold;
+using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::kSamplesSmall;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
@@ -80,9 +80,9 @@ TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
   EXPECT_FALSE(arr.has_cross_);
 
   // Stops once samples_cnt_ - (latency_idx_ + 1) ==
-  // kSamplesExtraSatisfy + kSamplesExtraTail
+  // kBGoalHold.count() + kSamplingTailAfterHold.count()
   EXPECT_EQ(arr.samples_cnt_,
-            0u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            0u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: A step in ms 0's first half, before the reference, latches at

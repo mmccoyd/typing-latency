@@ -10,6 +10,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "data_types.h"
+
 // spellchecker:ignore BBBBXXXXX, SPARKFUN
 
 // Any `#include` a board section needs goes above, outside the namespace
@@ -247,25 +249,27 @@ static_assert(kButtonDevPin != kSensorPin && kButtonDevPin != kButtonMainPin &&
 // Usually below here don't need to be changed to adapt to a new board,
 // or use.
 
-/// Milliseconds in a row, the initial one included, that must satisfy the
-/// B goal line to consider that the AB transition completed
-/// at the initial sample of that sequence.
-/// Applied to the sub-samples within them, `kSubSamplesToSatisfy`.
+/// The time span over which the B goal must hold,
+/// measured on the sub-sample means,
+/// to consider that the AB transition completed
+/// at the first sub-sample of that run.
+/// The tracker counts it in sub-samples, `kBGoalHoldSubSamples`.
 ///
 /// For example:
-/// If this is 3,
+/// If this is 3 ms,
 /// there need to be 3 ms of sub-samples in a row satisfying the goal line.
+/// With 50 µs sub-sample widths, this would be 60 sub-samples.
 /// For samples of `AAAAA..BB..BBB..`,
 /// the transition is complete at the B starting the BBB sequence,
 /// not at the first B.
-constexpr size_t kSamplesExtraSatisfy = 10;
-static_assert(kSamplesExtraSatisfy >= 1);
+constexpr auto kBGoalHold = impl::SpanMs{10};
+static_assert(kBGoalHold >= impl::SpanMs{1});
 
-/// Extra Samples to take past those needed to satisfy the final brightness.
+/// Extra time span to sample past that needed to satisfy the final brightness.
 /// This gives a bit longer view of whether the brightness has settled.
-/// For example, if kSamplesExtraSatisfy is 3, and kSamplesExtraTail
-/// is 5, the extra X samples to take would be `AAAAA..BB..BBBBXXXXX`.
-constexpr size_t kSamplesExtraTail = 40;
+/// For example, if kBGoalHold is 3 ms, and kSamplingTailAfterHold
+/// is 5 ms, the extra X samples to take would be `AAAAA..BB..BBBBXXXXX`.
+constexpr auto kSamplingTailAfterHold = impl::SpanMs{40};
 
 /// JSON schema protocol version
 constexpr auto kDataFormatVersion = "0.2.0-alpha.1";

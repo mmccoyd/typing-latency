@@ -31,7 +31,7 @@ void CrossingTracker::Step(uint32_t n, int64_t time_us,
       has_prior_ = has_last_;
     }
     ++in_run_;
-    if (in_run_ == kSubSamplesToSatisfy) {
+    if (in_run_ == kBGoalHoldSubSamples) {
       found_ = true;
     }
   }

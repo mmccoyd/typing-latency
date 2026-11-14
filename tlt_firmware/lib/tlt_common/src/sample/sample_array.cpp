@@ -116,9 +116,10 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       }
     }
 
-    // Stop once past the latency by the satisfying wait and the extra tail
-    if (has_latency_ && samples_cnt_ - (latency_idx_ + 1) ==
-                            kSamplesExtraSatisfy + kSamplesExtraTail) {
+    // Stop once past the latency by the hold and the tail
+    if (has_latency_ &&
+        samples_cnt_ - (latency_idx_ + 1) ==
+            kBGoalHold.count() + kSamplingTailAfterHold.count()) {
       break;
     }
   }

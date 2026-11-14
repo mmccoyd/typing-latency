@@ -14,8 +14,8 @@
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
-using typing_latency_tester::kSamplesExtraSatisfy;
-using typing_latency_tester::kSamplesExtraTail;
+using typing_latency_tester::kBGoalHold;
+using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
@@ -57,7 +57,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
 
   // 7 pre-latch + 1 latch + extra satisfying + extra tail
   EXPECT_EQ(arr.samples_cnt_,
-            7u + 1u + kSamplesExtraSatisfy + kSamplesExtraTail);
+            7u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // Sanity-check the dip and the ramps on either side
   EXPECT_EQ(arr.samples_[5].Median(), RawBright(450));
