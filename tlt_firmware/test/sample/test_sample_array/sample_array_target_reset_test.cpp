@@ -55,9 +55,9 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(6'503));
 
-  // 7 pre-latch + 1 latch + extra satisfying + extra tail
+  // 7 pre-latch + the hold, latch ms included, + the tail
   EXPECT_EQ(arr.samples_cnt_,
-            7u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+            7u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // Sanity-check the dip and the ramps on either side
   EXPECT_EQ(arr.samples_[5].Median(), RawBright(450));

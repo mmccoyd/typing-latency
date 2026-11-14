@@ -60,7 +60,7 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
 
 /// Test: First sub-sample already past target; latches at index 0 with no
 /// crossing to place.
-TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
+TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   // Brightness above target from before the reference — latches at index 0
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
@@ -79,10 +79,10 @@ TEST(AboveTargetFromStart, StopsAfterSatisfyAndExtraWindow) {
   EXPECT_EQ(arr.latency_, Milliseconds(0));
   EXPECT_FALSE(arr.has_cross_);
 
-  // Stops once samples_cnt_ - (latency_idx_ + 1) ==
-  // kBGoalHold.count() + kSamplingTailAfterHold.count()
+  // The run starts at ms 0's first sub-sample, so the hold completes in
+  // ms hold - 1 and the tail follows it
   EXPECT_EQ(arr.samples_cnt_,
-            0u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+            0u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: A step in ms 0's first half, before the reference, latches at

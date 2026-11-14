@@ -49,9 +49,9 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
   EXPECT_EQ(arr.latency_idx_, 3u);
   EXPECT_EQ(arr.latency_, Milliseconds(3));
 
-  // 3 pre-latch + 1 latch + extra satisfying + extra tail
+  // 3 pre-latch + the hold, latch ms included, + the tail
   EXPECT_EQ(arr.samples_cnt_,
-            3u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+            3u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: Hitting and never passing target is sufficient. Decreasing.
@@ -75,9 +75,9 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
   EXPECT_EQ(arr.latency_idx_, 2u);
   EXPECT_EQ(arr.latency_, Milliseconds(2));
 
-  // 2 pre-latch + 1 latch + extra satisfying + extra tail
+  // 2 pre-latch + the hold, latch ms included, + the tail
   EXPECT_EQ(arr.samples_cnt_,
-            2u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+            2u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: Latency ms conversion at a non-trivial latch index.
@@ -101,9 +101,9 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
   EXPECT_EQ(arr.latency_idx_, 8u);
   EXPECT_EQ(arr.latency_, Milliseconds(8));
 
-  // 8 pre-latch + 1 latch + extra satisfying + extra tail
+  // 8 pre-latch + the hold, latch ms included, + the tail
   EXPECT_EQ(arr.samples_cnt_,
-            8u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+            8u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
 /// Test: A step inside a ms window lands the crossing inside it, among
@@ -134,4 +134,26 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'200));
   EXPECT_EQ(arr.samples_[5].Median(), RawBright(50));
+}
+
+/// Test: A run starting partway into its ms completes its hold partway
+/// into a later ms, and the tail follows that ms: one more sample than a
+/// run starting on the ms boundary.
+TEST(StepInsideAWindow, TailFollowsTheMsTheHoldCompletesIn) {
+  // The same step as above: the run starts at ms 5's sub-sample 14
+  BoardFakeScripted board{2};
+  board.SetBrightnessTimeline({
+      {Microseconds(0), RawBright(50)},
+      {kReference + Microseconds(5'210), RawBright(150)},
+  });
+  board.AdvanceClock(kReference);
+
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
+                       Direction::kIncrease);
+
+  // The hold's sub-samples reach into ms 5 + hold, and the tail follows
+  EXPECT_EQ(arr.latency_idx_, 5u);
+  EXPECT_EQ(arr.samples_cnt_,
+            5u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }

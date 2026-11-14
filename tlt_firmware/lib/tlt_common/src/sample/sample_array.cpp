@@ -91,6 +91,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
                             CleanedBright brightness_tgt, Direction direction) {
   // Store ms samples, feed each to tracker to decide when crossed and done
   CrossingTracker tracker(brightness_tgt, direction);
+  // The last ms to sample, the ms the hold completed in plus the tail
+  uint32_t last_idx = 0;
   // For each sample: store, check if done
   for (uint32_t n = 0; n < samples_.max_size(); ++n) {
     const auto window = TakeMs(board, reference, n);
@@ -104,6 +106,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     if (!has_latency_ && tracker.Feed(n, window->sub_samples)) {
       has_latency_ = true;
       latency_idx_ = tracker.RunStartMs();
+      last_idx = n + kSamplingTailAfterHold.count();
       // Place the goal crossing between the straddling pair.
       // A crossing before the reference, in ms 0's first half, is a change
       // already under way at the press, not this transition's, so it isn't
@@ -116,10 +119,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       }
     }
 
-    // Stop once past the latency by the hold and the tail
-    if (has_latency_ &&
-        samples_cnt_ - (latency_idx_ + 1) ==
-            kBGoalHold.count() + kSamplingTailAfterHold.count()) {
+    // Stop once the tail's last ms is sampled
+    if (has_latency_ && n == last_idx) {
       break;
     }
   }

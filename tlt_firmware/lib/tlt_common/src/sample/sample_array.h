@@ -50,26 +50,42 @@ class SampleArray {
   /// Sample n times, from now
   SampleArray(Board& board, uint n);
 
-  /// Sample brightness until the goal is met and stayed at or beyond, as
-  /// `CrossingTracker` confirms it among the sub-samples, then for a tail.
-  /// The `B` goal line is in the sub-samples' unit, as `Baseline` makes it.
+  /// Sample brightness until the goal is met and stayed at or past, as
+  /// `CrossingTracker` confirms it among the sub-samples, plus a tail.
+  /// The `B` goal line target is in the sub-samples' unit,
+  /// as `Baseline` makes it.
   ///
-  /// `latency_idx_` is the ms holding the
+  /// The resulting `latency_idx_` is the ms holding the
   /// first sub-sample when the `B` goal line
   /// was first satisfied and then stayed satisfied.
-  /// Sampling goes on `kBGoalHold + kSamplingTailAfterHold`
-  /// past it, the wait the tracker already spent being part of that.
-  /// For example, with five ms short of the goal,
-  /// kBGoalHold = 10 ms, and kSamplingTailAfterHold = 40 ms,
-  /// this would record a latency index of 5 and 56 samples.
+  ///
+  /// Sampling continues `kSamplingTailAfterHold` ms past the ms the hold
+  /// check completes in.
+  /// The sub-samples control how much is sampled, as the hold counts them.
+  /// A run starting partway into its ms completes partway into a later ms,
+  /// and the tail follows that later ms.
+  ///
+  /// ## Examples
+  ///
+  /// A coarser sampling is used for illustration:
+  /// 5 sub-samples per ms, kBGoalHold = 3 ms,
+  /// and kSamplingTailAfterHold = 2 ms;
+  /// `A` is used for short of the goal; `B` for at or past it.
+  ///
+  /// If the run starts at ms 2's second sub-sample, `latency_idx_` is 2;
+  /// its 15 sub-samples complete in ms 5, and the array ends 2 ms later,
+  /// at 8 samples.
   ///
   /// ```
-  /// pre goal:   01234
-  /// satisfy b goal:  0
-  /// extra satisfying: 0123456789
-  /// extra tail:                 0123456789012345678901234567890123456789
-  /// index:      012345678901234567890123456789012345678901234567890123456789
+  /// ms:             0     1     2     3     4     5     6     7
+  /// sub-samples:  AAAAA AAAAA ABBBB BBBBB BBBBB BBBBB BBBBB BBBBB
+  /// goal hold:                 hhhh hhhhh hhhhh h
+  /// tail:                                             ttttt ttttt
   /// ```
+  ///
+  /// If the run had started at ms 2's first sub-sample,
+  /// `latency_idx_` would still be 2, but the hold would complete in
+  /// ms 4, and the array end at 7 samples.
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               CleanedBright brightness_tgt, Direction direction);
