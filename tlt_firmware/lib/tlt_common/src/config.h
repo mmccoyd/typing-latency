@@ -12,6 +12,10 @@
 
 // spellchecker:ignore BBBBXXXXX, SPARKFUN
 
+// Any `#include` a board section needs goes above, outside the namespace
+
+namespace typing_latency_tester {
+
 // ================================
 // === Board pin configuration  ===
 // ================================
@@ -291,5 +295,7 @@ constexpr uint32_t kStatusColorUsbCdcStartTimeout = 0x00'00'00'10u;
 /// Status color for fatal error.
 /// Default red.
 constexpr uint32_t kStatusColorFatalError = 0x00'50'00'00u;
+
+}  // namespace typing_latency_tester
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_

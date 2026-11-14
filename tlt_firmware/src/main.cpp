@@ -11,6 +11,11 @@
 #include "config.h"
 #include "typing_latency_tester.h"
 
+using typing_latency_tester::kButtonDevPin;
+using typing_latency_tester::kButtonMainPin;
+using typing_latency_tester::kButtonSecondPin;
+using typing_latency_tester::kButtonThirdPin;
+
 // Button states
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();

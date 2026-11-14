@@ -14,6 +14,8 @@
 
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
+using typing_latency_tester::kSamplesExtraSatisfy;
+using typing_latency_tester::kSamplesExtraTail;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
