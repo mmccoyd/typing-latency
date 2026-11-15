@@ -7,7 +7,7 @@ from inside.
 
 Why each half works the way it does:
 
--   The container ships PlatformIO (`pio --version` → 6.1.19) and the
+-   The container ships PlatformIO (`pio --version` → 6.2.0) and the
     container firewall allows GitHub. The earlephilhower platform is
     fetched directly from `github.com/maxgerhardt/platform-raspberrypi.git`
     (see `platformio.ini`), so the toolchain, framework, and tools all

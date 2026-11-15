@@ -156,7 +156,7 @@ using SpanUs = std::chrono::duration<uint32_t, std::micro>;
 using SpanMs = std::chrono::duration<uint32_t, std::milli>;
 
 /// Fractional microseconds, as a double count, for spans that aren't a
-/// whole number of microseconds, such as the 16,666.67 us of 60 Hz.
+/// whole number of microseconds, such as the 16,666.67 µs of 60 Hz.
 ///
 /// Signed, so it also carries residuals and phase moves. A `Microseconds`
 /// converts in implicitly, as that loses nothing; going back takes an

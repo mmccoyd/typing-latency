@@ -27,9 +27,6 @@ namespace typing_latency_tester {
 // If you add a new board, add a new ARDUINO_XXX section
 // with the appropriate board pins and specifics.
 //
-// For Arduino IDE builds, selecting a board under Tools | Board will set
-// the appropriate ARDUINO_XXX and thus the proper pin assignments.
-//
 // For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
 
 /// Alias for pin numbers, wide enough for the RP2350's 48 GPIO pins.

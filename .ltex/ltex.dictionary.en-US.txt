@@ -5,6 +5,8 @@
 Pikchr
 SAMD21
 devcontainer
+denoised
+denoising
 PyData
 MyST
 Hipp

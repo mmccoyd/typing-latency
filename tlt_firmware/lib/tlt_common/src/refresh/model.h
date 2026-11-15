@@ -31,12 +31,14 @@ enum class PeriodSource : std::uint8_t {
 /// The monitor's refresh as a run sees it, fed the run's `B` goal crossings.
 ///
 /// Holds
+///
+/// - the start period and its source (`kSelected` or `kEarlierFit`),
+/// - whether it adapts from that,
 /// - the `RefreshLattice` the run's presses are scheduled on,
 /// - the `CrossingWindow` of the run's latest crossings,
 /// - the `RefreshFit` of them.
 ///
-/// Provides methods for the run's lifecycle, in the order `Sampler::Run`
-/// calls them:
+/// `Sampler::Run` should call its methods in the order:
 ///
 /// - `SeedStart`, once, at the sync pass's first crossing
 /// - `NoteCrossing`, at each crossing of the sync and timed passes
@@ -44,7 +46,7 @@ enum class PeriodSource : std::uint8_t {
 /// - `EndPass`, after each timed pass
 /// - `LogFit`, after the last pass
 ///
-/// The accessors then serve the `end` report and the next run's start.
+/// The accessors serve the `end` report and the next run's start.
 ///
 /// If the model is static (`adapt` false),
 /// the whole run uses the interval start from the sync pass

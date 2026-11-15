@@ -135,12 +135,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
         Log.traceln("\r\n === Starting AB for sub %u pass %u ===", sub, pass);
       }
 
-      // Delay until desired monitor refresh sub interval
+      // Delay until desired monitor refresh sub interval, note that time
       std::ignore =
           refresh_delay.DelayUntil(pass, sub);  // ignore the target offset
-
-      // Send A to B keys, noting when the press was scheduled for
       auto press_schedule = board_.micros();
+
+      // Send A to B keys, record the press queue time for the first key
       HidTimes hid_times = TypeTimed(pattern.b_from_a);
 
       // Save the press offset within the refresh interval

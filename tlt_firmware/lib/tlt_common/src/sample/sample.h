@@ -1,5 +1,4 @@
-// Median, mean, time, and MAD brightness of one millisecond of the sensor
-// stream
+// Mean, median, MAD brightness, and time of one millisecond of sensor stream
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -33,8 +32,7 @@ class Sample {
   /// Create as all zeros
   Sample() = default;
   /// Create from values: mean, median, MAD, and time from a reference
-  Sample(CleanedBright mean, RawBright median, RawBright mad,
-         impl::SpanUs time)
+  Sample(CleanedBright mean, RawBright median, RawBright mad, impl::SpanUs time)
       : mean_(mean), median_(median), mad_(mad), time_(time) {}
 
   /// Mean brightness, in units of `1 / kSubSampleScale` code
