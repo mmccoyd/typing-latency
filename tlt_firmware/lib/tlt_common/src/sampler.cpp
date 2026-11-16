@@ -82,10 +82,13 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 }
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
-  Log.traceln("--- Run start ---");
+  // Test start time for UART log and CDC stream, as lightweight ID
+  const auto test_start = board_.millis();
+  Log.infoln("--- Test start at %u ms ---",
+             static_cast<uint32_t>(test_start.count()));
 
   // Tell host, over serial USB, that we are starting
-  SendPreStartMsg(board_, cdc);
+  SendPreStartMsg(board_, cdc, test_start);
 
   // Measure and report pattern's baseline A and B brightness ranges
   baseline_ = Baseline(board_, pattern_);

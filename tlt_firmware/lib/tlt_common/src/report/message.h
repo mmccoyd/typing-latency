@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
 
 #include "baseline.h"
+#include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
 #include "report/final.h"
@@ -14,8 +15,9 @@
 
 namespace typing_latency_tester {
 
-/// Send 'pre_start' to host. The message is mostly empty.
-void SendPreStartMsg(Board& board, TltPrint& cdc);
+/// Send 'pre_start' to host, with `device_test_start_ms` as a test ID.
+void SendPreStartMsg(Board& board, TltPrint& cdc,
+                     impl::Milliseconds test_start);
 
 /// Send 'start' to host.
 ///

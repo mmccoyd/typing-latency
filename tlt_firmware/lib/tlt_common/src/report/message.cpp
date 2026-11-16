@@ -64,8 +64,14 @@ const char* PeriodSourceName(PeriodSource source) {
 }
 }  // namespace
 
-void SendPreStartMsg(Board& board, TltPrint& cdc) {
+void SendPreStartMsg(Board& board, TltPrint& cdc,
+                     impl::Milliseconds test_start) {
   SendHeader(cdc, "pre_start");
+
+  cdc.print(R"(    "device_test_start_ms": )");
+  cdc.printU64(test_start.count());
+  cdc.println(",");
+
   SendFooter(board, cdc);
 }
 
