@@ -40,7 +40,7 @@ def create_histogram_chart(latency: data.Latency) -> alt.Chart:
     )
 
     return (
-        alt.Chart(  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
             latency.latency,
             view=alt.ViewConfig(strokeWidth=0),  # No outer border
         )

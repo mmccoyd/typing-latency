@@ -27,12 +27,12 @@ def create_ranges_chart(
     b_data = pa.table({'x': [0, 0], 'y': [b_range.min, b_range.max]})
 
     a_range = (
-        alt.Chart(a_data)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(a_data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_line(color=color, size=2, xOffset=x_offset)
         .encode(x=alt.X('x:Q'), y=alt.Y('y:Q'))
     )
     b_range = (
-        alt.Chart(b_data)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(b_data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_line(color=color, size=2, xOffset=x_offset)
         .encode(x=alt.X('x:Q'), y=alt.Y('y:Q'))
     )
@@ -63,7 +63,7 @@ def create_brightness_chart(
         )
         .mark_circle(opacity=opacity, color=color)
     )
-    return a_chart + b_chart
+    return a_chart + b_chart  # ty: ignore[unsupported-operator]
 
 
 def create_goal_line_chart(
@@ -89,7 +89,7 @@ def create_goal_line_chart(
             }
         )
     return (
-        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_line(color=color, size=1)
         .encode(alt.Y('y:Q'), alt.X('x:Q'))
     )

@@ -23,7 +23,7 @@ def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
     """Return chart of the trial brightness vs time traces."""
     df_bright_mean = trial.get_bright_table()
     return (
-        alt.Chart(df_bright_mean, view=alt.ViewConfig(strokeWidth=0))  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(df_bright_mean, view=alt.ViewConfig(strokeWidth=0))  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_line(size=0.5)
         .encode(
             x=alt.X(

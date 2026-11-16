@@ -93,7 +93,7 @@ def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
     color = 'darkorange'
     df_mad = trial.get_mad()
     mad = (
-        alt.Chart(df_mad)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(df_mad)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_point(filled=True, size=5, opacity=0.5, color=color)
         .encode(
             x=alt.X('time_ms', title=''),
@@ -103,7 +103,7 @@ def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
     )
     mad_label = pa.table({'x': [0], 'y': [1], 'label': ['MAD']})
     text_chart = (
-        alt.Chart(mad_label)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(mad_label)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_text(
             align='left',
             baseline='middle',

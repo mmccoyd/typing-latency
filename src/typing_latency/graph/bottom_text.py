@@ -145,7 +145,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
         }
     )
     chart_1 = (
-        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]
+        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_text(
             align='left',
             dx=x_indent,
