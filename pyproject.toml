@@ -49,7 +49,7 @@ Changelog = "https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md"
 tlt-graph = "typing_latency.cli:app"
 
 [build-system]
-requires = ["uv_build>=0.11.16,<0.12.0"]
+requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -79,7 +79,7 @@ docs = [
 # operating on the bind-mounted repo — can't silently rewrite uv.lock.
 # The exact version is set by the host or the tl-codev container.
 # This range is the guard rail across host, container, and CI.
-required-version = ">=0.11,<0.12"
+required-version = ">=0.13,<0.14"
 
 # Have `run` pull in just project dependencies,
 # not also development ones by default. For simplicity for users.
