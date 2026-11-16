@@ -7,6 +7,12 @@ authors = [
     { name = "Michael McCoyd", email = "4062658+mmccoyd@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
+# jsonschema and referencing back the StreamValidator in validation.py,
+# which the package re-exports and the host runs on every doc.
+dependencies = [
+    "jsonschema>=4.20.0",
+    "referencing>=0.30.0",
+]
 license = "MIT"
 license-files = ["LICENSE.txt"]
 classifiers = [
@@ -32,14 +38,3 @@ Changelog = "https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md"
 [build-system]
 requires = ["uv_build>=0.11.16,<0.12.0"]
 build-backend = "uv_build"
-
-[dependency-groups]
-# jsonschema + referencing back the StreamValidator in validation.py
-# and the test modules under tests/. Listed in the dev group rather
-# than as runtime deps because the host already installs them via the
-# workspace dev group; the rest of the package is pure data (schema
-# JSON, examples, the version constant).
-dev = [
-    "jsonschema>=4.20.0",
-    "referencing>=0.30.0",
-]

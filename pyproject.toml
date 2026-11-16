@@ -54,12 +54,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "jsonschema>=4.20.0",
     "mypy>=2.1.0",
     "pylint>=4.0.4",
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",
-    "referencing>=0.30.0",
     "ruff>=0.16.1",
     "snakeviz>=2.2.2",
     "ty>=0.0.39",
