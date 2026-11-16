@@ -27,7 +27,7 @@ jobs:
       stamp: ${{ steps.list.outputs.stamp }}
       fw_version: ${{ steps.list.outputs.fw_version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - id: list
         name: List env sets, build stamp, firmware version
@@ -81,7 +81,7 @@ jobs:
       matrix:
         env: ${{ fromJSON(needs.discover.outputs.smoke_envs) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Shared toolchain + build; see .github/actions/pio-build.
       - name: Build firmware
@@ -130,7 +130,7 @@ jobs:
       matrix:
         env: ${{ fromJSON(needs.discover.outputs.release_envs) }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Same shared toolchain + build as smoke; the .elf carries -Os symbols.
       - name: Build firmware
@@ -190,7 +190,7 @@ jobs:
     steps:
       # Checkout first: it cleans the workspace, so it would delete dist/ if
       # it ran after the download. Needed for CHANGELOG.md and the footer.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Download all release artifacts
         uses: actions/download-artifact@v8
