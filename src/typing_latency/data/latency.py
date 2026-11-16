@@ -26,8 +26,8 @@ class Latency(NamedTuple):
         """Create Latency from a list of latency values."""
         lat_array = np.array(latencies, dtype=np.int16)
         return cls(
-            lat_array.min(),
+            int(lat_array.min()),
             int(np.median(lat_array)),
-            lat_array.max(),
+            int(lat_array.max()),
             pa.table({'latency': pa.array(lat_array, type=pa.int16())}),
         )

@@ -99,7 +99,7 @@ class Trial:
         # Update self
         self._batches.append(batch)
         # Update max time
-        self._max_ms = max(self._max_ms, times_ms_np.max())
+        self._max_ms = max(self._max_ms, int(times_ms_np.max()))
         # Append latency
         self._latencies.append(doc['latency_ms'])
         # Append HID queuing times
