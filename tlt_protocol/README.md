@@ -31,16 +31,18 @@ what each message is for.
 -   **`pre_start`** — Per-run marker before each test. Two shapes on
     the wire, both carry the full envelope:
 
-    -   *Firmware-emitted (envelope only).* Marks the run boundary and
+    -   *Firmware-emitted.* Marks the run boundary and
         gives the host a hook to finish any latency-affecting work
         (open the log, sample host context, start CPU% measurement)
-        before the tester starts latency measurements. Emitted
-        explicitly as a placeholder for host replacement.
+        before the tester starts latency measurements.
+        The test-start device uptime, `device_test_start_ms`,
+        serves as a lightweight test ID.
+        Emitted explicitly as a placeholder for host replacement.
     -   *Host-replaced.* In serial mode the host swaps the firmware
         doc for one that adds `host_static`, `user_input`, and
         `host_dynamic` capture provenance. The host preserves the
-        firmware's `device_message_us` and stamps its own
-        `data_format_version`.
+        firmware's `device_test_start_ms` and `device_message_us`,
+        and stamps its own `data_format_version`.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
     brightness means with the min/max ranges
@@ -140,6 +142,9 @@ changes.
 
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
+-   `device_test_start_ms` in `pre_start` is a lightweight test ID
+    to order tests and match them to the UART log,
+    suitable only within one device and boot.
 -   `firmware_version` appears in `board_boot` and `start`,
     as often clients attach after the `board_boot`.
 -   Message-type names use `snake_case`.

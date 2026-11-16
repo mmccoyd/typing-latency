@@ -1,5 +1,6 @@
 {
     "type": "pre_start",
     "data_format_version": "0.2.0-alpha.1",
+    "device_test_start_ms": 34516,
     "device_message_us": 34516300
 }

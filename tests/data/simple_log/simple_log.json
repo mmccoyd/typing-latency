@@ -1,6 +1,7 @@
 {
     "type": "pre_start",
     "data_format_version": "0.2.0-alpha.1",
+    "device_test_start_ms": 283626,
     "host_static": {
         "time": "2026-11-05-115201",
         "cpu_arch": "X86_64",

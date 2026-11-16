@@ -2,17 +2,23 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/pre_start.schema.json",
     "title": "pre_start — pre-run marker, has two shapes.",
-    "description": "Emitted once before each test run. Has two distinct shapes on the wire, both carrying the full envelope and discriminated by presence of host_static: (1) firmware-emitted minimal — envelope only; (2) host-replaced — in serial mode the host swaps the firmware doc for one that adds host_static, user_input, and host_dynamic. The host preserves device_message_us by copying it from the firmware doc and sets data_format_version from its own Python constant.",
+    "description": "Emitted once before each test run. Has two distinct shapes on the wire, both carrying the full envelope and discriminated by presence of host_static: (1) firmware-emitted minimal — envelope plus device_test_start_ms; (2) host-replaced — in serial mode the host swaps the firmware doc for one that adds host_static, user_input, and host_dynamic. The host preserves device_test_start_ms and device_message_us by copying them from the firmware doc and sets data_format_version from its own Python constant.",
     "oneOf": [
         {
             "title": "firmware-emitted",
-            "description": "Envelope-only marker emitted by firmware.",
+            "description": "Marker emitted by firmware: the envelope plus device_test_start_ms.",
             "allOf": [
                 { "$ref": "../common.schema.json#/$defs/envelope" },
                 {
                     "type": "object",
+                    "required": ["device_test_start_ms"],
                     "properties": {
-                        "type": { "const": "pre_start" }
+                        "type": { "const": "pre_start" },
+                        "device_test_start_ms": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Device uptime in ms when this test started. Serves as the test ID within one boot: it orders that boot's tests and matches the UART log line for this test. Not unique across boots or boards."
+                        }
                     }
                 }
             ],
@@ -25,9 +31,10 @@
                 { "$ref": "../common.schema.json#/$defs/envelope" },
                 {
                     "type": "object",
-                    "required": ["type", "host_static", "user_input", "host_dynamic"],
+                    "required": ["type", "device_test_start_ms", "host_static", "user_input", "host_dynamic"],
                     "properties": {
                         "type": { "const": "pre_start" },
+                        "device_test_start_ms": { "type": "integer", "minimum": 0, "description": "Copied from the firmware doc being replaced." },
                         "host_static": {
                             "type": "object",
                             "required": [
