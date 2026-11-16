@@ -26,8 +26,8 @@ These strings are placed in the graph and stored in the `.json` file.
     append to those bottom lines.
 -   The `--note-b-extra` string creates a fifth bottom line.
 
-The `--note-log` string only gets stored in the `.json` file and is
-    not shown in the graph.
+The `--note-log` string only gets stored in the `.json` file and
+    isn't shown in the graph.
 
 ## What to add
 

@@ -18,7 +18,7 @@ A cylindrical sensor that heat-shrink tubing fits over makes
 
 We've used the
 [HW5P-1](https://www.adafruit.com/product/2831)
-phototransistor with a 2 μs rise and fall time.
+phototransistor with a 2 µs rise and fall time.
 It has a nice response time,
 but any sub-millisecond response would likely work fine,
 though it does add a small amount to the latency.
