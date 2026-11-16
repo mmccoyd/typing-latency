@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-import datetime
+import datetime as dt
 from collections import defaultdict
 from typing import TypedDict
 
@@ -96,8 +96,8 @@ def _build_uptime_str() -> str:
     granularity matches `uptime`/`top`.
     """
     boot_time_seconds = psutil.boot_time()
-    boot_time = datetime.datetime.fromtimestamp(boot_time_seconds)  # noqa: DTZ006
-    now = datetime.datetime.now()  # noqa: DTZ005
+    boot_time = dt.datetime.fromtimestamp(boot_time_seconds)  # noqa: DTZ006
+    now = dt.datetime.now()  # noqa: DTZ005
     uptime = now - boot_time  # local times only; tz irrelevant for duration
     total_seconds = int(uptime.total_seconds())
     days, rem = divmod(total_seconds, 86400)
@@ -108,7 +108,7 @@ def _build_uptime_str() -> str:
 
 def now_local_str() -> str:
     """Return current local time as formatted string."""
-    return datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
+    return dt.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
 
 
 def cpu_percent_since_last_call() -> float:

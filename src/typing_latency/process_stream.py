@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-import datetime
+import datetime as dt
 import io
 import logging
 import pathlib
@@ -342,7 +342,7 @@ class StreamProcessor:
         being replaced.
         """
         # Create new log
-        self._file_stem = datetime.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
+        self._file_stem = dt.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
         self._log = util.new_log_and_close_old(self._log, 'latest')
 
         # Build the new doc, envelope first
