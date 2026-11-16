@@ -339,7 +339,7 @@ class StreamProcessor:
 
         Preserves the envelope: data_format_version comes from the host's
         own constant; device_message_us is copied from the firmware doc
-        being replaced.
+        being replaced. device_test_start_ms is copied too, as the test ID.
         """
         # Create new log
         self._file_stem = dt.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
@@ -348,6 +348,7 @@ class StreamProcessor:
         # Build the new doc, envelope first
         new_doc: dict[str, Any] = {'type': 'pre_start'}
         new_doc['data_format_version'] = DATA_FORMAT_VERSION
+        new_doc['device_test_start_ms'] = fw_doc['device_test_start_ms']
         new_doc['host_static'] = self._host_static_data
         new_doc['user_input'] = self._user_input
         new_doc['host_dynamic'] = context.host_dynamic_data()
