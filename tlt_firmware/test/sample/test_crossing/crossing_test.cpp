@@ -47,14 +47,14 @@ CrossingTracker Track(BoardFake& board, RawBright goal, Direction direction,
   for (uint32_t n = 0; n < max_ms; ++n) {
     const auto window = ReduceMs(board, kReference, n);
     EXPECT_TRUE(window.has_value()) << "ms " << n;
-    if (!window || tracker.Feed(n, window->sub_samples)) {
+    if (!window || tracker.AddMs(n, window->sub_samples)) {
       break;
     }
   }
   return tracker;
 }
 
-/// The B goal hold in whole ms, the unit `Feed` steps in
+/// The B goal hold in whole ms, the unit `Add` steps in
 constexpr uint32_t kHoldMs = kBGoalHold.count();
 
 /// Goal, and levels past and short of it, for the sub-sample array tests
@@ -90,9 +90,9 @@ TEST(CrossingTracker, ConfirmsOnTheWaitsLastSubSample) {
 
   // Every ms before the wait's last leaves it unconfirmed
   for (uint32_t n = 0; n + 1 < kHoldMs; ++n) {
-    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+    EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
-  EXPECT_TRUE(tracker.Feed(kHoldMs - 1, Fill(kPast)));
+  EXPECT_TRUE(tracker.AddMs(kHoldMs - 1, Fill(kPast)));
   EXPECT_EQ(tracker.RunStartMs(), 0u);
 }
 
@@ -105,18 +105,18 @@ TEST(CrossingTracker, OneSubSampleShortOfTheWaitDoesNotConfirm) {
   // `kBGoalHoldSubSamples - 1`
   const uint32_t last = kHoldMs - 1;
   for (uint32_t n = 0; n < last; ++n) {
-    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+    EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
   auto ends_short = Fill(kPast);
   ends_short.back() = kShort;
-  EXPECT_FALSE(tracker.Feed(last, ends_short));
+  EXPECT_FALSE(tracker.AddMs(last, ends_short));
 
   // The run restarting at the next ms confirms a full wait later
   const uint32_t restart = last + 1;
   for (uint32_t n = restart; n < restart + last; ++n) {
-    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+    EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
-  EXPECT_TRUE(tracker.Feed(restart + last, Fill(kPast)));
+  EXPECT_TRUE(tracker.AddMs(restart + last, Fill(kPast)));
   EXPECT_EQ(tracker.RunStartMs(), restart);
 }
 
@@ -129,13 +129,13 @@ TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
   constexpr size_t kStart = 5;
   auto rises = Fill(kPast);
   std::fill(rises.begin(), rises.begin() + kStart, kShort);
-  EXPECT_FALSE(tracker.Feed(0, rises));
+  EXPECT_FALSE(tracker.AddMs(0, rises));
 
   // The wait's ms all pass short of the full run; the next one confirms
   for (uint32_t n = 1; n < kHoldMs; ++n) {
-    EXPECT_FALSE(tracker.Feed(n, Fill(kPast))) << "ms " << n;
+    EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
-  EXPECT_TRUE(tracker.Feed(kHoldMs, Fill(kPast)));
+  EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kPast)));
   EXPECT_EQ(tracker.RunStartMs(), 0u);
   EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, kStart));
 }
@@ -144,11 +144,11 @@ TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
 TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
   CrossingTracker tracker(kGoal, Direction::kIncrease);
   for (uint32_t n = 0; n < kHoldMs; ++n) {
-    tracker.Feed(n, Fill(kPast));
+    tracker.AddMs(n, Fill(kPast));
   }
   ASSERT_TRUE(tracker.Found());
 
-  EXPECT_TRUE(tracker.Feed(kHoldMs, Fill(kShort)));
+  EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kShort)));
   EXPECT_EQ(tracker.RunStartMs(), 0u);
   EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, 0));
 }

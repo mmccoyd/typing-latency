@@ -101,9 +101,9 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     }
     Store(n, *window);
 
-    // Feed the tracker until it confirms the crossing; the latency is the
-    // ms the confirmed run began in, some ms back by now
-    if (!has_latency_ && tracker.Feed(n, window->sub_samples)) {
+    // Add sub-samples to the tracker until it confirms the crossing;
+    // the latency is the ms the confirmed run began in, some ms back by now
+    if (!has_latency_ && tracker.AddMs(n, window->sub_samples)) {
       has_latency_ = true;
       latency_idx_ = tracker.RunStartMs();
       last_idx = n + kSamplingTailAfterHold.count();

@@ -5,21 +5,21 @@
 
 namespace typing_latency_tester {
 
-bool CrossingTracker::Feed(
+bool CrossingTracker::AddMs(
     uint32_t n,
     const std::array<CleanedBright, kSubSamplesPerMs>& sub_samples) {
+  // Add each sub-sample in order, until found
   for (size_t k = 0; k < kSubSamplesPerMs && !found_; ++k) {
-    Step(n, SubSampleCenterUs(n, k), sub_samples[k]);
+    AddSubSample(n, SubSampleCenterUs(n, k), sub_samples[k]);
   }
   return found_;
 }
 
-void CrossingTracker::Step(uint32_t n, int64_t time_us,
-                           CleanedBright sub_sample) {
-  // Short of the goal resets the wait; at or past it extends the run
-  const bool is_short = direction_ == Direction::kIncrease
-                            ? sub_sample < goal_
-                            : goal_ < sub_sample;
+void CrossingTracker::AddSubSample(uint32_t n, int64_t time_us,
+                                   CleanedBright sub_sample) {
+  // Any short of the goal resets the wait; at or past it extends the run
+  const bool is_short = direction_ == Direction::kIncrease ? sub_sample < goal_
+                                                           : goal_ < sub_sample;
   if (is_short) {
     in_run_ = 0;
   } else {
