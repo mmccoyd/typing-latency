@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_MESSAGE_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_MESSAGE_H_
 
 #include "baseline.h"
 #include "data_types.h"
@@ -48,4 +48,4 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
 void SendPostEndMsg(Board& board, TltPrint& cdc);
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_MESSAGE_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_MESSAGE_H_
