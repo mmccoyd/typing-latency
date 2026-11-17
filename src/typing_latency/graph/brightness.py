@@ -30,7 +30,15 @@ def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
                 'time_ms',
                 title='Milliseconds',
                 axis=alt.Axis(
-                    offset=3, ticks=False, gridOpacity=0.5, domain=False
+                    offset=3,
+                    ticks=False,
+                    domain=False,
+                    # Grid for multiples of 10 ms, finer grid is lighter
+                    gridOpacity=alt.condition(
+                        'datum.value % 10', alt.value(0.18), alt.value(0.5)
+                    ),
+                    # Labels for multiples of 10 ms
+                    labelExpr="datum.value % 10 === 0 ? datum.label : ''",
                 ),
             ),
             y=alt.Y(
