@@ -42,7 +42,7 @@ void SendFooter(Board& board, TltPrint& cdc) {
   cdc.println("}");
 
   // Allow message to finish and give TinyUSB a chance to catch up
-  // Running just TinyUSBDevice.task() is not enought.
+  // Running just TinyUSBDevice.task() isn't enough.
   cdc.flush();
   while (cdc.availableForWrite() < available_for_write_start) {
     // Wait, letting the arduino-pico core run its task() to update the state
