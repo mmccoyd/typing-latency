@@ -359,11 +359,11 @@ HidTimes BoardArduino::Type(const Key& key) {
     }
   }
 
-  // Press
+  // Press: Queue the press report and save queue time
   const uint32_t press_acks_before = hid_ack_count;
   times.press_us = micros();
-  const auto press_us_low = static_cast<uint32_t>(times.press_us.count());
   usb_hid.keyboardReport(report_id, key.modifier, keycode);
+  const auto press_us_low = static_cast<uint32_t>(times.press_us.count());
 
   // Wait for TinyUSB to finish the transfer, then take the IRQ's ack stamp
   while (!tinyusb_report_ack) {
