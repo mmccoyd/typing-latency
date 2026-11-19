@@ -16,10 +16,10 @@
 #include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
-#include "pattern/key.h"
+#include "pattern/pattern.h"
 #include "refresh/delay.h"
 #include "refresh/model.h"
-#include "util/hid_times.h"
+#include "sample/util.h"
 
 namespace typing_latency_tester {
 
@@ -36,7 +36,8 @@ class Sampler {
       std::optional<impl::MicrosecondsF> earlier_fit_period,
       const Pattern& pattern)  /// AB pattern to test with
       : board_(board),
-        refresh_(selected_period, earlier_fit_period, kAdaptToMonitorRefresh),
+        refresh_model_(selected_period, earlier_fit_period,
+                       kAdaptToMonitorRefresh),
         pattern_(pattern),
         baseline_() {}
 
@@ -60,11 +61,47 @@ class Sampler {
     return latencies_;
   }
   /// The monitor refresh as the run saw it: its periods, source, and fit.
-  [[nodiscard]] const RefreshModel& GetRefreshModel() const { return refresh_; }
+  [[nodiscard]] const RefreshModel& GetRefreshModel() const {
+    return refresh_model_;
+  }
 
  private:
-  /// Type keys, saving timestamps for the first key
-  [[nodiscard]] HidTimes TypeTimed(const KeySeq& keys);
+  /// Samples one AB transition.
+  ///
+  /// A separate class to focus on what's needed during the sampling.
+  class ABSampler {
+   public:
+    /// Construct by storing arguments.
+    ABSampler(Sampler& sampler, int log_level, CleanedBright b_goal,
+              Direction direction, RefreshDelay const& refresh_delay,
+              RefreshLattice const& lattice, TltPrint& cdc)
+        : log_level_(log_level),
+          pattern_(sampler.pattern_),
+          b_goal_(b_goal),
+          direction_(direction),
+          refresh_delay_(refresh_delay),
+          lattice_(lattice),
+
+          board_(sampler.board_),
+          refresh_model_(sampler.refresh_model_),
+          cdc_(cdc) {}
+
+    /// Sample and report one AB transition.
+    impl::SpanMs Sample(uint32_t pass, uint32_t sub, uint32_t id);
+
+   private:
+    // Constants
+    int const log_level_;
+    Pattern const& pattern_;
+    CleanedBright const b_goal_;
+    Direction const direction_;
+    RefreshDelay const& refresh_delay_;
+    RefreshLattice const& lattice_;
+    // Modified
+    Board& board_;
+    RefreshModel& refresh_model_;
+    TltPrint& cdc_;
+  };
 
   /// Seed the refresh model's start from the B goal crossings of a pass's
   /// worth of untimed AB transitions, each reset to A and settled.
@@ -79,7 +116,7 @@ class Sampler {
 
   Board& board_;
   /// The monitor's refresh lattice, crossings, and period fit.
-  RefreshModel refresh_;
+  RefreshModel refresh_model_;
   const Pattern& pattern_;
   struct Baseline baseline_;
   std::array<impl::SpanMs, kABTransitionsToTime> latencies_;
