@@ -119,13 +119,13 @@ constexpr Microseconds Reference(bool odd) {
   return Microseconds{500} + (odd ? kReadPeriod : SpanUs{0});
 }
 
-/// Time `Reduce`'s two halves apart over the `ms` windows a run took, on
+/// Time `Reduce`'s two halves apart over the `windows` a run took, on
 /// the reads still in the fake ring, and print the split line.
 ///
 /// Each window is copied untimed first; the halves work on that copy, so
 /// the span's alignment doesn't reach them.
 void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
-                uint32_t ms, TltPrint& out) {
+                uint32_t windows, TltPrint& out) {
   FakeRingBoard fake(board, fake_ring);
   Stats histogram;
   Stats subs;
@@ -133,8 +133,8 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   // A sink for the results, so the halves' work can't be dropped as unused
   [[maybe_unused]] volatile int32_t sink = 0;
   // Copy reads,
-  for (uint32_t n = 0; n < ms; ++n) {
-    // Get data. Start timestamp.
+  for (uint32_t n = 0; n < windows; ++n) {
+    // Get data. Start timestamp; windows are 1 ms, centered on n ms.
     const Microseconds start = reference + SpanMs{n} - SpanUs{500};
     (void)fake.CopyReads(start, reads.size(), reads.data());
     const Microseconds t0 = board.micros();
@@ -160,7 +160,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
 }
 
 /// Run the scenario with its spans starting on an even read, or an odd one
-/// when `odd`, print its line, and return the ms the run took
+/// when `odd`, print its line, and return the windows the run took
 uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
                 TltPrint& out) {
   fake_ring = *scenario.reads;
@@ -198,9 +198,9 @@ void RunSyntheticLoad(Board& board, TltPrint& out) {
   for (const auto& scenario : kScenarios) {
     // The split runs over the even run's windows, on the reads the odd
     // run left in the ring, the same scenario's
-    const uint32_t even_ms = RunOne(board, scenario, false, out);
+    const uint32_t even_windows = RunOne(board, scenario, false, out);
     (void)RunOne(board, scenario, true, out);
-    PrintSplit(board, scenario, Reference(false), even_ms, out);
+    PrintSplit(board, scenario, Reference(false), even_windows, out);
   }
 }
 

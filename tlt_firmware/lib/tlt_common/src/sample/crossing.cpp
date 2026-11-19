@@ -26,7 +26,7 @@ void CrossingTracker::AddSubSample(uint32_t n, impl::OffsetUs time_us,
     // A run starting here straddles the goal with the sub-sample before
     if (in_run_ == 0) {
       run_start_ = {time_us, sub_sample};
-      run_start_ms_ = n;
+      run_start_idx_ = n;
       prior_ = last_;
       has_prior_ = has_last_;
     }

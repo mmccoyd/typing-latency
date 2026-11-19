@@ -94,7 +94,7 @@ TEST(CrossingTracker, ConfirmsOnTheWaitsLastSubSample) {
     EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
   EXPECT_TRUE(tracker.AddMs(kHoldMs - 1, Fill(kPast)));
-  EXPECT_EQ(tracker.RunStartMs(), 0u);
+  EXPECT_EQ(tracker.RunStartIdx(), 0u);
 }
 
 /// Test: A run one sub-sample short of the wait, then a short one,
@@ -118,7 +118,7 @@ TEST(CrossingTracker, OneSubSampleShortOfTheWaitDoesNotConfirm) {
     EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
   EXPECT_TRUE(tracker.AddMs(restart + last, Fill(kPast)));
-  EXPECT_EQ(tracker.RunStartMs(), restart);
+  EXPECT_EQ(tracker.RunStartIdx(), restart);
 }
 
 /// Test: The wait counts sub-samples, not ms: a run starting mid-ms
@@ -137,7 +137,7 @@ TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
     EXPECT_FALSE(tracker.AddMs(n, Fill(kPast))) << "ms " << n;
   }
   EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kPast)));
-  EXPECT_EQ(tracker.RunStartMs(), 0u);
+  EXPECT_EQ(tracker.RunStartIdx(), 0u);
   EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, kStart));
 }
 
@@ -150,7 +150,7 @@ TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
   ASSERT_TRUE(tracker.Found());
 
   EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kShort)));
-  EXPECT_EQ(tracker.RunStartMs(), 0u);
+  EXPECT_EQ(tracker.RunStartIdx(), 0u);
   EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, 0));
 }
 

@@ -105,7 +105,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     // the latency is the ms the confirmed run began in, some ms back by now
     if (!has_latency_ && tracker.AddMs(n, window->sub_samples)) {
       has_latency_ = true;
-      latency_idx_ = tracker.RunStartMs();
+      latency_idx_ = tracker.RunStartIdx();
       last_idx = n + kSamplingTailAfterHold.count();
       // Place the goal crossing between the straddling pair.
       // A crossing before the reference, in ms 0's first half, is a change

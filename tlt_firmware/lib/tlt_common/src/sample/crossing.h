@@ -64,10 +64,10 @@ class CrossingTracker {
   /// fed, so nothing precedes it.
   [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
 
-  /// The ms whose window holds the confirmed run's first sub-sample.
+  /// Index of the window holding the confirmed run's first sub-sample.
   ///
-  /// `latency_ms` is this, the full ms.
-  [[nodiscard]] uint32_t RunStartMs() const { return run_start_ms_; }
+  /// Windows are 1 ms, so `latency_ms` is this, the full ms.
+  [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
 
   /// The µs of the confirmed run's first sub-sample, its center.
   ///
@@ -108,8 +108,8 @@ class CrossingTracker {
 
   bool found_{false};
 
-  /// The index of the ms with the run's first sub-sample
-  uint32_t run_start_ms_{0};
+  /// Index of the window with the run's first sub-sample
+  uint32_t run_start_idx_{0};
 };
 
 }  // namespace typing_latency_tester
