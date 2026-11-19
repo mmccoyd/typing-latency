@@ -22,7 +22,7 @@ tl::expected<Microseconds, ReadsError> FakeRingBoard::CopyReads(
   // the last ms's whole cost
   const Microseconds entry = real_.micros();
   if (opened_) {
-    per_ms_.Add(entry - last_entry_);
+    per_ms_.Add(std::chrono::duration_cast<SpanUs>(entry - last_entry_));
   }
   opened_ = true;
   last_entry_ = entry;
@@ -38,7 +38,7 @@ tl::expected<Microseconds, ReadsError> FakeRingBoard::CopyReads(
     std::memcpy(out, &ring_[start], to_end * sizeof(uint16_t));
     std::memcpy(out + to_end, &ring_[0], (count - to_end) * sizeof(uint16_t));
   }
-  copy_.Add(real_.micros() - entry);
+  copy_.Add(std::chrono::duration_cast<SpanUs>(real_.micros() - entry));
   return kReadPeriod * first;
 }
 
@@ -50,7 +50,8 @@ void FakeRingBoard::Reset() {
 
 void FakeRingBoard::Close() {
   if (opened_) {
-    per_ms_.Add(real_.micros() - last_entry_);
+    per_ms_.Add(
+        std::chrono::duration_cast<SpanUs>(real_.micros() - last_entry_));
     opened_ = false;
   }
 }

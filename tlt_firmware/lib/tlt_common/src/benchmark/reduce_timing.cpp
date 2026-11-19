@@ -57,7 +57,8 @@ void RunReduceTiming(Board& board, TltPrint& out) {
   for (uint32_t n = 0; n < kTimedWindows; ++n) {
     const auto start_micros = board.micros();
     const auto window = ReduceMs(board, reference, n);
-    const auto took_us = board.micros() - start_micros;
+    const auto took_us =
+        std::chrono::duration_cast<SpanUs>(board.micros() - start_micros);
     if (!window.has_value()) {
       out.print(R"(    "ReduceMs error, at window": ")");
       out.print(static_cast<int32_t>(window.error()));

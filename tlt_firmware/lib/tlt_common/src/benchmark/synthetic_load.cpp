@@ -60,8 +60,8 @@ constexpr SyntheticSensor Ramp() {
   SyntheticSensor s;
   s.before = 400;
   s.after = 2000;
-  s.step_at = Microseconds{2'500};
-  s.rise = Microseconds{4'000};
+  s.step_at = SpanUs{2'500};
+  s.rise = SpanUs{4'000};
   s.noise = 3;
   return s;
 }
@@ -70,8 +70,8 @@ constexpr SyntheticSensor Ramp() {
 /// the ring so the wrap keeps the phase, 183 Hz against the Dell's 180
 constexpr SyntheticSensor Pwm() {
   SyntheticSensor s = Ramp();
-  s.pwm_period = Microseconds{5'461};
-  s.pwm_low = Microseconds{400};
+  s.pwm_period = SpanUs{5'461};
+  s.pwm_low = SpanUs{400};
   s.pwm_depth = 1000;
   return s;
 }
@@ -82,8 +82,8 @@ constexpr SyntheticSensor Fast() {
   SyntheticSensor s;
   s.before = 100;
   s.after = 4000;
-  s.step_at = Microseconds{2'500};
-  s.rise = Microseconds{1'000};
+  s.step_at = SpanUs{2'500};
+  s.rise = SpanUs{1'000};
   s.noise = 20;
   return s;
 }
@@ -145,8 +145,8 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
     const auto sub_samples = SubSamples(reads, stats.median);
     const Microseconds t2 = board.micros();
     // Tally. Sink results
-    histogram.Add(t1 - t0);
-    subs.Add(t2 - t1);
+    histogram.Add(std::chrono::duration_cast<SpanUs>(t1 - t0));
+    subs.Add(std::chrono::duration_cast<SpanUs>(t2 - t1));
     sink = stats.mad.value() + sub_samples[0].value();
   }
 
