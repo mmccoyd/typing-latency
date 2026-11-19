@@ -121,22 +121,24 @@ tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
                                             impl::Microseconds reference,
                                             uint32_t n);
 
-/// Center of sub-sample `k` of ms `n`, in µs from the reference.
+/// Center time of sub-sample `k` of ms `n`, in µs from the reference.
 ///
 /// The block's center: the reads that make the trimmed mean are picked by
 /// rank, which the noise sets, so their positions carry no information.
-constexpr int64_t SubSampleCenterUs(uint32_t n, size_t k) {
-  constexpr int64_t kMicroPerMilli = 1'000;
-  constexpr int64_t kSubSampleUs = kSubSampleReads * kReadPeriod.count();
+constexpr impl::OffsetUs SubSampleCenterUs(uint32_t n, size_t k) {
+  constexpr impl::OffsetUs kOneMs{1'000};
+  constexpr impl::OffsetUs kSubSampleUs{
+      static_cast<int32_t>(kSubSampleReads * kReadPeriod.count())};
 
-  // Ms n's window is centered on its timestamp, so it opens half a ms before
-  const int64_t ms_stamp_us = kMicroPerMilli * n;
-  const int64_t window_start_us = ms_stamp_us - kMicroPerMilli / 2;
+  // Ms n's window is centered on its timestamp, so it opens half a ms before.
+  // n indexes a sample array, far short of the 2^31 µs the offset holds.
+  const impl::OffsetUs ms_stamp_us = kOneMs * static_cast<int32_t>(n);
+  const impl::OffsetUs window_start_us = ms_stamp_us - kOneMs / 2;
 
   // Sub-sample k opens k blocks in; its center is half a block further.
-  // The cast keeps this signed where size_t is 64-bit, as on the native host.
-  const int64_t sub_start_us =
-      window_start_us + static_cast<int64_t>(k) * kSubSampleUs;
+  // k is under kSubSamplesPerMs, so the cast only makes it signed.
+  const impl::OffsetUs sub_start_us =
+      window_start_us + static_cast<int32_t>(k) * kSubSampleUs;
   return sub_start_us + kSubSampleUs / 2;
 }
 

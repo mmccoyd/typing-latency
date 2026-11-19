@@ -15,7 +15,7 @@ bool CrossingTracker::AddMs(
   return found_;
 }
 
-void CrossingTracker::AddSubSample(uint32_t n, int64_t time_us,
+void CrossingTracker::AddSubSample(uint32_t n, impl::OffsetUs time_us,
                                    CleanedBright sub_sample) {
   // Any short of the goal resets the wait; at or past it extends the run
   const bool is_short = direction_ == Direction::kIncrease ? sub_sample < goal_
@@ -39,7 +39,7 @@ void CrossingTracker::AddSubSample(uint32_t n, int64_t time_us,
   has_last_ = true;
 }
 
-tl::expected<int64_t, bool> CrossingTracker::CrossUs() const {
+tl::expected<impl::OffsetUs, bool> CrossingTracker::CrossUs() const {
   if (!found_ || !has_prior_) {
     return tl::unexpected(false);
   }

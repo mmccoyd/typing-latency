@@ -110,11 +110,11 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       // Place the goal crossing between the straddling pair.
       // A crossing before the reference, in ms 0's first half, is a change
       // already under way at the press, not this transition's, so it isn't
-      // one to sync the refresh lattice to.
+      // one to sync the refresh lattice to: `SpanOf` rejects it.
       // The crossing lies within the array's ms, so it fits the span.
-      const auto cross = tracker.CrossUs();
-      if (cross && *cross >= 0) {
-        cross_us_ = impl::SpanUs{static_cast<uint32_t>(*cross)};
+      const auto cross = tracker.CrossUs().and_then(impl::SpanOf);
+      if (cross) {
+        cross_us_ = *cross;
         has_cross_ = true;
       }
     }

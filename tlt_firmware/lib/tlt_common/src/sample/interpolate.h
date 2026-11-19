@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 /// `CleanedBright` for sub-samples; a pair and its target share one.
 template <typename B>
 struct BrightnessAt {
-  int64_t time_us;
+  impl::OffsetUs time_us;
   B bright;
 };
 
@@ -35,8 +35,8 @@ struct BrightnessAt {
 /// The math is the same in any consistent unit, so the brightness type is
 /// generic; the product below holds at a `CleanedBright` scale too.
 template <typename B>
-int64_t InterpolateCross(BrightnessAt<B> prior, BrightnessAt<B> at,
-                         B target) {
+impl::OffsetUs InterpolateCross(BrightnessAt<B> prior, BrightnessAt<B> at,
+                                B target) {
   // Brightness change in span. If no change in span, return the at time
   int32_t bright_change = (at.bright - prior.bright).value();
   if (bright_change == 0) {
@@ -58,9 +58,10 @@ int64_t InterpolateCross(BrightnessAt<B> prior, BrightnessAt<B> at,
   // but as (time_span * til_goal) / bright_change.
   // Span is at most a few ms and brightness is 12 bits, times a scale of
   // tens at most, so the product stays far below 64 bits. Division floors.
-  const int64_t time_span = at.time_us - prior.time_us;
+  const int64_t time_span = (at.time_us - prior.time_us).count();
   const int64_t into_span = (time_span * til_goal) / bright_change;
-  return prior.time_us + into_span;
+  // The clamp keeps into_span within [0, time_span], so it fits the offset
+  return prior.time_us + impl::OffsetUs{static_cast<int32_t>(into_span)};
 }
 
 }  // namespace typing_latency_tester

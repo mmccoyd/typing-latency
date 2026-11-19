@@ -31,6 +31,7 @@ using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::OffsetUs;
 
 namespace {
 
@@ -164,12 +165,12 @@ TEST(CrossingTracker, StepIsPlacedBetweenTheStraddlingPair) {
   // The step at 7,230 lands 10 of sub-sample 14's 25 reads past it, so
   // its trimmed mean, 5 × 400 + 10 × 2000 over 15, is still short of the
   // goal; the run starts at 15, centered 7,275
-  EXPECT_EQ(tracker.RunStartUs(), 7'275);
+  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
   // A quarter of the way up from 14's blend to 15's level, between their
   // centers 7,225 and 7,275, so 12.5 µs in, floored: nearer the step than
   // the midpoint a median's snap would give
   ASSERT_TRUE(tracker.CrossUs().has_value());
-  EXPECT_EQ(*tracker.CrossUs(), 7'237);
+  EXPECT_EQ(*tracker.CrossUs(), OffsetUs{7'237});
 }
 
 /// Test: A fall places the same way
@@ -183,8 +184,8 @@ TEST(CrossingTracker, FallIsPlacedTheSameWay) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kDecrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), 7'275);
-  EXPECT_EQ(*tracker.CrossUs(), 7'237);
+  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
+  EXPECT_EQ(*tracker.CrossUs(), OffsetUs{7'237});
 }
 
 /// Test: A dip below the goal inside the wait resets it, and the run
@@ -207,8 +208,8 @@ TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
   ASSERT_TRUE(tracker.Found());
   // The first clean sub-sample is ms 13's first, centered 12,525; its
   // prior, centered 12,475, is in the trough at 1000
-  EXPECT_EQ(tracker.RunStartUs(), 12'525);
-  EXPECT_EQ(*tracker.CrossUs(), 12'485);
+  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{12'525});
+  EXPECT_EQ(*tracker.CrossUs(), OffsetUs{12'485});
 }
 
 /// Test: A dip that stays at or past the goal doesn't reset the wait
@@ -223,7 +224,7 @@ TEST(CrossingTracker, DipAboveTheGoalKeepsTheWait) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), 7'275);
+  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
 }
 
 /// Test: PWM troughs below the goal every period never let the wait
@@ -265,6 +266,6 @@ TEST(CrossingTracker, AlreadyPastTheGoalHasNoPair) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), -475);
+  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{-475});
   EXPECT_FALSE(tracker.CrossUs().has_value());
 }

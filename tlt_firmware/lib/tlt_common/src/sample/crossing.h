@@ -62,7 +62,7 @@ class CrossingTracker {
   ///
   /// None when it isn't confirmed, or the run began at the first sub-sample
   /// fed, so nothing precedes it.
-  [[nodiscard]] tl::expected<int64_t, bool> CrossUs() const;
+  [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
 
   /// The ms whose window holds the confirmed run's first sub-sample.
   ///
@@ -72,13 +72,14 @@ class CrossingTracker {
   /// The µs of the confirmed run's first sub-sample, its center.
   ///
   /// Used by tests.
-  [[nodiscard]] int64_t RunStartUs() const { return run_start_.time_us; }
+  [[nodiscard]] impl::OffsetUs RunStartUs() const { return run_start_.time_us; }
 
  private:
   /// Add the next sub-sample of ms `n`.
   ///
   /// The sub-samples need to be added in time order
-  void AddSubSample(uint32_t n, int64_t time_us, CleanedBright sub_sample);
+  void AddSubSample(uint32_t n, impl::OffsetUs time_us,
+                    CleanedBright sub_sample);
 
   // Arguments
 

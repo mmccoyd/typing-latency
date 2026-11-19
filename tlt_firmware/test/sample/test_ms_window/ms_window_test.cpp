@@ -35,6 +35,7 @@ using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
+using typing_latency_tester::impl::OffsetUs;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
@@ -89,10 +90,10 @@ CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
 
 /// Test: Sub-sample centers tile the window centered on the ms's stamp
 TEST(SubSampleCenterUs, TilesTheCenteredWindow) {
-  EXPECT_EQ(SubSampleCenterUs(0, 0), -475);
-  EXPECT_EQ(SubSampleCenterUs(0, kSubSamplesPerMs - 1), 475);
-  EXPECT_EQ(SubSampleCenterUs(1, 0), 525);
-  EXPECT_EQ(SubSampleCenterUs(7, 15), 7'275);
+  EXPECT_EQ(SubSampleCenterUs(0, 0), OffsetUs{-475});
+  EXPECT_EQ(SubSampleCenterUs(0, kSubSamplesPerMs - 1), OffsetUs{475});
+  EXPECT_EQ(SubSampleCenterUs(1, 0), OffsetUs{525});
+  EXPECT_EQ(SubSampleCenterUs(7, 15), OffsetUs{7'275});
 }
 
 /// Test: The trim of 5 leaves a middle of 15, the sub-sample's unit

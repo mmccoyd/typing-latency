@@ -15,9 +15,13 @@
 // -  `MicrosecondsF`: Double
 // -  `SpanUs`: 32-bit span the code bounds, never a time
 // -  `SpanMs`: 32-bit span the code bounds, never a time
+// -  `OffsetUs`: 32-bit signed distance from a reference, never a time
+// -  `SpanOf`: the one place an offset becomes a span
 
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
+
+#include <tl/expected.h>
 
 #include <chrono>
 #include <cmath>
@@ -146,14 +150,42 @@ using Microseconds = std::chrono::duration<uint64_t, std::micro>;
 /// 32-bit microseconds wrap at ~71.6 minutes, so a span is only ever
 /// measured from a nearby reference, such as a sample, ack, or goal
 /// crossing from its key press.
+///
 /// Chrono narrows a `Microseconds` into a span implicitly and silently,
-/// so whoever makes one keeps its bound.
+/// so the code that makes it must ensure the value fits.
 using SpanUs = std::chrono::duration<uint32_t, std::micro>;
 
 /// Span in milliseconds as uint32: a latency, or another bounded distance.
 ///
 /// Never a clock reading. See `SpanUs`.
 using SpanMs = std::chrono::duration<uint32_t, std::milli>;
+
+/// Offset in microseconds as int32: a time from a nearby reference that
+/// can precede it, such as a sub-sample center from its key press.
+///
+/// Never a clock reading.
+///
+/// Signed, so it covers ~35.8 minutes either side
+/// of the reference.
+/// Like a span, the code that makes it must ensure the value fits.
+///
+/// Don't mix it with a span in arithmetic. Chrono's common type of the two
+/// is the unsigned one, so a negative offset would wrap to a huge span, and
+/// inside chrono's templates `-Wconversion` can't see it. Convert first: a
+/// span constant becomes an offset by casting its count, as
+/// `sample/ms_window.h` does, and an offset becomes a span by `SpanOf`.
+using OffsetUs = std::chrono::duration<int32_t, std::micro>;
+
+/// The span an offset is, when it doesn't precede its reference.
+///
+/// The one crossing from offset to span, so the sign check lives here.
+/// The error is a negative offset.
+constexpr tl::expected<SpanUs, bool> SpanOf(OffsetUs offset) {
+  if (offset < OffsetUs::zero()) {
+    return tl::unexpected(false);
+  }
+  return SpanUs{static_cast<uint32_t>(offset.count())};
+}
 
 /// Fractional microseconds, as a double count, for spans that aren't a
 /// whole number of microseconds, such as the 16,666.67 µs of 60 Hz.
