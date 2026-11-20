@@ -101,20 +101,32 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     }
     Store(n, *window);
 
-    // Add sub-samples to the tracker until it confirms the crossing;
-    // the latency is the ms the confirmed run began in, some ms back by now
+    // Add sub-samples to the tracker until it confirms the crossing,
+    // which will be some ms back by then.
     if (!has_latency_ && tracker.AddMs(n, window->sub_samples)) {
       has_latency_ = true;
-      latency_idx_ = tracker.RunStartIdx();
       last_idx = n + kSamplingTailAfterHold.count();
-      // Place the goal crossing between the straddling pair.
+      // Place the goal crossing between the straddling pair
+      const auto cross = tracker.CrossUs();
+      // The latency is the ms whose window holds the crossing.
+      // If there's nothing before the run to place a crossing, the run's first
+      // sub-sample stands in; it's ms 0's first, so the latency is 0.
+      const auto idx = WindowIdxOf(cross.value_or(tracker.RunStartUs()));
+      if (idx) {
+        latency_idx_ = *idx;
+      } else {
+        // The tracker's times start at ms 0's first sub-sample, inside the
+        // window, so this is a broken invariant: say so, take the floor
+        Log.errorln("Latency placed before ms 0's window; using ms 0");
+        latency_idx_ = 0;
+      }
       // A crossing before the reference, in ms 0's first half, is a change
       // already under way at the press, not this transition's, so it isn't
       // one to sync the refresh lattice to: `SpanOf` rejects it.
       // The crossing lies within the array's ms, so it fits the span.
-      const auto cross = tracker.CrossUs().and_then(impl::SpanOf);
-      if (cross) {
-        cross_us_ = *cross;
+      const auto cross_span = cross.and_then(impl::SpanOf);
+      if (cross_span) {
+        cross_us_ = *cross_span;
         has_cross_ = true;
       }
     }

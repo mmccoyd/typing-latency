@@ -64,15 +64,17 @@ class CrossingTracker {
   /// fed, so nothing precedes it.
   [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
 
-  /// Index of the window holding the confirmed run's first sub-sample.
-  ///
-  /// Windows are 1 ms, so `latency_ms` is this, the full ms.
-  [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
-
   /// The µs of the confirmed run's first sub-sample, its center.
   ///
-  /// Used by tests.
+  /// Stands in for the crossing when nothing precedes the run to place
+  /// the crossing.
   [[nodiscard]] impl::OffsetUs RunStartUs() const { return run_start_.time_us; }
+
+  /// Index of the window holding the confirmed run's first sub-sample.
+  ///
+  /// Not the `latency_ms`: that's the window holding the crossing.
+  /// Used by tests.
+  [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
 
  private:
   /// Add the next sub-sample of ms `n`.

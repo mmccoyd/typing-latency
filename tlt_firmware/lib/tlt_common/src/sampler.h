@@ -90,7 +90,7 @@ class Sampler {
     impl::SpanMs Sample(uint32_t pass, uint32_t sub, uint32_t id);
 
    private:
-    // Constants
+    // Const references and data
     int const log_level_;
     Pattern const& pattern_;
     CleanedBright const b_goal_;

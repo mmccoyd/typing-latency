@@ -136,6 +136,37 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_EQ(arr.samples_[5].Median(), RawBright(50));
 }
 
+/// Test: A run starting a window straddles the window's edge with its
+/// prior, so a crossing interpolated back across the edge may land in the ms
+/// before the run's, and the latency follows the crossing, not the run.
+TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
+  // The step at 5,500 µs opens ms 6's window, so ms 5's last sub-sample,
+  // centered 5,475, is fully at 50 and ms 6's first, centered 5,525, is
+  // fully at 150 and starts the run
+  BoardFakeScripted board{2};
+  board.SetBrightnessTimeline({
+      {Microseconds(0), RawBright(50)},
+      {kReference + Microseconds(5'500), RawBright(150)},
+  });
+  board.AdvanceClock(kReference);
+
+  // A goal a tenth of the way up the step places the crossing a tenth of
+  // the way across the pair's 50 µs, at 5,480: in ms 5's window
+  const auto arr =
+      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(60)),
+                       Direction::kIncrease);
+
+  EXPECT_TRUE(arr.has_cross_);
+  EXPECT_EQ(arr.cross_us_, Microseconds(5'480));
+  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_EQ(arr.latency_idx_, 5u);
+  EXPECT_EQ(arr.latency_, Milliseconds(5));
+
+  // The hold still counts from the run's start in ms 6
+  EXPECT_EQ(arr.samples_cnt_,
+            6u + kBGoalHold.count() + kSamplingTailAfterHold.count());
+}
+
 /// Test: A run starting partway into its ms completes its hold partway
 /// into a later ms, and the tail follows that ms: one more sample than a
 /// run starting on the ms boundary.

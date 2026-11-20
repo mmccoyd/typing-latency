@@ -142,6 +142,24 @@ constexpr impl::OffsetUs SubSampleCenterUs(uint32_t n, size_t k) {
   return sub_start_us + kSubSampleUs / 2;
 }
 
+/// Index of the ms whose window holds `offset_us`, the inverse of
+/// `SubSampleCenterUs`.
+///
+/// Windows are centered on their ms, so this is the offset rounded to the
+/// nearest ms, half up; the `latency_ms` of a crossing.
+///
+/// Returns unexpected if the offset is before ms 0's window, < −500 µs.
+constexpr tl::expected<uint32_t, bool> WindowIdxOf(impl::OffsetUs offset_us) {
+  constexpr impl::OffsetUs kOneMs{1'000};
+  // Shift the window start onto the ms boundary, then count whole ms
+  const impl::OffsetUs from_window_0 = offset_us + kOneMs / 2;
+  if (from_window_0 < impl::OffsetUs::zero()) {
+    return tl::unexpected(false);
+  }
+  // Non-negative by the check above, so the cast holds
+  return static_cast<uint32_t>(from_window_0 / kOneMs);
+}
+
 }  // namespace typing_latency_tester
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_

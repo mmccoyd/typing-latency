@@ -34,6 +34,7 @@ using typing_latency_tester::ReduceMs;
 using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
+using typing_latency_tester::WindowIdxOf;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::OffsetUs;
 using typing_latency_tester::impl::SpanUs;
@@ -94,6 +95,28 @@ TEST(SubSampleCenterUs, TilesTheCenteredWindow) {
   EXPECT_EQ(SubSampleCenterUs(0, kSubSamplesPerMs - 1), OffsetUs{475});
   EXPECT_EQ(SubSampleCenterUs(1, 0), OffsetUs{525});
   EXPECT_EQ(SubSampleCenterUs(7, 15), OffsetUs{7'275});
+}
+
+/// Test: An offset maps to the ms whose centered window holds it, so the
+/// half-ms edges round up and ms 0's first half maps to 0
+TEST(WindowIdxOf, RoundsToTheNearestMs) {
+  EXPECT_EQ(WindowIdxOf(OffsetUs{-500}).value(), 0u);
+  EXPECT_EQ(WindowIdxOf(OffsetUs{-1}).value(), 0u);
+  EXPECT_EQ(WindowIdxOf(OffsetUs{499}).value(), 0u);
+  EXPECT_EQ(WindowIdxOf(OffsetUs{500}).value(), 1u);
+  EXPECT_EQ(WindowIdxOf(OffsetUs{10'499}).value(), 10u);
+  EXPECT_EQ(WindowIdxOf(OffsetUs{10'500}).value(), 11u);
+  // Round trip: every sub-sample center is in its own ms
+  EXPECT_EQ(WindowIdxOf(SubSampleCenterUs(7, 0)).value(), 7u);
+  EXPECT_EQ(WindowIdxOf(SubSampleCenterUs(7, kSubSamplesPerMs - 1)).value(),
+            7u);
+}
+
+/// Test: An offset before ms 0's window opens has no window, so it's an
+/// error rather than ms 0
+TEST(WindowIdxOf, BeforeTheFirstWindowIsAnError) {
+  EXPECT_FALSE(WindowIdxOf(OffsetUs{-501}).has_value());
+  EXPECT_FALSE(WindowIdxOf(OffsetUs{-10'000}).has_value());
 }
 
 /// Test: The trim of 5 leaves a middle of 15, the sub-sample's unit

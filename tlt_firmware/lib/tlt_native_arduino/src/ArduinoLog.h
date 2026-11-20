@@ -43,6 +43,11 @@ class Logging {
   };
 
   template <class T, typename... Args>
+  void errorln(T msg, Args...) {
+    (void)msg;
+  };
+
+  template <class T, typename... Args>
   void trace(T msg, Args...) {
     (void)msg;
   };

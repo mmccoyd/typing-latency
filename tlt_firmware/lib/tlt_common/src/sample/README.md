@@ -112,7 +112,7 @@ where `n` is 10 and the last sample, `z`, is 13.
 | `hid_release_que_from_press_us` | `Q` | when the release began queuing, right after the press ack |
 | `hid_release_ack_from_press_us` | `Q` | when the host polled the release, a frame or more later |
 | `bright_ms` | `Q` | each sample's window center, in ms |
-| `latency_ms` | `Q` | the sample holding the first sub-sample of the run confirming the B goal crossing |
+| `latency_ms` | `Q` | the sample whose window holds the B goal crossing, its nearest ms |
 | `cross_from_press_us` | `Q` | `C`, the B goal crossing, interpolated |
 | `device_message_us` | device boot | when the message was written |
 
@@ -145,11 +145,11 @@ Why each base:
 
 They're the same event at two resolutions.
 `CrossingTracker` finds the first sub-sample at or past the goal that
-stays there for the satisfying wait.
-`latency_ms` is the sample whose window holds that sub-sample.
-The crossing is interpolated between it and the sub-sample before, so it
-can sit up to one sub-sample earlier than the start of the latency's
-ms window.
+stays there for the satisfying wait,
+and interpolates the crossing between it and the sub-sample before.
+`latency_ms` is the sample whose window holds the crossing.
+When the run starts a window, the pair straddles the window's edge, so
+the crossing can land in the window before the run's.
 
 Because a window is centered on its ms, `latency_ms` is the crossing
 rounded, not floored:

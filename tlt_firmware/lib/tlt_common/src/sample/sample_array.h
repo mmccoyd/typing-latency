@@ -55,9 +55,11 @@ class SampleArray {
   /// The `B` goal line target is in the sub-samples' unit,
   /// as `Baseline` makes it.
   ///
-  /// The resulting `latency_idx_` is the ms holding the
-  /// first sub-sample when the `B` goal line
-  /// was first satisfied and then stayed satisfied.
+  /// The resulting `latency_idx_` is the ms whose window holds the goal
+  /// crossing, interpolated between the run's first sub-sample and the one
+  /// before it: the nearest ms to the crossing, as windows are centered.
+  /// A run starting a window can place the crossing in the window before,
+  /// so the latency can be one less than the run's starting ms.
   ///
   /// Sampling continues `kSamplingTailAfterHold` ms past the ms the hold
   /// check completes in.
@@ -72,7 +74,8 @@ class SampleArray {
   /// and kSamplingTailAfterHold = 2 ms;
   /// `A` is used for short of the goal; `B` for at or past it.
   ///
-  /// If the run starts at ms 2's second sub-sample, `latency_idx_` is 2;
+  /// If the run starts at ms 2's second sub-sample, the crossing lies
+  /// between its first two sub-samples, so `latency_idx_` is 2;
   /// its 15 sub-samples complete in ms 5, and the array ends 2 ms later,
   /// at 8 samples.
   ///
@@ -83,9 +86,10 @@ class SampleArray {
   /// tail:                                             ttttt ttttt
   /// ```
   ///
-  /// If the run had started at ms 2's first sub-sample,
-  /// `latency_idx_` would still be 2, but the hold would complete in
-  /// ms 4, and the array end at 7 samples.
+  /// If the run had started at ms 2's first sub-sample, the crossing
+  /// would lie between ms 1's last sub-sample and ms 2's first, so
+  /// `latency_idx_` would be 1 or 2, whichever window it lands in;
+  /// the hold would complete in ms 4, and the array end at 7 samples.
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               CleanedBright brightness_tgt, Direction direction);
@@ -128,8 +132,10 @@ class SampleArray {
 
   // Data derived
 
-  bool has_latency_{false};  /// A latency index has been computed
-  uint latency_idx_{0};      /// Index when target transition range is reached
+  /// A latency index has been computed
+  bool has_latency_{false};
+  /// Index of the ms whose window holds the crossing
+  uint latency_idx_{0};
   impl::SpanMs latency_{0};
 
   /// The `B` goal line was crossed and its interpolated time recorded.
