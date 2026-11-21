@@ -86,7 +86,7 @@ inline RawBright abs(const RawBright& brightness) {
 ///
 /// A sibling of `RawBright` with the same arithmetic, distinct so the two
 /// can't be compared or mixed by accident. The unit comes from where the
-/// value was made; the sub-sample reduction in `sample/ms_window.h` sets it.
+/// value was made; the subsample reduction in `sample/ms_window.h` sets it.
 /// A code value enters through `FromCodes` with that count.
 class CleanedBright {
  public:
@@ -161,7 +161,7 @@ using SpanUs = std::chrono::duration<uint32_t, std::micro>;
 using SpanMs = std::chrono::duration<uint32_t, std::milli>;
 
 /// Offset in microseconds as int32: a time from a nearby reference that
-/// can precede it, such as a sub-sample center from its key press.
+/// can precede it, such as a subsample center from its key press.
 ///
 /// Never a clock reading.
 ///

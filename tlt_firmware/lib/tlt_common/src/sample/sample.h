@@ -19,7 +19,7 @@ namespace typing_latency_tester {
 /// reductions are described.
 ///
 /// The mean is the light the window averaged, where under PWM or a
-/// mid-window edge the median snaps to one level. It's in the sub-sample's
+/// mid-window edge the median snaps to one level. It's in the subsample's
 /// unit, `1 / kSubSampleScale` code, rounded to whole codes only when sent.
 /// The median absolute deviation (MAD) is of the raw reads around the
 /// median, so it reports the sensor noise.

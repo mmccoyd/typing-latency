@@ -21,9 +21,9 @@ class PreAB(NamedTuple):
     -   'time_ms': pa.int16
     -   'bright': pa.float32
 
-    The ranges are the device's, the span of the sub-samples its crossing
+    The ranges are the device's, the span of the subsamples its crossing
     wait compares against, so they sit a little wider than the dots,
-    which average 20 sub-samples each.
+    which average 20 subsamples each.
 
     Overlap between A and B shouldn't occur in full test runs,
     but can in runs aborted for lack of AB separation.
@@ -81,7 +81,7 @@ class PreAB(NamedTuple):
         # The dots: the per-ms means, under the same smoothing as the traces
         a_orig = np.array(doc['bright_a_base_mean'], dtype=np.int16)
         b_orig = np.array(doc['bright_b_base_mean'], dtype=np.int16)
-        # The bars: the device's ranges, which span its sub-samples
+        # The bars: the device's ranges, which span its subsamples
         a_range = util.Range(
             int(doc['bright_a_base_range']['min']),
             int(doc['bright_a_base_range']['max']),

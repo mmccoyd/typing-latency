@@ -9,7 +9,7 @@
 using typing_latency_tester::Delay100HzFixture;
 using typing_latency_tester::impl::SpanUs;
 
-/// Test: OffsetTarget returns expected sub interval and pass offsets
+/// Test: OffsetTarget returns expected subinterval and pass offsets
 TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
   // Set a simple time and start
   board.delayMicroseconds(SpanUs{3'000});  // start don't affect test
@@ -19,9 +19,9 @@ TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
   EXPECT_EQ(delay.OffsetTarget(0, 0).count(), 0u)
       << "OffsetTarget is not zero at the start of the interval";
 
-  // Check OffsetTarget second sub interval is 1,000
+  // Check OffsetTarget second subinterval is 1,000
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u)
-      << "OffsetTarget is not 1,000 us at the second sub interval";
+      << "OffsetTarget is not 1,000 us at the second subinterval";
 
   // Check OffsetTarget at interval start is 0
   EXPECT_EQ(delay.OffsetTarget(1, 1).count(), 1'250u)

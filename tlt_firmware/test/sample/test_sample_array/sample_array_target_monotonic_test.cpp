@@ -57,7 +57,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.samples_cnt_,
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
-  // The crossing is placed between the sub-samples straddling the step,
+  // The crossing is placed between the subsamples straddling the step,
   // centered 25 µs either side of it, so it lands on the step
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
@@ -158,8 +158,8 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
             4u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // The fall is placed the same way as a rise, linearly between the
-  // straddling sub-samples' levels: the goal is 150 of the 220 down from
-  // 400 to 180, so 34 µs past the sub-sample centered 25 µs before the step
+  // straddling subsamples' levels: the goal is 150 of the 220 down from
+  // 400 to 180, so 34 µs past the subsample centered 25 µs before the step
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
 

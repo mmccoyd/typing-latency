@@ -1,4 +1,4 @@
-// Delay until the next sub interval of the monitor refresh interval.
+// Delay until the next subinterval of the monitor refresh interval.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -14,22 +14,22 @@
 
 namespace typing_latency_tester {
 
-/// Delay until the next sub interval of the monitor refresh interval.
+/// Delay until the next subinterval of the monitor refresh interval.
 ///
 /// The goal is evenly spreading the AB first-key presses across the refresh
 /// interval, in multiple passes.
 /// An even spread helps to show what a uniform distribution of
 /// key presses would look like, without a huge sample size.
 /// Multiple passes avoids brief outliers clumping at one latency.
-/// A small offset within the sub intervals added with each pass prevents
-/// the sub intervals from each being a clump.
+/// A small offset within the subintervals added with each pass prevents
+/// the subintervals from each being a clump.
 ///
 /// The refresh interval itself, its period and where it starts, is the
 /// `RefreshLattice` this schedules onto. The caller seeds and tracks the
 /// lattice's start and period, and the targets here follow them.
 ///
 /// For example, we might spread four AB transitions in each of five passes.
-/// If we mark the sub intervals with 0 to 3, we have:
+/// If we mark the subintervals with 0 to 3, we have:
 ///
 /// ```
 ///        0    1    2    3        pass 0
@@ -43,7 +43,7 @@ namespace typing_latency_tester {
 ///
 /// -   the lattice: a prior refresh interval start, and the refresh period
 /// -   current time
-/// -   sub interval we want to target
+/// -   subinterval we want to target
 /// -   current pass
 ///
 /// Offsets come from the lattice, as fmod on the 64-bit microsecond clock.
@@ -70,9 +70,9 @@ namespace typing_latency_tester {
 ///
 /// ## Examples
 ///
-/// Using modular math, 100 Hz refresh, 10 sub intervals, and four passes,
+/// Using modular math, 100 Hz refresh, 10 subintervals, and four passes,
 ///     gives
-///     a refresh interval of 10,000 us, sub intervals of 1,000 us,
+///     a refresh interval of 10,000 us, subintervals of 1,000 us,
 ///     and a pass offset of 250 us.
 ///
 /// -   At 3,000 us, the lattice start is set to that time stamp.
@@ -98,21 +98,21 @@ namespace typing_latency_tester {
 ///
 /// The lattice start is set separately, so DelayUntil(0, 0) will delay most
 /// of the refresh interval, but this way DelayUntil() can be a const method
-/// with the same behavior regardless of the sub interval and pass.
+/// with the same behavior regardless of the subinterval and pass.
 class RefreshDelay {
  public:
   /// Construct: save board, lattice, and how to divide the interval.
   RefreshDelay(Board& board, const RefreshLattice& lattice, size_t passes,
                size_t sub_intervals);
 
-  /// Delays until the pass and sub interval within the monitor refresh.
+  /// Delays until the pass and subinterval within the monitor refresh.
   ///
   /// Returns target offset within the refresh interval.
   [[nodiscard]] impl::SpanUs DelayUntil(size_t pass, size_t sub) const;
 
   // For testing and logging
 
-  /// Returns the pass and sub interval's target offset within the refresh.
+  /// Returns the pass and subinterval's target offset within the refresh.
   [[nodiscard]] impl::SpanUs OffsetTarget(size_t pass, size_t sub) const;
 
  private:
@@ -125,9 +125,9 @@ class RefreshDelay {
   /// us.
   const RefreshLattice& lattice_;
 
-  /// Passes dividing a sub interval
+  /// Passes dividing a subinterval
   const size_t passes_;
-  /// Sub intervals dividing the refresh interval
+  /// Subintervals dividing the refresh interval
   const size_t sub_intervals_;
 };
 

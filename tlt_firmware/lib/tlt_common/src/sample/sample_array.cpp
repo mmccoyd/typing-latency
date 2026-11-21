@@ -101,7 +101,7 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
     }
     Store(n, *window);
 
-    // Add sub-samples to the tracker until it confirms the crossing,
+    // Add subsamples to the tracker until it confirms the crossing,
     // which will be some ms back by then.
     if (!has_latency_ && tracker.AddMs(n, window->sub_samples)) {
       has_latency_ = true;
@@ -110,12 +110,12 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
       const auto cross = tracker.CrossUs();
       // The latency is the ms whose window holds the crossing.
       // If there's nothing before the run to place a crossing, the run's first
-      // sub-sample stands in; it's ms 0's first, so the latency is 0.
+      // subsample stands in; it's ms 0's first, so the latency is 0.
       const auto idx = WindowIdxOf(cross.value_or(tracker.RunStartUs()));
       if (idx) {
         latency_idx_ = *idx;
       } else {
-        // The tracker's times start at ms 0's first sub-sample, inside the
+        // The tracker's times start at ms 0's first subsample, inside the
         // window, so this is a broken invariant: say so, take the floor
         Log.errorln("Latency placed before ms 0's window; using ms 0");
         latency_idx_ = 0;

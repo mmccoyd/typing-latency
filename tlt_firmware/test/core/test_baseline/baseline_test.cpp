@@ -1,5 +1,5 @@
 // Test Baseline's goal and relations from given ranges, in the
-// sub-samples' unit: the padding into the gap, its floor, and both
+// subsamples' unit: the padding into the gap, its floor, and both
 // directions
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
@@ -22,7 +22,7 @@ using typing_latency_tester::RawBright;
 using typing_latency_tester::SubSampleFromCodes;
 
 namespace {
-/// A range given in codes, as the sub-samples' unit
+/// A range given in codes, as the subsamples' unit
 MinMax Codes(int32_t min, int32_t max) {
   return {SubSampleFromCodes(RawBright(min)),
           SubSampleFromCodes(RawBright(max))};
@@ -49,7 +49,7 @@ TEST(BaselineGoal, FallingPadsAboveBMax) {
   EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(140)));
 }
 
-/// Test: The padding is a third of the gap in the sub-samples' unit, so a
+/// Test: The padding is a third of the gap in the subsamples' unit, so a
 /// gap under a code still pads; only under three units does it floor to
 /// zero and leave the goal on B's edge.
 TEST(BaselineGoal, PaddingFloorsInSubSampleUnits) {

@@ -51,43 +51,43 @@ class SampleArray {
   SampleArray(Board& board, uint n);
 
   /// Sample brightness until the goal is met and stayed at or past, as
-  /// `CrossingTracker` confirms it among the sub-samples, plus a tail.
-  /// The `B` goal line target is in the sub-samples' unit,
+  /// `CrossingTracker` confirms it among the subsamples, plus a tail.
+  /// The `B` goal line target is in the subsamples' unit,
   /// as `Baseline` makes it.
   ///
   /// The resulting `latency_idx_` is the ms whose window holds the goal
-  /// crossing, interpolated between the run's first sub-sample and the one
+  /// crossing, interpolated between the run's first subsample and the one
   /// before it: the nearest ms to the crossing, as windows are centered.
   /// A run starting a window can place the crossing in the window before,
   /// so the latency can be one less than the run's starting ms.
   ///
   /// Sampling continues `kSamplingTailAfterHold` ms past the ms the hold
   /// check completes in.
-  /// The sub-samples control how much is sampled, as the hold counts them.
+  /// The subsamples control how much is sampled, as the hold counts them.
   /// A run starting partway into its ms completes partway into a later ms,
   /// and the tail follows that later ms.
   ///
   /// ## Examples
   ///
   /// A coarser sampling is used for illustration:
-  /// 5 sub-samples per ms, kBGoalHold = 3 ms,
+  /// 5 subsamples per ms, kBGoalHold = 3 ms,
   /// and kSamplingTailAfterHold = 2 ms;
   /// `A` is used for short of the goal; `B` for at or past it.
   ///
-  /// If the run starts at ms 2's second sub-sample, the crossing lies
-  /// between its first two sub-samples, so `latency_idx_` is 2;
-  /// its 15 sub-samples complete in ms 5, and the array ends 2 ms later,
+  /// If the run starts at ms 2's second subsample, the crossing lies
+  /// between its first two subsamples, so `latency_idx_` is 2;
+  /// its 15 subsamples complete in ms 5, and the array ends 2 ms later,
   /// at 8 samples.
   ///
   /// ```
   /// ms:             0     1     2     3     4     5     6     7
-  /// sub-samples:  AAAAA AAAAA ABBBB BBBBB BBBBB BBBBB BBBBB BBBBB
+  /// subsamples:  AAAAA AAAAA ABBBB BBBBB BBBBB BBBBB BBBBB BBBBB
   /// goal hold:                 hhhh hhhhh hhhhh h
   /// tail:                                             ttttt ttttt
   /// ```
   ///
-  /// If the run had started at ms 2's first sub-sample, the crossing
-  /// would lie between ms 1's last sub-sample and ms 2's first, so
+  /// If the run had started at ms 2's first subsample, the crossing
+  /// would lie between ms 1's last subsample and ms 2's first, so
   /// `latency_idx_` would be 1 or 2, whichever window it lands in;
   /// the hold would complete in ms 4, and the array end at 7 samples.
   SampleArray(Board& board,
@@ -111,10 +111,10 @@ class SampleArray {
 
   // Convert
 
-  /// The range the sub-samples spanned,
+  /// The range the subsamples spanned,
   /// what a crossing wait compares against.
   /// It's a range that is a little wider than a MinMax on the ms means
-  /// would create, as each ms mean averages 20 sub-samples.
+  /// would create, as each ms mean averages 20 subsamples.
   /// Zeros when empty.
   [[nodiscard]] MinMax ToMinMax() const;
 
@@ -123,10 +123,10 @@ class SampleArray {
   std::array<Sample, N> samples_;
   uint samples_cnt_{0};  /// How many samples are in sample array
 
-  /// Lowest and highest sub-sample over every ms taken, so the baseline's
+  /// Lowest and highest subsample over every ms taken, so the baseline's
   /// ranges see the same troughs the wait does.
   /// The samples themselves keep only the ms reductions,
-  /// not the sub-sample ranges.
+  /// not the subsample ranges.
   CleanedBright sub_min_{0};
   CleanedBright sub_max_{0};
 
@@ -144,8 +144,8 @@ class SampleArray {
   /// the goal was crossed before the reference, or no samples.
   bool has_cross_{false};
   /// Time the `B` goal line was crossed, interpolated between the
-  /// straddling pair of sub-samples, from the same reference as
-  /// Sample::Time(); it needn't fall on a sample or a sub-sample.
+  /// straddling pair of subsamples, from the same reference as
+  /// Sample::Time(); it needn't fall on a sample or a subsample.
   ///
   /// Microsecond resolution as some of that resolution can be captured.
   ///
@@ -153,7 +153,7 @@ class SampleArray {
   impl::SpanUs cross_us_{0};
 
  private:
-  /// Keep ms `n`'s window: its sample, and its sub-samples' span folded
+  /// Keep ms `n`'s window: its sample, and its subsamples' span folded
   /// into the array's
   void Store(uint32_t n, const MsWindow& window);
 };

@@ -67,7 +67,7 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
   EXPECT_EQ(arr.samples_[3].Median(), RawBright(400));
 
   // There should be no variation within the sample, and the mean is the
-  // level too, in the sub-sample's unit
+  // level too, in the subsample's unit
   EXPECT_EQ(arr.samples_[0].Mad(), RawBright(0));
   EXPECT_EQ(arr.samples_[1].Mad(), RawBright(0));
   EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
@@ -81,17 +81,17 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
   // sample 3's time
   EXPECT_EQ(board.micros(), kStart + Microseconds(3'500));
 
-  // The sub-samples spanned the four levels, in their unit
+  // The subsamples spanned the four levels, in their unit
   const auto range = arr.ToMinMax();
   EXPECT_EQ(range.min, SubSampleFromCodes(RawBright(100)));
   EXPECT_EQ(range.max, SubSampleFromCodes(RawBright(400)));
 }
 
-/// Test: The range spans the sub-samples, not the ms means: a step inside
+/// Test: The range spans the subsamples, not the ms means: a step inside
 /// a window reaches it where the means stop short.
 TEST(SubSampleRange, StepInsideAWindowWidensIt) {
   // Ms 1's window, 500 to 1,500 past the start, holds 100 for its first
-  // half and 300 for its second, so its mean is 200 and its sub-samples
+  // half and 300 for its second, so its mean is 200 and its subsamples
   // reach 300
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({

@@ -23,7 +23,7 @@ namespace typing_latency_tester {
 
 namespace {
 /// Minimum brightness separation needed between A and B
-/// spans the sub-samples saw, in codes.
+/// spans the subsamples saw, in codes.
 /// The last two bits of the RawBright are noise,
 /// so this is 3 above the noise (3 * 4 = 12).
 constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
@@ -55,7 +55,7 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
   bool refresh_seeded = false;
   HidTimes hid_times;
   for (auto sub = 0u; sub < kSubIntervals; ++sub) {
-    // Wait until the sub interval's slot, with an arbitrary phase until seeded
+    // Wait until the subinterval's slot, with an arbitrary phase until seeded
     std::ignore = refresh_delay.DelayUntil(0, sub);
 
     // Send A to B keys; measure brightness from the press queue
@@ -89,7 +89,7 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 
 impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
                                         uint32_t id) {
-  // Delay until desired monitor refresh sub interval, note that time
+  // Delay until desired monitor refresh subinterval, note that time
   std::ignore =
       refresh_delay_.DelayUntil(pass, sub);  // ignore the target offset
   auto press_schedule = board_.micros();
@@ -187,7 +187,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   auto ab_sampler = ABSampler(*this, log_level, b_goal, baseline_.direction_,
                               refresh_delay, lattice, cdc);
 
-  // Type A to B and check brightness, over sub intervals and passes
+  // Type A to B and check brightness, over subintervals and passes
   auto id = 0u;
   for (auto pass = 0u; pass < kPasses; ++pass) {
     for (auto sub = 0u; sub < kSubIntervals; ++sub) {

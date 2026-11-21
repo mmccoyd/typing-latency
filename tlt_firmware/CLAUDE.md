@@ -18,7 +18,7 @@ lib/
 
 | Path | Purpose |
 |---|---|
-| `config.h` | Board pin assignments, test parameters (sub-intervals, passes, Hz options) |
+| `config.h` | Board pin assignments, test parameters (subintervals, passes, Hz options) |
 | `data_types.h` | `RawBright` and `CleanedBright` strong types; chrono `Milliseconds`/`Microseconds` clock readings and 32-bit `SpanMs`/`SpanUs` distances |
 | `sampler.cpp/h` | Core `Sampler` class — runs AB transition timing loop |
 | `baseline.cpp/h` | Establishes A/B brightness baseline ranges before timing |

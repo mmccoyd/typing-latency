@@ -49,8 +49,8 @@ and `RefreshDelay` spreads the presses evenly across it:
 
 At 100 Hz that's a 10,000 µs interval, handy for thinking through the clock
 interactions.
-The default testing uses 3 sub-intervals and 10 passes,
-so 3,333 µs sub-intervals, and a 333 µs pass offset,
+The default testing uses 3 subintervals and 10 passes,
+so 3,333 µs subintervals, and a 333 µs pass offset,
 so consecutive timed presses step ~333 µs through the interval.
 The example captures under
 `docs/source/_static/examples/` show exactly this: `sub_interval` cycles
@@ -71,7 +71,7 @@ at a reproducible offset from the GPU's start of the refresh interval.
 
 -   `press` — `hid_press_que_from_refresh_us`,
     the press offset within the stacked refresh intervals
-    (colored by sub-interval).
+    (colored by subinterval).
     Captured just before the USB-queue call,
     using the microcontroller's microsecond clock.
 -   `ack` — `press + hid_press_ack_from_press_us`,
@@ -88,20 +88,20 @@ The `acks` land on the host's 1 ms poll grid,
 folded into the assumed refresh window (ten ticks for a 100 Hz / 10 ms window).
 Most ticks collect three or four `acks` that pack tightly.
 
-Some seams between sub-intervals are tidy,
+Some seams between subintervals are tidy,
 and don't tell us much about total clock drift.
-The last few presses from one sub-interval all link to
+The last few presses from one subinterval all link to
 one tight cluster of `ack` times,
-and the first few presses for the next sub-interval all link to
+and the first few presses for the next subinterval all link to
 the next tight cluster of `ack` times.
 
 Seams that instead share an `ack` region give an easy-to-read
 estimate of the total clock drift over the run.
-The `acks` for the last few presses of the earlier sub-interval
+The `acks` for the last few presses of the earlier subinterval
 share a semi-tight area of `ack` times with
-the `acks` for the first few presses from the later sub-interval.
+the `acks` for the first few presses from the later subinterval.
 As they span more wall time, the ~10 ppm drift fans them apart further.
 And as they come from the early and late stages of the full run,
 the time gap between them is a slight underestimate of the
 total clock drift for the run.
-The sweep from low-to-high across each sub-interval creates this.
+The sweep from low-to-high across each subinterval creates this.

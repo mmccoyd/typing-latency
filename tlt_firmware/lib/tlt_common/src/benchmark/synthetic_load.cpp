@@ -141,7 +141,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
     // Time median mad
     const MsStats stats = MedianMad(reads);
     const Microseconds t1 = board.micros();
-    // Time sub-samples
+    // Time subsamples
     const auto sub_samples = SubSamples(reads, stats.median);
     const Microseconds t2 = board.micros();
     // Tally. Sink results
@@ -152,7 +152,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
 
   out.print(R"(    "Synthetic )");
   out.print(scenario.name);
-  out.print(R"(, split: ms histogram; sub-samples min mean max μs":  ")");
+  out.print(R"(, split: ms histogram; subsamples min mean max μs":  ")");
   histogram.Print(out);
   out.print("; ");
   subs.Print(out);

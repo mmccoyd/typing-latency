@@ -31,7 +31,7 @@ constexpr Microseconds kReference{10'000};
 /// Test: One-ms dip restarts the in-target wait; latch is the second rise.
 TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   // Rise above target, dip back below for one ms, rise again — confirms
-  // a partial run of in-target sub-samples gets cleared on excursion
+  // a partial run of in-target subsamples gets cleared on excursion
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(100)},                   // below tgt: ms 0, 1
@@ -48,7 +48,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
 
   // Latch comes from the second rise (sample 7), not the truncated first
   // run, and the crossing is placed at the second rise: the goal is 200 of
-  // the 350 up, so 28 µs past the sub-sample centered 25 µs before it
+  // the 350 up, so 28 µs past the subsample centered 25 µs before it
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 7u);
   EXPECT_EQ(arr.latency_, Milliseconds(7));

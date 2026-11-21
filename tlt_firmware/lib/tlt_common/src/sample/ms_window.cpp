@@ -97,7 +97,7 @@ uint16_t DeviationAtRank(uint16_t median, size_t rank) {
   return static_cast<uint16_t>(d);
 }
 
-/// A tail of a sub-sample: its `kSubSampleTrim` lowest or highest reads so
+/// A tail of a subsample: its `kSubSampleTrim` lowest or highest reads so
 /// far, sorted outward, so the member a new read has to beat is last.
 using Tail = std::array<uint16_t, kSubSampleTrim>;
 
@@ -121,7 +121,7 @@ void TakeIntoTail(Tail& tail, size_t& n, uint16_t code, Beats beats) {
   tail[j] = code;
 }
 
-/// Trimmed mean of a sub-sample's unflagged reads, as the sum of the middle
+/// Trimmed mean of a subsample's unflagged reads, as the sum of the middle
 /// `kSubSampleScale` by rank; `fallback` scaled if fewer than that are
 /// unflagged.
 ///
@@ -206,13 +206,13 @@ std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
 
 MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
                 impl::SpanUs time) {
-  // The histogram half, then the sub-samples, falling back on its median
+  // The histogram half, then the subsamples, falling back on its median
   const MsStats stats = MedianMad(reads);
   MsWindow window{};
   window.flagged = static_cast<uint16_t>(reads.size() - stats.counted);
   window.sub_samples = SubSamples(reads, stats.median);
 
-  // The ms mean is the sub-samples' mean in their own unit, rounded half
+  // The ms mean is the subsamples' mean in their own unit, rounded half
   // up, none being negative; whole codes wait for the wire
   int32_t sub_sum = 0;
   for (const CleanedBright sub : window.sub_samples) {

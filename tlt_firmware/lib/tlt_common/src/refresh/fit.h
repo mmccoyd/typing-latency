@@ -16,7 +16,7 @@ namespace typing_latency_tester {
 /// Fewest crossings to adopt a fit from: the sync's set and three timed passes.
 ///
 /// A standard error from fewer can read low by chance.
-/// Sized for three sub intervals per pass and four passes.
+/// Sized for three subintervals per pass and four passes.
 constexpr size_t kMinAdoptCrossings = 12;
 
 /// Highest standard error of the period to adopt it at, in ppm.

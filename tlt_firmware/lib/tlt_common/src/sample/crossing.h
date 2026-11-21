@@ -1,4 +1,4 @@
-// The B goal line crossing found and interpolated among the sub-samples.
+// The B goal line crossing found and interpolated among the subsamples.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -20,23 +20,23 @@
 
 namespace typing_latency_tester {
 
-/// Sub-samples needed in a row at or past the goal to confirm a crossing.
+/// Subsamples needed in a row at or past the goal to confirm a crossing.
 constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 
-/// Adds each ms's sub-samples in order, to find the `B` goal crossing.
+/// Adds each ms's subsamples in order, to find the `B` goal crossing.
 ///
-/// The crossing run start is the first sub-sample at or past the goal
+/// The crossing run start is the first subsample at or past the goal
 /// with the next `kBGoalHoldSubSamples - 1` also at or past,
-/// any sub-sample short resets the wait.
+/// any subsample short resets the wait.
 ///
 /// Keeps only the count of the current run, where it began, and the
-/// straddling pair: the last sub-sample short of the goal and the first at
+/// straddling pair: the last subsample short of the goal and the first at
 /// or past it, captured when the run starts and dropped on a reset.
 ///
 /// Times are µs from the reference, signed;
 /// the first half of ms 0 precedes it.
 ///
-/// The goal is defined in the sub-samples' brightness unit, CleanedBright,
+/// The goal is defined in the subsamples' brightness unit, CleanedBright,
 /// as `Baseline` makes it from their span,
 /// so every comparison and the interpolation stay in that unit.
 class CrossingTracker {
@@ -45,7 +45,7 @@ class CrossingTracker {
   CrossingTracker(CleanedBright goal, Direction direction)
       : goal_(goal), direction_(direction) {}
 
-  /// Add ms `n`'s sub-samples, in order.
+  /// Add ms `n`'s subsamples, in order.
   ///
   /// `n` needs to count up by one per call from 0.
   ///
@@ -60,26 +60,26 @@ class CrossingTracker {
 
   /// The µs goal crossing interpolated between the straddling pair.
   ///
-  /// None when it isn't confirmed, or the run began at the first sub-sample
+  /// None when it isn't confirmed, or the run began at the first subsample
   /// fed, so nothing precedes it.
   [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
 
-  /// The µs of the confirmed run's first sub-sample, its center.
+  /// The µs of the confirmed run's first subsample, its center.
   ///
   /// Stands in for the crossing when nothing precedes the run to place
   /// the crossing.
   [[nodiscard]] impl::OffsetUs RunStartUs() const { return run_start_.time_us; }
 
-  /// Index of the window holding the confirmed run's first sub-sample.
+  /// Index of the window holding the confirmed run's first subsample.
   ///
   /// Not the `latency_ms`: that's the window holding the crossing.
   /// Used by tests.
   [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
 
  private:
-  /// Add the next sub-sample of ms `n`.
+  /// Add the next subsample of ms `n`.
   ///
-  /// The sub-samples need to be added in time order
+  /// The subsamples need to be added in time order
   void AddSubSample(uint32_t n, impl::OffsetUs time_us,
                     CleanedBright sub_sample);
 
@@ -95,22 +95,22 @@ class CrossingTracker {
   /// The prior brightness, if such exists
   BrightnessAt<CleanedBright> prior_{};
 
-  /// The run's first sub-sample
+  /// The run's first subsample
   BrightnessAt<CleanedBright> run_start_{};
 
-  /// Sub-samples in the current run at or past the goal
+  /// Subsamples in the current run at or past the goal
   size_t in_run_{0};
 
   /// Whether a last added brightness exists
   bool has_last_{false};
-  /// The last added sub-sample, to become `prior_` if a run starts next
+  /// The last added subsample, to become `prior_` if a run starts next
   BrightnessAt<CleanedBright> last_{};
 
   // Results
 
   bool found_{false};
 
-  /// Index of the window with the run's first sub-sample
+  /// Index of the window with the run's first subsample
   uint32_t run_start_idx_{0};
 };
 

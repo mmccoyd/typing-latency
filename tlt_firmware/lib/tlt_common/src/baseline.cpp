@@ -65,7 +65,7 @@ void Baseline::ComputeRelations() {
 
 CleanedBright Baseline::BGoal() const {
   // Padding of one third the separation,
-  // floored by integer division in the sub-samples' unit.
+  // floored by integer division in the subsamples' unit.
   // It's zero only for a gap under 3 units, a fifth of a
   // code, where the goal sits on the B range edge.
   const CleanedBright padding{separation_.value() / 3};

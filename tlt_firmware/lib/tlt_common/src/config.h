@@ -149,14 +149,14 @@ constexpr Pin kButtonThirdPin = 3;
 // ====================================
 
 // How many AB transitions to time the latency of.
-// Done by making passes through a sub divided monitor refresh interval.
-// Three sub intervals gives distinguishable colors in the graph.
+// Done by making passes through a subdivided monitor refresh interval.
+// Three subintervals gives distinguishable colors in the graph.
 // Ten passes gives good repetition.
 
 /// Sample size
 ///
-/// Sub intervals of the refresh interval to use in latency timing.
-/// Sub internals spread any sudden latency spikes across the refresh window.
+/// Subintervals of the refresh interval to use in latency timing.
+/// Subintervals spread any sudden latency spikes across the refresh window.
 /// They get different colors in the UI, so very many just blend together.
 /// Using at least three makes the progression of the start times clearer.
 constexpr size_t kSubIntervals = 3;  // >= 1
@@ -166,13 +166,13 @@ constexpr size_t kSubIntervals = 3;  // >= 1
 /// over the refresh interval, such that any outliers stand out more
 /// clearly in the histogram.
 constexpr size_t kPasses = 10;  // >= 1
-/// Number of AB transitions, resulting from sub intervals and passes.
+/// Number of AB transitions, resulting from subintervals and passes.
 constexpr size_t kABTransitionsToTime = kSubIntervals * kPasses;
 /// 2000 transitions is fine for the graph utility.
 /// 3000 transitions makes the graph utility run out of JavaScript memory.
 // Verify the above.
 static_assert(kSubIntervals > 0,
-              "Must use at least one sub interval to measure latency.");
+              "Must use at least one subinterval to measure latency.");
 static_assert(kPasses > 0, "Must use at least one pass to measure latency.");
 static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
@@ -247,15 +247,15 @@ static_assert(kButtonDevPin != kSensorPin && kButtonDevPin != kButtonMainPin &&
 // or use.
 
 /// The time span over which the B goal must hold,
-/// measured on the sub-sample means,
+/// measured on the subsample means,
 /// to consider that the AB transition completed
-/// at the first sub-sample of that run.
-/// The tracker counts it in sub-samples, `kBGoalHoldSubSamples`.
+/// at the first subsample of that run.
+/// The tracker counts it in subsamples, `kBGoalHoldSubSamples`.
 ///
 /// For example:
 /// If this is 3 ms,
-/// there need to be 3 ms of sub-samples in a row satisfying the goal line.
-/// With 50 µs sub-sample widths, this would be 60 sub-samples.
+/// there need to be 3 ms of subsamples in a row satisfying the goal line.
+/// With 50 µs subsample widths, this would be 60 subsamples.
 /// For samples of `AAAAA..BB..BBB..`,
 /// the transition is complete at the B starting the BBB sequence,
 /// not at the first B.

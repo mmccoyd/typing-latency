@@ -18,7 +18,7 @@ namespace typing_latency_tester {
 /// For whether brightness is expected to increase or decrease.
 enum class Direction : uint8_t { kIncrease, kDecrease };
 
-/// Min and max of the sub-samples a baseline saw, in their unit, so the
+/// Min and max of the subsamples a baseline saw, in their unit, so the
 /// range and the goal it pads compare with what the crossing wait sees.
 /// The prints round to whole codes.
 struct MinMax {

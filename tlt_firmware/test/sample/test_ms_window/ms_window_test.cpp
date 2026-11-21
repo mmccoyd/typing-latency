@@ -1,5 +1,5 @@
 // Test the ms window reduction: histogram median and MAD, trimmed-mean
-// sub-samples, flagged reads, and the window over the fake stream
+// subsamples, flagged reads, and the window over the fake stream
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -75,7 +75,7 @@ Sorted BySorting(Reads reads) {
   return {median, reads[reads.size() / 2]};
 }
 
-/// Sub-sample `k`'s trimmed sum by sorting, the slow reference for the
+/// Subsample `k`'s trimmed sum by sorting, the slow reference for the
 /// selections: the middle `kSubSampleScale` of its sorted reads
 CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
   std::array<uint16_t, kSubSampleReads> block;
@@ -89,7 +89,7 @@ CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
 
 }  // namespace
 
-/// Test: Sub-sample centers tile the window centered on the ms's stamp
+/// Test: Subsample centers tile the window centered on the ms's stamp
 TEST(SubSampleCenterUs, TilesTheCenteredWindow) {
   EXPECT_EQ(SubSampleCenterUs(0, 0), OffsetUs{-475});
   EXPECT_EQ(SubSampleCenterUs(0, kSubSamplesPerMs - 1), OffsetUs{475});
@@ -106,7 +106,7 @@ TEST(WindowIdxOf, RoundsToTheNearestMs) {
   EXPECT_EQ(WindowIdxOf(OffsetUs{500}).value(), 1u);
   EXPECT_EQ(WindowIdxOf(OffsetUs{10'499}).value(), 10u);
   EXPECT_EQ(WindowIdxOf(OffsetUs{10'500}).value(), 11u);
-  // Round trip: every sub-sample center is in its own ms
+  // Round trip: every subsample center is in its own ms
   EXPECT_EQ(WindowIdxOf(SubSampleCenterUs(7, 0)).value(), 7u);
   EXPECT_EQ(WindowIdxOf(SubSampleCenterUs(7, kSubSamplesPerMs - 1)).value(),
             7u);
@@ -119,7 +119,7 @@ TEST(WindowIdxOf, BeforeTheFirstWindowIsAnError) {
   EXPECT_FALSE(WindowIdxOf(OffsetUs{-10'000}).has_value());
 }
 
-/// Test: The trim of 5 leaves a middle of 15, the sub-sample's unit
+/// Test: The trim of 5 leaves a middle of 15, the subsample's unit
 TEST(SubSampleFromCodes, UnitIsTheMiddleCount) {
   EXPECT_EQ(kSubSampleScale, 15u);
   EXPECT_EQ(SubSampleFromCodes(RawBright{1000}), CleanedBright{15'000});
@@ -185,7 +185,7 @@ TEST(Reduce, NextWindowStartsClean) {
   EXPECT_EQ(window.sample.Mad(), RawBright{0});
 }
 
-/// Test: Under noise, each sub-sample's two selections match sorting
+/// Test: Under noise, each subsample's two selections match sorting
 TEST(Reduce, TrimmedSumMatchesSortingUnderNoise) {
   SyntheticSensor sensor;
   sensor.before = 1'000;
@@ -197,11 +197,11 @@ TEST(Reduce, TrimmedSumMatchesSortingUnderNoise) {
 
   for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
     EXPECT_EQ(window.sub_samples[k], TrimmedBySorting(reads, k))
-        << "sub-sample " << k;
+        << "subsample " << k;
   }
 }
 
-/// Test: A step on a sub-sample boundary splits the sub-samples at it
+/// Test: A step on a subsample boundary splits the subsamples at it
 TEST(Reduce, StepSplitsTheSubSamples) {
   SyntheticSensor sensor;
   sensor.before = 400;
@@ -213,7 +213,7 @@ TEST(Reduce, StepSplitsTheSubSamples) {
   for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
     const RawBright expected{k < kSubSamplesPerMs / 2 ? 400 : 2000};
     EXPECT_EQ(window.sub_samples[k], SubSampleFromCodes(expected))
-        << "sub-sample " << k;
+        << "subsample " << k;
   }
   // Half and half: the upper middle is the first read of the after level
   EXPECT_EQ(window.sample.Median(), RawBright{2000});
@@ -229,7 +229,7 @@ TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
 
   const auto window = Reduce(FromSensor(sensor), Microseconds(0));
 
-  // Eight sub-samples at 400 and twelve at 2000
+  // Eight subsamples at 400 and twelve at 2000
   EXPECT_EQ(window.sample.Mean(),
             SubSampleFromCodes(RawBright{(8 * 400 + 12 * 2000) / 20}));
   EXPECT_EQ(window.sample.Median(), RawBright{2000});
@@ -237,7 +237,7 @@ TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
 
 /// Test: The mean keeps the sub-code part whole codes would round away
 TEST(Reduce, MeanKeepsItsSubCodePart) {
-  // One sub-sample 4 codes high is 60 units over the ms's 20, so 3 each
+  // One subsample 4 codes high is 60 units over the ms's 20, so 3 each
   auto reads = Flat(1000);
   std::fill_n(reads.begin(), kSubSampleReads, uint16_t{1004});
 
@@ -254,7 +254,7 @@ TEST(CodesFromSubSample, RoundsHalfUp) {
   EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000 + 8}), RawBright{1001});
 }
 
-/// Test: A step inside a sub-sample blends in proportion, where a median
+/// Test: A step inside a subsample blends in proportion, where a median
 /// would snap to whichever side holds more reads
 TEST(Reduce, StepInsideASubSampleBlends) {
   SyntheticSensor sensor;
@@ -271,7 +271,7 @@ TEST(Reduce, StepInsideASubSampleBlends) {
   EXPECT_EQ(window.sub_samples[8], SubSampleFromCodes(RawBright{2000}));
 }
 
-/// Test: One wild read in a sub-sample lands in the trim and doesn't move
+/// Test: One wild read in a subsample lands in the trim and doesn't move
 /// it
 TEST(Reduce, WildTailReadIsRejected) {
   auto reads = Flat(1000);
@@ -315,7 +315,7 @@ TEST(Reduce, FlaggedReadIsLeftOut) {
 /// Test: A flagged read shrinks the trim, the low side first, and the
 /// middle stays 15 reads
 TEST(Reduce, FlaggedReadShrinksTheTrimLowSideFirst) {
-  // Sub-sample 0 counts up from 1000, so each rank is its own value
+  // Subsample 0 counts up from 1000, so each rank is its own value
   auto reads = Flat(1000);
   for (size_t i = 0; i < kSubSampleReads; ++i) {
     reads[i] = static_cast<uint16_t>(1000 + i);
@@ -331,10 +331,10 @@ TEST(Reduce, FlaggedReadShrinksTheTrimLowSideFirst) {
   EXPECT_EQ(flagged.sub_samples[0], CleanedBright{15 * 1011});
 }
 
-/// Test: A sub-sample with fewer than 15 reads unflagged takes the ms
+/// Test: A subsample with fewer than 15 reads unflagged takes the ms
 /// median in its unit, and one with exactly 15 sums them all
 TEST(Reduce, MostlyFlaggedSubSampleFallsBackToMsMedian) {
-  // Sub-sample 2 sits at 3000 in a window at 1000, so the fallback shows
+  // Subsample 2 sits at 3000 in a window at 1000, so the fallback shows
   auto reads = Flat(1000);
   for (size_t i = 0; i < kSubSampleReads; ++i) {
     reads[2 * kSubSampleReads + i] = 3000;
@@ -351,7 +351,7 @@ TEST(Reduce, MostlyFlaggedSubSampleFallsBackToMsMedian) {
   EXPECT_EQ(below.sub_samples[2], SubSampleFromCodes(RawBright{1000}));
 }
 
-/// Test: A sub-sample with every read flagged takes the ms median
+/// Test: A subsample with every read flagged takes the ms median
 TEST(Reduce, AllFlaggedSubSampleFallsBackToMsMedian) {
   auto reads = Flat(1000);
   for (size_t i = 0; i < kSubSampleReads; ++i) {

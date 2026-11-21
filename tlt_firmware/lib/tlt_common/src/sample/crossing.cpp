@@ -8,7 +8,7 @@ namespace typing_latency_tester {
 bool CrossingTracker::AddMs(
     uint32_t n,
     const std::array<CleanedBright, kSubSamplesPerMs>& sub_samples) {
-  // Add each sub-sample in order, until found
+  // Add each subsample in order, until found
   for (size_t k = 0; k < kSubSamplesPerMs && !found_; ++k) {
     AddSubSample(n, SubSampleCenterUs(n, k), sub_samples[k]);
   }
@@ -23,7 +23,7 @@ void CrossingTracker::AddSubSample(uint32_t n, impl::OffsetUs time_us,
   if (is_short) {
     in_run_ = 0;
   } else {
-    // A run starting here straddles the goal with the sub-sample before
+    // A run starting here straddles the goal with the subsample before
     if (in_run_ == 0) {
       run_start_ = {time_us, sub_sample};
       run_start_idx_ = n;

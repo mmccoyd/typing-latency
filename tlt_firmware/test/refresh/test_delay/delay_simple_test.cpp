@@ -33,7 +33,7 @@ TEST_F(Delay100HzFixture, SimpleSecond) {
   board.delayMicroseconds(SpanUs{3'000});
   lattice.SetStart(board.micros());
 
-  // Move to 3,400, within first sub interval
+  // Move to 3,400, within first subinterval
   board.delayMicroseconds(SpanUs{400});
 
   // Check delay(0, 1) target is 1000, final is 4000
@@ -51,7 +51,7 @@ TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
   lattice.SetStart(board.micros());
   lattice.AdjustStart(MicrosecondsF{400.0});
 
-  // Sub interval 1 is now 1,000 us past the moved start, at 4,400
+  // Subinterval 1 is now 1,000 us past the moved start, at 4,400
   std::ignore = delay.DelayUntil(0, 1);
   EXPECT_EQ(board.micros().count(), 4'400u)
       << "DelayUntil did not follow the moved lattice start";

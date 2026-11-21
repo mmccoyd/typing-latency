@@ -35,7 +35,7 @@ class HidTimes:
     press_us: list[int] = field(default_factory=list)
     """Press queue times of first key of each transition."""
     sub_interval: list[int] = field(default_factory=list)
-    """Sub interval of the monitor refresh interval of each transition."""
+    """Subinterval of the monitor refresh interval of each transition."""
     press_delta_mod_refresh_us: list[int] = field(default_factory=list)
     """Press delta modulo monitor refresh interval, from first transition."""
 

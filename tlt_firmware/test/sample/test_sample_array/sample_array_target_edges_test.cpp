@@ -107,7 +107,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
 }
 
 /// Test: A step inside a ms window lands the crossing inside it, among
-/// the sub-samples, while the latency stays that whole ms and the ms
+/// the subsamples, while the latency stays that whole ms and the ms
 /// median stays the level the window mostly held.
 TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   // The step at 5,210 µs is in ms 5's window, 4,500 to 5,500, so 355 of
@@ -123,11 +123,11 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
       SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
                        Direction::kIncrease);
 
-  // Sub-sample 14 of ms 5 opens at 5,200 with 5 reads at 50 and 20 at
+  // Subsample 14 of ms 5 opens at 5,200 with 5 reads at 50 and 20 at
   // 150; the trim drops the 5 low reads, so it's fully at 150 and starts
   // the run, centered 5,225. Its prior, centered 5,175, is at 50, and the
   // goal is their midpoint, so the crossing lands at 5,200: a step inside
-  // a sub-sample's trim snaps to the sub-sample's edge
+  // a subsample's trim snaps to the subsample's edge
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
@@ -140,7 +140,7 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
 /// prior, so a crossing interpolated back across the edge may land in the ms
 /// before the run's, and the latency follows the crossing, not the run.
 TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
-  // The step at 5,500 µs opens ms 6's window, so ms 5's last sub-sample,
+  // The step at 5,500 µs opens ms 6's window, so ms 5's last subsample,
   // centered 5,475, is fully at 50 and ms 6's first, centered 5,525, is
   // fully at 150 and starts the run
   BoardFakeScripted board{2};
@@ -171,7 +171,7 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
 /// into a later ms, and the tail follows that ms: one more sample than a
 /// run starting on the ms boundary.
 TEST(StepInsideAWindow, TailFollowsTheMsTheHoldCompletesIn) {
-  // The same step as above: the run starts at ms 5's sub-sample 14
+  // The same step as above: the run starts at ms 5's subsample 14
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(50)},
@@ -183,7 +183,7 @@ TEST(StepInsideAWindow, TailFollowsTheMsTheHoldCompletesIn) {
       SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
                        Direction::kIncrease);
 
-  // The hold's sub-samples reach into ms 5 + hold, and the tail follows
+  // The hold's subsamples reach into ms 5 + hold, and the tail follows
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.samples_cnt_,
             5u + 1u + kBGoalHold.count() + kSamplingTailAfterHold.count());

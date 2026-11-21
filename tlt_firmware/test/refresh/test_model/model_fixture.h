@@ -30,7 +30,7 @@ constexpr double kMonitorPeriodUs = 10'003.0;
 /// Time between a run's transitions, about what a real one takes.
 constexpr uint64_t kTransitionGapUs = 520'000;
 
-/// Transitions per pass, as a run's sub intervals.
+/// Transitions per pass, as a run's subintervals.
 constexpr size_t kSubs = 3;
 
 /// A run against the simulated monitor, pressing a key every transition.

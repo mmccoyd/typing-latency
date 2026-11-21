@@ -1,13 +1,13 @@
 # Sampling
 
 Turns the sensor's ADC reads into 1 ms samples and finds when a
-transition crosses the B goal among the sub-samples.
+transition crosses the B goal among the subsamples.
 Also describes the reference times the `ab` message reports against.
 
 ## Measurements and collections
 
 -   **Sensor read:** one ADC conversion, every 2 µs, 500 to a millisecond.
--   **Sub-sample:** 25 reads, 50 µs, 20 to a millisecond.
+-   **Subsample:** 25 reads, 50 µs, 20 to a millisecond.
     The crossing is found among these.
 -   **Sample:** the 500 reads in a millisecond window centered on its
     time, so sample `n` covers `n × 1,000 ± 500` µs from the sample
@@ -22,14 +22,14 @@ acknowledged.
 ## Files
 
 -   `ms_window.{h|cpp}`: copies one millisecond of reads from the ADC
-    stream and reduces it to a `Sample` and its sub-samples.
+    stream and reduces it to a `Sample` and its subsamples.
 -   `sample.h`: `Sample`, one millisecond's mean, median, and MAD,
     stamped with the window's center.
 -   `sample_array.{h|cpp}`: `SampleArray`, a transition's samples, its
     `latency_ms`, and its interpolated crossing.
--   `crossing.{h|cpp}`: `CrossingTracker`, the first sub-sample past the
+-   `crossing.{h|cpp}`: `CrossingTracker`, the first subsample past the
     goal that stays there, and the crossing before it.
--   `interpolate.h`: places the crossing between two sub-samples.
+-   `interpolate.h`: places the crossing between two subsamples.
 -   `util.h`: `Direction` and `MinMax`, the brightness range a baseline
     and the crossing wait compare against.
 
@@ -144,9 +144,9 @@ Why each base:
 ### Where `latency_ms` and the crossing agree
 
 They're the same event at two resolutions.
-`CrossingTracker` finds the first sub-sample at or past the goal that
+`CrossingTracker` finds the first subsample at or past the goal that
 stays there for the satisfying wait,
-and interpolates the crossing between it and the sub-sample before.
+and interpolates the crossing between it and the subsample before.
 `latency_ms` is the sample whose window holds the crossing.
 When the run starts a window, the pair straddles the window's edge, so
 the crossing can land in the window before the run's.

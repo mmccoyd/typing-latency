@@ -16,7 +16,7 @@ namespace typing_latency_tester {
 TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u);
 
-  // 0.1% wide of 10,000 us, so 1,001 us sub intervals and 250.25 us offsets
+  // 0.1% wide of 10,000 us, so 1,001 us subintervals and 250.25 us offsets
   lattice.Adopt(impl::MicrosecondsF{10'010.0}, impl::Microseconds{3'000});
 
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'001u);

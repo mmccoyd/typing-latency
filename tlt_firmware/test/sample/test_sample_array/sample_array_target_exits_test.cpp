@@ -58,7 +58,7 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   EXPECT_FALSE(arr.has_cross_);
 }
 
-/// Test: First sub-sample already past target; latches at index 0 with no
+/// Test: First subsample already past target; latches at index 0 with no
 /// crossing to place.
 TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   // Brightness above target from before the reference — latches at index 0
@@ -68,7 +68,7 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   });
   board.AdvanceClock(kReference);
 
-  // Target 75, rising direction; first sub-sample already past target
+  // Target 75, rising direction; first subsample already past target
   const auto arr =
       SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
                        Direction::kIncrease);
@@ -79,7 +79,7 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   EXPECT_EQ(arr.latency_, Milliseconds(0));
   EXPECT_FALSE(arr.has_cross_);
 
-  // The run starts at ms 0's first sub-sample, so the hold completes in
+  // The run starts at ms 0's first subsample, so the hold completes in
   // ms hold - 1 and the tail follows it
   EXPECT_EQ(arr.samples_cnt_,
             0u + kBGoalHold.count() + kSamplingTailAfterHold.count());
@@ -89,7 +89,7 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
 /// index 0 but is no crossing to sync to.
 TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
   // The rise at 300 µs before the reference is inside ms 0's window, so
-  // the run starts at its seventh sub-sample with a straddling pair, but
+  // the run starts at its seventh subsample with a straddling pair, but
   // the crossing they place precedes the press
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({

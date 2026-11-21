@@ -16,10 +16,10 @@ namespace typing_latency_tester {
 
 /// A test's baseline A and B brightness MinMax ranges from a Pattern.
 ///
-/// The ranges, their separation, and the goal are in the sub-samples' unit,
-/// `CleanedBright`: the ranges span the sub-samples each state's sampling
+/// The ranges, their separation, and the goal are in the subsamples' unit,
+/// `CleanedBright`: the ranges span the subsamples each state's sampling
 /// saw, so a trough the crossing wait would see widens the range it sits
-/// in, and the goal compares with sub-samples and ms means directly.
+/// in, and the goal compares with subsamples and ms means directly.
 /// The wire and the user get whole codes.
 ///
 /// Main entry point is Baseline(board, pattern), then RestoreToStart once
@@ -42,7 +42,7 @@ struct Baseline {
   }
 
   /// Brightness goal the sampler treats as completing the A->B transition,
-  /// in the sub-samples' unit.
+  /// in the subsamples' unit.
   ///
   /// The single source of truth for the threshold: the sampler watches
   /// for it and the host receives it in the start message, rounded to
@@ -69,8 +69,8 @@ struct Baseline {
   /// reports their means.
   SampleArraySmall base_a_;
   SampleArraySmall base_b_;
-  MinMax min_max_a;  /// Span of A's sub-samples
-  MinMax min_max_b;  /// Span of B's sub-samples
+  MinMax min_max_a;  /// Span of A's subsamples
+  MinMax min_max_b;  /// Span of B's subsamples
 
   // Data relation
 

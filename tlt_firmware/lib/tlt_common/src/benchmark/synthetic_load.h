@@ -34,13 +34,13 @@
 // The split line times `Reduce`'s two halves apart, over the same windows
 // the even run took, each on an untimed copy of its reads:
 //
-//     "Synthetic ramp, split: ms histogram; sub-samples min mean max μs":
+//     "Synthetic ramp, split: ms histogram; subsamples min mean max μs":
 //         "…; …",
 //
 // -   `ms histogram`: `MedianMad`, binning the 500 reads at both levels,
 //     the median and MAD walks, and the clear; it serves the wire's raw
-//     median and MAD and the sub-samples' fallback.
-// -   `sub-samples`: `SubSamples`, the 20 trimmed means and their tails.
+//     median and MAD and the subsamples' fallback.
+// -   `subsamples`: `SubSamples`, the 20 trimmed means and their tails.
 // -   What `Reduce` adds over the two, the ms mean and the struct, and the
 //     array's store and tracker, are the per-ms figure less the copy and
 //     these.

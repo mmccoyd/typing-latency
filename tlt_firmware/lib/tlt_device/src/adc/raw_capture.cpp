@@ -34,7 +34,7 @@ constexpr impl::SpanMs kTransitionLead{10};
 constexpr impl::SpanMs kDelayToSee{400};
 /// Wait past the 100 ms burst before giving up on the stream.
 constexpr impl::SpanUs kBurstTimeout{500'000};
-/// Pause between pumps of a burst: a sub-sample's worth of reads, so each
+/// Pause between pumps of a burst: a subsample's worth of reads, so each
 /// pump copies about 25 rather than polling the ring at a few MHz, while
 /// the 16 ms ring stays all margin.
 constexpr impl::SpanUs kPumpPause{50};
