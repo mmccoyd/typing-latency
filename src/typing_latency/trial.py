@@ -88,7 +88,7 @@ class Trial:
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
         sub_interval = pa.array(
-            [doc['sub_interval']] * len(time_ms), type=pa.int16()
+            [doc['subinterval']] * len(time_ms), type=pa.int16()
         )
 
         # Build and append batch

@@ -42,10 +42,10 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
             f'len(bright_a_base_mean)={len(base_a)}, '
             f'len(bright_b_base_mean)={len(base_b)}',
         )
-    # 2. Each per-state range spans the sub-samples the firmware's
+    # 2. Each per-state range spans the subsamples the firmware's
     #    crossing wait compares against, and the array holds their per-ms
     #    means, so the range contains the array's min and max; it's wider
-    #    by the sub-sample noise the means average out
+    #    by the subsample noise the means average out
     for state in ('a', 'b'):
         base = doc[f'bright_{state}_base_mean']
         rng = doc[f'bright_{state}_base_range']
@@ -137,7 +137,7 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         )
     # 5. The crossing is the event latency_ms bins, so it lies in that
     #    ms's window, centered on it. It may precede the window by up to a
-    #    sub-sample, 50 µs, from the interpolation.
+    #    subsample, 50 µs, from the interpolation.
     cross = doc.get('cross_from_press_us')
     if cross is not None:
         center = doc['latency_ms'] * 1000

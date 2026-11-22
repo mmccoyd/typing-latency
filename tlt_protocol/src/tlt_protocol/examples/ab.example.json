@@ -2,7 +2,7 @@
     "type": "ab",
     "data_format_version": "0.2.0-alpha.1",
     "id": 0,
-    "sub_interval": 0,
+    "subinterval": 0,
     "pass": 0,
     "press_schedule_us": 273828483,
     "hid_press_que_from_refresh_us": 34,

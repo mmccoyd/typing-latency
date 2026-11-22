@@ -46,7 +46,7 @@ what each message is for.
 
 -   **`start`** — Test-run metadata. Pattern name, A and B baseline
     brightness means with the min/max ranges
-    of their sub-samples, tester board name,
+    of their subsamples, tester board name,
     firmware version, `B` goal line the device is using,
     and monitor refresh-rate assumption.
     Emitted once after the baseline sweep, before the first `ab`.

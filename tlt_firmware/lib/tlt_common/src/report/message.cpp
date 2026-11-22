@@ -132,7 +132,7 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
   cdc.print(id);
   cdc.println(",");
 
-  cdc.print(R"(    "sub_interval": )");
+  cdc.print(R"(    "subinterval": )");
   cdc.print(sub_interval);
   cdc.println(",");
   cdc.print(R"(    "pass": )");

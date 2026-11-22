@@ -51,7 +51,7 @@ class HidTimes:
         doc: Mapping[str, Any],
     ) -> None:
         """Append HID times to the respective lists."""
-        self.sub_interval.append(doc['sub_interval'])
+        self.sub_interval.append(doc['subinterval'])
         self.press_us.append(doc['hid_press_que_us'])
         self.press_delta_mod_refresh_us.append(
             doc['hid_press_que_from_refresh_us']
