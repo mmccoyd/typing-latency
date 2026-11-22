@@ -184,16 +184,25 @@ static_assert(
 // Options can be added or removed in the source as desired.
 // But they must all be the same type (int or float),
 // and there must be at least one.
+// Float allows an exact rate for a specific monitor,
+// for use when the adaptive fit is turned off.
 constexpr std::array kMonitorHzOptions{
-    60.0,  // office basic
-    // 59.94,  // older, TVs, and compatibility (not a default)
-    // 59.95,  // older, TVs, and compatibility (not a default)
-    75.0,  // office budget
-    // 90.0,   // tablets (not a default)
-    100.0,  // office
-    120.0,  // office
-    144.0,  // upgrade
-    240.0,  // gaming
+    // xx.x,   // your monitor's Hz, replacing the whole list if desired
+
+    60.0,  // laptop, universal          office basic legacy
+
+    100.0,  // personal basic,           office budget newer
+
+    120.0,  // laptop newer, tablet      office newer
+
+    144.0,  // gaming common, personal nicer
+    165.0,  // gaming newer, personal nicer
+
+    240.0,  // gaming high end, OLED monitors
+
+    // beyond 240 the period is short enough, at < 4.2 ms,
+    // that a tidy distribution is less of a concern,
+    // at least as a shipped default option.
 };
 static_assert(!kMonitorHzOptions.empty(),
               "Must have at least one monitor Hz option.");
