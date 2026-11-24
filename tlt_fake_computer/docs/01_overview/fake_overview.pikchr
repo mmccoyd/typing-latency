@@ -139,8 +139,8 @@ line color clr_usb_stroke thick from USBCable.e to (Fake.w.x, USBCable.e.y)
 S1b: oval "1b: pre_start times, log" fit fill clr_step_a thickness 0 \
      with .w at (Fake.w.x + 0.05, UsbCdc.nw.y + 0.15)
 
-# Step 3: the host port polls the tester — under the host port
-S3:  oval "3: ← query USB:Keyboard" fit fill clr_step_a thickness 0 \
+# Step 4: the host port polls the tester — under the host port
+S4:  oval "4: ← query USB:Keyboard" fit fill clr_step_a thickness 0 \
      with .w at (Fake.w.x + 0.05, Fake.w.y - 0.25)
 
 # Step 5: the host stack hands over the key — beside the HID arrow
@@ -170,7 +170,7 @@ S12: box "12b: latency, forward" fit fill clr_step_b thickness 0 \
 S16a: box "16a: detailed report" fit fill clr_step_b thickness 0 \
      with .nw at (Fake.sw.x + 0.0, UsbCdc.sw.y - 0.25)
 
-TimeRecv: line dashed from S3.e right \
+TimeRecv: line dashed from S4.e right \
     until even with PressStruct.sw + (0.1, 0)
 arrow dashed from last line.e up until even with PressStruct.s
 "arrival" with .w at last
@@ -264,9 +264,9 @@ S17: box "17: compare observed vs. created latencies" \
 # Clocks on the fake's cadences
 # -------------------------------------------------------------------
 
-# USB query clock at 10:15 (step 3)
-cl_x = S3.nw.x + 0.17
-cl_y = S3.n.y + 0.11
+# USB query clock at 10:15 (step 4)
+cl_x = S4.nw.x + 0.17
+cl_y = S4.n.y + 0.11
 cl_fill = clr_computer_fill
 cl_hour = 307
 cl_minute = 90

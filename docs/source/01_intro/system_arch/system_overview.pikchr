@@ -151,8 +151,8 @@ arrow dashed color clr_result from FileBrowser.n to (Output.x, GPU.s.y)
 # Step markers — computer side (require objects defined above)
 # -------------------------------------------------------------------
 
-# Step 3: USB query — attached to left of Computer box
-S3:  oval "3: ← query USB" fit fill clr_step_a thickness 0 \
+# Step 4: USB query — attached to left of Computer box
+S4:  oval "4: ← query USB" fit fill clr_step_a thickness 0 \
      with .w at (Computer.w.x + 0.05, USBCable.e.y)
 
 # Step 5: get key — just inside left of Computer box
@@ -187,9 +187,9 @@ S16: box "16: detailed report" fit fill clr_step_b thickness 0 \
 # Clocks on the computer's cadences
 # -----------------------------------------------------------------
 
-# USB query clock at 10:15 (step 3, host)
-cl_x = S3.e.x + 0.07
-cl_y = S3.e.y
+# USB query clock at 10:15 (step 4, host)
+cl_x = S4.e.x + 0.07
+cl_y = S4.e.y
 cl_fill = clr_computer_fill
 cl_hour = 307
 cl_minute = 90

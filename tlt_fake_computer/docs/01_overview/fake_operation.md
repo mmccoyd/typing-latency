@@ -180,7 +180,11 @@ Type
 2.  The tester gets another timestamp from its clock
     and adds a `#` keypress to its outgoing USB queue.
 
-3.  The keyboard is polled every 1,000th of a second (every **1 ms**)
+3.  The tester records brightness from its sensor,
+    with timestamps from its clock,
+    until it sees the brightness change from the keypress.
+
+4.  The keyboard is polled every 1,000th of a second (every **1 ms**)
     for keypress state:
 
     ```{eval-rst}
@@ -195,10 +199,6 @@ Type
 
     e.  The tester saves the acknowledgment time.
     ```
-
-4.  The tester starts recording brightness from its sensor,
-    with timestamps from its clock,
-    now that it knows the fake has the keypress.
 
 :::{container} changed
 

@@ -14,7 +14,7 @@ measure typing backspace to remove a '#'.
 
 ## Overview assumptions and simplification
 
-This overview assumes some things have already happened.
+This assumes some things have already happened.
 On the computer side,
 it assumes that the input focus
 is visible on the display
@@ -53,14 +53,19 @@ There are two broad phases, labeled in the diagram and outlined here.
 
 Type
 
-1. You press the Test button. (The tester does stuff that we're omitting.)
+1. You press the Test button. (The tester does stuff that the overview omits.)
 
-2. The tester records the time on the microcontroller's clock and
+2. The tester records the current microcontroller clock time and
 adds a keypress for '#' (shift '3'),
 the input,
 to its outgoing USB queue.
 
-3. USB poll
+3. The tester records the brightness values from its sensor
+with time stamps from the microcontroller's clock.
+It keeps recording until it detects the brightness that shows
+that the typing has reached the display.
+
+4. USB poll
 
     -   Every 1,000th of a second (every millisecond)
         the computer's USB host subsystem
@@ -69,12 +74,6 @@ to its outgoing USB queue.
         The cadence is set by the host USB controller clock's frame timer.
     -   The tester reports the '#' as down (pressed).
     -   The computer acknowledges that it has retrieved that state.
-
-4. The tester starts recording the brightness values from its sensor,
-with time stamps, from the microcontroller's clock,
-as it now knows that the computer has the pressed key.
-It keeps recording until it detects the brightness that shows
-that the typing has reached the display.
 
 5. The computer's operating system gets the keypress state,
 does stuff, and sends it to the editor.
@@ -124,8 +123,6 @@ A bit of what was left out:
 -   *Key release and longer sequences*:
     The tester types at least the key release as well, and may type more
     keypresses and releases as part of a test sequence.
-    It waits until the computer acknowledges all of those
-    before starting to monitor the brightness values.
     If the test sequence is typing a series of keys, such as '###',
     each key will percolate through the system separately, and
     the change in brightness values may show that.

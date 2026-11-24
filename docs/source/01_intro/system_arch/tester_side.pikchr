@@ -2,9 +2,9 @@
 # Expects `Sensor` (from light_sensor.pikchr) and two variables set by
 # the including diagram:
 #   tester_x, tester_y   the tester box's center
-# Defines `Tester`, `USBCable`, and steps 1, 2, 4, 11, 12, 13, and 15.
+# Defines `Tester`, `USBCable`, and steps 1, 2, 3, 11, 12, 13, and 15.
 # The line from `USBCable.e` into whatever the tester plugs into stays
-# with the diagram the tester is used with, as do steps 3, 5–9, 14, and 16.
+# with the diagram the tester is used with, as do steps 4–9, 14, and 16.
 
 Tester: box width 0.8 height 1.4 rad 0.08 fill clr_tester_fill \
     color clr_tester_stroke at (tester_x, tester_y)
@@ -24,8 +24,8 @@ Tester: box width 0.8 height 1.4 rad 0.08 fill clr_tester_fill \
 # See step_labels.md for the full label/position table.
 # -------------------------------------------------------------------
 
-# Step 4: start watching brightness — top right
-S4:  oval "4: record brightnesses" fit fill clr_step_a thickness 0 \
+# Step 3: start watching brightness — top right
+S3:  oval "3: record brightnesses" fit fill clr_step_a thickness 0 \
      with .w at (Tester.n.x + 0.32, Tester.n.y + .15)
 
 # Step 1: press Test — right center
@@ -34,7 +34,7 @@ S1:  oval "1: press test" fit fill clr_step_a thickness 0 \
 
 # Step 11: decide typing reached display
 S11: box "11: decide seen" fit fill clr_step_b thickness 0 \
-     with .w at (Tester.e.x + 0.05, S4.y - 0.4)
+     with .w at (Tester.e.x + 0.05, S3.y - 0.4)
 
 # Step 12: calculate latency — under 11
 S12: box "12: calculate latency" fit fill clr_step_b thickness 0 \
@@ -87,9 +87,9 @@ cl_hour = 305
 cl_minute = 60
 #include clock.pikchr
 
-# Record brightnesses clock at 10:20 (step 4)
-cl_x = S4.w.x - 0.15
-cl_y = S4.w.y
+# Record brightnesses clock at 10:20 (step 3)
+cl_x = S3.w.x - 0.15
+cl_y = S3.w.y
 cl_fill = clr_tester_fill
 cl_hour = 310
 cl_minute = 120
