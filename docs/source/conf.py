@@ -38,7 +38,12 @@ myst_enable_extensions = ['colon_fence']
 templates_path = ['_templates']
 # `_name.md` files are include fragments, pulled in by `{include}`.
 # Excluding them keeps Sphinx from also building each as an orphan page.
-exclude_patterns = ['01_intro/system_arch/*.md', '**/_*.md']
+exclude_patterns = [
+    '01_intro/system_arch/*.md',
+    '01_intro/refresh/*.md',
+    '01_intro/refresh/include/*.md',
+    '**/_*.md',
+]
 
 # Number figures that have captions, so they can be referenced as "Fig. 1".
 numfig = True
