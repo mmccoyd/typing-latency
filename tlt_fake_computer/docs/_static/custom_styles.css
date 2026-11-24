@@ -1,6 +1,15 @@
-/* Custom styles for the fake computer's docs.
- *
- * Change bar for the steps the fake does differently from a real computer.
+/* Custom styles for the fake computer's docs. */
+
+/* Body and heading fonts: the named list PyData themes used through 0.16,
+ * as the user docs do; the why is in docs/source/_static/custom_styles.css.
+ * Remove this rule on moving to theme 0.25. */
+html {
+    --pst-font-family-base-system: -apple-system, "BlinkMacSystemFont",
+        "Segoe UI", "Helvetica Neue", "Arial", sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* Change bar for the steps the fake does differently from a real computer.
  * operation.md wraps each such run of steps in `:::{container} changed`,
  * so the class lands on a div around an ordered list.
  */
