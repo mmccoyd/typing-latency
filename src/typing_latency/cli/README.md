@@ -40,7 +40,7 @@ Keeping the two channels independent means redirecting one (such as
 
 `StreamProcessor` calls `StatusUI` methods at well-defined hook
 points, all at the **end** of the processing step they reflect.
-The signal is "this step completed successfully," never in-flight
+The signal is "this step completed successfully", never in-flight
 intent.
 
 1.  `session_start(port, user)` — four-line header plus the initial

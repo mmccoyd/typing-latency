@@ -54,7 +54,7 @@ as variation can be more disruptive than general slowness.
 
 AI tools were used in developing this.
 Primarily as assistants, not as the main developer.
-Parts with heavy AI creation are checked in as "Co-developed-by: AI."
+Parts with heavy AI creation are checked in as "Co-developed-by: AI".
 The AI content has been reviewed and edited by a human developer.
 
 Beyond creating a useful tool,
@@ -87,7 +87,7 @@ not a setup for orchestrated multi-agent auto generation.
 
 Web-based AI search with Gemini 3 has helped throughout
 with queries such as:
-"How to do X in Altair" or "What are current JSON parsing options."
+"How to do X in Altair" or "What are current JSON parsing options".
 As have NotebookLM and Perplexity.
 
 <!-- Link targets, grouped by what a release version bump does to them.

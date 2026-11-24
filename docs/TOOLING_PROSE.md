@@ -107,7 +107,7 @@ from the message. The fastest way to discover one:
 
 Common pitfall: **`MORFOLOGIK_RULE_EN_US` is the spell-checker.** It
 only fires on misspelled words, never on grammar/usage issues. If you
-see it suggested as the rule ID for a phrase like "install script,"
+see it suggested as the rule ID for a phrase like "install script",
 that's wrong — keep looking.
 
 ## Vale CLI versus vale-ls

@@ -32,13 +32,13 @@ Write-Host -NoNewline "`e[2 q"  # block       (blink: 1)
 
 The cursor shape persists, but the blinking doesn't.
 The shape is saved by: Settings > the profile > Appearance >
-"Cursor shape,"
+"Cursor shape",
 or `"cursorShape": "filledBox"` in `settings.json`.
 But there's no profile setting for blinking.
 If you want to persist no blink in the terminal,
 put the escape sequence in your PowerShell profile.
 If you turn it off systemwide in Control Panel > Keyboard
-by dragging "Cursor blink rate" all the way left, to "None,"
+by dragging "Cursor blink rate" all the way left, to "None",
 that may also stop taskbar icons from flashing for notifications.
 
 **Git Bash**, or any other mintty terminal:

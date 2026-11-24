@@ -21,4 +21,4 @@ GitHub tracks a subset of them for easier community upvoting.
 
 -   Use the host clock to limit device timestamp drift.
 -   Verify end-to-end accuracy with a fake microcontroller "computer"
-    and an LED "screen."
+    and an LED "screen".

@@ -194,7 +194,7 @@ But these don't help as much with latency in our editor of choice.
 
 For a focus of typing in an editor,
 the closest work to ours is Tristan Hume's
-"[keyboard-to-photon latency tester](https://thume.ca/2020/05/20/making-a-latency-tester/)."
+"[keyboard-to-photon latency tester](https://thume.ca/2020/05/20/making-a-latency-tester/)".
 They measure the same boundary points as we do:
 from the USB keyboard events out at the microcontroller
 to the photon brightness changing on screen in an editor.

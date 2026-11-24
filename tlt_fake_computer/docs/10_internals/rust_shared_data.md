@@ -182,7 +182,7 @@ Each row uses one of four:
     if CDC failed, else green if booting, else off, so the LED can't
     disagree with the lifecycle.
     A detach returns a link to waiting, which is the spec's "clears
-    red."
+    red".
 * - UART transmit
   - [Forwarder]{.cdc}, by DMA
   - The Debug Probe

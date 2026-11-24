@@ -46,7 +46,7 @@ and shows some status updates on an RGB LED.
 
 ## Status LED
 
-The status LED is always referred to as the "status LED,"
+The status LED is always referred to as the "status LED",
 to save bare "LED" for the HID-driven "display screen" LED.
 
 In priority order, the status LED shows:

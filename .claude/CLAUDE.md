@@ -5,7 +5,7 @@ this repo.
 Each section below is mechanical enough to apply on a first
 draft without further judgment calls.
 
-Avoid filler affirmations ("great question," "excellent work," etc.).
+Avoid filler affirmations ("great question", "excellent work", etc.).
 Direct feedback is more useful.
 
 ## Code comments
@@ -64,13 +64,20 @@ Mechanical rules to follow on first draft:
 - **Headings use sentence case:** `## Before committing`, not
   `## Before Committing`. Proper nouns and acronyms stay capitalized.
 - **Second person or imperative, not first-person plural.** Write
-  "you can run" or "run the script," not "we run" or "our script."
+  "you can run" or "run the script", not "we run" or "our script".
   Avoid `I`, `me`, `my` in docs prose.
   (Commit messages and conversational replies are exempt;
   this rule is about `.md` files.)
 - **Use contractions:** `it's`, `don't`, `isn't`, `we're`.
 - **Prefer `for example` / `that is`** over `e.g.` / `i.e.`.
-- **Punctuation inside quotation marks:** `"done."` not `"done".`
+- **Logical punctuation with quotation marks:** a comma or period goes
+  inside the quotes only when it's part of what's quoted.
+  Write `offers "Reopen in Container".`, not `offers "Reopen in Container."`,
+  and `"Cursor shape", or`, not `"Cursor shape," or`.
+  A quoted full sentence keeps its own end mark inside:
+  `the log ends with "Upload complete."`
+  For an exact string a reader types or searches for,
+  such as a command, message, key, or trailer, prefer backticks.
 - **Oxford comma** in lists of three or more.
 - **`CLI` is accepted project vocabulary.** Don't rewrite it to
   "command-line tool" even though Google.WordList suggests it.
@@ -120,6 +127,8 @@ add it there rather than reshaping the sentence in every doc.
 
 Some Google style rules are turned off as burning too many tokens
 for a style benefit: `Will`, `EmDash`, and `Colons`.
+Google's American style `Quotes` are off because logical quotes are clearer
+for technical writing.
 
 After editing any `.md` file, run Vale on the changed file from the
 repo root:

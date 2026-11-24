@@ -102,5 +102,5 @@ as a Neovim quickfix file as well, for walking with `:cfile`.
     being edited in parallel.
 -   Keep the order of the chat list, and start each message with the
     chat item's tag, such as `S3`, so the two can be read together.
--   On "recheck," regrep and rewrite the file to only what's still
+-   On "recheck", regrep and rewrite the file to only what's still
     open, and empty it when nothing is.

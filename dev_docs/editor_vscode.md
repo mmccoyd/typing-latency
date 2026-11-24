@@ -9,7 +9,7 @@ is run from a host terminal via the
 `codev` wrapper around `docker compose`.
 VSCode no longer reaches into the container
 — `devcontainer.json` has been
-removed so VSCode doesn't offer "Reopen in Container."
+removed so VSCode doesn't offer "Reopen in Container".
 If VSCode still offers it for any reason, **decline**: opening a
 server inside the container is the bridge the compose decouple
 was built to remove.

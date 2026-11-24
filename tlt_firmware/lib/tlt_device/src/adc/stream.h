@@ -26,7 +26,7 @@
 // `micros()` stamp such as a key press names a read directly.
 //
 // A consumer is a cursor and a loop: pick a start index, `Newest() + 1`
-// for "from now," then call `Copy` with the cursor and the most reads it
+// for "from now", then call `Copy` with the cursor and the most reads it
 // wants, advance the cursor by the count returned, and repeat. The ring
 // holds 16 ms, so a consumer that pumps more often than that never
 // loses a read; one that was away longer gets `Lapped` instead of
