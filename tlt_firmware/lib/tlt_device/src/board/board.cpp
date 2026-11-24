@@ -164,7 +164,7 @@ bool BoardArduino::Setup() {
   usb_hid.setPollInterval(1);
   // Set tester's report protocol description to match the above boot protocol.
   usb_hid.setReportDescriptor(desc_hid_report, sizeof(desc_hid_report));
-  usb_hid.setStringDescriptor("Typing latency tester");
+  usb_hid.setStringDescriptor("Typing Latency Tester");
   usb_hid.begin();
 
   // USB re-enumerate: If already enumerated, re-enumerate so HID is added

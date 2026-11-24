@@ -61,7 +61,7 @@ int StartUsbSerial() {
       SerialTinyUSB.printf(R"({ )"
                            R"("type": "board_boot",  )"
                            R"("data_format_version": "%s",  )"
-                           R"("product": "Typing latency tester",  )"
+                           R"("product": "Typing Latency Tester",  )"
                            R"("tester_board": "%s",  )"
                            R"("firmware_version": "%s",  )"
                            R"("device_message_us": %9u )"
