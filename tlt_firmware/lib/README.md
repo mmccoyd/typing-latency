@@ -21,7 +21,7 @@ The two routes to building the core
 -   `tlt_device/`:
     The firmware's top level code, backed by Arduino device access.
     Holds `main`'s `typing_latency_tester.cpp`
-    plus Arduino backed: `board/` for the HID keyboard,
+    plus Arduino backed: `board/` for the HID keyboard and status LED,
     `adc/` reading the sensor,
     CDC serial output, and UART debug log.
     It's wrapped by the thin top-level Arduino `main.cpp` sketch.
@@ -60,6 +60,8 @@ between `tlt_device` and `tlt_native`:
     so the environment picks which library supplies the concrete class.
 -   `board/print_impl.{cpp,h}`: Serial on the device;
     none for the host, `TltPrint` subclasses instead.
+-   `board/rgb_led.cpp`: status LED on the device if it has one;
+    no-op calls on the host.
 
 Arduino's include name,
 but resolved to the `tlt_native_arduino` fake on the host:
@@ -68,8 +70,6 @@ but resolved to the `tlt_native_arduino` fake on the host:
     `sample/sample_array.cpp`
 -   `<Adafruit_USBD_CDC.h>`: by `system/error_out.cpp`, the one place
     `tlt_common` uses `SerialTinyUSB` directly
--   `<Adafruit_NeoPixel.h>`: by `pal/rgb_led.cpp`, inside its
-    `HAVE_NEOPIXEL` guard
 
 Conditional inside `tlt_common`, via `#ifdef`:
 
@@ -207,7 +207,8 @@ So `Serial1` is used only within `tlt_device/`.
 
 ## Isolated library uses
 
--   `Adafruit_NeoPixel` is only used in `pal/rgb_led.cpp` and is `ifdef` guarded.
+-   `Adafruit_NeoPixel` is only used in `tlt_device`'s `board/rgb_led.cpp`
+    and is `ifdef` guarded.
     So is that file's `<Arduino.h>`, for `analogWrite()` on the RGB LED pins.
 
 -   The button library `Bounce2` is used by the thin main Arduino sketch

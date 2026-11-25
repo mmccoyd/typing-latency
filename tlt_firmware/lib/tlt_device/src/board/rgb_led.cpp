@@ -72,7 +72,7 @@ void Color(uint32_t color) {
 
 #else
 // ===================
-// === No LED: calls do nothing
+// === No LED on this board: calls do nothing
 
 namespace typing_latency_tester::rgb_led {
 

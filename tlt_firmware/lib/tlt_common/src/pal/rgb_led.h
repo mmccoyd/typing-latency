@@ -1,7 +1,4 @@
-/// Wrap optional RGB LED, NeoPixel or three PWM pins, and their conditional
-/// includes
-//
-// On native platform does nothing.
+/// Interface to optional RGB LED, which could be NeoPixel or three PWM pins
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -17,9 +14,8 @@
 // would be awkward, and it isn't an involved component nor needed to
 // provide feedback in other tests.
 //
-// Instead, for testing it is backed by real and fake versions of
-// `Adafruit_NeoPixel.h`. With the fake one doing some mock tests.
-// Boards with a discrete RGB LED drive its pins with PWM instead.
+// Instead, the build environment picks the library that implements it,
+// as it does for `Board`.
 namespace typing_latency_tester::rgb_led {
 
 /// Init the NeoPixel and power, or bare pins

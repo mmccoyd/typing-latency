@@ -12,9 +12,8 @@ to run a latency test.
 
 There are still a few bits that aren't platform independent.
 
-There are two include file exceptions:
+There is one include file exception:
 
--   `pal/rgb_led.cpp`: In a `ifdef` uses `<Adafruit_NeoPixel.h>`
 -   `system/error_out.cpp`: Uses `<Adafruit_USBD_CDC.h>`
 
 <!-- spellchecker:ignore USBD -->

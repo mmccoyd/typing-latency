@@ -25,7 +25,7 @@ lib/
 | `report/` | Builds and sends JSON report documents over serial |
 | `benchmark/`   | Boot timings checking the code fits the compute budget: board, `ReduceMs`, synthetic |
 | `pattern/` | Key sequence patterns used for typing during tests |
-| `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.cpp/h` |
+| `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.h` |
 | `system/` | Error handling (`error_out`) and free memory utilities |
 | `refresh/` | Monitor refresh: `RefreshModel` entry point over the `RefreshLattice`, crossing window, and fit; `RefreshDelay` scheduling; `UserHzSelection` selection |
 | `sample/` | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `Direction` and `MinMax` |
