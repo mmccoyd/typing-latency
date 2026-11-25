@@ -11,7 +11,7 @@ port at 115200 baud.
 
 Most adaptations to a new board only edit two blocks: the
 `[env:my_*]` template in `platformio.ini` and the matching `my_*`
-`#ifdef` block in `lib/tlt_common/src/config.h`.
+`#ifdef` block in `lib/tlt_device/src/board/pins.h`.
 The user docs at
 [`docs/source/02_build/others.md`](../docs/source/02_build/others.md)
 walk through that with a GitHub Actions build path that needs no

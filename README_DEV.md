@@ -29,7 +29,7 @@ and let continuous integration build a firmware image to flash.
 The blocks to copy and edit are the `[env:my_<board>]` board
 environment in `tlt_firmware/platformio.ini` and the matching
 `ARDUINO_<BOARD>` pin block in
-`tlt_firmware/lib/tlt_common/src/config.h`.
+`tlt_firmware/lib/tlt_device/src/board/pins.h`.
 
 ### Edits with VS Code locally (no AI)
 

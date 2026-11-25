@@ -3,7 +3,7 @@
 
 #include "pal/rgb_led.h"
 
-#include "config.h"  // IWYU pragma: keep, for PIN_NEOPIXEL or the LED pins
+#include "board/pins.h"  // IWYU pragma: keep, PIN_NEOPIXEL or the LED pins
 
 // One backend per board's LED: each block is the whole implementation
 

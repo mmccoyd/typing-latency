@@ -16,7 +16,7 @@
 #include <charconv>
 
 #include "adc/stream.h"
-#include "config.h"
+#include "board/pins.h"
 
 ///
 /// === Typing shared data ===

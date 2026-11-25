@@ -78,8 +78,6 @@ Conditional inside `tlt_common`, via `#ifdef`:
 -   For where the TinyUSB keycode include lives:
     -   `pattern/key.cpp`
     -   `pattern/pattern_list.cpp`
--   To define pins in testing, `#ifndef ARDUINO`:
-    -   `config.h`
 
 Which side of the split a file lands on is determined by the
 environment selected in `platformio.ini`, not by the including

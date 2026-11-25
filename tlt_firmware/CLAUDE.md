@@ -18,7 +18,7 @@ lib/
 
 | Path | Purpose |
 |---|---|
-| `config.h` | Board pin assignments, test parameters (subintervals, passes, Hz options) |
+| `config.h` | Test parameters (subintervals, passes, Hz options) |
 | `data_types.h` | `RawBright` and `CleanedBright` strong types; chrono `Milliseconds`/`Microseconds` clock readings and 32-bit `SpanMs`/`SpanUs` distances |
 | `sampler.cpp/h` | Core `Sampler` class — runs AB transition timing loop |
 | `baseline.cpp/h` | Establishes A/B brightness baseline ranges before timing |
@@ -101,6 +101,7 @@ pio run -e pimoroni_tiny2040-debug
 - `constexpr` and strong types preferred (`RawBright`, `CleanedBright`, chrono duration aliases)
 - `tl::expected<T, E>` for error propagation — no exceptions
 - All boards share `tlt_common`; board-specific code stays in `tlt_device`
-- Pin assignments and test parameters live in `config.h`
+- Test parameters live in `tlt_common/src/config.h`
+- Pin assignments live in `tlt_device/src/board/pins.h`
 - `-Wconversion` on our own libs only, via each `library.json`;
   `system_includes.py` marks foreign headers as system so they stay quiet

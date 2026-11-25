@@ -8,7 +8,7 @@
 #include <Arduino.h>
 #include <Bounce2.h>
 
-#include "config.h"
+#include "board/pins.h"
 #include "typing_latency_tester.h"
 
 using typing_latency_tester::kButtonDevPin;

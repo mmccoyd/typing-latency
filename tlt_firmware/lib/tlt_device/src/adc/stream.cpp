@@ -12,7 +12,7 @@
 
 #include <cstring>
 
-#include "config.h"
+#include "board/pins.h"
 
 // How the stream is wired
 //

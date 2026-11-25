@@ -14,6 +14,7 @@
 #include "adc/raw_capture.h"
 #include "adc/stream.h"
 #include "board/board.h"
+#include "board/pins.h"
 #include "board/print_impl.h"
 #include "config.h"
 #include "data_types.h"

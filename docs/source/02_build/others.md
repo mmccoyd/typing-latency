@@ -31,6 +31,7 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
+constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
 #endif
 ```
 
@@ -62,7 +63,7 @@ examples.
 Adapting to a board requires changing two files in the firmware
 code
 (`tlt_firmware/platformio.ini` for the board and
-`tlt_firmware/lib/tlt_common/src/config.h` for the pins)
+`tlt_firmware/lib/tlt_device/src/board/pins.h` for the pins)
 and building the new firmware.
 This walkthrough uses the GitHub web interface code editor.
 
@@ -182,7 +183,7 @@ So you would customize the environment to:
 ```ini
 [env:my_foo_board]                   ; name as my_<something>
 extends = env:earlephilhower_common  ; leave as is
-board = adafruit_qtpy  ; which here already has matching config.h code for it...
+board = adafruit_qtpy  ; which here already has matching pins.h code for it...
 ```
 
 But look up the
@@ -192,21 +193,21 @@ name for your board, and use that.
 
 Committing this edit with `board = your_board`
 triggers a build that fails
-until you finish the `config.h` edits described next.
+until you finish the `pins.h` edits described next.
 It's the `#ifdef` define matching the `board = `,
 not the `my_foo_board` environment name,
-that links the board environment to its `config.h` block.
+that links the board environment to its `pins.h` block.
 
 
-### File `config.h`
+### File `pins.h`
 
-The `config.h` file is internal to the firmware
+The `pins.h` file is internal to the firmware
 and sets the pin numbers that connect to the buttons and the sensor.
 You need to pick those pins based on your reading of the pinout
 diagram for your board and your decisions on
 how you want to wire the breadboard for your board.
 
-In the `tlt_firmware/lib/tlt_common/src/config.h` file,
+In the `tlt_firmware/lib/tlt_device/src/board/pins.h` file,
 there is a custom user board section.
 You need to edit that for your board and your wiring plan.
 
@@ -221,6 +222,7 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
+constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
 #endif
 ```
 
@@ -274,11 +276,18 @@ you decided to use the same physical wiring plan as the XIAO boards,
 you would pick pins of
 
 -   Sensor: A2 pin 27, third down on left
--   Button main: pin 4, third up from bottom
--   Button second: pin 6, second up from bottom
--   Button third: pin 3, pin below power pin
+-   **Test** button (main): pin 4, third up from bottom
+-   **Pattern** button (second): pin 6, second up from bottom
+-   **Hz** button (third): pin 3, pin below power pin
+-   **Dev** button (fourth): pin 24, third up from bottom on left
 
 (Which is what was decided for the already prebuilt Adafruit QT Py firmware.)
+
+The **Dev** button
+needs a pin that nothing else on your board uses,
+but needn't be physically wired up by those doing latency tests only.
+It's available as an extra if needed, or for those
+tweaking the firmware as a debug aid.
 
 So you would edit the pin assignments to:
 
@@ -289,6 +298,7 @@ constexpr Pin kSensorPin = 27;       // Labeled A2, chip pin 27
 constexpr Pin kButtonMainPin = 4;    // Labeled MI, chip pin 4
 constexpr Pin kButtonSecondPin = 6;  // Labeled SCK, chip pin 6
 constexpr Pin kButtonThirdPin = 3;   // Labeled MO, chip pin 3
+constexpr Pin kButtonDevPin = 24;    // Labeled SDA, chip pin 24
 #endif
 ```
 
@@ -305,7 +315,7 @@ for your commit and wait for it to finish.
 
 If the build fails,
 open the red step in the run log:
-it usually points to a typo or a pin number in the `config.h`.
+it usually points to a typo or a pin number in the `pins.h`.
 
 
 ## Download your firmware

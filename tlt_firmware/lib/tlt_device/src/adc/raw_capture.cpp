@@ -11,6 +11,7 @@
 #include <cstdint>
 
 #include "adc/stream.h"
+#include "board/pins.h"
 #include "config.h"
 #include "data_types.h"
 #include "util/hid_times.h"
