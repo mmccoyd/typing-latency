@@ -37,7 +37,7 @@ Helper libraries
 
 -   `tlt_native_arduino/`:
     Fakes of the Arduino libraries that
-    `tlt_common` includes (TinyUSB CDC, ArduinoLog, NeoPixel)
+    `tlt_common` includes (TinyUSB CDC, ArduinoLog)
     plus `Print` (the base class for the fake CDC),
     so the native build can link without an Arduino core.
     Compiled only for native environments.
