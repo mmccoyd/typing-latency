@@ -148,6 +148,8 @@ namespace typing_latency_tester {
 // === Typing ===
 //
 
+const char* BoardArduino::Name() const { return kBoardName; }
+
 bool BoardArduino::Setup() {
   // Setup USB HID keyboard
   //

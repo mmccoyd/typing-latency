@@ -136,8 +136,8 @@ constexpr Pin kButtonThirdPin = 3;   // D10 is chip pin 3
 #endif  // ARDUINO_SEEED_XIAO_RP2350
 
 // Native build, for testing on the native host computer.
+// Its board name is `BoardFake::Name()`.
 #ifndef ARDUINO
-constexpr auto kBoardName = "Native build";
 constexpr Pin kSensorPin = 0;
 constexpr Pin kButtonMainPin = 1;
 constexpr Pin kButtonSecondPin = 2;

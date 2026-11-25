@@ -39,6 +39,9 @@ class Board {
  public:
   virtual ~Board() = default;
 
+  /// Return the board's name for the reports, such as "Pimoroni Tiny 2350"
+  [[nodiscard]] virtual const char* Name() const = 0;
+
   /// Type character's key, waiting for release ack
   virtual size_t Type(char character) = 0;
   /// Type string's keys, waiting for final release ack

@@ -33,6 +33,9 @@ class FakeRingBoard final : public Board {
   FakeRingBoard(Board& real, const RingReads& ring)
       : real_(real), ring_(ring) {}
 
+  // The real board's name.
+  [[nodiscard]] const char* Name() const override { return real_.Name(); }
+
   // Typing does nothing
   size_t Type(char /*character*/) override { return 0; }
   size_t Type(const char* /*characters*/) override { return 0; }

@@ -36,6 +36,9 @@ class BoardFake : public Board {
   /// Do nothing and return true.
   bool Setup() { return true; }
 
+  /// Return "Native build", as the host build has no board.
+  [[nodiscard]] const char* Name() const override { return "Native build"; }
+
   /// Type nothing and return 0.
   size_t Type(char) override { return 0; }
   /// Type nothing and return 0.

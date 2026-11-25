@@ -19,7 +19,7 @@ void RunBootMetrics(Board& board, TltPrint& out) {
   out.println(R"(    "type": "hardware metrics",)");
 
   out.print(R"(    "board_name": ")");
-  out.print(kBoardName);
+  out.print(board.Name());
   out.println(R"(",)");
 
   out.print(R"(    "firmware_version": ")");

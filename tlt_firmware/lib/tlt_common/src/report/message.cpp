@@ -104,7 +104,7 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   // provenance. 'board_boot' has the same pair, but a host that attaches
   // after bring-up never sees it.
   cdc.print(R"(    "tester_board": ")");
-  cdc.print(kBoardName);
+  cdc.print(board.Name());
   cdc.println(R"(",)");
 
   cdc.print(R"(    "firmware_version": ")");

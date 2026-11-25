@@ -31,6 +31,9 @@ class BoardArduino : public Board {
   /// Setup keyboard aspects
   bool Setup();
 
+  /// The built board's `kBoardName`.
+  [[nodiscard]] const char* Name() const override;
+
   size_t Type(char character) override;
   size_t Type(const char* characters) override;
   size_t FormatAndType(int32_t val) override;
