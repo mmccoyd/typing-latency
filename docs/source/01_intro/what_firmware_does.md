@@ -61,8 +61,8 @@ The tester types only on user request.
 
     The patterns and messages the tester types don't include those keys.
     Additionally, the methods that all typing is sent through
-    (`tlt_firmware/lib/tlt_device/src/board/board.cpp` `TypeFromAscii()`
-    and `Type()`)
+    (`tlt_firmware/lib/tlt_device/src/board/board.cpp`
+    `Type()` and `TypeFromAscii()`)
     check against that list, then log and drop any
     requests that would type those banned keys.
 
@@ -71,6 +71,13 @@ The tester types only on user request.
     However, it would be harder to formally verify that nothing in the code,
     or libraries used,
     sends any of those keys' byte patterns over the wire.
+
+-   Uses only the left Shift modifier key:
+    This avoids use of control-M or control-J for Return, control-I for Tab,
+    and shortcut combinations using the Control, Windows/Command, or Alt keys.
+    The `Type()` send-guard logs and drops
+    keys that use modifiers beyond left Shift;
+    `TypeFromAscii()` uses the left Shift modifier or no modifier.
 
 -   Backspace and Space:
     The typed patterns use Backspace,

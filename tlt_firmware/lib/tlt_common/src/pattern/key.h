@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 struct Key {
   Key(uint8_t modifier, uint8_t keycode)
       : modifier(modifier), keycode(keycode) {}
-  uint8_t modifier = 0;  /// Bit mask of R/L GUI/Alt/Shift/Ctrl
+  uint8_t modifier = 0;  /// Bit mask of R/L Gui/Alt/Shift/Ctrl
   uint8_t keycode = 0;   /// HID_KEY_XXX code
 };
 
@@ -64,13 +64,16 @@ tl::expected<int, bool> GetDelta(Key key);
 /// Used by testing code to verify pattern is internally consistent.
 tl::expected<int, bool> GetDelta(const KeySeq& keys);
 
-/// True if keycode is one the tester must never send: enter or tab.
+/// True if key is one the tester must never send.
 ///
-/// Covers the three enter usage IDs and tab.
+/// Covers the three enter usage IDs and tab,
+/// as well as any modifier other than left shift.
 /// Pressing enter could submit a form or run a typed command;
 /// tab could move focus to another field.
+/// Ctrl-M, Ctrl-J, and Ctrl-I are enter and tab equivalents.
+/// Gui or Alt combinations often activate shortcuts and aren't needed.
 /// Refusing them at the send site bounds what the emulated keyboard can do.
-bool IsBlocked(uint8_t keycode);
+bool IsBlocked(Key key);
 
 }  // namespace key
 }  // namespace typing_latency_tester

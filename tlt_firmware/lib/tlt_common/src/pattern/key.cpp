@@ -60,9 +60,15 @@ tl::expected<int, bool> GetDelta(const KeySeq& keys) {
   return cursor_delta;
 }
 
-bool IsBlocked(uint8_t keycode) {
+bool IsBlocked(Key key) {
+  // Left shift is the only modifier the tester sends.
+  // Any other bit blocks the key, whatever its keycode.
+  if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
+    return true;
+  }
   // Enter in its three HID forms (0x28 main, 0x58 keypad, 0x9E legacy),
   // plus tab (0x2B).
+  const auto keycode = key.keycode;
   return keycode == HID_KEY_ENTER || keycode == HID_KEY_KEYPAD_ENTER ||
          keycode == HID_KEY_RETURN || keycode == HID_KEY_TAB;
 }
