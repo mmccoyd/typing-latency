@@ -78,8 +78,8 @@ class Burst {
   /// Copy what has landed since the last pump.
   /// True once the burst is whole, or lapped, since the rest is gone.
   bool Pump() {
-    const auto copied = stream::Copy(first_ + copied_, burst.size() - copied_,
-                                     &burst[copied_]);
+    const auto copied =
+        stream::Copy(first_ + copied_, burst.size() - copied_, &burst[copied_]);
     if (!copied.has_value()) {
       lapped_ = true;  // the ring overwrote part of the span
     } else {
@@ -288,32 +288,37 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   }
 
   // Clear and set up A, as `Baseline` and `Sampler` do
+  // (clear->s,  s->a,  a->b b->a)
   board.Type(pattern.clear_and_at_sensor);
   board.delay(kDelayToSee);
   board.Type(pattern.a_from_sensor);
   board.Type(pattern.b_from_a);
   board.Type(pattern.a_from_b);
 
-  // Steady A, then steady B
+  // Steady A, then steady B    (a->b)
   SteadyBurst(board, cdc, pattern, "a");
   board.Type(pattern.b_from_a);
   SteadyBurst(board, cdc, pattern, "b");
 
-  // Back to A, settle, and start the burst just before typing B, so the
-  // transition lands inside it. The ring covers the typing's ack waits,
-  // pumped either side of them; `lapped` says if it didn't.
+  // Back to A, settle     (b->a)
   board.Type(pattern.a_from_b);
   board.delay(kSettle);
+
+  // Start the burst just before typing B, so the
+  // transition lands inside it. The ring covers the typing's ack waits,
+  // pumped either side of them; `lapped` says if it didn't.
   Log.noticeln("ADC capture: burst ab start");
   Burst reads;
   BurstInfo info{"ab", reads.First(), {}, true, {}, {}};
   reads.PumpFor(board, kTransitionLead);
+
+  // Transition   (a->b)
   info.type_pre_us = board.micros();
   info.press = TypeTimed(board, pattern.b_from_a);
   info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 
-  // Return to center
+  // Return to center  (b->a,  a->s)
   board.Type(pattern.a_from_b);
   board.Type(pattern.sensor_from_a);
   board.delay(kDelayToSee);
