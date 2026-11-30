@@ -1,128 +1,284 @@
 # Computer and data safety
 
-The firmware turns a suitable microcontroller
-into a
+The firmware turns a suitable microcontroller into a
 boringly repetitive but instrumented USB keyboard.
-As the firmware is a program whose typing the computer treats as your own,
-the following describes what the tester does and doesn't do.
+Because your computer treats anything
+the firmware types as if you had typed it,
+the following describes what the tester firmware
+and graph utility do and don't do,
+when built from the released source
+in the
+[typing-latency](https://github.com/mmccoyd/typing-latency)
+tester repository.
 
-The tester microcontroller firmware, when built from our source:
+## Firmware
 
--   **Never types Enter/Return or Tab**:
+### What it is
+
+When plugged into a computer USB port,
+the computer registers the microcontroller as
+a USB device with keyboard (HID) and serial port (CDC) connections.
+
+-   USB HID keyboard:
+    This means that when the microcontroller sends keypresses and releases,
+    they get treated like those from any other connected keyboard.
+    The operating system generally sends them
+    to whatever app has the current text cursor focus.
+-   USB serial port (CDC):
+    The tester sends test details and a final report over this port
+    as JSON text for the computer to log or graph.
+    A serial port can send data both ways,
+    but the tester never reads bytes from the serial port.
+    It checks if the port is open and if there's room
+    for the tester to send more data.
+
+The firmware retains the Arduino convention
+of rebooting into bootloader mode
+if the computer closes the USB serial port after setting it to 1200 baud.
+Entering bootloader mode means the computer can reflash the microcontroller
+to do other things.
+A microcontroller that might have been compromised
+can be restored as the tester
+by holding down the `BOOTSEL` button
+while plugging it in
+and then [flashing the firmware](../02_build/firmware.md) again,
+assuming it wasn't locked against reflashing.
+
+### What it types
+
+To test the computer system's typing latency,
+the tester needs to type.
+It also uses typing as a simple user interface to show changes
+that the user has made to the tester's settings.
+
+The tester types only on user request.
+
+-   Never types Enter/Return or Tab:
     These are avoided as they could submit a text field or command,
     or change where the typing focus is.
-    Specifically, the three Enter/Return variants and Tab
+    Specifically, it never types the three Enter/Return variants and Tab
     (`0x28`, `0x58`, `0x9E`, and `0x2B`).
-    The patterns and messages we type don't include those keys.
+
+    The patterns and messages the tester types don't include those keys.
     Additionally, the methods that all typing is sent through
     (`tlt_firmware/lib/tlt_device/src/board/board.cpp` `TypeFromAscii()`
     and `Type()`)
     check against that list, then log and drop any
     requests that would type those banned keys.
+
     Both the lack of them in the prebuilt patterns and the send-guards
     can be checked easily in the source.
-    But, it would be harder to formally verify that nothing in the code,
+    However, it would be harder to formally verify that nothing in the code,
     or libraries used,
     sends any of those keys' byte patterns over the wire.
--   **Registers as a keyboard**:
-    When plugged into a computer USB port,
-    the microcontroller gets registered as a
-    Human Interface Device (HID) keyboard.
-    This means that when the microcontroller sends keypresses and releases,
-    they get treated like those from any other connected keyboard,
-    and the operating system generally sends them
-    to whatever app has the current text cursor focus.
--   **Types repetitive patterns on user request, creating a brightness warning
-    or a latency report**:
-    When you press the microcontroller main tester button,
+
+-   Backspace and Space:
+    The typed patterns use Backspace,
+    so a few characters of text before the cursor may be deleted.
+    The patterns and report also type Space,
+    so the input focus should be in a text field,
+    not on a button or checkbox that could be activated or changed.
+
+-   Pattern name selected:
+    When you press the **Pattern** button,
+    the firmware internally changes the pattern used for the next
+    test and types the name of the new pattern.
+    The pattern names
+    are set in the firmware at compile time,
+    in `tlt_firmware/lib/tlt_common/src/pattern/pattern_list.cpp`,
+    and don't change after that.
+
+-   Hz selected:
+    When you press the **Hz** button,
+    the firmware internally changes the Hz initially used for the next
+    test and types the new Hz rate.
+    The user-selectable Hz options
+    are set in the firmware at compile time,
+    in `tlt_firmware/lib/tlt_common/src/config.h`,
+    and don't change after that.
+
+-   Repetitive pattern
+    and a latency report or a brightness warning:
+    When you press the **Test** button,
     the firmware sends a sequence of keypresses and key releases.
     The sequence causes the text around the cursor on the current line
     to alternate between some text `A` and some text `B`.
-    If there isn't enough brightness separation, it types a
-    "Not enough AB brightness separation: " message.
-    Otherwise, the full test runs,
+
+    If it doesn't see enough brightness separation between `A` and `B`,
+    it types a "Not enough AB brightness separation: " message
+    followed by the brightness ranges seen for `A` and `B`.
+
+    Otherwise, the full test runs, changing from `A` to `B` and back
+    many times,
     recording the brightness over time as seen by its light sensor.
     The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
     `tlt_firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
-    After alternating between `A` and `B` several times,
-    the firmware types a report of how long it took for the brightness
-    seen by its light sensor to change after typing to get from `A` to `B`.
--   **Collects brightness with its light sensor**:
-    During a test, the brightness seen by the light sensor is recorded,
-    analyzed, and sent to the computer.
--   **Switches pattern on user request**:
-    When you press the second tester button,
-    the firmware internally changes the pattern used for the next
-    test and types the name of the new pattern.
--   **Switches selected monitor Hz on user request**:
-    When you press the third tester button,
-    the firmware internally changes the Hz initially used for the next
-    test and types the new Hz rate.
--   **Sends brightness vs. time data as a serial device over USB**:
-    Over the USB port, it registers itself as a serial port.
-    After each AB transition it sends a time vs. brightness
-    log and the latency it calculated from that data.
-    It also sends a start and a final report for the series of
-    AB transitions.
-    An app such as the graph utility can listen to that serial
-    port and log it to disk or create a graph from it.
--   **Gets very little information from the computer**:
-    The microcontroller gets very little information from the main
-    computer, beyond details to set up the above connections and
-    acknowledgments of the above messages that it sent to the computer.
-    And it learns the monitor refresh rate
-    and how long it takes for the brightness under the sensor
-    to change when the tester types things.
--   **Shows startup status using an LED**:
-    For some boards, the on-board LED shows
-    startup state such as started, serial connected, or no serial connection
-    found.
--   **Sends program execution status over a hardware serial port**:
-    For program debugging, the firmware creates a second serial port
-    using two hardware pins on the microcontroller, those for `UART0`.
-    To get the signal from those, you need to connect wires to the pins
-    for that `UART0`; it isn't sent over the USB connection.
-    On startup, it sends a short banner and a "hardware metrics" report on
-    that port: device-side numbers such as board name, built date-time and
-    commit hash, free memory, clock
-    rate, and timing benchmarks.
-    None of it comes from or identifies the host computer.
-    If something fails internally, it can send more detailed messages
-    about its execution state. Or if enabled at compile time,
-    it can send trace messages
-    of it entering and exiting functions to help debug the above
-    features.
--   **Erases old test data as new data replaces it**:
-    Test data is stored only in memory and is replaced as that part of memory
-    is filled with data for each new test. It isn't saved to flash storage,
-    and consists only of the observed monitor refresh rate,
-    the boring pattern that was typed,
-    and how long it took for the screen to notice.
--   **Uses neither Bluetooth nor Wi-Fi**:
-    Some board hardware that the firmware can run on provides means other
-    than USB to communicate. This firmware doesn't use those abilities.
--   **Receives but doesn't process the host's keyboard LED status output report**:
-    This is sent from the host in any standard HID exchange.
+
+    After it's finished alternating between `A` and `B`,
+    the firmware types a report of
+    how long it took after typing for the
+    observed brightness to go from `A` to `B`.
+
+-   Pattern and raw sensor data:
+    If the fourth, **Dev**, button is enabled and pressed,
+    the firmware types the current pattern three times and
+    sends the raw analog-to-digital converter (ADC)
+    sensor data to the computer over USB serial.
+    The button is enabled by setting `kAdcRawCapture` to true in
+    `tlt_firmware/lib/tlt_common/src/config.h`.
+
+### What it gets from the computer
+
+What it gets directly from the computer:
+
+-   Information for setting up the HID and CDC connections,
+    including the serial port open or closed state and its baud rate.
+-   Computer-generated USB frame number:
+    0 to 2,047, wrapping every 2.048 seconds, sent with each USB frame.
+-   USB acknowledgments of the HID key reports
+    the tester sent to the computer.
+-   USB acknowledgments of CDC traffic the tester sent.
+-   Computer's keyboard LED status output report:
+    This is sent from the computer in any standard HID exchange.
     The tester never reads it.
 
-The graph and logging utility program:
+What it gets from its light sensor:
 
--   **Lists available serial ports**
--   **Listens to a requested serial port and graphs or logs from it**:
-    It listens to a serial port and logs the data from that port
-    to a file in the directory it was run from.
+-   Brightness:
+    After startup, the firmware is always
+    recording the brightness its sensor sees,
+    keeping the most recent 16 milliseconds' worth.
+
+What it learns from that:
+
+-   The monitor refresh rate.
+-   How long it takes for the brightness under the sensor
+    to change when the tester types things.
+
+### What it keeps
+
+Between reboots, it keeps:
+
+-   Nothing. Nothing is stored to flash,
+    other than the firmware code itself.
+
+Between tests, it keeps for its future use:
+
+-   User-selected Hz.
+-   User-selected pattern to type.
+-   Observed fit of the monitor's refresh period.
+
+Between tests, memory still holds:
+
+-   The most recent 16 milliseconds of sensor readings.
+-   Prior summarized brightness data.
+
+### What it sends
+
+Over the USB serial port (CDC), as JSON text,
+with examples in `tlt_protocol/src/tlt_protocol/examples`,
+details in `tlt_protocol/src/tlt_protocol/messages`,
+and code in `tlt_firmware/lib/tlt_common/src/report`:
+
+-   A board boot self-description:
+    If a computer program has the port open at tester startup,
+    the tester sends the board name, firmware version,
+    and the data format version.
+-   For each test, what was set, measured, and concluded:
+    -   Settings: the pattern name, selected Hz,
+        the refresh period the test started with,
+        the board name, and the firmware version.
+    -   Measurements:
+        -   The baseline `A` and `B` brightness levels.
+        -   For each AB transition,
+            when each USB key report was queued and acknowledged,
+            the USB frame number for the computer's acknowledgment
+            of the press report,
+            and the sensor brightness over time.
+    -   Results: the latency of each `A` to `B` transition,
+        the latency summary and histogram,
+        and the refresh period the tester observed.
+-   Raw sensor readings, if the **Dev** button is enabled and pressed.
+-   A timestamp from boot on the tester's clock on every message.
+
+Other than those measurements,
+none of it comes from or identifies the computer.
+
+Over the hardware UART serial:
+
+-   Program execution status:
+    For program debugging, the firmware creates a second serial port
+    using two hardware pins on the microcontroller, those for `UART0`.
+    To get the signal from those, you need to connect wires to those pins;
+    it isn't sent over the USB connection.
+
+    On startup, it sends a short banner and a "hardware metrics" report on
+    that UART port:
+    device-side numbers such as board name, build date and time,
+    commit hash, free memory, clock timestamps, and timing benchmarks.
+    The report includes 15 ms of sensor brightness readings
+    to demonstrate that the sensor works.
+
+    Other than the brightness readings,
+    none of it comes from or identifies the computer.
+    If something fails internally, it can send more detailed messages
+    about its execution state.
+    If enabled at compile time, it can send trace messages
+    of it entering and exiting functions to help debug the firmware.
+
+-   Per-test start and refresh:
+    For debugging, the firmware reports the
+    per-test start time and refresh fit metrics,
+    including the observed monitor refresh period.
+
+Over USB, when it connects:
+
+-   The USB product description,
+    including the
+    board manufacturer, unique chip serial number,
+    and product name `Typing Latency Tester`.
+
+Over the LED:
+
+-   Startup status:
+    On some boards, the on-board LED shows
+    startup state such as started, serial connected, or no serial connection
+    found.
+
+Over Bluetooth or Wi-Fi:
+
+-   Nothing.
+    Some boards that the firmware runs on provide means other
+    than USB to communicate.
+    This firmware doesn't use those abilities.
+
+## Graph and logging utility
+
+-   Lists available serial ports.
+-   Listens to a requested serial port and graphs or logs from it:
+    It logs the serial port data to a file in the directory it was run from.
     It also creates a graph from that data in the same directory.
--   **Collects basic computer information such as CPU and RAM use**:
-    It adds this to the log and graph created from the serial port
-    to provide some basic context for the system load during
+
+-   Collects and adds to the log and graph
+    basic computer information including
+    CPU model, core count, total RAM, uptime, local time, Python version,
+    one-minute load average, and CPU and RAM use.
+    These provide the basic context of the system setup and load during
     the typing test.
-    It doesn't send that anywhere else.
+
+    It doesn't send them anywhere else.
     It doesn't collect information about what other programs are running.
     It uses the Python packages `cpuinfo` and `psutil` to collect the
     information that it does,
     and does so in `src/typing_latency/context.py`.
--   **Reads a logfile from disk and creates a new graph file**:
-    When given a logfile path, it reads that file and creates a new graph.
+
+-   Adds user-provided `--app` and `--note` strings to the log and graph.
+-   Reads a logfile from disk and creates a new graph file
+    when given a logfile path.
+
+-   Never sends data to the tester.
+-   Doesn't import any modules for network access
+    and doesn't access the network in its code.
 
