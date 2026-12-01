@@ -76,7 +76,7 @@ Explore the documentation
     and its :doc:`safety <01_intro/what_firmware_does>`,
     plus :doc:`related <01_intro/related_work>` latency measurement work.
 -   :doc:`Build <02_build/index>`:
-    How to create the tester,
+    How to build the tester,
     including
     :doc:`recommended microcontrollers <02_build/other_microcontrollers>`
     or adapting to :doc:`other microcontrollers <02_build/others>`.

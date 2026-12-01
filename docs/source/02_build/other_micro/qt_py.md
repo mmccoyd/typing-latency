@@ -49,13 +49,13 @@ though the internal 2040 pins used differ.
 -   Right:
     -   Ground: `GND` 2nd pin down
     -   Power: `3V` 3rd pin down, sensor power lead (long)
-    -   Button Hz: `MO` 4th pin down, to GND two pins above
-    -   Button Run: `MI` 5th pin down
-    -   Button Pattern: `SCK` 6th pin down
+    -   **Hz** button: `MO` 4th pin down, to GND two pins above
+    -   **Test** button: `MI` 5th pin down
+    -   **Pattern** button: `SCK` 6th pin down
 
 For UART debug log monitoring, if you want it:
 
--   Transmit: `A1` 2nd pin on the left, at 921,600 baud
+-   Transmit: `A1` 2nd pin on the left, `TX0`, at 921,600 baud
 -   Ground: `GND` 2nd pin on the right.
 
 ## Shops

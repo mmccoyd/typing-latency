@@ -75,11 +75,11 @@ to wire the needed reset button.
     -   Sensor: `A0` 8th pin down, Sensor return lead (short)
 -   Right:
     -   Ground: `GND` 3rd pin down
-    -   Button Hz: `3` 6th pin down
-    -   Button Pattern: `7` 10th pin down
-    -   Button Run: `9` 12th (last) pin down
+    -   **Hz** button: `3` 6th pin down
+    -   **Pattern** button: `7` 10th pin down
+    -   **Test** button: `9` 12th (last) pin down
 
 For UART debug log monitoring, if you want it:
 
--   Transmit: `TX` 1st pin on the right, at 921,600 baud
+-   Transmit: `TX` 1st pin on the right, `TX0`, at 921,600 baud
 -   Ground: `GND` 3rd or 4th pin on the right.

@@ -48,7 +48,7 @@ Using colored wires in your build helps to keep straight the connections
 for power (red), signal (green), and ground (black).
 
 
-.. image:: /_static/tlt_schematic.svg
+.. image:: /_static/tlt_breadboard_schematic.svg
    :class: dark-light
    :width: 100%
    :alt: The schematic shows the light sensor and resistor on the left, the microcontroller in the center, and the buttons on the right.

@@ -79,23 +79,23 @@ The acknowledgments on the graph
 are spaced apart by the computer's USB clock,
 but are recorded and plotted on the microcontroller's clock.
 
-With only a few sub-intervals (colors in the press times line),
+With only a few subintervals (colors in the press times line),
 most of the presses in the graph occur near in time to their neighbors,
-for those neighbors that are within the same sub-interval (color).
-All that happens between two same-sub-interval neighbors
-is the delay of one sample in each of the other sub-intervals.
-So between two presses colored light-blue,
+for those neighbors that are within the same subinterval (color).
+All that happens between two same-subinterval neighbors
+is the delay of one sample in each of the other subintervals.
+So between two presses colored pale-blue,
 there would be only one medium-blue and one dark-blue press.
 Thus, little real time will have elapsed for clock drift to build up.
 
-But this changes between sub-intervals.
+But this changes between subintervals.
 One such neighbor is near the very start of the total test run,
 and another is near the very end of the total test run.
 For example,
 the last medium-blue sample is near the end of the run,
 while the first deep-blue sample, its neighbor to the right,
 is near the very start of the test run.
-This is because each sub-interval is filled in from earlier to later, left to right.
+This is because each subinterval is filled in from earlier to later, left to right.
 
 If such neighbors plot in the same area of the queue
 and acknowledgment graph,
@@ -206,7 +206,7 @@ So as soon as the tester looks at the brightness values,
 it decides the typing reached the screen,
 which is wrong; the sensor is no longer looking where the tester is typing.
 
-This graph also illustrates why sampling is split into three sub-intervals.
+This graph also illustrates why sampling is split into three subintervals.
 The first few tests roughly span the full monitor refresh window,
 with additional tests filling in between them.
 So when we drift away, as here, or, more typically, when some process starts up
@@ -217,7 +217,7 @@ spread of the latency range while that extra process was running.
 If some typing is randomly delayed, but others aren't,
 we should get a decent spread of the latencies both with and without
 the extra delay.
-The brightness trace coloring by sub-interval
+The brightness trace coloring by subinterval
 helps to tease out which results belong in which set.
 
 ```{figure} /_static/examples/moved_sensor.png

@@ -31,7 +31,7 @@ And it only types the test sequence once, instead of many times.
 
 ## Operation sequence
 
-Here is an overview of what happens when you press the test button on the tester,
+Here is an overview of what happens when you press the **Test** button on the tester,
 through to when you get the summary results and, optionally,
 the detailed results.
 
@@ -53,7 +53,7 @@ There are two broad phases, labeled in the diagram and outlined here.
 
 Type
 
-1. You press the Test button. (The tester does stuff that the overview omits.)
+1. You press the **Test** button. (The tester does stuff that the overview omits.)
 
 2. The tester records the current microcontroller clock time and
 adds a keypress for '#' (shift '3'),

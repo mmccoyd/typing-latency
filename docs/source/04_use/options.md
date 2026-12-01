@@ -5,7 +5,7 @@
 
 Sometimes the default test pattern isn't the best for the circumstances
 or the cursor type.
-The second tester button cycles through alternate test patterns,
+The **Pattern** button cycles through alternate test patterns,
 typing the name of each new one as it's selected,
 appended to the current line.
 The tester doesn't type the return or tab keys as a safety measure to prevent
@@ -18,7 +18,7 @@ the screen is using,
 as that helps in evenly spreading the samples out
 across the refresh period.
 But that's only possible with fixed refresh rates.
-The list that the `Change Hz` button cycles through
+The list that the **Hz** button cycles through
 can be edited in `tlt_firmware/lib/tlt_common/src/config.h`,
 and the firmware rebuilt with it.
 

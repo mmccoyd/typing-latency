@@ -9,8 +9,8 @@ Insert the Tiny into a quarter-size breadboard,
 -   Left:
     -   Power: `3V` 3rd pin down, Sensor power lead (long)
     -   Sensor: `A2` 5th pin down, Sensor return lead (short)
-    -   Button Hz: `A1` 6th pin down, GP27, to GND two pins below
+    -   **Hz** button: `A1` 6th pin down, GP27, to GND two pins below
     -   Ground: `-` bottom pin
 -   Right:
-    -   Button Run: `4` GP4, 5th pin down
-    -   Button Pattern: `6` GP6, 7th pin down
+    -   **Test** button: `4` GP4, 5th pin down
+    -   **Pattern** button: `6` GP6, 7th pin down

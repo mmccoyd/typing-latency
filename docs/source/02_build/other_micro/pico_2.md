@@ -49,20 +49,20 @@ The Pico has no pin labels on top,
 so these name each pin by its breadboard row and GP number.
 
 -   Left, each button spanning from its pin row to a ground row:
-    -   Button Hz: row 6 `GP4`, to ground row 8
-    -   Button Pattern: row 11 `GP8`, to ground row 13
-    -   Button Run: row 20 `GP15`, to ground row 18
+    -   **Hz** button: row 6 `GP4`, to ground row 8
+    -   **Pattern** button: row 11 `GP8`, to ground row 13
+    -   **Test** button: row 20 `GP15`, to ground row 18
 -   Right:
     -   Power: row 5 `3V3`, wired to row 27 for the sensor power
         lead (long)
     -   Sensor: row 9 `GP27` ADC1, wired to row 26, which joins the
         sensor return lead (short) and one end of the resistor
     -   Ground: row 8 `AGND`, wired to row 22, the resistor's other end
-    -   Button Reset: row 11 `RUN`, to ground row 13
+    -   Reset button: row 11 `RUN`, to ground row 13
 
 For UART debug log monitoring, if you want it:
 
--   Transmit: row 1 `GP0` on the left, at 921,600 baud
+-   Transmit: row 1 `GP0` on the left, `TX0`, at 921,600 baud
 -   Ground: row 3 `GND` on the left.
 
 ## Shops

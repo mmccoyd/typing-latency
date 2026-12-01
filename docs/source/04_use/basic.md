@@ -122,7 +122,7 @@ The tester needs to know the monitor refresh Hz rate, defaulting to 60 Hz.
 It uses the rate to space out the AB repetitions within a test,
 so the initial queuing times are spread evenly across the
 monitor refresh interval.
-Press the `Change Hz` button to cycle through the configured common
+Press the **Hz** button to cycle through the configured common
 values until you see the one for your monitor.
 A message is typed identifying each new option as it's selected,
 appending to the current line.
@@ -134,7 +134,7 @@ By default, the tester types and deletes `###`,
 as that's a pattern that's difficult for the sensor to miss.
 But other [patterns](patterns.md)
 have advantages as well.
-Press the `Change Pattern` button to cycle to the one you would
+Press the **Pattern** button to cycle to the one you would
 like to use.
 A message is typed identifying each new option as it's selected,
 appending to the current line.
@@ -277,7 +277,7 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 
 ## Run test, holding the sensor still
 
-Press the main button on the tester.
+Press the **Test** button on the tester.
 The tester repeatedly types the few keystrokes it needs
 to make and then reverse its AB change
 around the starting cursor position on that line.

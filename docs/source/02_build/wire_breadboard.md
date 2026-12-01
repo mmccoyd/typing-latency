@@ -19,11 +19,11 @@ to make the circuit of {numref}`Fig. %s <fig-schematic>`.
 The schematic's left vs. right layout closely
 matches the pin locations for the Tiny 2350.
 The only differences are that the Tiny 2350 has a built-in reset button
-and that putting the third button on the left allows a tighter layout.
+and that putting the **Hz** button on the left allows a tighter layout.
 
-The button layout puts the main button, `Run Test`, conveniently in the corner,
-`Change Pattern` near it, and
-`Change Hz` off to the side, as the least frequently needed.
+The button layout puts the primary button, **Test**, conveniently in the corner,
+**Pattern** near it, and
+**Hz** off to the side, as the least frequently needed.
 
 ## Wiring
 
@@ -32,7 +32,7 @@ The button layout puts the main button, `Run Test`, conveniently in the corner,
 
 ## Schematic
 
-```{figure} /_static/tlt_schematic.svg
+```{figure} /_static/tlt_breadboard_schematic.svg
 ---
 width: 100%
 name: fig-schematic

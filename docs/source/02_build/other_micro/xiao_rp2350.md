@@ -71,13 +71,13 @@ with the pinout diagram's D name after.
 -   Right:
     -   Ground: 2nd pin down `GND`
     -   Power: 3rd pin down `3V3`, sensor power lead (long)
-    -   Button Hz: 4th pin down `GP3`, D10, to GND two pins above
-    -   Button Run: 5th pin down `GP4`, D9
-    -   Button Pattern: 6th pin down `GP2`, D8
+    -   **Hz** button: 4th pin down `GP3`, D10, to GND two pins above
+    -   **Test** button: 5th pin down `GP4`, D9
+    -   **Pattern** button: 6th pin down `GP2`, D8
 
 For UART debug log monitoring, if you want it:
 
--   Transmit: Bottom pin on the left `GP0`, D6, at 921,600 baud
+-   Transmit: Bottom pin on the left `GP0`, `D6`, `TX0`, at 921,600 baud
 -   Ground: 2nd pin on the right `GND`.
 
 ## Shops

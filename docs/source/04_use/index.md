@@ -15,7 +15,7 @@ alt: >-
 
 The simplest use is to plug the tester in like a keyboard,
 point the light sensor at your cursor,
-and press the test button.
+and press the **Test** button.
 You can also set up and run the graph utility
 for more detailed results and a human sanity check.
 
