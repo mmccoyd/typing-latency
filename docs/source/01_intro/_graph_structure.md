@@ -6,7 +6,7 @@
     median, and maximum latency.
 -   The middle plots
     the pretest `A` and `B` brightness values and ranges,
-    the brightness and median absolute deviation
+    the mean brightness and median absolute deviation
     of each AB transition vs. time, and
     the `B` goal line.
 -   The bottom shows the queue and acknowledgment times of the
