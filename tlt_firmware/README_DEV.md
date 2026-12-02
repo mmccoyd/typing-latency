@@ -55,6 +55,14 @@ pio run                                       # build default (pimoroni_tiny2350
 pio run -e pimoroni_tiny2040                  # build a specific board
 pio run -e pimoroni_tiny2040 --target upload  # flash (host only)
 pio run -e native_test --target compiledb     # regen compile_commands.json
+
+tio --list
+
+# Capture UART log
+tio -b 921600 --log --log-strip --log-file foo-uart.txt /dev/ttyACM0
+
+# Capture CDC log
+tio --log --log-file foo-cdc.txt /dev/ttyACM1
 ```
 
 The full env list — boards and `-debug` variants — is in

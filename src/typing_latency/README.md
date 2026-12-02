@@ -64,10 +64,26 @@ chosen as a compromise between machine and human readability.
 
 ## Main dependencies
 
--   `Python`: 3.14
--   `altair`: for graphing
--   `numpy`: for array storage and string parsing
--   `pyarrow`: to accumulate data in batches
--   `pyserial`: to read serial port data from the microcontroller
--   `ijson`: to parse that data
--   `typer`: for the command-line interface
+See `pyproject.toml` for the versions.
+
+-   [Python](https://python.org)
+    -   [What's New](https://docs.python.org/3/whatsnew/)
+-   [`altair`](https://altair-viz.github.io/)
+    -   For graphing
+    -   [Release Notes](https://github.com/vega/altair/releases)
+-   [`numpy`](https://numpy.org)
+    -   For array storage and string parsing
+    -   [News](https://numpy.org/news)
+-   [`pyarrow`](https://arrow.apache.org/docs/python/)
+    -   To accumulate data in batches
+    -   [News](https://arrow.apache.org/blog/),
+        [Release](https://arrow.apache.org/release/)
+-   [`pyserial`](https://pyserial.readthedocs.io/en/latest/)
+    -   To read serial port data from the microcontroller
+    -   [Release Notes](https://pyserial.readthedocs.io/en/latest/changelog.html)
+-   [`ijson`](https://github.com/ICRAR/ijson)
+    -   To parse that data
+    -   [Change Log](https://github.com/ICRAR/ijson/blob/master/CHANGELOG.md)
+-   [`typer`](https://typer.tiangolo.com/)
+    -   For the command-line interface
+    -   [Releases](https://github.com/fastapi/typer/releases)

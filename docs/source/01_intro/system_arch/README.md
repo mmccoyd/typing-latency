@@ -1,7 +1,6 @@
 # System architecture diagram source code
 
-This directory holds the **Pikchr source** for the system architecture
-diagrams.
+This is the **Pikchr source** for the system architecture diagrams.
 Diagrams are rendered automatically at Sphinx build time by the
 `pikchr_directive` extension—no manual render-and-copy step is needed.
 
