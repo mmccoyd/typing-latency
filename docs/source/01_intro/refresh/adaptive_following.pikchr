@@ -1,0 +1,49 @@
+# Adaptive model, following test: the same monitor as the initial test,
+# with the test starting on the fit the earlier test ended with.  The
+# period is right from the first press, so no press lags, the resync
+# moves nothing, and adopting this test's own fit changes nothing: the
+# ideal pass spacing shifted by the sync, with two dark presses wrapped.
+# Presses draw in the order pressed, so each trace covers the ones
+# pressed before it.
+
+#include include/colors.pikchr
+#include include/frame.pikchr
+#include include/traces.pikchr
+#include include/adaptive_model.pikchr
+
+# The initial test's monitor, 280 ppm slower than the selected 100 Hz;
+# the earlier fit has its period, so from pass 0 nothing lags
+real_refresh(99.972)
+adopt_pass = 0
+
+# Pass 0, drawn first
+press(0, 0, 0, clr_trace_light)
+press(0, 1, 0, clr_trace_mid)
+press(0, 2, 0, clr_trace_dark)
+
+# Pass 1
+press(1, 0, 0, clr_trace_light)
+press(1, 1, 0, clr_trace_mid)
+press(1, 2, 0, clr_trace_dark)
+
+# Pass 2
+press(2, 0, 0, clr_trace_light)
+press(2, 1, 0, clr_trace_mid)
+press(2, 2, 0, clr_trace_dark)
+
+# Pass 3, dark exactly at the update
+press(3, 0, 0, clr_trace_light)
+press(3, 1, 0, clr_trace_mid)
+press(3, 2, 0, clr_trace_dark)
+
+# Pass 4, dark wraps
+press(4, 0, 0, clr_trace_light)
+press(4, 1, 0, clr_trace_mid)
+press(4, 2, 1, clr_trace_dark)
+
+# Pass 5, drawn last, dark wraps
+press(5, 0, 0, clr_trace_light)
+press(5, 1, 0, clr_trace_mid)
+press(5, 2, 1, clr_trace_dark)
+
+goal(0, 25)

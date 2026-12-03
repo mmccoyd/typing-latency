@@ -1,0 +1,60 @@
+# Trace, pre-range, and goal-line macros for the refresh sketches.
+# Include after frame.pikchr.
+# Levels are fractions of the plot height, 0 dark to 1 bright.
+# Expects variables set by the including sketch:
+#   lvl_a_in, lvl_a_out   the pre-`A` brightness range, by the edge
+#   lvl_b_in, lvl_b_out   facing the other range and the edge away
+#   lvl_a, lvl_b          the levels the traces sit at, usually midpoints
+# Naming the edges by role rather than low and high keeps the goal line
+# right whether the traces go dark to bright or bright to dark.
+
+# Corner radii: a sharp onset, and a settle gradual enough that the goal
+# line, two thirds of the way from `A` to `B`, lands near where the
+# slope eases off.  The settle arc is cut from the slope's upper part,
+# so the join point sits low on the slope to leave it room.
+tr_rad_onset = 0.04
+tr_rad_settle = 0.32
+tr_join = 0.3
+
+# trace(onset_ms, settle_ms, from, to, color): one brightness trace,
+# flat at `from` until onset, a straight change that would reach `to`
+# at settle, then flat at `to`.  The settle corner's radius rounds the
+# change into the flat, so the trace visibly reaches `to` a little after
+# settle, and crosses a level a little before the straight line would.
+# Two lines meeting on the slope, each with its own corner radius.
+define trace {
+    # Arguments are pasted as text, so parenthesize them against an
+    # expression argument such as `onset + len`
+    tr_x0 = frame_x0 + ($1) * frame_ms
+    tr_x1 = frame_x0 + ($2) * frame_ms
+    tr_y0 = frame_y0 + ($3) * frame_h
+    tr_y1 = frame_y0 + ($4) * frame_h
+    tr_xj = tr_x0 + tr_join * (tr_x1 - tr_x0)
+    tr_yj = tr_y0 + tr_join * (tr_y1 - tr_y0)
+    line thin rad tr_rad_onset color $5 from (frame_x0, tr_y0) \
+        then to (tr_x0, tr_y0) then to (tr_xj, tr_yj)
+    line thin rad tr_rad_settle color $5 from (tr_xj, tr_yj) \
+        then to (tr_x1, tr_y1) then to (frame_x0 + frame_w, tr_y1)
+}
+
+# ranges(): the pre-`A` and `B` brightness ranges, as the report draws
+# them, a thicker green bar for each just left of the brightness axis.
+define ranges {
+    rng_x = frame_x0 - 0.04
+    line thickness 0.02 color clr_goal \
+        from (rng_x, frame_y0 + lvl_a_out * frame_h) \
+        to (rng_x, frame_y0 + lvl_a_in * frame_h)
+    line thickness 0.02 color clr_goal \
+        from (rng_x, frame_y0 + lvl_b_in * frame_h) \
+        to (rng_x, frame_y0 + lvl_b_out * frame_h)
+}
+
+# goal(from_ms, to_ms): the `B` goal line, two thirds of the way from
+# the inner edge of the `A` range to the inner edge of the `B` range,
+# spanning the given times.  The span needn't bound the traces tightly.
+# Call after the traces so it shows where they cross it.
+define goal {
+    goal_y = frame_y0 + (lvl_a_in + 2 * (lvl_b_in - lvl_a_in) / 3) * frame_h
+    line thin color clr_goal from (frame_x0 + ($1) * frame_ms, goal_y) \
+        to (frame_x0 + ($2) * frame_ms, goal_y)
+}

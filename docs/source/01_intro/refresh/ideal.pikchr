@@ -1,0 +1,87 @@
+# Ideal-model sketch, drawn to the "Ideal model" section of
+# docs/source/01_intro/monitor_refresh.md: the CPU takes 2 ms, the
+# refresh period is 10 ms, and the panel takes roughly 8 ms to settle,
+# crossing the `B` goal line roughly 4 ms in.  The tester spans the
+# refresh interval from just after one update to just before the next,
+# so latencies run from roughly 6 ms to 16 ms.  No brightness noise.
+# Bright `A` to dark `B`.
+#
+# Each trace's change starts when its press is displayed: the CPU time
+# plus its wait for the next update.  The first press waits nearly the
+# whole refresh, so it's the rightmost trace, pale.  Each subinterval
+# steps a third earlier, and each pass within a subinterval steps a
+# sixth of that earlier again, so the presses are evenly spaced and fill
+# the graph right to left.  The last press, pass 5 subinterval 2, is
+# the leftmost dark one.  Presses draw in the order pressed, pass by
+# pass, so each trace covers the ones pressed before it.
+
+#include include/colors.pikchr
+#include include/frame.pikchr
+#include include/traces.pikchr
+
+# Pre-`A` and `B` brightness ranges, bright `A` above dark `B`, so `A`'s
+# inner edge is its bottom and `B`'s is its top.  Traces sit at the
+# midpoints.
+lvl_a_out = 0.875
+lvl_a_in = 0.825
+lvl_b_in = 0.175
+lvl_b_out = 0.125
+lvl_a = (lvl_a_out + lvl_a_in) / 2
+lvl_b = (lvl_b_in + lvl_b_out) / 2
+
+# The section's timing model.  The panel response is drawn as the
+# trace's straight change over tr_len, which the settle arc then tails
+# past by about 2 ms, so the change completes at roughly 8 ms and
+# crosses the goal line at roughly 4 ms.  Neither figure is set
+# directly; both fall out of the shape in traces.pikchr.
+cpu_ms = 2
+refresh_ms = 10
+tr_len = 6
+# How close to the update the first press lands before it
+edge_ms = 0.1
+
+# Three subintervals per refresh, and the firmware's pass offset of a
+# subinterval over the six passes, so all presses are evenly spaced
+sub_w = refresh_ms / 3
+pass_w = sub_w / 6
+
+# press(pass, sub, color): the trace for one scheduled press, its
+# change starting when the press is displayed
+define press {
+    pr_on = cpu_ms + refresh_ms - edge_ms - ($2) * sub_w - ($1) * pass_w
+    trace(pr_on, pr_on + tr_len, lvl_a, lvl_b, $3)
+}
+
+ranges()
+
+# Pass 0, drawn first
+press(0, 0, clr_trace_light)
+press(0, 1, clr_trace_mid)
+press(0, 2, clr_trace_dark)
+
+# Pass 1
+press(1, 0, clr_trace_light)
+press(1, 1, clr_trace_mid)
+press(1, 2, clr_trace_dark)
+
+# Pass 2
+press(2, 0, clr_trace_light)
+press(2, 1, clr_trace_mid)
+press(2, 2, clr_trace_dark)
+
+# Pass 3
+press(3, 0, clr_trace_light)
+press(3, 1, clr_trace_mid)
+press(3, 2, clr_trace_dark)
+
+# Pass 4
+press(4, 0, clr_trace_light)
+press(4, 1, clr_trace_mid)
+press(4, 2, clr_trace_dark)
+
+# Pass 5, drawn last
+press(5, 0, clr_trace_light)
+press(5, 1, clr_trace_mid)
+press(5, 2, clr_trace_dark)
+
+goal(0, 25)

@@ -1,0 +1,38 @@
+# Press placement for the adaptive model examples: the start resynced
+# at every pass end, and the fitted period adopted once the fit is good.
+# Includes sync_model.pikchr for the setup; see its header for the
+# timing model and the calls an example makes.  The example also sets
+# `adopt_pass` before its press calls.
+#
+# Each pass end moves the refresh start onto that pass's mean crossing,
+# so the drift never adds up across passes.  Until the fit is adopted
+# the period is still the user's Hz, so the next pass's three presses
+# land two, three, and four presses of drift late: the anchor sits at
+# the previous pass's middle press, and the sync pass is three presses
+# too.  From the adopting pass on, the period is right and the lag is
+# gone, so the bands keep the ideal pass spacing and the one visible
+# mark is a wider step inside each band where the lag vanished.
+
+#include sync_model.pikchr
+
+# adopt_pass: the first pass scheduled on the fit.  The fit needs twelve
+# crossings, the sync pass's three and three timed passes, so an initial
+# test adopts at the end of pass 2 and pass 3 is the first on it.  A
+# test starting from an earlier fit has the right period from pass 0.
+# A test whose fit is never good enough resyncs only: 6, past the
+# last pass.
+adopt_pass = 3
+
+# press(pass, sub, wrap, color): the trace for one scheduled press, by
+# its schedule plus its lag: (2 + sub) drifts for a pass before
+# adopt_pass, none after.  wrap is 1 for a press that lands before the
+# update, which shows one refresh later, at the long end.  Call in
+# press order, pass by pass, so each trace draws over the ones pressed
+# before it.
+define press {
+    # 1 for a pass before adoption, 0 from adopt_pass on
+    pr_lagged = max(0, min(1, adopt_pass - ($1)))
+    pr_on = first_on - ($2) * sub_w - ($1) * pass_w \
+        + pr_lagged * (2 + ($2)) * drift_ms + ($3) * refresh_ms
+    trace(pr_on, pr_on + tr_len, lvl_a, lvl_b, $4)
+}

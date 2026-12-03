@@ -18,6 +18,9 @@ Inline content::
     arrow; box "Hello!"; arrow
     ```
 
+With ``:caption:`` the diagram becomes a numbered figure, as ``{figure}``
+does, and ``:name:`` gives it a label for ``{numref}``.
+
 A ``.pikchr`` file can pull in shared chunks with include lines,
 resolved relative to the file itself::
 
@@ -203,6 +206,10 @@ def _define_directive():
             'align': lambda arg: directives.choice(
                 arg, ('left', 'center', 'right')
             ),
+            # A caption makes the diagram a numbered figure, like {figure},
+            # and name lets {numref} point at it
+            'caption': directives.unchanged,
+            'name': directives.unchanged,
         }
 
         def run(self) -> list[nodes.Node]:
@@ -256,9 +263,26 @@ def _define_directive():
                 attr_parts.append(f'aria-label="{alt}"')
             attrs = ' '.join(attr_parts)
 
-            # Return raw HTML node — only works with the HTML builder
+            # Raw HTML node — only works with the HTML builder
             html = f'<div {attrs}>\n{svg}\n</div>'
-            return [nodes.raw('', html, format='html')]
+            raw = nodes.raw('', html, format='html')
+            caption_text = self.options.get('caption')
+            if caption_text is None:
+                return [raw]
+
+            # With a caption, wrap as a figure so numfig numbers it and
+            # the caption's inline markup is parsed as in {figure}
+            figure = nodes.figure('', raw)
+            if align:
+                figure['align'] = align
+            inline, messages = self.state.inline_text(caption_text, self.lineno)
+            caption = nodes.caption(caption_text, '', *inline)
+            caption.source, caption.line = (
+                self.state_machine.get_source_and_line(self.lineno)
+            )
+            figure += caption
+            self.add_name(figure)
+            return [figure, *messages]
 
     return PikchrDirective
 

@@ -1,0 +1,24 @@
+# Shared colors for the refresh sketches, matched to the report graphs:
+# Altair's dark theme, with the three subintervals of a refresh colored
+# from the blues scheme clipped to its 0.1 to 0.8 range.
+# Include first: `#include colors.pikchr`.
+# Pikchr has no include of its own;
+# the docs' pikchr_directive extension splices the chunk in.
+
+# Dark gray background reads the same on dark-mode and light-mode pages
+clr_bg = 0x333333
+# Off-white axes and labels, softer than the theme's pure white
+clr_fg = 0xdddddd
+clr_fg_dim = 0x888888
+# Vertical grid lines, a step above the background: the 10 ms lines a
+# little brighter than the 5 ms ones
+clr_grid = 0x555555
+clr_grid_dim = 0x444444
+
+# The `B` goal line, the report's green
+clr_goal = 0x008000
+
+# Trace colors, one per subinterval: pale, medium, and dark blue
+clr_trace_light = 0xbed8ec
+clr_trace_mid   = 0x6daed7
+clr_trace_dark  = 0x2171b5

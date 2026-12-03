@@ -1,0 +1,53 @@
+# Adaptive model, initial test: real period much longer than the user's
+# Hz gives, the monitor of the static "Real >> selected" example.  The
+# resync at each pass end keeps the bands at their ideal pass spacing,
+# so the subintervals don't collapse as they do there.  Until the fit
+# is adopted at the end of pass 2, each pass's presses land two, three,
+# and four presses of drift late, half to one pass step at this rate.
+# Passes 3 to 5 are on the fit and land on plan, so inside each band
+# the step from the pass 2 trace to the pass 3 trace is wider than the
+# rest.  Dark pass 3 lands exactly at the update and makes it, so two
+# dark presses wrap, as with no drift.
+# Presses draw in the order pressed, so each trace covers the ones
+# pressed before it.
+
+#include include/colors.pikchr
+#include include/frame.pikchr
+#include include/traces.pikchr
+#include include/adaptive_model.pikchr
+
+# Real refresh, 280 ppm slower than the selected 100 Hz, the rate the
+# static "Real >> selected" example collapses at
+real_refresh(99.972)
+
+# Pass 0, drawn first, lagged
+press(0, 0, 0, clr_trace_light)
+press(0, 1, 0, clr_trace_mid)
+press(0, 2, 0, clr_trace_dark)
+
+# Pass 1, lagged
+press(1, 0, 0, clr_trace_light)
+press(1, 1, 0, clr_trace_mid)
+press(1, 2, 0, clr_trace_dark)
+
+# Pass 2, lagged; its end adopts the fit
+press(2, 0, 0, clr_trace_light)
+press(2, 1, 0, clr_trace_mid)
+press(2, 2, 0, clr_trace_dark)
+
+# Pass 3, first on the fit, dark exactly at the update
+press(3, 0, 0, clr_trace_light)
+press(3, 1, 0, clr_trace_mid)
+press(3, 2, 0, clr_trace_dark)
+
+# Pass 4, dark wraps
+press(4, 0, 0, clr_trace_light)
+press(4, 1, 0, clr_trace_mid)
+press(4, 2, 1, clr_trace_dark)
+
+# Pass 5, drawn last, dark wraps
+press(5, 0, 0, clr_trace_light)
+press(5, 1, 0, clr_trace_mid)
+press(5, 2, 1, clr_trace_dark)
+
+goal(0, 25)

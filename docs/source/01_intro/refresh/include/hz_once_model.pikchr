@@ -1,0 +1,22 @@
+# Press placement for the "Hz + synced once" examples, the static model:
+# the start synced once, then every press scheduled on the user's Hz,
+# so the drift adds up over the whole run.  Includes sync_model.pikchr
+# for the setup; see its header for the timing model and the calls an
+# example makes.
+
+#include sync_model.pikchr
+
+# press(pass, sub, wrap, color): the trace for one scheduled press.
+# Presses run subinterval 0, 1, 2 within each pass, so press n is
+# 3 * pass + sub, and each lands n * drift_ms later than scheduled: a
+# longer real period than the tester's model is a positive drift.
+# Within a band that moves each pass step by three drifts; between
+# bands it moves the gap by fourteen.  wrap is 1 for a press that lands
+# before the update, which shows one refresh later, at the long end.
+# Call in press order, pass by pass, so each trace draws over the ones
+# pressed before it.
+define press {
+    pr_on = first_on - ($2) * sub_w - ($1) * pass_w \
+        + (3 * ($1) + ($2)) * drift_ms + ($3) * refresh_ms
+    trace(pr_on, pr_on + tr_len, lvl_a, lvl_b, $4)
+}

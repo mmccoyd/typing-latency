@@ -1,0 +1,53 @@
+# Shared setup for the examples that sync the refresh start, the static
+# "Hz + synced once" and the adaptive ones, drawn to those sections of
+# docs/source/01_intro/monitor_refresh.md.  Include after traces.pikchr,
+# then the model that defines `press`: hz_once_model.pikchr or
+# adaptive_model.pikchr.  The including example calls `real_refresh`
+# with its real Hz before its press calls, then `press` eighteen times,
+# in press order, and `goal`.
+#
+# Same timing model as ideal.pikchr: changes start at the CPU time
+# plus the wait for the update, and the trace's shape puts the goal
+# crossing roughly 4 ms after that.  The start sync places the first
+# press a sixth of the refresh interval before the update, so with no
+# drift four dark presses sit at the short end, the fourth exactly at
+# the update and just making it, and two wrap to the long end.
+# Bright `A` to dark `B`, no brightness noise.
+
+# Pre-`A` and `B` brightness ranges, bright `A` above dark `B`, so `A`'s
+# inner edge is its bottom and `B`'s is its top.  Traces sit at the
+# midpoints.
+lvl_a_out = 0.875
+lvl_a_in = 0.825
+lvl_b_in = 0.175
+lvl_b_out = 0.125
+lvl_a = (lvl_a_out + lvl_a_in) / 2
+lvl_b = (lvl_b_in + lvl_b_out) / 2
+
+# The section's timing model
+cpu_ms = 2
+refresh_ms = 10
+tr_len = 6
+
+# Three subintervals per refresh, and the firmware's pass offset of a
+# subinterval over the six passes
+sub_w = refresh_ms / 3
+pass_w = sub_w / 6
+
+# The start sync puts the first press a sixth of the refresh interval
+# before the update, so its change starts here
+first_on = cpu_ms + 5 * refresh_ms / 6
+
+# Refreshes from one press to the next.  A transition cycle takes the
+# tester roughly 490 ms, the median in the n = 240 demo captures.
+press_refreshes = 49
+
+# real_refresh(hz): sets `drift_ms`, how much later than scheduled each
+# press lands than the one before it, for a monitor really refreshing
+# at hz while the tester's model uses refresh_ms.  The user page quotes
+# the same Hz for each example, so change them together.
+define real_refresh {
+    drift_ms = press_refreshes * (1000 / ($1) - refresh_ms)
+}
+
+ranges()

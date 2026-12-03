@@ -1,0 +1,60 @@
+# Simplified brightness-vs-time chart frame for the refresh sketches,
+# shaped like the report's brightness graph: a dark background, a title at
+# top left, an unlabeled brightness axis with a value at top and bottom
+# for scale, a time axis with a tick and label every 10 ms, and vertical
+# grid lines every 5 ms, the 10 ms ones brighter, as a time reference
+# beside each trace.
+# Include after colors.pikchr.
+# Sets the variables the traces plot against:
+#   frame_x0, frame_y0   plot area's southwest corner: time 0, dark
+#   frame_ms             inches per millisecond
+#   frame_h              plot height, dark to bright
+# Defines `Frame`, the plot area.
+
+frame_w = 3.0
+frame_h = 1.0
+frame_x0 = 0
+frame_y0 = 0
+# 25 ms across: with the 2 ms CPU the traces settle by about 20 ms, and
+# the narrow span gives their steps room
+frame_ms = frame_w / 25
+
+Frame: box invisible width frame_w height frame_h \
+    with .sw at (frame_x0, frame_y0)
+
+# Background first, so everything else draws over it.  Its path also
+# bounds the extension's margin trim, which reads path coordinates and
+# text anchors but not text widths, so the edge labels stay in view.
+box fill clr_bg color clr_bg rad 0.04 \
+    width frame_w + 0.6 height frame_h + 0.7 \
+    with .sw at Frame.sw + (-0.38, -0.4)
+
+# Vertical grid lines over the background and under everything else,
+# every 5 ms, the 10s brighter, up to the plot's right edge
+line thin color clr_grid_dim from (frame_x0 + 5 * frame_ms, frame_y0) up frame_h
+line thin color clr_grid from (frame_x0 + 10 * frame_ms, frame_y0) up frame_h
+line thin color clr_grid_dim from (frame_x0 + 15 * frame_ms, frame_y0) up frame_h
+line thin color clr_grid from (frame_x0 + 20 * frame_ms, frame_y0) up frame_h
+line thin color clr_grid_dim from Frame.se up frame_h
+
+# Title starts left of the axis, over the value labels, as the report's does
+"Brightness vs. time after device queues first key press" \
+    ljust color clr_fg at Frame.nw + (-0.2, 0.16)
+
+# Axes: left edge is brightness, bottom edge is time
+line thin color clr_fg_dim from Frame.nw to Frame.sw
+line thin color clr_fg from Frame.sw then to Frame.se
+
+# Brightness axis: top and bottom values for scale, no axis label, dim
+line thin color clr_fg_dim from Frame.nw left 0.05
+"950" small rjust color clr_fg_dim at Frame.nw + (-0.08, 0)
+"0" small rjust color clr_fg_dim at Frame.sw + (-0.08, 0)
+
+# Time ticks and labels every 10 ms
+T0: line thin color clr_fg from Frame.sw down 0.05
+"0" small color clr_fg at T0.s + (0, -0.08)
+T1: line thin color clr_fg from (frame_x0 + 10 * frame_ms, frame_y0) down 0.05
+"10" small color clr_fg at T1.s + (0, -0.08)
+T2: line thin color clr_fg from (frame_x0 + 20 * frame_ms, frame_y0) down 0.05
+"20" small color clr_fg at T2.s + (0, -0.08)
+"Milliseconds" small color clr_fg at Frame.s + (0, -0.28)

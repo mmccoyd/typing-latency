@@ -1,0 +1,50 @@
+# Hz plus synced once, real period much longer than the user's Hz
+# gives.  Each press lands well after its schedule, so each
+# subinterval collapses into a tight clump with wide unsampled gaps
+# between.  The drift also moves the dark band away from the update,
+# so none of it wraps: with the first press pinned a sixth before the
+# update, a longer real period can't split the dark band in a run this
+# short.  Presses draw in the order pressed, so each trace covers the
+# ones pressed before it.
+
+#include include/colors.pikchr
+#include include/frame.pikchr
+#include include/traces.pikchr
+#include include/hz_once_model.pikchr
+
+# Real refresh, 280 ppm slower than the selected 100 Hz, picked so each
+# pass step within a band closes to about a quarter of normal: the
+# three presses of drift per pass take back three quarters of pass_w
+real_refresh(99.972)
+
+# Pass 0, drawn first; no dark wraps in any pass
+press(0, 0, 0, clr_trace_light)
+press(0, 1, 0, clr_trace_mid)
+press(0, 2, 0, clr_trace_dark)
+
+# Pass 1
+press(1, 0, 0, clr_trace_light)
+press(1, 1, 0, clr_trace_mid)
+press(1, 2, 0, clr_trace_dark)
+
+# Pass 2
+press(2, 0, 0, clr_trace_light)
+press(2, 1, 0, clr_trace_mid)
+press(2, 2, 0, clr_trace_dark)
+
+# Pass 3
+press(3, 0, 0, clr_trace_light)
+press(3, 1, 0, clr_trace_mid)
+press(3, 2, 0, clr_trace_dark)
+
+# Pass 4
+press(4, 0, 0, clr_trace_light)
+press(4, 1, 0, clr_trace_mid)
+press(4, 2, 0, clr_trace_dark)
+
+# Pass 5, drawn last
+press(5, 0, 0, clr_trace_light)
+press(5, 1, 0, clr_trace_mid)
+press(5, 2, 0, clr_trace_dark)
+
+goal(0, 25)

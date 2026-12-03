@@ -1,0 +1,47 @@
+# Hz plus synced once, real period equal to what the user's Hz gives.
+# No drift, so the spacing matches the ideal sketch, shifted by the
+# sync's sixth of an interval.  Dark pass 3 lands exactly at the update
+# and, like the ideal model's last press, just makes it, so four dark
+# presses sit at the short end and passes 4 and 5 wrap to the long end.
+# Presses draw in the order pressed, so each trace covers the ones
+# pressed before it.
+
+#include include/colors.pikchr
+#include include/frame.pikchr
+#include include/traces.pikchr
+#include include/hz_once_model.pikchr
+
+# Real refresh equal to the selected 100 Hz, so no drift
+real_refresh(100.000)
+
+# Pass 0, drawn first
+press(0, 0, 0, clr_trace_light)
+press(0, 1, 0, clr_trace_mid)
+press(0, 2, 0, clr_trace_dark)
+
+# Pass 1
+press(1, 0, 0, clr_trace_light)
+press(1, 1, 0, clr_trace_mid)
+press(1, 2, 0, clr_trace_dark)
+
+# Pass 2
+press(2, 0, 0, clr_trace_light)
+press(2, 1, 0, clr_trace_mid)
+press(2, 2, 0, clr_trace_dark)
+
+# Pass 3
+press(3, 0, 0, clr_trace_light)
+press(3, 1, 0, clr_trace_mid)
+press(3, 2, 0, clr_trace_dark)
+
+# Pass 4, dark wraps
+press(4, 0, 0, clr_trace_light)
+press(4, 1, 0, clr_trace_mid)
+press(4, 2, 1, clr_trace_dark)
+
+# Pass 5, drawn last, dark wraps
+press(5, 0, 0, clr_trace_light)
+press(5, 1, 0, clr_trace_mid)
+press(5, 2, 1, clr_trace_dark)
+
+goal(0, 25)
