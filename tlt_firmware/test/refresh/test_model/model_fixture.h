@@ -64,7 +64,7 @@ class RefreshModelFixture : public ::testing::Test {
 
   /// A pass of crossings scattered across the frame, off any lattice.
   ///
-  /// Each lands a different quarter frame late, so the pass neither re-syncs
+  /// Each lands a different quarter frame late, so the pass neither resyncs
   /// the phase nor sits on the fit's line.
   void ScatteredPass(size_t pass) {
     for (size_t sub = 0; sub < kSubs; ++sub) {

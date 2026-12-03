@@ -82,7 +82,7 @@ class RefreshModel {
 
   /// End timed pass: refit the period; if adapting, move the lattice.
   ///
-  /// If adapting, re-sync the phase to the pass's crossings
+  /// If adapting, resync the phase to the pass's crossings
   /// and put the lattice on the fit once it's good enough.
   /// The fit compares all pairs of crossings, the run's largest compute cost.
   void EndPass(size_t pass);

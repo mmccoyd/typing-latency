@@ -32,7 +32,7 @@ void RefreshModel::EndPass(size_t pass) {
     return;
   }
 
-  // Re-sync the refresh start to this pass's crossing times.
+  // Resync the refresh start to this pass's crossing times.
   if (const auto update = lattice_.EndPass(); update) {
     Log.traceln("Refresh start moved by %D us", update->count());
   }

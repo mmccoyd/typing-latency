@@ -118,7 +118,7 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
             samp_array);  // Takes about 10 ms
 
   // Record to the lattice when the screen actually changed,
-  // for this pass's re-sync of the refresh start.
+  // for this pass's resync of the refresh start.
   // The press queue is the reference the crossing is timed from, so
   // the two compose without a second clock reading.
   // A transition whose window opened already past the goal has no

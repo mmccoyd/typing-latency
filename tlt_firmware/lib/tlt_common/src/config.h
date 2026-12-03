@@ -97,7 +97,7 @@ static_assert(all_elements_one_or_greater,
 /// Adapt to the monitor refresh:
 /// Whether a test's timed passes adjust the tester's view of the monitor
 /// refresh interval.
-/// On, the refresh start is re-synced after each pass of `AB` transitions,
+/// On, the refresh start is resynced after each pass of `AB` transitions,
 /// the refresh period is fitted and used once the fit is good enough,
 /// and later tests start with a good fit.
 /// Off, the selected Hz and the sync before the first pass
