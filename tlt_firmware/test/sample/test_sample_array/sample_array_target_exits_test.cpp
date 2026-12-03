@@ -17,8 +17,8 @@ using typing_latency_tester::BoardFake;
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kBGoalHold;
-using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::kSamplesSmall;
+using typing_latency_tester::kSamplingTailAfterHold;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SampleArraySmall;
@@ -44,9 +44,9 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   board.AdvanceClock(kReference);
 
   // Target 500, rising direction; brightness stays at 150 — never satisfied
-  const auto arr =
-      SampleArraySmall(board, kReference, SubSampleFromCodes(RawBright(500)),
-                       Direction::kIncrease);
+  auto arr = SampleArraySmall();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(500)),
+           Direction::kIncrease);
 
   // Loop fills the full Small array
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
@@ -69,9 +69,9 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   board.AdvanceClock(kReference);
 
   // Target 75, rising direction; first subsample already past target
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(75)),
+           Direction::kIncrease);
 
   // Latch is sample 0, and nothing precedes the run to straddle the goal
   EXPECT_TRUE(arr.has_latency_);
@@ -98,9 +98,9 @@ TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
   });
   board.AdvanceClock(kReference);
 
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(75)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(75)),
+           Direction::kIncrease);
 
   EXPECT_TRUE(arr.has_latency_);
   EXPECT_EQ(arr.latency_idx_, 0u);
@@ -115,9 +115,9 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   BoardFake board{2};
   board.delayMicroseconds(BoardFake::kRingSpan + SpanUs{5'000});
 
-  const auto arr =
-      SampleArrayLarge(board, Microseconds(1'000),
-                       SubSampleFromCodes(RawBright(75)), Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, Microseconds(1'000), SubSampleFromCodes(RawBright(75)),
+           Direction::kIncrease);
 
   // Nothing filled in; the fallback pins the latency to the one slot there is
   EXPECT_EQ(arr.samples_cnt_, 0u);

@@ -19,6 +19,7 @@
 #include "pattern/pattern.h"
 #include "refresh/delay.h"
 #include "refresh/model.h"
+#include "sample/sample_array.h"
 #include "sample/util.h"
 
 namespace typing_latency_tester {
@@ -86,8 +87,9 @@ class Sampler {
           refresh_model_(sampler.refresh_model_),
           cdc_(cdc) {}
 
-    /// Sample and report one AB transition.
-    impl::SpanMs Sample(uint32_t pass, uint32_t sub, uint32_t id);
+    /// Sample and report one AB transition, filling `samples` with it.
+    impl::SpanMs Sample(uint32_t pass, uint32_t sub, uint32_t id,
+                        SampleArrayLarge& samples);
 
    private:
     // Const references and data
@@ -111,8 +113,10 @@ class Sampler {
   /// That way how pass 0 is spaced, based on the pre pass,
   /// matches how pass n is spaced, based on pass n - 1.
   /// It also creates a better start estimate than using just one crossing.
-  void SyncRefreshStart(const RefreshDelay& refresh_delay,
-                        CleanedBright b_goal);
+  ///
+  /// Each transition refills `sync_samples`.
+  void SyncRefreshStart(const RefreshDelay& refresh_delay, CleanedBright b_goal,
+                        SampleArrayLarge& sync_samples);
 
   Board& board_;
   /// The monitor's refresh lattice, crossings, and period fit.

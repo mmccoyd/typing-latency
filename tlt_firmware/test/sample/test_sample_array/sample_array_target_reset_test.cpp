@@ -42,9 +42,9 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   board.AdvanceClock(kReference);
 
   // Target 300, rising direction; one-ms dip should restart the wait
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(300)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(300)),
+           Direction::kIncrease);
 
   // Latch comes from the second rise (sample 7), not the truncated first
   // run, and the crossing is placed at the second rise: the goal is 200 of

@@ -43,9 +43,9 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   board.AdvanceClock(kReference);
 
   // Sample with target 100 and rising direction
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // Latency is 5 ms.
   // First sample at or above target is index 5; the satisfy run starts there
@@ -82,9 +82,9 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   board.delayMicroseconds(SpanUs{15'000});
 
   // Sample
-  const auto arr = SampleArrayLarge(board, Microseconds(15'000),
-                                    SubSampleFromCodes(RawBright(100)),
-                                    Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, Microseconds(15'000), SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // Latency is 5 ms
   // Behaves identically as with any reference, as Time() is
@@ -117,9 +117,9 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   // Pre-advance 700 us past the reference; the array still opens at ms 0
   board.delayMicroseconds(SpanUs{3'900});
 
-  const auto arr = SampleArrayLarge(board, Microseconds(3'200),
-                                    SubSampleFromCodes(RawBright(100)),
-                                    Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, Microseconds(3'200), SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
   EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
@@ -144,9 +144,9 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   board.AdvanceClock(kReference);
 
   // Construct with target 250 and falling direction
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(250)),
-                       Direction::kDecrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(250)),
+           Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there
   EXPECT_TRUE(arr.has_latency_);

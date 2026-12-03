@@ -172,9 +172,9 @@ uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
   (void)ReduceMs(fake, reference, 0);
   fake.Reset();
 
-  const auto array = SampleArrayLarge(
-      fake, reference, SubSampleFromCodes(RawBright{scenario.goal}),
-      Direction::kIncrease);
+  auto array = SampleArrayLarge();
+  array.Fill(fake, reference, SubSampleFromCodes(RawBright{scenario.goal}),
+             Direction::kIncrease);
   fake.Close();
 
   out.print(R"(    "Synthetic )");

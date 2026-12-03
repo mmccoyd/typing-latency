@@ -87,8 +87,11 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
 }
 
 template <std::size_t N>
-SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            CleanedBright brightness_tgt, Direction direction) {
+void SampleArray<N>::Fill(Board& board, impl::Microseconds reference,
+                          CleanedBright brightness_tgt, Direction direction) {
+  // Start over, as the array may be reused across transitions
+  Reset();
+
   // Store ms samples, feed each to tracker to decide when crossed and done
   CrossingTracker tracker(brightness_tgt, direction);
   // The last ms to sample, the ms the hold completed in plus the tail
@@ -145,6 +148,18 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
   }
   latency_ =
       std::chrono::duration_cast<impl::SpanMs>(samples_[latency_idx_].Time());
+}
+
+template <std::size_t N>
+void SampleArray<N>::Reset() {
+  samples_cnt_ = 0;
+  sub_min_ = CleanedBright{0};
+  sub_max_ = CleanedBright{0};
+  has_latency_ = false;
+  latency_idx_ = 0;
+  latency_ = impl::SpanMs{0};
+  has_cross_ = false;
+  cross_us_ = impl::SpanUs{0};
 }
 
 namespace {

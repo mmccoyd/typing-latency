@@ -40,9 +40,9 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
   board.AdvanceClock(kReference);
 
   // Target 600, rising direction; post-step brightness equals tgt exactly
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(600)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(600)),
+           Direction::kIncrease);
 
   // Latch at sample 3 — equal-to-target counts
   EXPECT_TRUE(arr.has_latency_);
@@ -66,9 +66,9 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
 
   // Target 700, falling direction; short of the goal is tgt < brightness,
   // so equal counts
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(700)),
-                       Direction::kDecrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(700)),
+           Direction::kDecrease);
 
   // Latch at sample 2 — equal-to-target satisfies on the falling side too
   EXPECT_TRUE(arr.has_latency_);
@@ -92,9 +92,9 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
   board.AdvanceClock(kReference);
 
   // Target 80, rising direction; latch should land at sample 8
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(80)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(80)),
+           Direction::kIncrease);
 
   // latency_ is sample[idx].Time() / 1000 — verifies the ms conversion
   EXPECT_TRUE(arr.has_latency_);
@@ -119,9 +119,9 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   });
   board.AdvanceClock(kReference);
 
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // Subsample 14 of ms 5 opens at 5,200 with 5 reads at 50 and 20 at
   // 150; the trim drops the 5 low reads, so it's fully at 150 and starts
@@ -152,9 +152,9 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
 
   // A goal a tenth of the way up the step places the crossing a tenth of
   // the way across the pair's 50 µs, at 5,480: in ms 5's window
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(60)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(60)),
+           Direction::kIncrease);
 
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'480));
@@ -179,9 +179,9 @@ TEST(StepInsideAWindow, TailFollowsTheMsTheHoldCompletesIn) {
   });
   board.AdvanceClock(kReference);
 
-  const auto arr =
-      SampleArrayLarge(board, kReference, SubSampleFromCodes(RawBright(100)),
-                       Direction::kIncrease);
+  auto arr = SampleArrayLarge();
+  arr.Fill(board, kReference, SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // The hold's subsamples reach into ms 5 + hold, and the tail follows
   EXPECT_EQ(arr.latency_idx_, 5u);

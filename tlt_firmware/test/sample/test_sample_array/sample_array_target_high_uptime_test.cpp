@@ -39,9 +39,9 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
 
   // Target 100 with rising direction; brightness is constant 40, never
   // satisfies
-  const auto arr =
-      SampleArraySmall(board, reference, SubSampleFromCodes(RawBright(100)),
-                       Direction::kIncrease);
+  auto arr = SampleArraySmall();
+  arr.Fill(board, reference, SubSampleFromCodes(RawBright(100)),
+           Direction::kIncrease);
 
   // Worst-case fallback fires: full Small array, latency pinned to last slot
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);

@@ -47,7 +47,8 @@ constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 }  // namespace
 
 void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
-                               CleanedBright b_goal) {
+                               CleanedBright b_goal,
+                               SampleArrayLarge& sync_samples) {
   // Measure a pass's worth of untimed transitions,
   // using the same steps as a normal timed pass,
   // except for the ab message.
@@ -60,12 +61,11 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 
     // Send A to B keys; measure brightness from the press queue
     hid_times = TypeTimed(board_, pattern_.b_from_a);
-    auto sync_sample = SampleArrayLarge(board_, hid_times.press_us, b_goal,
-                                        baseline_.direction_);
+    sync_samples.Fill(board_, hid_times.press_us, b_goal, baseline_.direction_);
 
     // Seed the refresh start with the first crossing and add each to the set
-    if (sync_sample.has_cross_) {
-      const auto cross_at = hid_times.press_us + sync_sample.cross_us_;
+    if (sync_samples.has_cross_) {
+      const auto cross_at = hid_times.press_us + sync_samples.cross_us_;
       if (!refresh_seeded) {
         refresh_model_.SeedStart(cross_at);
         refresh_seeded = true;
@@ -88,7 +88,8 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 }
 
 impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
-                                        uint32_t id) {
+                                        uint32_t id,
+                                        SampleArrayLarge& samples) {
   // Delay until desired monitor refresh subinterval, note that time
   std::ignore =
       refresh_delay_.DelayUntil(pass, sub);  // ignore the target offset
@@ -103,8 +104,7 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
   // Collect brightness from the press queue, stopping once the
   // transition completes. `Type` has blocked past the queue time,
   // so the first windows come from the ADC stream's history.
-  auto samp_array =
-      SampleArrayLarge(board_, hid_times.press_us, b_goal_, direction_);
+  samples.Fill(board_, hid_times.press_us, b_goal_, direction_);
 
   // Log loop inner lag
   if (log_level_ >= LOG_LEVEL_TRACE) {
@@ -115,7 +115,7 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
 
   // Send log of Sample vs time to host
   SendAbMsg(board_, cdc_, id, sub, pass, press_schedule, hid_times,
-            samp_array);  // Takes about 10 ms
+            samples);  // Takes about 10 ms
 
   // Record to the lattice when the screen actually changed,
   // for this pass's resync of the refresh start.
@@ -123,15 +123,15 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
   // the two compose without a second clock reading.
   // A transition whose window opened already past the goal has no
   // crossing to place, and simply doesn't contribute.
-  if (samp_array.has_cross_) {
-    refresh_model_.NoteCrossing(hid_times.press_us + samp_array.cross_us_);
+  if (samples.has_cross_) {
+    refresh_model_.NoteCrossing(hid_times.press_us + samples.cross_us_);
   }
 
   // Reset with a BA transition
   board_.Type(pattern_.a_from_b);
   board_.delay(impl::SpanMs{400});
 
-  return samp_array.latency_;
+  return samples.latency_;
 }
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
@@ -176,8 +176,12 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   const RefreshLattice& lattice = refresh_model_.Lattice();
   const RefreshDelay refresh_delay(board_, lattice, kPasses, kSubIntervals);
 
+  // The transition buffer, static so its size is reserved by the build;
+  // SyncRefreshStart and each Sample borrow it in turn.
+  static SampleArrayLarge transition_samples;
+
   // Set the lattice's refresh start to when we see the monitor's refresh.
-  SyncRefreshStart(refresh_delay, b_goal);
+  SyncRefreshStart(refresh_delay, b_goal, transition_samples);
 
   // How long the latest pass end took, as its fit compares all pairs of
   // crossings
@@ -195,7 +199,7 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
         Log.traceln("\r\n === Starting AB for sub %u pass %u ===", sub, pass);
       }
       // Sample one AB, report, and store latency in latencies array
-      latencies_[id] = ab_sampler.Sample(pass, sub, id);
+      latencies_[id] = ab_sampler.Sample(pass, sub, id, transition_samples);
       id++;
     }
 

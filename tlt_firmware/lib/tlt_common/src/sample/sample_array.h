@@ -57,6 +57,9 @@ class SampleArray {
   /// The `B` goal line target is in the subsamples' unit,
   /// as `Baseline` makes it.
   ///
+  /// Replaces whatever an earlier fill left, so one array can be reused
+  /// across transitions.
+  ///
   /// The resulting `latency_idx_` is the ms whose window holds the goal
   /// crossing, interpolated between the run's first subsample and the one
   /// before it: the nearest ms to the crossing, as windows are centered.
@@ -92,9 +95,9 @@ class SampleArray {
   /// would lie between ms 1's last subsample and ms 2's first, so
   /// `latency_idx_` would be 1 or 2, whichever window it lands in;
   /// the hold would complete in ms 4, and the array end at 7 samples.
-  SampleArray(Board& board,
-              impl::Microseconds reference,  /// reference start microseconds
-              CleanedBright brightness_tgt, Direction direction);
+  void Fill(Board& board,
+            impl::Microseconds reference,  /// reference start microseconds
+            CleanedBright brightness_tgt, Direction direction);
 
   // Prints
 
@@ -155,6 +158,10 @@ class SampleArray {
   impl::SpanUs cross_us_{0};
 
  private:
+  /// Forget an earlier fill: the count, the span, and the derived results.
+  /// The samples past the count become stale, but nothing reads them.
+  void Reset();
+
   /// Keep ms `n`'s window: its sample, and its subsamples' span folded
   /// into the array's
   void Store(uint32_t n, const MsWindow& window);
