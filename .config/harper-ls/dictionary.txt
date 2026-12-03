@@ -29,6 +29,7 @@ GP6
 GP7
 GP9
 Graphviz
+Gui
 HW5P
 Hipp
 IO
@@ -134,6 +135,7 @@ mintty
 mypy
 nbsp
 nftables
+numref
 nvim
 passthrough
 photodiodes
@@ -150,10 +152,16 @@ repointing
 repoints
 reseat
 reseating
+resync
+resynced
+resyncing
+resyncs
 rootful
 s
 sawtooth
 subclasses
+subinterval
+subintervals
 subsample
 subsamples
 subtest
@@ -162,6 +170,7 @@ timestamp
 timestamping
 ty
 udev
+unsampled
 untimed
 unversioned
 venv

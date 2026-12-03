@@ -39,6 +39,7 @@ Python
 RAW
 regex
 RGB
+Rust
 RP2040
 RP2350
 SAMD21

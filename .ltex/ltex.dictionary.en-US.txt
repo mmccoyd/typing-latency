@@ -39,6 +39,7 @@ filesystem
 tlt
 earlephilhower
 arduino-pico
+Gui
 TinyUSB
 ProMicro
 passthrough
@@ -79,6 +80,8 @@ entrypoint
 SETUID
 SETGID
 rootful
+subinterval
+subintervals
 init
 Rootful
 Podman
