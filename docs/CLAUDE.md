@@ -7,6 +7,11 @@ theme), hosted on Read the Docs.
 
 - User-facing content: how to build, use, customize, and understand the tester
 - Sphinx source files (`.md`, `.rst`), static assets, and `conf.py`
+- Diagram sources beside the page that uses them, in a folder named for
+  the topic, with any drawing spec and shared `include/` chunks alongside;
+  `source/01_intro/refresh/` is the pattern.
+  The user page says what each drawing shows;
+  the folder says how it's drawn.
 - Build configuration (`.readthedocs.yaml` at repo root)
 - Set up notes (`READTHEDOCS_SETUP.md`)
 - Notes on capturing any images used.

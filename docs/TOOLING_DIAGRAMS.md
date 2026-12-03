@@ -67,6 +67,7 @@ packaged in an extension.
 | Path | Purpose |
 |------|---------|
 | `docs/source/01_intro/system_arch/*.pikchr` | Diagram source and the chunks it shares |
+| `docs/source/01_intro/refresh/` | Brightness-trace sketches for the refresh page, with their drawing spec and an `include/` of shared chunks |
 | `tlt_fake_computer/docs/fake_overview.pikchr` | The fake computer's diagram, built from the same chunks |
 | `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
 | `docs/scripts/install-pikchr.sh` | Builds the Pikchr CLI from source |
@@ -94,9 +95,30 @@ arrow; box "Hello!"; arrow
 
 The path is relative to `docs/source/`.
 
+A caption makes the diagram a numbered figure, as `{figure}` does,
+and a name lets `` {numref} `` point at it.
+The YAML option block lets long alt and caption text wrap in the source:
+
+````markdown
+```{pikchr} 01_intro/refresh/ideal.pikchr
+---
+align: center
+name: fig-ideal-model
+alt: >-
+  Eighteen traces stepping from bright to dark,
+  spread evenly across one refresh interval.
+caption: >-
+  With an ideal model of the monitor's refresh interval,
+  the presses span it evenly.
+---
+```
+````
+
+Without a caption the diagram renders inline, unnumbered, as before.
+
 ## Sharing chunks between diagrams
 
-Pikchr has no include or macro facility,
+Pikchr has no include facility,
 so the extension adds a one-line form, resolved relative to the file
 that contains it:
 
@@ -126,6 +148,14 @@ Sphinx rebuilds a page when any chunk it includes changes.
 The error line numbers count the expanded text, not the file,
 but the error also quotes the offending line,
 which is enough to find it.
+
+Pikchr does have macros, `define name { … }` called as `name(a, b)`
+with `$1` to `$9`, and the refresh sketches lean on them for repeated
+traces.
+Arguments paste in as text, so a macro body writes `($1)` wherever an
+argument might be an expression.
+The chunk README in `docs/source/01_intro/refresh/include/` lists that
+and the other pikchr behaviors those sketches rely on.
 
 ## Adding a new diagram
 
