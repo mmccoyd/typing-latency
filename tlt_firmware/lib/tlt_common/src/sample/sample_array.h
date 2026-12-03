@@ -7,8 +7,12 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_SAMPLE_ARRAY_H_
 
 #include <array>
+#include <cstdint>
 #include <functional>
+#include <limits>
+#include <type_traits>
 
+#include "config.h"
 #include "data_types.h"
 #include "pal/board.h"
 #include "pal/print.h"
@@ -35,7 +39,10 @@ constexpr std::size_t kSamplesLarge = 600;
 /// A ms the stream couldn't deliver, lapped, overflowed, or stalled, ends
 /// the array there with the samples before it kept, and is logged; nothing
 /// is filled in or retried, as the reads can't be trusted.
-template <std::size_t N>
+///
+/// With `kSubs`, it also keeps every subsample of each ms, in storage that
+/// is zero length without it.
+template <std::size_t N, bool kSubs = false>
 class SampleArray {
  public:
   /// Construct empty
@@ -123,6 +130,15 @@ class SampleArray {
   /// Zeros when empty.
   [[nodiscard]] MinMax ToMinMax() const;
 
+  /// Subsample `k` of ms `n`, as the crossing and hold saw it.
+  ///
+  /// Only available if `kSubs` == true.
+  /// `n` must be < `samples_cnt_`.
+  template <bool S = kSubs, std::enable_if_t<S, int> = 0>
+  [[nodiscard]] CleanedBright SubSample(uint32_t n, size_t k) const {
+    return CleanedBright(subsamples_[n][k]);
+  }
+
   // Data raw
 
   std::array<Sample, N> samples_;
@@ -158,7 +174,20 @@ class SampleArray {
   impl::SpanUs cross_us_{0};
 
  private:
+  /// The largest subsample: the 12-bit ADC's top code, in subsample units
+  static constexpr int32_t kSubSampleMax =
+      0x0fff * static_cast<int32_t>(kSubSampleScale);
+  static_assert(kSubSampleMax <= std::numeric_limits<uint16_t>::max(),
+                "A subsample must fit the uint16_t it's kept in.");
+
+  /// Every subsample of each ms, narrowed for storage, widened on read.
+  ///
+  /// Stored as uint16_t, as the largest subsample, 4,095 codes x 15, fits.
+  std::array<std::array<uint16_t, kSubSamplesPerMs>, kSubs ? N : 0>
+      subsamples_{};
+
   /// Forget an earlier fill: the count, the span, and the derived results.
+  ///
   /// The samples past the count become stale, but nothing reads them.
   void Reset();
 
@@ -168,12 +197,14 @@ class SampleArray {
 };
 
 extern template class SampleArray<kSamplesSmall>;
-extern template class SampleArray<kSamplesLarge>;
+extern template class SampleArray<kSamplesLarge, false>;
+extern template class SampleArray<kSamplesLarge, true>;
 
 /// Small SampleArray for short baseline measurements
 using SampleArraySmall = SampleArray<kSamplesSmall>;
-/// Large SampleArray for longer change over time traces
-using SampleArrayLarge = SampleArray<kSamplesLarge>;
+/// Large SampleArray for longer change over time traces,
+/// keeping the subsamples when `kRecordSubSamples` is set
+using SampleArrayLarge = SampleArray<kSamplesLarge, kRecordSubSamples>;
 
 }  // namespace typing_latency_tester
 

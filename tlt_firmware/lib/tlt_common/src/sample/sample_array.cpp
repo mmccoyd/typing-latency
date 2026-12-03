@@ -35,8 +35,8 @@ tl::expected<MsWindow, ReadsError> TakeMs(Board& board,
 }
 }  // namespace
 
-template <std::size_t N>
-void SampleArray<N>::Store(uint32_t n, const MsWindow& window) {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::Store(uint32_t n, const MsWindow& window) {
   samples_[n] = window.sample;
   // The span starts at the first window's; later ones widen it
   const auto [low, high] = std::minmax_element(window.sub_samples.cbegin(),
@@ -48,6 +48,12 @@ void SampleArray<N>::Store(uint32_t n, const MsWindow& window) {
     sub_min_ = std::min(sub_min_, *low);
     sub_max_ = std::max(sub_max_, *high);
   }
+  // Keep subsamples, when recording them, cast down for storage.
+  if constexpr (kSubs) {
+    for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
+      subsamples_[n][k] = static_cast<uint16_t>(window.sub_samples[k].value());
+    }
+  }
   ++samples_cnt_;
 }
 
@@ -55,9 +61,10 @@ void SampleArray<N>::Store(uint32_t n, const MsWindow& window) {
 // reference; `ReduceMs` blocks until ms n has landed, and windows asked for
 // consecutive n tile, so nothing here times itself against the clock.
 
-template <std::size_t N>
-SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
-                            const std::function<bool(RawBright)>& finished) {
+template <std::size_t N, bool kSubs>
+SampleArray<N, kSubs>::SampleArray(
+    Board& board, impl::Microseconds reference,
+    const std::function<bool(RawBright)>& finished) {
   for (uint32_t n = 0; n < samples_.max_size(); ++n) {
     const auto window = TakeMs(board, reference, n);
     if (!window) {
@@ -70,8 +77,8 @@ SampleArray<N>::SampleArray(Board& board, impl::Microseconds reference,
   }
 }
 
-template <std::size_t N>
-SampleArray<N>::SampleArray(Board& board, uint n) {
+template <std::size_t N, bool kSubs>
+SampleArray<N, kSubs>::SampleArray(Board& board, uint n) {
   Log.traceln("-- SampleArray(board, n): start --");
   // Sample n times, from now
   const auto reference = board.micros();
@@ -86,9 +93,10 @@ SampleArray<N>::SampleArray(Board& board, uint n) {
   Log.traceln("-- SampleArray(board, n): end --");
 }
 
-template <std::size_t N>
-void SampleArray<N>::Fill(Board& board, impl::Microseconds reference,
-                          CleanedBright brightness_tgt, Direction direction) {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
+                                 CleanedBright brightness_tgt,
+                                 Direction direction) {
   // Start over, as the array may be reused across transitions
   Reset();
 
@@ -150,8 +158,8 @@ void SampleArray<N>::Fill(Board& board, impl::Microseconds reference,
       std::chrono::duration_cast<impl::SpanMs>(samples_[latency_idx_].Time());
 }
 
-template <std::size_t N>
-void SampleArray<N>::Reset() {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::Reset() {
   samples_cnt_ = 0;
   sub_min_ = CleanedBright{0};
   sub_max_ = CleanedBright{0};
@@ -199,8 +207,8 @@ void PrintArray(TltPrint& out,                         //
 }
 }  // namespace
 
-template <std::size_t N>
-void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
   // Mean first, as the main per-sample reading
   out.print(R"(    "bright_mean"  : )");
   PrintArray<int>(
@@ -245,8 +253,8 @@ void SampleArray<N>::Print(TltPrint& out, bool trailing_comma) const {
   }
 }
 
-template <std::size_t N>
-void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::PrintBright(TltPrint& out, const char* key) const {
   out.print("    \"");
   out.print(key);
   out.print("\": ");
@@ -257,8 +265,8 @@ void SampleArray<N>::PrintBright(TltPrint& out, const char* key) const {
       samples_cnt_);
 }
 
-template <std::size_t N>
-void SampleArray<N>::PrintDebug(TltPrint& out) const {
+template <std::size_t N, bool kSubs>
+void SampleArray<N, kSubs>::PrintDebug(TltPrint& out) const {
   // Print: Count; first, latency, and last times and brights; cross
   out.print("Sample array: ");
   // Samples cnt
@@ -297,14 +305,15 @@ void SampleArray<N>::PrintDebug(TltPrint& out) const {
   out.println();
 }
 
-template <std::size_t N>
-MinMax SampleArray<N>::ToMinMax() const {
+template <std::size_t N, bool kSubs>
+MinMax SampleArray<N, kSubs>::ToMinMax() const {
   return {sub_min_, sub_max_};
 }
 
 // Instantiate the array sizes we use
 
 template class SampleArray<kSamplesSmall>;
-template class SampleArray<kSamplesLarge>;
+template class SampleArray<kSamplesLarge, false>;
+template class SampleArray<kSamplesLarge, true>;
 
 }  // namespace typing_latency_tester

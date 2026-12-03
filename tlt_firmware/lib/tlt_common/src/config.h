@@ -145,6 +145,12 @@ static_assert(kBGoalHold >= impl::SpanMs{1});
 /// is 5 ms, the extra X samples to take would be `AAAAA..BB..BBBXXXXX`.
 constexpr auto kSamplingTailAfterHold = impl::SpanMs{20};
 
+/// Each timed transition keeps every subsample,
+/// so the host can see what the goal crossing and hold were judged on.
+/// For debugging or an exact measure.
+/// Costs 2 bytes per subsample of static RAM, 24 KB at 600 ms, when on.
+constexpr bool kRecordSubSamples = false;
+
 /// JSON schema protocol version
 constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 
