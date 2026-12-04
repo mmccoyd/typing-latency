@@ -100,6 +100,21 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(CodesFromSubSample(baseline.BGoal()).value());
   cdc.println(",");
 
+  // The goal exactly as the crossing compares it, in subsample units,
+  // and the two constants that give those units and their times, so the
+  // host can read 'ab' subsamples as the device did
+  cdc.print(R"(    "bright_b_goal_subsample": )");
+  cdc.print(baseline.BGoal().value());
+  cdc.println(",");
+
+  cdc.print(R"(    "subsample_scale": )");
+  cdc.print(static_cast<uint32_t>(kSubSampleScale));
+  cdc.println(",");
+
+  cdc.print(R"(    "subsamples_per_ms": )");
+  cdc.print(static_cast<uint32_t>(kSubSamplesPerMs));
+  cdc.println(",");
+
   // Tester identity, repeated per run so a capture carries its own
   // provenance. 'board_boot' has the same pair, but a host that attaches
   // after bring-up never sees it.

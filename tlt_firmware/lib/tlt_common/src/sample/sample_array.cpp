@@ -236,6 +236,24 @@ void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
         return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
       },
       samples_cnt_);
+
+  // Every subsample, if they were kept
+  if constexpr (kSubs) {
+    if (samples_cnt_ > 0) {
+      out.println(",");
+      out.print(R"(    "bright_subsample_mean": [)");
+      for (uint32_t n = 0; n < samples_cnt_; ++n) {
+        for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
+          if (n > 0 || k > 0) {
+            out.print(",");
+          }
+          out.print(static_cast<uint32_t>(subsamples_[n][k]));
+        }
+      }
+      out.print("]");
+    }
+  }
+
   if (has_latency_ || trailing_comma) {
     out.println(",");
   } else {
