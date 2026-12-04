@@ -19,7 +19,9 @@ Selected examples are then moved into this folder.
 -   Machine
     -   Ubuntu 26.04 with Wayland and Sway, on an old workstation.
     -   With usually only a few other busy processes.
--   Monitor: 100 Hz to simplify the graph's HID timing display
+-   Monitors:
+    -   100 Hz to simplify the graph's HID timing display
+    -   60 Hz, PWM 80%, CCFL backlight to show PWM effect on pretest ranges
 -   Foot terminals full screen wide.
 
 -   Terminals for graph utility in `tl_log*/xyz`.
@@ -37,6 +39,7 @@ Selected examples are then moved into this folder.
 -   Tidy: `backspace1`. tight spread, shows `ACK` clock lag.
 -   Multi-key patterns: `backspace3`. Some lucky, rest two stage change.
 -   Sensor moved: `backspace1`
+-   PWM: one pass only, `space1`, CCFL PWM display at brightness 80%
 
 `nvim` with normal full editor config, `nvim scratch.md`
 

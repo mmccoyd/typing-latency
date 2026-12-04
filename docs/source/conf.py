@@ -42,6 +42,7 @@ exclude_patterns = [
     '01_intro/system_arch/*.md',
     '01_intro/refresh/*.md',
     '01_intro/refresh/include/*.md',
+    '06_examples/pwm/*.md',
     '**/_*.md',
 ]
 

@@ -256,3 +256,94 @@ Bogus results are fairly obvious,
 but our list of future improvements includes
 aborting a test if returning to `A` doesn't restore its expected brightness.
 
+## PWM dimming
+
+For some monitors, dimming the overall brightness is done by
+cycling the backlight power rapidly between fully on and fully off,
+called [pulse width modulation (PWM)](https://en.wikipedia.org/wiki/Pulse-width_modulation).
+Different ratios of on versus off vary the average brightness,
+which is what the human eye perceives.
+But the tester sees faster than the eye averages.
+If the tester sees the backlight fully dark for too long,
+it won't measure the latency,
+as the pretest `A` and `B` brightness ranges expand downward and overlap.
+
+If your display dims using just PWM, it's better to set it to full
+brightness when using the latency tester.
+
+LED backlights respond near-instantly to power changes,
+so the brightness changes directly between fully on and fully dark.
+With LED PWM below about 20 kHz,
+the tester starts to see the fully dark phases.
+The tester uses the average readings within each 50-microsecond subsample.
+As the fully dark brightness reaches more readings in a subsample,
+that subsample reads as dimmer.
+The darkest such subsample sets the bottom of the range.
+Eventually some subsample is dark enough that the
+higher range overlaps the lower range
+and the tester won't measure the latency.
+
+### Examples
+
+As a real example,
+this is an older 60 Hz display
+with its 180 Hz PWM CCFL backlight set to 80% brightness.
+The PWM extends the ranges downward,
+but they don't yet overlap because of the slow CCFL response.
+To better show the PWM,
+the brightness traces show the individual 50-microsecond subsamples,
+while
+the `B` goal line's ends
+and the MAD values
+remain at millisecond resolution.
+
+```{figure} /_static/examples/pwm_80.png
+---
+width: 600px
+align: center
+name: fig-pwm-80
+class: dark-light
+alt: >-
+  The histogram has just three bars at 45, 51, and 57 milliseconds.
+  The brightness graph has three traces that begin by
+  rapidly oscillating up and down between 450 and 800,
+  with a period of 5.6 milliseconds.
+  At around 40 milliseconds they start dropping one by one,
+  pausing at an oscillating plateau around 230,
+  where the B goal line sits.
+  Then they settle to a lower oscillation range of around 70 to 140.
+---
+
+The PWM dimming lowers the average brightness of the traces
+but widens the `A` and `B` brightness ranges.
+With a slow-responding CCFL backlight,
+the ranges are still separate,
+so the test measures latency,
+though shifted by the PWM.
+```
+
+With an LED backlight and slow PWM,
+the tester sees overlapping `A` and `B` ranges.
+This simulated trace
+uses the 180 Hz PWM set to 80% brightness as above
+and the system parameters of the [monitor refresh](../01_intro/monitor_refresh.md)
+simulations:
+2 ms for the CPU to decide a response, 10 ms refresh period, and
+roughly 6–10 ms for the display panel to settle.
+
+```{pikchr} 06_examples/pwm/pwm_led.pikchr
+---
+align: center
+name: fig-pwm-led
+alt: >-
+  One trace that drops to dark every 5.6 milliseconds.
+  The fully lit part of the trace
+  steps from about 800 down to about 135 midway.
+  The A and B range bars both reach down to 0.
+  No goal line is drawn.
+caption: >-
+  With an LED backlight, PWM drops the brightness all the way to zero.
+  With 180 Hz PWM, the pretest `A` and `B` ranges overlap and
+  the tester won't measure the latency.
+---
+```

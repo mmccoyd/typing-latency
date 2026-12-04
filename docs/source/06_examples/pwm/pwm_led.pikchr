@@ -1,0 +1,76 @@
+# LED backlight PWM at 180 Hz and 80% brightness: the LED follows its
+# power, so each off phase drops the screen to dark.  Both pre ranges
+# then reach down to dark, `B` sits inside `A`, and the tester reports
+# too little separation.  One trace, no goal line, no crossing.
+# Rate, duty, and levels follow the CCFL capture the page shows.
+
+#include ../../01_intro/refresh/include/colors.pikchr
+#include ../../01_intro/refresh/include/frame.pikchr
+
+# Backlight: on for pwm_duty of each pwm_ms period, then fully off
+pwm_ms = 1000 / 180
+pwm_duty = 0.8
+# Time of the first off phase's start, hand-picked so off phases fall
+# before, during, and after the panel change
+pwm_off0 = 2.6
+# Panel levels, of the 950 axis top, near the CCFL capture's peaks
+lvl_a = 800 / 950
+lvl_b = 135 / 950
+# Range floor, a proxy for sensor noise, clamped at dark
+lvl_noise = 0.025
+lvl_a_out = lvl_a + lvl_noise
+lvl_b_in = lvl_b + lvl_noise
+
+# Timing, as the refresh sketches' ideal model: a 2 ms CPU, a 10 ms
+# refresh, and the press just before an update
+cpu_ms = 2
+refresh_ms = 10
+tr_len = 8
+edge_ms = 0.1
+pw_on = cpu_ms + refresh_ms - edge_ms
+# Time step of the drawn trace, in ms; fine, so the off edges stand up
+pw_dt = 0.1
+
+# pt(): sets pw_nx, pw_ny for time pw_t: eased panel change times backlight
+define pt {
+    pw_u = max(0, min(1, (pw_t - pw_on) / tr_len))
+    # Ease: flat at both ends, steepest a third of the way, a long settle
+    pw_s = 1 - (1 - pw_u) * (1 - pw_u) * (1 - pw_u) * (1 + 3 * pw_u)
+    # Place in the period after the off phase starts, 0 to 1.
+    # Pikchr's int() rounds to nearest, so step back a half for the floor.
+    pw_f = (pw_t - pwm_off0 + 10 * pwm_ms) / pwm_ms
+    pw_f = pw_f - int(pw_f - 0.5)
+    # On once the off phase, the first 1 - pwm_duty of the period, ends
+    pw_bl = max(0, min(1, (pw_f - (1 - pwm_duty)) * 100000))
+    pw_ny = frame_y0 + frame_h * (lvl_a + (lvl_b - lvl_a) * pw_s) * pw_bl
+    pw_nx = frame_x0 + pw_t * frame_ms
+}
+
+# adv(): one time step of the trace
+define adv {
+    pw_t = pw_t + pw_dt
+    pt()
+    line thin color clr_trace_dark from (pw_px, pw_py) to (pw_nx, pw_ny)
+    pw_px = pw_nx
+    pw_py = pw_ny
+}
+
+# Pikchr has no loops, so the 250 steps of the trace are nested macros
+define adv5 { adv() adv() adv() adv() adv() }
+define adv25 { adv5() adv5() adv5() adv5() adv5() }
+define adv125 { adv25() adv25() adv25() adv25() adv25() }
+
+# The two ranges side by side, `A` to the left, so the overlap shows;
+# both reach down to dark
+line thickness 0.02 color clr_goal \
+    from (frame_x0 - 0.08, frame_y0 + lvl_a_out * frame_h) \
+    to (frame_x0 - 0.08, frame_y0)
+line thickness 0.02 color clr_goal \
+    from (frame_x0 - 0.04, frame_y0 + lvl_b_in * frame_h) \
+    to (frame_x0 - 0.04, frame_y0)
+
+pw_t = 0
+pt()
+pw_px = pw_nx
+pw_py = pw_ny
+adv125() adv125()
