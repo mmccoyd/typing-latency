@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pyarrow as pa
 
-from typing_latency import context, data, util
+from typing_latency import config, context, data, util
 
 
 class Trial:
@@ -45,6 +45,13 @@ class Trial:
         )
         # Batched bright vs time with: series, time, brightness, and mad
         self._batches: list[pa.RecordBatch] = []
+        # Subsamples, when the run sent them: the unit and count from start,
+        # the exact goal, the batches plotted, and every transition sending
+        self._subsample_scale: int = 1
+        self._subsamples_per_ms: int = 1
+        self._b_goal_subsample: int | None = None
+        self._subsample_batches: list[pa.RecordBatch] = []
+        self._subsample_transitions: int = 0
         self._max_ms: int = 0
         # Latencies
         self._latencies: list[int] = []
@@ -68,6 +75,10 @@ class Trial:
         self._tester_board = doc.get('tester_board', '')
         self._refresh_periods.add_start(doc)
         self._pre_ab = data.PreAB.from_dict(doc)
+        # The subsample unit and count, and the goal exactly in that unit
+        self._subsample_scale = int(doc['subsample_scale'])
+        self._subsamples_per_ms = int(doc['subsamples_per_ms'])
+        self._b_goal_subsample = int(doc['bright_b_goal_subsample'])
 
     def add_ab(self, doc: Mapping[str, Any]) -> None:
         """Store series, time, brightness, mad, and latency.
@@ -98,12 +109,61 @@ class Trial:
         )
         # Update self
         self._batches.append(batch)
+        # Subsamples too, when sent, up to allowed plotted
+        if 'bright_subsample_mean' in doc:
+            self._subsample_transitions += 1
+            if (
+                len(self._subsample_batches)
+                < config.SUBSAMPLE_TRANSITIONS_PLOTTED
+            ):
+                self._subsample_batches.append(
+                    self._subsample_batch(doc, times_ms_np)
+                )
         # Update max time
         self._max_ms = max(self._max_ms, int(times_ms_np.max()))
         # Append latency
         self._latencies.append(doc['latency_ms'])
         # Append HID queuing times
         self._hid_times.append(doc)
+
+    def _subsample_batch(
+        self, doc: Mapping[str, Any], times_ms_np: np.ndarray[Any, Any]
+    ) -> pa.RecordBatch:
+        """Return the transition's subsamples, in codes, at their times.
+
+        Subsample k of ms m is centered at m - 0.5 + (k + 0.5) / per_ms ms,
+        as each ms's window is centered on its time.
+        Raises ValueError when the count isn't a whole set per ms.
+        """
+        per_ms = self._subsamples_per_ms
+        subs = np.array(doc['bright_subsample_mean'], dtype=np.float32)
+        if len(subs) != per_ms * len(times_ms_np):
+            msg = (
+                f'ab id {doc["id"]}: {len(subs)} subsamples for '
+                f'{len(times_ms_np)} ms at {per_ms} per ms'
+            )
+            raise ValueError(msg)
+
+        # Each ms's start, then each subsample's center within it
+        ms_start = np.repeat(times_ms_np.astype(np.float32), per_ms) - 0.5
+        k = np.tile(np.arange(per_ms, dtype=np.float32), len(times_ms_np))
+        times = ms_start + (k + 0.5) / per_ms
+
+        # Units as fractions, so the axis matches the ranges and MAD
+        bright = subs / self._subsample_scale
+
+        # The series id the means' batch just took, for matching
+        series_id = len(self._batches) - 1
+        n = len(subs)
+        return pa.RecordBatch.from_arrays(
+            [
+                pa.array([series_id] * n, type=pa.int16()),
+                pa.array([doc['subinterval']] * n, type=pa.int16()),
+                pa.array(times, type=pa.float32()),
+                pa.array(bright, type=pa.float32()),
+            ],
+            ['series', 'sub_interval', 'time_ms', 'bright'],
+        )
 
     def add_end(self, doc: Mapping[str, Any]) -> None:
         """Store the refresh periods the test ended with."""
@@ -160,10 +220,17 @@ class Trial:
         - time_ms: int16
         - mad: int16
         - series: int16
+
+        Only for the transitions plotted, when the run sent subsamples.
         """
-        return pa.Table.from_batches(  # perf: duplicate work
-            self._batches
-        ).select(['time_ms', 'mad', 'series'])
+        # Each batch's series id is its index, so the first batches are the
+        # transitions plotted
+        batches = self._batches
+        if self.has_subsamples():
+            batches = batches[: len(self._subsample_batches)]
+        return pa.Table.from_batches(batches).select(  # perf: duplicate work
+            ['time_ms', 'mad', 'series']
+        )
 
     def get_latency(self) -> data.Latency:
         """Return Latency tuple with latency details and summary statistics."""
@@ -184,3 +251,33 @@ class Trial:
     def get_refresh_periods(self) -> data.RefreshPeriods:
         """Return the monitor refresh rate selected and the periods."""
         return self._refresh_periods
+
+    def has_subsamples(self) -> bool:
+        """Return whether the run sent subsamples to plot."""
+        return bool(self._subsample_batches)
+
+    def get_subsample_table(self) -> pa.Table:
+        """Return table of the plotted transitions' subsamples vs time.
+
+        Table schema:
+        - time_ms: float32, each subsample's center
+        - bright: float32, in codes, with the subsample's fraction kept
+        - series: int16
+        - sub_interval: int16
+        """
+        return pa.Table.from_batches(self._subsample_batches).select(
+            ['time_ms', 'bright', 'series', 'sub_interval']
+        )
+
+    def get_subsample_counts(self) -> tuple[int, int]:
+        """Return the transitions plotted and those that sent subsamples."""
+        return len(self._subsample_batches), self._subsample_transitions
+
+    def get_b_goal_exact(self) -> float | None:
+        """Return the B goal exactly as the device compared it, in codes.
+
+        None when the A and B ranges overlap, as for `PreAB.b_goal`.
+        """
+        if self._pre_ab.b_goal is None or self._b_goal_subsample is None:
+            return None
+        return self._b_goal_subsample / self._subsample_scale

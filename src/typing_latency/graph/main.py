@@ -10,6 +10,8 @@ Functions
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
+import logging
+
 import altair as alt
 import pyarrow as pa
 
@@ -22,6 +24,8 @@ from typing_latency.graph import histogram as m_histogram
 
 alt.theme.enable('dark')
 
+logger = logging.getLogger(__name__)
+
 
 def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     """Return chart of the latency trial showing details and summary."""
@@ -31,11 +35,16 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
 
     # Charts
 
+    # With showing subsamples, prep Altair and check and warn of input size
+    has_subsamples = trial.has_subsamples()
+    if has_subsamples:
+        _prepare_subsample_display(trial)
+
     # Pre AB
-    pre_ab_chart = ab_prior.create_brightness_chart(pre_ab, color='green')
     pre_ranges_chart = ab_prior.create_ranges_chart(pre_ab, color='green')
+    b_goal = trial.get_b_goal_exact() if has_subsamples else pre_ab.b_goal
     b_goal_chart = ab_prior.create_goal_line_chart(
-        pre_ab, latency, color='green'
+        b_goal, latency, color='green'
     )
 
     # Detail area
@@ -54,15 +63,17 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     note = context_user.get('note', '') if context_user is not None else ''
     note = f' | {note}' if note else ''
 
+    # Detail layers
+    # Show pretraces first, but not if showing subsamples
+    detail_chart = pre_ranges_chart + b_goal_chart + mad_chart + bright_chart
+    if not has_subsamples:
+        pre_ab_chart = ab_prior.create_brightness_chart(pre_ab, color='green')
+        detail_chart = pre_ab_chart + detail_chart
+
     return alt.vconcat(
         alt.vconcat(  # pyright: ignore[reportUnknownMemberType]
             histogram_chart,
-            pre_ab_chart
-            + pre_ranges_chart
-            + b_goal_chart
-            + mad_chart
-            + bright_chart
-            + host_chart,
+            detail_chart + host_chart,
         )
         .resolve_scale(x='shared')
         .properties(
@@ -74,6 +85,23 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
         ),
         hid_chart,
     )
+
+
+def _prepare_subsample_display(trial: m_trial.Trial) -> None:
+    """Lift Altair's row limit and warn when only some transitions are plotted.
+
+    Each ms carries 20 subsamples, so even two transitions pass Altair's
+    default 5,000 rows.
+    """
+    alt.data_transformers.disable_max_rows()  # pyright: ignore[reportUnknownMemberType]
+    plotted, sent = trial.get_subsample_counts()
+    if plotted < sent:
+        logger.warning(
+            'Only plotting subsamples of first %d of %d transitions; '
+            'set SUBSAMPLE_TRANSITIONS_PLOTTED for more',
+            plotted,
+            sent,
+        )
 
 
 def save_chart(

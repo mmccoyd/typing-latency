@@ -22,4 +22,15 @@ which is the more common type.
 -   True smooths over 3 ms.
 -   False plots the per-ms means as sent, each already an average over
     its millisecond.
+
+Not applied when the run sent subsamples, as nothing smoothed is plotted.
+"""
+
+SUBSAMPLE_TRANSITIONS_PLOTTED = 6
+"""How many AB transitions to plot, from the first, when the run sent
+subsamples.
+
+Plotting more than six clutters the plot.
+Each millisecond carries 20 subsamples.
+The histogram and latency summary still use every transition.
 """

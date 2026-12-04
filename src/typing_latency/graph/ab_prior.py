@@ -4,7 +4,7 @@ Functions
 --------
 *   `create_ranges_chart(PreAB, color)`
 *   `create_brightness_chart(PreAB, color)`
-*   `create_goal_line_chart(PreAB, Latency, color)`
+*   `create_goal_line_chart(b_goal, Latency, color)`
 """
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
@@ -67,13 +67,14 @@ def create_brightness_chart(
 
 
 def create_goal_line_chart(
-    pre_ab: m_data.PreAB, latencies: m_data.Latency, color: str = 'green'
+    b_goal: float | None, latencies: m_data.Latency, color: str = 'green'
 ) -> alt.Chart:
     """Return chart of the B goal line within the latencies's span.
 
+    `b_goal` is `PreAB.b_goal`, or the exact goal with subsamples.
     Returns an empty layer when overlap leaves `b_goal` as None.
     """
-    if pre_ab.b_goal is None:
+    if b_goal is None:
         # No threshold to draw; empty layer keeps the `+` composition typed.
         data = pa.table(
             {
@@ -85,7 +86,7 @@ def create_goal_line_chart(
         data = pa.table(
             {
                 'x': [latencies.min, latencies.max],
-                'y': [pre_ab.b_goal, pre_ab.b_goal],
+                'y': [b_goal, b_goal],
             }
         )
     return (
