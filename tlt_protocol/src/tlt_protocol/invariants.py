@@ -27,8 +27,9 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
 
     Checks arrays for A and B base have the same length,
     that each per-state range contains the min/max of its
-    corresponding base brightness array, and that bright_b_goal sits in the
-    gap between the ranges when they don't overlap.
+    corresponding base brightness array, that bright_b_goal sits in the
+    gap between the ranges when they don't overlap,
+    and that bright_b_goal is the exact goal rounded to whole codes.
     """
     # Error return
     errors: list[str] = []
@@ -83,6 +84,15 @@ def check_start(doc: Mapping[str, Any]) -> list[str]:
             f'bright_b_goal outside A-B gap: bright_b_goal={b_goal}, '
             f'expected {gap[0]} <= bright_b_goal <= {gap[1]}',
         )
+    # 4. bright_b_goal is the exact goal rounded half up to whole codes,
+    #    as the firmware rounds it for the wire
+    goal_sub = doc['bright_b_goal_subsample']
+    scale = doc['subsample_scale']
+    if (goal_sub + scale // 2) // scale != b_goal:
+        errors.append(
+            f'bright_b_goal={b_goal} is not bright_b_goal_subsample='
+            f'{goal_sub} / subsample_scale={scale}, rounded half up',
+        )
     return errors
 
 
@@ -93,7 +103,8 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     each new bright_ms value is one more than the prior,
     latency_ms is present in the bright_ms array,
     press_schedule_us is at or before hid_press_que_us,
-    and cross_from_press_us, when present, falls at latency_ms.
+    cross_from_press_us, when present, falls at latency_ms,
+    and bright_subsample_mean, when present, has a whole set per ms.
     """
     # Error return
     errors: list[str] = []
@@ -147,6 +158,15 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
                 f'{doc["latency_ms"]}; expected '
                 f'{center - 550} <= cross_from_press_us < {center + 500}',
             )
+    # 6. The subsamples are a whole set per ms, so their count is a
+    #    multiple of the ms count; start's subsamples_per_ms names the
+    #    multiple, which a per-message check can't see
+    subs = doc.get('bright_subsample_mean')
+    if subs is not None and time_ms and len(subs) % len(time_ms) != 0:
+        errors.append(
+            f'len(bright_subsample_mean)={len(subs)} is not a whole '
+            f'multiple of len(bright_ms)={len(time_ms)}',
+        )
     return errors
 
 

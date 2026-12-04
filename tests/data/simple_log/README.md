@@ -1,6 +1,12 @@
 # Creating `simple_log.json`
 
-Recapture from the device as a config tweak, run, and move with scrub is easy.
+Simple log is a short sample that demos the fields.
+
+Recapture from the device:
+
+-   Tweak config as below
+-   Run
+-   Move with a PII scrub
 
 Ideally with:
 
@@ -13,8 +19,15 @@ Enough passes for the adopted fit to be used in the last pass,
 so start, final, and observed periods all differ.
 
 ```cpp
-constexpr size_t kPasses = 4;           // was 10, with kSubIntervals left at 3
-constexpr size_t kSamplesExtraTail = 5; // was 40
+// This may cause issues with adopting the fit
+// as it isn't many passes. Normal 10 gives a much longer lever arm
+constexpr size_t kPasses = 6;           // was 10, with kSubIntervals left at 3
+constexpr size_t kSamplingTailAfterHold = 5; // was 20
+
+// Leave subsamples off, they make the file lines unwieldy.
+// We can test them from the local notes folder capture.
+// off allows all transitions to be plotted as an easy check of the capture.
+constexpr bool kRecordSubSamples = false;
 ```
 
 ## Capture
@@ -24,7 +37,7 @@ constexpr size_t kSamplesExtraTail = 5; // was 40
 -   Bracing the sensor is fine and easier.
 -   Use the first run after a boot or Hz change.
 -   Select 100 Hz.
--   Select space or backspace.
+-   Select `backspace1` or `space1`.
 
 ## Copy to tests/data
 
