@@ -56,13 +56,13 @@ pio run -e pimoroni_tiny2040                  # build a specific board
 pio run -e pimoroni_tiny2040 --target upload  # flash (host only)
 pio run -e native_test --target compiledb     # regen compile_commands.json
 
-tio --list
+tio --list | grep by-id
 
 # Capture UART log
-tio -b 921600 --log --log-strip --log-file foo-uart.txt /dev/ttyACM0
+tio -b 921600 --log --log-strip --log-file uart.txt /dev/serial/by-id/usb-Raspberry_Pi_Debug_Probe*
 
 # Capture CDC log
-tio --log --log-file foo-cdc.txt /dev/ttyACM1
+tio --log --log-file cdc.txt /dev/serial/by-id/usb-Pimoroni_Typing_Latency_Tester*
 ```
 
 The full env list — boards and `-debug` variants — is in
