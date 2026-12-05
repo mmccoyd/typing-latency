@@ -38,16 +38,18 @@ constexpr std::size_t kSamplesLarge = 600;
 template <std::size_t N>
 class SampleArray {
  public:
+  /// Construct empty
   SampleArray() = default;
 
-  /// Sample from the reference until `finished` says so, or the array is
-  /// full.
+  /// Construct by sampling from the reference until `finished` says so.
+  ///
+  /// Stops sampling if the array is full.
   SampleArray(Board& board,
               impl::Microseconds reference,  /// reference start microseconds
               const std::function<bool(RawBright brightness)>&
                   finished);  /// tells when to stop sampling
 
-  /// Sample n times, from now
+  /// Construct by sampling n times, from now
   SampleArray(Board& board, uint n);
 
   /// Sample brightness until the goal is met and stayed at or past, as
