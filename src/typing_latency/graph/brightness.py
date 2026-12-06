@@ -5,8 +5,7 @@
 
 import altair as alt
 
-from typing_latency import config
-from typing_latency import trial as m_trial
+from typing_latency import config, data
 
 from .theme import BLUES_SCALE
 
@@ -21,7 +20,7 @@ BRIGHTNESS_Y_AXIS_TITLE = (
 SUBSAMPLE_Y_AXIS_TITLE = 'Trimmed mean per subsample (ADC counts 0-4095)'
 
 
-def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
+def create_brightness_chart(brightness: data.Brightness) -> alt.Chart:
     """Return chart of the trial brightness vs time traces.
 
     The ms means are shown as lines.
@@ -29,18 +28,18 @@ def create_brightness_chart(trial: m_trial.Trial) -> alt.Chart:
     as they jump around more.
     """
     # Title and samples
-    if trial.has_subsamples():
-        df_bright = trial.get_subsample_table()
+    if brightness.has_subsamples:
+        df_bright = brightness.subsample_table()
         y_title = SUBSAMPLE_Y_AXIS_TITLE
     else:
-        df_bright = trial.get_bright_table()
+        df_bright = brightness.table()
         y_title = BRIGHTNESS_Y_AXIS_TITLE
 
     base = alt.Chart(df_bright, view=alt.ViewConfig(strokeWidth=0))  # pyright: ignore[reportUnknownMemberType]
     # Mark: line unless have subsamples
     marked = (
         base.mark_point(filled=True, size=2, opacity=0.8)
-        if trial.has_subsamples()
+        if brightness.has_subsamples
         else base.mark_line(size=0.5)
     )
 

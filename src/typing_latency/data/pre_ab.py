@@ -43,10 +43,10 @@ class PreAB(NamedTuple):
     overlap: bool
 
     @classmethod
-    def from_dict(cls, doc: Mapping[str, Any]) -> Self:
+    def from_doc(cls, doc: Mapping[str, Any]) -> Self:
         """Create PreAB from a start doc's A and B brightness data.
 
-        The dict has lists 'bright_a_base_mean' and 'bright_b_base_mean', the
+        The doc has lists 'bright_a_base_mean' and 'bright_b_base_mean', the
         per-ms brightness means as int16; 'bright_a_base_range' and
         'bright_b_base_range', each state's range as the device measured it;
         and 'bright_b_goal', the brightness threshold the device measured

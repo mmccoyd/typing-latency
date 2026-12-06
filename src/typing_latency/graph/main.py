@@ -15,6 +15,7 @@ import logging
 import altair as alt
 import pyarrow as pa
 
+from typing_latency import data
 from typing_latency import trial as m_trial
 from typing_latency.graph import ab_prior
 from typing_latency.graph import bottom_text as m_text
@@ -29,36 +30,43 @@ logger = logging.getLogger(__name__)
 
 def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     """Return chart of the latency trial showing details and summary."""
-    # Data
-    pre_ab = trial.get_pre_ab()
-    latency = trial.get_latency()
+    # Data, which needs the start message to have arrived
+    start = trial.start
+    brightness = trial.brightness
+    if start is None or brightness is None:
+        msg = 'Trial has no start document to chart.'
+        raise ValueError(msg)
+    pre_ab = start.pre_ab
+    latency = data.Latency.from_list(trial.latencies)
 
     # Charts
 
-    # With showing subsamples, prep Altair and check and warn of input size
-    has_subsamples = trial.has_subsamples()
+    # When showing subsamples, prep Altair and check and warn of input size
+    has_subsamples = brightness.has_subsamples
     if has_subsamples:
-        _prepare_subsample_display(trial)
+        _prepare_subsample_display(brightness)
 
     # Pre AB
     pre_ranges_chart = ab_prior.create_ranges_chart(pre_ab, color='green')
-    b_goal = trial.get_b_goal_exact() if has_subsamples else pre_ab.b_goal
+    b_goal = start.b_goal_exact if has_subsamples else pre_ab.b_goal
     b_goal_chart = ab_prior.create_goal_line_chart(
         b_goal, latency, color='green'
     )
 
     # Detail area
-    bright_chart = m_brightness.create_brightness_chart(trial)
-    mad_chart = _create_mad_chart(trial)
+    bright_chart = m_brightness.create_brightness_chart(brightness)
+    mad_chart = _create_mad_chart(brightness)
 
     # Histogram summary
     histogram_chart = m_histogram.create_histogram_chart(latency)
 
-    host_chart = m_text.create_text_chart(trial)
+    host_chart = m_text.create_text_chart(trial, start, brightness.transitions)
 
-    hid_chart = m_hid.create_hid_chart(trial)
+    hid_chart = m_hid.create_hid_chart(
+        trial.hid_times, data.RefreshPeriods.from_records(start, trial.end)
+    )
 
-    context_user = trial.get_context_user()
+    context_user = trial.pre_start.user_input
     app = context_user.get('app_name', '') if context_user is not None else ''
     note = context_user.get('note', '') if context_user is not None else ''
     note = f' | {note}' if note else ''
@@ -87,19 +95,20 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     )
 
 
-def _prepare_subsample_display(trial: m_trial.Trial) -> None:
+def _prepare_subsample_display(brightness: data.Brightness) -> None:
     """Lift Altair's row limit and warn when only some transitions are plotted.
 
     Each ms carries 20 subsamples, so even two transitions pass Altair's
     default 5,000 rows.
     """
     alt.data_transformers.disable_max_rows()  # pyright: ignore[reportUnknownMemberType]
-    plotted, sent = trial.get_subsample_counts()
-    if plotted < sent:
+    max_to_plot = brightness.subsamples_plotted
+    sent = brightness.subsamples_sent
+    if max_to_plot < sent:
         logger.warning(
             'Only plotting subsamples of first %d of %d transitions; '
             'set SUBSAMPLE_TRANSITIONS_PLOTTED for more',
-            plotted,
+            max_to_plot,
             sent,
         )
 
@@ -116,10 +125,10 @@ def save_chart(
     )
 
 
-def _create_mad_chart(trial: m_trial.Trial) -> alt.LayerChart:
+def _create_mad_chart(brightness: data.Brightness) -> alt.LayerChart:
     """Return chart of the median absolute deviations of the trial samples."""
     color = 'darkorange'
-    df_mad = trial.get_mad()
+    df_mad = brightness.mad_table()
     mad = (
         alt.Chart(df_mad)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_point(filled=True, size=5, opacity=0.5, color=color)

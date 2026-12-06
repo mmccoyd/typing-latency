@@ -3,17 +3,20 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Self
+
+from .end import End
+from .start import Start
 
 
-@dataclass
+@dataclass(frozen=True)
 class RefreshPeriods:
     """The monitor refresh rate selected, and the periods a test used and saw.
 
     Periods are in microseconds on the device clock.
 
+    Gathered from the `start` and `end` records.
     Each is `None` until its message arrives, or if its message lacks it.
     The final and observed periods wait for the `end` message,
     so a live graph has only the selected rate and the start period.
@@ -30,13 +33,19 @@ class RefreshPeriods:
     observed_us: float | None = None
     """Period of this test's final fit, `None` if it found no fit."""
 
-    def add_start(self, doc: Mapping[str, Any]) -> None:
-        """Store the rate and start period from the `start` message."""
-        self.selected_hz = doc.get('monitor_rate_selected_hz')
-        self.start_us = doc.get('monitor_period_start_us')
-
-    def add_end(self, doc: Mapping[str, Any]) -> None:
-        """Store the periods and the final period's source from `end`."""
-        self.final_us = doc.get('monitor_period_final_us')
-        self.final_source = doc.get('monitor_period_final_source')
-        self.observed_us = doc.get('observed_refresh_period_us')
+    @classmethod
+    def from_records(cls, start: Start, end: End | None) -> Self:
+        """Create RefreshPeriods from the start and, once arrived, the end."""
+        # Before the end message, only the start's rate and period
+        if end is None:
+            return cls(
+                selected_hz=start.monitor_rate_selected_hz,
+                start_us=start.monitor_period_start_us,
+            )
+        return cls(
+            selected_hz=start.monitor_rate_selected_hz,
+            start_us=start.monitor_period_start_us,
+            final_us=end.monitor_period_final_us,
+            final_source=end.monitor_period_final_source,
+            observed_us=end.observed_refresh_period_us,
+        )

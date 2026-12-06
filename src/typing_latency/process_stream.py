@@ -16,7 +16,7 @@ import serial
 import serial_asyncio
 
 from tlt_protocol import DATA_FORMAT_VERSION, build_stream_validator
-from typing_latency import context, graph, util
+from typing_latency import context, data, graph, util
 from typing_latency import trial as m_trial
 from typing_latency.cli.status import StatusUI
 
@@ -219,7 +219,7 @@ class StreamProcessor:
         commit_snapshot: tuple[int, int, int, str] | None = None
         if doc_type == 'post_end':
             if self._trial is not None:
-                lat = self._trial.get_latency()
+                lat = data.Latency.from_list(self._trial.latencies)
                 commit_snapshot = (
                     lat.min,
                     lat.median,

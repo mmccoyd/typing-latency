@@ -6,7 +6,7 @@ from typing_latency import config, util
 from typing_latency.data.pre_ab import PreAB
 
 
-def test_from_dict_a_less_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_from_doc_a_less_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
     """Docstring example: A below B; ranges and b_goal come from the device."""
     monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
@@ -16,7 +16,7 @@ def test_from_dict_a_less_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
         'bright_b_base_range': {'min': 29, 'max': 37},
         'bright_b_goal': 25,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     # The bars are the device's ranges, wider than the dots they contain
     assert pre.a_range_original == util.Range(8, 16)
@@ -35,7 +35,7 @@ def test_from_dict_a_less_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
     assert b_table['bright'] == pytest.approx([30, 33, 36, 33, 30])
 
 
-def test_from_dict_rolling_toggle_smooths_the_dots(
+def test_from_doc_rolling_toggle_smooths_the_dots(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Docstring example with the toggle on: the dots roll by three."""
@@ -47,7 +47,7 @@ def test_from_dict_rolling_toggle_smooths_the_dots(
         'bright_b_base_range': {'min': 29, 'max': 37},
         'bright_b_goal': 25,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     a_table = pre.a_bright.to_pydict()
     assert a_table['bright'] == pytest.approx([10, 12, 13, 12, 10])
@@ -58,7 +58,7 @@ def test_from_dict_rolling_toggle_smooths_the_dots(
     assert pre.b_range_original == util.Range(29, 37)
 
 
-def test_from_dict_a_greater_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_from_doc_a_greater_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
     """Flipped: A above B; b_goal still comes from the device."""
     monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
@@ -68,7 +68,7 @@ def test_from_dict_a_greater_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
         'bright_b_base_range': {'min': 8, 'max': 16},
         'bright_b_goal': 20,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     assert pre.a_range_original == util.Range(29, 37)
     assert pre.b_range_original == util.Range(8, 16)
@@ -84,7 +84,7 @@ def test_from_dict_a_greater_than_b(monkeypatch: pytest.MonkeyPatch) -> None:
     assert b_table['bright'] == pytest.approx([9, 12, 15, 12, 9])
 
 
-def test_from_dict_overlap_full(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_from_doc_overlap_full(monkeypatch: pytest.MonkeyPatch) -> None:
     """A and B ranges intersect across many values — overlap, no goal."""
     monkeypatch.setattr(config, 'BRIGHTNESS_ROLLING_MEAN', False)
     doc = {
@@ -94,7 +94,7 @@ def test_from_dict_overlap_full(monkeypatch: pytest.MonkeyPatch) -> None:
         'bright_b_base_range': {'min': 15, 'max': 27},
         'bright_b_goal': 18,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     assert pre.a_range_original == util.Range(9, 21)
     assert pre.b_range_original == util.Range(15, 27)
@@ -113,7 +113,7 @@ def test_from_dict_overlap_full(monkeypatch: pytest.MonkeyPatch) -> None:
     assert b_table['bright'] == pytest.approx([15, 18, 21, 24, 27])
 
 
-def test_from_dict_overlap_shared_endpoint() -> None:
+def test_from_doc_overlap_shared_endpoint() -> None:
     """A.max == B.min — shared integer counts as overlap."""
     doc = {
         'bright_a_base_mean': [9, 12, 15, 12, 9],
@@ -122,7 +122,7 @@ def test_from_dict_overlap_shared_endpoint() -> None:
         'bright_b_base_range': {'min': 15, 'max': 21},
         'bright_b_goal': 15,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     assert pre.a_range_original == util.Range(9, 15)
     assert pre.b_range_original == util.Range(15, 21)
@@ -132,7 +132,7 @@ def test_from_dict_overlap_shared_endpoint() -> None:
     assert pre.b_goal is None
 
 
-def test_from_dict_overlap_is_of_the_ranges_not_the_dots() -> None:
+def test_from_doc_overlap_is_of_the_ranges_not_the_dots() -> None:
     """The device's ranges can overlap where the dots they contain don't."""
     doc = {
         'bright_a_base_mean': [10, 11, 10],
@@ -141,13 +141,13 @@ def test_from_dict_overlap_is_of_the_ranges_not_the_dots() -> None:
         'bright_b_base_range': {'min': 13, 'max': 19},
         'bright_b_goal': 13,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     assert pre.overlap is True
     assert pre.b_goal is None
 
 
-def test_from_dict_touching() -> None:
+def test_from_doc_touching() -> None:
     """A.max + 1 == B.min — adjacent integers, no overlap; goal at B.min."""
     doc = {
         'bright_a_base_mean': [3, 4],
@@ -156,7 +156,7 @@ def test_from_dict_touching() -> None:
         'bright_b_base_range': {'min': 6, 'max': 9},
         'bright_b_goal': 6,
     }
-    pre = PreAB.from_dict(doc)
+    pre = PreAB.from_doc(doc)
 
     assert pre.a_range_original == util.Range(2, 5)
     assert pre.b_range_original == util.Range(6, 9)

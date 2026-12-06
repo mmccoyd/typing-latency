@@ -9,7 +9,7 @@ from typing import Literal
 import altair as alt
 import pyarrow as pa
 
-from typing_latency import context
+from typing_latency import context, data
 from typing_latency import trial as m_trial
 
 _NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
@@ -48,7 +48,9 @@ def _prefixed_user_note(
     return f' | {note}' if note else ''
 
 
-def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
+def create_text_chart(
+    trial: m_trial.Trial, start: data.Start, trial_count: int
+) -> alt.LayerChart:
     """Return chart of text lines describing the context of the test.
 
     The context is organized with dynamic data at the top
@@ -64,8 +66,8 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     -   Last: extra user note
     """
     # Data sources
-    static = trial.get_context_static()
-    dynamic = trial.get_context_dynamic()
+    static = trial.pre_start.host_static
+    dynamic = trial.pre_start.host_dynamic
 
     # Data: line 1
     load = (
@@ -73,12 +75,15 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
         if dynamic is not None
         else '---'
     )
-    cpu_during = trial.get_cpu_percent_during()
+    cpu_during = (
+        trial.post_end.cpu_percent_during
+        if trial.post_end is not None
+        else None
+    )
     cpu_during_str = (
         f'{cpu_during:3.0f}% during' if cpu_during is not None else '---'
     )
-    pattern = trial.get_pattern()
-    trial_count = trial.get_trials_count()
+    pattern = start.pattern
 
     # Data: line 2
     memory_used = (
@@ -93,7 +98,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     )
 
     # Data: line 3
-    tester_board = trial.get_tester_board()
+    tester_board = start.tester_board
 
     # Data: line 4
     uptime = _format_uptime(static['uptime']) if static is not None else '---'
@@ -107,7 +112,7 @@ def create_text_chart(trial: m_trial.Trial) -> alt.LayerChart:
     )
 
     # User notes
-    context_user = trial.get_context_user()
+    context_user = trial.pre_start.user_input
     note_b1 = _prefixed_user_note(context_user, 'note_b1')
     note_b2 = _prefixed_user_note(context_user, 'note_b2')
     note_b3 = _prefixed_user_note(context_user, 'note_b3')

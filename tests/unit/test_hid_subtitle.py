@@ -5,7 +5,7 @@ import pathlib
 
 import pytest
 
-from typing_latency.data import RefreshPeriods
+from typing_latency.data import End, RefreshPeriods, Start
 from typing_latency.graph.hid import create_subtitle
 
 SIMPLE_LOG = (
@@ -133,15 +133,18 @@ def test_real_stream_reads_keys() -> None:
     # Concatenated JSON documents
     text = SIMPLE_LOG.read_text()
     decoder = json.JSONDecoder()
-    periods = RefreshPeriods()
+    start: Start | None = None
+    end: End | None = None
     index = 0
     while (index := _skip_space(text, index)) < len(text):
         doc, index = decoder.raw_decode(text, index)
         if doc.get('type') == 'start':
-            periods.add_start(doc)
+            start = Start.from_doc(doc)
         elif doc.get('type') == 'end':
-            periods.add_end(doc)
+            end = End.from_doc(doc)
 
+    assert start is not None
+    periods = RefreshPeriods.from_records(start, end)
     assert periods.start_us == 10000
     assert create_subtitle(periods).startswith('Within the fit ')
 

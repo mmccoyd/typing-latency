@@ -63,8 +63,9 @@ def test_subsamples_in_codes_at_their_times() -> None:
     trial.add_start(_start())
     trial.add_ab(_ab(0, subsamples=True))
 
-    assert trial.has_subsamples()
-    table = trial.get_subsample_table().to_pydict()
+    assert trial.brightness is not None
+    assert trial.brightness.has_subsamples
+    table = trial.brightness.subsample_table().to_pydict()
     assert len(table['bright']) == 3 * PER_MS
 
     # Ms 0's first subsample is centered 0.475 ms before the press
@@ -80,7 +81,8 @@ def test_exact_goal_in_codes() -> None:
     """The exact goal is the subsample goal over the scale, not rounded."""
     trial = Trial()
     trial.add_start(_start())
-    assert trial.get_b_goal_exact() == pytest.approx(702 / SCALE)
+    assert trial.start is not None
+    assert trial.start.b_goal_exact == pytest.approx(702 / SCALE)
 
 
 def test_only_the_first_transitions_are_plotted(
@@ -93,11 +95,15 @@ def test_only_the_first_transitions_are_plotted(
     for ab_id in range(5):
         trial.add_ab(_ab(ab_id, subsamples=True))
 
-    assert trial.get_subsample_counts() == (2, 5)
-    assert set(trial.get_subsample_table().to_pydict()['series']) == {0, 1}
-    assert set(trial.get_mad().to_pydict()['series']) == {0, 1}
+    brightness = trial.brightness
+    assert brightness is not None
+    assert brightness.subsamples_plotted == 2
+    assert brightness.subsamples_sent == 5
+    assert set(brightness.subsample_table().to_pydict()['series']) == {0, 1}
+    assert set(brightness.mad_table().to_pydict()['series']) == {0, 1}
     # The latencies still count every transition
-    assert trial.get_trials_count() == 5
+    assert brightness.transitions == 5
+    assert len(trial.latencies) == 5
 
 
 def test_without_subsamples_nothing_changes() -> None:
@@ -107,8 +113,9 @@ def test_without_subsamples_nothing_changes() -> None:
     for ab_id in range(3):
         trial.add_ab(_ab(ab_id, subsamples=False))
 
-    assert not trial.has_subsamples()
-    assert set(trial.get_mad().to_pydict()['series']) == {0, 1, 2}
+    assert trial.brightness is not None
+    assert not trial.brightness.has_subsamples
+    assert set(trial.brightness.mad_table().to_pydict()['series']) == {0, 1, 2}
 
 
 def test_a_partial_set_of_subsamples_fails_loud() -> None:
@@ -119,3 +126,19 @@ def test_a_partial_set_of_subsamples_fails_loud() -> None:
     doc['bright_subsample_mean'] = doc['bright_subsample_mean'][:-1]
     with pytest.raises(ValueError, match='subsamples for'):
         trial.add_ab(doc)
+
+
+def test_an_ab_before_start_is_dropped(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An ab with no start before it warns and leaves the trial empty."""
+    trial = Trial()
+    trial.add_ab(_ab(0, subsamples=False))
+
+    assert 'no start document' in caplog.text
+    assert trial.brightness is None
+    # A later start and ab still work, as series 0
+    trial.add_start(_start())
+    trial.add_ab(_ab(1, subsamples=False))
+    assert trial.brightness is not None
+    assert trial.brightness.transitions == 1

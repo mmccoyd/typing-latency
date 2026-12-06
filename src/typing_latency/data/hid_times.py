@@ -3,12 +3,12 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
 
 import pyarrow as pa
 import pyarrow.compute as pc
+
+from .ab import Ab
 
 
 @dataclass
@@ -46,19 +46,14 @@ class HidTimes:
     release_ack_delay_us: list[int] = field(default_factory=list)
     """Release acknowledgment delays from press queues."""
 
-    def append(
-        self,
-        doc: Mapping[str, Any],
-    ) -> None:
-        """Append HID times to the respective lists."""
-        self.sub_interval.append(doc['subinterval'])
-        self.press_us.append(doc['hid_press_que_us'])
-        self.press_delta_mod_refresh_us.append(
-            doc['hid_press_que_from_refresh_us']
-        )
-        self.press_ack_delay_us.append(doc['hid_press_ack_from_press_us'])
-        self.release_delay_us.append(doc['hid_release_que_from_press_us'])
-        self.release_ack_delay_us.append(doc['hid_release_ack_from_press_us'])
+    def append(self, ab: Ab) -> None:
+        """Append a transition's HID times to the respective lists."""
+        self.sub_interval.append(ab.subinterval)
+        self.press_us.append(ab.hid_press_que_us)
+        self.press_delta_mod_refresh_us.append(ab.hid_press_que_from_refresh_us)
+        self.press_ack_delay_us.append(ab.hid_press_ack_from_press_us)
+        self.release_delay_us.append(ab.hid_release_que_from_press_us)
+        self.release_ack_delay_us.append(ab.hid_release_ack_from_press_us)
 
     def as_table(self) -> pa.Table:
         """Return press and ack times from first transitions press in ms."""

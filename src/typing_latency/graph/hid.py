@@ -6,8 +6,7 @@
 import altair as alt
 import pyarrow as pa
 
-from typing_latency.data import RefreshPeriods
-from typing_latency.trial import Trial
+from typing_latency.data import HidTimes, RefreshPeriods
 
 from .theme import BLUES_SCALE
 
@@ -73,7 +72,7 @@ def create_subtitle(periods: RefreshPeriods) -> str:
     return ' '.join(parts)
 
 
-def create_hid_chart(trial: Trial) -> alt.Chart:
+def create_hid_chart(hid_times: HidTimes, periods: RefreshPeriods) -> alt.Chart:
     """Return chart of HID times, spread over refresh interval.
 
     X axis is delay within refresh interval, in milliseconds.
@@ -81,7 +80,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     press, press ack, release, and release ack,
     Points of the same transition series are connected by lines.
     """
-    df_hid_times = trial.get_hid_times()  # combine_chunks here did no good
+    df_hid_times = hid_times.as_table()  # combine_chunks here did no good
 
     # Wide table columns
     series = df_hid_times['series'].combine_chunks()
@@ -121,7 +120,7 @@ def create_hid_chart(trial: Trial) -> alt.Chart:
     y_axis = alt.Y(
         'value_type_str:N',
         sort=axis_sort_order,
-        title=create_subtitle(trial.get_refresh_periods()),
+        title=create_subtitle(periods),
         axis=alt.Axis(
             offset=35,
             domain=False,
