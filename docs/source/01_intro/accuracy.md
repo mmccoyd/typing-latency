@@ -4,17 +4,22 @@ The tester records latencies in milliseconds,
 and we think it's around that accurate
 for the individual AB transition latencies,
 if the sensor position is stable.
-But over long test runs the evenness of the
-refresh interval sampling degrades
-due to clock drift between the tester and the computer's GPU.
-So the individual measurements are accurate, but the distribution
-they paint together can be artificially clumpy,
+The tester tracks the
+[monitor's refresh](monitor_refresh.md)
+so that the keypresses will evenly span the refresh interval,
+but that tracking can fail.
+When that happens,
+the individual latencies are still as accurate,
+but the distribution they present together
+can be artificially clumpy
 and may leave out the bottom or top of the latency range
 of the monitor's refresh interval.
 
-We're creating a reference "computer" system with controllable latency
+A reference "computer" system with controllable latency
+is being built
+as a second firmware
 to validate the accuracy of the AB transition latency measurements,
-but it isn't complete yet.
+but it's incomplete.
 
 ## Interim handwaving
 
@@ -37,7 +42,7 @@ even if that isn't your monitor's real refresh rate.
 
 ## Reference latency system (incomplete)
 
-Our incomplete reference latency system
+The **incomplete** reference latency system
 is a separate microcontroller acting as a USB host with an LED.
 The tester typing `#` turns the reference's LED on,
 typing backspace turns it off.
