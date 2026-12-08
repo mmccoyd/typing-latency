@@ -345,16 +345,20 @@ align: center
 name: fig-basic-quiet
 class: dark-light
 alt: >-
-  The histogram is one cluster, labeled 23, 32, and 40 milliseconds for
-  the minimum, median, and maximum. The brightness traces fall as a single
-  group between about 23 and 40 milliseconds. The bottom panel spreads the
-  presses across a 17 millisecond interval.
+  The histogram is a cluster, with one outlier at 43.
+  The latencies are labeled 22, 31, and 43 milliseconds for
+  the minimum, median, and maximum.
+  The brightness traces start their
+  fall between about 18 and 40 milliseconds.
+  The bottom panel spreads the presses across a 17 millisecond interval.
 ---
 
 A quiet machine with a 60 Hz screen:
-latencies run from 23 to 40 ms,
-a 17 ms range matching the 60 Hz refresh period,
-and the brightness traces fall as one group.
+latencies run from 22 to 43 ms,
+the core of which is a 17 ms range (22–39 ms)
+matching the 60 Hz refresh period.
+The traces fall as one evenly spaced band,
+apart from one late outlier.
 ```
 
 The raw data is stored in [`latest.json`](/_static/demo_simple/test_1.json)
@@ -365,7 +369,7 @@ Copies are stored in `DATE-TIME.[json|png]`.
 
 If your machine is doing things while you type,
 you're likely to get results closer to this.
-Here, some typing appearing on-screen is
+Here, more of the typing appearing on-screen is
 delayed by extra computer processing
 until a later monitor refresh interval.
 In this case, caused by waving the mouse around in the editor window
@@ -384,9 +388,9 @@ name: fig-basic-busy
 class: dark-light
 alt: >-
   The histogram runs from 24 to 51 milliseconds, labeled 24, 33, and 51
-  for the minimum, median, and maximum, with a gap before two bars past
-  45. Most brightness traces fall between about 25 and 40 milliseconds,
-  with a few falling late, near 45 to 50.
+  for the minimum, median, and maximum, with a gap before three bars past
+  44. Most brightness traces fall between about 25 and 40 milliseconds,
+  with a few falling late, near 45 to 51.
 ---
 
 The same setup as {numref}`Fig. %s <fig-basic-quiet>`,
