@@ -305,8 +305,8 @@ of parts `A` and `B`, it prints a diagnostic and cancels the test.
 :language: text
 ```
 
-Here the `A` range is brighter `[15 20]`,
-but separated by only two from the `B` range `[10 13]`.
+Here the `A` range is brighter `[30 40]`,
+but separated by only ten from the `B` range `[10 20]`.
 For possible causes and solutions, see the [issues](#issue-ab-separation) page.
 
 To stop the test early, press reset on the microcontroller or unplug it
