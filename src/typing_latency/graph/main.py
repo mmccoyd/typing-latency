@@ -120,8 +120,9 @@ def save_chart(
     scale_factor: float = 1.0,
 ) -> None:
     """Save chart to current directory as PNG or SVG with scaling."""
+    # Default 72 ppi times the scale seems sufficient, even for the details.
     chart.save(  # pyright: ignore[reportUnknownMemberType]
-        file_base + '.' + file_format, ppi=150, scale_factor=scale_factor
+        file_base + '.' + file_format, scale_factor=scale_factor
     )
 
 
