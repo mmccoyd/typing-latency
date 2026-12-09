@@ -1,8 +1,9 @@
 # Firmware-to-host JSON protocol over USB CDC
 
-This directory defines the concatenated JSON interface
-between the tester and the computer.
-Generally the tester creates the JSON and the graph utility processes it.
+This project defines the concatenated JSON interface
+between the Typing Latency Tester and the computer.
+Generally the tester creates the JSON and its host side
+graph utility processes it.
 Though the graph utility adds some user and host information.
 
 It's structured as a separate Python package, `tlt-protocol`,
@@ -10,6 +11,16 @@ with schemas, invariants, and a single source of truth for `data_format_version`
 
 The host parser validates against this,
 but the firmware emitters are still manually crafted.
+
+## Failures
+
+If a required property has no valid data, it's set to null.
+An array is never null; an entry in it with no data is.
+An optional property `<name>_fail_reason` explains the null
+and can also report failures short of needing the null.
+The protocol allows robust partial reporting under failure,
+but it doesn't require it:
+the producer or consumer can still bail early on failures.
 
 ## Messages
 
@@ -44,23 +55,142 @@ what each message is for.
         firmware's `device_test_start_ms` and `device_message_us`,
         and stamps its own `data_format_version`.
 
--   **`start`** — Test-run metadata. Pattern name, A and B baseline
-    brightness means with the min/max ranges
-    of their subsamples, tester board name,
-    firmware version, `B` goal line the device is using,
-    and monitor refresh-rate assumption.
+-   **`start`** — Test-run metadata and the A and B brightness baseline.
     Emitted once after the baseline sweep, before the first `ab`.
 
--   **`ab`** — One timed A to B brightness transition. HID press,
-    press-ack, press_ack_frame, release, and release-ack timings;
-    per-sample mean brightness, median brightness, MAD,
-    and time-since-press arrays;
-    and the measured `latency_ms` for the transition.
+    -   Required
+        -   Context of the test
+            -   `pattern`
+            -   `tester_board`
+            -   `firmware_version`.
+        -   Monitor refresh assumption
+            -   `monitor_rate_selected_hz`
+            -   `monitor_period_start_us`.
+
+        -   Baseline brightness per sample,
+            with the screen held at A and at B.
+
+            An entry is null if there's no brightness for that sample.
+            The arrays always have at least one entry.
+            With no brightness at all, an array is `[null]`,
+            and `bright_fail_reason` says why.
+
+            -   `bright_a_base_mean`
+            -   `bright_b_base_mean`.
+
+            The two are the same length unless there's a `bright_fail_reason`.
+
+        -   Range of each baseline's subsamples,
+            or null if that baseline has no brightness.
+            -   `bright_a_base_range`
+            -   `bright_b_base_range`.
+        -   `B` goal line from the two ranges,
+            or null if a range is null or the ranges overlap.
+            -   `bright_b_goal`
+            -   `bright_b_goal_subsample`.
+        -   Subsample units, for reading the goal and the `ab` subsamples
+            -   `subsample_scale`
+            -   `subsamples_per_ms`.
+
+    -   Optional
+        -   Failure reasons, present only on failure
+            -   `bright_fail_reason`:
+                `lapped`, `overflowed`, `stalled`
+            -   `goal_fail_reason`:
+                `low_separation`, `sampling_failed`.
+
+            A `sampling_failed` always comes with a `bright_fail_reason`.
+            A `low_separation` can come with a goal that isn't null:
+            the ranges are apart, but too close to time against.
+
+            A goal failure can end the run, with no `ab` or `end` after it.
+
+-   **`ab`** — One timed A to B brightness transition.
     Emitted once per transition during the run.
 
--   **`end`** — Run summary. Structured `latencies_ms` array, histogram
-    `bin_counts`, and the human-readable `min_median_max` and
-    `histogram` strings. Emitted once after the final `ab`.
+    -   Required
+        -   Context of the press
+            -   `pass`
+            -   `subinterval`
+            -   `id`
+            -   `press_schedule_us`.
+        -   HID times of the first keypress
+            -   `hid_press_que_from_refresh_us`
+            -   `hid_press_que_us`
+            -   `hid_press_ack_from_press_us`
+            -   `hid_press_ack_frame`
+            -   `hid_release_que_from_press_us`
+            -   `hid_release_ack_from_press_us`.
+
+        -   Brightness per sample over time in matching arrays.
+
+            The sample time, `bright_ms`, always has a value.
+            The other three values for that sample are null
+            if there are no brightness values for the sample.
+
+            The arrays always have at least one entry.
+            With no brightness at all, `bright_ms` is `[0]`,
+            the other three are `[null]`,
+            and `bright_fail_reason` says why.
+
+            -   `bright_mean`
+            -   `bright_median`
+            -   `bright_mad`
+            -   `bright_ms` since press.
+
+        -   Latency from the brightness
+            or null if no latency was measured.
+            -   `latency_ms`.
+
+    -   Optional
+        -   Brightness subsample mean.
+            Its entries go null a ms at a time, matching the nulls in
+            the per-sample arrays.
+            -   `bright_subsample_mean`
+        -   Crossing from the brightness
+            -   `cross_from_press_us`.
+        -   Failure reasons, present only on failure
+            -   `bright_fail_reason`:
+                `lapped`, `overflowed`, `stalled`
+            -   `latency_fail_reason`:
+                `met_at_start`, `never_crossed`, `sampling_failed`,
+                `no_goal`.
+
+            A `sampling_failed` always comes with a `bright_fail_reason`.
+            The reverse isn't required:
+            brightness can fail after the crossing is confirmed,
+            or briefly before it, and still leave a good latency.
+
+            A `no_goal` follows a `start` whose `bright_b_goal` is null,
+            from a producer that kept sampling without a goal.
+
+-   **`end`** — Run summary.
+    Emitted once after the final `ab`.
+
+    -   Required
+        -   Latency result for each transition,
+            or null for each transition that derived no latency.
+            -   `latencies_ms`
+        -   Latency histogram.
+            All zeros if no latencies were derived.
+            -   `bin_counts`
+        -   Human-readable strings
+            or null if no latencies were derived.
+            -   `min_median_max`
+            -   `histogram`
+        -   Monitor period and source
+            -   `monitor_period_final_us`
+            -   `monitor_period_final_source`.
+    -   Optional
+        -   Failure reasons, present only on failure
+            -   `latency_fail_reason`
+                present when any entry of `latencies_ms` is null:
+                the `ab.latency_fail_reason` they share, or `multiple`.
+        -   Monitor interval fit
+            -   `observed_refresh_period_us`
+            -   `observed_refresh_resid_us`
+            -   `observed_refresh_frames`
+            -   `observed_refresh_used`.
 
 -   **`post_end`** — Per-run marker after each test. Two shapes on the
     wire, both carry the full envelope:
