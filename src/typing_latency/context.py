@@ -67,10 +67,12 @@ class HostDynamic(TypedDict):
 
     time: str
     """Time data was retrieved, e.g. '2026-01-01-142530'."""
-    cpu_freq: dict[str, int]
+    cpu_freq: dict[str, int] | None
     """The current, min, and max CPU frequency in MHz, rounded to whole MHz.
 
-    E.g. {'current': 2600, 'min': 800, 'max': 4500}"""
+    E.g. {'current': 2600, 'min': 800, 'max': 4500}.
+    None if psutil cannot determine, as on some virtual machines and ARM
+    boards."""
     memory_used_percent: float
     """Memory used as a percentage, one decimal, e.g. 65.3."""
     load_one_minute: float
@@ -142,8 +144,13 @@ def host_dynamic_data() -> HostDynamic:
     # -   cpu_freq in whole MHz (sub-MHz is sampling noise),
     # -   load to two decimals (one decimal collapses typical idle loads to 0.0),
     # -   cpu and memory percent to one decimal.
-    freq_raw = psutil.cpu_freq()._asdict()
-    cpu_freq = {k: round(v) for k, v in freq_raw.items()}
+    # psutil returns None where the platform reports no frequency
+    freq_raw = psutil.cpu_freq()
+    cpu_freq = (
+        {k: round(v) for k, v in freq_raw._asdict().items()}
+        if freq_raw is not None
+        else None
+    )
     load_normalized = psutil.getloadavg()[0] / (psutil.cpu_count() or 1)
     return HostDynamic(
         time=now_local_str(),

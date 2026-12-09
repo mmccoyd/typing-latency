@@ -103,8 +103,8 @@
                             "properties": {
                                 "time": { "type": "string" },
                                 "cpu_freq": {
-                                    "type": "object",
-                                    "description": "CPU frequency in MHz. Rounded to whole MHz. Sub-MHz precision is noise, not signal.",
+                                    "type": ["object", "null"],
+                                    "description": "CPU frequency in MHz. Rounded to whole MHz. Sub-MHz precision is noise, not signal. Null if the host cannot determine it.",
                                     "required": ["current", "min", "max"],
                                     "properties": {
                                         "current": { "type": "integer", "minimum": 0 },

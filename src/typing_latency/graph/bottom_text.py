@@ -19,6 +19,16 @@ _NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
 _UPTIME_RE = re.compile(r'^P(\d+)DT(\d+)H(\d+)M$')
 
 
+def _format_cpu_ghz(cpu_freq: dict[str, int] | None) -> str:
+    """Render the max CPU frequency, in MHz, as `@ 4.5 GHz` for display.
+
+    Returns `---` if the frequency is None or its max is 0,
+    the two ways a host reports that it couldn't determine it.
+    """
+    cpu_max_mhz = cpu_freq['max'] if cpu_freq else 0
+    return f'@ {cpu_max_mhz / 1000.0:.1f} GHz' if cpu_max_mhz else '---'
+
+
 def _format_uptime(iso_uptime: str) -> str:
     """Render `P<D>DT<H>H<M>M` as `top`/`uptime` style for display.
 
@@ -107,9 +117,7 @@ def create_text_chart(
         if static is not None
         else '---'
     )
-    cpu_ghz = (
-        f'@ {dynamic["cpu_freq"]["max"] / 1000.0:.1f} GHz' if dynamic else '---'
-    )
+    cpu_ghz = _format_cpu_ghz(dynamic['cpu_freq'] if dynamic else None)
 
     # User notes
     context_user = trial.pre_start.user_input
