@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
+import asyncio
 import datetime as dt
 import io
 import logging
@@ -89,14 +90,12 @@ class StreamProcessor:
         self._from_serial = True
 
         # Get the serial port
-        try:
-            reader, _ = await serial_asyncio.open_serial_connection(
-                url=serial_port, baudrate=115200
-            )
-        except serial.SerialException as e:
-            if self._status is not None:
-                self._status.serial_open_failed(serial_port, e)
+        opened = await self._open_serial(serial_port)
+        if opened is None:
             return
+        # Hold the writer for the stream's life: a garbage-collected
+        # StreamWriter closes the transport, which ends the reader at once.
+        reader, writer = opened
 
         self._host_static_data = context.host_static_data()
 
@@ -112,32 +111,66 @@ class StreamProcessor:
                 self._process_doc(doc)
 
         except serial.SerialException as e:
-            # Mid-stream physical fault: log hint depends on whether a
-            # pre_start opened a log.
-            log_hint = (
-                'Partial log: ./latest.json' if self._log is not None else None
-            )
+            # Mid-stream physical fault
             if self._status is not None:
-                self._status.serial_lost(e, log_hint)
+                self._status.serial_lost(e, self._partial_log_hint())
 
-        except ProtocolValidationError as e:
-            # Unrecoverable wire-format error: stop the stream. If a
-            # pre_start was processed the partial log sits in
-            # latest.json in the current directory; otherwise no log
-            # was ever opened.
-            log_hint = (
-                'Stopping stream. The logged status before the failure is in: ./latest.json'
-                if self._log is not None
-                else 'Stopping stream. No output log had been opened.'
-            )
-            if self._status is not None:
-                self._status.protocol_error(e.doc_type, e.errors, log_hint)
+        except (ijson.JSONError, ProtocolValidationError) as e:
+            # Bytes that don't parse, or a message that fails validation:
+            # neither is recoverable mid-stream, so stop.
+            self._report_stream_stop(e, self._serial_stop_hint())
 
         finally:
+            writer.close()
             if self._status is not None:
                 self._status.session_end()
             util.close_log(self._log)
             self._log = None
+
+    async def _open_serial(
+        self, serial_port: str
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:
+        """Open the port; report a failure and return None."""
+        try:
+            return await serial_asyncio.open_serial_connection(
+                url=serial_port, baudrate=115200
+            )
+        except serial.SerialException as e:
+            if self._status is not None:
+                self._status.serial_open_failed(serial_port, e)
+            return None
+
+    def _report_stream_stop(
+        self, exc: ijson.JSONError | ProtocolValidationError, hint: str
+    ) -> None:
+        """Tell the console user why the stream stopped."""
+        if self._status is None:
+            return
+        if isinstance(exc, ProtocolValidationError):
+            self._status.protocol_error(exc.doc_type, exc.errors, hint)
+        else:
+            self._status.not_json(exc, hint)
+
+    def _partial_log_hint(self) -> str | None:
+        """Point at the partial log, if a pre_start opened one."""
+        return 'Partial log: ./latest.json' if self._log is not None else None
+
+    def _serial_stop_hint(self) -> str:
+        """Say where the partial log is, or why a stream fails at its start."""
+        # A pre_start opened a log: the partial log is in the current directory
+        if self._log is not None:
+            return (
+                'Stopping stream. '
+                'The logged status before the failure is in: ./latest.json'
+            )
+        # No test had started. A port opened while the tester is mid-message
+        # delivers that message's tail, which fails as bad JSON or, where the
+        # tail opens with an array's number, as a value that isn't an object.
+        return (
+            'Stopping stream. No output log had been opened.\n'
+            'If a test was running when this started, the stream began '
+            'mid-message: start again.'
+        )
 
     def process_file(self, path: str) -> None:
         """Create graph from file with one trial's JSON documents."""
@@ -162,13 +195,17 @@ class StreamProcessor:
                 'The input log file "%s" is missing.', path
             )
 
-        except ProtocolValidationError as e:
-            # Unrecoverable wire-format error in the input file. No log
-            # is written in file mode, so nothing to point at on disk.
-            if self._status is not None:
-                self._status.protocol_error(
-                    e.doc_type, e.errors, 'Stopping file processing.'
-                )
+        except OSError as e:
+            # A directory, an unreadable file, and the like
+            logger.error(  # noqa: TRY400
+                'The input log file "%s" can\'t be read: %s', path, e
+            )
+
+        except (ijson.JSONError, ProtocolValidationError) as e:
+            # Not JSON, cut off partway through a document, or a message
+            # that fails validation. No log is written in file mode, so
+            # there's nothing to point at on disk.
+            self._report_stream_stop(e, 'Stopping file processing.')
 
         finally:
             # Stop any lingering waiting spinner started after the
@@ -178,6 +215,15 @@ class StreamProcessor:
 
     def _process_doc(self, doc: Mapping[str, Any]) -> None:
         """Update trial. Log doc if from serial. Save graph."""
+        # Every message is a JSON object. A bare number or array parses as
+        # JSON, such as the tail of a message's array, but isn't a message.
+        if not isinstance(doc, Mapping):
+            doc_type = '<not-an-object>'
+            raise ProtocolValidationError(
+                doc_type,
+                [f'expected a JSON object, got {type(doc).__name__}'],
+            )
+
         # Warn once if the incoming doc's protocol version disagrees
         # with what this host understands.
         self._check_data_format_version(doc)

@@ -183,6 +183,21 @@ class StatusUI:
             )
         )
 
+    def not_json(self, exc: Exception, hint: str | None) -> None:
+        """Report input that doesn't parse as JSON in a red panel."""
+        self._stop_active()
+        # The parser's own message names what it tripped on
+        body = f'{type(exc).__name__}: {exc}'
+        if hint:
+            body += f'\n\n{hint}'
+        self._console.print(
+            Panel.fit(
+                body,
+                title='[bold red]input is not valid JSON[/bold red]',
+                border_style='red',
+            )
+        )
+
     def serial_lost(self, exc: Exception, log_hint: str | None) -> None:
         """Report a mid-stream serial drop in a red panel."""
         self._stop_active()
