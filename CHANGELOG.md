@@ -25,15 +25,17 @@ and the firmware gained its own version number.
 -   Has its own version number, which is sent at boot and test start
     and used for the firmware `.uf2` file names on GitHub.
     Decoupling firmware version bumps from other components.
--   `device_message_us` and `hid_press_que_timestamp_us` are emitted
-    as text from unsigned 64-bit, removing wrap issues.
+-   `device_message_us` and `hid_press_que_timestamp_us` are
+    sent as holding unsigned 64-bit values,
+    removing wrap issues.
+-   The default Hz list drops `59.95`.
 
 #### Protocol 0.1.0a9 (`tlt-protocol`)
 
 -   Required fields `firmware_version` and `b_goal` added.
--   `device_message_us` and `hid_press_que_timestamp_us` expanded
-    to text from unsigned 64-bit, removing wrap issues.
--   `py.typed` markers and license text added.
+-   `device_message_us` and `hid_press_que_timestamp_us` are documented
+    as holding unsigned 64-bit values, removing wrap issues.
+-   License text added.
 -   Version 0.1.0a9 used for the initial release test, not 0.1.0.
     No versions had been released yet,
     so this and the above protocol changes don't bump the protocol version.
@@ -61,7 +63,7 @@ and the firmware gained its own version number.
     -   Demo and example captures redone with new protocol fields and firmware.
     -   Bare data capture with `tio` is described.
 -   Issue templates added.
--   Signing key adding in `.github/allowed_signers`
+-   Signing key added in `.github/allowed_signers`.
 -   README_DEV editing tool tiers are better described; CONTRIBUTING is updated.
 -   arch/timing.md describes the three clocks that interact.
 -   Serial ports discussion in `tlt_firmware` updated for recent class changes.
