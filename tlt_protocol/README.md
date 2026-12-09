@@ -229,7 +229,8 @@ Inside `src/tlt_protocol/`:
     envelope.
 -   `stream.schema.json` — top-level `oneOf` over the six message schemas,
     discriminated by the `type` const. Validates any single doc on the wire.
--   `examples/*.example.json` — one minimal valid example per message type.
+-   `examples/*.example.json` — minimal valid examples of each message type,
+    including failed `ab` transitions.
     Examples validate against their schema and serve as the quickest way
     to read what a message looks like.
 -   `invariants.py` — cross-field rules that schemas can't express

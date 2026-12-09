@@ -38,6 +38,12 @@
             "minimum": 0,
             "maximum": 4095,
             "description": "A brightness in whole sensor codes: the light sensor's 12-bit ADC reading, 0 to 4095, or a statistic of such readings rounded to a whole code. The tester's own scale, with no calibration to a physical unit; only differences and ratios within one run mean anything. Captures from before the 12-bit stream top out at 1023."
+        },
+        "brightness_code_or_null": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "maximum": 4095,
+            "description": "An entry of a per-sample brightness array: a brightness_code, or null where the tester has no brightness for that sample. The message's bright_fail_reason says why."
         }
     }
 }

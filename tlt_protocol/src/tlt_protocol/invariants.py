@@ -101,10 +101,15 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
 
     Checks the bright mean/median/mad/ms arrays are the same length,
     each new bright_ms value is one more than the prior,
-    latency_ms is present in the bright_ms array,
+    latency_ms, when not null, is present in the bright_ms array,
     press_schedule_us is at or before hid_press_que_us,
     cross_from_press_us, when present, falls at latency_ms,
-    and bright_subsample_mean, when present, has a whole set per ms.
+    bright_subsample_mean, when present, has a whole set per ms,
+    the mean/median/mad arrays are null at the same entries,
+    and bright_subsample_mean is null for exactly those ms.
+
+    The schema covers which fail reasons go with which nulls;
+    these checks cover where the nulls sit.
     """
     # Error return
     errors: list[str] = []
@@ -133,10 +138,12 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
             f'starts {time_ms[:5]}, ends {time_ms[-3:]}',
         )
     # 3. latency_ms is the sample time at which B was detected,
-    #    so it must equal one of the recorded sample times
-    if doc['latency_ms'] not in time_ms:
+    #    so it must equal one of the recorded sample times.
+    #    A null latency names no sample, so there's nothing to place.
+    latency_ms = doc['latency_ms']
+    if latency_ms is not None and latency_ms not in time_ms:
         errors.append(
-            f'latency_ms={doc["latency_ms"]} is not in bright_ms; '
+            f'latency_ms={latency_ms} is not in bright_ms; '
             f'must equal one of the recorded sample times',
         )
     # 4. The press is scheduled, then queued, so the schedule can't trail
@@ -149,13 +156,15 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     # 5. The crossing is the event latency_ms bins, so it lies in that
     #    ms's window, centered on it. It may precede the window by up to a
     #    subsample, 50 µs, from the interpolation.
+    #    The schema allows a crossing only beside a latency that isn't
+    #    null, so the latency is a number here.
     cross = doc.get('cross_from_press_us')
     if cross is not None:
-        center = doc['latency_ms'] * 1000
+        center = latency_ms * 1000
         if not center - 550 <= cross < center + 500:
             errors.append(
                 f'cross_from_press_us={cross} is outside latency_ms='
-                f'{doc["latency_ms"]}; expected '
+                f'{latency_ms}; expected '
                 f'{center - 550} <= cross_from_press_us < {center + 500}',
             )
     # 6. The subsamples are a whole set per ms, so their count is a
@@ -167,7 +176,79 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
             f'len(bright_subsample_mean)={len(subs)} is not a whole '
             f'multiple of len(bright_ms)={len(time_ms)}',
         )
+    # 7 and 8. Where the nulls sit
+    errors.extend(_check_ab_nulls(doc))
     return errors
+
+
+def _check_ab_nulls(doc: Mapping[str, Any]) -> list[str]:
+    """Where an ab message's null brightness entries may sit.
+
+    A sample with no brightness is null in
+
+    -   all of bright_mean, bright_median, and bright_mad
+    -   in the whole of its set of bright_subsample_mean.
+
+    Continues check_ab's numbered list.
+    """
+    # Error return
+    errors: list[str] = []
+    # Input arrays
+    mean = doc['bright_mean']
+    median = doc['bright_median']
+    mad = doc['bright_mad']
+    time_ms = doc['bright_ms']
+    # Entries only line up across arrays of one length, which check 1
+    # reports on; nothing here can be placed without it
+    if not (len(mean) == len(median) == len(mad) == len(time_ms)):
+        return errors
+    # 7. A sample with no brightness has none of its three statistics,
+    #    so the arrays are null at the same entries
+    mean_nulls = _null_entries(mean)
+    if not (mean_nulls == _null_entries(median) == _null_entries(mad)):
+        errors.append(
+            f'bright_mean/bright_median/bright_mad are null at different '
+            f'entries: bright_mean at {_brief(mean_nulls)}, '
+            f'bright_median at {_brief(_null_entries(median))}, '
+            f'bright_mad at {_brief(_null_entries(mad))}',
+        )
+    # 8. The subsamples go null a ms at a time, for the ms with no
+    #    brightness: a ms has all of its set or none of it.
+    #    The sets must divide evenly, check 6, to know each one's ms.
+    subs = doc.get('bright_subsample_mean')
+    if subs is None or not time_ms or len(subs) % len(time_ms) != 0:
+        return errors
+    per_ms = len(subs) // len(time_ms)
+    # The ms whose set disagrees with bright_mean: partly null, or null
+    # where the mean isn't, or the reverse
+    mismatched = [
+        ms
+        for ms in range(len(time_ms))
+        if any(
+            (sub is None) != (mean[ms] is None)
+            for sub in subs[ms * per_ms : (ms + 1) * per_ms]
+        )
+    ]
+    if mismatched:
+        errors.append(
+            f'bright_subsample_mean nulls do not match bright_mean nulls '
+            f'at entries {_brief(mismatched)}; a ms has all of its '
+            f'subsamples or none',
+        )
+    return errors
+
+
+def _null_entries(values: list[int | None]) -> list[int]:
+    """Indexes of the null entries of a per-sample array."""
+    return [i for i, value in enumerate(values) if value is None]
+
+
+def _brief(entries: list[int]) -> str:
+    """Entries for an error message, cut to the first few of a long list."""
+    # A run of failed ms can be hundreds long; the first few place it
+    if len(entries) <= 5:
+        return str(entries)
+    return f'{entries[:5]} and {len(entries) - 5} more'
 
 
 # The observed refresh fit is reported as a whole or not at all, so a

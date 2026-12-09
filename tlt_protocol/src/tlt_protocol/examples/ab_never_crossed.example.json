@@ -1,0 +1,21 @@
+{
+    "type": "ab",
+    "data_format_version": "0.2.0-alpha.1",
+    "id": 1,
+    "subinterval": 1,
+    "pass": 0,
+    "press_schedule_us": 274748483,
+    "hid_press_que_from_refresh_us": 5034,
+    "hid_press_que_us": 274748490,
+    "hid_press_ack_from_press_us": 559,
+    "hid_press_ack_frame": 1921,
+    "hid_release_que_from_press_us": 564,
+    "hid_release_ack_from_press_us": 1556,
+    "bright_mean": [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20],
+    "bright_median": [20, 21, 20, 20, 21, 20, 20, 21, 20, 20, 21, 20, 20, 21],
+    "bright_mad": [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
+    "bright_ms": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    "latency_ms": null,
+    "latency_fail_reason": "never_crossed",
+    "device_message_us": 274864441
+}
