@@ -104,7 +104,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
-                    "description": "Per-sample time since press, in milliseconds. Sampled at a 1 ms interval, so values form a sequence with step 1. Co-indexed with bright_mean, bright_median, and bright_mad."
+                    "description": "Per-sample time since press, in milliseconds. Sampled at a 1 ms interval, so values form a sequence with step 1. Each sample covers the 1 ms window centered on its time, [-0.5, 0.5). The half ms before zero is covered by ms zero. Co-indexed with bright_mean, bright_median, and bright_mad."
                 },
                 "bright_subsample_mean": {
                     "type": "array",
@@ -116,7 +116,7 @@
                 "latency_ms": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "End-to-end latency for this transition, in milliseconds. Equal to the bright_ms entry at the sample where the B brightness was first detected."
+                    "description": "End-to-end latency for this transition, in milliseconds: the bright_ms entry of the sample whose window holds the interpolated B goal crossing, so the crossing rounded to the nearest ms."
                 },
                 "cross_from_press_us": {
                     "type": "integer",
