@@ -38,7 +38,7 @@ You can also check it yourself, rather than taking GitHub's word for it:
 git clone https://github.com/mmccoyd/typing-latency.git
 cd typing-latency
 git config gpg.ssh.allowedSignersFile .github/allowed_signers
-git verify-tag v0.1.0-alpha.9
+git verify-tag v0.1.0-alpha.10
 ```
 
 A good result names the key that signed the tag:
@@ -85,11 +85,11 @@ Download that bundle alongside the `.uf2`, then:
 
 ```bash
 cosign verify-blob-attestation \
-    --bundle tlt-pimoroni_tiny2350-0.1.0-alpha.9.uf2.sigstore.json \
+    --bundle tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2.sigstore.json \
     --new-bundle-format \
     --certificate-identity-regexp '^https://github.com/mmccoyd/typing-latency/' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-    tlt-pimoroni_tiny2350-0.1.0-alpha.9.uf2
+    tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2
 ```
 
 The identity options are what pin the check to this project.
@@ -107,7 +107,7 @@ and it reads the record from GitHub rather than from the bundle you
 downloaded.
 
 ```bash
-gh attestation verify tlt-pimoroni_tiny2350-0.1.0-alpha.9.uf2 \
+gh attestation verify tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2 \
     --repo mmccoyd/typing-latency
 ```
 :::
@@ -149,8 +149,8 @@ into the same folder as the `.uf2`, then in that folder:
 :sync: windows
 
 ```powershell
-Get-FileHash .\tlt-pimoroni_tiny2350-0.1.0-alpha.9.uf2 -Algorithm SHA256
-Select-String -Path .\SHA256SUMS -Pattern 'tlt-pimoroni_tiny2350-0.1.0-alpha.9.uf2'
+Get-FileHash .\tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2 -Algorithm SHA256
+Select-String -Path .\SHA256SUMS -Pattern 'tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2'
 ```
 
 The two commands print the same fingerprint twice, once from your file
