@@ -2,6 +2,260 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-alpha.10] — 2026-12-08
+
+Covering: `firmware` 0.1.0-alpha.10, `protocol` 0.2.0a1, `graph` 0.1.0a10,
+`fake` 0.1.0-alpha.1
+
+The tester:
+
+-   Sends no modifier key other than left Shift,
+    as a guard against interpretation as Tab, Enter, or other
+    control actions.
+-   Uses the observed monitor refresh interval for a more uniform
+    sampling distribution, and reports the interval.
+-   Uses continuous 50-microsecond subsamples that are the
+    trimmed mean of 25 12-bit ADC readings,
+    and optionally reports those subsample means.
+-   Per millisecond, reports the mean of the subsamples.
+
+### User-visible changes
+
+#### Firmware 0.1.0-alpha.10
+
+-   The tester sends no modifier key other than left Shift.
+    It logs and drops a custom pattern's key that uses any other modifier,
+    as it does Enter and Tab,
+    so a pattern can't send Control+M, Control+J, or Control+I
+    in their place.
+    The built-in patterns are unchanged and have used only left Shift.
+-   Brightness
+    -   Has a finer resolution from a trimmed mean of 12-bit reads,
+        instead of the median of a few 10-bit reads.
+    -   Each 1 ms sample reports the mean brightness,
+        not just the median and MAD.
+-   Latency
+    -   Is timed from the press queue, as documented,
+        not from a clock read about 10 µs before it,
+        so the tester's own lag and jitter no longer adds to the result.
+    -   Is optionally reported as the `B` goal crossing,
+        interpolated in microseconds.
+    -   Is the millisecond whose `[-0.5, +0.5)` window holds the
+        interpolated `B` goal line crossing, the nearest ms.
+        It used to be the first whole ms at or after the crossing,
+        `(-1, 0]`, which read about 0.5 ms higher on average.
+-   HID acks are stamped in the USB interrupt, closer to the hardware ack.
+    On a Tiny 2350, the earlier stamp from the TinyUSB callback trailed it
+    by 5 to 18 µs on press and 5 to 10 µs on release.
+-   Refresh interval resync and fit allow distribution of presses
+    across the refresh interval.
+    -   The tester syncs to the monitor's refresh start before each test,
+        from untimed `AB` transitions, and resyncs after each pass.
+        This replaces randomizing the initial keypress time.
+    -   The tester fits the monitor's refresh period from the times
+        the brightness crossed the `B` goal,
+        and uses that period for its keypresses,
+        so long tests keep evenly spanning the refresh interval.
+        It adopts a fit with enough crossings and low enough error,
+        within 1,500 ppm of the selected rate.
+        Clean runs have adopted the fit after the second pass.
+    -   A good fit is used in later tests, until power-off or the
+        **Hz** button is used, so the later tests avoid the larger press gap
+        the first test can show when it adopts its fit.
+    -   If the monitor isn't running near the selected Hz,
+        the crossings don't fit
+        and the test stays on the selected rate.
+    -   The per-pass resync and the period fit's use can be
+        turned off together,
+        with `kAdaptToMonitorRefresh` in the firmware's `config.h`.
+        A test then uses the selected Hz and the sync before its first pass
+        throughout.
+        The `end` message reports the period the test observed either way.
+-   Subsample reporting
+    -   `start` sends the `subsamples_per_ms`, `subsample_scale`, and
+        `bright_b_goal_subsample` fields.
+    -   `ab` sends `bright_subsample_mean` based on the build parameter,
+        `kRecordSubSamples`, which defaults to false.
+-   The default **Hz** options replace 75 with 165.
+-   The hardware report includes the firmware version, build date,
+    and build commit.
+-   The status LED colors are enabled on the Tiny, QT Py, and XIAO boards,
+    not just the ProMicro.
+-   The keyboard advertises HID boot protocol support,
+    with the same bytes on the wire.
+-   The sampling tail is trimmed to the 10 ms hold plus only a 20 ms tail,
+    so traces show more detail instead of a long tail.
+
+#### Protocol 0.2.0a1 (`tlt-protocol`)
+
+Protocol reports the brightness mean per time sample
+and may optionally report
+the `B` goal crossing as a finer resolution latency
+and the observed fit of the refresh interval.
+
+-   Brightness values range to 4095, from 1023, in finer steps.
+-   `data_format_version` is `0.2.0-alpha.1`.
+    Streams at an older `data_format_version` no longer validate.
+-   The schema now allows a pre-release suffix.
+-   `tlt-protocol` declares its `jsonschema` and `referencing` dependencies,
+    so a standalone install no longer fails on import.
+
+New required fields
+
+-   `start` requires the subsample settings
+    (`subsamples_per_ms` and `subsample_scale`)
+    and goal (`bright_b_goal_subsample`).
+-   `pre_start` requires `device_test_start_ms`, the tester's uptime
+    at test start, as a lightweight test ID.
+-   `start` requires `monitor_period_start_us`, the period the test starts
+    from: the selected rate's, or a fit carried from an earlier test.
+-   `ab` requires `hid_press_ack_frame`,
+    which allows easier verification of the tester's accuracy
+    with the fake computer.
+-   `ab` requires `bright_mean`, the per-sample mean brightness,
+    in whole sensor units like the median and MAD.
+-   `ab` requires `press_schedule_us`, when the tester scheduled the
+    press; its gap to `hid_press_que_us` is the tester's own lag.
+-   `end` requires `monitor_period_final_us`,
+    the period the test's last presses used,
+    and `monitor_period_final_source`, which names it as `selected`,
+    `earlier_fit`, or this test's `fit`, so a reader needn't compare periods
+    that can coincide.
+
+New optional fields
+
+-   `ab` may include `cross_from_press_us`, the B goal crossing in µs,
+    the finer latency beside `latency_ms`.
+-   `ab` may include the means of each subsample, `bright_subsample_mean`.
+-   `end` may include `observed_refresh_period_us`, `observed_refresh_resid_us`,
+    `observed_refresh_frames`, and `observed_refresh_used`, all or none,
+    describing the test's own fit.
+    Tester board clocks differ, so two boards can read the same monitor
+    about 100 ppm apart.
+
+Renames
+
+-   `start`'s `monitor_assumed_refresh_hz` became `monitor_rate_selected_hz`.
+-   The brightness keys share a `bright_` prefix, and name quantity then statistic:
+
+    | Message | Was | Now |
+    |---|---|---|
+    | `ab` | `bright_samples` | `bright_median` |
+    | `ab` | `mad_samples` | `bright_mad` |
+    | `ab` | `time_ms_samples` | `bright_ms` |
+    | `start` | `a_base_brights`, `b_base_brights` | `bright_a_base_mean`, `bright_b_base_mean` |
+    | `start` | `a_separation`, `b_separation` | `bright_a_base_range`, `bright_b_base_range` |
+    | `start` | `b_goal` | `bright_b_goal` |
+
+-   `ab`'s `sub_interval` became `subinterval`.
+-   Time keys end in their unit: `ab`'s `hid_press_que_timestamp_us`
+    became `hid_press_que_us`, and `end`'s `latencies` became `latencies_ms`.
+
+#### Graph 0.1.0a10 (`typing-latency`)
+
+-   Brightness traces use the per-sample mean.
+-   The refresh period used in the last few presses is
+    named in the USB queue and acknowledge subtitle,
+    marked as selected, fit, or earlier fit.
+    It adds the rate this test observed where that differs,
+    or says it was inconsistent if the test found no fit.
+    Fitted rates show 2 decimals;
+    live graphs name no period until the test ends.
+-   The selected Hz is shown with up to three decimals.
+-   The histogram bin size is configurable.
+-   When the tester sends subsample data,
+    the normal pretest traces, goal line, and brightness traces
+    are replaced by the subsample goal line and first six
+    subsample traces.
+-   The resolution of saved PNG images is halved to 72 ppi, for space.
+-   Minor latency grid lines are fainter.
+-   Capture logs end with a newline,
+    so line-based tools read the last document.
+-   Runtime dependencies are updated to their current versions:
+    altair 6.3, numpy 2.5, pyarrow 26, ijson 3.6,
+    and typer 0.29, which brings in pydantic.
+
+#### Documentation
+
+-   Describes how long-test refresh interval issues are resolved.
+-   A dimmed PWM display example is shown, with full bright as the solution.
+-   The refresh model includes sketches of the models with various mismatches.
+-   The safety page is organized by theme, not a list of bullets.
+-   Graphs were recaptured with the new firmware and graphing features.
+-   The tester buttons are named **Test**, **Pattern**, and **Hz**,
+    instead of **Run Test**, **Change Pattern**, and **Change Hz**.
+-   The board wiring pages were reworked for clarity, with pinout links added.
+-   The board pages describe the UART wiring for debug log monitoring.
+-   The accuracy page describes the incomplete reference-latency system.
+-   The system overview diagram is rebuilt from shared pieces,
+    with the GPU clock colored separately.
+
+### Internal changes
+
+#### Firmware
+
+Change
+
+-   Time ranges are kept as 32-bit spans, `SpanUs` and `SpanMs`,
+    as they're short:
+    a sample's or crossing's time since the press, a latency,
+    a HID ack delay, a refresh offset, or a delay to wait.
+    Clock readings stay 64-bit `Microseconds` and `Milliseconds`.
+    The hand casts at every print site and the 64-bit histogram constants
+    are eliminated, and a `-Wconversion` build of the project's own code is clean.
+-   `Pin` is a `uint8_t`, wide enough for the RP2350's 48 GPIO pins.
+-   The HID ack flag is named `tinyusb_report_ack`.
+-   Board pin definitions and RGB LED code were moved to `tlt_device`.
+-   `benchmark/` boot metrics time how long processing the ADC stream
+    takes, and log it to UART.
+-   A fourth `Dev` button was added. It does nothing by default,
+    but can be set to do a raw ADC capture and log.
+
+#### Graph
+
+-   Each message is parsed once into its own record in `data/`,
+    such as `Start` and `Ab`, so the protocol's key names are read
+    in one place per message.
+    `Trial` holds the records and the per-transition series,
+    `Brightness` and `HidTimes`, as attributes, in place of its accessors,
+    and each graph takes just the parts it draws.
+-   An `ab` message that arrives before its `start` is logged and dropped.
+
+#### Python tooling
+
+-   uv 0.13 is required, and Read the Docs builds on Python 3.14.
+-   Linters and tests are current:
+    ruff 0.17.5, mypy 2.4, pylint 4.1, pytest 9.2, and ty 0.0.104.
+    ty's checks on altair chart chains are suppressed,
+    pending a ty fix for its signature-copying decorator
+    ([ty#2520](https://github.com/astral-sh/ty/issues/2520)).
+-   The docs build is current:
+    Sphinx 9.2, MyST-Parser 5.2, PyData theme 0.24,
+    sphinx-autodoc-typehints 3.17, and sphinx-design 0.8.
+
+#### Repository
+
+-   An `.editorconfig` sets indents and final newlines,
+    and `shfmt` reads its format from it.
+-   The Sphinx Pikchr extension shares chunks between diagrams.
+
+#### AI
+
+-   The fake computer's Rust conventions are in `tlt_fake_computer/RUST.md`.
+
+#### Fake reference latency computer 0.1.0-alpha.1
+
+-   Has a detailed specification and internals as Sphinx documentation.
+-   Boots and exercises parts of the HID to LED path with synthetic data.
+-   Enumerates the HID and CDC USB interfaces from the tester.
+-   Shifted to Rust on a Pi Pico 2 plus a Pi Debug Probe.
+-   Has a wider Clippy floor and a release Clippy job.
+
+### AI use
+
+Work is still AI or human done with human review.
+A co-development workflow, not an AI orchestrated agent tree workflow.
+
 ## [v0.1.0-alpha.9] — 2026-09-13
 
 Covering: `firmware` 0.1.0-alpha.9, `protocol` 0.1.0a9, `graph` 0.1.0a9
