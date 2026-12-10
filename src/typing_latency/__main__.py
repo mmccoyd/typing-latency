@@ -3,4 +3,4 @@
 
 from .cli import app
 
-app(app_name='typing-latency')
+app(prog_name='typing-latency')
