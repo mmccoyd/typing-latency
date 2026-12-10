@@ -22,3 +22,15 @@ GitHub tracks a subset of them for easier community upvoting.
 -   Use the host clock to limit device timestamp drift.
 -   Verify end-to-end accuracy with a fake microcontroller "computer"
     and an LED "screen".
+
+## Known problems
+
+-   The tester can lock up if the host closes the serial port
+    while a message is being sent, for example by quitting `tlt-graph`
+    partway through a test.
+    It stops typing, may leave the test characters in the editor,
+    and stops answering on USB until it's reset.
+    A single quit rarely triggers it; closing the port repeatedly
+    mid-message does.
+    To recover, reset or replug the tester.
+    To avoid it, quit `tlt-graph` between tests.
