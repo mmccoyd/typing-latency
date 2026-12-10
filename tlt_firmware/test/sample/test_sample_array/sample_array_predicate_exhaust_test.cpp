@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-#include "board_fake_scripted.h"
+#include "_shared/board_fake_scripted.h"
 #include "data_types.h"
 #include "sample/sample_array.h"
 

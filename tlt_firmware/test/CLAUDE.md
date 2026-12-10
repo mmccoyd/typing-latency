@@ -75,6 +75,8 @@ up needed by more than one place, promote in stages:
 2.  **Promote to a `_shared/` directory** within the smallest parent
     that contains every consumer (for example, `test/sample/_shared/`
     if two `sample/test_*` suites need it).
+    PlatformIO puts `test/` on the include path, so a suite includes
+    one by its path from there, such as `"_shared/print_text.h"`.
 3.  **Promote to `tlt_native`** (or another production lib) if the
     helper is a fake of a production interface. `BoardFake` itself
     took this path—a fake of `Board` belongs alongside `Board`.

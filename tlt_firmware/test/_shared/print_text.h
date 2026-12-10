@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_TEST_SAMPLE_TEST_SAMPLE_ARRAY_PRINT_TEXT_H_
-#define TLT_FIRMWARE_TEST_SAMPLE_TEST_SAMPLE_ARRAY_PRINT_TEXT_H_
+#ifndef TLT_FIRMWARE_TEST__SHARED_PRINT_TEXT_H_
+#define TLT_FIRMWARE_TEST__SHARED_PRINT_TEXT_H_
 
 #include <cstddef>
 #include <cstdint>
@@ -48,4 +48,4 @@ class PrintText : public TltPrint {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_TEST_SAMPLE_TEST_SAMPLE_ARRAY_PRINT_TEXT_H_
+#endif  // TLT_FIRMWARE_TEST__SHARED_PRINT_TEXT_H_

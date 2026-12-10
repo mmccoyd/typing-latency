@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_TEST_UTIL_TEST_SAMPLE_ARRAY_BOARD_FAKE_SCRIPTED_H_
-#define TLT_FIRMWARE_TEST_UTIL_TEST_SAMPLE_ARRAY_BOARD_FAKE_SCRIPTED_H_
+#ifndef TLT_FIRMWARE_TEST__SHARED_BOARD_FAKE_SCRIPTED_H_
+#define TLT_FIRMWARE_TEST__SHARED_BOARD_FAKE_SCRIPTED_H_
 
 #include <algorithm>
 #include <cstdint>
@@ -71,4 +71,4 @@ class BoardFakeScripted : public BoardFake {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_TEST_UTIL_TEST_SAMPLE_ARRAY_BOARD_FAKE_SCRIPTED_H_
+#endif  // TLT_FIRMWARE_TEST__SHARED_BOARD_FAKE_SCRIPTED_H_

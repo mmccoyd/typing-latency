@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
-#include "board_fake_scripted.h"
+#include "_shared/board_fake_scripted.h"
+#include "_shared/print_text.h"
 #include "data_types.h"
-#include "print_text.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
