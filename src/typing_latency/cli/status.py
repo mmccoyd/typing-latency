@@ -34,6 +34,12 @@ def _shorten(text: str, cap: int, empty_label: str) -> str:
     return text[: cap - 1] + _ELLIPSIS
 
 
+def _ms(value: int | None) -> str:
+    """Return a latency right-aligned to 3 chars, ``---`` for none."""
+    # Dashes as the device's typed report shows a missing latency
+    return '---' if value is None else f'{value:>3}'
+
+
 class StatusUI:
     """Console output for one `tlt-graph` serial or file command session.
 
@@ -121,16 +127,23 @@ class StatusUI:
         self._baseline_done = True
         self._refresh()
 
-    def trial_ab(self, last_ms: int) -> None:
-        """Record one AB measurement; update the Live line."""
+    def trial_ab(self, last_ms: int | None) -> None:
+        """Record one AB measurement, None for no latency; update the line."""
         self._ab_count += 1
         self._last_ms = last_ms
         self._refresh()
 
     def trial_commit(
-        self, min_ms: int, median_ms: int, max_ms: int, stem: str
+        self,
+        min_ms: int | None,
+        median_ms: int | None,
+        max_ms: int | None,
+        stem: str,
     ) -> None:
-        """Lock the current trial line in place with final stats."""
+        """Lock the current trial line in place with final stats.
+
+        The stats are None when no AB measured a latency.
+        """
         # Final form replaces the live form on the same line slot.
         # Latency fields are right-aligned to 3 chars so column 1 doesn't
         # shift when values cross digit boundaries.
@@ -140,7 +153,7 @@ class StatusUI:
         line = Text.from_markup(
             f'[dim]test {self._trial_num:>2}[/]'
             f' · [dim]{self._ab_count:>2} ABs[/]'
-            f' · {min_ms:>3} | {median_ms:>3} | {max_ms:>3} ms'
+            f' · {_ms(min_ms)} | {_ms(median_ms)} | {_ms(max_ms)} ms'
             f' · [dim]{stem}[/]'
         )
         if self._live is not None:
@@ -240,8 +253,9 @@ class StatusUI:
             parts.append(f'[dim]{self._ab_count:>2} ABs[/]')
         elif self._baseline_done:
             parts.append('baseline')
-        if self._last_ms is not None:
-            parts.append(f'last {self._last_ms:>3} ms')
+        # Every AB sets the last latency, so a count means there is one
+        if self._ab_count > 0:
+            parts.append(f'last {_ms(self._last_ms)} ms')
         return Text.from_markup(' · '.join(parts))
 
     def _refresh(self) -> None:

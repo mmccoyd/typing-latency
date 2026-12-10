@@ -21,19 +21,25 @@ class Range(NamedTuple):
     max: int
 
 
-def bright_trace(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
+type BrightArray = NDArray[np.int16] | NDArray[np.float32]
+"""Per-ms brightness: int from `start`, float with NaN for none from `ab`."""
+
+
+def bright_trace(arr: BrightArray) -> pa.Array[pa.FloatScalar]:
     """Return the brightness trace to plot, as float32 for Altair.
 
     The one smoothing choice for every trace: rolled by three when
     `config.BRIGHTNESS_ROLLING_MEAN` is set, else the per-ms means as
     sent, each already an average over its millisecond.
+    A NaN, a sample with no brightness, is null in the trace,
+    so the line breaks there.
     """
     if config.BRIGHTNESS_ROLLING_MEAN:
         return rolling_mean(arr)
-    return pa.array(arr.astype(np.float32), type=pa.float32())
+    return pa.array(arr.astype(np.float32), type=pa.float32(), from_pandas=True)
 
 
-def bright_with_times(arr: NDArray[np.int16]) -> pa.Table:
+def bright_with_times(arr: BrightArray) -> pa.Table:
     """Return Table of the brightness trace, with times of 0 to n-1.
 
     Table schema, using float32 for Altair compatibility:
@@ -48,12 +54,16 @@ def bright_with_times(arr: NDArray[np.int16]) -> pa.Table:
     )
 
 
-def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
-    """Return rolling mean of three. With ends 2/3 of self + 1/3 of neighbor.
+def rolling_mean(arr: BrightArray) -> pa.Array[pa.FloatScalar]:
+    """Return rolling mean of three, a missing neighbor counting as self.
 
-    Array of one returns itself as float. Array of zero raises ValueError.
+    A neighbor is missing past either end or where it's NaN,
+    so a value beside one is 2/3 of self + 1/3 of its other neighbor,
+    and a value with neither is itself.
+    A NaN stays NaN, as null in the result.
+    Array of zero raises ValueError.
 
-    Examples:
+    Examples, with N for NaN:
         [3, 3, 6, 6, 6, 6, 9] -> [3, 4, 5, 6, 6, 7, 8]
         []                    -> raises ValueError
         [5]                   -> [5]
@@ -62,24 +72,24 @@ def rolling_mean(arr: NDArray[np.int16]) -> pa.Array[pa.FloatScalar]:
         [6, 3, 9, 12, 15]     -> [5, 6, 8, 12, 14]
         [1, 2, 3]             -> [4/3, 2, 8/3]
         [1, 2, 3, 4]          -> [4/3, 2, 3, 11/3]
+        [N]                   -> [N]
+        [3, 9, N, 6, 3]       -> [5, 7, N, 5, 4]
+        [N, 6, N, 3, 9]       -> [N, 6, N, 5, 7]
 
     """
     if len(arr) == 0:
         msg = 'Array must have at least one value for rolling mean.'
         raise ValueError(msg)
-    # Length 1: no neighbors to average with; pass through as float.
-    if len(arr) == 1:
-        return pa.array(arr.astype(np.float32), type=pa.float32())
-    # Both endpoints take the 2/3-self + 1/3-neighbor end formula.
-    # At length 2, both elements are ends and there is no interior.
-    res = np.empty(len(arr), dtype=np.float32)
-    res[0] = (2 * arr[0] + arr[1]) / 3
-    res[-1] = (2 * arr[-1] + arr[-2]) / 3
-    # Interior (len >= 3): strict centered 3-window mean. 'valid'
-    # gives len(arr) - 2 outputs — the count of fitting windows.
-    if len(arr) > 2:
-        res[1:-1] = np.convolve(arr, np.ones(3), 'valid') / 3.0
-    return pa.array(res, type=pa.float32())
+    mid = arr.astype(np.float32)
+    # Each value's neighbors, NaN past the ends
+    nan = np.array([np.nan], dtype=np.float32)
+    left = np.concatenate((nan, mid[:-1]))
+    right = np.concatenate((mid[1:], nan))
+    # A missing neighbor counts as self; a NaN self stays NaN in the sum
+    left = np.where(np.isnan(left), mid, left)
+    right = np.where(np.isnan(right), mid, right)
+    res = (left + mid + right) / 3
+    return pa.array(res, type=pa.float32(), from_pandas=True)
 
 
 def new_log_and_close_old(

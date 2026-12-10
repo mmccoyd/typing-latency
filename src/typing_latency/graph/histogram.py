@@ -19,13 +19,15 @@ def create_histogram_chart(latency: data.Latency) -> alt.Chart:
         value labels below the minimum, median, and maximum.
 
     """
+    # Labels only for statistics there are, none with no latencies
+    stats = [latency.min, latency.median, latency.max]
     minimal_x_axis = alt.Axis(
         domain=False,
         grid=False,
         offset=3,
         ticks=False,
         title=None,
-        values=[latency.min, latency.median, latency.max],
+        values=[s for s in stats if s is not None],
     )
     minimal_y_axis = alt.Axis(
         domain=False,

@@ -262,7 +262,9 @@ class StreamProcessor:
 
         # On post_end, snapshot trial outcomes for the status line
         # before the close-out method drops the trial and file stem.
-        commit_snapshot: tuple[int, int, int, str] | None = None
+        commit_snapshot: (
+            tuple[int | None, int | None, int | None, str] | None
+        ) = None
         if doc_type == 'post_end':
             if self._trial is not None:
                 lat = data.Latency.from_list(self._trial.latencies)
@@ -281,7 +283,7 @@ class StreamProcessor:
         self,
         doc_type: str | None,
         doc: Mapping[str, Any],
-        commit_snapshot: tuple[int, int, int, str] | None,
+        commit_snapshot: tuple[int | None, int | None, int | None, str] | None,
     ) -> None:
         """Mirror just-finished dispatch work into the status UI."""
         if self._status is None:
@@ -294,7 +296,8 @@ class StreamProcessor:
             case 'start':
                 self._status.trial_baseline_done()
             case 'ab':
-                self._status.trial_ab(int(doc.get('latency_ms', 0)))
+                # Null when the transition measured no latency
+                self._status.trial_ab(doc['latency_ms'])
             case 'post_end' if commit_snapshot is not None:
                 self._status.trial_commit(*commit_snapshot)
             case _:

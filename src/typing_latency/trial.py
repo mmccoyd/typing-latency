@@ -33,8 +33,8 @@ class Trial:
         # Brightness vs time of each transition, None until the start message
         # as it needs the start's subsample settings
         self.brightness: data.Brightness | None = None
-        # Latency of each transition
-        self.latencies: list[int] = []
+        # Latency of each transition, None where it measured none
+        self.latencies: list[int | None] = []
         # Queuing times of each transition
         self.hid_times: data.HidTimes = data.HidTimes()
         # Refresh periods the test ended with, None until the end message

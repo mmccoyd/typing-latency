@@ -32,6 +32,8 @@ class Brightness:
         # Subsample batch count and data (data only if transitions >= 1
         self._subsample_transitions: int = 0
         self._subsample_batches: list[pa.RecordBatch] = []
+        # Span of every sample time, None until the first transition
+        self._time_range: util.Range | None = None
 
     def append(self, ab: Ab) -> None:
         """Store a transition's series, time, brightness, and mad.
@@ -44,8 +46,9 @@ class Brightness:
         time_ms = pa.array(ab.bright_ms)
 
         # Brightness as float32, smoothed or not with every other trace
+        # A sample with no brightness is null in both
         bright = util.bright_trace(ab.bright_mean)
-        mad = pa.array(ab.bright_mad, pa.int16())
+        mad = pa.array(ab.bright_mad, pa.int16(), from_pandas=True)
 
         series = pa.array([len(self._batches)] * len(time_ms), type=pa.int16())
         sub_interval = pa.array(
@@ -58,6 +61,12 @@ class Brightness:
             ['series', 'sub_interval', 'time_ms', 'bright', 'mad'],
         )
         self._batches.append(batch)
+        # Widen the time span; bright_ms always has an entry
+        lo, hi = int(ab.bright_ms.min()), int(ab.bright_ms.max())
+        if self._time_range is not None:
+            lo = min(lo, self._time_range.min)
+            hi = max(hi, self._time_range.max)
+        self._time_range = util.Range(lo, hi)
         # Update subsamples, if sent, up to number to plot
         if ab.bright_subsample_mean is not None:
             self._subsample_transitions += 1
@@ -115,6 +124,11 @@ class Brightness:
     def transitions(self) -> int:
         """Number of transitions recorded."""
         return len(self._batches)
+
+    @property
+    def time_range(self) -> util.Range | None:
+        """Earliest and latest sample time in ms, None with no transitions."""
+        return self._time_range
 
     @property
     def has_subsamples(self) -> bool:

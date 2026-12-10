@@ -52,9 +52,26 @@ class CustomEncoder(json.JSONEncoder):
         return super().encode(o)
 
 
-def _encode_int_list_in_columns(lst: list[int], width: int) -> str:
-    """Encode list of ints as JSON with fixed width for each int."""
-    return '[' + ','.join(f'{x:>{width}}' for x in lst) + ']'
+def _is_int_list(value: object) -> bool:
+    """Return whether value is a list of ints, some maybe None, with an int."""
+    if not isinstance(value, list) or not value:
+        return False
+    # bool is an int subclass, but no column-aligned list holds one
+    entries = cast('list[object]', value)
+    ints = [
+        x for x in entries if isinstance(x, int) and not isinstance(x, bool)
+    ]
+    return bool(ints) and len(ints) + entries.count(None) == len(entries)
+
+
+def _encode_int_list_in_columns(lst: list[int | None], width: int) -> str:
+    """Encode list of ints as JSON with fixed width for each, None as null."""
+    # A null is 4 chars, so it fits a width of 4 as the firmware's does
+    return (
+        '['
+        + ','.join(f'{"null" if x is None else x:>{width}}' for x in lst)
+        + ']'
+    )
 
 
 def _encode_as_lines(data: Mapping[str, Any]) -> str:
@@ -62,12 +79,11 @@ def _encode_as_lines(data: Mapping[str, Any]) -> str:
     max_key_len = max(len(key) for key in data)
     lines: list[str] = []
     for key, value in data.items():
-        if isinstance(value, list) and value and isinstance(value[0], int):
+        # Ints with nulls among them too, as a failed transition's entry is
+        if _is_int_list(value):
             padded_key = f'"{key}"'.ljust(max_key_len + 2)
             lines.append(
-                # Typing: First-element isinstance is enough;
-                # Our lists are homogeneous
-                f'{padded_key}: {_encode_int_list_in_columns(value, 4)}'  # pyright: ignore[reportUnknownArgumentType]
+                f'{padded_key}: {_encode_int_list_in_columns(value, 4)}'
             )
         else:
             lines.append(f'"{key}": {json.dumps(value)}')

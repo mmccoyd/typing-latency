@@ -1,5 +1,6 @@
 """Unit tests for `typing_latency.util.util`."""
 
+import math
 import pathlib
 
 import numpy as np
@@ -88,6 +89,29 @@ def test_rolling_mean_matches_docstring(
     """Each row matches a worked example from the docstring."""
     result = rolling_mean(np.array(arr, dtype=np.int16))
     assert result.to_pylist() == pytest.approx(expected)
+
+
+# The NaN rows of the same Examples block; a NaN comes back as null
+N = math.nan
+
+
+@pytest.mark.parametrize(
+    ('arr', 'expected'),
+    [
+        ([N], [None]),
+        ([3, 9, N, 6, 3], [5, 7, None, 5, 4]),
+        ([N, 6, N, 3, 9], [None, 6, None, 5, 7]),
+    ],
+)
+def test_rolling_mean_gap_as_end(
+    arr: list[float], expected: list[float | None]
+) -> None:
+    """A NaN is null, and its neighbors take the end formula."""
+    result = rolling_mean(np.array(arr, dtype=np.float32)).to_pylist()
+    assert [r is None for r in result] == [e is None for e in expected]
+    assert [r for r in result if r is not None] == pytest.approx(
+        [e for e in expected if e is not None]
+    )
 
 
 def test_rolling_mean_empty_raises() -> None:

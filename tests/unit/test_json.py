@@ -47,3 +47,27 @@ def test_log_reads_back_as_docs(tmp_path: pathlib.Path) -> None:
         docs = list(ijson.items(file, '', multiple_values=True))
 
     assert docs == [PRE_START, AB]
+
+
+# An end with failed transitions, its first entry null in one list
+END_NULLS = {
+    'type': 'end',
+    'latencies_ms': [20, None, 2, None],
+    'bin_counts': [0, 2, 0],
+    'lead_null': [None, 5],
+    'min_median_max': None,
+}
+
+
+def test_null_entries_column_aligned(tmp_path: pathlib.Path) -> None:
+    """A null entry is written as `null` in the int columns, not dropped."""
+    path = tmp_path / 'latest.json'
+    with path.open('w', encoding='utf-8') as log:
+        write_doc_to_log(log, END_NULLS)
+    text = path.read_text(encoding='utf-8')
+
+    assert '[  20,null,   2,null]' in text
+    assert '[null,   5]' in text
+    with path.open('rb') as file:
+        docs = list(ijson.items(file, '', multiple_values=True))
+    assert docs == [END_NULLS]

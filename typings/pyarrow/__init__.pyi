@@ -72,6 +72,8 @@ class Table:
 def array(
     obj: object,
     type: DataType | None = None,
+    *,
+    from_pandas: bool = False,
 ) -> Array[Any]: ...
 
 def table(

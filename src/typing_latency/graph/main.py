@@ -15,7 +15,7 @@ import logging
 import altair as alt
 import pyarrow as pa
 
-from typing_latency import data
+from typing_latency import data, util
 from typing_latency import trial as m_trial
 from typing_latency.graph import ab_prior
 from typing_latency.graph import bottom_text as m_text
@@ -49,8 +49,14 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     # Pre AB
     pre_ranges_chart = ab_prior.create_ranges_chart(pre_ab, color='green')
     b_goal = start.b_goal_exact if has_subsamples else pre_ab.b_goal
+    # Goal across the latencies, or across the samples with no latency,
+    # where it shows what nothing crossed
+    if latency.min is not None and latency.max is not None:
+        goal_span: util.Range | None = util.Range(latency.min, latency.max)
+    else:
+        goal_span = brightness.time_range
     b_goal_chart = ab_prior.create_goal_line_chart(
-        b_goal, latency, color='green'
+        b_goal, goal_span, color='green'
     )
 
     # Detail area

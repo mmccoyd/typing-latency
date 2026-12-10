@@ -4,7 +4,7 @@ Functions
 --------
 *   `create_ranges_chart(PreAB, color)`
 *   `create_brightness_chart(PreAB, color)`
-*   `create_goal_line_chart(b_goal, Latency, color)`
+*   `create_goal_line_chart(b_goal, span, color)`
 """
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
@@ -14,6 +14,7 @@ import altair as alt
 import pyarrow as pa
 
 from typing_latency import data as m_data
+from typing_latency import util
 
 
 def create_ranges_chart(
@@ -67,14 +68,15 @@ def create_brightness_chart(
 
 
 def create_goal_line_chart(
-    b_goal: float | None, latencies: m_data.Latency, color: str = 'green'
+    b_goal: float | None, span: util.Range | None, color: str = 'green'
 ) -> alt.Chart:
-    """Return chart of the B goal line within the latencies's span.
+    """Return chart of the B goal line across `span`, in ms.
 
     `b_goal` is `PreAB.b_goal`, or the exact goal with subsamples.
-    Returns an empty layer when overlap leaves `b_goal` as None.
+    Returns an empty layer when overlap leaves `b_goal` as None,
+    or when there's no span.
     """
-    if b_goal is None:
+    if b_goal is None or span is None:
         # No threshold to draw; empty layer keeps the `+` composition typed.
         data = pa.table(
             {
@@ -85,7 +87,7 @@ def create_goal_line_chart(
     else:
         data = pa.table(
             {
-                'x': [latencies.min, latencies.max],
+                'x': [span.min, span.max],
                 'y': [b_goal, b_goal],
             }
         )
