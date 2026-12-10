@@ -23,6 +23,10 @@
 ///
 
 namespace {
+
+/// HID polling. 1 kHz default = 1. Slower = 8 for hardware testing.
+constexpr uint8_t kHidPollingIntervalMs{1};
+
 /// HID object
 Adafruit_USBD_HID usb_hid;
 
@@ -163,8 +167,8 @@ bool BoardArduino::Setup() {
   // TinyUSB starts and stays in the report protocol unless the host asks it
   // to switch to the boot protocol, with SET_PROTOCOL.
   usb_hid.setBootProtocol(HID_ITF_PROTOCOL_KEYBOARD);
-  // 1 KHz polling interval
-  usb_hid.setPollInterval(1);
+  // Set polling interval
+  usb_hid.setPollInterval(kHidPollingIntervalMs);
   // Set tester's report protocol description to match the above boot protocol.
   usb_hid.setReportDescriptor(kHidReportDescriptor,
                               sizeof(kHidReportDescriptor));
