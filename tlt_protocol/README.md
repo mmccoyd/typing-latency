@@ -153,8 +153,8 @@ what each message is for.
             -   `bright_fail_reason`:
                 `lapped`, `overflowed`, `stalled`
             -   `latency_fail_reason`:
-                `met_at_start`, `never_crossed`, `sampling_failed`,
-                `no_goal`.
+                `no_goal`, `met_at_start`, `sampling_failed`,
+                `never_crossed`.
 
             A `sampling_failed` always comes with a `bright_fail_reason`.
             The reverse isn't required:

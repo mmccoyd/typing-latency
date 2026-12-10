@@ -129,8 +129,8 @@
                     "description": "Why brightness is missing, present only on a failure. The sensor stream is the tester's running record of reads that each sample is reduced from. lapped: the stream no longer held a sample's reads by the time they were asked for, as when typing the keys outlasts its history. overflowed: the stream lost reads, so the times of those after couldn't be trusted. stalled: the stream stopped delivering reads. A producer either ends the arrays at the failure or leaves null entries for the samples it couldn't deliver, so this can be present with no null entry. It doesn't by itself make latency_ms null: brightness can fail after the crossing is confirmed and leave a good latency."
                 },
                 "latency_fail_reason": {
-                    "enum": ["met_at_start", "never_crossed", "sampling_failed", "no_goal"],
-                    "description": "Why latency_ms is null, present exactly when it is. met_at_start: the brightness was already at or past the B goal when sampling began, or crossed it before the press, so the change wasn't this press's. never_crossed: sampling ran its full length and the brightness never reached the B goal and stayed there. sampling_failed: brightness sampling failed before a crossing was confirmed; bright_fail_reason says how. no_goal: start's bright_b_goal was null, and the producer sampled without a goal."
+                    "enum": ["no_goal", "met_at_start", "sampling_failed", "never_crossed"],
+                    "description": "Why latency_ms is null, present exactly when it is. The values are in the order they can arise. no_goal: start's bright_b_goal was null, and the producer sampled without a goal. met_at_start: the brightness was already at or past the B goal when sampling began, or crossed it before the press, so the change wasn't this press's. sampling_failed: brightness sampling failed before a crossing was confirmed and before sampling ran its full length; bright_fail_reason says how. never_crossed: sampling ran its full length and the brightness never reached the B goal and stayed there."
                 }
             }
         },
