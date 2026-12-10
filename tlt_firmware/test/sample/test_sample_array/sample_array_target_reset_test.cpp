@@ -52,7 +52,6 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 7u);
   EXPECT_EQ(arr.latency_, Milliseconds(7));
-  EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(6'503));
 
   // 7 pre-latch + the hold, latch ms included, + the tail

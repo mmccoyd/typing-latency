@@ -197,18 +197,16 @@ class SampleArray {
   /// Why a fill placed no latency; set by every fill that places none.
   std::optional<LatencyFail> latency_fail_;
 
-  /// The `B` goal line was crossed and its interpolated time recorded.
-  ///
-  /// True exactly when a fill placed a latency.
-  bool has_cross_{false};
   /// Time the `B` goal line was crossed, interpolated between the
   /// straddling pair of subsamples, from the same reference as
   /// Sample::Time(); it needn't fall on a sample or a subsample.
   ///
+  /// Empty exactly when a fill placed no latency.
+  ///
   /// Microsecond resolution as some of that resolution can be captured.
   ///
   /// Use: Syncing to the monitor refresh interval.
-  impl::SpanUs cross_us_{0};
+  std::optional<impl::SpanUs> cross_us_;
 
  private:
   /// The largest subsample: the 12-bit ADC's top code, in subsample units

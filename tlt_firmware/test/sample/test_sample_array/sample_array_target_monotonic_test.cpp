@@ -59,7 +59,6 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
 
   // The crossing is placed between the subsamples straddling the step,
   // centered 25 µs either side of it, so it lands on the step
-  EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
 
   // Spot-check that the recorded medians track the scripted timeline
@@ -160,7 +159,6 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   // The fall is placed the same way as a rise, linearly between the
   // straddling subsamples' levels: the goal is 150 of the 220 down from
   // 400 to 180, so 34 µs past the subsample centered 25 µs before the step
-  EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge

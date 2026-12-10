@@ -131,7 +131,6 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
-  EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'200));
   EXPECT_EQ(arr.samples_[5].Median(), RawBright(50));
 }
@@ -156,7 +155,6 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(60)),
            Direction::kIncrease);
 
-  EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'480));
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);

@@ -62,7 +62,7 @@ TEST(BelowTargetForever, HasNoLatency) {
   EXPECT_FALSE(arr.latency_.has_value());
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.bright_fail_.has_value());
-  EXPECT_FALSE(arr.has_cross_);
+  EXPECT_FALSE(arr.cross_us_.has_value());
 
   // On the wire: a null latency beside its reason, and no brightness reason
   PrintText out;
@@ -94,7 +94,7 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   EXPECT_FALSE(arr.latency_idx_.has_value());
   EXPECT_FALSE(arr.latency_.has_value());
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
-  EXPECT_FALSE(arr.has_cross_);
+  EXPECT_FALSE(arr.cross_us_.has_value());
 
   // The run starts at ms 0's first subsample, so the hold completes in
   // ms hold - 1 and the tail follows it
@@ -121,7 +121,7 @@ TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
 
   EXPECT_FALSE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
-  EXPECT_FALSE(arr.has_cross_);
+  EXPECT_FALSE(arr.cross_us_.has_value());
 }
 
 /// Test: A ms the stream can't deliver ends the array there; with no
@@ -143,7 +143,7 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   EXPECT_FALSE(arr.latency_.has_value());
   EXPECT_EQ(arr.bright_fail_, ReadsError::kLapped);
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kSamplingFailed);
-  EXPECT_FALSE(arr.has_cross_);
+  EXPECT_FALSE(arr.cross_us_.has_value());
 
   // On the wire: one null entry per statistic, ms 0, and both reasons
   PrintText out;

@@ -64,8 +64,8 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
     sync_samples.Fill(board_, hid_times.press_us, b_goal, baseline_.direction_);
 
     // Seed the refresh start with the first crossing and add each to the set
-    if (sync_samples.has_cross_) {
-      const auto cross_at = hid_times.press_us + sync_samples.cross_us_;
+    if (sync_samples.cross_us_) {
+      const auto cross_at = hid_times.press_us + *sync_samples.cross_us_;
       if (!refresh_seeded) {
         refresh_model_.SeedStart(cross_at);
         refresh_seeded = true;
@@ -121,10 +121,10 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
   // for this pass's resync of the refresh start.
   // The press queue is the reference the crossing is timed from, so
   // the two compose without a second clock reading.
-  // A transition whose window opened already past the goal has no
-  // crossing to place, and simply doesn't contribute.
-  if (samples.has_cross_) {
-    refresh_model_.NoteCrossing(hid_times.press_us + samples.cross_us_);
+  // A transition with no crossing after the press, as when its window
+  // opened already past the goal, simply doesn't contribute.
+  if (samples.cross_us_) {
+    refresh_model_.NoteCrossing(hid_times.press_us + *samples.cross_us_);
   }
 
   // Reset with a BA transition

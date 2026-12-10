@@ -47,7 +47,7 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
   EXPECT_FALSE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
-  EXPECT_FALSE(arr.has_cross_);
+  EXPECT_FALSE(arr.cross_us_.has_value());
 
   // Each sample's reference-relative Time() advances 1 ms, well above the
   // 32-bit range — correct only if the window arithmetic is 64-bit wide

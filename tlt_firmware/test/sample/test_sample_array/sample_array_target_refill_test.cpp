@@ -45,7 +45,7 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
   auto arr = SampleArrayLarge();
   arr.Fill(board, kFirstReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
-  ASSERT_TRUE(arr.has_cross_);
+  ASSERT_TRUE(arr.cross_us_.has_value());
   ASSERT_GT(arr.latency_idx_, 0u);
   ASSERT_EQ(arr.ToMinMax().min, SubSampleFromCodes(RawBright(20)));
 
@@ -57,8 +57,7 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
            Direction::kIncrease);
 
   // The crossing and latency are this fill's, not left over
-  EXPECT_FALSE(arr.has_cross_);
-  EXPECT_EQ(arr.cross_us_, SpanUs{0});
+  EXPECT_FALSE(arr.cross_us_.has_value());
   EXPECT_FALSE(arr.latency_idx_.has_value());
   EXPECT_FALSE(arr.latency_.has_value());
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);

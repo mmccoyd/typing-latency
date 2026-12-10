@@ -170,7 +170,6 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
       if (cross_span) {
         // A crossing at or after the press, get its time
         cross_us_ = *cross_span;
-        has_cross_ = true;
 
         // Get the latency index of the crossing
         const auto idx = WindowIdxOf(*cross);
@@ -220,8 +219,7 @@ void SampleArray<N, kSubs>::Reset() {
   latency_idx_.reset();
   latency_.reset();
   latency_fail_.reset();
-  has_cross_ = false;
-  cross_us_ = impl::SpanUs{0};
+  cross_us_.reset();
 }
 
 namespace {
@@ -392,9 +390,9 @@ void SampleArray<N, kSubs>::PrintDebug(TltPrint& out) const {
   }
   out.print("}, ");
   // Cross
-  if (has_cross_) {
+  if (cross_us_) {
     out.print("cross: us ");
-    out.print(cross_us_.count());
+    out.print(cross_us_->count());
     out.print(", ");
   }
   out.println();
