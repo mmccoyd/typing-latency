@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/start.schema.json",
     "title": "start — test run metadata, emitted once per run.",
-    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the per-millisecond A and B baseline brightness means, the min/max range of the subsamples each state's sweep saw, the B goal brightness the device measured latency against, the tester board name, the firmware version, the user-selected monitor refresh rate, and the refresh period the run starts scheduling against. The tester_board and firmware_version pair repeats what board_boot already sent, so a run carries its own provenance: a host that attaches after bring-up never sees board_boot. Cross-field invariants enforced by a separate Python check (not by this schema): (1) bright_a_base_mean and bright_b_base_mean are equal length (both come from the same baseline sweep size); (2) bright_a_base_range and bright_b_base_range each contain the min and max of the corresponding bright_<state>_base_mean array, since the range spans the subsamples whose per-millisecond means the array holds; (3) when the A and B ranges don't overlap, bright_b_goal lies between them, on the B side of the gap; (4) bright_b_goal is bright_b_goal_subsample divided by subsample_scale, rounded half up.",
+    "description": "Emitted once after the baseline brightness sweep, before the first ab transition. Carries the pattern name, the per-millisecond A and B baseline brightness means, the min/max range of the subsamples each state's sweep saw, the B goal brightness the device measured latency against, the tester board name, the firmware version, the user-selected monitor refresh rate, and the refresh period the run starts scheduling against. A value with no valid data is null, and a fail reason says why: bright_fail_reason for the baseline arrays and ranges, goal_fail_reason for the goal. This schema enforces which of those appear together: the two goal units null together, a goal_fail_reason with a null goal, a null goal with a null range, and a bright_fail_reason with any null baseline entry or range and with a goal_fail_reason of sampling_failed. The tester_board and firmware_version pair repeats what board_boot already sent, so a run carries its own provenance: a host that attaches after bring-up never sees board_boot. Cross-field invariants enforced by a separate Python check (not by this schema): (1) bright_a_base_mean and bright_b_base_mean are equal length (both come from the same baseline sweep size), unless there's a bright_fail_reason; (2) bright_a_base_range and bright_b_base_range each contain the min and max of the entries of the corresponding bright_<state>_base_mean array that aren't null, since the range spans the subsamples whose per-millisecond means the array holds, and a range is null exactly when every entry of its array is; (3) when the A and B ranges don't overlap, bright_b_goal lies between them, on the B side of the gap, even if some baseline reads failed, and when they overlap, it's null; (4) bright_b_goal, if not null, is bright_b_goal_subsample divided by subsample_scale, rounded half up.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -35,45 +35,48 @@
                 "bright_a_base_mean": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
-                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's bright_mean, so the host plots them alike."
+                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code_or_null" },
+                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's bright_mean, so the host plots them alike. An entry is null where the sample has no brightness; with none at all, this is [null]."
                 },
                 "bright_a_base_range": {
-                    "type": "object",
+                    "type": ["object", "null"],
                     "required": ["min", "max"],
                     "properties": {
                         "min": { "$ref": "../common.schema.json#/$defs/brightness_code" },
                         "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
-                    "description": "Min and max of the subsamples seen while in the A state, in whole sensor codes: the trimmed means of 25 reads, 20 per millisecond, that the device's crossing wait compares against, so a brief trough the millisecond means average out still widens the range. Contains the min and max of bright_a_base_mean, which the cross-field invariant check confirms. min ≤ max."
+                    "description": "Min and max of the subsamples seen while in the A state, in whole sensor codes: the trimmed means of 25 reads, 20 per millisecond, that the device's crossing wait compares against, so a brief trough the millisecond means average out still widens the range. Contains the min and max of bright_a_base_mean, which the cross-field invariant check confirms. min ≤ max. Null when bright_a_base_mean has no brightness, every entry null."
                 },
 
                 "bright_b_base_mean": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code" },
-                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as bright_a_base_mean. Same length as bright_a_base_mean."
+                    "items": { "$ref": "../common.schema.json#/$defs/brightness_code_or_null" },
+                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as bright_a_base_mean, including its nulls. Same length as bright_a_base_mean, unless there's a bright_fail_reason."
                 },
                 "bright_b_base_range": {
-                    "type": "object",
+                    "type": ["object", "null"],
                     "required": ["min", "max"],
                     "properties": {
                         "min": { "$ref": "../common.schema.json#/$defs/brightness_code" },
                         "max": { "$ref": "../common.schema.json#/$defs/brightness_code" }
                     },
                     "additionalProperties": false,
-                    "description": "Min and max of the subsamples seen while in the B state, in whole sensor codes, as bright_a_base_range. The device pads its goal off this range, so under PWM dimming its min catches troughs the millisecond means hide. Contains the min and max of bright_b_base_mean, which the cross-field invariant check confirms. min ≤ max."
+                    "description": "Min and max of the subsamples seen while in the B state, in whole sensor codes, as bright_a_base_range. The device pads its goal off this range, so under PWM dimming its min catches troughs the millisecond means hide. Contains the min and max of bright_b_base_mean, which the cross-field invariant check confirms. min ≤ max. Null when bright_b_base_mean has no brightness, every entry null."
                 },
 
                 "bright_b_goal": {
-                    "$ref": "../common.schema.json#/$defs/brightness_code",
-                    "description": "Brightness threshold the device watched for to mark the A→B transition complete, in whole sensor codes, rounded from the sub-code unit the device compares in. The same value the firmware measured latency_ms against, to within that rounding, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation inside the B range edge that faces A, the padding floored in the device's unit of a fifteenth of a code, so it reaches 0 only when the gap is under a fifth of a code, leaving bright_b_goal on that edge."
+                    "anyOf": [
+                        { "$ref": "../common.schema.json#/$defs/brightness_code" },
+                        { "type": "null" }
+                    ],
+                    "description": "Brightness threshold the device watched for to mark the A→B transition complete, in whole sensor codes, rounded from the sub-code unit the device compares in. The same value the firmware measured latency_ms against, to within that rounding, so the host plots it as the goal line rather than re-deriving it. Sits one third of the A↔B separation inside the B range edge that faces A, the padding floored in the device's unit of a fifteenth of a code, so it reaches 0 only when the gap is under a fifth of a code, leaving bright_b_goal on that edge. Null when either range is null or the ranges overlap, as there's no gap to place it in; goal_fail_reason says why."
                 },
                 "bright_b_goal_subsample": {
-                    "type": "integer",
+                    "type": ["integer", "null"],
                     "minimum": 0,
-                    "description": "The same goal exactly as the device compared it, in subsample units of 1 / subsample_scale code, the unit of ab's bright_subsample_mean. bright_b_goal is this rounded half up to whole codes, which the cross-field invariant check confirms."
+                    "description": "The same goal exactly as the device compared it, in subsample units of 1 / subsample_scale code, the unit of ab's bright_subsample_mean. bright_b_goal is this rounded half up to whole codes, which the cross-field invariant check confirms. Null exactly when bright_b_goal is."
                 },
                 "subsample_scale": {
                     "type": "integer",
@@ -104,8 +107,64 @@
                     "type": "number",
                     "exclusiveMinimum": 0,
                     "description": "Refresh period the run starts scheduling presses against, in microseconds on the device clock. It's either the period of monitor_rate_selected_hz, or the period an earlier test fitted, reused for the current test."
+                },
+
+                "bright_fail_reason": {
+                    "enum": ["lapped", "overflowed", "stalled"],
+                    "description": "Why baseline brightness is missing, present only on a failure, with ab's bright_fail_reason values. lapped: the sensor stream no longer held a sample's reads by the time they were asked for. overflowed: the stream lost reads, so the times of those after couldn't be trusted. stalled: the stream stopped delivering reads. A producer either ends a baseline array at the failure or leaves null entries for the samples it couldn't deliver, so this can be present with no null entry, and the two arrays can then differ in length."
+                },
+                "goal_fail_reason": {
+                    "enum": ["low_separation", "sampling_failed"],
+                    "description": "Why the run has no usable B goal, present only on a failure, and always when bright_b_goal is null. The values are in the order they're checked. low_separation: the A and B ranges overlap, which leaves bright_b_goal null, or are apart by too little to time against, which leaves a goal that isn't null. sampling_failed: a baseline came back short, and bright_fail_reason says how; the goal is null if either range is, and placed as usual if both ranges are present and apart. A producer can end the run here, with no ab or end after this start."
                 }
             }
+        },
+        {
+            "description": "bright_b_goal and bright_b_goal_subsample are the same goal in two units, so they're null together.",
+            "if": {
+                "required": ["bright_b_goal"],
+                "properties": { "bright_b_goal": { "type": "null" } }
+            },
+            "then": { "properties": { "bright_b_goal_subsample": { "type": "null" } } },
+            "else": { "properties": { "bright_b_goal_subsample": { "type": "integer" } } }
+        },
+        {
+            "description": "A null bright_b_goal comes with a goal_fail_reason.",
+            "if": {
+                "required": ["bright_b_goal"],
+                "properties": { "bright_b_goal": { "type": "null" } }
+            },
+            "then": { "required": ["goal_fail_reason"] }
+        },
+        {
+            "description": "A null range leaves nothing to place the goal against, so bright_b_goal is null.",
+            "if": {
+                "anyOf": [
+                    { "required": ["bright_a_base_range"], "properties": { "bright_a_base_range": { "type": "null" } } },
+                    { "required": ["bright_b_base_range"], "properties": { "bright_b_base_range": { "type": "null" } } }
+                ]
+            },
+            "then": { "properties": { "bright_b_goal": { "type": "null" } } }
+        },
+        {
+            "description": "A goal_fail_reason of sampling_failed comes with a bright_fail_reason.",
+            "if": {
+                "required": ["goal_fail_reason"],
+                "properties": { "goal_fail_reason": { "const": "sampling_failed" } }
+            },
+            "then": { "required": ["bright_fail_reason"] }
+        },
+        {
+            "description": "A null baseline entry or range comes with a bright_fail_reason.",
+            "if": {
+                "anyOf": [
+                    { "required": ["bright_a_base_mean"], "properties": { "bright_a_base_mean": { "contains": { "type": "null" } } } },
+                    { "required": ["bright_b_base_mean"], "properties": { "bright_b_base_mean": { "contains": { "type": "null" } } } },
+                    { "required": ["bright_a_base_range"], "properties": { "bright_a_base_range": { "type": "null" } } },
+                    { "required": ["bright_b_base_range"], "properties": { "bright_b_base_range": { "type": "null" } } }
+                ]
+            },
+            "then": { "required": ["bright_fail_reason"] }
         }
     ],
     "unevaluatedProperties": false

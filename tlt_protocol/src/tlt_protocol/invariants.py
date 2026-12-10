@@ -25,73 +25,119 @@ InvariantCheck = Callable[[Mapping[str, Any]], list[str]]
 def check_start(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for start messages.
 
-    Checks arrays for A and B base have the same length,
+    Checks arrays for A and B base have the same length
+    unless brightness failed,
     that each per-state range contains the min/max of its
-    corresponding base brightness array, that bright_b_goal sits in the
-    gap between the ranges when they don't overlap,
+    corresponding base brightness array and is null exactly when that
+    array has no brightness, that bright_b_goal sits in the
+    gap between the ranges when they don't overlap and is null exactly when
+    a range is null or they do,
     and that bright_b_goal is the exact goal rounded to whole codes.
+
+    The schema covers which fail reasons go with which nulls;
+    these checks cover where the nulls sit.
     """
     # Error return
     errors: list[str] = []
     # Baseline arrays
     base_a = doc['bright_a_base_mean']
     base_b = doc['bright_b_base_mean']
-    # 1. Both baseline arrays come from the same sweep size, so lengths must agree
-    if len(base_a) != len(base_b):
+    # 1. Both baseline arrays come from the same sweep size, so lengths must
+    #    agree, unless brightness failed and a producer ended one early
+    if len(base_a) != len(base_b) and 'bright_fail_reason' not in doc:
         errors.append(
             f'bright_a_base_mean/bright_b_base_mean unequal length: '
             f'len(bright_a_base_mean)={len(base_a)}, '
-            f'len(bright_b_base_mean)={len(base_b)}',
+            f'len(bright_b_base_mean)={len(base_b)}, '
+            f'with no bright_fail_reason',
         )
     # 2. Each per-state range spans the subsamples the firmware's
     #    crossing wait compares against, and the array holds their per-ms
-    #    means, so the range contains the array's min and max; it's wider
-    #    by the subsample noise the means average out
+    #    means, so the range contains the min and max of the entries
+    #    present; it's wider by the subsample noise the means average out.
+    #    With no entry present there's nothing to span, so it's null.
     for state in ('a', 'b'):
-        base = doc[f'bright_{state}_base_mean']
+        present = [v for v in doc[f'bright_{state}_base_mean'] if v is not None]
         rng = doc[f'bright_{state}_base_range']
-        if not (rng['min'] <= min(base) and max(base) <= rng['max']):
+        if (rng is None) != (not present):
+            errors.append(
+                f'bright_{state}_base_range={rng} with {len(present)} '
+                f'bright_{state}_base_mean entries that are not null; '
+                f'it is null exactly when every entry is',
+            )
+        elif rng is not None and not (
+            rng['min'] <= min(present) and max(present) <= rng['max']
+        ):
             errors.append(
                 f'bright_{state}_base_range does not contain '
                 f'bright_{state}_base_mean range: '
                 f'bright_{state}_base_range={rng}, '
-                f'array spans {min(base)} to {max(base)}',
+                f'array spans {min(present)} to {max(present)}',
             )
-    # 3. bright_b_goal is the device's transition threshold.
-    #    When the ranges are separated it sits in the gap on the B side.
-    #    Bounds are inclusive of the B edge:
-    #    the device pads in a sub-code unit, and both the
-    #    goal and the ranges are rounded to whole codes for the wire,
-    #    so a padding under half a code can round onto that edge.
-    #    Overlap (an aborted run) makes bright_b_goal meaningless,
-    #    so skip the check there.
-    #    This is a deliberately loose sanity bound, not a re-derivation of
-    #    the firmware's padding formula, so it stays valid if that changes.
-    b_goal = doc['bright_b_goal']
-    a_range = doc['bright_a_base_range']
-    b_range = doc['bright_b_base_range']
-    # Gap bounds as (low, high) so the check holds regardless of direction;
-    # None when ranges overlap.
-    gap: tuple[int, int] | None = None
-    if a_range['max'] < b_range['min']:
-        # B brighter than A: goal between A's top and B's bottom edge.
-        gap = (a_range['max'], b_range['min'])
-    elif b_range['max'] < a_range['min']:
-        # B darker than A: goal between B's top edge and A's bottom.
-        gap = (b_range['max'], a_range['min'])
-    if gap is not None and not gap[0] <= b_goal <= gap[1]:
-        errors.append(
-            f'bright_b_goal outside A-B gap: bright_b_goal={b_goal}, '
-            f'expected {gap[0]} <= bright_b_goal <= {gap[1]}',
-        )
+    # 3. Where the goal sits against the ranges
+    errors.extend(_check_start_goal_gap(doc))
     # 4. bright_b_goal is the exact goal rounded half up to whole codes,
-    #    as the firmware rounds it for the wire
+    #    as the firmware rounds it for the wire.
+    #    The schema has the two null together.
+    b_goal = doc['bright_b_goal']
     goal_sub = doc['bright_b_goal_subsample']
     scale = doc['subsample_scale']
-    if (goal_sub + scale // 2) // scale != b_goal:
+    if b_goal is not None and (goal_sub + scale // 2) // scale != b_goal:
         errors.append(
             f'bright_b_goal={b_goal} is not bright_b_goal_subsample='
             f'{goal_sub} / subsample_scale={scale}, rounded half up',
+        )
+    return errors
+
+
+def _check_start_goal_gap(doc: Mapping[str, Any]) -> list[str]:
+    """Where a start message's bright_b_goal sits against the two ranges.
+
+    bright_b_goal is the device's transition threshold.
+    When the ranges are separated it sits in the gap on the B side.
+    Bounds are inclusive of the B edge:
+    the device pads in a sub-code unit, and both the
+    goal and the ranges are rounded to whole codes for the wire,
+    so a padding under half a code can round onto that edge.
+    Overlapping ranges leave no gap to place it in, so it's null,
+    and only then: two ranges that are apart always place a goal,
+    even when some baseline reads failed.
+
+    This is a deliberately loose sanity bound, not a re-derivation of
+    the firmware's padding formula, so it stays valid if that changes.
+
+    Continues check_start's numbered list as its check 3.
+    """
+    # Error return
+    errors: list[str] = []
+    b_goal = doc['bright_b_goal']
+    a_range = doc['bright_a_base_range']
+    b_range = doc['bright_b_base_range']
+    # A null range leaves nothing to compare; the schema makes the goal
+    # null there
+    if a_range is None or b_range is None:
+        return errors
+    # Gap bounds as (low, high) so the check holds regardless of
+    # direction; None when ranges overlap
+    gap: tuple[int, int] | None = None
+    if a_range['max'] < b_range['min']:
+        # B brighter than A: goal between A's top and B's bottom edge
+        gap = (a_range['max'], b_range['min'])
+    elif b_range['max'] < a_range['min']:
+        # B darker than A: goal between B's top edge and A's bottom
+        gap = (b_range['max'], a_range['min'])
+    # Two ranges place a goal exactly when they leave a gap, even if some
+    # reads failed while sketching them
+    if (gap is None) != (b_goal is None):
+        errors.append(
+            f'bright_b_goal={b_goal} with ranges {a_range} and {b_range}; '
+            f'with both ranges, it is null exactly when they overlap',
+        )
+    # Past that, a gap comes with a goal to place in it
+    elif gap is not None and not gap[0] <= b_goal <= gap[1]:
+        errors.append(
+            f'bright_b_goal outside A-B gap: bright_b_goal={b_goal}, '
+            f'expected {gap[0]} <= bright_b_goal <= {gap[1]}',
         )
     return errors
 
