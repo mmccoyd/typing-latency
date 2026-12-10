@@ -5,10 +5,14 @@
 
 #include <gtest/gtest.h>
 
+#include <string>
+
 #include "board/board.h"
 #include "board_fake_scripted.h"
 #include "config.h"
 #include "data_types.h"
+#include "pal/board.h"
+#include "print_text.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -19,12 +23,14 @@ using typing_latency_tester::Direction;
 using typing_latency_tester::kBGoalHold;
 using typing_latency_tester::kSamplesSmall;
 using typing_latency_tester::kSamplingTailAfterHold;
+using typing_latency_tester::LatencyFail;
+using typing_latency_tester::PrintText;
 using typing_latency_tester::RawBright;
+using typing_latency_tester::ReadsError;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
-using typing_latency_tester::impl::Milliseconds;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
@@ -33,9 +39,9 @@ namespace {
 constexpr Microseconds kReference{10'000};
 }  // namespace
 
-/// Test: Never satisfies target across full Small array; falls back to worst
-/// case.
-TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
+/// Test: Never satisfies target across full Small array; no latency, as
+/// never crossed.
+TEST(BelowTargetForever, HasNoLatency) {
   // Brightness stays below target for the full Small array — never satisfies
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
@@ -51,15 +57,26 @@ TEST(BelowTargetForever, FallsBackToWorstCaseLatency) {
   // Loop fills the full Small array
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
 
-  // Worst-case fallback: latency_idx_ pinned to last slot, latency_ from time
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
-  EXPECT_EQ(arr.latency_, Milliseconds(kSamplesSmall - 1));
+  // No stand-in from the last slot: no latency, and the reason
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_FALSE(arr.latency_.has_value());
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
+  EXPECT_FALSE(arr.bright_fail_.has_value());
   EXPECT_FALSE(arr.has_cross_);
+
+  // On the wire: a null latency beside its reason, and no brightness reason
+  PrintText out;
+  arr.Print(out);
+  const std::string text = out.Text();
+  EXPECT_NE(text.find(R"("latency_ms": null,)"), std::string::npos) << text;
+  EXPECT_NE(text.find(R"("latency_fail_reason": "never_crossed")"),
+            std::string::npos)
+      << text;
+  EXPECT_EQ(text.find("bright_fail_reason"), std::string::npos) << text;
 }
 
-/// Test: First subsample already past target; latches at index 0 with no
-/// crossing to place.
+/// Test: First subsample already past target; the hold and tail still run,
+/// but there's no crossing to place and so no latency.
 TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   // Brightness above target from before the reference — latches at index 0
   BoardFakeScripted board{2};
@@ -73,10 +90,10 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
 
-  // Latch is sample 0, and nothing precedes the run to straddle the goal
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, 0u);
-  EXPECT_EQ(arr.latency_, Milliseconds(0));
+  // Nothing precedes the run to straddle the goal: met at the start
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_FALSE(arr.latency_.has_value());
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
   EXPECT_FALSE(arr.has_cross_);
 
   // The run starts at ms 0's first subsample, so the hold completes in
@@ -85,9 +102,9 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
             0u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
-/// Test: A step in ms 0's first half, before the reference, latches at
-/// index 0 but is no crossing to sync to.
-TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
+/// Test: A step in ms 0's first half, before the reference, is no latency
+/// and no crossing to sync to.
+TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
   // The rise at 300 µs before the reference is inside ms 0's window, so
   // the run starts at its seventh subsample with a straddling pair, but
   // the crossing they place precedes the press
@@ -102,13 +119,14 @@ TEST(StepBeforeTheReference, LatchesWithoutACrossing) {
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
 
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, 0u);
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
   EXPECT_FALSE(arr.has_cross_);
 }
 
-/// Test: A ms the stream can't deliver ends the array there, with the
-/// worst-case latency on the last ms taken.
+/// Test: A ms the stream can't deliver ends the array there; with no
+/// sample taken there's no latency, and the wire says so in place of
+/// stale samples.
 TEST(StreamError, EndsTheArrayWhereItHappens) {
   // A reference older than the fake ring keeps: ms 0 is lapped before any
   // sample lands
@@ -119,9 +137,23 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
   arr.Fill(board, Microseconds(1'000), SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
 
-  // Nothing filled in; the fallback pins the latency to the one slot there is
+  // Nothing filled in, so no sample to read a latency from
   EXPECT_EQ(arr.samples_cnt_, 0u);
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, 0u);
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_FALSE(arr.latency_.has_value());
+  EXPECT_EQ(arr.bright_fail_, ReadsError::kLapped);
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kSamplingFailed);
   EXPECT_FALSE(arr.has_cross_);
+
+  // On the wire: one null entry per statistic, ms 0, and both reasons
+  PrintText out;
+  arr.Print(out, false);
+  EXPECT_EQ(out.Text(),
+            "    \"bright_mean\"  : [null],\n"
+            "    \"bright_median\": [null],\n"
+            "    \"bright_mad\"   : [null],\n"
+            "    \"bright_ms\"    : [0],\n"
+            "    \"latency_ms\": null,\n"
+            "    \"bright_fail_reason\": \"lapped\",\n"
+            "    \"latency_fail_reason\": \"sampling_failed\"\n");
 }

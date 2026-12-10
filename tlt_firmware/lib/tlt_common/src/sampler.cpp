@@ -131,7 +131,9 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
   board_.Type(pattern_.a_from_b);
   board_.delay(impl::SpanMs{400});
 
-  return samples.latency_;
+  // TODO(mm): carry the missing latency through to the end message and the
+  // typed report, in place of this stand-in 0.
+  return samples.latency_.value_or(impl::SpanMs{0});
 }
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {

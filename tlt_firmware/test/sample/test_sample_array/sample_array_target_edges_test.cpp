@@ -45,7 +45,7 @@ TEST(RisingStepEqual, IncreaseTreatsExactTargetAsSatisfied) {
            Direction::kIncrease);
 
   // Latch at sample 3 — equal-to-target counts
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 3u);
   EXPECT_EQ(arr.latency_, Milliseconds(3));
 
@@ -71,7 +71,7 @@ TEST(FallingStepEqual, DecreaseTreatsExactTargetAsSatisfied) {
            Direction::kDecrease);
 
   // Latch at sample 2 — equal-to-target satisfies on the falling side too
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 2u);
   EXPECT_EQ(arr.latency_, Milliseconds(2));
 
@@ -97,7 +97,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
            Direction::kIncrease);
 
   // latency_ is sample[idx].Time() / 1000 — verifies the ms conversion
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 8u);
   EXPECT_EQ(arr.latency_, Milliseconds(8));
 
@@ -128,7 +128,7 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   // the run, centered 5,225. Its prior, centered 5,175, is at 50, and the
   // goal is their midpoint, so the crossing lands at 5,200: a step inside
   // a subsample's trim snaps to the subsample's edge
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_TRUE(arr.has_cross_);
@@ -158,7 +158,7 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
 
   EXPECT_TRUE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, Microseconds(5'480));
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
 

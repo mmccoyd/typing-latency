@@ -16,11 +16,11 @@ using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kBGoalHold;
 using typing_latency_tester::kSamplingTailAfterHold;
+using typing_latency_tester::LatencyFail;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArrayLarge;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
-using typing_latency_tester::impl::Milliseconds;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
@@ -52,16 +52,16 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
   // Move on to the second reference, where it's already past the goal
   board.delayMicroseconds(SpanUs{(kSecondReference - board.micros()).count()});
 
-  // Second fill into the same array latches at once, with no crossing
+  // Second fill into the same array is past the goal at once: no crossing
   arr.Fill(board, kSecondReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
 
   // The crossing and latency are this fill's, not left over
   EXPECT_FALSE(arr.has_cross_);
   EXPECT_EQ(arr.cross_us_, SpanUs{0});
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, 0u);
-  EXPECT_EQ(arr.latency_, Milliseconds(0));
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_FALSE(arr.latency_.has_value());
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
 
   // The count restarts, so the hold and tail alone set it
   EXPECT_EQ(arr.samples_cnt_,

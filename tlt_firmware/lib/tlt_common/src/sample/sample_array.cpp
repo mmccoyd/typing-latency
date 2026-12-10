@@ -18,6 +18,32 @@ namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 4;
 
+/// The wire's `bright_fail_reason` value for a stream error
+const char* WireName(ReadsError error) {
+  switch (error) {
+    case ReadsError::kLapped:
+      return "lapped";
+    case ReadsError::kOverflowed:
+      return "overflowed";
+    case ReadsError::kStalled:
+      return "stalled";
+  }
+  return "stalled";  // unreachable with a valid enum; keeps the JSON valid
+}
+
+/// The wire's `latency_fail_reason` value
+const char* WireName(LatencyFail fail) {
+  switch (fail) {
+    case LatencyFail::kMetAtStart:
+      return "met_at_start";
+    case LatencyFail::kSamplingFailed:
+      return "sampling_failed";
+    case LatencyFail::kNeverCrossed:
+      return "never_crossed";
+  }
+  return "sampling_failed";  // unreachable, as above
+}
+
 /// Reduce ms `n` of the reference, or log why the stream couldn't deliver
 /// it. The array ends on the first ms it can't have: the reads from a
 /// lapped or overflowed stream aren't times anything can trust.
@@ -68,6 +94,7 @@ SampleArray<N, kSubs>::SampleArray(
   for (uint32_t n = 0; n < samples_.max_size(); ++n) {
     const auto window = TakeMs(board, reference, n);
     if (!window) {
+      bright_fail_ = window.error();  // could be many, but break at the first
       break;
     }
     Store(n, *window);
@@ -86,6 +113,7 @@ SampleArray<N, kSubs>::SampleArray(Board& board, uint n) {
   for (uint32_t i = 0; i < count; ++i) {
     const auto window = TakeMs(board, reference, i);
     if (!window) {
+      bright_fail_ = window.error();  // could be many, but break at the first
       break;
     }
     Store(i, *window);
@@ -102,60 +130,85 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
 
   // Store ms samples, feed each to tracker to decide when crossed and done
   CrossingTracker tracker(brightness_tgt, direction);
+
+  // Whether the tracker has confirmed a run at or past the goal that held
+  bool confirmed = false;
+
   // The last ms to sample, the ms the hold completed in plus the tail
   uint32_t last_idx = 0;
+
   // For each sample: store, check if done
   for (uint32_t n = 0; n < samples_.max_size(); ++n) {
     const auto window = TakeMs(board, reference, n);
+
+    // Record fail and break if no window
     if (!window) {
+      bright_fail_ = window.error();
       break;
     }
+
     Store(n, *window);
 
-    // Add subsamples to the tracker until it confirms the crossing,
-    // which will be some ms back by then.
-    if (!has_latency_ && tracker.AddMs(n, window->sub_samples)) {
-      has_latency_ = true;
+    // Until a held subsample run confirms the crossing,
+    // add each ms's subsamples to the tracker
+    if (!confirmed && tracker.AddMs(n, window->sub_samples)) {
+      // Process the confirmation
+
+      // Flag it confirmed, and note when to end sampling
+      confirmed = true;
       last_idx = n + kSamplingTailAfterHold.count();
-      // Place the goal crossing between the straddling pair
+
+      // Get the crossing, straddled between subsamples.
+      // It's empty if nothing precedes the run, which then began at ms
+      // 0's first subsample: the brightness was already past the goal.
       const auto cross = tracker.CrossUs();
-      // The latency is the ms whose window holds the crossing.
-      // If there's nothing before the run to place a crossing, the run's first
-      // subsample stands in; it's ms 0's first, so the latency is 0.
-      const auto idx = WindowIdxOf(cross.value_or(tracker.RunStartUs()));
-      if (idx) {
-        latency_idx_ = *idx;
-      } else {
-        // The tracker's times start at ms 0's first subsample, inside the
-        // window, so this is a broken invariant: say so, take the floor
-        Log.errorln("Latency placed before ms 0's window; using ms 0");
-        latency_idx_ = 0;
-      }
-      // A crossing before the reference, in ms 0's first half, is a change
-      // already under way at the press, not this transition's, so it isn't
-      // one to sync the refresh lattice to: `SpanOf` rejects it.
-      // The crossing lies within the array's ms, so it fits the span.
+
+      // Get the span of the crossing.
+      // It's empty if cross is empty or negative, before the reference
       const auto cross_span = cross.and_then(impl::SpanOf);
+
       if (cross_span) {
+        // A crossing at or after the press, get its time
         cross_us_ = *cross_span;
         has_cross_ = true;
+
+        // Get the latency index of the crossing
+        const auto idx = WindowIdxOf(*cross);
+        if (idx) {
+          latency_idx_ = *idx;
+        } else {
+          // Unreachable: a crossing at or after ms 0 is within
+          // some ms's window. Log it and take the floor.
+          Log.errorln(
+              "Crossing at or after the press, yet has no ms window: "
+              "using ms 0");
+          latency_idx_ = 0;
+        }
+
+      } else {
+        // No crossing after the press: the brightness was at or past the
+        // goal from the first subsample, or crossed it before the press
+        latency_fail_ = LatencyFail::kMetAtStart;
       }
     }
 
     // Stop once the tail's last ms is sampled
-    if (has_latency_ && n == last_idx) {
+    if (confirmed && n == last_idx) {
       break;
     }
   }
 
-  // Set ms latency, to worst case if needed: the last sample taken, whether
-  // the array filled or the stream ended it
-  if (!has_latency_) {
-    has_latency_ = true;
-    latency_idx_ = samples_cnt_ > 0 ? samples_cnt_ - 1 : 0;
+  // With nothing confirmed, the array either filled short of the goal or
+  // the stream ended it first; there's no stand-in latency for either
+  if (!confirmed) {
+    latency_fail_ = bright_fail_ ? LatencyFail::kSamplingFailed
+                                 : LatencyFail::kNeverCrossed;
   }
-  latency_ =
-      std::chrono::duration_cast<impl::SpanMs>(samples_[latency_idx_].Time());
+  // The ms latency is the time of the sample the crossing fell in
+  if (latency_idx_) {
+    latency_ = std::chrono::duration_cast<impl::SpanMs>(
+        samples_[*latency_idx_].Time());
+  }
 }
 
 template <std::size_t N, bool kSubs>
@@ -163,22 +216,30 @@ void SampleArray<N, kSubs>::Reset() {
   samples_cnt_ = 0;
   sub_min_ = CleanedBright{0};
   sub_max_ = CleanedBright{0};
-  has_latency_ = false;
-  latency_idx_ = 0;
-  latency_ = impl::SpanMs{0};
+  bright_fail_.reset();
+  latency_idx_.reset();
+  latency_.reset();
+  latency_fail_.reset();
   has_cross_ = false;
   cross_us_ = impl::SpanUs{0};
 }
 
 namespace {
-/// Print array as column aligned
+/// Print array as column aligned, or `empty` when there's no sample to
+/// print: the wire's arrays always have an entry.
 template <typename T, std::size_t N>
 void PrintArray(TltPrint& out,                         //
                 const std::array<Sample, N>& samples,  //
                 const char* format,  /// format string, matched to T
                 const std::function<T(const Sample& sample)>& val_fn,  ///
-                uint count  /// max to print
+                uint count,        /// max to print
+                const char* empty  /// the whole array, for a count of 0
 ) {
+  // Nothing sampled: the stand-in, not the storage's leftovers
+  if (count == 0) {
+    out.print(empty);
+    return;
+  }
   // Print all values
   auto cnt_printed = 0u;
   std::array<char, kPrintDataWidth + 1> buff;
@@ -214,19 +275,19 @@ void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
   PrintArray<int>(
       out, samples_, "%*d",
       [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
-      samples_cnt_);
+      samples_cnt_, "[null]");
   out.println(",");
 
   out.print(R"(    "bright_median": )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
-      samples_cnt_);
+      samples_cnt_, "[null]");
   out.println(",");
 
   out.print(R"(    "bright_mad"   : )");
   PrintArray<int>(
       out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
-      samples_cnt_);
+      samples_cnt_, "[null]");
   out.println(",");
 
   out.print(R"(    "bright_ms"    : )");
@@ -235,7 +296,7 @@ void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
       [](const Sample& b) {
         return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
       },
-      samples_cnt_);
+      samples_cnt_, "[0]");
 
   // Every subsample, if they were kept
   if constexpr (kSubs) {
@@ -254,20 +315,34 @@ void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
     }
   }
 
-  if (has_latency_ || trailing_comma) {
+  out.println(",");
+
+  // The latency, or null beside the reason there's none
+  out.print(R"(    "latency_ms": )");
+  if (latency_) {
+    out.print(latency_->count());
+  } else {
+    out.print("null");
+  }
+
+  // The reasons, only on a failure
+  if (bright_fail_) {
+    out.println(",");
+    out.print(R"(    "bright_fail_reason": ")");
+    out.print(WireName(*bright_fail_));
+    out.print("\"");
+  }
+  if (latency_fail_) {
+    out.println(",");
+    out.print(R"(    "latency_fail_reason": ")");
+    out.print(WireName(*latency_fail_));
+    out.print("\"");
+  }
+
+  if (trailing_comma) {
     out.println(",");
   } else {
     out.println();
-  }
-
-  if (has_latency_) {
-    out.print(R"(    "latency_ms": )");
-    out.print(latency_.count());
-    if (trailing_comma) {
-      out.println(",");
-    } else {
-      out.println();
-    }
   }
 }
 
@@ -280,7 +355,7 @@ void SampleArray<N, kSubs>::PrintBright(TltPrint& out, const char* key) const {
   PrintArray<int>(
       out, samples_, "%*d",
       [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
-      samples_cnt_);
+      samples_cnt_, "[null]");
 }
 
 template <std::size_t N, bool kSubs>
@@ -299,20 +374,22 @@ void SampleArray<N, kSubs>::PrintDebug(TltPrint& out) const {
   out.print(samples_[0].Median().value());
   out.print(", ");
   // samp lat
-  if (has_latency_) {
+  if (latency_idx_) {
     out.print("[lat]: us ");
-    out.print(samples_[latency_idx_].Time().count());
+    out.print(samples_[*latency_idx_].Time().count());
     out.print(" med ");
-    out.print(samples_[latency_idx_].Median().value());
+    out.print(samples_[*latency_idx_].Median().value());
     out.print(" ms ");
-    out.print(latency_.count());
+    out.print(latency_.value_or(impl::SpanMs{0}).count());
     out.print(", ");
   }
-  // samp cnt - 1
-  out.print("[cnt-1]: us ");
-  out.print(samples_[samples_cnt_ - 1].Time().count());
-  out.print(" med ");
-  out.print(samples_[samples_cnt_ - 1].Median().value());
+  // samp cnt - 1, when there is one
+  if (samples_cnt_ > 0) {
+    out.print("[cnt-1]: us ");
+    out.print(samples_[samples_cnt_ - 1].Time().count());
+    out.print(" med ");
+    out.print(samples_[samples_cnt_ - 1].Median().value());
+  }
   out.print("}, ");
   // Cross
   if (has_cross_) {

@@ -18,11 +18,11 @@
 using typing_latency_tester::BoardFake;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesSmall;
+using typing_latency_tester::LatencyFail;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
-using typing_latency_tester::impl::Milliseconds;
 
 /// Test: Sample times remain correct when sampling runs above the 32-bit range.
 TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
@@ -43,11 +43,10 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   arr.Fill(board, reference, SubSampleFromCodes(RawBright(100)),
            Direction::kIncrease);
 
-  // Worst-case fallback fires: full Small array, latency pinned to last slot
+  // Full Small array, with no latency as it never crossed
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
-  EXPECT_TRUE(arr.has_latency_);
-  EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
-  EXPECT_EQ(arr.latency_, Milliseconds(kSamplesSmall - 1));
+  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.has_cross_);
 
   // Each sample's reference-relative Time() advances 1 ms, well above the

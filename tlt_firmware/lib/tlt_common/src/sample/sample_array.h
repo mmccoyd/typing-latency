@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <optional>
 #include <type_traits>
 
 #include "config.h"
@@ -27,6 +28,21 @@ constexpr std::size_t kSamplesSmall = 20;
 /// Size of SampleArrayLarge
 constexpr std::size_t kSamplesLarge = 600;
 
+/// Why a fill placed no latency: the wire's `latency_fail_reason`.
+///
+/// The wire also has `no_goal`, for sampling without a goal;
+/// this firmware stops the run instead, so it has no such case.
+enum class LatencyFail : uint8_t {
+  /// The brightness was at or past the goal when sampling began, or
+  /// crossed it before the press: the crossing wasn't caused by this press.
+  kMetAtStart,
+  /// The stream ended the array without a crossing confirmed,
+  /// and before the array was full; `bright_fail_` says why.
+  kSamplingFailed,
+  /// The array filled without the brightness reaching the goal to stay.
+  kNeverCrossed,
+};
+
 /// Array of Samples, 1 ms apart, each reduced from the stream's millisecond
 /// window centered on its time: sample `n` is ms `n` from the reference.
 ///
@@ -36,9 +52,12 @@ constexpr std::size_t kSamplesLarge = 600;
 /// since ms 0's window opens before it.
 /// Normal press timestamps satisfy this.
 ///
-/// A ms the stream couldn't deliver, lapped, overflowed, or stalled, ends
-/// the array there with the samples before it kept, and is logged; nothing
-/// is filled in or retried, as the reads can't be trusted.
+/// A ms the stream couldn't deliver (lapped, overflowed, or stalled):
+/// - ends the array there with the samples before it kept
+/// - is logged
+/// - is recorded in `bright_fail_`.
+///
+/// Nothing is filled in or retried, as the reads can't be trusted.
 ///
 /// With `kSubs`, it also keeps every subsample of each ms, in storage that
 /// is zero length without it.
@@ -72,6 +91,10 @@ class SampleArray {
   /// before it: the nearest ms to the crossing, as windows are centered.
   /// A run starting a window can place the crossing in the window before,
   /// so the latency can be one less than the run's starting ms.
+  ///
+  /// A fill that places no crossing after the press has no latency, and
+  /// `latency_fail_` says which way: see `LatencyFail`.
+  /// A latency and a crossing come together or not at all.
   ///
   /// Sampling continues `kSamplingTailAfterHold` ms past the ms the hold
   /// check completes in.
@@ -108,12 +131,17 @@ class SampleArray {
 
   // Prints
 
-  /// Print all, readable within JSON: mean, median, and MAD in whole codes; ms
+  /// Print a fill, readable within JSON: mean, median, and MAD in whole
+  /// codes; ms; the latency; and any fail reasons.
+  ///
+  /// With no sample taken, the three statistics print as `[null]` and the
+  /// ms as `[0]`. With no latency, it prints as `null` beside its reason.
+  /// Only for an array `Fill` made, as only a fill sets that reason.
   ///
   /// As indented lines, with newline and default trailing comma, but no braces
   void Print(TltPrint& out, bool trailing_comma = true) const;
   /// Print the ms means only, in whole codes, readable within JSON,
-  /// prefixed by "    <key>: "
+  /// prefixed by "    <key>: "; printed as `[null]` if no sample was taken
   ///
   /// As indented line, but no enclosing braces nor comma newline
   void PrintBright(TltPrint& out, const char* key) const;
@@ -153,16 +181,25 @@ class SampleArray {
 
   // Data derived
 
-  /// A latency index has been computed
-  bool has_latency_{false};
-  /// Index of the ms whose window holds the crossing
-  uint latency_idx_{0};
-  impl::SpanMs latency_{0};
+  /// The stream error that ended the array early, if one did.
+  ///
+  /// It can come after the crossing is confirmed, during the tail,
+  /// and leave the latency good.
+  std::optional<ReadsError> bright_fail_;
+
+  /// Index of the sample the latency is read from: the ms whose window
+  /// holds the crossing.
+  ///
+  /// Empty before a fill, and after one that placed no latency.
+  std::optional<uint32_t> latency_idx_;
+  /// Time of the `latency_idx_` sample; empty if no `latency_idx_`
+  std::optional<impl::SpanMs> latency_;
+  /// Why a fill placed no latency; set by every fill that places none.
+  std::optional<LatencyFail> latency_fail_;
 
   /// The `B` goal line was crossed and its interpolated time recorded.
   ///
-  /// False means no latency, sampling started already past the goal,
-  /// the goal was crossed before the reference, or no samples.
+  /// True exactly when a fill placed a latency.
   bool has_cross_{false};
   /// Time the `B` goal line was crossed, interpolated between the
   /// straddling pair of subsamples, from the same reference as

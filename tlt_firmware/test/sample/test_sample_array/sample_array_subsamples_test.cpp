@@ -12,7 +12,7 @@
 
 #include "board_fake_scripted.h"
 #include "data_types.h"
-#include "pal/print.h"
+#include "print_text.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -22,11 +22,11 @@ using typing_latency_tester::CleanedBright;
 using typing_latency_tester::Direction;
 using typing_latency_tester::kSamplesLarge;
 using typing_latency_tester::kSubSamplesPerMs;
+using typing_latency_tester::PrintText;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::Sample;
 using typing_latency_tester::SampleArray;
 using typing_latency_tester::SubSampleFromCodes;
-using typing_latency_tester::TltPrint;
 using typing_latency_tester::impl::Microseconds;
 
 namespace {
@@ -42,44 +42,14 @@ constexpr size_t kSubSampleBytes =
     kSamplesLarge * kSubSamplesPerMs * sizeof(uint16_t);
 
 // With kSubs every subsample has room; without, the storage is gone, not
-// just unused: what's left beyond the samples is under one ms's row.
+// just unused: what's left beyond the samples, the count, span, and
+// derived results, is under two ms's rows.
 // An empty std::array still takes a padded byte, so it isn't exactly zero.
 static_assert(sizeof(SampleArrayLargeSubs) >= kSampleBytes + kSubSampleBytes,
               "kSubs should keep every subsample.");
 static_assert(sizeof(SampleArray<kSamplesLarge, false>) <
-                  kSampleBytes + kSubSamplesPerMs * sizeof(uint16_t),
+                  kSampleBytes + 2 * kSubSamplesPerMs * sizeof(uint16_t),
               "Without kSubs there should be no subsample storage.");
-
-/// Keeps everything printed as text, so a test can read the JSON fields
-class PrintText : public TltPrint {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
-
- public:
-  size_t print(const char characters[]) override { return Add(characters); }
-  size_t print(int32_t v, int = DEC) override { return Add(v); }
-  size_t print(unsigned int v, int = DEC) override { return Add(v); }
-  size_t print(unsigned long v, int = DEC) override { return Add(v); }
-  size_t print(float v) override { return Add(v); }
-  size_t println() override { return Add("\n"); }
-  size_t println(const char characters[]) override {
-    Add(characters);
-    return Add("\n");
-  }
-  [[nodiscard]] int availableForWrite() const override { return 0; }
-  void flush() override {}
-
-  [[nodiscard]] std::string Text() const { return out_.str(); }
-
-  // NOLINTEND(modernize-avoid-c-arrays)
-
- private:
-  template <typename T>
-  size_t Add(const T& v) {
-    out_ << v;
-    return 1;
-  }
-  std::ostringstream out_;
-};
 
 /// The integers of the JSON array on the line naming `key`, or none when
 /// no line names it

@@ -49,7 +49,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
 
   // Latency is 5 ms.
   // First sample at or above target is index 5; the satisfy run starts there
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
 
@@ -89,7 +89,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   // Latency is 5 ms
   // Behaves identically as with any reference, as Time() is
   // reference-relative
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_EQ(arr.samples_[5].Time(), Microseconds(5'000));
@@ -123,7 +123,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
 
   // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
   EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_EQ(arr.samples_cnt_,
@@ -149,7 +149,7 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
            Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 4u);
   EXPECT_EQ(arr.latency_, Milliseconds(4));
 

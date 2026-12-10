@@ -49,7 +49,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
   // Latch comes from the second rise (sample 7), not the truncated first
   // run, and the crossing is placed at the second rise: the goal is 200 of
   // the 350 up, so 28 µs past the subsample centered 25 µs before it
-  EXPECT_TRUE(arr.has_latency_);
+  EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 7u);
   EXPECT_EQ(arr.latency_, Milliseconds(7));
   EXPECT_TRUE(arr.has_cross_);
