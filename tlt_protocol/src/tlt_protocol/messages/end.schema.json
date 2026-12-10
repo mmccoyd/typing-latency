@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/end.schema.json",
     "title": "end — test completion summary, emitted once per run.",
-    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, two human-readable strings (min_median_max, histogram) for direct display, the refresh period the run ends scheduling against and where it came from, and the optional observed_refresh_* group with the period this run's crossings fit. Cross-field invariant enforced by a separate Python check (not by this schema): sum(bin_counts) equals len(latencies_ms) — the histogram bins all and only the recorded latencies.",
+    "description": "Emitted after the final ab transition, summarizing the run. Carries the structured latencies_ms array, a histogram of bin counts, two human-readable strings (min_median_max, histogram) for direct display, the refresh period the run ends scheduling against and where it came from, and the optional observed_refresh_* group with the period this run's crossings fit. A transition with no latency is a null entry in latencies_ms, and latency_fail_reason says why; this schema enforces that latency_fail_reason is present exactly when latencies_ms has a null entry. Cross-field invariants enforced by a separate Python check (not by this schema): 1) sum(bin_counts) equals the count of latencies_ms entries that aren't null — the histogram bins all and only the recorded latencies. 2) min_median_max and histogram are null exactly when every latencies_ms entry is. 3) The observed_refresh_* group is present whole or not at all.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -22,25 +22,30 @@
                 "latencies_ms": {
                     "type": "array",
                     "minItems": 1,
-                    "items": { "type": "integer", "minimum": 0 },
-                    "description": "Per-transition end-to-end latencies, in milliseconds. One entry per ab transition that ran, in transition order. Machine-readable counterpart to min_median_max."
+                    "items": { "type": ["integer", "null"], "minimum": 0 },
+                    "description": "Per-transition end-to-end latencies, in milliseconds. One entry per ab transition that ran, in transition order, each that transition's ab latency_ms. An entry is null where its transition derived no latency. Machine-readable counterpart to min_median_max."
+                },
+
+                "latency_fail_reason": {
+                    "enum": ["no_goal", "met_at_start", "sampling_failed", "never_crossed", "multiple"],
+                    "description": "Why the null entries of latencies_ms have no latency, present exactly when there's a null entry. The ab latency_fail_reason the null transitions share, or multiple when theirs differ; each transition's own reason is in its ab message."
                 },
 
                 "min_median_max": {
-                    "type": "string",
-                    "description": "Human-readable min/median/max of latencies_ms, formatted for direct display. Width is firmware-formatter dependent. Not for machine parsing — derive stats from latencies_ms instead."
+                    "type": ["string", "null"],
+                    "description": "Human-readable min/median/max of the latencies_ms entries that aren't null, formatted for direct display. Null when every entry is. Width is firmware-formatter dependent. Not for machine parsing — derive stats from latencies_ms instead."
                 },
 
                 "bin_counts": {
                     "type": "array",
                     "minItems": 1,
                     "items": { "type": "integer", "minimum": 0 },
-                    "description": "Histogram bin counts over latencies_ms. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
+                    "description": "Histogram bin counts over the latencies_ms entries that aren't null, all zeros when every entry is null. Bin count is firmware-tunable (depends on kHistLen and max_latency choice). Machine-readable counterpart to histogram."
                 },
 
                 "histogram": {
-                    "type": "string",
-                    "description": "Human-readable text bar chart of bin_counts, for direct display. Width is firmware-formatter dependent. Not for machine parsing — use bin_counts instead."
+                    "type": ["string", "null"],
+                    "description": "Human-readable text bar chart of bin_counts, for direct display. Null when every latencies_ms entry is. Width is firmware-formatter dependent. Not for machine parsing — use bin_counts instead."
                 },
 
                 "monitor_period_final_us": {
@@ -79,6 +84,15 @@
                     "description": "Crossings that contributed to the fit, a majority of those it considered. They're the run's latest, and can include the untimed transitions that sync the refresh start before the first timed one, so this isn't bounded by the length of latencies_ms. The fit skips a crossing too far off the refresh lattice, and a transition has none when its sampling window opened already past the B goal."
                 }
             }
+        },
+        {
+            "description": "latency_fail_reason is present exactly when latencies_ms has a null entry.",
+            "if": {
+                "required": ["latencies_ms"],
+                "properties": { "latencies_ms": { "contains": { "type": "null" } } }
+            },
+            "then": { "required": ["latency_fail_reason"] },
+            "else": { "properties": { "latency_fail_reason": false } }
         }
     ],
     "unevaluatedProperties": false

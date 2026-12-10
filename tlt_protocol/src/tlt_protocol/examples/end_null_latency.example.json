@@ -1,0 +1,12 @@
+{
+    "type": "end",
+    "data_format_version": "0.2.0-alpha.1",
+    "latencies_ms": [32, 21, null, 35, 33, 23, null, 27],
+    "latency_fail_reason": "multiple",
+    "min_median_max": " 21  29  35",
+    "bin_counts": [0, 0, 3, 3, 0],
+    "histogram": "  99 ",
+    "monitor_period_final_us": 13333.333,
+    "monitor_period_final_source": "selected",
+    "device_message_us": 47804910
+}

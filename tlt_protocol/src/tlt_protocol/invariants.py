@@ -264,23 +264,37 @@ OBSERVED_REFRESH_FIELDS = (
 def check_end(doc: Mapping[str, Any]) -> list[str]:
     """Cross-field invariants for end messages.
 
-    Check bin counts sum to the length of the latencies_ms array, and that
-    the observed refresh fit arrives whole.
+    Check bin counts sum to the count of latencies_ms entries that aren't
+    null, that the two display strings are null exactly when every entry
+    is, and that the observed refresh fit arrives whole.
+
+    The schema covers when latency_fail_reason is present.
     """
     # Error return
     errors: list[str] = []
-    # Input arrays
+    # Input arrays, and the latencies actually derived
     latencies_ms = doc['latencies_ms']
     bin_counts = doc['bin_counts']
-    # bin_counts is a histogram of latencies_ms, so total count must match
-    if sum(bin_counts) != len(latencies_ms):
+    derived = [lat for lat in latencies_ms if lat is not None]
+    # 1. bin_counts is a histogram of the derived latencies, so the total
+    #    count must match them; a null entry has nothing to bin
+    if sum(bin_counts) != len(derived):
         errors.append(
             f'sum(bin_counts)={sum(bin_counts)} != '
-            f'len(latencies_ms)={len(latencies_ms)}; '
+            f'{len(derived)} latencies_ms entries that are not null; '
             f'histogram must bin all and only the recorded latencies',
         )
-    # The refresh fit group is all-or-nothing; a partial group would let a
-    # reader find a period with no residual to judge it by.
+    # 2. The display strings summarize the derived latencies, so they go
+    #    null together, exactly when there's none to summarize
+    errors.extend(
+        f'{key}={doc[key]!r} with {len(derived)} latencies_ms '
+        f'entries that are not null; it is null exactly when '
+        f'every entry is'
+        for key in ('min_median_max', 'histogram')
+        if (doc[key] is None) != (not derived)
+    )
+    # 3. The refresh fit group is all-or-nothing; a partial group would let
+    #    a reader find a period with no residual to judge it by.
     present = [f for f in OBSERVED_REFRESH_FIELDS if f in doc]
     if present and len(present) != len(OBSERVED_REFRESH_FIELDS):
         missing = [f for f in OBSERVED_REFRESH_FIELDS if f not in doc]
