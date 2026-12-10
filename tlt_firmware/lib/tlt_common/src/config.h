@@ -83,7 +83,7 @@ static_assert(!kMonitorHzOptions.empty(),
               "Must have at least one monitor Hz option.");
 static_assert(std::is_arithmetic_v<decltype(kMonitorHzOptions)::value_type>,
               "kMonitorHzOptions must be numeric.");
-constexpr bool all_elements_one_or_greater = []() {
+constexpr bool kAllElementsOneOrGreater = []() {
   for (const auto& hz : kMonitorHzOptions) {
     if (hz < 1.0) {
       return false;
@@ -91,7 +91,7 @@ constexpr bool all_elements_one_or_greater = []() {
   }
   return true;
 }();
-static_assert(all_elements_one_or_greater,
+static_assert(kAllElementsOneOrGreater,
               "All kMonitorHzOptions must be >= one.");
 
 /// Adapt to the monitor refresh:

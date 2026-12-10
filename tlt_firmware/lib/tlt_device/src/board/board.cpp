@@ -28,14 +28,14 @@ Adafruit_USBD_HID usb_hid;
 
 /// HID report descriptor, which might vary in length
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-uint8_t constexpr desc_hid_report[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
+constexpr uint8_t kHidReportDescriptor[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 
 /// HID report ID, for Tiny USB API.
-uint8_t constexpr report_id = 0;
+constexpr uint8_t kHidReportId = 0;
 
 /// Conversion table from ASCII to HID keycode and modifier
 /// First byte is 0 for no shift, 1 for shift, second byte is the base keycode.
-std::array<std::array<uint8_t, 2>, 128> constexpr conv_table = {
+constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
     {HID_ASCII_TO_KEYCODE}};
 
 /// C buffer for TinyUSB HID to read from
@@ -166,7 +166,8 @@ bool BoardArduino::Setup() {
   // 1 KHz polling interval
   usb_hid.setPollInterval(1);
   // Set tester's report protocol description to match the above boot protocol.
-  usb_hid.setReportDescriptor(desc_hid_report, sizeof(desc_hid_report));
+  usb_hid.setReportDescriptor(kHidReportDescriptor,
+                              sizeof(kHidReportDescriptor));
   usb_hid.setStringDescriptor("Typing Latency Tester");
   usb_hid.begin();
 
@@ -244,9 +245,9 @@ uint16_t AckFrame(uint32_t acks_before) {
 void TypeFromAscii(char ascii) {
   // Map ASCII to keycode and a possible left shift,
   // so we can screen the keycode before any USB work.
-  const uint8_t code = conv_table[uint8_t{ascii}][1];
+  const uint8_t code = kAsciiToHid[uint8_t{ascii}][1];
   const uint8_t modifier =
-      (conv_table[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
+      (kAsciiToHid[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
 
   // Safety guard: the tester never presses enter or tab.
   // If the mapped keycode is one of them, drop it and log.
@@ -274,7 +275,7 @@ void TypeFromAscii(char ascii) {
   while (!usb_hid.ready()) {
     TinyUSBDevice.task();
   }
-  usb_hid.keyboardReport(report_id, modifier, keycode);
+  usb_hid.keyboardReport(kHidReportId, modifier, keycode);
 
   // Wait for ack, then clear flag
   while (!tinyusb_report_ack) {
@@ -370,7 +371,7 @@ HidTimes BoardArduino::Type(const Key& key) {
   // Press: Queue the press report and save queue time
   const uint32_t press_acks_before = hid_ack_count;
   times.press_us = micros();
-  usb_hid.keyboardReport(report_id, key.modifier, keycode);
+  usb_hid.keyboardReport(kHidReportId, key.modifier, keycode);
   const auto press_us_low = static_cast<uint32_t>(times.press_us.count());
 
   // Wait for TinyUSB to finish the transfer, then take the IRQ's ack stamp

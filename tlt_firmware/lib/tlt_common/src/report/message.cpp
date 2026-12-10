@@ -242,11 +242,11 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
 
   // Histogram bins
   serial_cdc.print(R"(    "bin_counts": [ )");
-  constexpr auto last_bin = report::kHistLen - 1;
+  constexpr auto kLastBin = report::kHistLen - 1;
   auto index = 0u;
   for (auto cnt : hist_counts) {
     serial_cdc.print(cnt);
-    if (index < last_bin) {
+    if (index < kLastBin) {
       serial_cdc.print(", ");
     }
     ++index;
