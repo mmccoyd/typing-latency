@@ -97,7 +97,7 @@ what each message is for.
             -   `bright_fail_reason`:
                 `lapped`, `overflowed`, `stalled`
             -   `goal_fail_reason`:
-                `low_separation`, `sampling_failed`.
+                `sampling_failed`, `low_separation`.
 
             A `sampling_failed` always comes with a `bright_fail_reason`.
             A `low_separation` can come with a goal that isn't null:
