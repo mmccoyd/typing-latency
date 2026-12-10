@@ -27,6 +27,13 @@ namespace typing_latency_tester {
 // Measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
+  /// A run's latencies, one per transition in order
+  using Latencies =
+      std::array<std::optional<impl::SpanMs>, kABTransitionsToTime>;
+  /// A run's latency fail reasons, one per transition in order
+  using LatencyFails =
+      std::array<std::optional<LatencyFail>, kABTransitionsToTime>;
+
   /// Construct by saving arguments.
   ///
   /// Presses start on `earlier_fit_period` when a test fitted one, else on
@@ -57,9 +64,12 @@ class Sampler {
 
   [[nodiscard]] const Pattern& GetPattern() const { return pattern_; }
   [[nodiscard]] const Baseline& GetBaseline() const { return baseline_; }
-  [[nodiscard]] const std::array<impl::SpanMs, kABTransitionsToTime>&
-  GetLatencies() const {
-    return latencies_;
+  /// Each transition's latency, empty where it placed none
+  [[nodiscard]] const Latencies& GetLatencies() const { return latencies_; }
+  /// Why each transition placed no latency, set exactly where its
+  /// latency is empty
+  [[nodiscard]] const LatencyFails& GetLatencyFails() const {
+    return latency_fails_;
   }
   /// The monitor refresh as the run saw it: its periods, source, and fit.
   [[nodiscard]] const RefreshModel& GetRefreshModel() const {
@@ -88,8 +98,11 @@ class Sampler {
           cdc_(cdc) {}
 
     /// Sample and report one AB transition, filling `samples` with it.
-    impl::SpanMs Sample(uint32_t pass, uint32_t sub, uint32_t id,
-                        SampleArrayLarge& samples);
+    ///
+    /// Returns its latency, or empty with `samples.latency_fail_` saying
+    /// why there's none.
+    std::optional<impl::SpanMs> Sample(uint32_t pass, uint32_t sub,
+                                       uint32_t id, SampleArrayLarge& samples);
 
    private:
     // Const references and data
@@ -123,7 +136,8 @@ class Sampler {
   RefreshModel refresh_model_;
   const Pattern& pattern_;
   struct Baseline baseline_;
-  std::array<impl::SpanMs, kABTransitionsToTime> latencies_;
+  Latencies latencies_;
+  LatencyFails latency_fails_;
 };
 
 }  // namespace typing_latency_tester

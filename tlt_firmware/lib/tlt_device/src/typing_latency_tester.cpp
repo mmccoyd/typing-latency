@@ -148,7 +148,7 @@ void ButtonMainPressed() {
   }
 
   if (run_result) {
-    const auto summary = report::Summarize(sampler);
+    const auto summary = report::Summarize(sampler.GetLatencies());
     report::SendTypedReport(board, summary);
     report::SendSerialReport(board, serial_cdc, sampler, summary);
     SendPostEndMsg(board, serial_cdc);

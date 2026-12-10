@@ -43,6 +43,9 @@ enum class LatencyFail : uint8_t {
   kNeverCrossed,
 };
 
+/// The wire's `latency_fail_reason` value, shared by `ab` and `end`
+[[nodiscard]] const char* WireName(LatencyFail fail);
+
 /// Array of Samples, 1 ms apart, each reduced from the stream's millisecond
 /// window centered on its time: sample `n` is ms `n` from the reference.
 ///

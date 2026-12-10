@@ -39,6 +39,8 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
 /// Send 'end' to host, with latencies, bins counts, and histogram
+///
+/// A null `range` or `histogram` goes out as null, as with no latencies.
 void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
                 const char* range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,

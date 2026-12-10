@@ -25,51 +25,60 @@ constexpr std::array<char, 10> kHistLevelChars{
 constexpr unsigned kHistTopLevel = kHistLevelChars.size() - 1;
 }  // namespace
 
-LatencySummary Summarize(const Sampler& sampler) {
+LatencySummary Summarize(const Sampler::Latencies& latencies) {
   LatencySummary summary{};
 
-  // Range of Min Median Max, from a sorted copy of the latencies
-  std::array<impl::SpanMs, kABTransitionsToTime> sorted_lat =
-      sampler.GetLatencies();
-  std::sort(sorted_lat.begin(), sorted_lat.end());
-
-  // Median: average the two middle samples on even N (floored via integer
-  // division), single middle on odd N.
-  // Matches a host `int(np.median(...))`, which truncates toward zero.
-  constexpr auto kN = kABTransitionsToTime;
-  impl::SpanMs median_lat{0};
-  if constexpr (kN % 2 == 0) {
-    median_lat = (sorted_lat[kN / 2 - 1] + sorted_lat[kN / 2]) / 2;
-  } else {
-    median_lat = sorted_lat[kN / 2];
+  // The latencies present, sorted; a transition with none is left out
+  std::array<impl::SpanMs, kABTransitionsToTime> sorted_lat{};
+  size_t n = 0;
+  for (const auto& latency : latencies) {
+    if (latency) {
+      sorted_lat[n++] = *latency;
+    }
   }
-  // Clamp all three to a 3-digit range so the %3u directives can never
-  // overflow the 12-byte buffer. Latencies >=1000 ms are already mangled
-  // by this format (per the comment below); clamping gives clean "999"
-  // displays instead and satisfies -Wformat-truncation.
-  const auto clamp_3u = [](uint32_t v) {
-    return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
-  };
+  std::sort(sorted_lat.begin(), sorted_lat.begin() + n);
+  summary.latency_count = n;
 
-  // Format "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1
-  // Latency of one second or higher displays as "999"
+  // Format "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1,
+  // or the same width of dashes with no latency to range over
   auto& range = summary.range;
-  std::snprintf(range.data(), range.size(), "%3u %3u %3u",
-                clamp_3u(sorted_lat[0].count()), clamp_3u(median_lat.count()),
-                clamp_3u(sorted_lat[sorted_lat.size() - 1].count()));
+  if (n == 0) {
+    std::snprintf(range.data(), range.size(), "--- --- ---");
+  } else {
+    // Median: average the two middle latencies on even n (floored via
+    // integer division), single middle on odd n.
+    // Matches a host `int(np.median(...))`, which truncates toward zero.
+    const impl::SpanMs median_lat =
+        n % 2 == 0 ? (sorted_lat[n / 2 - 1] + sorted_lat[n / 2]) / 2
+                   : sorted_lat[n / 2];
+    // Clamp all three to a 3-digit range so the %3u directives can never
+    // overflow the 12-byte buffer. Latencies >=1000 ms would be mangled
+    // by this format; clamping gives clean "999" displays instead and
+    // satisfies -Wformat-truncation.
+    const auto clamp_3u = [](uint32_t v) {
+      return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
+    };
+    std::snprintf(range.data(), range.size(), "%3u %3u %3u",
+                  clamp_3u(sorted_lat[0].count()),
+                  clamp_3u(median_lat.count()),
+                  clamp_3u(sorted_lat[n - 1].count()));
+  }
   range[range.size() - 1] = 0;
 
   // Histogram bin counts
   auto& hist_counts = summary.hist_counts;
-  for (auto& latency : sampler.GetLatencies()) {
+  for (size_t i = 0; i < n; ++i) {
     // Bin the latency, clamping anything past the last bin into it.
     // Dividing the two spans gives a plain bin index.
-    const auto bin = std::min<size_t>(latency / kHistBinSize, kHistLen - 1);
+    const auto bin =
+        std::min<size_t>(sorted_lat[i] / kHistBinSize, kHistLen - 1);
     ++hist_counts[bin];
   }
 
-  // Histogram: max bin
-  auto max = *std::max_element(hist_counts.begin(), hist_counts.end());
+  // Histogram: max bin, at least 1 so no latencies leaves every bin blank
+  // rather than dividing by zero
+  const auto max = std::max(
+      1u, *std::max_element(hist_counts.begin(), hist_counts.end()));
   // Histogram: output chars
   auto& hist = summary.hist;
   std::transform(hist_counts.begin(), hist_counts.end(), hist.begin(),
@@ -95,7 +104,9 @@ void SendTypedReport(Board& board, const LatencySummary& summary) {
 
 void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler, const LatencySummary& summary) {
-  SendEndMsg(board, serial_cdc, sampler, summary.range.data(),
-             summary.hist_counts, summary.hist.data());
+  // With no latencies, the two display strings go out as null
+  const bool any = summary.latency_count > 0;
+  SendEndMsg(board, serial_cdc, sampler, any ? summary.range.data() : nullptr,
+             summary.hist_counts, any ? summary.hist.data() : nullptr);
 }
 }  // namespace typing_latency_tester::report

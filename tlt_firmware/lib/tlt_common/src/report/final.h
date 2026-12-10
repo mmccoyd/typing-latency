@@ -24,7 +24,14 @@ constexpr size_t kHistLen = 30;
 
 /// What both reports say about a run's latencies: the range text, the
 /// histogram's bin counts, and the histogram's characters.
+///
+/// Covers only the transitions that placed a latency.
+/// With none, the range reads `--- --- ---`, every bin is zero,
+/// and the histogram is blank;
+/// the end message sends the two strings as null.
 struct LatencySummary {
+  /// Transitions with a latency, the count the rest summarizes
+  size_t latency_count;
   /// "min med max" in ms, each clamped to three digits, null terminated
   std::array<char, 12> range;
   /// Latencies per 10 ms bin, the last bin taking everything past it
@@ -34,7 +41,7 @@ struct LatencySummary {
 };
 
 /// Sort and bin the run's latencies into the summary both reports print.
-[[nodiscard]] LatencySummary Summarize(const Sampler& sampler);
+[[nodiscard]] LatencySummary Summarize(const Sampler::Latencies& latencies);
 
 /// Type report into user's window
 void SendTypedReport(Board& board, const LatencySummary& summary);

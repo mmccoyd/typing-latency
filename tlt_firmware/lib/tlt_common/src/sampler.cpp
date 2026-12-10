@@ -87,9 +87,8 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
   refresh_model_.EndSync();
 }
 
-impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
-                                        uint32_t id,
-                                        SampleArrayLarge& samples) {
+std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
+    uint32_t pass, uint32_t sub, uint32_t id, SampleArrayLarge& samples) {
   // Delay until desired monitor refresh subinterval, note that time
   std::ignore =
       refresh_delay_.DelayUntil(pass, sub);  // ignore the target offset
@@ -131,9 +130,7 @@ impl::SpanMs Sampler::ABSampler::Sample(uint32_t pass, uint32_t sub,
   board_.Type(pattern_.a_from_b);
   board_.delay(impl::SpanMs{400});
 
-  // TODO(mm): carry the missing latency through to the end message and the
-  // typed report, in place of this stand-in 0.
-  return samples.latency_.value_or(impl::SpanMs{0});
+  return samples.latency_;
 }
 
 tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
@@ -200,8 +197,9 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
       if (log_level >= LOG_LEVEL_TRACE) {
         Log.traceln("\r\n === Starting AB for sub %u pass %u ===", sub, pass);
       }
-      // Sample one AB, report, and store latency in latencies array
+      // Sample one AB, report, and store its latency, or why it has none
       latencies_[id] = ab_sampler.Sample(pass, sub, id, transition_samples);
+      latency_fails_[id] = transition_samples.latency_fail_;
       id++;
     }
 

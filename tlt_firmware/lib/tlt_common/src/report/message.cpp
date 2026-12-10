@@ -3,6 +3,8 @@
 
 #include "report/message.h"
 
+#include <optional>
+
 #include "config.h"
 #include "sample/ms_window.h"
 
@@ -61,6 +63,37 @@ const char* PeriodSourceName(PeriodSource source) {
       return "fit";
   }
   return "unknown";  // unreachable with a valid enum; keeps the JSON a string
+}
+
+/// Print `"<key>": "<text>",` on its own line, or null for no text
+void PrintStringOrNull(TltPrint& cdc, const char* key, const char* text) {
+  cdc.print(R"(    ")");
+  cdc.print(key);
+  cdc.print(R"(": )");
+  if (text) {
+    cdc.print("\"");
+    cdc.print(text);
+    cdc.println(R"(",)");
+  } else {
+    cdc.println("null,");
+  }
+}
+
+/// The end's `latency_fail_reason`: the reason the transitions with no
+/// latency share, `multiple` when theirs differ, or null when every
+/// transition has a latency
+const char* EndLatencyFailName(const Sampler::LatencyFails& fails) {
+  std::optional<LatencyFail> shared;
+  for (const auto& fail : fails) {
+    if (!fail) {
+      continue;
+    }
+    if (shared && *shared != *fail) {
+      return "multiple";
+    }
+    shared = fail;
+  }
+  return shared ? WireName(*shared) : nullptr;
 }
 }  // namespace
 
@@ -181,21 +214,31 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
                 const char* histogram) {
   SendHeader(serial_cdc, "end");
 
-  // Latencies
+  // Latencies, null for a transition that placed none
   serial_cdc.print(R"(    "latencies_ms": [)");
   constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
-    serial_cdc.print(sampler.GetLatencies()[i].count());
+    if (const auto& latency = sampler.GetLatencies()[i]; latency) {
+      serial_cdc.print(latency->count());
+    } else {
+      serial_cdc.print("null");
+    }
     if (i < last) {
       serial_cdc.print(", ");
     }
   }
   serial_cdc.println("],");
 
+  // Why the null latencies have none, only when there are some
+  if (const char* reason = EndLatencyFailName(sampler.GetLatencyFails());
+      reason) {
+    serial_cdc.print(R"(    "latency_fail_reason": ")");
+    serial_cdc.print(reason);
+    serial_cdc.println(R"(",)");
+  }
+
   // Range string as typed to user
-  serial_cdc.print(R"(    "min_median_max": ")");
-  serial_cdc.print(range);
-  serial_cdc.println(R"(",)");
+  PrintStringOrNull(serial_cdc, "min_median_max", range);
 
   // Histogram bins
   serial_cdc.print(R"(    "bin_counts": [ )");
@@ -211,9 +254,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.println("],");
 
   // Histogram string
-  serial_cdc.print(R"(    "histogram": ")");
-  serial_cdc.print(histogram);
-  serial_cdc.println(R"(",)");
+  PrintStringOrNull(serial_cdc, "histogram", histogram);
 
   // The period the run's last presses were scheduled against, and whether
   // it's the selected rate's, an earlier test's fit, or this run's fit

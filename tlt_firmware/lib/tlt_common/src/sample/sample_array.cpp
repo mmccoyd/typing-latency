@@ -31,19 +31,6 @@ const char* WireName(ReadsError error) {
   return "stalled";  // unreachable with a valid enum; keeps the JSON valid
 }
 
-/// The wire's `latency_fail_reason` value
-const char* WireName(LatencyFail fail) {
-  switch (fail) {
-    case LatencyFail::kMetAtStart:
-      return "met_at_start";
-    case LatencyFail::kSamplingFailed:
-      return "sampling_failed";
-    case LatencyFail::kNeverCrossed:
-      return "never_crossed";
-  }
-  return "sampling_failed";  // unreachable, as above
-}
-
 /// Reduce ms `n` of the reference, or log why the stream couldn't deliver
 /// it. The array ends on the first ms it can't have: the reads from a
 /// lapped or overflowed stream aren't times anything can trust.
@@ -60,6 +47,18 @@ tl::expected<MsWindow, ReadsError> TakeMs(Board& board,
   return window;
 }
 }  // namespace
+
+const char* WireName(LatencyFail fail) {
+  switch (fail) {
+    case LatencyFail::kMetAtStart:
+      return "met_at_start";
+    case LatencyFail::kSamplingFailed:
+      return "sampling_failed";
+    case LatencyFail::kNeverCrossed:
+      return "never_crossed";
+  }
+  return "sampling_failed";  // unreachable with a valid enum
+}
 
 template <std::size_t N, bool kSubs>
 void SampleArray<N, kSubs>::Store(uint32_t n, const MsWindow& window) {
