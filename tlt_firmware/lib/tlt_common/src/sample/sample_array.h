@@ -46,6 +46,11 @@ enum class LatencyFail : uint8_t {
 /// The wire's `latency_fail_reason` value, shared by `ab` and `end`
 [[nodiscard]] const char* WireName(LatencyFail fail);
 
+/// The wire's `bright_fail_reason` value for a stream error.
+///
+/// Shared by `start` and `ab`.
+[[nodiscard]] const char* WireName(ReadsError error);
+
 /// Array of Samples, 1 ms apart, each reduced from the stream's millisecond
 /// window centered on its time: sample `n` is ms `n` from the reference.
 ///
@@ -154,12 +159,13 @@ class SampleArray {
 
   // Convert
 
-  /// The range the subsamples spanned,
-  /// what a crossing wait compares against.
+  /// The range the subsamples spanned.
+  ///
+  /// What a crossing wait compares against.
   /// It's a range that is a little wider than a MinMax on the ms means
   /// would create, as each ms mean averages 20 subsamples.
-  /// Zeros when empty.
-  [[nodiscard]] MinMax ToMinMax() const;
+  /// Empty when no sample was taken, as there's nothing to span.
+  [[nodiscard]] std::optional<MinMax> ToMinMax() const;
 
   /// Subsample `k` of ms `n`, as the crossing and hold saw it.
   ///

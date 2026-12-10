@@ -1,6 +1,6 @@
 // Test Baseline's goal and relations from given ranges, in the
-// subsamples' unit: the padding into the gap, its floor, and both
-// directions
+// subsamples' unit: the padding into the gap, its floor, both
+// directions, and the goal failures that stop a run
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -8,6 +8,8 @@
 #include "baseline.h"
 
 #include <gtest/gtest.h>
+
+#include <optional>
 
 #include "data_types.h"
 #include "sample/ms_window.h"
@@ -17,8 +19,10 @@ using typing_latency_tester::Baseline;
 using typing_latency_tester::CleanedBright;
 using typing_latency_tester::CodesFromSubSample;
 using typing_latency_tester::Direction;
+using typing_latency_tester::GoalFail;
 using typing_latency_tester::MinMax;
 using typing_latency_tester::RawBright;
+using typing_latency_tester::ReadsError;
 using typing_latency_tester::SubSampleFromCodes;
 
 namespace {
@@ -38,6 +42,7 @@ TEST(BaselineGoal, RisingPadsBelowBMin) {
   EXPECT_FALSE(baseline.overlap_);
   EXPECT_EQ(baseline.separation_, SubSampleFromCodes(RawBright(90)));
   EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(170)));
+  EXPECT_FALSE(baseline.goal_fail_.has_value());
 }
 
 /// Test: Falling, the goal sits a third of the gap above B's maximum.
@@ -59,21 +64,81 @@ TEST(BaselineGoal, PaddingFloorsInSubSampleUnits) {
   EXPECT_EQ(one_code.BGoal(),
             SubSampleFromCodes(RawBright(111)) - CleanedBright(5));
 
-  // A gap of two units floors to no padding
-  const MinMax a{CleanedBright(1500), CleanedBright(1650)};
-  const MinMax b{CleanedBright(1652), CleanedBright(1800)};
+  // A gap of two units floors to no padding.
+  // A's top rounds down to 110 codes and B's bottom up to 111, so the
+  // ranges are apart in whole codes and still place a goal.
+  const MinMax a{CleanedBright(1500), CleanedBright(1657)};
+  const MinMax b{CleanedBright(1659), CleanedBright(1800)};
   const Baseline two_units(a, b);
+  EXPECT_FALSE(two_units.overlap_);
   EXPECT_EQ(two_units.separation_, CleanedBright(2));
   EXPECT_EQ(two_units.BGoal(), b.min);
 }
 
-/// Test: Overlapping ranges have no gap, so the goal sits on B's edge.
-TEST(BaselineGoal, OverlapHasNoPadding) {
+/// Test: Overlapping ranges have no gap, so no goal and low separation.
+TEST(BaselineGoal, OverlapHasNoGoal) {
   const Baseline baseline(Codes(100, 150), Codes(140, 200));
 
   EXPECT_TRUE(baseline.overlap_);
   EXPECT_EQ(baseline.separation_, CleanedBright(0));
-  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(140)));
+  EXPECT_FALSE(baseline.BGoal().has_value());
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
+}
+
+/// Test: Ranges a fraction of a code apart that round onto the same code
+/// overlap as the wire sees them, so they place no goal.
+TEST(BaselineGoal, TouchingInCodesHasNoGoal) {
+  // A's top, 110.67 codes, and B's bottom, 110.87, both round to 111
+  const MinMax a{CleanedBright(1500), CleanedBright(1660)};
+  const MinMax b{CleanedBright(1663), CleanedBright(1800)};
+  const Baseline baseline(a, b);
+
+  EXPECT_EQ(baseline.separation_, CleanedBright(3));
+  EXPECT_TRUE(baseline.overlap_);
+  EXPECT_FALSE(baseline.BGoal().has_value());
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
+}
+
+/// Test: Ranges apart by less than the run needs keep their goal, but
+/// stop the run with low separation.
+TEST(BaselineGoal, CloseKeepsGoalWithLowSeparation) {
+  // A gap of 5 codes, under the 12 needed, pads 25 units
+  const Baseline baseline(Codes(100, 110), Codes(115, 120));
+
+  EXPECT_FALSE(baseline.overlap_);
+  EXPECT_EQ(baseline.BGoal(),
+            SubSampleFromCodes(RawBright(115)) - CleanedBright(25));
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
+}
+
+/// Test: A baseline with no brightness has no range to place a goal
+/// against, so sampling failed.
+TEST(BaselineGoal, MissingRangeHasNoGoal) {
+  const Baseline baseline(Codes(100, 110), std::nullopt, ReadsError::kStalled);
+
+  EXPECT_FALSE(baseline.BGoal().has_value());
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kSamplingFailed);
+  EXPECT_EQ(baseline.bright_fail_, ReadsError::kStalled);
+}
+
+/// Test: A short baseline whose ranges formed and are apart still places
+/// its goal, but stops the run as sampling failed.
+TEST(BaselineGoal, ShortWithRangesKeepsGoal) {
+  const Baseline baseline(Codes(100, 110), Codes(200, 220),
+                          ReadsError::kLapped);
+
+  EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(170)));
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kSamplingFailed);
+}
+
+/// Test: Formed ranges too close report low separation, even from a
+/// short baseline, as no more reads would have let the run time them.
+TEST(BaselineGoal, CloseOutranksShort) {
+  const Baseline baseline(Codes(100, 150), Codes(140, 200),
+                          ReadsError::kOverflowed);
+
+  EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
+  EXPECT_EQ(baseline.bright_fail_, ReadsError::kOverflowed);
 }
 
 /// Test: The wire gets the goal in whole codes, rounded half up, as the
@@ -84,5 +149,6 @@ TEST(BaselineGoal, WireRoundsToCodes) {
 
   EXPECT_EQ(baseline.BGoal(),
             SubSampleFromCodes(RawBright(120)) - CleanedBright(50));
-  EXPECT_EQ(CodesFromSubSample(baseline.BGoal()), RawBright(117));
+  ASSERT_TRUE(baseline.BGoal().has_value());
+  EXPECT_EQ(CodesFromSubSample(*baseline.BGoal()), RawBright(117));
 }

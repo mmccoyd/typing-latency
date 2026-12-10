@@ -22,12 +22,6 @@ namespace typing_latency_tester {
 // === Sampler ===
 
 namespace {
-/// Minimum brightness separation needed between A and B
-/// spans the subsamples saw, in codes.
-/// The last two bits of the RawBright are noise,
-/// so this is 3 above the noise (3 * 4 = 12).
-constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
-
 /// Type keys, saving timestamps for the first key
 [[nodiscard]] HidTimes TypeTimed(Board& board, const KeySeq& keys) {
   // Save timestamps for the first key, type them all
@@ -148,11 +142,10 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
                refresh_model_.StartPeriod(), pattern_, baseline_);
   baseline_.RestoreToStart(board_, pattern_);
 
-  // If not enough brightness separation, tell user, return failure.
-  if (baseline_.separation_ < kSeparationNeeded) {
-    board_.Type("Not enough AB brightness separation: ");
-    baseline_.TypeShort(board_);
-    board_.Type(". ");
+  // If the baseline gives nothing to time against, tell user, return failure.
+  // The start message has already told the host why.
+  if (baseline_.goal_fail_) {
+    baseline_.TypeGoalFailReport(board_);
     return tl::unexpected(false);
   }
 
@@ -166,7 +159,8 @@ tl::expected<void, bool> Sampler::Run(TltPrint& cdc) {
   // Sample the AB transitions
 
   // Brightness goal the sampler watches for; also sent to host in 'start'.
-  const CleanedBright b_goal = baseline_.BGoal();
+  // A baseline with no goal has a goal_fail_, so stopped the run above.
+  const CleanedBright b_goal = *baseline_.BGoal();
 
   /// Log: cache the log level
   auto log_level = Log.getLevel();

@@ -41,9 +41,20 @@ struct MinMax {
     return min <= val && val <= max;
   }
 
-  [[nodiscard]] bool Overlap(const MinMax& other) const {
-    return Separation(other) == CleanedBright{0};
+  /// Whether the ranges overlap or touch once rounded to whole codes.
+  ///
+  /// Whole codes are how the wire and the user see them.
+  /// Ranges a fraction of a code apart might still round onto each other,
+  /// so this may still return as overlapping when `Separation` isn't zero.
+  [[nodiscard]] bool OverlapInCodes(const MinMax& other) const {
+    return RoundedToCodes().Separation(other.RoundedToCodes()) ==
+           CleanedBright{0};
   }
+
+  /// The range with each edge rounded to a whole code, as the wire prints.
+  ///
+  /// In the subsamples' unit still, so it compares with other ranges.
+  [[nodiscard]] MinMax RoundedToCodes() const;
 
   /// Prints to a serial as {"min": 15, "max": 20}, in whole codes
   void SerialPrint(TltPrint& output) const;

@@ -14,6 +14,12 @@ bool operator<(const MinMax& lhs, const MinMax& rhs) {
   return lhs.max < rhs.max;
 }
 
+MinMax MinMax::RoundedToCodes() const {
+  // Round each edge as the prints do, then back to the subsamples' unit
+  return {SubSampleFromCodes(CodesFromSubSample(min)),
+          SubSampleFromCodes(CodesFromSubSample(max))};
+}
+
 // Both prints round to whole codes, the wire's and the user's unit
 
 void MinMax::SerialPrint(TltPrint& output) const {

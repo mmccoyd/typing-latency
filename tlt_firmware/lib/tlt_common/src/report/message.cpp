@@ -128,16 +128,26 @@ void SendStartMsg(Board& board, TltPrint& cdc,
 
   baseline.SerialPrintB(cdc);
 
-  // The goal in whole codes, the wire's unit, as the ranges above are
+  // The goal in whole codes, the wire's unit, as the ranges above are,
+  // or null with no gap to place it in
+  const auto b_goal = baseline.BGoal();
   cdc.print(R"(    "bright_b_goal": )");
-  cdc.print(CodesFromSubSample(baseline.BGoal()).value());
+  if (b_goal) {
+    cdc.print(CodesFromSubSample(*b_goal).value());
+  } else {
+    cdc.print("null");
+  }
   cdc.println(",");
 
   // The goal exactly as the crossing compares it, in subsample units,
   // and the two constants that give those units and their times, so the
   // host can read 'ab' subsamples as the device did
   cdc.print(R"(    "bright_b_goal_subsample": )");
-  cdc.print(baseline.BGoal().value());
+  if (b_goal) {
+    cdc.print(b_goal->value());
+  } else {
+    cdc.print("null");
+  }
   cdc.println(",");
 
   cdc.print(R"(    "subsample_scale": )");
@@ -167,6 +177,18 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(R"(    "monitor_period_start_us": )");
   cdc.print(static_cast<float>(start_period.count()));
   cdc.println(",");
+
+  // The reasons, only on a failure
+  if (baseline.bright_fail_) {
+    cdc.print(R"(    "bright_fail_reason": ")");
+    cdc.print(WireName(*baseline.bright_fail_));
+    cdc.println(R"(",)");
+  }
+  if (baseline.goal_fail_) {
+    cdc.print(R"(    "goal_fail_reason": ")");
+    cdc.print(WireName(*baseline.goal_fail_));
+    cdc.println(R"(",)");
+  }
 
   SendFooter(board, cdc);
 }

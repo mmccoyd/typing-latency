@@ -47,7 +47,7 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
            Direction::kIncrease);
   ASSERT_TRUE(arr.cross_us_.has_value());
   ASSERT_GT(arr.latency_idx_, 0u);
-  ASSERT_EQ(arr.ToMinMax().min, SubSampleFromCodes(RawBright(20)));
+  ASSERT_EQ(arr.ToMinMax()->min, SubSampleFromCodes(RawBright(20)));
 
   // Move on to the second reference, where it's already past the goal
   board.delayMicroseconds(SpanUs{(kSecondReference - board.micros()).count()});
@@ -67,6 +67,6 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
             0u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // The span covers only this fill's subsamples, all high
-  EXPECT_EQ(arr.ToMinMax().min, SubSampleFromCodes(RawBright(175)));
-  EXPECT_EQ(arr.ToMinMax().max, SubSampleFromCodes(RawBright(175)));
+  EXPECT_EQ(arr.ToMinMax()->min, SubSampleFromCodes(RawBright(175)));
+  EXPECT_EQ(arr.ToMinMax()->max, SubSampleFromCodes(RawBright(175)));
 }

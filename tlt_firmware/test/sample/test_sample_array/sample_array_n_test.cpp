@@ -13,7 +13,6 @@
 #include "sample/sample_array.h"
 
 using typing_latency_tester::BoardFakeScripted;
-using typing_latency_tester::CleanedBright;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::SubSampleFromCodes;
@@ -83,8 +82,9 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
 
   // The subsamples spanned the four levels, in their unit
   const auto range = arr.ToMinMax();
-  EXPECT_EQ(range.min, SubSampleFromCodes(RawBright(100)));
-  EXPECT_EQ(range.max, SubSampleFromCodes(RawBright(400)));
+  ASSERT_TRUE(range.has_value());
+  EXPECT_EQ(range->min, SubSampleFromCodes(RawBright(100)));
+  EXPECT_EQ(range->max, SubSampleFromCodes(RawBright(400)));
 }
 
 /// Test: The range spans the subsamples, not the ms means: a step inside
@@ -105,18 +105,17 @@ TEST(SubSampleRange, StepInsideAWindowWidensIt) {
   ASSERT_EQ(arr.samples_cnt_, 2u);
   EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
   const auto range = arr.ToMinMax();
-  EXPECT_EQ(range.min, SubSampleFromCodes(RawBright(100)));
-  EXPECT_EQ(range.max, SubSampleFromCodes(RawBright(300)));
+  ASSERT_TRUE(range.has_value());
+  EXPECT_EQ(range->min, SubSampleFromCodes(RawBright(100)));
+  EXPECT_EQ(range->max, SubSampleFromCodes(RawBright(300)));
 }
 
-/// Test: An empty array has a zero range.
-TEST(SubSampleRange, EmptyIsZeros) {
+/// Test: An empty array has no range, rather than a range of zeros.
+TEST(SubSampleRange, EmptyHasNone) {
   BoardFakeScripted board{2};
   board.AdvanceClock(kStart);
 
   const auto arr = SampleArraySmall(board, 0);
 
-  const auto range = arr.ToMinMax();
-  EXPECT_EQ(range.min, CleanedBright(0));
-  EXPECT_EQ(range.max, CleanedBright(0));
+  EXPECT_FALSE(arr.ToMinMax().has_value());
 }

@@ -18,19 +18,6 @@ namespace {
 /// Print width of data used within each column, printing out SampleArray
 const auto kPrintDataWidth = 4;
 
-/// The wire's `bright_fail_reason` value for a stream error
-const char* WireName(ReadsError error) {
-  switch (error) {
-    case ReadsError::kLapped:
-      return "lapped";
-    case ReadsError::kOverflowed:
-      return "overflowed";
-    case ReadsError::kStalled:
-      return "stalled";
-  }
-  return "stalled";  // unreachable with a valid enum; keeps the JSON valid
-}
-
 /// Reduce ms `n` of the reference, or log why the stream couldn't deliver
 /// it. The array ends on the first ms it can't have: the reads from a
 /// lapped or overflowed stream aren't times anything can trust.
@@ -58,6 +45,18 @@ const char* WireName(LatencyFail fail) {
       return "never_crossed";
   }
   return "sampling_failed";  // unreachable with a valid enum
+}
+
+const char* WireName(ReadsError error) {
+  switch (error) {
+    case ReadsError::kLapped:
+      return "lapped";
+    case ReadsError::kOverflowed:
+      return "overflowed";
+    case ReadsError::kStalled:
+      return "stalled";
+  }
+  return "stalled";  // unreachable with a valid enum; keeps the JSON valid
 }
 
 template <std::size_t N, bool kSubs>
@@ -398,8 +397,12 @@ void SampleArray<N, kSubs>::PrintDebug(TltPrint& out) const {
 }
 
 template <std::size_t N, bool kSubs>
-MinMax SampleArray<N, kSubs>::ToMinMax() const {
-  return {sub_min_, sub_max_};
+std::optional<MinMax> SampleArray<N, kSubs>::ToMinMax() const {
+  // The span starts at zeros, which an empty array would pass off as a range
+  if (samples_cnt_ == 0) {
+    return std::nullopt;
+  }
+  return MinMax{sub_min_, sub_max_};
 }
 
 // Instantiate the array sizes we use

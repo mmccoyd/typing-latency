@@ -6,6 +6,7 @@
 #include <ArduinoLog.h>
 
 #include "pal/board.h"
+#include "sample/ms_window.h"
 #include "sample/util.h"
 
 namespace typing_latency_tester {
@@ -14,7 +15,51 @@ namespace {
 constexpr auto kDelayToSee{400_ms};
 /// Samples to take for each of A and B baselines
 constexpr auto kSamplesToTake{30};
+
+/// Minimum brightness separation advised for the test to continue.
+///
+/// Between the A and B spans the subsamples saw, in codes.
+/// The last two bits of the RawBright are noise,
+/// so this is 3 above the noise (3 * 4 = 12).
+constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
+
+/// Print a range for the start message, or null if the baseline has none
+void SerialPrintRange(TltPrint& cdc, const char* key,
+                      const std::optional<MinMax>& range, bool trailing_comma) {
+  cdc.print("    \"");
+  cdc.print(key);
+  cdc.print("\": ");
+  if (range) {
+    range->SerialPrint(cdc);
+  } else {
+    cdc.print("null");
+  }
+  if (trailing_comma) {
+    cdc.println(",");
+  } else {
+    cdc.println();
+  }
+}
+
+/// Type a range, or `[---]` if the baseline has none
+void TypeRange(Board& board, const std::optional<MinMax>& range) {
+  if (range) {
+    range->TypeShort(board);
+  } else {
+    board.Type("[---]");
+  }
+}
 }  // namespace
+
+const char* WireName(GoalFail fail) {
+  switch (fail) {
+    case GoalFail::kSamplingFailed:
+      return "sampling_failed";
+    case GoalFail::kLowSeparation:
+      return "low_separation";
+  }
+  return "sampling_failed";  // unreachable with a valid enum
+}
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
 Baseline::Baseline(Board& board, const Pattern& pat) : valid(true) {
@@ -41,6 +86,10 @@ Baseline::Baseline(Board& board, const Pattern& pat) : valid(true) {
   base_b_ = SampleArraySmall(board, kSamplesToTake);
   min_max_b = base_b_.ToMinMax();
 
+  // The first stream error, as A's would have come first
+  bright_fail_ =
+      base_a_.bright_fail_ ? base_a_.bright_fail_ : base_b_.bright_fail_;
+
   // Derive the relations the start message and the sampler read
   ComputeRelations();
 
@@ -57,47 +106,70 @@ void Baseline::RestoreToStart(Board& board, const Pattern& pat) const {
 }
 
 void Baseline::ComputeRelations() {
-  overlap_ = min_max_a.Overlap(min_max_b);
-  separation_ = min_max_a.Separation(min_max_b);
-  direction_ =
-      min_max_a < min_max_b ? Direction::kIncrease : Direction::kDecrease;
+  // A baseline with no brightness leaves nothing to relate
+  if (!min_max_a || !min_max_b) {
+    goal_fail_ = GoalFail::kSamplingFailed;
+    return;
+  }
+  const MinMax& a = *min_max_a;
+  const MinMax& b = *min_max_b;
+  overlap_ = a.OverlapInCodes(b);
+  separation_ = a.Separation(b);
+  direction_ = a < b ? Direction::kIncrease : Direction::kDecrease;
+
+  // Ranges too close to time against advise stopping the run.
+  // A short baseline also advises stopping it,
+  // as the ranges may have tightened from the lost reads.
+  if (overlap_ || separation_ < kSeparationNeeded) {
+    goal_fail_ = GoalFail::kLowSeparation;
+  } else if (bright_fail_) {
+    goal_fail_ = GoalFail::kSamplingFailed;
+  }
 }
 
-CleanedBright Baseline::BGoal() const {
+std::optional<CleanedBright> Baseline::BGoal() const {
+  // No gap to place a goal in
+  if (!min_max_a || !min_max_b || overlap_) {
+    return std::nullopt;
+  }
   // Padding of one third the separation,
   // floored by integer division in the subsamples' unit.
   // It's zero only for a gap under 3 units, a fifth of a
   // code, where the goal sits on the B range edge.
   const CleanedBright padding{separation_.value() / 3};
   // The goal sits one padding into the gap, from the inner B range edge.
-  return direction_ == Direction::kIncrease ? min_max_b.min - padding
-                                            : min_max_b.max + padding;
+  return direction_ == Direction::kIncrease ? min_max_b->min - padding
+                                            : min_max_b->max + padding;
 }
 
 void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {
-  cdc.print(R"(    "bright_a_base_range": )");
-  min_max_a.SerialPrint(cdc);
-  if (trailing_comma) {
-    cdc.println(",");
-  } else {
-    cdc.println();
-  }
+  SerialPrintRange(cdc, "bright_a_base_range", min_max_a, trailing_comma);
 }
 
 void Baseline::SerialPrintB(TltPrint& cdc, bool trailing_comma) const {
-  cdc.print(R"(    "bright_b_base_range": )");
-  min_max_b.SerialPrint(cdc);
-  if (trailing_comma) {
-    cdc.println(",");
-  } else {
-    cdc.println();
-  }
+  SerialPrintRange(cdc, "bright_b_base_range", min_max_b, trailing_comma);
 }
 
-void Baseline::TypeShort(Board& board) const {
-  min_max_a.TypeShort(board);
+void Baseline::TypeGoalFailReport(Board& board) const {
+  if (!goal_fail_) {
+    return;
+  }
+  // The reason, with the stream error behind a failed sampling
+  if (*goal_fail_ == GoalFail::kLowSeparation) {
+    board.Type("Not enough AB brightness separation: ");
+  } else {
+    board.Type("Baseline sampling failed");
+    if (bright_fail_) {
+      board.Type(", ");
+      board.Type(WireName(*bright_fail_));
+    }
+    board.Type(": ");
+  }
+  // The ranges it judged from
+  TypeRange(board, min_max_a);
   board.Type(" ");
-  min_max_b.TypeShort(board);
+  TypeRange(board, min_max_b);
+  board.Type(". ");
 }
 
 }  // namespace typing_latency_tester
