@@ -64,17 +64,13 @@ class CrossingTracker {
   /// fed, so nothing precedes it.
   [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
 
-  /// The µs of the confirmed run's first subsample, its center.
-  ///
-  /// Stands in for the crossing when nothing precedes the run to place
-  /// the crossing.
-  [[nodiscard]] impl::OffsetUs RunStartUs() const { return run_start_.time_us; }
-
+ protected:
   /// Index of the window holding the confirmed run's first subsample.
   ///
   /// Not the `latency_ms`: that's the window holding the crossing.
-  /// Used by tests.
-  [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
+  /// Only tests read it, through a subclass, to check which run the hold
+  /// confirmed; the firmware sets it but doesn't read it.
+  uint32_t run_start_idx_{0};
 
  private:
   /// Add the next subsample of ms `n`.
@@ -109,9 +105,6 @@ class CrossingTracker {
   // Results
 
   bool found_{false};
-
-  /// Index of the window with the run's first subsample
-  uint32_t run_start_idx_{0};
 };
 
 }  // namespace typing_latency_tester

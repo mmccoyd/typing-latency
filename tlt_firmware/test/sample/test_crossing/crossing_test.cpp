@@ -27,7 +27,6 @@ using typing_latency_tester::kBGoalHold;
 using typing_latency_tester::kSubSamplesPerMs;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::ReduceMs;
-using typing_latency_tester::SubSampleCenterUs;
 using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::SyntheticSensor;
 using typing_latency_tester::impl::Microseconds;
@@ -54,6 +53,16 @@ CrossingTracker Track(BoardFake& board, RawBright goal, Direction direction,
   }
   return tracker;
 }
+
+/// A tracker that also says which window its confirmed run began in,
+/// which the firmware has no use for
+class RunStartTracker : public CrossingTracker {
+ public:
+  using CrossingTracker::CrossingTracker;
+
+  /// Index of the window holding the confirmed run's first subsample
+  [[nodiscard]] uint32_t RunStartIdx() const { return run_start_idx_; }
+};
 
 /// The B goal hold in whole ms, the unit `Add` steps in
 constexpr uint32_t kHoldMs = kBGoalHold.count();
@@ -87,7 +96,7 @@ SyntheticSensor RisingStep() {
 /// Test: A run from the first subsample confirms on the last subsample
 /// of the wait's final ms, and not a ms sooner
 TEST(CrossingTracker, ConfirmsOnTheWaitsLastSubSample) {
-  CrossingTracker tracker(kGoal, Direction::kIncrease);
+  RunStartTracker tracker(kGoal, Direction::kIncrease);
 
   // Every ms before the wait's last leaves it unconfirmed
   for (uint32_t n = 0; n + 1 < kHoldMs; ++n) {
@@ -100,7 +109,7 @@ TEST(CrossingTracker, ConfirmsOnTheWaitsLastSubSample) {
 /// Test: A run one subsample short of the wait, then a short one,
 /// doesn't confirm; the next run must wait in full again
 TEST(CrossingTracker, OneSubSampleShortOfTheWaitDoesNotConfirm) {
-  CrossingTracker tracker(kGoal, Direction::kIncrease);
+  RunStartTracker tracker(kGoal, Direction::kIncrease);
 
   // Past for the wait's ms, but the final subsample is short: a run of
   // `kBGoalHoldSubSamples - 1`
@@ -124,7 +133,7 @@ TEST(CrossingTracker, OneSubSampleShortOfTheWaitDoesNotConfirm) {
 /// Test: The wait counts subsamples, not ms: a run starting mid-ms
 /// confirms partway into the ms after the wait's span
 TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
-  CrossingTracker tracker(kGoal, Direction::kIncrease);
+  RunStartTracker tracker(kGoal, Direction::kIncrease);
 
   // The run starts at subsample 5 of ms 0
   constexpr size_t kStart = 5;
@@ -138,12 +147,11 @@ TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
   }
   EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kPast)));
   EXPECT_EQ(tracker.RunStartIdx(), 0u);
-  EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, kStart));
 }
 
 /// Test: A short ms after the confirmation changes nothing
 TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
-  CrossingTracker tracker(kGoal, Direction::kIncrease);
+  RunStartTracker tracker(kGoal, Direction::kIncrease);
   for (uint32_t n = 0; n < kHoldMs; ++n) {
     tracker.AddMs(n, Fill(kPast));
   }
@@ -151,7 +159,6 @@ TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
 
   EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kShort)));
   EXPECT_EQ(tracker.RunStartIdx(), 0u);
-  EXPECT_EQ(tracker.RunStartUs(), SubSampleCenterUs(0, 0));
 }
 
 /// Test: A step is placed between the straddling pair of subsamples
@@ -165,7 +172,6 @@ TEST(CrossingTracker, StepIsPlacedBetweenTheStraddlingPair) {
   // The step at 7,230 lands 10 of subsample 14's 25 reads past it, so
   // its trimmed mean, 5 × 400 + 10 × 2000 over 15, is still short of the
   // goal; the run starts at 15, centered 7,275
-  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
   // A quarter of the way up from 14's blend to 15's level, between their
   // centers 7,225 and 7,275, so 12.5 µs in, floored: nearer the step than
   // the midpoint a median's snap would give
@@ -184,7 +190,6 @@ TEST(CrossingTracker, FallIsPlacedTheSameWay) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kDecrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
   EXPECT_EQ(*tracker.CrossUs(), OffsetUs{7'237});
 }
 
@@ -208,7 +213,6 @@ TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
   ASSERT_TRUE(tracker.Found());
   // The first clean subsample is ms 13's first, centered 12,525; its
   // prior, centered 12,475, is in the trough at 1000
-  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{12'525});
   EXPECT_EQ(*tracker.CrossUs(), OffsetUs{12'485});
 }
 
@@ -224,7 +228,8 @@ TEST(CrossingTracker, DipAboveTheGoalKeepsTheWait) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{7'275});
+  // The same crossing as the step without troughs: the run held from 15
+  EXPECT_EQ(tracker.CrossUs(), OffsetUs{7'237});
 }
 
 /// Test: PWM troughs below the goal every period never let the wait
@@ -255,7 +260,7 @@ TEST(CrossingTracker, NoCrossingIsNotFound) {
   EXPECT_FALSE(tracker.Found());
 }
 
-/// Test: A run from the first subsample fed has a start but no pair
+/// Test: A run from the first subsample fed has no pair to cross between
 TEST(CrossingTracker, AlreadyPastTheGoalHasNoPair) {
   BoardFake board{2};
   SyntheticSensor sensor;
@@ -266,6 +271,5 @@ TEST(CrossingTracker, AlreadyPastTheGoalHasNoPair) {
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
   ASSERT_TRUE(tracker.Found());
-  EXPECT_EQ(tracker.RunStartUs(), OffsetUs{-475});
   EXPECT_FALSE(tracker.CrossUs().has_value());
 }
