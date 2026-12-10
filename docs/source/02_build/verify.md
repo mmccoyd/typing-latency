@@ -14,7 +14,8 @@ The build provenance check below isn't published yet.
 
 ## Check the source tag
 
-Each release tag is signed with the maintainer's SSH key,
+Each release tag, from `0.1.0-alpha.10` on, is
+signed with the maintainer's SSH key,
 so you can check that the published tagged source is what the maintainer signed.
 
 ::::{tab-set}
