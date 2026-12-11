@@ -328,11 +328,18 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 
 ### If graphing: Detailed graph results
 
-Look at the graph in `latest.png`, in the folder you started the utility from,
-for a detailed report and to check that the results
-weren't thrown off by sensor movement or too bright an
-environment.
-Use your system's image viewer or file manager to view the graph.
+It's usually better to
+look at the graph in `latest.png`,
+than to just relying on the summary typed report.
+It's more detailed
+and can show if the results
+were thrown off by sensor movement or a bright environment.
+If the typed report shows
+unexpectedly low or high latencies
+use the graph to check the source readings.
+
+The graph is in the folder you started the utility from;
+use your system's image viewer or file manager to view it.
 
 ```{include} /01_intro/_graph_structure.md
 ```

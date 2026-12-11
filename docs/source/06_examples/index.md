@@ -189,29 +189,67 @@ within the single-key latencies of {numref}`Fig. %s <fig-tidy>`.
 ```
 
 (ex-sensor-drift)=
-## Sensor position drift
+## Sensor location drift
 
-The tester assumes that the sensor's physical position doesn't move very far
+The tester assumes that the sensor's physical location doesn't move very far
 during the test.
 If the sensor moves too far from where the start-of-test `A` and `B`
 brightness ranges were measured,
-the precalculated `B` goal line will be reached earlier, later, or never.
+the precalculated `B` goal line will be reached
+instantly, earlier, later, or never.
 For this example,
 we let the tester create its AB baseline
 and measure a few AB transitions.
 Then we slowly moved the sensor
 toward the empty line above where the tester was typing.
 
-At first, that may have reported slightly faster latencies,
-as the AB change starts much closer to the final brightness value.
-But eventually, the measured brightness starts past the `B` goal brightness.
-So as soon as the tester looks at the brightness values,
-it decides the typing reached the screen,
-which is wrong; the sensor is no longer looking where the tester is typing.
+For bright to dark transition,
+an effect of that sensor movement is to
+move the pre-transition brightness closer to the `B` goal brightness.
+
+In the graph below,
+the initial transitions are the nine traces starting around
+the `A` brightness of 250.
+Among those, the first `AB` transition is the right most pale-blue trace.
+As the keypresses are timed to be 1/30 of the refresh interval apart,
+the second pale-blue trace appears 1/3 of a millisecond the left of the first,
+and the third 1/3 ms to the left of the second.
+
+But once the sensor moves,
+the starting brightness is much closer to the `B` goal line,
+so reducing the real line's brightness
+caused what the sensor sees to cross the goal more quickly.
+The fourth pale-blue trace crosses the `B` goal line with a wider spacing
+from the third
+than there was between the earlier two pairs.
+The fourth trace reads as lower latency as it started closer to the goal line.
+The same can be seen between the fifth and fourth,
+and the sixth and fifth.
+Each of those shifts move the reported latency earlier than it would have
+been without the sensor movement.
+The sixth moves the latency outside the range seen in tests without sensor
+movement,
+to 15 ms.
+That 15-ms latency is artificially short because of the sensor movement.
+
+Eventually, the sensor moved enough that the brightness was at or past
+the `B` goal line before the key was pressed,
+in the half millisecond captured before time zero.
+Because that's before the keypress,
+the tester knows that the brightness change wasn't caused by the keypress,
+so those transitions are excluded from the latency histogram and statistics.
+But the sensor movement means
+that the reported latency statistics are based on fewer measurements.
+
+Sensor movement can create latencies even earlier than their normal distribution
+than seen here,
+if sensor noise keeps them about the goal just long enough to
+get past the 0 ms time.
 
 This graph also illustrates why sampling is split into three subintervals.
-The first few tests roughly span the full monitor refresh window,
-with additional tests filling in between them.
+The first three `AB` transitions (the first each of pale, medium, and dark blue)
+roughly span the full monitor refresh window,
+with the next six starting to fill in between them.
 So when we drift away, as here, or, more typically, when some process starts up
 and slows all our typing,
 we already have a decent sampling of the original range of latencies.
@@ -230,38 +268,40 @@ align: center
 name: fig-moved-sensor
 class: dark-light
 alt: >-
-  The histogram has a 40% bar at 0 milliseconds, a 3% one at 10 milliseconds,
-  and a cluster from 19 to 27.
-  The latencies are labeled 0, 19, and 27
+  The histogram has a
+  5% bar at 15 milliseconds
+  and a cluster of roughly equal height bars from 18 to 27.
+  The latencies are labeled 15, 22, and 27
   for the minimum, median, and maximum.
-  In the middle panel most of the traces no longer share a starting brightness:
-  successive ones begin lower,
-  from about 150 down past the B goal line at 87.
-  The lowest starts at 51.
+  In the middle panel most of the traces no longer share a starting brightness.
+  Nine start at the pretest A brightness.
+  Then thirteen are spaced out in decreasing starting brightness.
+  Finally, the remaining eight start around 150.
+  The B goal line is at 123.
 ---
 
-As the sensor drifts off the typed area, each transition starts dimmer.
-For any transition starting below the `B` goal line,
-the tester counts the change as already seen and reports a false 0 ms.
+As the sensor drifts off the typed area, each transition starts dimmer
+and is measured as an artificially lower latency.
+Transition starting below the `B` goal line are excluded from
+the latency histogram and statistics.
 ```
 
-Sensor drift could also cause the expected `B` brightness to never be seen.
-This occurs with a pattern that adds to the screen
-if the sensor moves away from the typed area,
-making the sensor blind to the typed change.
-The latency returned would be the maximum delay the tester checks at.
+Sensor drift could also cause the expected `B` brightness to never be reached.
+This could occur with a pattern that adds to the screen
+if the sensor moves away from the typed area into an already blank area.
+The sensor would see one blank area changed to anouther blank area,
+and be blind to the typed change in the first blank area
+it was no longer looking at.
+The tester removes traces with no `B` goal line closing
+from the latency histogram and statistics as well,
+but it still plots the complete trace of waiting for the goal to be reached.
 
-Small sensor vibration that oscillates around the measured start-of-test spot,
-as seen here from holding the sensor mostly but not fully steady,
+Small sensor vibration that oscillates around the measured start-of-test spot
 will show up as brightness noise.
 As long as there is enough brightness separation between `A` and `B`,
 such vibration won't significantly affect the latency results.
 
-If you get very low or very high latency, check the graph view for sanity.
-Bogus results are fairly obvious,
-but our list of future improvements includes
-aborting a test if returning to `A` doesn't restore its expected brightness.
-
+(ex-pwm-dimming)=
 ## PWM dimming
 
 For some monitors, dimming the overall brightness is done by
@@ -289,6 +329,7 @@ Eventually some subsample is dark enough that the
 higher range overlaps the lower range
 and the tester won't measure the latency.
 
+(ex-pwm-dimming-example)=
 ### Examples
 
 As a real example,

@@ -61,7 +61,7 @@ as measured by a light sensor.
 To detect that the keypress has reached the screen,
 it sets up a dark precondition
 and a key sequence that should change it to light
-(or a sequence going from light to dark).
+(or a sequence that goes from light to dark).
 It doesn't measure the portion of the time within a normal keyboard
 between you pressing the physical key
     and the keyboard queuing the outgoing USB, but that's usually brief.

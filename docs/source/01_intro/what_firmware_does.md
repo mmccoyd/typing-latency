@@ -49,7 +49,8 @@ assuming it wasn't locked against reflashing.
 To test the computer system's typing latency,
 the tester needs to type.
 It also uses typing as a simple user interface to show changes
-that the user has made to the tester's settings.
+that the user has made to the tester's settings
+and for its summary latency report.
 
 The tester types only on user request.
 
@@ -111,6 +112,9 @@ The tester types only on user request.
     The sequence causes the text around the cursor on the current line
     to alternate between some text `A` and some text `B`.
 
+    If there is a sensor reading failure during the baseline sampling,
+    it types a "Baseline sampling failed" message with the failure
+    and the ranges it saw.
     If it doesn't see enough brightness separation between `A` and `B`,
     it types a "Not enough AB brightness separation: " message
     followed by the brightness ranges seen for `A` and `B`.

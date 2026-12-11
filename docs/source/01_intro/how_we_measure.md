@@ -24,7 +24,7 @@ and, for safety, the tester never types enter or tab.
 But for illustration,
 it helps to lay out multiple copies of that line
 to show how the line changes throughout the test.
-This shows the side to side alignment between the `A` text,
+This shows the within-line alignments between the `A` text,
 the `B` text,
 and the sensor location.
 Below,
@@ -84,6 +84,8 @@ on the brightness vs. time graph
 as vertical bars along the brightness axis,
 with the measurements shown as short runs of brightness values,
 as seen in the graph below.
+If the ranges can't be measured,
+the test is stopped.
 
 The tester sets a brightness goal for the
 `A` to `B` transition
@@ -92,9 +94,12 @@ two-thirds of the way between
 the edges of the `A` and `B` ranges,
 the _`B` goal_ line.
 The detail graph shows the `B` goal line where the AB traces cross it.
+If there isn't enough separation between the ranges,
+at least 12 ADC counts at the analog-to-digital converter (ADC),
+the test is stopped.
 
 The tester is always recording the sensor brightness, every 2 microseconds.
-The analog-to-digital converter (ADC) readings
+The ADC readings
 are moved by direct memory access (DMA) hardware
 to a large buffer that keeps the most recent 16 milliseconds,
 without loading down the microcontroller's CPU.
@@ -143,7 +148,7 @@ Each millisecond of the
 AB transition is summarized
 as a sample
 that's the mean of the subsample brightness means
-from 500 microseconds before to 500 microseconds after.
+from 0.5 milliseconds before to 0.5 milliseconds after.
 
 The latency is the millisecond nearest to the
 `B` goal line crossing time,
@@ -200,6 +205,12 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 :language: text
 :start-at: In
 ```
+
+As with the graph,
+transitions that don't satisfy the `B` goal line after the press
+are excluded.
+If no transitions satisfy it,
+the latencies are shown as `---` and the histogram is blank.
 
 The optional detailed graph helps with a human check that
 the summary report doesn't include bad readings.
