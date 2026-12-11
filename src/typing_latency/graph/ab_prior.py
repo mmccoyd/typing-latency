@@ -20,12 +20,13 @@ from typing_latency import util
 def create_ranges_chart(
     pre_ab: m_data.PreAB, *, color: str = 'green'
 ) -> alt.LayerChart:
-    """Return chart of the A B ranges as lines outside the y axis."""
+    """Return chart of the A B ranges as lines outside the y axis.
+
+    A missing range draws nothing.
+    """
     x_offset = -3
-    a_range = pre_ab.a_range_original
-    b_range = pre_ab.b_range_original
-    a_data = pa.table({'x': [0, 0], 'y': [a_range.min, a_range.max]})
-    b_data = pa.table({'x': [0, 0], 'y': [b_range.min, b_range.max]})
+    a_data = _range_table(pre_ab.a_range_original)
+    b_data = _range_table(pre_ab.b_range_original)
 
     a_range = (
         alt.Chart(a_data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
@@ -39,6 +40,19 @@ def create_ranges_chart(
     )
 
     return a_range + b_range
+
+
+def _range_table(bright_range: util.Range | None) -> pa.Table:
+    """Return a range's vertical line at x 0, with no rows for None."""
+    if bright_range is None:
+        # Empty layer keeps the `+` composition typed
+        return pa.table(
+            {
+                'x': pa.array([], type=pa.int16()),
+                'y': pa.array([], type=pa.int16()),
+            }
+        )
+    return pa.table({'x': [0, 0], 'y': [bright_range.min, bright_range.max]})
 
 
 def create_brightness_chart(
@@ -73,8 +87,7 @@ def create_goal_line_chart(
     """Return chart of the B goal line across `span`, in ms.
 
     `b_goal` is `PreAB.b_goal`, or the exact goal with subsamples.
-    Returns an empty layer when overlap leaves `b_goal` as None,
-    or when there's no span.
+    Returns an empty layer when there's no goal, or no span.
     """
     if b_goal is None or span is None:
         # No threshold to draw; empty layer keeps the `+` composition typed.

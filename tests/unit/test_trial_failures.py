@@ -6,7 +6,9 @@ so the host reads what the schema accepts.
 
 import json
 import math
-from typing import Any
+from typing import Any, cast
+
+import pyarrow as pa
 
 from tlt_protocol import SCHEMA_DIR
 from typing_latency import data, util
@@ -22,10 +24,10 @@ def _example(name: str) -> dict[str, Any]:
     return doc
 
 
-def _trial(*ab_names: str) -> Trial:
-    """Return a trial of the example start and the named ab examples."""
+def _trial(*ab_names: str, start: str = 'start') -> Trial:
+    """Return a trial of a start example and the named ab examples."""
     trial = Trial()
-    trial.add_start(_example('start'))
+    trial.add_start(_example(start))
     for name in ab_names:
         trial.add_ab(_example(name))
     return trial
@@ -104,3 +106,59 @@ def test_goal_spans_samples_with_no_latency() -> None:
     rows = chart.data.to_pydict()
     assert rows['x'] == [0, 13]
     assert rows['y'] == [start.pre_ab.b_goal] * 2
+
+
+def test_start_low_separation_has_no_goal() -> None:
+    """Overlapping ranges keep both ranges, with no goal in either unit."""
+    start = data.Start.from_doc(_example('start_low_separation'))
+    pre = start.pre_ab
+    assert pre.a_range_original == util.Range(19, 23)
+    assert pre.b_range_original == util.Range(21, 24)
+    assert pre.overlap is True
+    assert pre.b_goal is None
+    assert start.b_goal_subsample is None
+    assert start.b_goal_exact is None
+    assert pre.goal_fail_reason == 'low_separation'
+    assert pre.bright_fail_reason is None
+
+
+def test_start_without_b_brightness() -> None:
+    """A `[null]` B baseline is one null dot, no range, and no goal."""
+    start = data.Start.from_doc(_example('start_no_brightness'))
+    pre = start.pre_ab
+    assert pre.b_bright.to_pydict() == {'time_ms': [0], 'bright': [None]}
+    assert pre.a_range_original == util.Range(19, 22)
+    assert pre.b_range_original is None
+    assert pre.overlap is False
+    assert pre.b_goal is None
+    assert start.b_goal_exact is None
+    assert pre.bright_fail_reason == 'stalled'
+    assert pre.goal_fail_reason == 'sampling_failed'
+
+
+def test_good_start_has_no_reasons() -> None:
+    """A baseline that placed a goal leaves both reasons None."""
+    pre = data.Start.from_doc(_example('start')).pre_ab
+    assert pre.b_goal is not None
+    assert pre.bright_fail_reason is None
+    assert pre.goal_fail_reason is None
+
+
+def test_missing_range_draws_nothing() -> None:
+    """The ranges chart leaves out a missing range and keeps the other."""
+    pre = data.Start.from_doc(_example('start_no_brightness')).pre_ab
+    chart = ab_prior.create_ranges_chart(pre)
+    # Each layer's data is the table it was built from
+    a_rows, b_rows = (
+        cast('pa.Table', layer.data).to_pydict() for layer in chart.layer
+    )
+    assert a_rows == {'x': [0, 0], 'y': [19, 22]}
+    assert b_rows == {'x': [], 'y': []}
+
+
+def test_trial_takes_failed_start() -> None:
+    """A trial reads a failed `start`, as the stream does before stopping."""
+    for name in ('start_low_separation', 'start_no_brightness'):
+        trial = _trial(start=name)
+        assert trial.start is not None
+        assert trial.start.pre_ab.b_goal is None

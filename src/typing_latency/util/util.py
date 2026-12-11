@@ -22,7 +22,7 @@ class Range(NamedTuple):
 
 
 type BrightArray = NDArray[np.int16] | NDArray[np.float32]
-"""Per-ms brightness: int from `start`, float with NaN for none from `ab`."""
+"""Per-ms brightness: int where none is missing, or float with NaN for none."""
 
 
 def bright_trace(arr: BrightArray) -> pa.Array[pa.FloatScalar]:
