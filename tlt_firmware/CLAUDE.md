@@ -29,7 +29,7 @@ lib/
 | `system/` | Error handling (`error_out`) and free memory utilities |
 | `refresh/` | Monitor refresh: `RefreshModel` entry point over the `RefreshLattice`, crossing window, and fit; `RefreshDelay` scheduling; `UserHzSelection` selection |
 | `sample/` | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `Direction` and `MinMax` |
-| `util/`   | `hid_times`, the key press and ack times |
+| `util/`   | `hid_times`, the keypress and ack times; `Ok`, a `tl::expected` as a `std::optional` |
 
 
 ## Tech stack

@@ -50,6 +50,11 @@ Types:
     Rust's `Instant` and `Duration` draw the same line.
 -   A type earns its place by carrying an invariant or information,
     not by matching a noun in the docs.
+-   A type that another class's signature, a test, or the wire names
+    lives at namespace scope, in the header of the class it belongs
+    to, as `GoalFail` sits above `Baseline`.
+    Nest a type only when nothing outside the class names it,
+    as `Sampler::ABSampler`.
 -   A choice is an `enum class` with an explicit underlying type,
     `enum class ReadsError : uint8_t`.
     There are no plain `enum`s.
