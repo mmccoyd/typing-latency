@@ -39,9 +39,8 @@ namespace {
 constexpr Microseconds kReference{10'000};
 }  // namespace
 
-/// Test: Never satisfies target across full Small array; no latency, as
-/// never crossed.
-TEST(BelowTargetForever, HasNoLatency) {
+/// Test: Never crossing a full Small array gives the last sample's latency.
+TEST(BelowTargetForever, HasLastSampleLatency) {
   // Brightness stays below target for the full Small array — never satisfies
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
@@ -57,18 +56,22 @@ TEST(BelowTargetForever, HasNoLatency) {
   // Loop fills the full Small array
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
 
-  // No stand-in from the last slot: no latency, and the reason
-  EXPECT_FALSE(arr.latency_idx_.has_value());
-  EXPECT_FALSE(arr.latency_.has_value());
+  // The last slot as a floor on the latency, with the reason, and no crossing
+  ASSERT_TRUE(arr.latency_idx_.has_value());
+  EXPECT_EQ(*arr.latency_idx_, kSamplesSmall - 1);
+  ASSERT_TRUE(arr.latency_.has_value());
+  EXPECT_EQ(arr.latency_->count(), kSamplesSmall - 1);
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.bright_fail_.has_value());
   EXPECT_FALSE(arr.cross_us_.has_value());
 
-  // On the wire: a null latency beside its reason, and no brightness reason
+  // On the wire: the last ms beside its reason, and no brightness reason
   PrintText out;
   arr.Print(out);
   const std::string text = out.Text();
-  EXPECT_NE(text.find(R"("latency_ms": null,)"), std::string::npos) << text;
+  const std::string latency =
+      R"("latency_ms": )" + std::to_string(kSamplesSmall - 1) + ",";
+  EXPECT_NE(text.find(latency), std::string::npos) << text;
   EXPECT_NE(text.find(R"("latency_fail_reason": "never_crossed")"),
             std::string::npos)
       << text;

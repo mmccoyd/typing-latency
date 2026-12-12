@@ -43,9 +43,9 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   arr.Fill(board, reference, SubSampleFromCodes(RawBright(100)),
            Direction::kIncrease);
 
-  // Full Small array, with no latency as it never crossed
+  // Full Small array, with the last sample's latency as it never crossed
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
-  EXPECT_FALSE(arr.latency_idx_.has_value());
+  EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.cross_us_.has_value());
 

@@ -195,12 +195,18 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
     }
   }
 
-  // With nothing confirmed, the array either filled short of the goal or
-  // the stream ended it first; there's no stand-in latency for either
+  // If not confirmed
   if (!confirmed) {
-    latency_fail_ = bright_fail_ ? LatencyFail::kSamplingFailed
-                                 : LatencyFail::kNeverCrossed;
+    // With a bright fail, report no latency.
+    if (bright_fail_) {
+      latency_fail_ = LatencyFail::kSamplingFailed;
+    } else {
+      // After running out of array, report the array max index.
+      latency_fail_ = LatencyFail::kNeverCrossed;
+      latency_idx_ = samples_.max_size() - 1;
+    }
   }
+
   // The ms latency is the time of the sample the crossing fell in
   if (latency_idx_) {
     latency_ = std::chrono::duration_cast<impl::SpanMs>(
