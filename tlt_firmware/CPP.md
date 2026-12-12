@@ -6,7 +6,7 @@ The Rust port of this firmware is planned,
 so where C++ and Rust share an idea, the rule here matches
 `tlt_fake_computer/RUST.md`, and a rule's Rust counterpart is named
 where it has one.
-Status: first slice, the rules the code already follows.
+Status: in progress, and some rules are ahead of the code.
 
 The floor:
 
@@ -31,6 +31,10 @@ Names:
     `FrameIndexer`, not `Chain`.
 -   A value with a unit names it: `time_us`, `SpanMs`, `CrossUs()`.
     In a comment the unit is `µs`, not `us`.
+-   A cheap view is named for what it yields, with no `Get`:
+    `Latencies()`, `value()`, as Rust's `us()` and `raw()`.
+    A function that works for its answer keeps a verb that says what
+    the work is.
 -   Everything is in `namespace typing_latency_tester`.
 
 Types:
@@ -58,13 +62,38 @@ Types:
 Functions and flow:
 
 -   No exceptions.
-    A function that can fail returns `tl::expected<T, E>`.
+-   A function with no value to give, where that's a normal answer,
+    returns `std::optional<T>`, as `BGoal()` does when the baseline
+    ranges leave no gap to place a goal in.
+    That's Rust's `Option`.
+-   A function that can fail returns `tl::expected<T, E>`,
+    Rust's `Result`.
+    `E` is an `enum class` naming the ways to fail, as `ReadsError`,
+    or a named empty struct where there's one way, as `Lapped`.
+    `E` is never `bool`: it has no name, and one of its two values
+    means nothing.
+-   A plain `bool` return is for a question, `Found()`.
+    It doesn't report whether the call worked.
 -   A function returns its value.
     It doesn't take a pointer to fill and return a `bool`.
 -   A function whose return is the point of the call is
     `[[nodiscard]]`, as Rust's `#[must_use]`.
 -   Conversions are `static_cast`, never a C-style cast.
     `-Wconversion` flags the implicit ones.
+-   A loop over a container is a range-`for`.
+    An index loop is for where the body uses the index.
+-   A `switch` on an `enum class` lists every enumerator and has no
+    `default`, so `-Wswitch` names the `switch` a new enumerator
+    missed, as Rust's `match` does.
+-   `virtual` is for the platform seam in `pal/`, `Board` and
+    `TltPrint`, where the device and the native tests each supply
+    theirs.
+    Nothing else uses inheritance; in the port each seam is a trait.
+-   A macro is for what only the preprocessor can do:
+    an include guard, board selection such as `HAVE_NEOPIXEL`,
+    a library's configuration switch,
+    or a name that Arduino code expects, such as `DEC` and `HEX`.
+    A value is `constexpr`.
 
 Memory and shared data:
 
@@ -116,6 +145,10 @@ tl::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
     Don't wrap it onto a second line.
     `rustdoc`'s indexes show the summary alone, so the port needs it
     to stand by itself.
+-   The summary is a sentence that opens with a third-person verb,
+    "Adds", "Returns", "Fits", and ends with a period,
+    as `rustdoc` summaries do.
+    A type's or a value's summary is a noun phrase, also with a period.
 -   A doc comment that's only the summary has no empty `///` line
     after it.
 -   If a block you're editing already has a two-line summary,
