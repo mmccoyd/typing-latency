@@ -35,8 +35,9 @@ constexpr size_t kCoarseBins = kCodes / kCoarseWidth;
 std::array<uint16_t, kCodes> bins;
 std::array<uint16_t, kCoarseBins> coarse;
 
-/// Zero the bins by the coarse level's map of what the ms touched: the
-/// fine bins under each nonzero coarse bin, then that coarse bin.
+/// Zeros the bins by the coarse level's map of what the ms touched.
+///
+/// Zeros the fine bins under each nonzero coarse bin, then that coarse bin.
 ///
 /// A clear of all 4,096 took about 50 µs a ms on the 2040; a quiet ms
 /// dirties two or three coarse bins, under 5 µs, and a fast edge from A
@@ -52,12 +53,14 @@ void ClearBins() {
   }
 }
 
-/// Rank the medians take: sorted[count / 2], the upper middle of an even
-/// count
+/// Returns the rank the medians take, sorted[count / 2].
+///
+/// That's the upper middle of an even count.
 constexpr size_t MedianRank(size_t count) { return count / 2; }
 
-/// Smallest code whose cumulative count exceeds `rank`: sorted[rank], for
-/// a rank below the total binned.
+/// Returns the smallest code whose cumulative count exceeds `rank`.
+///
+/// That's sorted[rank], for a rank below the total binned.
 uint16_t CodeAtRank(size_t rank) {
   // Coarse first, to within 64 codes
   size_t cumulative = 0;
@@ -80,8 +83,9 @@ uint16_t CodeAtRank(size_t rank) {
   return static_cast<uint16_t>(code);
 }
 
-/// Smallest deviation `d` from `median` with more than `rank` reads within
-/// it: sorted deviations[rank].
+/// Returns the deviation from `median` at `rank`: sorted deviations[rank].
+///
+/// That's the smallest deviation `d` with more than `rank` reads within it.
 uint16_t DeviationAtRank(uint16_t median, size_t rank) {
   size_t cumulative = bins[median];
   size_t d = 0;
@@ -97,12 +101,14 @@ uint16_t DeviationAtRank(uint16_t median, size_t rank) {
   return static_cast<uint16_t>(d);
 }
 
-/// A tail of a subsample: its `kSubSampleTrim` lowest or highest reads so
-/// far, sorted outward, so the member a new read has to beat is last.
+/// A tail of a subsample: its `kSubSampleTrim` lowest or highest reads so far.
+///
+/// Sorted outward, so the member a new read has to beat is last.
 using Tail = std::array<uint16_t, kSubSampleTrim>;
 
-/// Take `code` into `tail` if it isn't full or `code` beats its last
-/// member; `beats(a, b)` says `a` lies further out than `b`.
+/// Takes `code` into `tail` if it isn't full or `code` beats its last member.
+///
+/// `beats(a, b)` says `a` lies further out than `b`.
 /// The worse members shift along to keep the tail sorted.
 template <typename Beats>
 void TakeIntoTail(Tail& tail, size_t& n, uint16_t code, Beats beats) {
@@ -121,9 +127,10 @@ void TakeIntoTail(Tail& tail, size_t& n, uint16_t code, Beats beats) {
   tail[j] = code;
 }
 
-/// Trimmed mean of a subsample's unflagged reads, as the sum of the middle
-/// `kSubSampleScale` by rank; `fallback` scaled if fewer than that are
-/// unflagged.
+/// Returns the trimmed mean of a subsample's unflagged reads.
+///
+/// The mean is the sum of the middle `kSubSampleScale` by rank,
+/// or `fallback` scaled if fewer than that are unflagged.
 ///
 /// One pass sums every read and keeps the two tails; the middle is the sum
 /// less them. Past the first few reads most cost two compares and no

@@ -15,8 +15,9 @@
 namespace typing_latency_tester {
 
 namespace {
-/// Reduce ms `n` of the reference, or log why the stream couldn't deliver
-/// it. The array ends on the first ms it can't have: the reads from a
+/// Reduces ms `n` of the reference, or logs why the stream couldn't deliver it.
+///
+/// The array ends on the first ms it can't have: the reads from a
 /// lapped or overflowed stream aren't times anything can trust.
 ///
 /// An error checking wrapper around `ReduceMs`.

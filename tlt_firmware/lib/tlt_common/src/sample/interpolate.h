@@ -24,8 +24,9 @@ struct BrightnessAt {
   B bright;
 };
 
-/// Return the time the goal was crossed, interpolated between `prior`,
-/// short of the goal, and `at`, at or past it.
+/// Returns the time the goal was crossed, interpolated between two points.
+///
+/// `prior` is short of the goal, and `at` is at or past it.
 ///
 /// Off-spec input clamps: a target outside the pair's brightness span
 /// lands on an end, and no change across the pair returns `at`'s time.

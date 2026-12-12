@@ -59,11 +59,13 @@ constexpr size_t kSubSamplesPerMs = kReadsPerMs / kSubSampleReads;
 static_assert(kReadsPerMs % kSubSampleReads == 0,
               "Subsamples must tile the ms window.");
 
-/// Reads trimmed off each end of a subsample, by rank, when none is
-/// flagged: the captures never showed more than 3 tail reads on a side
+/// Reads trimmed off each end of a subsample, by rank, when none is flagged.
+///
+/// The captures never showed more than 3 tail reads on a side.
 constexpr size_t kSubSampleTrim = 5;
-/// Reads summed for a subsample, the middle by rank, and so the units of
-/// `CleanedBright` per code in a subsample
+/// Reads summed for a subsample, the middle by rank.
+///
+/// So also the units of `CleanedBright` per code in a subsample.
 constexpr size_t kSubSampleScale = kSubSampleReads - 2 * kSubSampleTrim;
 static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
 
@@ -72,8 +74,9 @@ constexpr CleanedBright SubSampleFromCodes(RawBright codes) {
   return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
 }
 
-/// Whole codes from a brightness in the subsample's unit, rounded half up,
-/// for the wire: a cleaned brightness is never negative
+/// Returns whole codes from a brightness in the subsample's unit.
+///
+/// Rounded half up, for the wire: a cleaned brightness is never negative.
 constexpr RawBright CodesFromSubSample(CleanedBright sub) {
   constexpr auto kScale = static_cast<int32_t>(kSubSampleScale);
   return RawBright{(sub.value() + kScale / 2) / kScale};
@@ -83,8 +86,9 @@ constexpr RawBright CodesFromSubSample(CleanedBright sub) {
 struct MsWindow {
   /// The sample from reads centered on its timestamp from the reference.
   Sample sample;
-  /// The subsamples the crossing is placed between, in units of
-  /// `1 / kSubSampleScale` code; not reported
+  /// The subsamples the crossing is placed between; not reported.
+  ///
+  /// In units of `1 / kSubSampleScale` code.
   std::array<CleanedBright, kSubSamplesPerMs> sub_samples;
   /// How many reads the ADC flagged, left out of every reduction.
   uint16_t flagged;
@@ -99,8 +103,9 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
 
 // `Reduce`'s two halves, apart so the boot report can time each
 
-/// The ms's raw median and MAD over its unflagged reads, by the histogram,
-/// and how many reads it counted; zeros if none.
+/// The ms's raw median and MAD over its unflagged reads, by the histogram.
+///
+/// Also how many reads it counted; zeros if none.
 struct MsStats {
   RawBright median{0};
   RawBright mad{0};
@@ -108,8 +113,9 @@ struct MsStats {
 };
 [[nodiscard]] MsStats MedianMad(const std::array<uint16_t, kReadsPerMs>& reads);
 
-/// The ms's subsamples, each the trimmed mean of its 25 reads, or
-/// `fallback` for one mostly flagged.
+/// Returns the ms's subsamples, each the trimmed mean of its 25 reads.
+///
+/// A subsample that's mostly flagged is `fallback`.
 [[nodiscard]] std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
     const std::array<uint16_t, kReadsPerMs>& reads, RawBright fallback);
 

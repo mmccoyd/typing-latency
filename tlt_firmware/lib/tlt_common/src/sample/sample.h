@@ -10,8 +10,9 @@
 
 namespace typing_latency_tester {
 
-/// Mean, median, and MAD brightness, and time, of the 500 stream reads
-/// in the millisecond window centered on its time
+/// Mean, median, and MAD brightness, and time, of one millisecond window.
+///
+/// The window is the 500 stream reads centered on its time.
 ///
 /// A read-only record: set once by its constructor, read through getters.
 ///

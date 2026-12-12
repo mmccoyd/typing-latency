@@ -69,8 +69,9 @@ class Sampler {
   [[nodiscard]] const Baseline& baseline() const { return baseline_; }
   /// Each transition's latency, empty where it placed none.
   [[nodiscard]] const Latencies& latencies() const { return latencies_; }
-  /// Why each transition placed no latency, set exactly where its
-  /// latency is empty
+  /// Why each transition placed no latency.
+  ///
+  /// Set exactly where its latency is empty.
   [[nodiscard]] const LatencyFails& latency_fails() const {
     return latency_fails_;
   }
@@ -121,8 +122,9 @@ class Sampler {
     TltPrint& cdc_;
   };
 
-  /// Seed the refresh model's start from the B goal crossings of a pass's
-  /// worth of untimed AB transitions, each reset to A and settled.
+  /// Seeds the refresh model's start from a pass's worth of B goal crossings.
+  ///
+  /// The crossings are of untimed AB transitions, each reset to A and settled.
   ///
   /// A full pass is used so the measurement is spaced like an extra pass
   /// just before pass 0.

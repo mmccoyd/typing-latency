@@ -32,11 +32,14 @@ constexpr std::size_t kSamplesLarge = 600;
 /// The wire also has `no_goal`, for sampling without a goal;
 /// this firmware stops the run instead, so it has no such case.
 enum class LatencyFail : uint8_t {
-  /// The brightness was at or past the goal when sampling began, or
-  /// crossed it before the press: the crossing wasn't caused by this press.
+  /// The crossing wasn't caused by this press.
+  ///
+  /// The brightness was at or past the goal when sampling began,
+  /// or crossed it before the press.
   kMetAtStart,
-  /// The stream ended the array without a crossing confirmed,
-  /// and before the array was full; `bright_fail_` says why.
+  /// The stream ended the array early, with no crossing confirmed.
+  ///
+  /// It ended before the array was full; `bright_fail_` says why.
   kSamplingFailed,
   /// The array filled without the brightness reaching the goal to stay.
   kNeverCrossed,
@@ -50,8 +53,10 @@ enum class LatencyFail : uint8_t {
 /// Shared by `start` and `ab`.
 [[nodiscard]] const char* WireName(ReadsError error);
 
-/// Array of Samples, 1 ms apart, each reduced from the stream's millisecond
-/// window centered on its time: sample `n` is ms `n` from the reference.
+/// Array of Samples, 1 ms apart, each reduced from the stream's ms window.
+///
+/// The window is centered on the sample's time:
+/// sample `n` is ms `n` from the reference.
 ///
 /// Each constructor consumes the stream a ms at a time, blocking until the
 /// ms has landed, so it keeps pace with the stream rather than timing
@@ -85,8 +90,10 @@ class SampleArray {
   /// Constructs by sampling n times, from now.
   SampleArray(Board& board, uint n);
 
-  /// Sample brightness until the goal is met and stayed at or past, as
-  /// `CrossingTracker` confirms it among the subsamples, plus a tail.
+  /// Samples brightness until the goal is met and held, plus a tail.
+  ///
+  /// The goal is held once the brightness has stayed at or past it,
+  /// as `CrossingTracker` confirms among the subsamples.
   /// The `B` goal line target is in the subsamples' unit,
   /// as `Baseline` makes it.
   ///
@@ -160,8 +167,9 @@ class SampleArray {
   std::array<Sample, N> samples_;
   uint samples_cnt_{0};  /// How many samples are in sample array
 
-  /// Lowest and highest subsample over every ms taken, so the baseline's
-  /// ranges see the same troughs the wait does.
+  /// Lowest and highest subsample over every ms taken.
+  ///
+  /// With them the baseline's ranges see the same troughs the wait does.
   /// The samples themselves keep only the ms reductions,
   /// not the subsample ranges.
   CleanedBright sub_min_{0};
@@ -175,8 +183,9 @@ class SampleArray {
   /// and leave the latency good.
   std::optional<ReadsError> bright_fail_;
 
-  /// Index of the sample the latency is read from: the ms whose window
-  /// holds the crossing.
+  /// Index of the sample the latency is read from.
+  ///
+  /// Its the ms whose window holds the crossing.
   ///
   /// Empty before a fill, and after one that placed no latency.
   std::optional<uint32_t> latency_idx_;
@@ -185,9 +194,10 @@ class SampleArray {
   /// Why a fill placed no latency; set by every fill that places none.
   std::optional<LatencyFail> latency_fail_;
 
-  /// Time the `B` goal line was crossed, interpolated between the
-  /// straddling pair of subsamples, from the same reference as
-  /// Sample::time(); it needn't fall on a sample or a subsample.
+  /// Time the `B` goal line was crossed, from Sample::time()'s reference.
+  ///
+  /// Interpolated between the straddling pair of subsamples,
+  /// so it needn't fall on a sample or a subsample.
   ///
   /// Empty exactly when a fill placed no latency.
   ///
@@ -214,8 +224,7 @@ class SampleArray {
   /// The samples past the count become stale, but nothing reads them.
   void Reset();
 
-  /// Keep ms `n`'s window: its sample, and its subsamples' span folded
-  /// into the array's
+  /// Keeps ms `n`'s sample, and folds its subsamples' span into the array's.
   void Store(uint32_t n, const MsWindow& window);
 };
 
@@ -225,8 +234,9 @@ extern template class SampleArray<kSamplesLarge, true>;
 
 /// Small SampleArray for short baseline measurements.
 using SampleArraySmall = SampleArray<kSamplesSmall>;
-/// Large SampleArray for longer change over time traces,
-/// keeping the subsamples when `kRecordSubSamples` is set
+/// Large SampleArray for longer change over time traces.
+///
+/// Keeps the subsamples when `kRecordSubSamples` is set.
 using SampleArrayLarge = SampleArray<kSamplesLarge, kRecordSubSamples>;
 
 }  // namespace typing_latency_tester

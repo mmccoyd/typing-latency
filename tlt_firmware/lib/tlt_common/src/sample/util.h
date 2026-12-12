@@ -18,8 +18,10 @@ namespace typing_latency_tester {
 /// For whether brightness is expected to increase or decrease.
 enum class Direction : uint8_t { kIncrease, kDecrease };
 
-/// Min and max of the subsamples a baseline saw, in their unit, so the
-/// range and the goal it pads compare with what the crossing wait sees.
+/// Min and max of the subsamples a baseline saw, in their unit.
+///
+/// In that unit, the range and the goal it pads compare with what the
+/// crossing wait sees.
 /// The prints round to whole codes.
 struct MinMax {
   MinMax() = default;
@@ -30,13 +32,13 @@ struct MinMax {
   CleanedBright min;
   CleanedBright max;
 
-  // Returns separation between ranges
+  /// Returns separation between ranges.
   [[nodiscard]] CleanedBright Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
     return std::max({CleanedBright{0}, ab, ba});
   }
-  // Returns whether value is within the range
+  /// Returns whether value is within the range.
   [[nodiscard]] bool Contains(CleanedBright val) const {
     return min <= val && val <= max;
   }
@@ -58,7 +60,7 @@ struct MinMax {
 
   /// Prints to a serial as {"min": 15, "max": 20}, in whole codes.
   void SerialPrint(TltPrint& output) const;
-  // Prints to keyboard, in whole codes
+  /// Prints to keyboard, in whole codes.
   void TypeShort(Board& board) const;
 };
 
