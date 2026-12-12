@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/ab.schema.json",
     "title": "ab — one timed A to B brightness transition.",
-    "description": "Emitted once per ab transition during a test run. (subinterval, pass) identifies the slot and id is a sequential counter. A value with no valid data is null, and a fail reason says why: bright_fail_reason for the brightness arrays, latency_fail_reason for latency_ms. This schema enforces which of those appear together: latency_fail_reason exactly when latency_ms is null, bright_fail_reason with any null brightness entry and with a latency_fail_reason of sampling_failed, and cross_from_press_us only beside a latency_ms that isn't null. Cross-field invariants on the values are enforced by a separate Python check (not by this schema). 1) bright_mean, bright_median, bright_mad, and bright_ms are co-indexed and equal length. 2) bright_ms is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms, when not null, equals one of the bright_ms entries, the sample time at which the brightness transition was detected. 4) press_schedule_us is at or before hid_press_que_us. 5) cross_from_press_us, when present, lies in latency_ms's millisecond window, centered on it, or up to a subsample before it. 6) bright_subsample_mean, when present, holds the same whole number of entries for each bright_ms entry. 7) bright_mean, bright_median, and bright_mad are null at the same entries. 8) bright_subsample_mean, when present, is null for exactly the entries of each millisecond whose bright_mean is null.",
+    "description": "Emitted once per ab transition during a test run. (subinterval, pass) identifies the slot and id is a sequential counter. A value with no valid data is null, and a fail reason says why: bright_fail_reason for the brightness arrays, latency_fail_reason for latency_ms. A latency_fail_reason of never_crossed instead comes with the last sample's latency_ms, so a long latency stays in view. This schema enforces which of those appear together: latency_fail_reason whenever latency_ms is null and never_crossed only when it isn't, bright_fail_reason with any null brightness entry and with a latency_fail_reason of sampling_failed, and cross_from_press_us only beside a latency_ms that isn't null and has no latency_fail_reason. Cross-field invariants on the values are enforced by a separate Python check (not by this schema). 1) bright_mean, bright_median, bright_mad, and bright_ms are co-indexed and equal length. 2) bright_ms is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms, when not null, equals one of the bright_ms entries, the sample time at which the brightness transition was detected. 4) press_schedule_us is at or before hid_press_que_us. 5) cross_from_press_us, when present, lies in latency_ms's millisecond window, centered on it, or up to a subsample before it. 6) bright_subsample_mean, when present, holds the same whole number of entries for each bright_ms entry. 7) bright_mean, bright_median, and bright_mad are null at the same entries. 8) bright_subsample_mean, when present, is null for exactly the entries of each millisecond whose bright_mean is null. 9) latency_ms, with a latency_fail_reason of never_crossed, is the last bright_ms entry.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -116,12 +116,12 @@
                 "latency_ms": {
                     "type": ["integer", "null"],
                     "minimum": 0,
-                    "description": "End-to-end latency for this transition, in milliseconds: the bright_ms entry of the sample whose window holds the interpolated B goal crossing, so the crossing rounded to the nearest ms. Null when no latency was measured; latency_fail_reason says why."
+                    "description": "End-to-end latency for this transition, in milliseconds: the bright_ms entry of the sample whose window holds the interpolated B goal crossing, so the crossing rounded to the nearest ms. Null when no latency was measured; latency_fail_reason says why. With a latency_fail_reason of never_crossed, it's the last bright_ms entry instead: a floor on the latency, not a crossing."
                 },
                 "cross_from_press_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "The same latency at finer resolution: time from press-queue to the B goal crossing, in microseconds. The crossing is the first subsample at or past the B goal that stays there, interpolated against the subsample before it, the event latency_ms bins to a millisecond. Each sample's millisecond window is centered on its time, so this lies in latency_ms's window, or at most a subsample before it. Left out when no crossing was placed, which includes every transition whose latency_ms is null."
+                    "description": "The same latency at finer resolution: time from press-queue to the B goal crossing, in microseconds. The crossing is the first subsample at or past the B goal that stays there, interpolated against the subsample before it, the event latency_ms bins to a millisecond. Each sample's millisecond window is centered on its time, so this lies in latency_ms's window, or at most a subsample before it. Left out when no crossing was placed, which includes every transition with a latency_fail_reason."
                 },
 
                 "bright_fail_reason": {
@@ -130,18 +130,21 @@
                 },
                 "latency_fail_reason": {
                     "enum": ["no_goal", "met_at_start", "sampling_failed", "never_crossed"],
-                    "description": "Why latency_ms is null, present exactly when it is. The values are in the order they can arise. no_goal: start's bright_b_goal was null, and the producer sampled without a goal. met_at_start: the brightness was already at or past the B goal when sampling began, or crossed it before the press, so the change wasn't this press's. sampling_failed: brightness sampling failed before a crossing was confirmed and before sampling ran its full length; bright_fail_reason says how. never_crossed: sampling ran its full length and the brightness never reached the B goal and stayed there."
+                    "description": "Why latency_ms is null, or for never_crossed, why it isn't a crossing; present only on a failure. Every value but never_crossed comes with a null latency_ms, and never_crossed with one that isn't. The values are in the order they can arise. no_goal: start's bright_b_goal was null, and the producer sampled without a goal. met_at_start: the brightness was already at or past the B goal when sampling began, or crossed it before the press, so the change wasn't this press's. sampling_failed: brightness sampling failed before a crossing was confirmed and before sampling ran its full length; bright_fail_reason says how. never_crossed: sampling ran its full length and the brightness never reached the B goal and stayed there; latency_ms is then the last sample's, so a reader that drops failures still sees the latency was at least that long."
                 }
             }
         },
         {
-            "description": "latency_fail_reason is present exactly when latency_ms is null.",
+            "description": "A null latency_ms comes with a latency_fail_reason other than never_crossed. One that isn't null has no latency_fail_reason, or never_crossed.",
             "if": {
                 "required": ["latency_ms"],
                 "properties": { "latency_ms": { "type": "null" } }
             },
-            "then": { "required": ["latency_fail_reason"] },
-            "else": { "properties": { "latency_fail_reason": false } }
+            "then": {
+                "required": ["latency_fail_reason"],
+                "properties": { "latency_fail_reason": { "not": { "const": "never_crossed" } } }
+            },
+            "else": { "properties": { "latency_fail_reason": { "const": "never_crossed" } } }
         },
         {
             "description": "A latency_fail_reason of sampling_failed comes with a bright_fail_reason.",
@@ -164,9 +167,12 @@
             "then": { "required": ["bright_fail_reason"] }
         },
         {
-            "description": "cross_from_press_us appears only beside a latency_ms that isn't null.",
+            "description": "cross_from_press_us appears only beside a latency_ms that isn't null and has no latency_fail_reason.",
             "if": { "required": ["cross_from_press_us"] },
-            "then": { "properties": { "latency_ms": { "type": "integer" } } }
+            "then": {
+                "properties": { "latency_ms": { "type": "integer" } },
+                "not": { "required": ["latency_fail_reason"] }
+            }
         }
     ],
     "unevaluatedProperties": false

@@ -77,16 +77,24 @@ def test_latency_with_none_present() -> None:
     assert len(lat.latency) == 0
 
 
+def test_never_crossed_keeps_last_sample() -> None:
+    """A never_crossed transition reads its last sample as the latency."""
+    ab = data.Ab.from_doc(_example('ab_never_crossed'))
+    assert ab.latency_ms == 13
+    assert ab.latency_fail_reason == 'never_crossed'
+    assert ab.bright_fail_reason is None
+
+
 def test_chart_with_some_latencies_missing() -> None:
     """A trial with failed transitions among good ones still charts."""
     trial = _trial('ab', 'ab_never_crossed', 'ab_no_brightness')
-    assert trial.latencies[1:] == [None, None]
+    assert trial.latencies[1:] == [13, None]
     m_graph.create_chart(trial).to_dict()
 
 
 def test_chart_with_no_latencies() -> None:
     """A trial where no transition measured a latency still charts."""
-    trial = _trial('ab_never_crossed', 'ab_no_brightness')
+    trial = _trial('ab_no_brightness', 'ab_no_brightness')
     m_graph.create_chart(trial).to_dict()
 
 

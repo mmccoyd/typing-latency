@@ -152,7 +152,8 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     cross_from_press_us, when present, falls at latency_ms,
     bright_subsample_mean, when present, has a whole set per ms,
     the mean/median/mad arrays are null at the same entries,
-    and bright_subsample_mean is null for exactly those ms.
+    bright_subsample_mean is null for exactly those ms,
+    and a never_crossed latency_ms is the last bright_ms entry.
 
     The schema covers which fail reasons go with which nulls;
     these checks cover where the nulls sit.
@@ -224,6 +225,17 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         )
     # 7 and 8. Where the nulls sit
     errors.extend(_check_ab_nulls(doc))
+    # 9. A never_crossed latency is the floor the full sampling reached,
+    #    the last sample's ms, not a crossing
+    if (
+        doc.get('latency_fail_reason') == 'never_crossed'
+        and time_ms
+        and latency_ms != time_ms[-1]
+    ):
+        errors.append(
+            f'latency_ms={latency_ms} with never_crossed is not the last '
+            f'bright_ms entry, {time_ms[-1]}',
+        )
     return errors
 
 

@@ -138,16 +138,26 @@ what each message is for.
             -   `bright_mad`
             -   `bright_ms` since press.
 
-        -   Latency from the brightness
-            or null if no latency was measured.
+        -   Latency from the brightness.
+
             -   `latency_ms`.
+
+            This can have one of three sources.
+
+            -   A real crossing sets the latency from the
+                interpolated crossing.
+            -   A `never_crossed` failure sets the latency to
+                the last sample's time,
+                to guard against ignoring long latencies.
+            -   Other latency failures set the latency to null.
 
     -   Optional
         -   Brightness subsample mean.
             Its entries go null a ms at a time, matching the nulls in
             the per-sample arrays.
             -   `bright_subsample_mean`
-        -   Crossing from the brightness
+        -   Crossing from the brightness.
+            Not included if there's a `latency_fail_reason`.
             -   `cross_from_press_us`.
         -   Failure reasons, present only on failure
             -   `bright_fail_reason`:
@@ -170,6 +180,8 @@ what each message is for.
     -   Required
         -   Latency result for each transition,
             or null for each transition that derived no latency.
+            A `never_crossed` transition's entry is still its `ab.latency_ms`,
+            not null, so the histogram and range count it.
             -   `latencies_ms`
         -   Latency histogram.
             All zeros if no latencies were derived.
@@ -184,8 +196,10 @@ what each message is for.
     -   Optional
         -   Failure reasons, present only on failure
             -   `latency_fail_reason`
-                present when any entry of `latencies_ms` is null:
+                present when any transition failed,
+                so whenever an entry of `latencies_ms` is null:
                 the `ab.latency_fail_reason` they share, or `multiple`.
+                With no null entry, it can only be `never_crossed`.
         -   Monitor interval fit
             -   `observed_refresh_period_us`
             -   `observed_refresh_resid_us`
