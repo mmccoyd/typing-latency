@@ -14,12 +14,15 @@
 namespace typing_latency_tester::impl {
 
 namespace {
-/// Ms windows reduced for timing, and how far back they start: well inside
-/// the ring's 16 ms, so every read is there and no window blocks.
+/// Ms windows reduced for the timing benchmark.
 constexpr uint32_t kTimedWindows = 8;
+/// How far back the timed windows start.
+///
+/// Well inside the ring's 16 ms, so every read is there and no window blocks.
 constexpr SpanMs kTimedLead{10};
-/// Raw reads shown from the first timed window, for the sensor's level and
-/// noise by eye
+/// Raw reads shown from the first timed window.
+///
+/// Enough to see the sensor's level and noise by eye.
 constexpr size_t kRawReadsShown = 100;
 }  // namespace
 

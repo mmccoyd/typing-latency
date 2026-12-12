@@ -1,4 +1,4 @@
-// A sensor's reads as a function of time, for the fake stream
+// A fake-sensor brightness vs time generator, for the fake stream
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -13,8 +13,10 @@
 
 namespace typing_latency_tester {
 
-/// Brightness as a function of time, 12-bit: a level before and after a
-/// ramp at the crossing, uniform noise, and a PWM trough.
+/// A brightness vs time generator, three-segment, 12-bit, with noise and PWM.
+///
+/// Provides a level before, a ramp crossing, and a level after and
+/// allows uniform noise and a PWM trough.
 ///
 /// Deterministic with nothing stored per read: the noise at a time is a
 /// hash of that time and the seed, so a read re-evaluated is the same
@@ -31,8 +33,10 @@ struct SyntheticSensor {
   impl::SpanUs rise{0};
   /// Noise amplitude, uniform in ± this many codes.
   uint16_t noise{0};
-  /// Backlight PWM: each period opens with a trough `pwm_low` long that
-  /// takes `pwm_depth` codes off; a period of 0 is no PWM
+  /// Backlight PWM period; 0 is no PWM.
+  ///
+  /// Each period opens with a trough `pwm_low` long
+  /// that takes `pwm_depth` codes off.
   impl::SpanUs pwm_period{0};
   impl::SpanUs pwm_low{0};
   uint16_t pwm_depth{0};

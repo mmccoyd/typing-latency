@@ -66,8 +66,10 @@ constexpr SyntheticSensor Ramp() {
   return s;
 }
 
-/// The ramp under a dimmed backlight's PWM: deep 400 µs troughs, three to
-/// the ring so the wrap keeps the phase, 183 Hz against the Dell's 180
+/// The ramp under a dimmed backlight's PWM.
+///
+/// Deep 400 µs troughs, three to the ring so the wrap keeps the phase,
+/// 183 Hz against the Dell's 180.
 constexpr SyntheticSensor Pwm() {
   SyntheticSensor s = Ramp();
   s.pwm_period = SpanUs{5'461};
@@ -76,8 +78,10 @@ constexpr SyntheticSensor Pwm() {
   return s;
 }
 
-/// A display five times faster: a 1 ms rise over nearly the full range,
-/// heavy noise, every coarse bin dirtied in the rising ms
+/// A display five times faster.
+///
+/// A 1 ms rise over nearly the full range, heavy noise,
+/// every coarse bin dirtied in the rising ms.
 constexpr SyntheticSensor Fast() {
   SyntheticSensor s;
   s.before = 100;
@@ -108,20 +112,26 @@ constexpr std::array<Scenario, 4> kScenarios{{
     {"fast  ", &kFastReads, 100 + 3900 * 2 / 3},
 }};
 
-/// The fake ring. The copy's fast path and the SRAM banks both go by word
-/// address, so word alignment and the bank stripe are what match the real
-/// ring; its 16 KB alignment is for the DMA's wrap, which this needs not.
+/// The fake ring.
+///
+/// The copy's fast path and the SRAM banks both go by word address,
+/// so word alignment and the bank stripe are what match the real ring.
+/// The real ring's 16 KB alignment is for the DMA's wrap,
+/// which this needs not.
 alignas(64) RingReads fake_ring{};
 
-/// Ms n's window starts at reference + n ms - 0.5 ms, read 500 n from the
-/// reference's parity: spans start on an even read, or an odd one when `odd`
+/// Returns the reference time that sets the parity of the spans' first read.
+///
+/// Ms n's window starts at reference + n ms - 0.5 ms,
+/// read 500 n from the reference's parity:
+/// spans start on an even read, or an odd one when `odd`.
 constexpr Microseconds Reference(bool odd) {
   return Microseconds{500} + (odd ? kReadPeriod : SpanUs{0});
 }
 
-/// Time `Reduce`'s two halves apart over the `windows` a run took, on
-/// the reads still in the fake ring, and print the split line.
+/// Times `Reduce`'s two halves apart and prints the split line.
 ///
+/// Covers the `windows` a run took, on the reads still in the fake ring.
 /// Each window is copied untimed first; the halves work on that copy, so
 /// the span's alignment doesn't reach them.
 void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
@@ -159,8 +169,9 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   out.println("\",");
 }
 
-/// Run the scenario with its spans starting on an even read, or an odd one
-/// when `odd`, print its line, and return the windows the run took
+/// Runs the scenario, prints its line, and returns the windows the run took.
+///
+/// Its spans start on an even read, or an odd one when `odd`.
 uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
                 TltPrint& out) {
   fake_ring = *scenario.reads;

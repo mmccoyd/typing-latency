@@ -22,8 +22,9 @@ namespace typing_latency_tester::impl {
 constexpr size_t kFakeRingReads = 8'192;
 using RingReads = std::array<uint16_t, kFakeRingReads>;
 
-/// The real board's time, with the sensor stream served from `ring`,
-/// timing each `CopyReads` and the span from one call to the next.
+/// The real board's time, with the sensor stream served from `ring`.
+///
+/// Times each `CopyReads` and the span from one call to the next.
 ///
 /// The typing methods do nothing,
 /// as the tester promises to only type when the user presses a button.
@@ -33,7 +34,7 @@ class FakeRingBoard final : public Board {
   FakeRingBoard(Board& real, const RingReads& ring)
       : real_(real), ring_(ring) {}
 
-  // The real board's name.
+  /// Returns the real board's name.
   [[nodiscard]] const char* Name() const override { return real_.Name(); }
 
   // Typing does nothing
@@ -50,8 +51,10 @@ class FakeRingBoard final : public Board {
   void delayMicroseconds(SpanUs us) override { real_.delayMicroseconds(us); }
   void delay(SpanMs ms) override { real_.delay(ms); }
 
-  /// The reads at `at`, the ring's time 0 at slot 0, copied as the real
-  /// stream copies, in two runs where the span wraps; never waits
+  /// Copies the reads at `at` from the fake ring, without waiting.
+  ///
+  /// The ring's time 0 is at slot 0.
+  /// Copies as the real stream copies, in two runs where the span wraps.
   [[nodiscard]] tl::expected<Microseconds, ReadsError> CopyReads(
       Microseconds at, size_t count, uint16_t* out) override;
 

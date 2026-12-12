@@ -53,9 +53,11 @@
 
 namespace typing_latency_tester::impl {
 
-/// Run a full `SampleArrayLarge` over each synthetic scenario from a fake
-/// ring, at both span alignments, and print each run's per-ms cost and copy
-/// cost as lines inside the hardware metrics document, trailing commas on,
+/// Times a full `SampleArrayLarge` over each synthetic scenario.
+///
+/// Serves each scenario from a fake ring, at both span alignments,
+/// and prints each run's per-ms cost and copy cost as lines inside the
+/// hardware metrics document, trailing commas on,
 /// as described at the top of this file.
 void RunSyntheticLoad(Board& board, TltPrint& out);
 

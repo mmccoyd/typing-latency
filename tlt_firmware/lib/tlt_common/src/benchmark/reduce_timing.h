@@ -11,10 +11,12 @@
 
 namespace typing_latency_tester::impl {
 
-/// Time `ReduceMs` on ms windows already in the ring, the regression check
-/// against the budget in the notes' reduction_cost.md, and print the first
-/// window's raw reads, the min, mean, and max, and the last median as lines
-/// inside the hardware metrics document, trailing commas on.
+/// Times `ReduceMs` on ms windows already in the ring and prints the cost.
+///
+/// The regression check against the budget in the notes' reduction_cost.md.
+/// Prints the first window's raw reads, the min, mean, and max,
+/// and the last median as lines inside the hardware metrics document,
+/// trailing commas on.
 ///
 /// Waits first for the windows' reads to land, as the report can run right
 /// after the stream starts.
