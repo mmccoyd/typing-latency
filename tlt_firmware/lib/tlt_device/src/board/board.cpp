@@ -18,17 +18,14 @@
 #include "adc/stream.h"
 #include "board/pins.h"
 
-///
-/// === Typing shared data ===
-///
-
 namespace {
+
+//
+// === Constants ===
+//
 
 /// HID polling. 1 kHz default = 1. Slower = 8 for hardware testing.
 constexpr uint8_t kHidPollingIntervalMs{1};
-
-/// HID object.
-Adafruit_USBD_HID usb_hid;
 
 /// HID report descriptor, which might vary in length.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
@@ -42,6 +39,10 @@ constexpr uint8_t kHidReportId = 0;
 /// First byte is 0 for no shift, 1 for shift, second byte is the base keycode.
 constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
     {HID_ASCII_TO_KEYCODE}};
+
+//
+// === Typing shared state ===
+//
 
 /// C buffer for TinyUSB HID to read from.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
@@ -87,6 +88,13 @@ struct TinyUsbAck {
   volatile bool done{false};
 };
 TinyUsbAck tinyusb_ack;
+
+/// HID object.
+Adafruit_USBD_HID usb_hid;
+
+//
+// === Callbacks and Helpers
+//
 
 /// USB ISR: Stamps the host's ACK of a HID report.
 ///
@@ -145,9 +153,9 @@ uint8_t FindHidInEndpoint() {
 
 }  // namespace
 
-///
-/// === Callback from TinyUSB HID ===
-///
+//
+// === Callback from TinyUSB HID ===
+//
 
 extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
