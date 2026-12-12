@@ -1,4 +1,4 @@
-// Define each board's name and the pins used for sensor, buttons, and LED
+// Define each board's name and the pins used for sensor, buttons, and LED.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

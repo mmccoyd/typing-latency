@@ -1,4 +1,4 @@
-/// Interface to type, copy the sensor stream, get time, or delay
+// Interface to type, copy the sensor stream, get time, or delay.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

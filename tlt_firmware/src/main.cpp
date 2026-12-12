@@ -1,4 +1,4 @@
-// Report typing latency between queuing USB and screen brightness changing
+// Report typing latency between queuing USB and screen brightness changing.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

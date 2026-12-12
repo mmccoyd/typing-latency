@@ -1,4 +1,4 @@
-// Printing a SampleArray, as JSON lines for the wire or as a debug line
+// Printing a SampleArray, as JSON lines for the wire or as a debug line.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,4 +1,4 @@
-// Place the goal crossing between two brightness points, by integer math
+// Place the goal crossing between two brightness points, by integer math.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,8 +1,9 @@
-// The monitor's refresh lattice: its period, and a phase tracked from
-// observed `B` goal crossings.
+// The monitor's refresh lattice: its period and its tracked phase.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+//
+// The phase is tracked from observed `B` goal crossings.
 
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_LATTICE_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REFRESH_LATTICE_H_

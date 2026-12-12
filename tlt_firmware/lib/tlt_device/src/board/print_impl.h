@@ -1,4 +1,4 @@
-/// Wrapper uses an Arduino Print to print data to host
+// Wrapper uses an Arduino Print to print data to host.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

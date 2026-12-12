@@ -1,4 +1,4 @@
-// Keys we type and how much they move the cursor
+// Keys we type and how much they move the cursor.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

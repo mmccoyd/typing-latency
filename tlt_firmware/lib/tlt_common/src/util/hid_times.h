@@ -1,4 +1,4 @@
-/// Times of key press and release, plus host acknowledgment
+// Times of key press and release, plus host acknowledgment.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

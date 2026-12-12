@@ -1,4 +1,4 @@
-// Send document messages to host over USB CDC serial port in JSON
+// Send document messages to host over USB CDC serial port in JSON.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

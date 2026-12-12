@@ -1,4 +1,4 @@
-// Series of Samples, one per millisecond of the sensor stream
+// Series of Samples, one per millisecond of the sensor stream.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

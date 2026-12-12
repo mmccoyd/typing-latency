@@ -1,4 +1,4 @@
-// Report of system characteristics for use at startup over UART
+// Report of system characteristics for use at startup over UART.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

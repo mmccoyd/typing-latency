@@ -1,4 +1,4 @@
-/// Interface to optional RGB LED, which could be NeoPixel or three PWM pins
+// Interface to optional RGB LED, which could be NeoPixel or three PWM pins.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

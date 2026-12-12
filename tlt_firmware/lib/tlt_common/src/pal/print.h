@@ -1,4 +1,4 @@
-/// Interface to print data, similar to Arduino Print.h.
+// Interface to print data, similar to Arduino Print.h.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

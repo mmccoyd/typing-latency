@@ -1,4 +1,4 @@
-// Available typable latency testing patterns
+// Available typable latency testing patterns.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,4 +1,4 @@
-// Min, mean, and max of timed figures, for the benchmarks' lines
+// Min, mean, and max of timed figures, for the benchmarks' lines.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

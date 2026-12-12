@@ -1,4 +1,4 @@
-// The reduction's cost per ms window, timed at boot on the live sensor
+// The reduction's cost per ms window, timed at boot on the live sensor.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

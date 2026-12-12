@@ -1,4 +1,4 @@
-/// Render a 64-bit unsigned value for the char-printing implementations
+// Render a 64-bit unsigned value for the char-printing implementations.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

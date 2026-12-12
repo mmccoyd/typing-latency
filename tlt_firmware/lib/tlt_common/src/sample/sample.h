@@ -1,4 +1,4 @@
-// Mean, median, MAD brightness, and time of one millisecond of sensor stream
+// Mean, median, MAD brightness, and time of one millisecond of sensor stream.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -123,6 +123,8 @@ Files and libraries:
     and pin assignments in `tlt_device/src/board/pins.h`.
 -   A header opens with a one-line `//` description, an empty `//`,
     the SPDX pair, then any longer `//` block, then the include guard.
+    The description ends with a period,
+    as the `//!` line it becomes in the port does.
     The SPDX pair stays within the first 10 lines,
     which is as far as cpplint's `legal/copyright` reads.
     A `.cpp` file opens with the SPDX pair.

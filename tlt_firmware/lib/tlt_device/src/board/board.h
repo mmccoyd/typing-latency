@@ -1,4 +1,4 @@
-/// Type, read light sensor, get time, or delay on Arduino
+// Type, read light sensor, get time, or delay on Arduino.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

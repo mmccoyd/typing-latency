@@ -1,5 +1,5 @@
-/// Type, copy the sensor stream, get time, and delay on the native platform
-
+// Type, copy the sensor stream, get time, and delay on the native platform.
+//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

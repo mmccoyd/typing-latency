@@ -1,4 +1,4 @@
-// A board whose sensor stream is served at once from a RAM fake ring
+// A board whose sensor stream is served at once from a RAM fake ring.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,8 +1,10 @@
-// One millisecond of the sensor stream, reduced: its Sample for the report,
-// and the subsamples the crossing is placed among
+// One millisecond of the sensor stream, reduced.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+//
+// The reduction gives the ms's `Sample` for the report,
+// and the subsamples the crossing is placed among.
 
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_

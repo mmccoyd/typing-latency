@@ -1,5 +1,5 @@
-/// Try sending fatal error messages and then hang
-///
+// Try sending fatal error messages and then hang.
+//
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

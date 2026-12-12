@@ -1,4 +1,4 @@
-// Small timing checks at boot: the clock call, print lines, sensor stream
+// Small timing checks at boot: the clock call, print lines, sensor stream.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

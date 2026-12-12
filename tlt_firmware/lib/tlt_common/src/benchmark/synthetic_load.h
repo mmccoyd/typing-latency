@@ -1,4 +1,4 @@
-// The sampling loop's cost per ms, timed at boot on synthetic sensor data
+// The sampling loop's cost per ms, timed at boot on synthetic sensor data.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

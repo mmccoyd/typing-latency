@@ -1,4 +1,4 @@
-// A fake-sensor brightness vs time generator, for the fake stream
+// A fake-sensor brightness vs time generator, for the fake stream.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
