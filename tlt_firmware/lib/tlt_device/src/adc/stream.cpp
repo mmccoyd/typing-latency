@@ -58,8 +58,10 @@ static_assert(kSensorPin >= __FIRSTANALOGGPIO && kSensorPin < __GPIOCNT,
               "kSensorPin must be an external ADC input.");
 constexpr uint kSensorChannel = kSensorPin - __FIRSTANALOGGPIO;
 
-/// The ring's size in bytes as a power of two, for the DMA's address wrap,
-/// which needs the buffer aligned to that size.
+/// The ring's size in bytes, a power of two.
+///
+/// The DMA's address wrap needs a power of two,
+/// and the buffer aligned to that size.
 constexpr size_t kRingBytes = kRingReads * sizeof(uint16_t);
 static_assert((kRingBytes & (kRingBytes - 1)) == 0,
               "The ring must be a power of two bytes for the DMA wrap.");
@@ -73,10 +75,13 @@ constexpr uint kDmaIrqIndex = 1;
 
 /// Channel writing the ring, one lap per transfer.
 int ring_channel = -1;
-/// Channel chained from it that starts its next lap, by writing the
-/// transfer count's trigger alias from `kRingReads` in memory.
+/// Channel chained from the ring channel that starts its next lap.
+///
+/// Starts it by writing the transfer count's trigger alias
+/// from `kRingReads` in memory.
 int restart_channel = -1;
 /// What the restart channel writes: a lap's worth of reads.
+///
 /// In RAM, not const in flash, so the restart never waits on XIP.
 uint32_t lap_count = kRingReads;
 
@@ -89,7 +94,8 @@ impl::Microseconds pair_time{0};
 
 bool started = false;
 
-/// DMA interrupt: count the lap.
+/// Counts a lap, as the DMA interrupt's handler.
+///
 /// Kept in RAM so an XIP cache miss doesn't delay it.
 void __not_in_flash_func(OnLap)() {
   if (dma_irqn_get_channel_status(kDmaIrqIndex, ring_channel)) {
@@ -126,7 +132,8 @@ Index NewestLocked() {
   return lap_total * kRingReads + next - 1;
 }
 
-/// Pair the newest index with the time, by catching a read as it lands.
+/// Pairs the newest index with the time, by catching a read as it lands.
+///
 /// Interrupts off so nothing lands between the catch and the clock read.
 void Pair() {
   const uint32_t irq_state = save_and_disable_interrupts();

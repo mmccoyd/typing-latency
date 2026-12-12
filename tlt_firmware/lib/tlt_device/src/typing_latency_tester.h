@@ -39,8 +39,10 @@ void ButtonSecondPressed();
 /// Selects next monitor refresh Hz, types it, and clears the earlier fit.
 void ButtonThirdPressed();
 
-/// Dev slot: when `kAdcRawCapture` builds the ADC raw capture, send raw
-/// bursts of the current pattern to the host; with no tool built, only log.
+/// Runs the dev slot's tool.
+///
+/// When `kAdcRawCapture` builds the ADC raw capture, sends raw bursts of
+/// the current pattern to the host; with no tool built, only logs.
 void ButtonDevPressed();
 
 }  // namespace typing_latency_tester

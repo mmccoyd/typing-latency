@@ -40,14 +40,17 @@
 namespace typing_latency_tester::adc::stream {
 
 /// A read's position in the stream, counted from the stream's start.
+///
 /// 64-bit, so it never wraps: 2^32 reads is only 2.4 hours.
 using Index = uint64_t;
 
 /// Time between reads: one conversion at the full rate, `DIV = 0`.
 constexpr impl::SpanUs kReadPeriod{2};
 
-/// Reads the ring holds, 16 ms. Sized to the longest the CPU is away
-/// while a consumer is reading, mostly a key's HID ack waits, with margin.
+/// Reads the ring holds, 16 ms.
+///
+/// Sized to the longest the CPU is away while a consumer is reading,
+/// mostly a key's HID ack waits, with margin.
 constexpr size_t kRingReads = 8'192;
 
 /// Starts the stream, once; later calls do nothing.
@@ -69,21 +72,28 @@ void Start();
 /// The newest read itself, raw: 12 bits, `ERR` in bit 15.
 [[nodiscard]] uint16_t Latest();
 
-/// Time the read at `index` landed, by arithmetic from the pairing.
+/// Returns the time the read at `index` landed.
+///
+/// Computed by arithmetic from the pairing.
 /// Exact to the pairing's error, under a microsecond, for as long as no
 /// read is lost; see `Overflowed`.
 [[nodiscard]] impl::Microseconds TimeOf(Index index);
 
-/// Index of the read nearest to time `at`, by the same arithmetic;
-/// returns the first read, index 0, for a time before the stream began.
+/// Returns the index of the read nearest to time `at`.
+///
+/// Computed by the same arithmetic as `TimeOf`.
+/// Returns the first read, index 0, for a time before the stream began.
 [[nodiscard]] Index IndexAt(impl::Microseconds at);
 
-/// The ring overwrote reads before they were copied: the consumer fell a
-/// ring behind, so the CPU was away longer than the ring covers.
+/// The ring overwrote reads before they were copied.
+///
+/// The consumer fell a ring behind,
+/// so the CPU was away longer than the ring covers.
 struct Lapped {};
 
-/// Copy up to `max` reads from `first` on into `out`, which holds `max`:
-/// as many as have landed, so a consumer is a cursor advanced by the
+/// Copies up to `max` reads from `first` on into `out`, which holds `max`.
+///
+/// Copies as many as have landed, so a consumer is a cursor advanced by the
 /// count returned, with no arithmetic against `Newest`.
 ///
 /// Lapped, with `out` not to be trusted, if the ring overwrote any of

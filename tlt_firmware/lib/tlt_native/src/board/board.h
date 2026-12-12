@@ -17,8 +17,9 @@
 
 namespace typing_latency_tester {
 
-/// Board whose clock advances only from delay calls, and whose sensor
-/// stream is a function of time.
+/// Board whose clock advances only from delay calls.
+///
+/// Its sensor stream is a function of time.
 class BoardFake : public Board {
  public:
   /// What the fake stream reads at a time: 12 bits, bit 15 flagged.
@@ -52,8 +53,10 @@ class BoardFake : public Board {
   HidTimes Type(const Key&) override { return HidTimes{}; }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
 
-  /// Evaluate the source per read, advancing the clock to the span's end
-  /// as `delay` would; lapped if the span is older than `kRingSpan`.
+  /// Evaluates the source per read, advancing the clock to the span's end.
+  ///
+  /// The clock advances as `delay` would move it.
+  /// Lapped if the span is older than `kRingSpan`.
   [[nodiscard]] tl::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) override;
 
@@ -67,8 +70,9 @@ class BoardFake : public Board {
   /// Increments time by argument milliseconds.
   void delay(impl::SpanMs ms) override;
 
-  /// Jump the clock forward by a 64-bit span, which no `delay` can express:
-  /// for tests that start above the 32-bit range.
+  /// Jumps the clock forward by a 64-bit span, which no `delay` can express.
+  ///
+  /// For tests that start above the 32-bit range.
   void AdvanceClock(impl::Microseconds by);
 
  private:

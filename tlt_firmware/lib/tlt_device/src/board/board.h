@@ -18,8 +18,10 @@ namespace typing_latency_tester {
 /// Type, read light sensor, get time, or delay on Arduino.
 class BoardArduino : public Board {
  public:
-  /// The sensor pin is the ADC stream's, `kSensorPin`; the argument stays
-  /// so the device and the fakes construct alike.
+  /// Constructs the board, ignoring the argument.
+  ///
+  /// The sensor pin is the ADC stream's, `kSensorPin`.
+  /// The argument stays so the device and the fakes construct alike.
   explicit BoardArduino(uint32_t) {}
 
   // Prevent copying and moving the singleton

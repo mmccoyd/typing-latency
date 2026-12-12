@@ -37,7 +37,8 @@ constexpr uint8_t kHidReportDescriptor[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 /// HID report ID, for Tiny USB API.
 constexpr uint8_t kHidReportId = 0;
 
-/// Conversion table from ASCII to HID keycode and modifier
+/// Conversion table from ASCII to HID keycode and modifier.
+///
 /// First byte is 0 for no shift, 1 for shift, second byte is the base keycode.
 constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
     {HID_ASCII_TO_KEYCODE}};
@@ -47,17 +48,20 @@ constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
 uint8_t keycode[6] = {0};
 
 /// Callback flag that TinyUSB finished the host-acknowledged report transfer.
-/// Used by Type(Key)
+///
+/// Used by `Type(Key)`.
 volatile bool tinyusb_report_ack{false};
 
-/// Callback time of the report ack, if tinyusb_report_ack is set.
-/// Taken in tud_task() context, so it trails the USB IRQ stamp.
-/// Used by Type(Key), as the fallback if the IRQ didn't stamp an ack.
+/// Callback time of the report ack, if `tinyusb_report_ack` is set.
+///
+/// Taken in `tud_task()` context, so it trails the USB IRQ stamp.
+/// Used by `Type(Key)`, as the fallback if the IRQ didn't stamp an ack.
 volatile unsigned long tinyusb_report_ack_time_us{0};
 
-/// Callback USB frame number of the report ack, if tinyusb_report_ack is set.
-/// Taken in tud_task() context, so it can be a frame past the ack's own.
-/// Used by Type(Key), as the fallback if the IRQ didn't read the frame.
+/// Callback USB frame of the report ack, if `tinyusb_report_ack` is set.
+///
+/// Taken in `tud_task()` context, so it can be a frame past the ack's own.
+/// Used by `Type(Key)`, as the fallback if the IRQ didn't read the frame.
 volatile uint16_t tinyusb_report_ack_frame{0};
 
 /// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup().
@@ -67,11 +71,13 @@ uint32_t hid_in_mask{0};  // unchanged after set
 volatile uint32_t hid_ack_stamp_us{0};
 
 /// USB frame number when the host ACKed a HID report, stamped in USBCTRL_IRQ.
+///
 /// It's the number from the last start-of-frame (SOF) packet received.
 volatile uint16_t hid_ack_frame{0};
 
-/// Whether the ISR read hid_ack_frame for the latest stamped ack.
-/// False when it left the frame number to the callback, see StampHidAck.
+/// Whether the ISR read `hid_ack_frame` for the latest stamped ack.
+///
+/// False when it left the frame number to the callback, see `StampHidAck`.
 volatile bool hid_ack_frame_read{false};
 
 /// Count of stamped HID acks, to tell if our ISR timestamped the ack.
@@ -105,9 +111,10 @@ void __not_in_flash_func(StampHidAck)() {
   }
 }
 
-/// Return the HID interface's IN endpoint number in the configuration
-/// descriptor, or 0 if there's none.
-/// Use: Utility for Setup()
+/// Returns the HID interface's IN endpoint number, or 0 if there's none.
+///
+/// Searches the configuration descriptor.
+/// Use: Utility for `Setup()`.
 uint8_t FindHidInEndpoint() {
   const uint8_t* desc = tud_descriptor_configuration_cb(0);
   const uint8_t* const end =
@@ -419,8 +426,10 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 /// === Sensor stream and Timing ===
 ///
 
-/// How long past a read's time `CopyReads` waits for it before calling the
-/// stream stalled. The stream's own slack is its FIFO's 16 µs.
+/// How long `CopyReads` waits for a read before calling the stream stalled.
+///
+/// Counted from the read's time.
+/// The stream's own slack is its FIFO's 16 µs.
 constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
 
 // The PAL promises the stream's rate

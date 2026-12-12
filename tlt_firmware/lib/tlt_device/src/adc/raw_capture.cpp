@@ -21,6 +21,7 @@ namespace typing_latency_tester::adc::raw_capture {
 namespace {
 
 /// Reads per burst: 100 ms at 500 kS/s, 100 KB.
+///
 /// Sized to one read when the capture isn't built, so releases carry no
 /// buffer.
 constexpr size_t kBurstReads = kAdcRawCapture ? 50'000 : 1;
@@ -35,13 +36,16 @@ constexpr impl::SpanMs kTransitionLead{10};
 constexpr impl::SpanMs kDelayToSee{400};
 /// Wait past the 100 ms burst before giving up on the stream.
 constexpr impl::SpanUs kBurstTimeout{500'000};
-/// Pause between pumps of a burst: a subsample's worth of reads, so each
-/// pump copies about 25 rather than polling the ring at a few MHz, while
-/// the 16 ms ring stays all margin.
+/// Pause between pumps of a burst, a subsample's worth of reads.
+///
+/// Each pump then copies about 25 rather than polling the ring at a few MHz,
+/// while the 16 ms ring stays all margin.
 constexpr impl::SpanUs kPumpPause{50};
 
-/// Pause by spinning on the clock, not `sleep_us`, whose alarm path is a
-/// suspect in a 16 ms stall of the pump seen once on a Tiny 2040.
+/// Pauses between pumps by spinning on the clock.
+///
+/// Not by `sleep_us`, whose alarm path is a suspect in a 16 ms stall of the
+/// pump seen once on a Tiny 2040.
 void PausePump(Board& board) {
   const auto until = board.micros() + kPumpPause;
   while (board.micros() < until) {
@@ -52,14 +56,15 @@ void PausePump(Board& board) {
 struct BurstEnd {
   /// The stream's FIFO overflowed: reads were lost and indices shifted.
   bool over;
-  /// The ring overwrote reads before they were copied: the CPU was away
-  /// longer than the ring covers.
+  /// The ring overwrote reads before they were copied.
+  ///
+  /// The CPU was away longer than the ring covers.
   bool lapped;
   /// The stream stopped delivering; the reads are partial.
   bool timeout;
-  /// The most reads one pump found waiting, and the read of the burst
-  /// it happened at: the longest the pump was away, and when.
+  /// The most reads one pump found waiting, the longest the pump was away.
   size_t max_gap_reads;
+  /// The read of the burst at which that pump happened.
   size_t max_gap_at;
 };
 
@@ -75,8 +80,9 @@ class Burst {
   /// Index of the burst's first read.
   [[nodiscard]] stream::Index first() const { return first_; }
 
-  /// Copy what has landed since the last pump.
-  /// True once the burst is whole, or lapped, since the rest is gone.
+  /// Copies what landed since the last pump.
+  ///
+  /// Returns true once the burst is whole, or lapped, since the rest is gone.
   bool Pump() {
     const auto copied =
         stream::Copy(first_ + copied_, burst.size() - copied_, &burst[copied_]);
@@ -215,7 +221,8 @@ void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
 /// Longest wait for the CDC buffer to empty after a burst's send.
 constexpr impl::SpanUs kDrainTimeout{1'000'000};
 
-/// Wait for the CDC buffer to empty, pumping TinyUSB as `Type` does.
+/// Waits for the CDC buffer to empty, pumping TinyUSB as `Type` does.
+///
 /// Typing then never overlaps a CDC transfer still in flight;
 /// after a burst, a 2040 has hung in the next `Type` with the send's
 /// last 158 bytes never reaching the host.
@@ -233,10 +240,11 @@ void DrainCdc(Board& board, TltPrint& cdc) {
                static_cast<uint32_t>((board.micros() - start_us).count()));
 }
 
-/// Log the stream's time base against the clock: the newest read's time
-/// by index arithmetic minus micros() now, which should sit within a few
-/// µs of zero for as long as the stream runs. Drift here means the pairing
-/// or the shared-crystal assumption is wrong.
+/// Logs the stream's time base against the clock.
+///
+/// Logs the newest read's time by index arithmetic minus `micros()` now,
+/// which should sit within a few µs of zero for as long as the stream runs.
+/// Drift here means the pairing or the shared-crystal assumption is wrong.
 void LogTimeBase(Board& board) {
   const stream::Index newest = stream::Newest();
   const int64_t skew_us =
