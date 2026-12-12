@@ -39,9 +39,9 @@ void CrossingTracker::AddSubSample(uint32_t n, impl::OffsetUs time_us,
   has_last_ = true;
 }
 
-tl::expected<impl::OffsetUs, bool> CrossingTracker::CrossUs() const {
+std::optional<impl::OffsetUs> CrossingTracker::CrossUs() const {
   if (!found_ || !has_prior_) {
-    return tl::unexpected(false);
+    return std::nullopt;
   }
   return InterpolateCross(prior_, run_start_, goal_);
 }

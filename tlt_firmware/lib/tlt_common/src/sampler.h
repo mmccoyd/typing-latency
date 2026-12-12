@@ -49,7 +49,10 @@ class Sampler {
         pattern_(pattern),
         baseline_() {}
 
-  /// Run multiple AB transitions, after finding base ranges
+  /// Runs multiple AB transitions, after finding base ranges.
+  ///
+  /// Fails with the baseline's `GoalFail` when the baseline gives nothing
+  /// to time against, having timed no transitions.
   ///
   /// # Internally
   ///
@@ -58,7 +61,7 @@ class Sampler {
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Update the refresh model after each pass, from its goal crossings
-  tl::expected<void, bool> Run(TltPrint& cdc);
+  [[nodiscard]] tl::expected<void, GoalFail> Run(TltPrint& cdc);
 
   // Getters
 

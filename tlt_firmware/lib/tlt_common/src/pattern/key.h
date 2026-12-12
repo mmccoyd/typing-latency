@@ -54,15 +54,20 @@ Key Shift(uint8_t keycode);
 // No other keys are modeled, including up/down, tab, shift, and escape.
 namespace key {
 
-/// Return the cursor position change for Key, or unexpected if its not modeled.
-///
-/// Used by testing code to verify pattern is internally consistent.
-tl::expected<int, bool> GetDelta(Key key);
+/// The key isn't one the cursor model covers.
+struct NotModeled {};
 
-/// Return the cursor position change for Keys, or unexpected.
+/// Returns the cursor position change for a key.
 ///
-/// Used by testing code to verify pattern is internally consistent.
-tl::expected<int, bool> GetDelta(const KeySeq& keys);
+/// Fails for a key that isn't modeled.
+/// For testing code, to verify a pattern is internally consistent.
+[[nodiscard]] tl::expected<int, NotModeled> GetDelta(Key key);
+
+/// Returns the cursor position change for a sequence of keys.
+///
+/// Fails if any key isn't modeled.
+/// For testing code, to verify a pattern is internally consistent.
+[[nodiscard]] tl::expected<int, NotModeled> GetDelta(const KeySeq& keys);
 
 /// True if key is one the tester must never send.
 ///

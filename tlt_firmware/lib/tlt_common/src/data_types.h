@@ -176,13 +176,17 @@ using SpanMs = std::chrono::duration<uint32_t, std::milli>;
 /// `sample/ms_window.h` does, and an offset becomes a span by `SpanOf`.
 using OffsetUs = std::chrono::duration<int32_t, std::micro>;
 
-/// The span an offset is, when it doesn't precede its reference.
+/// The offset is negative: it precedes its reference, so it has no span.
+struct NegativeOffset {};
+
+/// Converts an offset to a span, when it doesn't precede its reference.
 ///
-/// The one crossing from offset to span, so the sign check lives here.
-/// The error is a negative offset.
-constexpr tl::expected<SpanUs, bool> SpanOf(OffsetUs offset) {
+/// The only conversion from an offset to a span,
+/// so the sign check lives here.
+[[nodiscard]] constexpr tl::expected<SpanUs, NegativeOffset> SpanOf(
+    OffsetUs offset) {
   if (offset < OffsetUs::zero()) {
-    return tl::unexpected(false);
+    return tl::unexpected(NegativeOffset{});
   }
   return SpanUs{static_cast<uint32_t>(offset.count())};
 }

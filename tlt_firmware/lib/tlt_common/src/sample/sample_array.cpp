@@ -10,6 +10,7 @@
 #include "config.h"
 #include "sample/crossing.h"
 #include "sample/ms_window.h"
+#include "util/ok.h"
 
 namespace typing_latency_tester {
 
@@ -159,7 +160,7 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
 
       // Get the span of the crossing.
       // It's empty if cross is empty or negative, before the reference
-      const auto cross_span = cross.and_then(impl::SpanOf);
+      const auto cross_span = cross ? Ok(impl::SpanOf(*cross)) : std::nullopt;
 
       if (cross_span) {
         // A crossing at or after the press, get its time

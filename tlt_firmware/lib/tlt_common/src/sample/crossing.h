@@ -6,11 +6,10 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
 
-#include <tl/expected.h>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "config.h"
 #include "data_types.h"
@@ -58,11 +57,11 @@ class CrossingTracker {
   /// Whether the crossing is confirmed.
   [[nodiscard]] bool Found() const { return found_; }
 
-  /// The µs goal crossing interpolated between the straddling pair.
+  /// Returns the µs goal crossing interpolated between the straddling pair.
   ///
-  /// None when it isn't confirmed, or the run began at the first subsample
+  /// Empty when it isn't confirmed, or the run began at the first subsample
   /// fed, so nothing precedes it.
-  [[nodiscard]] tl::expected<impl::OffsetUs, bool> CrossUs() const;
+  [[nodiscard]] std::optional<impl::OffsetUs> CrossUs() const;
 
  protected:
   /// Index of the window holding the confirmed run's first subsample.
