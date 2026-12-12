@@ -1,0 +1,154 @@
+# C++ conventions for the firmware
+
+How C++ is written here, for the things a formatter or lint can't see.
+The floor is clang-format, cpplint, and the compiler warnings.
+The Rust port of this firmware is planned,
+so where C++ and Rust share an idea, the rule here matches
+`tlt_fake_computer/RUST.md`, and a rule's Rust counterpart is named
+where it has one.
+Status: first slice, the rules the code already follows.
+
+The floor:
+
+-   C++17, matching what `pico-core` builds with.
+-   `clang-format` with `BasedOnStyle: Google`, 80 columns.
+    It's the authority on layout, so don't hand-format against it.
+-   `cpplint` with the filters in `CPPLINT.cfg`.
+-   `-Wall` everywhere, and `-Wconversion` on this project's own libs
+    through each `library.json`.
+    `system_includes.py` marks foreign headers as system so they stay
+    quiet.
+-   A `NOLINT` names its category.
+
+Names:
+
+-   Names follow the Google C++ style: `PascalCase` for types and
+    functions, `snake_case` for variables and files, a trailing `_` on
+    data members, and `kPascalCase` for constants and enumerators.
+    The port renames functions and constants to Rust's casing
+    mechanically, so don't bend a C++ name toward it.
+-   A name says what the thing is or the job it does:
+    `FrameIndexer`, not `Chain`.
+-   A value with a unit names it: `time_us`, `SpanMs`, `CrossUs()`.
+    In a comment the unit is `µs`, not `us`.
+-   Everything is in `namespace typing_latency_tester`.
+
+Types:
+
+-   Put the domain in types.
+    `RawBright` and `CleanedBright` are different brightness units,
+    and a bare `int32_t` is neither.
+-   A point in time and a span between two are different types:
+    `Microseconds` and `Milliseconds` are 64-bit clock readings,
+    `SpanUs` and `SpanMs` are 32-bit distances the code bounds,
+    and `OffsetUs` is a signed distance from a reference.
+    `SpanOf` is the one place an offset becomes a span.
+    Rust's `Instant` and `Duration` draw the same line.
+-   A type earns its place by carrying an invariant or information,
+    not by matching a noun in the docs.
+-   A choice is an `enum class` with an explicit underlying type,
+    `enum class ReadsError : uint8_t`.
+    There are no plain `enum`s.
+-   A constant is `constexpr`, and one derived from others is computed
+    from them, as `kBGoalHoldSubSamples` is from `kBGoalHold`.
+    A compile-time check on constants is a `static_assert` beside them.
+-   An alias is `using`, not `typedef`.
+-   A single-argument constructor is `explicit`.
+
+Functions and flow:
+
+-   No exceptions.
+    A function that can fail returns `tl::expected<T, E>`.
+-   A function returns its value.
+    It doesn't take a pointer to fill and return a `bool`.
+-   A function whose return is the point of the call is
+    `[[nodiscard]]`, as Rust's `#[must_use]`.
+-   Conversions are `static_cast`, never a C-style cast.
+    `-Wconversion` flags the implicit ones.
+
+Memory and shared data:
+
+-   No heap allocation in the sampling path:
+    no `new`, `delete`, or `malloc`.
+    A buffer is a `std::array` plus a count.
+-   A null pointer is `nullptr`.
+-   File-local functions and state go in an anonymous namespace,
+    not behind `static`.
+
+Files and libraries:
+
+-   Logic with no hardware in it goes in `tlt_common`,
+    where the native tests reach it.
+    Board-specific code stays in `tlt_device`.
+-   Test parameters live in `tlt_common/src/config.h`,
+    and pin assignments in `tlt_device/src/board/pins.h`.
+-   A header opens with a one-line `//` description, an empty `//`,
+    the SPDX pair, then any longer `//` block, then the include guard.
+    The SPDX pair stays within the first 10 lines,
+    which is as far as cpplint's `legal/copyright` reads.
+    A `.cpp` file opens with the SPDX pair.
+-   The include guard is the full path in capitals,
+    `TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_`.
+-   Includes are grouped, a blank line between: in a `.cpp` its own
+    header first, then `<tl/expected.h>`, then the standard library,
+    then this project's headers in quotes.
+    A project include is relative to its library's `src/`,
+    `"sample/crossing.h"`.
+-   `using namespace` doesn't appear.
+
+## Doc comments
+
+A `///` doc comment goes on a declaration: a class, struct, enum,
+enumerator, function, method, member, alias, or constant.
+It opens with a one-line summary.
+Follow it with an empty `///` line, then the details.
+
+```cpp
+/// Fits the refresh period from crossing times in the window.
+///
+/// Uses the median line through the last 33 crossings,
+/// and returns an error until the window has filled.
+tl::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
+```
+
+-   The summary must fit on one line within the comment width.
+    If it doesn't fit, shorten it and move the rest into the details.
+    Don't wrap it onto a second line.
+    `rustdoc`'s indexes show the summary alone, so the port needs it
+    to stand by itself.
+-   A doc comment that's only the summary has no empty `///` line
+    after it.
+-   If a block you're editing already has a two-line summary,
+    fix it there.
+    Don't sweep through the files fixing them all.
+-   The doc comment is on the declaration in the header and says what
+    a caller needs.
+    The definition in the `.cpp` doesn't repeat it.
+-   A name from the code is in backticks: `` `kBGoalHoldSubSamples` ``.
+-   A stateful helper that the caller's loop drives opens by naming
+    that role, "Iterator body, called once per detection, that …",
+    before the mechanism.
+-   Doc comments are `///` lines.
+    `/** */` blocks don't appear.
+
+## Other comments
+
+-   The top-of-file comment is plain `//`, for the reader opening the
+    file.
+    State that the file's functions share is described there,
+    each item named by its class or what it is,
+    since a header's reader can't see the variable.
+    A fact about one function goes on that function.
+-   Inside a body, a short `//` comment sits above each meaningful
+    block and says why the block exists or what it accomplishes.
+-   A comment describes the code as it is.
+    Words such as "now", "still", and "used to" narrate a change,
+    and that belongs in the commit message.
+-   One owner states a mechanism: the class comment and the method
+    that does it.
+    A caller's comment names the call and, at most, points at the
+    owner.
+-   Comments use semantic line breaks,
+    and a comma where an aside would take a dash.
+-   Use the specific verb.
+    "The `end` report sends the fit", not "the report carries the fit".

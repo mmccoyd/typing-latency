@@ -94,14 +94,21 @@ pio test -e native_test
 pio run -e pimoroni_tiny2040-debug
 ```
 
-## Code style
+## C++
 
-- `-Wall` enabled; `-Wextra` disabled (triggers on third-party headers)
-- `cpplint` enforced (see `CPPLINT.cfg` in `tlt_firmware/`)
-- `constexpr` and strong types preferred (`RawBright`, `CleanedBright`, chrono duration aliases)
-- `tl::expected<T, E>` for error propagation — no exceptions
-- All boards share `tlt_common`; board-specific code stays in `tlt_device`
-- Test parameters live in `tlt_common/src/config.h`
-- Pin assignments live in `tlt_device/src/board/pins.h`
-- `-Wconversion` on our own libs only, via each `library.json`;
-  `system_includes.py` marks foreign headers as system so they stay quiet
+How C++ is written here is in `CPP.md` beside this file:
+the conventions for what a formatter or lint can't see,
+and the doc comment shape.
+Read it in full before writing, reviewing, or proposing any C++
+in this directory, and again after a context compaction.
+clang-format, cpplint, and the compiler warnings are the floor.
+
+Before presenting C++, run these from `tlt_firmware/`,
+since no edit hook formats or lints a C++ file:
+
+```bash
+clang-format --dry-run -Werror <changed files>
+uvx cpplint <changed files>
+pio test -e native_test
+pio run
+```
