@@ -22,7 +22,7 @@ namespace typing_latency_tester {
 // === Sampler ===
 
 namespace {
-/// Type keys, saving timestamps for the first key
+/// Types keys, saving timestamps for the first key.
 [[nodiscard]] HidTimes TypeTimed(Board& board, const KeySeq& keys) {
   // Save timestamps for the first key, type them all
   bool is_first = true;
@@ -162,7 +162,7 @@ tl::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
   // A baseline with no goal has a goal_fail_, so stopped the run above.
   const CleanedBright b_goal = *baseline_.BGoal();
 
-  /// Log: cache the log level
+  // Log: cache the log level.
   auto log_level = Log.getLevel();
 
   // The schedule of presses onto the model's refresh lattice

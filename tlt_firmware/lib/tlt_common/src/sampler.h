@@ -27,14 +27,14 @@ namespace typing_latency_tester {
 // Measures latency (once or many) of AB and BA transitions.
 class Sampler {
  public:
-  /// A run's latencies, one per transition in order
+  /// A run's latencies, one per transition in order.
   using Latencies =
       std::array<std::optional<impl::SpanMs>, kABTransitionsToTime>;
-  /// A run's latency fail reasons, one per transition in order
+  /// A run's latency fail reasons, one per transition in order.
   using LatencyFails =
       std::array<std::optional<LatencyFail>, kABTransitionsToTime>;
 
-  /// Construct by saving arguments.
+  /// Constructs by saving arguments.
   ///
   /// Presses start on `earlier_fit_period` when a test fitted one, else on
   /// the selected period.
@@ -67,7 +67,7 @@ class Sampler {
 
   [[nodiscard]] const Pattern& pattern() const { return pattern_; }
   [[nodiscard]] const Baseline& baseline() const { return baseline_; }
-  /// Each transition's latency, empty where it placed none
+  /// Each transition's latency, empty where it placed none.
   [[nodiscard]] const Latencies& latencies() const { return latencies_; }
   /// Why each transition placed no latency, set exactly where its
   /// latency is empty
@@ -85,7 +85,7 @@ class Sampler {
   /// A separate class to focus on what's needed during the sampling.
   class ABSampler {
    public:
-    /// Construct by storing arguments.
+    /// Constructs by storing arguments.
     ABSampler(Sampler& sampler, int log_level, CleanedBright b_goal,
               Direction direction, RefreshDelay const& refresh_delay,
               RefreshLattice const& lattice, TltPrint& cdc)
@@ -100,7 +100,7 @@ class Sampler {
           refresh_model_(sampler.refresh_model_),
           cdc_(cdc) {}
 
-    /// Sample and report one AB transition, filling `samples` with it.
+    /// Samples and reports one AB transition, filling `samples` with it.
     ///
     /// Returns its latency, or empty with `samples.latency_fail_` saying
     /// why there's none.

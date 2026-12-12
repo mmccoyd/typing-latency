@@ -30,25 +30,25 @@ class BoardFake : public Board {
   /// Ignores its pin argument, there to match other board implementations.
   explicit BoardFake(uint32_t) {}
 
-  /// Replace the stream's source; the default is flat at 40
+  /// Replaces the stream's source; the default is flat at 40.
   void set_read_source(ReadSource source) { source_ = std::move(source); }
 
   /// Do nothing and return true.
   bool Setup() { return true; }
 
-  /// Return "Native build", as the host build has no board.
+  /// Returns "Native build", as the host build has no board.
   [[nodiscard]] const char* Name() const override { return "Native build"; }
 
-  /// Type nothing and return 0.
+  /// Types nothing and returns 0.
   size_t Type(char) override { return 0; }
-  /// Type nothing and return 0.
+  /// Types nothing and returns 0.
   size_t Type(const char*) override { return 0; }
-  /// Type nothing and return 0.
+  /// Types nothing and returns 0.
   size_t FormatAndType(int32_t) override { return 0; }
-  /// Type nothing and return 0.
+  /// Types nothing and returns 0.
   size_t FormatFloatAndType(float) override { return 0; }
 
-  /// Type nothing and return 0.
+  /// Types nothing and returns 0.
   HidTimes Type(const Key&) override { return HidTimes{}; }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
 
@@ -57,14 +57,14 @@ class BoardFake : public Board {
   [[nodiscard]] tl::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) override;
 
-  /// Return microseconds timestamp since board created
+  /// Returns microseconds timestamp since board created.
   [[nodiscard]] impl::Microseconds micros() const override;
-  /// Return milliseconds timestamp since board created
+  /// Returns milliseconds timestamp since board created.
   [[nodiscard]] impl::Milliseconds millis() const override;
 
-  /// Increment time by argument microseconds
+  /// Increments time by argument microseconds.
   void delayMicroseconds(impl::SpanUs us) override;
-  /// Increment time by argument milliseconds
+  /// Increments time by argument milliseconds.
   void delay(impl::SpanMs ms) override;
 
   /// Jump the clock forward by a 64-bit span, which no `delay` can express:

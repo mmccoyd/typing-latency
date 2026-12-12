@@ -50,11 +50,11 @@
 
 namespace typing_latency_tester {
 
-/// Reads in the 1 ms window, how fast the ADC is read
+/// Reads in the 1 ms window, how fast the ADC is read.
 constexpr size_t kReadsPerMs = 1'000 / kReadPeriod.count();
 /// Reads per subsample, how many reads are processed together.
 constexpr size_t kSubSampleReads = 25;
-/// Subsamples per ms
+/// Subsamples per ms.
 constexpr size_t kSubSamplesPerMs = kReadsPerMs / kSubSampleReads;
 static_assert(kReadsPerMs % kSubSampleReads == 0,
               "Subsamples must tile the ms window.");
@@ -67,7 +67,7 @@ constexpr size_t kSubSampleTrim = 5;
 constexpr size_t kSubSampleScale = kSubSampleReads - 2 * kSubSampleTrim;
 static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
 
-/// A subsample's unit from a brightness in codes
+/// A subsample's unit from a brightness in codes.
 constexpr CleanedBright SubSampleFromCodes(RawBright codes) {
   return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
 }
@@ -81,16 +81,16 @@ constexpr RawBright CodesFromSubSample(CleanedBright sub) {
 
 /// One ms of the stream, reduced.
 struct MsWindow {
-  /// The sample from reads centered on its timestamp from the reference
+  /// The sample from reads centered on its timestamp from the reference.
   Sample sample;
   /// The subsamples the crossing is placed between, in units of
   /// `1 / kSubSampleScale` code; not reported
   std::array<CleanedBright, kSubSamplesPerMs> sub_samples;
-  /// How many reads the ADC flagged, left out of every reduction
+  /// How many reads the ADC flagged, left out of every reduction.
   uint16_t flagged;
 };
 
-/// Reduce a window's reads, stamped `time`: the pure part, for tests.
+/// Reduces a window's reads, stamped `time`: the pure part, for tests.
 ///
 /// A subsample with fewer than `kSubSampleScale` reads unflagged, mostly
 /// broken, takes the ms median in its unit, so it can't fake a crossing.
@@ -113,7 +113,7 @@ struct MsStats {
 [[nodiscard]] std::array<CleanedBright, kSubSamplesPerMs> SubSamples(
     const std::array<uint16_t, kReadsPerMs>& reads, RawBright fallback);
 
-/// Reduce ms `n` of `reference`, blocking until its reads have landed.
+/// Reduces ms `n` of `reference`, blocking until its reads have landed.
 ///
 /// The reference must be at least half a ms into the stream, as a press
 /// timestamp is. An error is the stream's: see `ReadsError`.

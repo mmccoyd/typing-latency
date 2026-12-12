@@ -16,7 +16,7 @@
 
 namespace typing_latency_tester::report {
 
-/// Number of characters in histogram (at 10ms each), not counting final zero
+/// Number of characters in histogram (at 10ms each), not counting final zero.
 ///
 /// 15 is a compact display, but will saturate on the right for long latencies.
 /// 40 shows bad latencies, but eats up comment space on right of the line.
@@ -30,23 +30,23 @@ constexpr size_t kHistLen = 30;
 /// and the histogram is blank;
 /// the end message sends the two strings as null.
 struct LatencySummary {
-  /// Transitions with a latency, the count the rest summarizes
+  /// Transitions with a latency, the count the rest summarizes.
   size_t latency_count;
-  /// "min med max" in ms, each clamped to three digits, null terminated
+  /// "min med max" in ms, each clamped to three digits, null terminated.
   std::array<char, 12> range;
-  /// Latencies per 10 ms bin, the last bin taking everything past it
+  /// Latencies per 10 ms bin, the last bin taking everything past it.
   std::array<unsigned, kHistLen> hist_counts;
-  /// One level character per bin, null terminated
+  /// One level character per bin, null terminated.
   std::array<char, kHistLen + 1> hist;
 };
 
-/// Sort and bin the run's latencies into the summary both reports print.
+/// Sorts and bins the run's latencies into the summary both reports print.
 [[nodiscard]] LatencySummary Summarize(const Sampler::Latencies& latencies);
 
-/// Type report into user's window
+/// Types report into user's window.
 void SendTypedReport(Board& board, const LatencySummary& summary);
 
-/// Send detailed report to serial port
+/// Sends detailed report to serial port.
 void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler, const LatencySummary& summary);
 

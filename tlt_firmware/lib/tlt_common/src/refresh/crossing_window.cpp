@@ -40,7 +40,7 @@ struct FitLine {
   }
 };
 
-/// Fill `points` from the crossings, returning how many were kept.
+/// Fills `points` from the crossings, returning how many were kept.
 size_t CountFrames(const impl::Microseconds* crossings, size_t count,
                    double seed_us,
                    std::array<FitPoint, kMaxFitCrossings>& points) {

@@ -28,7 +28,7 @@ namespace typing_latency_tester {
 // Three subintervals gives distinguishable colors in the graph.
 // Ten passes gives good repetition.
 
-/// Sample size
+/// Sample size.
 ///
 /// Subintervals of the refresh interval to use in latency timing.
 /// Subintervals spread any sudden latency spikes across the refresh window.
@@ -151,7 +151,7 @@ constexpr auto kSamplingTailAfterHold = impl::SpanMs{20};
 /// Costs 2 bytes per subsample of static RAM, 24 KB at 600 ms, when on.
 constexpr bool kRecordSubSamples = false;
 
-/// JSON schema protocol version
+/// JSON schema protocol version.
 constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 
 /// Firmware version, this artifact's own version, not the release tag.

@@ -13,7 +13,7 @@
 
 namespace typing_latency_tester {
 
-/// Print a fill as JSON lines: its samples, latency, and fail reasons.
+/// Prints a fill as JSON lines: its samples, latency, and fail reasons.
 ///
 /// Mean, median, and MAD in whole codes; ms; the latency; and any fail
 /// reasons.
@@ -26,7 +26,7 @@ template <std::size_t N, bool kSubs>
 void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
                   bool trailing_comma = true);
 
-/// Print the ms means only, in whole codes, as a JSON key and array.
+/// Prints the ms means only, in whole codes, as a JSON key and array.
 ///
 /// Prefixed by "    <key>: "; printed as `[null]` if no sample was taken.
 /// As indented line, but no enclosing braces nor comma newline
@@ -34,7 +34,7 @@ template <std::size_t N, bool kSubs>
 void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
                  const char* key);
 
-/// Print a debug line of the array's contents.
+/// Prints a debug line of the array's contents.
 ///
 /// Count; times and brights of 0, lat, last; cross.
 template <std::size_t N, bool kSubs>

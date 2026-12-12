@@ -20,11 +20,11 @@ namespace typing_latency_tester {
 
 /// Which period a run's presses are scheduled against.
 enum class PeriodSource : std::uint8_t {
-  /// The user selected Hz, as a period
+  /// The user selected Hz, as a period.
   kSelected,
-  /// Fit by an earlier run
+  /// Fit by an earlier run.
   kEarlierFit,
-  /// Fit during this run
+  /// Fit during this run.
   kFit,
 };
 
@@ -57,7 +57,7 @@ enum class PeriodSource : std::uint8_t {
 /// and the caller times the pass end itself for the log.
 class RefreshModel {
  public:
-  /// Construct on an earlier test's fitted period, else the selected period.
+  /// Constructs on an earlier test's fitted period, else the selected period.
   ///
   /// `adapt` false makes the model static; see the class comment.
   RefreshModel(impl::MicrosecondsF selected_period,
@@ -71,23 +71,23 @@ class RefreshModel {
   /// Seeds from the first crossing or from its last press when none crossed.
   void SeedStart(impl::Microseconds start) { lattice_.set_start(start); }
 
-  /// Add a `B` goal crossing to the pass's set and the fit's window.
+  /// Adds a `B` goal crossing to the pass's set and the fit's window.
   void NoteCrossing(impl::Microseconds cross_at) {
     lattice_.NoteCrossing(cross_at);
     crossings_.Note(cross_at);
   }
 
-  /// End sync pass: move the interval start onto the `B` crossings, if good.
+  /// Ends sync pass: moves the interval start onto the `B` crossings, if good.
   void EndSync() { std::ignore = lattice_.EndPass(); }
 
-  /// End timed pass: refit the period; if adapting, move the lattice.
+  /// Ends timed pass: refits the period; if adapting, moves the lattice.
   ///
   /// If adapting, resync the phase to the pass's crossings
   /// and put the lattice on the fit once it's good enough.
   /// The fit compares all pairs of crossings, the run's largest compute cost.
   void EndPass(size_t pass);
 
-  /// Log what the run's last fit saw, and how long the last pass end took.
+  /// Logs what the run's last fit saw, and how long the last pass end took.
   void LogFit(impl::SpanUs pass_end_took) const;
 
   // Accessors

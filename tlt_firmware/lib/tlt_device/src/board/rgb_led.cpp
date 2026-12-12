@@ -46,10 +46,10 @@ void Color(uint32_t color) {
 namespace typing_latency_tester::rgb_led {
 
 namespace {
-/// Full scale of analogWrite(), the core's default range
+/// Full scale of analogWrite(), the core's default range.
 constexpr uint32_t kPwmMax = 255;
 
-/// Drive one LED element at `level` of 0-255, through its sinking pin
+/// Drives one LED element at `level` of 0-255, through its sinking pin.
 void Element(Pin pin, uint32_t level) {
   // Active low: the time the pin is low is the time the element is lit
   ::analogWrite(pin, static_cast<int>(kPwmMax - (level & 0xffu)));

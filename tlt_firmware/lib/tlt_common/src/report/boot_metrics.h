@@ -11,7 +11,7 @@
 
 namespace typing_latency_tester::impl {
 
-/// Print various time and sensor results, as a JSON document to out argument.
+/// Prints various time and sensor results, as a JSON document to out argument.
 void RunBootMetrics(Board& board, TltPrint& out);
 
 }  // namespace typing_latency_tester::impl

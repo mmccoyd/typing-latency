@@ -33,7 +33,7 @@ enum class GoalFail : uint8_t {
   kLowSeparation,
 };
 
-/// The wire's `goal_fail_reason` value
+/// Returns the wire's `goal_fail_reason` value.
 [[nodiscard]] const char* WireName(GoalFail fail);
 
 /// A test's baseline A and B ranges and `B` goal, from a Pattern.
@@ -70,19 +70,18 @@ enum class GoalFail : uint8_t {
 /// | good/fail |  placed | low        | low sep   | stop        |
 /// | good/fail |  none   | overlap    | low sep   | stop        |
 /// | missing   |  none   | n/a        | sampling  | stop        |
-///
 struct Baseline {
  public:
-  /// Construct as zeros and flagged not valid
+  /// Constructs as zeros and flagged not valid.
   explicit Baseline() = default;
 
-  /// Construct by measuring A and B brightness, leaving the screen showing B.
+  /// Constructs by measuring A and B brightness, leaving the screen showing B.
   ///
   /// The screen is left as sampled so the caller can use the
   /// `Baseline::RestoreToStart` settle to drain the Run's CDC send as well.
   explicit Baseline(Board& board, const Pattern& pattern);
 
-  /// Construct from values
+  /// Constructs from values.
   ///
   /// The ranges are empty for a baseline with no brightness,
   /// and `bright_fail` is the stream error that cut a baseline short, if any.
@@ -96,7 +95,7 @@ struct Baseline {
     ComputeRelations();
   }
 
-  /// Brightness goal the sampler treats as completing the A->B transition.
+  /// Returns the brightness goal that completes the A->B transition.
   ///
   /// In the subsamples' unit.
   /// The single source of truth for the threshold: the sampler watches
@@ -111,15 +110,16 @@ struct Baseline {
   /// even when `goal_fail_` advises stopping the test.
   [[nodiscard]] std::optional<CleanedBright> BGoal() const;
 
-  /// Return the screen from B to A and the cursor to the sensor, and let
-  /// it settle, undoing what measuring left behind.
+  /// Resets the screen from B to A and the cursor to the sensor.
+  ///
+  /// Lets it settle after, undoing what measuring left behind.
   void RestoreToStart(Board& board, const Pattern& pattern) const;
 
-  /// Print baseline A's range to USB serial, null if missing
+  /// Prints baseline A's range to USB serial, null if missing.
   void SerialPrintA(TltPrint& cdc, bool trailing_comma = true) const;
-  /// Print baseline B's range to USB serial, null if missing
+  /// Prints baseline B's range to USB serial, null if missing.
   void SerialPrintB(TltPrint& cdc, bool trailing_comma = true) const;
-  /// Type to the user why the run shouldn't time against this baseline.
+  /// Types to the user why the run shouldn't time against this baseline.
   ///
   /// The reason in words, then the two ranges, `[---]` for a missing one.
   /// Types nothing without a `goal_fail_`.
@@ -128,31 +128,32 @@ struct Baseline {
   // Data
 
   bool valid = false;
-  /// The ms samples each state's measurement took; the start message
-  /// reports their means.
+  /// The ms samples each state's measurement took.
+  ///
+  /// The start message reports their means.
   SampleArraySmall base_a_;
   SampleArraySmall base_b_;
-  /// Span of A's subsamples; empty if A has no brightness
+  /// Span of A's subsamples; empty if A has no brightness.
   std::optional<MinMax> min_max_a;
-  /// Span of B's subsamples; empty if B has no brightness
+  /// Span of B's subsamples; empty if B has no brightness.
   std::optional<MinMax> min_max_b;
-  /// The stream error that cut a baseline short, A's first, if any
+  /// The stream error that cut a baseline short, A's first, if any.
   std::optional<ReadsError> bright_fail_;
 
   // Data relation, meaningful only with both ranges
 
-  /// Ranges overlap in whole codes
+  /// Whether the ranges overlap in whole codes.
   bool overlap_{true};
-  /// Direction of change from A to B
+  /// Direction of change from A to B.
   Direction direction_{Direction::kIncrease};
-  /// Size of the gap between A and B
+  /// Size of the gap between A and B.
   CleanedBright separation_{0};
 
-  /// Why the run shouldn't time against this baseline, if it shouldn't
+  /// Why the run shouldn't time against this baseline, if it shouldn't.
   std::optional<GoalFail> goal_fail_;
 
  private:
-  /// Derive overlap, separation, direction, and any goal failure.
+  /// Derives overlap, separation, direction, and any goal failure.
   ///
   /// From the A and B ranges and the brightness failure.
   /// Both constructors call this so every Baseline is fully consistent.

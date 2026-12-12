@@ -11,19 +11,19 @@
 
 namespace typing_latency_tester {
 
-/// User selected monitor refresh Hz
+/// User selected monitor refresh Hz.
 ///
 /// Selection is from among those in kMonitorHzOptions in `config.h`.
 /// Which has at least one element, and whose elements are positive numeric.
 class UserHzSelection {
  public:
-  /// Select the next refresh Hz, wrapping back to the first.
+  /// Selects the next refresh Hz, wrapping back to the first.
   void Next() { hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size(); }
 
-  /// Return the current refresh Hz, for display.
+  /// Returns the current refresh Hz, for display.
   [[nodiscard]] double Current() const { return kMonitorHzOptions[hz_index_]; }
 
-  /// Return the current refresh period in microseconds.
+  /// Returns the current refresh period in microseconds.
   ///
   /// The one place the user's Hz choice becomes the period the
   /// timing code works in.

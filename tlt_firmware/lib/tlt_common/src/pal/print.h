@@ -16,25 +16,25 @@
 
 namespace typing_latency_tester {
 
-/// Interface to print, similar to Arduino Print.h
+/// Interface to print, similar to Arduino Print.h.
 class TltPrint {
   // NOLINTBEGIN(modernize-avoid-c-arrays)
 
  public:
   virtual ~TltPrint() = default;
 
-  /// Print characters
+  /// Prints characters.
   virtual size_t print(const char[]) = 0;
-  /// Print integer, in optional base
+  /// Prints integer, in optional base.
   virtual size_t print(int32_t, int = DEC) = 0;
-  /// Print unsigned integer, in optional base
+  /// Prints unsigned integer, in optional base.
   virtual size_t print(unsigned int, int = DEC) = 0;
-  /// Print unsigned long integer, in optional base
+  /// Prints unsigned long integer, in optional base.
   virtual size_t print(unsigned long, int = DEC) = 0;
-  /// Print float, using std::to_chars fixed format
+  /// Prints float, using std::to_chars fixed format.
   virtual size_t print(float) = 0;
 
-  /// Print unsigned 64-bit integer, in decimal
+  /// Prints unsigned 64-bit integer, in decimal.
   ///
   /// Concrete, and composed over the char overload above, since the
   /// Arduino Print behind each implementation tops out at `unsigned long`,
@@ -45,15 +45,15 @@ class TltPrint {
   /// One name keeps device and native on the same path.
   size_t printU64(uint64_t);
 
-  /// Print linefeed
+  /// Prints linefeed.
   virtual size_t println() = 0;
-  /// Print characters with linefeed
+  /// Prints characters with linefeed.
   virtual size_t println(const char[]) = 0;
 
-  /// Return number of bytes can write to the out buffer without blocking
+  /// Returns number of bytes can write to the out buffer without blocking.
   [[nodiscard]] virtual int availableForWrite() const = 0;
 
-  /// Tell the USB stack to send all bytes pending in the buffer
+  /// Tells the USB stack to send all bytes pending in the buffer.
   virtual void flush() = 0;
 
   // NOLINTEND(modernize-avoid-c-arrays)

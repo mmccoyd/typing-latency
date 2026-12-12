@@ -15,10 +15,10 @@
 
 namespace typing_latency_tester::impl {
 
-/// Return number of bytes free between stack and heap
+/// Returns number of bytes free between stack and heap.
 int FreeMemory();
 
-/// Print free memory as JSON key/value pair to out argument
+/// Prints free memory as JSON key/value pair to out argument.
 void FreeMemoryPrint(TltPrint& out);
 
 } // namespace typing_latency_tester::impl

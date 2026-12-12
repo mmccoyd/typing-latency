@@ -15,13 +15,13 @@ namespace typing_latency_tester::report {
 namespace {
 // Parameters
 
-/// Latency span of each bin
+/// Latency span of each bin.
 constexpr impl::SpanMs kHistBinSize{10};
-/// Characters to represent heights of histogram within each bin
+/// Characters to represent heights of histogram within each bin.
 constexpr std::array<char, 10> kHistLevelChars{
     ' ', '1', '2', '3', '4',
     '5', '6', '7', '8', '9'};  // NOLINT(whitespace/indent_namespace)
-/// Top index into kHistLevelChars
+/// Top index into kHistLevelChars.
 constexpr unsigned kHistTopLevel = kHistLevelChars.size() - 1;
 }  // namespace
 

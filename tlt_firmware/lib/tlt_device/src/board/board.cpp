@@ -27,10 +27,10 @@ namespace {
 /// HID polling. 1 kHz default = 1. Slower = 8 for hardware testing.
 constexpr uint8_t kHidPollingIntervalMs{1};
 
-/// HID object
+/// HID object.
 Adafruit_USBD_HID usb_hid;
 
-/// HID report descriptor, which might vary in length
+/// HID report descriptor, which might vary in length.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 constexpr uint8_t kHidReportDescriptor[] = {TUD_HID_REPORT_DESC_KEYBOARD()};
 
@@ -42,7 +42,7 @@ constexpr uint8_t kHidReportId = 0;
 constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
     {HID_ASCII_TO_KEYCODE}};
 
-/// C buffer for TinyUSB HID to read from
+/// C buffer for TinyUSB HID to read from.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
 uint8_t keycode[6] = {0};
 
@@ -60,7 +60,7 @@ volatile unsigned long tinyusb_report_ack_time_us{0};
 /// Used by Type(Key), as the fallback if the IRQ didn't read the frame.
 volatile uint16_t tinyusb_report_ack_frame{0};
 
-/// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup()
+/// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup().
 uint32_t hid_in_mask{0};  // unchanged after set
 
 /// Timer low word when the host ACKed a HID report, stamped in USBCTRL_IRQ.
@@ -74,10 +74,10 @@ volatile uint16_t hid_ack_frame{0};
 /// False when it left the frame number to the callback, see StampHidAck.
 volatile bool hid_ack_frame_read{false};
 
-/// Count of stamped HID acks, to tell if our ISR timestamped the ack
+/// Count of stamped HID acks, to tell if our ISR timestamped the ack.
 volatile uint32_t hid_ack_count{0};
 
-/// USB ISR: Stamp the host's ACK of a HID report
+/// USB ISR: Stamps the host's ACK of a HID report.
 ///
 /// Registered on USBCTRL_IRQ ahead of TinyUSB's handler,
 /// which clears the BUFF_STATUS bit; this one only reads it.
@@ -207,7 +207,7 @@ bool BoardArduino::Setup() {
 
 namespace {
 
-/// Log a prior HID ack which we never cleared
+/// Logs a prior HID ack which we never cleared.
 void log_missed_ack() {
   Log.warningln("The ack flag from a prior HID typing report is still set.");
   Log.warningln(

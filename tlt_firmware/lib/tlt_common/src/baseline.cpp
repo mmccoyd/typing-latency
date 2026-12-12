@@ -11,9 +11,9 @@
 
 namespace typing_latency_tester {
 namespace {
-/// Delay after typing and before measuring to find normal brightness range
+/// Delay after typing and before measuring to find normal brightness range.
 constexpr auto kDelayToSee{400_ms};
-/// Samples to take for each of A and B baselines
+/// Samples to take for each of A and B baselines.
 constexpr auto kSamplesToTake{30};
 
 /// Minimum brightness separation advised for the test to continue.
@@ -23,7 +23,7 @@ constexpr auto kSamplesToTake{30};
 /// so this is 3 above the noise (3 * 4 = 12).
 constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 
-/// Print a range for the start message, or null if the baseline has none
+/// Prints a range for the start message, or null if the baseline has none.
 void SerialPrintRange(TltPrint& cdc, const char* key,
                       const std::optional<MinMax>& range, bool trailing_comma) {
   cdc.print("    \"");
@@ -41,7 +41,7 @@ void SerialPrintRange(TltPrint& cdc, const char* key,
   }
 }
 
-/// Type a range, or `[---]` if the baseline has none
+/// Types a range, or `[---]` if the baseline has none.
 void TypeRange(Board& board, const std::optional<MinMax>& range) {
   if (range) {
     range->TypeShort(board);

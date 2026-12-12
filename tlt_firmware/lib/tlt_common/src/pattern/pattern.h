@@ -21,7 +21,7 @@ namespace typing_latency_tester {
 // -    Each with any active modifiers
 struct Pattern {
  public:
-  /// Construct from sequences of Keys to type.
+  /// Constructs from sequences of Keys to type.
   Pattern(const char* name, const char* use, KeySeq clear_and_at_sensor,
           KeySeq a_from_sensor, KeySeq b_from_a, KeySeq a_from_b,
           KeySeq sensor_from_a)

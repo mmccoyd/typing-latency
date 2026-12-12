@@ -14,7 +14,7 @@ namespace typing_latency_tester {
 
 namespace {
 
-/// Format to a fixed number of places, as ArduinoLog's %D only does two.
+/// Formats to a fixed number of places, as ArduinoLog's %D only does two.
 std::array<char, 24> Fixed(double value, int places) {
   std::array<char, 24> buf{0};
   // The only failure is a short buffer, leaving it empty, which sane values

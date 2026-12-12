@@ -23,13 +23,13 @@ namespace typing_latency_tester {
 /// Constexpr, so the boot report's synthetic load can build its reads at
 /// compile time.
 struct SyntheticSensor {
-  /// Level until `step_at`, and from `step_at + rise` on
+  /// Level until `step_at`, and from `step_at + rise` on.
   uint16_t before{400};
   uint16_t after{2000};
-  /// When the ramp between them starts, and how long it takes; 0 steps
+  /// When the ramp between them starts, and how long it takes; 0 steps.
   impl::SpanUs step_at{0};  // an offset on the sensor timeline
   impl::SpanUs rise{0};
-  /// Noise amplitude, uniform in ± this many codes
+  /// Noise amplitude, uniform in ± this many codes.
   uint16_t noise{0};
   /// Backlight PWM: each period opens with a trough `pwm_low` long that
   /// takes `pwm_depth` codes off; a period of 0 is no PWM
@@ -62,7 +62,7 @@ struct SyntheticSensor {
   }
 
  private:
-  /// splitmix64's finalizer: a well-mixed 64 bits from any input
+  /// splitmix64's finalizer: a well-mixed 64 bits from any input.
   static constexpr uint64_t Mix(uint64_t x) {
     x += 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;

@@ -61,7 +61,7 @@ class RawBright {
   RawBright operator-(const RawBright& other) const {
     return RawBright(value_ - other.value_);
   }
-  /// Return float multiple, floored to nearest integer
+  /// Returns float multiple, floored to nearest integer.
   RawBright operator*(float multiplier) const {
     return RawBright(static_cast<int32_t>(
         std::floor(static_cast<float>(value_) * multiplier)));
@@ -93,7 +93,7 @@ class CleanedBright {
   CleanedBright() = default;
   constexpr explicit CleanedBright(int32_t value) : value_(value) {}
 
-  /// `codes` in units of `1 / per_code` code, exactly
+  /// `codes` in units of `1 / per_code` code, exactly.
   static constexpr CleanedBright FromCodes(RawBright codes, int32_t per_code) {
     return CleanedBright(codes.value() * per_code);
   }
@@ -205,13 +205,13 @@ using MicrosecondsF = std::chrono::duration<double, std::micro>;
 // 32-bit types. Adding one to a `Microseconds` widens it back. The cast
 // doesn't check the wrap, so keep literals well under 71 minutes.
 
-/// Suffix of _ms on literals to create a SpanMs: 22_ms
+/// Suffix of _ms on literals to create a SpanMs: 22_ms.
 constexpr impl::SpanMs operator""_ms(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
   return impl::SpanMs(static_cast<uint32_t>(value));
 }
 
-/// Suffix of _us on literals to create a SpanUs: 12_us
+/// Suffix of _us on literals to create a SpanUs: 12_us.
 constexpr impl::SpanUs operator""_us(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
   return impl::SpanUs(static_cast<uint32_t>(value));

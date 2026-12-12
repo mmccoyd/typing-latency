@@ -39,7 +39,7 @@ extern "C" {
 // clang-format off
 // NOLINTBEGIN
 
-/// Keyboard modifier codes bitmap
+/// Keyboard modifier codes bitmap.
 typedef enum
 {
   KEYBOARD_MODIFIER_LEFTCTRL   = TU_BIT(0), ///< Left Control

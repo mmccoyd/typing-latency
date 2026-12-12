@@ -46,7 +46,7 @@ WrapArduinoPrint debug_uart(Serial1);
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;
 
-/// Start USB serial, send start message, and return ms time got it or -1
+/// Starts USB serial, sends start message, and returns ms time got it or -1.
 int StartUsbSerial() {
   const auto looking_for_serial_ms = ::millis();
   while (true) {
@@ -78,7 +78,7 @@ int StartUsbSerial() {
     }
   }
 }
-/// ArduinoLog xxxln() suffix function: Prepend CR \r before ending LF \n
+/// ArduinoLog xxxln() suffix function: Prepend CR \r before ending LF \n.
 void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
 }  // namespace
 

@@ -23,20 +23,20 @@
 
 namespace typing_latency_tester {
 
-/// Set up board, start USB serial, report metrics, and set status LED.
+/// Sets up board, starts USB serial, reports metrics, and sets status LED.
 void Setup();
 
-/// Sample latency, type the report, and send data to the host.
+/// Samples latency, types the report, and sends data to the host.
 ///
 /// Uses the current pattern, the selected Hz, and the earlier fit period.
 /// It replaces that period with the run's own fit if the run's is good enough.
 /// Creates and disposes of a `Sampler` per test.
 void ButtonMainPressed();
 
-/// Select next pattern. Type its name.
+/// Selects next pattern and types its name.
 void ButtonSecondPressed();
 
-/// Select next monitor refresh Hz, type it, and clear the earlier fit.
+/// Selects next monitor refresh Hz, types it, and clears the earlier fit.
 void ButtonThirdPressed();
 
 /// Dev slot: when `kAdcRawCapture` builds the ADC raw capture, send raw

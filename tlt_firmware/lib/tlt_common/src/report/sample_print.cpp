@@ -16,10 +16,10 @@
 namespace typing_latency_tester {
 
 namespace {
-/// Print width of data used within each column, printing out SampleArray
+/// Print width of data used within each column, printing out SampleArray.
 const auto kPrintDataWidth = 4;
 
-/// Print array as column aligned, or `empty` with no sample to print.
+/// Prints array as column aligned, or `empty` with no sample to print.
 ///
 /// The wire's arrays always have an entry, hence the `empty` stand-in.
 template <typename T, std::size_t N>

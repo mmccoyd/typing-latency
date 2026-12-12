@@ -31,7 +31,7 @@ void SendHeader(TltPrint& cdc, const char* type) {
   cdc.println(R"(",)");
 }
 
-/// Send message timestamp field and closing '}'
+/// Sends message timestamp field and closing '}'.
 ///
 /// Timestamp is the last field as host parses full JSON before giving it
 /// to the application core. So timestamp last makes its difference from
@@ -53,7 +53,7 @@ void SendFooter(Board& board, TltPrint& cdc) {
   }
 }
 
-/// The wire spelling of a period source, as the end schema's enum lists them
+/// The wire spelling of a period source, as the end schema's enum lists them.
 const char* PeriodSourceName(PeriodSource source) {
   switch (source) {
     case PeriodSource::kSelected:
@@ -66,7 +66,7 @@ const char* PeriodSourceName(PeriodSource source) {
   return "unknown";  // unreachable with a valid enum; keeps the JSON a string
 }
 
-/// Print `"<key>": "<text>",` on its own line, or null for no text
+/// Prints `"<key>": "<text>",` on its own line, or null for no text.
 void PrintStringOrNull(TltPrint& cdc, const char* key, const char* text) {
   cdc.print(R"(    ")");
   cdc.print(key);

@@ -50,7 +50,7 @@ constexpr impl::SpanUs kReadPeriod{2};
 /// while a consumer is reading, mostly a key's HID ack waits, with margin.
 constexpr size_t kRingReads = 8'192;
 
-/// Start the stream, once; later calls do nothing.
+/// Starts the stream, once; later calls do nothing.
 ///
 /// The ADC free-runs on the sensor at 500 kS/s with its FIFO feeding a
 /// DMA ring of `kRingReads` 16-bit reads, `ERR` in bit 15.
@@ -98,7 +98,7 @@ struct Lapped {};
 /// A flagged read, `ERR`, still fills its slot and doesn't shift anything.
 [[nodiscard]] bool Overflowed();
 
-/// Clear the overflow and redo the pairing.
+/// Clears the overflow and redoes the pairing.
 void Repair();
 
 /// Laps the ring has completed, for diagnostics.

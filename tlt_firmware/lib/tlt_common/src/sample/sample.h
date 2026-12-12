@@ -29,19 +29,19 @@ namespace typing_latency_tester {
 /// stands for.
 class Sample {
  public:
-  /// Create as all zeros
+  /// Constructs as all zeros.
   Sample() = default;
-  /// Create from values: mean, median, MAD, and time from a reference
+  /// Constructs from values: mean, median, MAD, and time from a reference.
   Sample(CleanedBright mean, RawBright median, RawBright mad, impl::SpanUs time)
       : mean_(mean), median_(median), mad_(mad), time_(time) {}
 
-  /// Mean brightness, in units of `1 / kSubSampleScale` code
+  /// Mean brightness, in units of `1 / kSubSampleScale` code.
   [[nodiscard]] CleanedBright mean() const { return mean_; }
-  /// Median brightness
+  /// Median brightness.
   [[nodiscard]] RawBright median() const { return median_; }
-  /// MAD: Median Absolute Deviation from the median brightness
+  /// MAD: Median Absolute Deviation from the median brightness.
   [[nodiscard]] RawBright mad() const { return mad_; }
-  /// Millisecond of the sample, from the reference
+  /// Millisecond of the sample, from the reference.
   [[nodiscard]] impl::SpanUs time() const { return time_; }
 
  private:

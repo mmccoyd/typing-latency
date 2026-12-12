@@ -40,11 +40,11 @@ constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 /// so every comparison and the interpolation stay in that unit.
 class CrossingTracker {
  public:
-  // Construct from goal and direction to cross goal
+  /// Constructs from goal and direction to cross goal.
   CrossingTracker(CleanedBright goal, Direction direction)
       : goal_(goal), direction_(direction) {}
 
-  /// Add ms `n`'s subsamples, in order.
+  /// Adds ms `n`'s subsamples, in order.
   ///
   /// `n` needs to count up by one per call from 0.
   ///
@@ -72,9 +72,9 @@ class CrossingTracker {
   uint32_t run_start_idx_{0};
 
  private:
-  /// Add the next subsample of ms `n`.
+  /// Adds the next subsample of ms `n`.
   ///
-  /// The subsamples need to be added in time order
+  /// The subsamples need to be added in time order.
   void AddSubSample(uint32_t n, impl::OffsetUs time_us,
                     CleanedBright sub_sample);
 
@@ -85,20 +85,20 @@ class CrossingTracker {
 
   // Processing state
 
-  /// Whether a prior brightness exists just before the current run
+  /// Whether a prior brightness exists just before the current run.
   bool has_prior_{false};
-  /// The prior brightness, if such exists
+  /// The prior brightness, if such exists.
   BrightnessAt<CleanedBright> prior_{};
 
-  /// The run's first subsample
+  /// The run's first subsample.
   BrightnessAt<CleanedBright> run_start_{};
 
-  /// Subsamples in the current run at or past the goal
+  /// Subsamples in the current run at or past the goal.
   size_t in_run_{0};
 
-  /// Whether a last added brightness exists
+  /// Whether a last added brightness exists.
   bool has_last_{false};
-  /// The last added subsample, to become `prior_` if a run starts next
+  /// The last added subsample, to become `prior_` if a run starts next.
   BrightnessAt<CleanedBright> last_{};
 
   // Results

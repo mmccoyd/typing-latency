@@ -50,7 +50,7 @@ struct RefreshFit {
   /// Whether this fit is good enough to schedule presses on.
   [[nodiscard]] bool IsAdoptable(impl::MicrosecondsF selected_period) const;
 
-  /// Log the fitted period, its rate, and how well the crossings support it.
+  /// Logs the fitted period, its rate, and how well the crossings support it.
   void LogObserved() const;
 };
 

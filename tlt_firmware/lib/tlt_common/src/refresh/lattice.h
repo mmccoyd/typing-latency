@@ -87,7 +87,7 @@ constexpr double kLatticeTrackGain = 1.0;
 /// The accumulation within a pass is a running sum and range.
 class RefreshLattice {
  public:
-  /// Construct, saving the period; the phase waits for `set_start`.
+  /// Constructs, saving the period; the phase waits for `set_start`.
   explicit RefreshLattice(impl::MicrosecondsF period) : period_(period) {}
 
   // Phase
@@ -110,7 +110,7 @@ class RefreshLattice {
 
   // Track
 
-  /// Add a `B` goal crossing to the current pass's set.
+  /// Adds a `B` goal crossing to the current pass's set.
   void NoteCrossing(impl::Microseconds cross_at);
 
   /// End the pass: moves the start by the gain times the set's mean

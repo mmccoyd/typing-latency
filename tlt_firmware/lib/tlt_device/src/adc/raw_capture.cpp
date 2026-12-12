@@ -69,7 +69,7 @@ struct BurstEnd {
 /// pumped into `burst` while the CPU is free so the ring never laps it.
 class Burst {
  public:
-  /// Begin with the next read to land.
+  /// Begins with the next read to land.
   Burst() : first_(stream::Newest() + 1) {}
 
   /// Index of the burst's first read.
@@ -92,7 +92,7 @@ class Burst {
     return lapped_ || copied_ == burst.size();
   }
 
-  /// Pump for `duration`, in place of a plain delay.
+  /// Pumps for `duration`, in place of a plain delay.
   void PumpFor(Board& board, impl::SpanMs duration) {
     const auto start_us = board.micros();
     while (board.micros() - start_us < duration) {
@@ -101,7 +101,7 @@ class Burst {
     }
   }
 
-  /// Pump until the burst is whole or the timeout, and report how it ended.
+  /// Pumps until the burst is whole or the timeout, and reports how it ended.
   BurstEnd Finish(Board& board) {
     const auto start_us = board.micros();
     bool timeout = false;
@@ -126,7 +126,7 @@ class Burst {
   size_t max_gap_at_{0};
 };
 
-/// Type keys, returning the first key's times, as `Sampler` does.
+/// Types keys, returning the first key's times, as `Sampler` does.
 HidTimes TypeTimed(Board& board, const KeySeq& keys) {
   bool is_first = true;
   HidTimes first;
@@ -140,7 +140,7 @@ HidTimes TypeTimed(Board& board, const KeySeq& keys) {
   return first;
 }
 
-/// Print the buffer as one hex string, four lowercase digits per read.
+/// Prints the buffer as one hex string, four lowercase digits per read.
 void PrintReadsHex(TltPrint& cdc) {
   constexpr char kDigits[] = "0123456789abcdef";
   // Chunks keep each print call short of the CDC buffer
@@ -172,7 +172,7 @@ struct BurstInfo {
   HidTimes press;
 };
 
-/// Send one `adc_raw` document: metadata, then the reads.
+/// Sends one `adc_raw` document: metadata, then the reads.
 void SendBurst(TltPrint& cdc, const Pattern& pattern, const BurstInfo& info) {
   cdc.print(R"({"type": "adc_raw", "tester_board": ")");
   cdc.print(kBoardName);
@@ -246,7 +246,7 @@ void LogTimeBase(Board& board) {
                static_cast<int32_t>(skew_us));
 }
 
-/// Log a burst's end to the debug UART, send it to the host, and drain.
+/// Logs a burst's end to the debug UART, sends it to the host, and drains.
 void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
                 const BurstInfo& info) {
   Log.noticeln("ADC capture: burst %s done, over %T lapped %T timeout %T",

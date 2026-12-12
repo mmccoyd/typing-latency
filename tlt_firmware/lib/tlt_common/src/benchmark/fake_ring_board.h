@@ -18,7 +18,7 @@
 
 namespace typing_latency_tester::impl {
 
-/// Reads the fake ring holds, the real ring's 8,192, 16.384 ms
+/// Reads the fake ring holds, the real ring's 8,192, 16.384 ms.
 constexpr size_t kFakeRingReads = 8'192;
 using RingReads = std::array<uint16_t, kFakeRingReads>;
 
@@ -55,14 +55,14 @@ class FakeRingBoard final : public Board {
   [[nodiscard]] tl::expected<Microseconds, ReadsError> CopyReads(
       Microseconds at, size_t count, uint16_t* out) override;
 
-  /// Forget what's timed so far, as after a warm-up
+  /// Forgets what's timed so far, as after a warm-up.
   void Reset();
-  /// Close the last ms, which no call follows
+  /// Closes the last ms, which no call follows.
   void Close();
 
-  /// Retrieve the per-ms stats, one call's entry to the next
+  /// Retrieves the per-ms stats, one call's entry to the next.
   [[nodiscard]] const Stats& per_ms() const { return per_ms_; }
-  /// Retrieve the copy stats, the copy alone within each call
+  /// Retrieves the copy stats, the copy alone within each call.
   [[nodiscard]] const Stats& copy() const { return copy_; }
 
  private:

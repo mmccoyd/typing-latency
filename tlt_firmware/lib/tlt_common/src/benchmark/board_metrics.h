@@ -14,16 +14,16 @@ namespace typing_latency_tester::impl {
 // Each prints its lines inside the hardware metrics document, trailing
 // commas on.
 
-/// Print the mean ns of a `micros()` call and store, over 100 calls
+/// Prints the mean ns of a `micros()` call and store, over 100 calls.
 void PrintMicrosCallTime(Board& board, TltPrint& out);
 
-/// Print three static lines, then the mean µs each took to print
+/// Prints three static lines, then the mean µs each took to print.
 void PrintStaticLineTime(Board& board, TltPrint& out);
 
-/// Print three lines with a value, then the mean µs each took to print
+/// Prints three lines with a value, then the mean µs each took to print.
 void PrintDynamicLineTime(Board& board, TltPrint& out);
 
-/// Sample 15 cleaned sensor readings, 1 ms apart, and print them
+/// Samples 15 cleaned sensor readings, 1 ms apart, and prints them.
 void PrintSensorStream(Board& board, TltPrint& out);
 
 }  // namespace typing_latency_tester::impl

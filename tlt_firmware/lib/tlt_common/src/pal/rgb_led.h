@@ -18,10 +18,10 @@
 // as it does for `Board`.
 namespace typing_latency_tester::rgb_led {
 
-/// Init the NeoPixel and power, or bare pins
+/// Initializes the NeoPixel and power, or bare pins.
 void Setup(uint32_t color = 0x00'00'00'00u);
 
-/// Color as WRGB color. Such as with 0x00'ff'00'99u
+/// Colors as WRGB color, such as with 0x00'ff'00'99u.
 void Color(uint32_t color);
 
 }  // namespace typing_latency_tester::rgb_led

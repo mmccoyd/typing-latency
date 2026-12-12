@@ -12,7 +12,7 @@
 
 namespace typing_latency_tester::adc::raw_capture {
 
-/// Capture A, B, and AB transition bursts of the pattern, at full rate.
+/// Captures A, B, and AB transition bursts of the pattern, at full rate.
 ///
 /// Each burst is 100 ms of raw 12-bit reads, 2 µs apart,
 /// sent to `cdc` as one `adc_raw` JSON document after it completes:

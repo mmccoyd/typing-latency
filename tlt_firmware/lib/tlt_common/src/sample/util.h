@@ -56,7 +56,7 @@ struct MinMax {
   /// In the subsamples' unit still, so it compares with other ranges.
   [[nodiscard]] MinMax RoundedToCodes() const;
 
-  /// Prints to a serial as {"min": 15, "max": 20}, in whole codes
+  /// Prints to a serial as {"min": 15, "max": 20}, in whole codes.
   void SerialPrint(TltPrint& output) const;
   // Prints to keyboard, in whole codes
   void TypeShort(Board& board) const;

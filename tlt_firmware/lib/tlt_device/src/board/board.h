@@ -15,7 +15,7 @@
 
 namespace typing_latency_tester {
 
-/// Type, read light sensor, get time, or delay on Arduino
+/// Type, read light sensor, get time, or delay on Arduino.
 class BoardArduino : public Board {
  public:
   /// The sensor pin is the ADC stream's, `kSensorPin`; the argument stays
@@ -28,7 +28,7 @@ class BoardArduino : public Board {
   BoardArduino(BoardArduino&&) = delete;
   BoardArduino& operator=(BoardArduino&&) = delete;
 
-  /// Setup keyboard aspects
+  /// Sets up keyboard aspects.
   bool Setup();
 
   /// The built board's `kBoardName`.

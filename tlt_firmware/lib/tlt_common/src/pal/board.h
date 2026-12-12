@@ -34,26 +34,26 @@ enum class ReadsError : uint8_t {
   kStalled,
 };
 
-/// Interface to type, copy the sensor stream, get time, or delay
+/// Interface to type, copy the sensor stream, get time, or delay.
 class Board {
  public:
   virtual ~Board() = default;
 
-  /// Return the board's name for the reports, such as "Pimoroni Tiny 2350"
+  /// Returns the board's name for the reports, such as "Pimoroni Tiny 2350".
   [[nodiscard]] virtual const char* Name() const = 0;
 
-  /// Type character's key, waiting for release ack
+  /// Types character's key, waiting for release ack.
   virtual size_t Type(char character) = 0;
-  /// Type string's keys, waiting for final release ack
+  /// Types string's keys, waiting for final release ack.
   virtual size_t Type(const char* characters) = 0;
-  /// Type integer formatting's keys, waiting for final release ack
+  /// Types integer formatting's keys, waiting for final release ack.
   virtual size_t FormatAndType(int32_t val) = 0;
-  /// Type float formatting's keys, waiting for final release ack
+  /// Types float formatting's keys, waiting for final release ack.
   virtual size_t FormatFloatAndType(float val) = 0;
 
-  /// Type Key, waiting for release ack
+  /// Types Key, waiting for release ack.
   virtual HidTimes Type(const Key& key) = 0;
-  /// Type Keys, waiting for final release ack
+  /// Types Keys, waiting for final release ack.
   virtual size_t Type(const KeySeq& keys) = 0;
 
   /// Copy `count` reads of the sensor stream, from the one nearest `at`,
@@ -66,14 +66,14 @@ class Board {
   [[nodiscard]] virtual tl::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) = 0;
 
-  /// Return microseconds timestamp
+  /// Returns microseconds timestamp.
   [[nodiscard]] virtual impl::Microseconds micros() const = 0;
-  /// Return milliseconds timestamp
+  /// Returns milliseconds timestamp.
   [[nodiscard]] virtual impl::Milliseconds millis() const = 0;
 
-  /// Pause for argument microseconds
+  /// Pauses for argument microseconds.
   virtual void delayMicroseconds(impl::SpanUs us) = 0;
-  /// Pause for argument milliseconds
+  /// Pauses for argument milliseconds.
   virtual void delay(impl::SpanMs ms) = 0;
 };
 

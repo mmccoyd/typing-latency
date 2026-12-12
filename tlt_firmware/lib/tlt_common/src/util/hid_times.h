@@ -56,10 +56,10 @@ struct HidTimes {
   /// so it links this press to a host-side log of the same report.
   uint16_t press_ack_frame{};
 
-  /// Delta of press from first transition press modulo refresh interval
+  /// Delta of press from first transition press modulo refresh interval.
   impl::SpanUs press_delta_mod_refresh_us{};
 
-  /// Print, suitable for JSON
+  /// Prints, suitable for JSON.
   void PrintJson(TltPrint& out, bool trailing_comma = true) const;
 };
 }  // namespace typing_latency_tester

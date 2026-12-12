@@ -33,7 +33,9 @@ constexpr size_t kMaxFitCrossings = 33;
 /// on a dimmed monitor can put a whole pass of them milliseconds early.
 constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 
-/// Fit the monitor's refresh period from a run's crossing times, in time order.
+/// Fits the monitor's refresh period from a run's crossing times.
+///
+/// The times are in time order.
 ///
 /// Each brightness `B` goal level is crossed a fixed time after the monitor
 /// starts painting the new frame, and it only starts painting on a refresh
@@ -82,13 +84,13 @@ constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 /// clock changes across a long test.
 class CrossingWindow {
  public:
-  /// Add a crossing, later than those before it.
+  /// Adds a crossing, later than those before it.
   void Note(impl::Microseconds cross_at);
 
   /// Crossings held.
   [[nodiscard]] size_t count() const { return count_; }
 
-  /// Fit the crossings held; see `FitCrossings`.
+  /// Fits the crossings held; see `FitCrossings`.
   [[nodiscard]] std::optional<RefreshFit> Fit(
       impl::MicrosecondsF seed_period) const {
     return FitCrossings(crossings_.data(), count_, seed_period);

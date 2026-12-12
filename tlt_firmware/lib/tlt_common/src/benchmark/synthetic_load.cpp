@@ -33,7 +33,7 @@ namespace typing_latency_tester::impl {
 
 namespace {
 
-/// A scenario's reads, read i at i read periods
+/// A scenario's reads, read i at i read periods.
 constexpr RingReads Prebuild(const SyntheticSensor& sensor) {
   RingReads reads{};
   for (size_t i = 0; i < reads.size(); ++i) {
@@ -46,7 +46,7 @@ constexpr RingReads Prebuild(const SyntheticSensor& sensor) {
 // 2 ms past the reference, and every crossing confirms well inside the
 // ring's 16 ms.
 
-/// Steady with light noise, a goal it never reaches: the array fills
+/// Steady with light noise, a goal it never reaches: the array fills.
 constexpr SyntheticSensor Steady() {
   SyntheticSensor s;
   s.before = 1200;
@@ -55,7 +55,7 @@ constexpr SyntheticSensor Steady() {
   return s;
 }
 
-/// A 100 Hz LCD's rise, 4 ms
+/// A 100 Hz LCD's rise, 4 ms.
 constexpr SyntheticSensor Ramp() {
   SyntheticSensor s;
   s.before = 400;
@@ -97,7 +97,7 @@ constexpr RingReads kFastReads = Prebuild(Fast());
 struct Scenario {
   const char* name;
   const RingReads* reads;
-  /// The goal in codes: 2/3 of the way from A to B's floor
+  /// The goal in codes: 2/3 of the way from A to B's floor.
   int32_t goal;
 };
 

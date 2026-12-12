@@ -101,7 +101,7 @@ namespace typing_latency_tester {
 /// with the same behavior regardless of the subinterval and pass.
 class RefreshDelay {
  public:
-  /// Construct: save board, lattice, and how to divide the interval.
+  /// Constructs by saving board, lattice, and how to divide the interval.
   RefreshDelay(Board& board, const RefreshLattice& lattice, size_t passes,
                size_t sub_intervals);
 
@@ -119,15 +119,15 @@ class RefreshDelay {
   [[nodiscard]] impl::MicrosecondsF OffsetTargetMicroF(size_t pass,
                                                        size_t sub) const;
 
-  /// Board for time and delay
+  /// Board for time and delay.
   Board& board_;
   /// The refresh interval scheduled onto; its start and period may move under
   /// us.
   const RefreshLattice& lattice_;
 
-  /// Passes dividing a subinterval
+  /// Passes dividing a subinterval.
   const size_t passes_;
-  /// Subintervals dividing the refresh interval
+  /// Subintervals dividing the refresh interval.
   const size_t sub_intervals_;
 };
 

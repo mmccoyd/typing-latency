@@ -29,10 +29,10 @@ struct Key {
 // Using a std::vector for ease of creation. Likely const static anyway.
 using KeySeq = std::vector<Key>;
 
-/// Return Key for keycode with no modifiers
+/// Returns Key for keycode with no modifiers.
 Key Base(uint8_t keycode);
 
-/// Return Key for keycode with left shift
+/// Returns Key for keycode with left shift.
 Key Shift(uint8_t keycode);
 
 /// Return the cursor position change from typing Key(s): -n, 0, n.

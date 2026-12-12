@@ -22,9 +22,9 @@
 
 namespace typing_latency_tester {
 
-/// Size of SampleArraySmall
+/// Size of SampleArraySmall.
 constexpr std::size_t kSamplesSmall = 20;
-/// Size of SampleArrayLarge
+/// Size of SampleArrayLarge.
 constexpr std::size_t kSamplesLarge = 600;
 
 /// Why a fill placed no latency: the wire's `latency_fail_reason`.
@@ -42,7 +42,7 @@ enum class LatencyFail : uint8_t {
   kNeverCrossed,
 };
 
-/// The wire's `latency_fail_reason` value, shared by `ab` and `end`
+/// The wire's `latency_fail_reason` value, shared by `ab` and `end`.
 [[nodiscard]] const char* WireName(LatencyFail fail);
 
 /// The wire's `bright_fail_reason` value for a stream error.
@@ -71,10 +71,10 @@ enum class LatencyFail : uint8_t {
 template <std::size_t N, bool kSubs = false>
 class SampleArray {
  public:
-  /// Construct empty
+  /// Constructs empty.
   SampleArray() = default;
 
-  /// Construct by sampling from the reference until `finished` says so.
+  /// Constructs by sampling from the reference until `finished` says so.
   ///
   /// Stops sampling if the array is full.
   SampleArray(Board& board,
@@ -82,7 +82,7 @@ class SampleArray {
               const std::function<bool(RawBright brightness)>&
                   finished);  /// tells when to stop sampling
 
-  /// Construct by sampling n times, from now
+  /// Constructs by sampling n times, from now.
   SampleArray(Board& board, uint n);
 
   /// Sample brightness until the goal is met and stayed at or past, as
@@ -180,7 +180,7 @@ class SampleArray {
   ///
   /// Empty before a fill, and after one that placed no latency.
   std::optional<uint32_t> latency_idx_;
-  /// Time of the `latency_idx_` sample; empty if no `latency_idx_`
+  /// Time of the `latency_idx_` sample; empty if no `latency_idx_`.
   std::optional<impl::SpanMs> latency_;
   /// Why a fill placed no latency; set by every fill that places none.
   std::optional<LatencyFail> latency_fail_;
@@ -197,7 +197,7 @@ class SampleArray {
   std::optional<impl::SpanUs> cross_us_;
 
  private:
-  /// The largest subsample: the 12-bit ADC's top code, in subsample units
+  /// The largest subsample: the 12-bit ADC's top code, in subsample units.
   static constexpr int32_t kSubSampleMax =
       0x0fff * static_cast<int32_t>(kSubSampleScale);
   static_assert(kSubSampleMax <= std::numeric_limits<uint16_t>::max(),
@@ -223,7 +223,7 @@ extern template class SampleArray<kSamplesSmall>;
 extern template class SampleArray<kSamplesLarge, false>;
 extern template class SampleArray<kSamplesLarge, true>;
 
-/// Small SampleArray for short baseline measurements
+/// Small SampleArray for short baseline measurements.
 using SampleArraySmall = SampleArray<kSamplesSmall>;
 /// Large SampleArray for longer change over time traces,
 /// keeping the subsamples when `kRecordSubSamples` is set

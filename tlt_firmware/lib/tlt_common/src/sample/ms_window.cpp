@@ -24,11 +24,11 @@ namespace typing_latency_tester {
 
 namespace {
 
-/// The ADC's flag for a conversion error, and its 12-bit code below it
+/// The ADC's flag for a conversion error, and its 12-bit code below it.
 constexpr uint16_t kFlag = 0x8000;
 constexpr uint16_t kCodeMask = 0x0fff;
 
-/// The histogram's bins, one per code, and the coarse level over them
+/// The histogram's bins, one per code, and the coarse level over them.
 constexpr size_t kCodes = kCodeMask + 1;
 constexpr size_t kCoarseWidth = 64;
 constexpr size_t kCoarseBins = kCodes / kCoarseWidth;

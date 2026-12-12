@@ -22,10 +22,10 @@ class PatternList {
  public:
   PatternList() = default;
 
-  /// Return current pattern
+  /// Returns current pattern.
   [[nodiscard]] const Pattern& Current() const;
 
-  /// Cycle to and return next pattern
+  /// Cycles to and returns next pattern.
   const Pattern& Next();
 
  private:

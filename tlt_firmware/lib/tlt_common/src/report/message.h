@@ -15,11 +15,11 @@
 
 namespace typing_latency_tester {
 
-/// Send 'pre_start' to host, with `device_test_start_ms` as a test ID.
+/// Sends 'pre_start' to host, with `device_test_start_ms` as a test ID.
 void SendPreStartMsg(Board& board, TltPrint& cdc,
                      impl::Milliseconds test_start);
 
-/// Send 'start' to host.
+/// Sends 'start' to host.
 ///
 /// Sends: pattern, the baseline's A and B means, ranges, and B goal,
 /// tester board, firmware version, selected Hz, starting period.
@@ -28,7 +28,7 @@ void SendStartMsg(Board& board, TltPrint& cdc,
                   impl::MicrosecondsF start_period, const Pattern& pattern,
                   const Baseline& baseline);
 
-/// Send 'ab' to host, with bright, MAD, time, and latency.
+/// Sends 'ab' to host, with bright, MAD, time, and latency.
 ///
 /// `press_schedule` is when the press was scheduled, from device boot;
 /// the gap to the press queue is the tester's own lag.
@@ -38,7 +38,7 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
                size_t pass, impl::Microseconds press_schedule,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
-/// Send 'end' to host, with latencies, bins counts, and histogram
+/// Sends 'end' to host, with latencies, bins counts, and histogram.
 ///
 /// A null `range` or `histogram` goes out as null, as with no latencies.
 void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
@@ -46,7 +46,9 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
                 const char* histogram);
 
-/// Send 'post_end' to host. The message is mostly empty.
+/// Sends 'post_end' to host.
+///
+/// The message is mostly empty.
 void SendPostEndMsg(Board& board, TltPrint& cdc);
 
 }  // namespace typing_latency_tester
