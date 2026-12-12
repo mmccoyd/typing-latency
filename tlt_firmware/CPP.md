@@ -31,8 +31,13 @@ Names:
     `FrameIndexer`, not `Chain`.
 -   A value with a unit names it: `time_us`, `SpanMs`, `CrossUs()`.
     In a comment the unit is `µs`, not `us`.
--   A cheap view is named for what it yields, with no `Get`:
-    `Latencies()`, `value()`, as Rust's `us()` and `raw()`.
+-   An accessor that only returns a member is named like a variable,
+    usually the member without its `_`, and with no `Get`:
+    `latencies()`, `value()`.
+    A mutator that only stores one is `set_` and that name:
+    `set_start()`.
+    It's the Google form for an accessor and the name Rust gives one.
+    `Latencies()` would collide with the member's type.
     A function that works for its answer keeps a verb that says what
     the work is.
 -   Everything is in `namespace typing_latency_tester`.
@@ -77,7 +82,7 @@ Functions and flow:
     or a named empty struct where there's one way, as `Lapped`.
     `E` is never `bool`: it has no name, and one of its two values
     means nothing.
--   A plain `bool` return is for a question, `Found()`.
+-   A plain `bool` return is for a question, `IsBlocked()`.
     It doesn't report whether the call worked.
 -   A function returns its value.
     It doesn't take a pointer to fill and return a `bool`.
