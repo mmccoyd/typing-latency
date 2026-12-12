@@ -86,6 +86,8 @@ int restart_channel = -1;
 uint32_t lap_count = kRingReads;
 
 /// Laps the ring channel has completed, counted in its interrupt.
+///
+/// Its only writer is the `OnLap` interrupt.
 volatile uint32_t laps = 0;
 
 /// The pairing: the read at `pair_index` landed at `pair_time`.
@@ -94,13 +96,13 @@ impl::Microseconds pair_time{0};
 
 bool started = false;
 
-/// Counts a lap, as the DMA interrupt's handler.
+/// Increments the DMA lap counter, as the DMA interrupt's handler.
 ///
 /// Kept in RAM so an XIP cache miss doesn't delay it.
 void __not_in_flash_func(OnLap)() {
   if (dma_irqn_get_channel_status(kDmaIrqIndex, ring_channel)) {
     dma_irqn_acknowledge_channel(kDmaIrqIndex, ring_channel);
-    laps++;
+    laps = laps + 1;  // volatile: this is its only writer
   }
 }
 

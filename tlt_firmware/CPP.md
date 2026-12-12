@@ -110,6 +110,16 @@ Memory and shared data:
 -   No heap allocation in the sampling path:
     no `new`, `delete`, or `malloc`.
     A buffer is a `std::array` plus a count.
+-   A variable shared with an interrupt handler is `volatile`
+    and 32 bits or smaller.
+    It has one writer, named in a comment on its declaration,
+    or every write to it is a plain store, as a flag set in the
+    handler and cleared in the main loop.
+    Its increment is written out, `laps = laps + 1`,
+    since `++` on a `volatile` is deprecated.
+    It isn't `std::atomic`: on the RP2040 an atomic `++` calls a
+    routine in flash, which a handler kept in RAM must not wait on.
+    In the port each one is an atomic.
 -   A null pointer is `nullptr`.
 -   File-local functions and state go in an anonymous namespace,
     not behind `static`.
