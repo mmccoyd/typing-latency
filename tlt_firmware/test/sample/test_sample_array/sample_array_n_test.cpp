@@ -19,7 +19,7 @@ using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 
 namespace {
-/// Where the clock stands when the array starts, its reference
+/// Where the clock stands when the array starts, its reference.
 constexpr Microseconds kStart{10'000};
 }  // namespace
 
@@ -87,8 +87,9 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
   EXPECT_EQ(range->max, SubSampleFromCodes(RawBright(400)));
 }
 
-/// Test: The range spans the subsamples, not the ms means: a step inside
-/// a window reaches it where the means stop short.
+/// Test: The range spans the subsamples, not the ms means.
+///
+/// A step inside a window reaches it where the means stop short.
 TEST(SubSampleRange, StepInsideAWindowWidensIt) {
   // Ms 1's window, 500 to 1,500 past the start, holds 100 for its first
   // half and 300 for its second, so its mean is 200 and its subsamples

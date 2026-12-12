@@ -33,7 +33,7 @@ class TakesASensor {
   Board& board_;
 };
 
-/// Test: Client code can get a sensor read through the board base class
+/// Test: Client code can get a sensor read through the board base class.
 TEST(Board, SensorReadThroughBase) {
   // Concrete class
   BoardFake board = BoardFake(2);
@@ -45,7 +45,7 @@ TEST(Board, SensorReadThroughBase) {
   (void)val;
 }
 
-/// Test: Time advances when call delay
+/// Test: Time advances when call delay.
 TEST(Board, TimeAdvances) {
   // Concrete class
   BoardFake board = BoardFake(2);

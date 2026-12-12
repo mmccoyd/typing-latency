@@ -21,7 +21,7 @@ constexpr impl::MicrosecondsF kSeed100Hz{1'000'000.0 / 100.0};
 /// Seed period for a 60 Hz selection.
 constexpr impl::MicrosecondsF kSeed60Hz{1'000'000.0 / 60.0};
 
-/// Build crossings on an exact lattice, one per transition.
+/// Builds crossings on an exact lattice, one per transition.
 ///
 /// `frame_gap` is how many frames pass between transitions, standing in
 /// for the settle and report time between them. Alternating the gap by
@@ -39,7 +39,7 @@ std::vector<impl::Microseconds> CrossingsOn(double period_us, size_t count,
   return crossings;
 }
 
-/// Fit with the seed for the lattice's selection.
+/// Fits with the seed for the lattice's selection.
 std::optional<RefreshFit> Fit(const std::vector<impl::Microseconds>& crossings,
                               impl::MicrosecondsF seed) {
   return FitCrossings(crossings.data(), crossings.size(), seed);
@@ -47,7 +47,7 @@ std::optional<RefreshFit> Fit(const std::vector<impl::Microseconds>& crossings,
 
 }  // namespace
 
-/// Test: an exact lattice recovers its period, well under a microsecond.
+/// Test: An exact lattice recovers its period, well under a microsecond.
 TEST(RefreshFitExact, RecoversPeriodFromCleanLattice) {
   // True period a little off the selected 100 Hz, as a real monitor is
   const auto fit =
@@ -62,7 +62,7 @@ TEST(RefreshFitExact, RecoversPeriodFromCleanLattice) {
   EXPECT_GT(fit->frames, 1'500u);
 }
 
-/// Test: a keystroke landing a frame late is absorbed by the frame count.
+/// Test: A keystroke landing a frame late is absorbed by the frame count.
 TEST(RefreshFitMissedFrames, FrameSlipsDoNotBreakTheFit) {
   auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
   crossings[5] += impl::Microseconds{10'000};
@@ -76,7 +76,7 @@ TEST(RefreshFitMissedFrames, FrameSlipsDoNotBreakTheFit) {
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
-/// Test: scatter about the lattice shows up in the grades, not the period.
+/// Test: Scatter about the lattice shows up in the grades, not the period.
 TEST(RefreshFitJitter, JitterRaisesTheGradesOnly) {
   auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
   for (size_t i = 0; i < crossings.size(); ++i) {
@@ -92,7 +92,7 @@ TEST(RefreshFitJitter, JitterRaisesTheGradesOnly) {
   EXPECT_GT(fit->period_se.count(), 0.0);
 }
 
-/// Test: crossings with no lattice near the seed give no fit.
+/// Test: Crossings with no lattice near the seed give no fit.
 TEST(RefreshFitWrongRate, UnrelatedTimingGivesNoFit) {
   // Gaps whose sub-frame part walks pseudo-randomly
   std::vector<impl::Microseconds> crossings;
@@ -105,21 +105,21 @@ TEST(RefreshFitWrongRate, UnrelatedTimingGivesNoFit) {
   EXPECT_FALSE(Fit(crossings, kSeed100Hz));
 }
 
-/// Test: too few crossings to fit gives no fit rather than a guess.
+/// Test: Too few crossings to fit gives no fit rather than a guess.
 TEST(RefreshFitGuards, TooFewCrossingsGiveNoFit) {
   const auto crossings = CrossingsOn(10'000.15, kMinFitCrossings - 1, 47);
 
   EXPECT_FALSE(Fit(crossings, kSeed100Hz));
 }
 
-/// Test: more crossings than the fit holds gives no fit, not an overrun.
+/// Test: More crossings than the fit holds gives no fit, not an overrun.
 TEST(RefreshFitGuards, TooManyCrossingsGiveNoFit) {
   const auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings + 1, 47);
 
   EXPECT_FALSE(Fit(crossings, kSeed100Hz));
 }
 
-/// Test: every crossing on one frame leaves no lever arm.
+/// Test: Every crossing on one frame leaves no lever arm.
 TEST(RefreshFitGuards, NoLeverArmGivesNoFit) {
   const std::vector<impl::Microseconds> crossings{
       impl::Microseconds{21'000}, impl::Microseconds{21'010},
@@ -129,7 +129,7 @@ TEST(RefreshFitGuards, NoLeverArmGivesNoFit) {
   EXPECT_FALSE(Fit(crossings, kSeed100Hz));
 }
 
-/// Test: an unusable seed or no crossings give no fit.
+/// Test: An unusable seed or no crossings give no fit.
 TEST(RefreshFitGuards, BadInputGivesNoFit) {
   const auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
 
@@ -137,7 +137,7 @@ TEST(RefreshFitGuards, BadInputGivesNoFit) {
   EXPECT_FALSE(FitCrossings(nullptr, crossings.size(), kSeed100Hz));
 }
 
-/// Test: a monitor's real rate near its 60 Hz label recovers from that seed.
+/// Test: A monitor's real rate near its 60 Hz label recovers from that seed.
 TEST(RefreshFitSeedRange, RoundedModeRecoversFromLabel) {
   const auto fit =
       Fit(CrossingsOn(1'000'000.0 / 59.972, kMaxFitCrossings, 31), kSeed60Hz);
@@ -147,7 +147,7 @@ TEST(RefreshFitSeedRange, RoundedModeRecoversFromLabel) {
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
-/// Test: a 59.94 Hz monitor with 60 Hz selected still fits.
+/// Test: A 59.94 Hz monitor with 60 Hz selected still fits.
 TEST(RefreshFitSeedRange, NtscRateRecoversFromSixtyHertzSeed) {
   const auto fit =
       Fit(CrossingsOn(1'000'000.0 / 59.94, kMaxFitCrossings, 31), kSeed60Hz);
@@ -158,7 +158,7 @@ TEST(RefreshFitSeedRange, NtscRateRecoversFromSixtyHertzSeed) {
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
-/// Test: a crossing half a frame off the lattice is skipped, not counted.
+/// Test: A crossing half a frame off the lattice is skipped, not counted.
 TEST(RefreshFitBadCrossings, OffLatticeCrossingIsSkipped) {
   auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
   crossings[10] += impl::Microseconds{5'000};
@@ -171,7 +171,7 @@ TEST(RefreshFitBadCrossings, OffLatticeCrossingIsSkipped) {
   EXPECT_LT(fit->resid_rms.count(), 1.0);
 }
 
-/// Test: a whole pass early, rounding cleanly, stays out at any pass of four.
+/// Test: A whole pass early, rounding cleanly, stays out at any pass of four.
 TEST(RefreshFitBadCrossings, WholeBadPassIsLeftOut) {
   // The shape of the run at pass 3: the sync's set and three timed passes
   constexpr size_t kPassSize = 3;
@@ -193,7 +193,7 @@ TEST(RefreshFitBadCrossings, WholeBadPassIsLeftOut) {
   }
 }
 
-/// Test: a first crossing far off skips the rest, giving no fit, not a bad one.
+/// Test: A first crossing far off skips the rest, giving no fit, not a bad one.
 TEST(RefreshFitBadCrossings, BadRootGivesNoFit) {
   auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
   crossings[0] -= impl::Microseconds{4'000};
@@ -201,7 +201,7 @@ TEST(RefreshFitBadCrossings, BadRootGivesNoFit) {
   EXPECT_FALSE(Fit(crossings, kSeed100Hz));
 }
 
-/// Test: the line's end sits on the latest crossing of a clean lattice.
+/// Test: The line's end sits on the latest crossing of a clean lattice.
 TEST(RefreshFitLineEnd, SitsOnTheLatestCrossing) {
   const auto crossings =
       CrossingsOn(1'000'000.0 / 59.972, kMaxFitCrossings, 31);
@@ -215,7 +215,7 @@ TEST(RefreshFitLineEnd, SitsOnTheLatestCrossing) {
   EXPECT_NEAR(off_us, 0.0, 2.0);
 }
 
-/// Test: with the latest pass bad, the line's end stays on the true lattice.
+/// Test: With the latest pass bad, the line's end stays on the true lattice.
 TEST(RefreshFitLineEnd, StaysOnTheLatticeThroughABadLastPass) {
   const double period_us = 1'000'000.0 / 59.972;
   auto crossings = CrossingsOn(period_us, 12, 31);
@@ -232,7 +232,7 @@ TEST(RefreshFitLineEnd, StaysOnTheLatticeThroughABadLastPass) {
   EXPECT_NEAR(off_us, 0.0, 2.0);
 }
 
-/// Test: a window not yet full holds and fits all its crossings.
+/// Test: A window not yet full holds and fits all its crossings.
 TEST(CrossingWindowFill, HoldsAllUntilFull) {
   CrossingWindow window;
   for (const auto cross_at : CrossingsOn(10'000.15, kMaxFitCrossings - 1, 47)) {
@@ -245,7 +245,7 @@ TEST(CrossingWindowFill, HoldsAllUntilFull) {
   EXPECT_EQ(fit->used, kMaxFitCrossings - 1);
 }
 
-/// Test: a long run, far past the window, still fits from a full window.
+/// Test: A long run, far past the window, still fits from a full window.
 TEST(CrossingWindowFill, LongRunStaysAtTheWindow) {
   CrossingWindow window;
   for (const auto cross_at : CrossingsOn(1'000'000.0 / 59.94, 204, 31)) {
@@ -259,7 +259,7 @@ TEST(CrossingWindowFill, LongRunStaysAtTheWindow) {
   EXPECT_NEAR(fit->period.count(), 1'000'000.0 / 59.94, 0.02);
 }
 
-/// Test: a full window fits only its latest crossings, following a change.
+/// Test: A full window fits only its latest crossings, following a change.
 TEST(CrossingWindowFill, FollowsTheLatestCrossings) {
   // A stretch at one period, then a full window's worth at another
   CrossingWindow window;

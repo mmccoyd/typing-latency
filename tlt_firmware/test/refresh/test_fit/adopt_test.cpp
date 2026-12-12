@@ -27,7 +27,7 @@ constexpr uint64_t kTransitionGapUs = 520'000;
 /// The monitor's real period, 480 ppm wide of the 60 Hz label.
 const double kMonitorPeriodUs = 1'000'000.0 / 59.972;
 
-/// A fit good enough to adopt, for tests to spoil one field of.
+/// Returns a fit good enough to adopt, for tests to spoil one field of.
 RefreshFit AdoptableFit() {
   RefreshFit fit;
   fit.period = impl::MicrosecondsF{kMonitorPeriodUs};
@@ -36,7 +36,7 @@ RefreshFit AdoptableFit() {
   return fit;
 }
 
-/// The crossing for a press: the next refresh of the monitor after it.
+/// Returns the crossing for a press: the next refresh of the monitor after it.
 impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
   const double frames =
       std::ceil(static_cast<double>(press_us) / kMonitorPeriodUs);
@@ -44,7 +44,7 @@ impl::Microseconds NextMonitorCrossing(uint64_t press_us) {
       static_cast<uint64_t>(std::llround(frames * kMonitorPeriodUs))};
 }
 
-/// Fit the window and offer the fit to the lattice, as a run's pass end does.
+/// Fits the window and offers the fit to the lattice, as a run's pass end does.
 bool FitAndAdopt(RefreshLattice& lattice, const CrossingWindow& window,
                  impl::MicrosecondsF seed, impl::MicrosecondsF selected) {
   const auto fit = window.Fit(seed);
@@ -63,7 +63,7 @@ struct PassResult {
   bool adopted;
 };
 
-/// Run the sync's set and ten timed passes at 60 Hz selected on the monitor.
+/// Runs the sync's set and ten timed passes at 60 Hz selected on the monitor.
 std::vector<PassResult> RunPasses(RefreshLattice& lattice,
                                   impl::MicrosecondsF seed) {
   constexpr size_t kPerPass = 3;
@@ -99,12 +99,12 @@ std::vector<PassResult> RunPasses(RefreshLattice& lattice,
 
 }  // namespace
 
-/// Test: a fit with enough crossings, low noise, and in range is adoptable.
+/// Test: A fit with enough crossings, low noise, and in range is adoptable.
 TEST(RefreshFitAdoptable, GoodFitIsAdoptable) {
   EXPECT_TRUE(AdoptableFit().IsAdoptable(kSeed60Hz));
 }
 
-/// Test: too few crossings aren't adoptable, however low the noise reads.
+/// Test: Too few crossings aren't adoptable, however low the noise reads.
 TEST(RefreshFitAdoptable, TooFewCrossingsAreNot) {
   auto fit = AdoptableFit();
   fit.used = kMinAdoptCrossings - 1;
@@ -112,7 +112,7 @@ TEST(RefreshFitAdoptable, TooFewCrossingsAreNot) {
   EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
 }
 
-/// Test: a period with too much noise isn't adoptable.
+/// Test: A period with too much noise isn't adoptable.
 TEST(RefreshFitAdoptable, NoisyPeriodIsNot) {
   auto fit = AdoptableFit();
   fit.period_se = fit.period * (kMaxAdoptSePpm * 1.1 / 1e6);
@@ -130,7 +130,7 @@ TEST(RefreshFitAdoptable, RangeSpansNtscConfusion) {
   EXPECT_TRUE(fit.IsAdoptable(kSeed60Hz));
 }
 
-/// Test: a period past the range, either side, means the wrong Hz is selected.
+/// Test: A period past the range, either side, means the wrong Hz is selected.
 TEST(RefreshFitAdoptable, PastTheRangeIsNot) {
   auto fit = AdoptableFit();
   fit.period = kSeed60Hz * (1.0 + 1'600e-6);
@@ -140,7 +140,7 @@ TEST(RefreshFitAdoptable, PastTheRangeIsNot) {
   EXPECT_FALSE(fit.IsAdoptable(kSeed60Hz));
 }
 
-/// Test: adopting replaces both the lattice's period and its start.
+/// Test: Adopting replaces both the lattice's period and its start.
 TEST(LatticeAdopt, ReplacesPeriodAndStart) {
   RefreshLattice lattice{kSeed60Hz};
   lattice.set_start(impl::Microseconds{3'000});
@@ -153,7 +153,7 @@ TEST(LatticeAdopt, ReplacesPeriodAndStart) {
               0.0, 1e-6);
 }
 
-/// Test: the range stays around the selected period, not a carried seed.
+/// Test: The range stays around the selected period, not a carried seed.
 TEST(RunAdoption, JudgesAgainstSelectedNotSeed) {
   // A monitor past the range of 60 Hz, though near the seed carried in
   const double period_us = kSeed60Hz.count() * (1.0 + 1'600e-6);
@@ -171,7 +171,7 @@ TEST(RunAdoption, JudgesAgainstSelectedNotSeed) {
   EXPECT_TRUE(window.Fit(seed));
 }
 
-/// Test: a run starting from a carried period has no lag from its first pass.
+/// Test: A run starting from a carried period has no lag from its first pass.
 TEST(RunAdoption, CarriedPeriodStartsOnTheLattice) {
   const impl::MicrosecondsF carried{kMonitorPeriodUs};
   RefreshLattice lattice{carried};
@@ -181,7 +181,7 @@ TEST(RunAdoption, CarriedPeriodStartsOnTheLattice) {
   }
 }
 
-/// Test: over a run, adoption takes crossings from lag onto the lattice.
+/// Test: Over a run, adoption takes crossings from lag onto the lattice.
 TEST(RunAdoption, ClosedLoopRemovesTheLag) {
   constexpr double kTrackerLagUs = 700.0;
 

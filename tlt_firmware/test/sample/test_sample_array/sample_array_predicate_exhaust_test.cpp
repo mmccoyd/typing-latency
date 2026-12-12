@@ -16,8 +16,9 @@ using typing_latency_tester::SampleArraySmall;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::SpanUs;
 
-/// Test: predicate==false drives the loop to exhaustion without
-/// overshooting samples_cnt_ past the array capacity.
+/// Test: Predicate==false drives the loop to exhaustion without overshoot.
+///
+/// `samples_cnt_` doesn't go past the array capacity.
 TEST(SampleArrayPredicateExhaust, CountClampsToCapacity) {
   // Any brightness; predicate ignores it.
   BoardFakeScripted board{2};
@@ -33,7 +34,7 @@ TEST(SampleArrayPredicateExhaust, CountClampsToCapacity) {
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
 }
 
-/// Test: predicate==true on a sample keeps that sample and stops.
+/// Test: Predicate==true on a sample keeps that sample and stops.
 TEST(SampleArrayPredicate, StopsOnTheSampleThatFinishes) {
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({

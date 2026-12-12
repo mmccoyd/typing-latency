@@ -1,4 +1,4 @@
-// TltPrint that keeps what's printed as text, for reading JSON fields back
+// TltPrint that keeps what's printed as text, for reading JSON fields back.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -15,7 +15,7 @@
 
 namespace typing_latency_tester {
 
-/// Keeps everything printed as text, so a test can read the JSON fields
+/// Keeps everything printed as text, so a test can read the JSON fields.
 class PrintText : public TltPrint {
   // NOLINTBEGIN(modernize-avoid-c-arrays)
 

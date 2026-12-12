@@ -23,8 +23,7 @@ using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
 namespace {
-/// The reference every array here is timed from: a press stamp well into
-/// the stream
+/// The press stamp, well into the stream, that every array here is timed from.
 constexpr Microseconds kReference{10'000};
 }  // namespace
 

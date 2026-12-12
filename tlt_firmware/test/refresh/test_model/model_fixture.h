@@ -1,4 +1,4 @@
-// Shared GoogleTest fixture for RefreshModel tests
+// Shared GoogleTest fixture for RefreshModel tests.
 //
 // A simulated monitor a few hundred ppm off the selected rate feeds the model
 // a sync pass and timed passes of exact crossings, as `Sampler::Run` would.
@@ -43,7 +43,7 @@ class RefreshModelFixture : public ::testing::Test {
   /// Model as a first run: no earlier fit, so it starts on the selected period.
   RefreshModel model;
 
-  /// The sync pass: seed at its first crossing, note all, end the sync.
+  /// Runs the sync pass: seeds at its first crossing, notes all, ends the sync.
   void Sync() {
     const auto first = NextCrossing();
     model.SeedStart(first);
@@ -54,7 +54,7 @@ class RefreshModelFixture : public ::testing::Test {
     model.EndSync();
   }
 
-  /// A timed pass: note its crossings and end it, numbered as a run would.
+  /// Runs a timed pass, numbered as a run would: notes its crossings, ends it.
   void Pass(size_t pass) {
     for (size_t sub = 0; sub < kSubs; ++sub) {
       model.NoteCrossing(NextCrossing());
@@ -62,7 +62,7 @@ class RefreshModelFixture : public ::testing::Test {
     model.EndPass(pass);
   }
 
-  /// A pass of crossings scattered across the frame, off any lattice.
+  /// Runs a pass of crossings scattered across the frame, off any lattice.
   ///
   /// Each lands a different quarter frame late, so the pass neither resyncs
   /// the phase nor sits on the fit's line.
@@ -75,7 +75,7 @@ class RefreshModelFixture : public ::testing::Test {
     model.EndPass(pass);
   }
 
-  /// The crossing for the next press: the monitor's next refresh after it.
+  /// Returns the next press's crossing: the monitor's next refresh after it.
   impl::Microseconds NextCrossing() {
     const double frames =
         std::ceil(static_cast<double>(press_us_) / kMonitorPeriodUs);

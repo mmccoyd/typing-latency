@@ -43,14 +43,14 @@ namespace {
 
 using Reads = std::array<uint16_t, kReadsPerMs>;
 
-/// A window of one level throughout
+/// Returns a window of one level throughout.
 Reads Flat(uint16_t level) {
   Reads reads;
   reads.fill(level);
   return reads;
 }
 
-/// A window of the sensor's reads from time 0, a period apart
+/// Returns a window of the sensor's reads from time 0, a period apart.
 Reads FromSensor(const SyntheticSensor& sensor) {
   Reads reads;
   for (size_t i = 0; i < reads.size(); ++i) {
@@ -59,8 +59,9 @@ Reads FromSensor(const SyntheticSensor& sensor) {
   return reads;
 }
 
-/// Median and MAD by sorting, the slow reference for the histogram walks:
-/// both the upper middle, sorted[count / 2]
+/// Median and MAD by sorting, the slow reference for the histogram walks.
+///
+/// Both are the upper middle, `sorted[count / 2]`.
 struct Sorted {
   uint16_t median;
   uint16_t mad;
@@ -75,8 +76,10 @@ Sorted BySorting(Reads reads) {
   return {median, reads[reads.size() / 2]};
 }
 
-/// Subsample `k`'s trimmed sum by sorting, the slow reference for the
-/// selections: the middle `kSubSampleScale` of its sorted reads
+/// Returns subsample `k`'s trimmed sum by sorting.
+///
+/// It's the slow reference for the selections:
+/// the middle `kSubSampleScale` of its sorted reads.
 CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
   std::array<uint16_t, kSubSampleReads> block;
   std::copy_n(reads.begin() + k * kSubSampleReads, kSubSampleReads,
@@ -89,7 +92,7 @@ CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
 
 }  // namespace
 
-/// Test: Subsample centers tile the window centered on the ms's stamp
+/// Test: Subsample centers tile the window centered on the ms's stamp.
 TEST(SubSampleCenterUs, TilesTheCenteredWindow) {
   EXPECT_EQ(SubSampleCenterUs(0, 0), OffsetUs{-475});
   EXPECT_EQ(SubSampleCenterUs(0, kSubSamplesPerMs - 1), OffsetUs{475});
@@ -97,8 +100,9 @@ TEST(SubSampleCenterUs, TilesTheCenteredWindow) {
   EXPECT_EQ(SubSampleCenterUs(7, 15), OffsetUs{7'275});
 }
 
-/// Test: An offset maps to the ms whose centered window holds it, so the
-/// half-ms edges round up and ms 0's first half maps to 0
+/// Test: An offset maps to the ms whose centered window holds it.
+///
+/// So the half-ms edges round up, and ms 0's first half maps to 0.
 TEST(WindowIdxOf, RoundsToTheNearestMs) {
   EXPECT_EQ(WindowIdxOf(OffsetUs{-500}).value(), 0u);
   EXPECT_EQ(WindowIdxOf(OffsetUs{-1}).value(), 0u);
@@ -112,20 +116,21 @@ TEST(WindowIdxOf, RoundsToTheNearestMs) {
             7u);
 }
 
-/// Test: An offset before ms 0's window opens has no window, so it's an
-/// error rather than ms 0
+/// Test: An offset before ms 0's window opens has no window.
+///
+/// It's an error rather than ms 0.
 TEST(WindowIdxOf, BeforeTheFirstWindowIsAnError) {
   EXPECT_FALSE(WindowIdxOf(OffsetUs{-501}).has_value());
   EXPECT_FALSE(WindowIdxOf(OffsetUs{-10'000}).has_value());
 }
 
-/// Test: The trim of 5 leaves a middle of 15, the subsample's unit
+/// Test: The trim of 5 leaves a middle of 15, the subsample's unit.
 TEST(SubSampleFromCodes, UnitIsTheMiddleCount) {
   EXPECT_EQ(kSubSampleScale, 15u);
   EXPECT_EQ(SubSampleFromCodes(RawBright{1000}), CleanedBright{15'000});
 }
 
-/// Test: A flat window reduces to its level with no spread
+/// Test: A flat window reduces to its level with no spread.
 TEST(Reduce, FlatWindowIsItsLevel) {
   const auto window = Reduce(Flat(1234), Microseconds(5'000));
 
@@ -139,8 +144,9 @@ TEST(Reduce, FlatWindowIsItsLevel) {
   }
 }
 
-/// Test: The histogram's median and MAD match sorting, near the top of
-/// the range where the coarse walk matters
+/// Test: The histogram's median and MAD match sorting near saturation.
+///
+/// The coarse walk matters near the top of the range.
 TEST(Reduce, MedianAndMadMatchSortingNearSaturation) {
   SyntheticSensor sensor;
   sensor.before = 3'900;
@@ -155,7 +161,7 @@ TEST(Reduce, MedianAndMadMatchSortingNearSaturation) {
   EXPECT_EQ(window.sample.mad().value(), expected.mad);
 }
 
-/// Test: The same at the bottom, where the noise clamps at code 0
+/// Test: The same at the bottom, where the noise clamps at code 0.
 TEST(Reduce, MedianAndMadMatchSortingAtZero) {
   SyntheticSensor sensor;
   sensor.before = 30;
@@ -170,8 +176,9 @@ TEST(Reduce, MedianAndMadMatchSortingAtZero) {
   EXPECT_EQ(window.sample.mad().value(), expected.mad);
 }
 
-/// Test: A window leaves nothing in the histogram for the next, which
-/// starts clean at a level the first one filled
+/// Test: A window leaves nothing in the histogram for the next.
+///
+/// The next starts clean at a level the first one filled.
 TEST(Reduce, NextWindowStartsClean) {
   SyntheticSensor sensor;
   sensor.before = 3'900;
@@ -185,7 +192,7 @@ TEST(Reduce, NextWindowStartsClean) {
   EXPECT_EQ(window.sample.mad(), RawBright{0});
 }
 
-/// Test: Under noise, each subsample's two selections match sorting
+/// Test: Under noise, each subsample's two selections match sorting.
 TEST(Reduce, TrimmedSumMatchesSortingUnderNoise) {
   SyntheticSensor sensor;
   sensor.before = 1'000;
@@ -201,7 +208,7 @@ TEST(Reduce, TrimmedSumMatchesSortingUnderNoise) {
   }
 }
 
-/// Test: A step on a subsample boundary splits the subsamples at it
+/// Test: A step on a subsample boundary splits the subsamples at it.
 TEST(Reduce, StepSplitsTheSubSamples) {
   SyntheticSensor sensor;
   sensor.before = 400;
@@ -219,8 +226,10 @@ TEST(Reduce, StepSplitsTheSubSamples) {
   EXPECT_EQ(window.sample.median(), RawBright{2000});
 }
 
-/// Test: A step part way through the ms leaves the mean at the light the
-/// window averaged, where the median snaps to the larger side
+/// Test: A step part way through the ms blends the mean, not the median.
+///
+/// The mean is the light the window averaged,
+/// where the median snaps to the larger side.
 TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
   SyntheticSensor sensor;
   sensor.before = 400;
@@ -235,7 +244,7 @@ TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
   EXPECT_EQ(window.sample.median(), RawBright{2000});
 }
 
-/// Test: The mean keeps the sub-code part whole codes would round away
+/// Test: The mean keeps the sub-code part whole codes would round away.
 TEST(Reduce, MeanKeepsItsSubCodePart) {
   // One subsample 4 codes high is 60 units over the ms's 20, so 3 each
   auto reads = Flat(1000);
@@ -246,16 +255,18 @@ TEST(Reduce, MeanKeepsItsSubCodePart) {
   EXPECT_EQ(window.sample.mean(), CleanedBright{15 * 1000 + 3});
 }
 
-/// Test: The wire's whole codes round half up: 7.5 of the 15 units a code
-/// can't occur, so 7 rounds down and 8 up
+/// Test: The wire's whole codes round half up.
+///
+/// 7.5 of the 15 units a code can't occur, so 7 rounds down and 8 up.
 TEST(CodesFromSubSample, RoundsHalfUp) {
   EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000}), RawBright{1000});
   EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000 + 7}), RawBright{1000});
   EXPECT_EQ(CodesFromSubSample(CleanedBright{15 * 1000 + 8}), RawBright{1001});
 }
 
-/// Test: A step inside a subsample blends in proportion, where a median
-/// would snap to whichever side holds more reads
+/// Test: A step inside a subsample blends in proportion.
+///
+/// A median would snap to whichever side holds more reads.
 TEST(Reduce, StepInsideASubSampleBlends) {
   SyntheticSensor sensor;
   sensor.before = 400;
@@ -271,8 +282,7 @@ TEST(Reduce, StepInsideASubSampleBlends) {
   EXPECT_EQ(window.sub_samples[8], SubSampleFromCodes(RawBright{2000}));
 }
 
-/// Test: One wild read in a subsample lands in the trim and doesn't move
-/// it
+/// Test: One wild read in a subsample lands in the trim and doesn't move it.
 TEST(Reduce, WildTailReadIsRejected) {
   auto reads = Flat(1000);
   reads[3 * kSubSampleReads + 7] = 4095;
@@ -285,8 +295,9 @@ TEST(Reduce, WildTailReadIsRejected) {
   EXPECT_EQ(window.sample.mean(), SubSampleFromCodes(RawBright{1000}));
 }
 
-/// Test: One more wild read than the trim on a side leaks in at the
-/// weight of one read, not as a snap to the wild value
+/// Test: One more wild read than the trim on a side leaks in.
+///
+/// It leaks at the weight of one read, not as a snap to the wild value.
 TEST(Reduce, WildReadsPastTheTrimLeakOneReadsWorth) {
   auto reads = Flat(1000);
   for (size_t i = 0; i < kSubSampleTrim + 1; ++i) {
@@ -299,7 +310,7 @@ TEST(Reduce, WildReadsPastTheTrimLeakOneReadsWorth) {
   EXPECT_EQ(window.sub_samples[3], CleanedBright{14 * 1000 + 4095});
 }
 
-/// Test: A flagged read is left out of every reduction and counted
+/// Test: A flagged read is left out of every reduction and counted.
 TEST(Reduce, FlaggedReadIsLeftOut) {
   auto reads = Flat(1000);
   reads[7] = 0x8000 | 4095;
@@ -312,8 +323,9 @@ TEST(Reduce, FlaggedReadIsLeftOut) {
   EXPECT_EQ(window.sample.mad(), RawBright{0});
 }
 
-/// Test: A flagged read shrinks the trim, the low side first, and the
-/// middle stays 15 reads
+/// Test: A flagged read shrinks the trim, the low side first.
+///
+/// The middle stays 15 reads.
 TEST(Reduce, FlaggedReadShrinksTheTrimLowSideFirst) {
   // Subsample 0 counts up from 1000, so each rank is its own value
   auto reads = Flat(1000);
@@ -331,8 +343,9 @@ TEST(Reduce, FlaggedReadShrinksTheTrimLowSideFirst) {
   EXPECT_EQ(flagged.sub_samples[0], CleanedBright{15 * 1011});
 }
 
-/// Test: A subsample with fewer than 15 reads unflagged takes the ms
-/// median in its unit, and one with exactly 15 sums them all
+/// Test: A subsample with fewer than 15 unflagged reads takes the ms median.
+///
+/// It takes the median in its unit, and one with exactly 15 sums them all.
 TEST(Reduce, MostlyFlaggedSubSampleFallsBackToMsMedian) {
   // Subsample 2 sits at 3000 in a window at 1000, so the fallback shows
   auto reads = Flat(1000);
@@ -351,7 +364,7 @@ TEST(Reduce, MostlyFlaggedSubSampleFallsBackToMsMedian) {
   EXPECT_EQ(below.sub_samples[2], SubSampleFromCodes(RawBright{1000}));
 }
 
-/// Test: A subsample with every read flagged takes the ms median
+/// Test: A subsample with every read flagged takes the ms median.
 TEST(Reduce, AllFlaggedSubSampleFallsBackToMsMedian) {
   auto reads = Flat(1000);
   for (size_t i = 0; i < kSubSampleReads; ++i) {
@@ -364,8 +377,9 @@ TEST(Reduce, AllFlaggedSubSampleFallsBackToMsMedian) {
   EXPECT_EQ(window.sub_samples[2], SubSampleFromCodes(RawBright{1000}));
 }
 
-/// Test: Ms n of a reference is the window centered on its stamp, over
-/// the fake stream
+/// Test: Ms n of a reference is the window centered on its stamp.
+///
+/// Checked over the fake stream.
 TEST(ReduceMs, WindowIsCenteredOnTheStamp) {
   BoardFake board{2};
   SyntheticSensor sensor;
@@ -391,7 +405,7 @@ TEST(ReduceMs, WindowIsCenteredOnTheStamp) {
   EXPECT_EQ(board.micros(), Microseconds(12'500));
 }
 
-/// Test: The stream's error comes through
+/// Test: The stream's error comes through.
 TEST(ReduceMs, LappedPropagates) {
   BoardFake board{2};
   board.delayMicroseconds(SpanUs{30'000});

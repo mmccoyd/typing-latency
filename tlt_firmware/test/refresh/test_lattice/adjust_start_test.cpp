@@ -10,7 +10,7 @@ using typing_latency_tester::Lattice100HzFixture;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::MicrosecondsF;
 
-/// Test: ResidualOf is signed, folding the upper half of the frame negative
+/// Test: ResidualOf is signed, folding the upper half of the frame negative.
 TEST_F(Lattice100HzFixture, ResidualOfIsSigned) {
   // On the lattice, this frame and a later one
   EXPECT_NEAR(lattice.ResidualOf(Microseconds(3'000)).count(), 0.0,
@@ -29,7 +29,7 @@ TEST_F(Lattice100HzFixture, ResidualOfIsSigned) {
       << "ResidualOf is not -400 us at 400 us before the next start";
 }
 
-/// Test: AdjustStart moves the start forward, and the offsets follow
+/// Test: AdjustStart moves the start forward, and the offsets follow.
 TEST_F(Lattice100HzFixture, AdjustForward) {
   lattice.AdjustStart(MicrosecondsF{400.0});
 
@@ -41,7 +41,7 @@ TEST_F(Lattice100HzFixture, AdjustForward) {
       << "OffsetOf is not 200 us one frame and 200 us past the moved start";
 }
 
-/// Test: AdjustStart moves the start backward on a negative amount
+/// Test: AdjustStart moves the start backward on a negative amount.
 TEST_F(Lattice100HzFixture, AdjustBackward) {
   lattice.AdjustStart(MicrosecondsF{-400.0});
 
@@ -51,7 +51,7 @@ TEST_F(Lattice100HzFixture, AdjustBackward) {
       << "OffsetOf is not 1,000 us at 1,000 us past the moved start";
 }
 
-/// Test: AdjustStart rounds a fractional amount to a whole microsecond
+/// Test: AdjustStart rounds a fractional amount to a whole microsecond.
 TEST_F(Lattice100HzFixture, AdjustRounds) {
   lattice.AdjustStart(MicrosecondsF{0.4});
   EXPECT_EQ(lattice.start_time().count(), 3'000u)
@@ -62,7 +62,7 @@ TEST_F(Lattice100HzFixture, AdjustRounds) {
       << "-0.6 us did not round to one microsecond back";
 }
 
-/// Test: Adjusting by a crossing's residual puts that crossing on the lattice
+/// Test: Adjusting by a crossing's residual puts that crossing on the lattice.
 TEST_F(Lattice100HzFixture, AdjustByResidualLandsOnLattice) {
   // A crossing 900 us into the frame, which the tracker reads as the lattice
   // sitting 900 us later than the start claims

@@ -13,7 +13,7 @@
 
 namespace typing_latency_tester {
 
-/// Test: with no earlier fit, a run starts on the selected period.
+/// Test: With no earlier fit, a run starts on the selected period.
 TEST(RefreshModelStart, SelectedPeriodWithoutAnEarlierFit) {
   const RefreshModel model{kSelected100Hz, std::nullopt, /*adapt=*/true};
 
@@ -24,7 +24,7 @@ TEST(RefreshModelStart, SelectedPeriodWithoutAnEarlierFit) {
   EXPECT_FALSE(model.fitted_period()) << "a fresh model offers a period";
 }
 
-/// Test: with an earlier fit, a run starts on it, and says so.
+/// Test: With an earlier fit, a run starts on it, and says so.
 TEST(RefreshModelStart, EarlierFitPeriodWhenGiven) {
   const impl::MicrosecondsF earlier{kMonitorPeriodUs};
   const RefreshModel model{kSelected100Hz, earlier, /*adapt=*/true};
@@ -36,7 +36,7 @@ TEST(RefreshModelStart, EarlierFitPeriodWhenGiven) {
   EXPECT_EQ(model.final_period_source(), PeriodSource::kEarlierFit);
 }
 
-/// Test: the sync pass moves the phase onto its crossings, without a fit.
+/// Test: The sync pass moves the phase onto its crossings, without a fit.
 TEST_F(RefreshModelFixture, SyncMovesThePhaseAndFitsNothing) {
   // Seed at the first crossing, then note the rest, summing their residuals
   const auto first = NextCrossing();
@@ -61,7 +61,7 @@ TEST_F(RefreshModelFixture, SyncMovesThePhaseAndFitsNothing) {
   EXPECT_EQ(model.final_period_source(), PeriodSource::kSelected);
 }
 
-/// Test: a static model's sync moves the phase as an adapting model's does.
+/// Test: A static model's sync moves the phase as an adapting model's does.
 TEST_F(RefreshModelStaticFixture, SyncMovesThePhaseAsWhenAdapting) {
   // Feed both models the same sync pass
   RefreshModel adapting{kSelected100Hz, std::nullopt, /*adapt=*/true};

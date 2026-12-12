@@ -18,7 +18,7 @@ using typing_latency_tester::TltPrint;
 
 namespace {
 
-/// Captures the characters printU64 hands to the char overload
+/// Captures the characters printU64 hands to the char overload.
 class PrintCapture : public TltPrint {
   // NOLINTBEGIN(modernize-avoid-c-arrays)
 
@@ -28,7 +28,7 @@ class PrintCapture : public TltPrint {
     return out_.size();
   }
 
-  /// The rest of the interface, which printU64 composes over the char one
+  /// The rest of the interface, which printU64 composes over the char one.
   size_t print(int32_t, int = DEC) override { return 0; }
   size_t print(unsigned int, int = DEC) override { return 0; }
   size_t print(unsigned long, int = DEC) override { return 0; }
@@ -48,7 +48,7 @@ class PrintCapture : public TltPrint {
 
 }  // namespace
 
-/// Test: A value past the 32-bit range keeps its high half
+/// Test: A value past the 32-bit range keeps its high half.
 TEST(PrintU64, AboveThirtyTwoBits) {
   PrintCapture capture;
   // One 32-bit range plus a remainder, so a narrowing path prints only 12345
@@ -56,14 +56,14 @@ TEST(PrintU64, AboveThirtyTwoBits) {
   EXPECT_EQ(capture.out(), "4294979641");
 }
 
-/// Test: The largest 64-bit value fits the buffer and renders whole
+/// Test: The largest 64-bit value fits the buffer and renders whole.
 TEST(PrintU64, MaxValue) {
   PrintCapture capture;
   capture.printU64(UINT64_MAX);
   EXPECT_EQ(capture.out(), "18446744073709551615");
 }
 
-/// Test: Zero renders as a single digit
+/// Test: Zero renders as a single digit.
 TEST(PrintU64, Zero) {
   PrintCapture capture;
   capture.printU64(0);

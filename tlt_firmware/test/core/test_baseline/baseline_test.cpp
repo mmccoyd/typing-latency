@@ -26,7 +26,7 @@ using typing_latency_tester::ReadsError;
 using typing_latency_tester::SubSampleFromCodes;
 
 namespace {
-/// A range given in codes, as the subsamples' unit
+/// Returns a range given in codes, as the subsamples' unit.
 MinMax Codes(int32_t min, int32_t max) {
   return {SubSampleFromCodes(RawBright(min)),
           SubSampleFromCodes(RawBright(max))};
@@ -54,9 +54,11 @@ TEST(BaselineGoal, FallingPadsAboveBMax) {
   EXPECT_EQ(baseline.BGoal(), SubSampleFromCodes(RawBright(140)));
 }
 
-/// Test: The padding is a third of the gap in the subsamples' unit, so a
-/// gap under a code still pads; only under three units does it floor to
-/// zero and leave the goal on B's edge.
+/// Test: The padding is a third of the gap in the subsamples' unit.
+///
+/// A gap under a code still pads;
+/// only under three units does it floor to zero
+/// and leave the goal on B's edge.
 TEST(BaselineGoal, PaddingFloorsInSubSampleUnits) {
   // A gap of one code, 15 units, pads 5 units
   const Baseline one_code(Codes(100, 110), Codes(111, 120));
@@ -85,8 +87,10 @@ TEST(BaselineGoal, OverlapHasNoGoal) {
   EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
 }
 
-/// Test: Ranges a fraction of a code apart that round onto the same code
-/// overlap as the wire sees them, so they place no goal.
+/// Test: Ranges that round onto the same code place no goal.
+///
+/// They're a fraction of a code apart,
+/// and overlap as the wire sees them.
 TEST(BaselineGoal, TouchingInCodesHasNoGoal) {
   // A's top, 110.67 codes, and B's bottom, 110.87, both round to 111
   const MinMax a{CleanedBright(1500), CleanedBright(1660)};
@@ -99,8 +103,9 @@ TEST(BaselineGoal, TouchingInCodesHasNoGoal) {
   EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
 }
 
-/// Test: Ranges apart by less than the run needs keep their goal, but
-/// stop the run with low separation.
+/// Test: Ranges apart by less than the run needs keep their goal.
+///
+/// They stop the run with low separation.
 TEST(BaselineGoal, CloseKeepsGoalWithLowSeparation) {
   // A gap of 5 codes, under the 12 needed, pads 25 units
   const Baseline baseline(Codes(100, 110), Codes(115, 120));
@@ -111,8 +116,9 @@ TEST(BaselineGoal, CloseKeepsGoalWithLowSeparation) {
   EXPECT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
 }
 
-/// Test: A baseline with no brightness has no range to place a goal
-/// against, so sampling failed.
+/// Test: A baseline with no brightness reports that sampling failed.
+///
+/// It has no range to place a goal against.
 TEST(BaselineGoal, MissingRangeHasNoGoal) {
   const Baseline baseline(Codes(100, 110), std::nullopt, ReadsError::kStalled);
 
@@ -121,8 +127,9 @@ TEST(BaselineGoal, MissingRangeHasNoGoal) {
   EXPECT_EQ(baseline.bright_fail_, ReadsError::kStalled);
 }
 
-/// Test: A short baseline whose ranges formed and are apart still places
-/// its goal, but stops the run as sampling failed.
+/// Test: A short baseline whose ranges formed and are apart keeps its goal.
+///
+/// It stops the run, as sampling failed.
 TEST(BaselineGoal, ShortWithRangesKeepsGoal) {
   const Baseline baseline(Codes(100, 110), Codes(200, 220),
                           ReadsError::kLapped);
@@ -131,8 +138,10 @@ TEST(BaselineGoal, ShortWithRangesKeepsGoal) {
   EXPECT_EQ(baseline.goal_fail_, GoalFail::kSamplingFailed);
 }
 
-/// Test: Formed ranges too close report low separation, even from a
-/// short baseline, as no more reads would have let the run time them.
+/// Test: Ranges too close report low separation, even from a short baseline.
+///
+/// The ranges formed,
+/// and no more reads would have let the run time them.
 TEST(BaselineGoal, CloseOutranksShort) {
   const Baseline baseline(Codes(100, 150), Codes(140, 200),
                           ReadsError::kOverflowed);
@@ -141,8 +150,10 @@ TEST(BaselineGoal, CloseOutranksShort) {
   EXPECT_EQ(baseline.bright_fail_, ReadsError::kOverflowed);
 }
 
-/// Test: The wire gets the goal in whole codes, rounded half up, as the
-/// ranges are, so it still sits between the rounded ranges.
+/// Test: The wire gets the goal in whole codes, rounded half up.
+///
+/// The ranges round the same way,
+/// so the goal still sits between the rounded ranges.
 TEST(BaselineGoal, WireRoundsToCodes) {
   // A gap of 10 codes pads 50 units, 3 codes and a third
   const Baseline baseline(Codes(100, 110), Codes(120, 130));

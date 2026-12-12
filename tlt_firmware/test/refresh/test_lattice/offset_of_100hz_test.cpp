@@ -12,7 +12,7 @@ using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::MicrosecondsF;
 
-/// Test: First interval
+/// Test: First interval.
 TEST_F(Lattice100HzFixture, FirstInterval) {
   // Check OffsetOf at interval start is 0
   EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0)
@@ -23,14 +23,14 @@ TEST_F(Lattice100HzFixture, FirstInterval) {
       << "OffsetOf is not 600 us at 3,600 us";
 }
 
-/// Test: Second interval
+/// Test: Second interval.
 TEST_F(Lattice100HzFixture, SecondInterval) {
   // Check OffsetOf at 13,600 us is 600 us
   EXPECT_EQ(lattice.OffsetOf(Microseconds(13'600)).count(), 600)
       << "OffsetOf is not 600 us at 13,600 us";
 }
 
-/// Test: Offsets at high uptime, above the 32-bit range
+/// Test: Offsets at high uptime, above the 32-bit range.
 TEST(LatticeOffsetOf100Hz, HighUptime) {
   // Start the lattice above the 32-bit range
   const Microseconds start{0x1'0000'0000ull + 3'000};
@@ -47,7 +47,8 @@ TEST(LatticeOffsetOf100Hz, HighUptime) {
 }
 
 /// Test: Fourth interval, three intervals later.
-/// Integer math still works with nice 10,000 us refresh period.
+///
+/// Integer math still works with nice 10,000 µs refresh period.
 TEST_F(Lattice100HzFixture, FourthInterval) {
   // Advance time by three intervals, which is an exact us.
   auto new_time = start_time + Microseconds(30'000);

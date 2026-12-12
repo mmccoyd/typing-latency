@@ -171,6 +171,10 @@ tl::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
     "Adds", "Returns", "Fits", and ends with a period,
     as `rustdoc` summaries do.
     A type's or a value's summary is a noun phrase, also with a period.
+-   A test's summary opens with `Test:`,
+    then states the claim the test checks as a sentence:
+    `/// Test: The wait counts subsamples, not ms.`
+    It's one line and ends with a period, as any summary.
 -   A doc comment that's only the summary has no empty `///` line
     after it.
 -   If a block you're editing already has a two-line summary,

@@ -10,7 +10,7 @@ using typing_latency_tester::Delay100HzFixture;
 using typing_latency_tester::impl::SpanUs;
 using typing_latency_tester::impl::MicrosecondsF;
 
-/// Test: Delay to the first interval, a no-op
+/// Test: Delay to the first interval, a no-op.
 TEST_F(Delay100HzFixture, SimpleFirst) {
   // Set start 3,000
   board.delayMicroseconds(SpanUs{3'000});

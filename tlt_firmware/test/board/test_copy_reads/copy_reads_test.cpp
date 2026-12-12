@@ -21,17 +21,17 @@ using typing_latency_tester::impl::SpanUs;
 
 namespace {
 
-/// Reads in a 1 ms window
+/// Reads in a 1 ms window.
 constexpr size_t kWindow = 500;
 
-/// A source that encodes its own time, so each read says when it was taken
+/// A source that encodes its own time, so each read says when it was taken.
 uint16_t TimeAsRead(Microseconds at) {
   return static_cast<uint16_t>(at.count() / kReadPeriod.count());
 }
 
 }  // namespace
 
-/// Test: A span in the future blocks, advancing the clock to its end
+/// Test: A span in the future blocks, advancing the clock to its end.
 TEST(CopyReads, BlocksUntilTheSpanHasLanded) {
   BoardFake board{2};
   std::array<uint16_t, kWindow> reads{};
@@ -44,7 +44,7 @@ TEST(CopyReads, BlocksUntilTheSpanHasLanded) {
   EXPECT_EQ(board.micros(), Microseconds(2'000));
 }
 
-/// Test: A span already landed doesn't move the clock
+/// Test: A span already landed doesn't move the clock.
 TEST(CopyReads, PastSpanLeavesTheClock) {
   BoardFake board{2};
   board.delayMicroseconds(SpanUs{5'000});
@@ -57,7 +57,7 @@ TEST(CopyReads, PastSpanLeavesTheClock) {
   EXPECT_EQ(board.micros(), Microseconds(5'000));
 }
 
-/// Test: Each read is the source at its own time, a period apart
+/// Test: Each read is the source at its own time, a period apart.
 TEST(CopyReads, ReadsAreTheSourceAtEachReadsTime) {
   BoardFake board{2};
   board.set_read_source(TimeAsRead);
@@ -71,7 +71,7 @@ TEST(CopyReads, ReadsAreTheSourceAtEachReadsTime) {
             TimeAsRead(Microseconds(1'000) + kReadPeriod * (kWindow - 1)));
 }
 
-/// Test: Spans asked for 1 ms apart tile with no read shared or skipped
+/// Test: Spans asked for 1 ms apart tile with no read shared or skipped.
 TEST(CopyReads, MsSpansTile) {
   BoardFake board{2};
   board.set_read_source(TimeAsRead);
@@ -84,7 +84,7 @@ TEST(CopyReads, MsSpansTile) {
   EXPECT_EQ(ms1[0], ms0[kWindow - 1] + 1);
 }
 
-/// Test: The flag bit passes through from the source
+/// Test: The flag bit passes through from the source.
 TEST(CopyReads, FlaggedReadKeepsItsBit) {
   BoardFake board{2};
   board.set_read_source([](Microseconds) { return uint16_t{0x8000 | 40}; });
@@ -95,7 +95,7 @@ TEST(CopyReads, FlaggedReadKeepsItsBit) {
   EXPECT_EQ(reads[0], 0x8000 | 40);
 }
 
-/// Test: A span older than the ring keeps is lapped
+/// Test: A span older than the ring keeps is lapped.
 TEST(CopyReads, OlderThanTheRingIsLapped) {
   BoardFake board{2};
   board.delayMicroseconds(BoardFake::kRingSpan + SpanUs{1'000});
@@ -107,7 +107,7 @@ TEST(CopyReads, OlderThanTheRingIsLapped) {
   EXPECT_EQ(first.error(), ReadsError::kLapped);
 }
 
-/// Test: A span just inside the ring is still served
+/// Test: A span just inside the ring is still served.
 TEST(CopyReads, JustInsideTheRingIsServed) {
   BoardFake board{2};
   board.delayMicroseconds(BoardFake::kRingSpan);

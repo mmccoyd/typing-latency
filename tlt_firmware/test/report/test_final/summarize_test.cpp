@@ -17,7 +17,7 @@ using typing_latency_tester::impl::SpanMs;
 using typing_latency_tester::report::kHistLen;
 using typing_latency_tester::report::Summarize;
 
-/// Test: the range, median, and bins cover only the latencies present.
+/// Test: The range, median, and bins cover only the latencies present.
 TEST(Summarize, SkipsMissingLatencies) {
   // Three latencies, 25, 31, and 47 ms; the rest missing
   Sampler::Latencies latencies{};
@@ -37,8 +37,9 @@ TEST(Summarize, SkipsMissingLatencies) {
             3u);
 }
 
-/// Test: with no latency at all, the range is dashes, the bins zero, and
-/// the histogram blank, with no division by the zero top bin.
+/// Test: With no latency at all, the range is dashes and the bins zero.
+///
+/// The histogram is blank, with no division by the zero top bin.
 TEST(Summarize, NoLatencies) {
   const Sampler::Latencies latencies{};
 

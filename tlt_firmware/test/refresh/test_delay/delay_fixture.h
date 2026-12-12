@@ -1,4 +1,4 @@
-// Shared GoogleTest fixture for RefreshDelay tests
+// Shared GoogleTest fixture for RefreshDelay tests.
 //
 // Wires a BoardFake, a RefreshLattice at one monitor refresh rate, and the
 // RefreshDelay that schedules onto it. Tests set the lattice start from the

@@ -9,7 +9,7 @@
 using typing_latency_tester::Delay100HzFixture;
 using typing_latency_tester::impl::SpanUs;
 
-/// Test: OffsetTarget returns expected subinterval and pass offsets
+/// Test: OffsetTarget returns expected subinterval and pass offsets.
 TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
   // Set a simple time and start
   board.delayMicroseconds(SpanUs{3'000});  // start don't affect test

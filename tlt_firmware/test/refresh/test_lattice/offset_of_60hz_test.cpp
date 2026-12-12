@@ -10,7 +10,7 @@ using typing_latency_tester::Lattice60HzFixture;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::MicrosecondsF;
 
-/// Test: First interval
+/// Test: First interval.
 TEST_F(Lattice60HzFixture, FirstInterval) {
   // Check OffsetOf at first interval start is 0
   EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0)
@@ -22,7 +22,8 @@ TEST_F(Lattice60HzFixture, FirstInterval) {
 }
 
 /// Test: Fourth interval, three intervals later.
-/// Should be zero, but 16,666.67 us refresh period messes up integer math.
+///
+/// Should be zero, but 16,666.67 µs refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, FourthInterval) {
   // Advance time by three intervals, which is an exact us.
   auto new_time = start_time + Microseconds(50'000);
@@ -32,8 +33,10 @@ TEST_F(Lattice60HzFixture, FourthInterval) {
       << "OffsetOf is not zero at the start of the fourth interval";
 }
 
-/// Test: A time on a lattice point can read a hair under the period, as the
-/// stored fractional period is itself a hair large. OffsetOf calls that zero.
+/// Test: A time on a lattice point can read a hair under the period.
+///
+/// The stored fractional period is itself a hair large.
+/// `OffsetOf` calls that zero.
 TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderPeriod) {
   // Three periods on, which the stored period places a few femtoseconds short
   const auto on_point = start_time + Microseconds(50'000);
@@ -53,7 +56,8 @@ TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderPeriod) {
 }
 
 /// Test: Seventh interval, six intervals later.
-/// Should be zero, but 16,666.67 us refresh period messes up integer math.
+///
+/// Should be zero, but 16,666.67 µs refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, SeventhInterval) {
   // Advance time by six intervals, which is an exact us.
   auto new_time = start_time + Microseconds(100'000);

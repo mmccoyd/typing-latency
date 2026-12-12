@@ -20,18 +20,22 @@ namespace {
 /// How close a fit of whole-microsecond crossings lands on the monitor.
 constexpr double kFitToleranceUs = 0.01;
 
-/// The pass whose end first holds `kMinAdoptCrossings`: the sync's set, the
-/// passes before it, and its own, numbered from zero.
+/// The pass whose end first holds `kMinAdoptCrossings`, numbered from zero.
+///
+/// The crossings are the sync's set, those of the passes before it,
+/// and its own.
 constexpr size_t kAdoptingPass = kMinAdoptCrossings / kSubs - 2;
 
-/// Scattered passes to feed after adopting, so the good crossings are no
-/// longer a majority of the window.
+/// Scattered passes to feed after adopting.
+///
+/// Enough that the good crossings are no longer a majority of the window.
 constexpr size_t kScatteredPasses = kMinAdoptCrossings / kSubs;
 
 }  // namespace
 
-/// Test: the final period and source are the pass's presses used, so they
-/// follow an adoption one pass late, together.
+/// Test: The final period and source are the pass's presses used.
+///
+/// So they follow an adoption one pass late, together.
 TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
   Sync();
   for (size_t pass = 0; pass < kAdoptingPass; ++pass) {
@@ -59,8 +63,10 @@ TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
   EXPECT_EQ(model.final_period_source(), PeriodSource::kFit);
 }
 
-/// Test: once adopted, the source and lattice stay on the fit through passes
-/// whose fit isn't adoptable, but the period offered to the next run doesn't.
+/// Test: Once adopted, the source and lattice stay on the fit.
+///
+/// They stay through passes whose fit isn't adoptable,
+/// but the period offered to the next run doesn't.
 TEST_F(RefreshModelFixture, SourceSticksButTheOfferDoesNot) {
   Sync();
   // Through the pass after adoption, the first whose presses used the fit
@@ -86,7 +92,7 @@ TEST_F(RefreshModelFixture, SourceSticksButTheOfferDoesNot) {
       << "a period was offered to the next run from a pass that didn't adopt";
 }
 
-/// Test: a run too short to adopt reports its start period as final.
+/// Test: A run too short to adopt reports its start period as final.
 TEST_F(RefreshModelFixture, NeverAdoptedKeepsTheStart) {
   Sync();
   for (size_t pass = 0; pass < kAdoptingPass; ++pass) {
@@ -101,8 +107,9 @@ TEST_F(RefreshModelFixture, NeverAdoptedKeepsTheStart) {
   EXPECT_FALSE(model.fit()->IsAdoptable(kSelected100Hz));
 }
 
-/// Test: a static model keeps its synced lattice through passes that would
-/// adopt, offers no period, and reports the fit all the same.
+/// Test: A static model keeps its synced lattice through adoptable passes.
+///
+/// It offers no period, and reports the fit all the same.
 TEST_F(RefreshModelStaticFixture, KeepsTheLatticeAndReportsTheFit) {
   Sync();
   const auto synced_start = model.lattice().start_time();

@@ -24,14 +24,15 @@ using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
-/// The first fill's reference: a press stamp well into the stream
+/// The first fill's reference: a press stamp well into the stream.
 constexpr Microseconds kFirstReference{10'000};
-/// The second fill's reference, after the brightness has settled high
+/// The second fill's reference, after the brightness has settled high.
 constexpr Microseconds kSecondReference{100'000};
 }  // namespace
 
-/// Test: A second Fill without a crossing keeps nothing from a first Fill
-/// that had one.
+/// Test: A second `Fill` keeps nothing from the first.
+///
+/// The second has no crossing, and the first had one.
 TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
   // Low until a rise 5 ms after the first reference, then high for good
   BoardFakeScripted board{2};

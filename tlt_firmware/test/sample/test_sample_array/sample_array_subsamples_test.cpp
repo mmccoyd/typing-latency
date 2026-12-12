@@ -31,13 +31,13 @@ using typing_latency_tester::SubSampleFromCodes;
 using typing_latency_tester::impl::Microseconds;
 
 namespace {
-/// The large array, keeping its subsamples
+/// The large array, keeping its subsamples.
 using SampleArrayLargeSubs = SampleArray<kSamplesLarge, true>;
 
-/// The reference the array is timed from: a press stamp well into the stream
+/// The reference the array is timed from: a press stamp well into the stream.
 constexpr Microseconds kReference{10'000};
 
-/// The bytes of the samples, and of every subsample kept beside them
+/// The bytes of the samples, and of every subsample kept beside them.
 constexpr size_t kSampleBytes = kSamplesLarge * sizeof(Sample);
 constexpr size_t kSubSampleBytes =
     kSamplesLarge * kSubSamplesPerMs * sizeof(uint16_t);
@@ -52,8 +52,9 @@ static_assert(sizeof(SampleArray<kSamplesLarge, false>) <
                   kSampleBytes + 2 * kSubSamplesPerMs * sizeof(uint16_t),
               "Without kSubs there should be no subsample storage.");
 
-/// The integers of the JSON array on the line naming `key`, or none when
-/// no line names it
+/// Returns the integers of the JSON array on the line naming `key`.
+///
+/// Returns none when no line names it.
 std::vector<int32_t> ArrayField(const std::string& text,
                                 const std::string& key) {
   std::vector<int32_t> values;
@@ -71,9 +72,11 @@ std::vector<int32_t> ArrayField(const std::string& text,
   return values;
 }
 
-/// An array filled through a step from 20 to 175 codes, 5 ms after the
-/// press: ms 5's window opens at 4,500 µs, so its subsample 10 opens at
-/// 5,000, exactly on the step
+/// Returns an array filled through a step from 20 to 175 codes.
+///
+/// The step is 5 ms after the press:
+/// ms 5's window opens at 4,500 µs, so its subsample 10 opens at 5,000,
+/// exactly on the step.
 template <bool kSubs>
 SampleArray<kSamplesLarge, kSubs> FilledThroughStep() {
   BoardFakeScripted board{2};
@@ -89,8 +92,10 @@ SampleArray<kSamplesLarge, kSubs> FilledThroughStep() {
 }
 }  // namespace
 
-/// Test: The kept subsamples are those the crossing saw: before the
-/// reference, either side of a step, and agreeing with each ms mean.
+/// Test: The kept subsamples are those the crossing saw.
+///
+/// They're before the reference, either side of a step,
+/// and agreeing with each ms mean.
 TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
   // Low, then a rise exactly on a subsample boundary, 5 ms after the press:
   // ms 5's window opens at 4,500 µs, so its subsample 10 opens at 5,000
@@ -126,8 +131,9 @@ TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
   }
 }
 
-/// Test: Print sends every kept subsample, flat and ms by ms, in their own
-/// unit, beside the ms fields.
+/// Test: `Print` sends every kept subsample, flat and ms by ms.
+///
+/// They're in their own unit, beside the ms fields.
 TEST(SubSamples, PrintSendsThemFlat) {
   const auto arr = FilledThroughStep<true>();
   PrintText out;

@@ -23,8 +23,7 @@ using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::Milliseconds;
 
 namespace {
-/// The reference every array here is timed from: a press stamp well into
-/// the stream
+/// The press stamp, well into the stream, that every array here is timed from.
 constexpr Microseconds kReference{10'000};
 }  // namespace
 
@@ -106,9 +105,11 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
             8u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
-/// Test: A step inside a ms window lands the crossing inside it, among
-/// the subsamples, while the latency stays that whole ms and the ms
-/// median stays the level the window mostly held.
+/// Test: A step inside a ms window lands the crossing inside it.
+///
+/// The crossing is among the subsamples,
+/// while the latency stays that whole ms
+/// and the ms median stays the level the window mostly held.
 TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   // The step at 5,210 µs is in ms 5's window, 4,500 to 5,500, so 355 of
   // the window's 500 reads are still at 50
@@ -135,9 +136,11 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_EQ(arr.samples_[5].median(), RawBright(50));
 }
 
-/// Test: A run starting a window straddles the window's edge with its
-/// prior, so a crossing interpolated back across the edge may land in the ms
-/// before the run's, and the latency follows the crossing, not the run.
+/// Test: The latency follows the crossing, not the run, into the prior ms.
+///
+/// A run starting a window straddles the window's edge with its prior,
+/// so a crossing interpolated back across the edge may land in the ms
+/// before the run's.
 TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
   // The step at 5,500 µs opens ms 6's window, so ms 5's last subsample,
   // centered 5,475, is fully at 50 and ms 6's first, centered 5,525, is
@@ -165,9 +168,10 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
             6u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
-/// Test: A run starting partway into its ms completes its hold partway
-/// into a later ms, and the tail follows that ms: one more sample than a
-/// run starting on the ms boundary.
+/// Test: The tail follows the ms the hold completes in.
+///
+/// A run starting partway into its ms completes its hold partway into
+/// a later ms: one more sample than a run starting on the ms boundary.
 TEST(StepInsideAWindow, TailFollowsTheMsTheHoldCompletesIn) {
   // The same step as above: the run starts at ms 5's subsample 14
   BoardFakeScripted board{2};

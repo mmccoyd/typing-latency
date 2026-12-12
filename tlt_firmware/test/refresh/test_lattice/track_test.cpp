@@ -13,7 +13,7 @@ using typing_latency_tester::RefreshLattice;
 using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::MicrosecondsF;
 
-/// Test: A tight set moves the start by the gain times its mean residual
+/// Test: A tight set moves the start by the gain times its mean residual.
 TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
   // Crossings 500, 600, and 700 us into three successive frames: mean 600
   lattice.NoteCrossing(Microseconds(3'500));
@@ -30,7 +30,7 @@ TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
       << "start did not move by the returned amount";
 }
 
-/// Test: A set late in the frame reads negative and moves the start back
+/// Test: A set late in the frame reads negative and moves the start back.
 TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
   // Crossings 400 and 500 us before the next start: mean -450
   lattice.NoteCrossing(Microseconds(12'600));
@@ -46,7 +46,7 @@ TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
       << "start did not move back by the returned amount";
 }
 
-/// Test: One crossing can't vouch for itself, so it doesn't move the start
+/// Test: One crossing can't vouch for itself, so it doesn't move the start.
 TEST_F(Lattice100HzFixture, SingleCrossingNoMove) {
   lattice.NoteCrossing(Microseconds(3'600));
 
@@ -55,7 +55,7 @@ TEST_F(Lattice100HzFixture, SingleCrossingNoMove) {
   EXPECT_EQ(lattice.start_time().count(), 3'000u);
 }
 
-/// Test: A set spread wider than the limit is distrusted and doesn't move
+/// Test: A set spread wider than the limit is distrusted and doesn't move.
 TEST_F(Lattice100HzFixture, WideSpreadNoMove) {
   // A wrong Hz scatters crossings across the frame: 1,000 and 4,000 us in
   lattice.NoteCrossing(Microseconds(4'000));
@@ -66,7 +66,7 @@ TEST_F(Lattice100HzFixture, WideSpreadNoMove) {
   EXPECT_EQ(lattice.start_time().count(), 3'000u);
 }
 
-/// Test: A set straddling the half-frame mark disagrees in sign and is wide
+/// Test: A set straddling the half-frame mark disagrees in sign and is wide.
 TEST_F(Lattice100HzFixture, HalfFrameStraddleNoMove) {
   // 4,900 us in reads +4,900; 5,100 us in folds to -4,900
   lattice.NoteCrossing(Microseconds(7'900));
@@ -76,7 +76,7 @@ TEST_F(Lattice100HzFixture, HalfFrameStraddleNoMove) {
       << "a set straddling the half frame moved the start";
 }
 
-/// Test: EndPass clears the set, so the next pass is judged on its own
+/// Test: EndPass clears the set, so the next pass is judged on its own.
 TEST_F(Lattice100HzFixture, EndPassClearsSet) {
   // A full pass, then one crossing in the next pass
   lattice.NoteCrossing(Microseconds(3'500));

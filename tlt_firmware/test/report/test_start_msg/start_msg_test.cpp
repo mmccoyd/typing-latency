@@ -41,7 +41,7 @@ class BoardFakeStalling : public BoardFakeScripted {
  public:
   using BoardFakeScripted::BoardFakeScripted;
 
-  /// Stall every read span that starts at or after `kAToB`
+  /// Stalls every read span that starts at or after `kAToB`.
   [[nodiscard]] tl::expected<Microseconds, ReadsError> CopyReads(
       Microseconds at, size_t count, uint16_t* out) override {
     if (at >= kAToB) {
@@ -51,7 +51,7 @@ class BoardFakeStalling : public BoardFakeScripted {
   }
 };
 
-/// Measure a baseline on `board` scripted at A's level, then B's
+/// Measures a baseline on `board` scripted at A's level, then B's.
 Baseline Measure(BoardFakeScripted& board, int32_t a_codes, int32_t b_codes) {
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(a_codes)},
@@ -60,7 +60,7 @@ Baseline Measure(BoardFakeScripted& board, int32_t a_codes, int32_t b_codes) {
   return Baseline(board, PatternList().Current());
 }
 
-/// The start message for `baseline`, as printed
+/// Returns the start message for `baseline`, as printed.
 std::string StartText(BoardFakeScripted& board, const Baseline& baseline) {
   PrintText out;
   SendStartMsg(board, out, MicrosecondsF(10'000.0F), MicrosecondsF(10'000.0F),
@@ -68,7 +68,7 @@ std::string StartText(BoardFakeScripted& board, const Baseline& baseline) {
   return out.Text();
 }
 
-/// The value printed for `key`, to the end of its line, without a comma.
+/// Returns the value printed for `key`, to its line's end, without a comma.
 ///
 /// Empty if `key` isn't printed.
 std::string Field(const std::string& text, const std::string& key) {
@@ -85,8 +85,9 @@ std::string Field(const std::string& text, const std::string& key) {
   return value;
 }
 
-/// The lines of the printed message that aren't the braces or the last
-/// field, so each must end in a comma for the JSON to parse
+/// Returns the printed message's lines other than the braces and last field.
+///
+/// Each must end in a comma for the JSON to parse.
 std::vector<std::string> InnerLines(const std::string& text) {
   std::vector<std::string> lines;
   std::istringstream in(text);
@@ -99,7 +100,7 @@ std::vector<std::string> InnerLines(const std::string& text) {
   return lines;
 }
 
-/// Expect every inner line of the message to end in a comma
+/// Expects every inner line of the message to end in a comma.
 void ExpectCommasBeforeFooter(const std::string& text) {
   for (const auto& line : InnerLines(text)) {
     EXPECT_EQ(line.back(), ',') << "no comma after: " << line;
@@ -124,8 +125,9 @@ TEST(StartMsg, ApartPrintsGoalAndNoReasons) {
   ExpectCommasBeforeFooter(text);
 }
 
-/// Test: Overlapping ranges print a null goal in both units, beside
-/// low separation.
+/// Test: Overlapping ranges print a null goal in both units.
+///
+/// They print low separation beside it.
 TEST(StartMsg, OverlapPrintsNullGoal) {
   BoardFakeScripted board{2};
   const auto baseline = Measure(board, 100, 100);
@@ -140,8 +142,9 @@ TEST(StartMsg, OverlapPrintsNullGoal) {
   ExpectCommasBeforeFooter(text);
 }
 
-/// Test: Ranges apart by less than the run needs keep their goal, beside
-/// low separation.
+/// Test: Ranges apart by less than the run needs keep their goal.
+///
+/// They print low separation beside it.
 TEST(StartMsg, CloseKeepsGoalWithLowSeparation) {
   // A gap of 5 codes pads 25 units into it from B's 1,575
   BoardFakeScripted board{2};
@@ -155,8 +158,9 @@ TEST(StartMsg, CloseKeepsGoalWithLowSeparation) {
   ExpectCommasBeforeFooter(text);
 }
 
-/// Test: A B baseline with no brightness prints its means as [null], its
-/// range and the goal as null, and both reasons.
+/// Test: A B baseline with no brightness prints nulls and both reasons.
+///
+/// Its means print as [null], and its range and the goal as null.
 TEST(StartMsg, EmptyBPrintsNullsAndBothReasons) {
   BoardFakeStalling board{2};
   const auto baseline = Measure(board, 100, 200);

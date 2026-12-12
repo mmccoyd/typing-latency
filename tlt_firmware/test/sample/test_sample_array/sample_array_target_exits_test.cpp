@@ -35,8 +35,7 @@ using typing_latency_tester::impl::Microseconds;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
-/// The reference every array here is timed from: a press stamp well into
-/// the stream
+/// The press stamp, well into the stream, that every array here is timed from.
 constexpr Microseconds kReference{10'000};
 }  // namespace
 
@@ -79,8 +78,9 @@ TEST(BelowTargetForever, HasLastSampleLatency) {
   EXPECT_EQ(text.find("bright_fail_reason"), std::string::npos) << text;
 }
 
-/// Test: First subsample already past target; the hold and tail still run,
-/// but there's no crossing to place and so no latency.
+/// Test: First subsample already past target; the hold and tail still run.
+///
+/// There's no crossing to place and so no latency.
 TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
   // Brightness above target from before the reference — latches at index 0
   BoardFakeScripted board{2};
@@ -106,8 +106,9 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
             0u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
-/// Test: A step in ms 0's first half, before the reference, is no latency
-/// and no crossing to sync to.
+/// Test: A step in ms 0's first half, before the reference, is no latency.
+///
+/// It's no crossing to sync to either.
 TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
   // The rise at 300 µs before the reference is inside ms 0's window, so
   // the run starts at its seventh subsample with a straddling pair, but
@@ -128,9 +129,10 @@ TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
   EXPECT_FALSE(arr.cross_us_.has_value());
 }
 
-/// Test: A ms the stream can't deliver ends the array there; with no
-/// sample taken there's no latency, and the wire says so in place of
-/// stale samples.
+/// Test: A ms the stream can't deliver ends the array there.
+///
+/// With no sample taken there's no latency,
+/// and the wire says so in place of stale samples.
 TEST(StreamError, EndsTheArrayWhereItHappens) {
   // A reference older than the fake ring keeps: ms 0 is lapped before any
   // sample lands

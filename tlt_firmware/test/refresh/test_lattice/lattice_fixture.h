@@ -1,4 +1,4 @@
-// Shared GoogleTest fixtures for RefreshLattice tests
+// Shared GoogleTest fixtures for RefreshLattice tests.
 //
 // Each fixture holds a RefreshLattice at one monitor refresh rate, with its
 // start already set to a known time. No board: the lattice is pure math on

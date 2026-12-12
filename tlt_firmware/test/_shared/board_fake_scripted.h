@@ -1,4 +1,4 @@
-// BoardFake whose sensor stream follows a scripted, time-keyed brightness
+// BoardFake whose sensor stream follows a scripted, time-keyed brightness.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -17,8 +17,10 @@
 
 namespace typing_latency_tester {
 
-/// BoardFake variant whose stream reads follow a piecewise-constant time
-/// line, installed as the stream's `ReadSource`.
+/// `BoardFake` whose stream reads follow a scripted brightness time line.
+///
+/// The time line is piecewise constant,
+/// and is installed as the stream's `ReadSource`.
 ///
 /// Caller supplies a list of (time, brightness) steps sorted ascending by
 /// time. A read at a time is the brightness from the latest step at or
@@ -38,7 +40,7 @@ namespace typing_latency_tester {
 /// ms window at one level, since ms n's window opens half a ms before n.
 class BoardFakeScripted : public BoardFake {
  public:
-  /// One step in the scripted brightness time line
+  /// One step in the scripted brightness time line.
   struct Step {
     impl::Microseconds at;
     RawBright value;
@@ -47,7 +49,9 @@ class BoardFakeScripted : public BoardFake {
   // Inherit BoardFake's (uint32_t) constructor
   using BoardFake::BoardFake;
 
-  /// Replace the brightness time line. Steps must be sorted by `at` ascending.
+  /// Replaces the brightness time line.
+  ///
+  /// Steps must be sorted by `at` ascending.
   void SetBrightnessTimeline(std::vector<Step> timeline) {
     set_read_source([timeline = std::move(timeline)](impl::Microseconds at) {
       return ValueAt(timeline, at);
@@ -55,7 +59,7 @@ class BoardFakeScripted : public BoardFake {
   }
 
  private:
-  /// The brightness from the latest step at or before `at`, as a read
+  /// Returns the brightness from the latest step at or before `at`, as a read.
   static uint16_t ValueAt(const std::vector<Step>& timeline,
                           impl::Microseconds at) {
     // Find first step strictly after `at`; the one before it is the answer

@@ -24,8 +24,9 @@ using typing_latency_tester::impl::Milliseconds;
 using typing_latency_tester::impl::SpanUs;
 
 namespace {
-/// The reference every array here is timed from: a press stamp well into
-/// the stream, as ms 0's window opens half a ms before it
+/// The press stamp, well into the stream, that every array here is timed from.
+///
+/// Ms 0's window opens half a ms before it.
 constexpr Microseconds kReference{10'000};
 }  // namespace
 
@@ -66,8 +67,9 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.samples_[5].median(), RawBright(150));
 }
 
-/// Test: Reference far from the clock's start: sample times are from the
-/// reference, and the step lands the same.
+/// Test: A reference far from the clock's start lands the step the same.
+///
+/// Sample times are from the reference.
 TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   // Board: Timeline anchored at the reference; sample i sees the
   // brightness at board time 15,000 + i ms
@@ -96,8 +98,9 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
 
-/// Test: Sub-ms reference time, with the array started after it: the
-/// windows center on the reference's ms marks, not on the start.
+/// Test: Sub-ms reference time, with the array started after it.
+///
+/// The windows center on the reference's ms marks, not on the start.
 //
 // Reference time will be: 3,200 us.
 // With sub-ms phase 200 us (3'200 = 3 ms + 200 us).

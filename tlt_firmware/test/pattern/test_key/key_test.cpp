@@ -34,7 +34,7 @@ constexpr std::array<uint8_t, 7> kBlockedModifiers = {
     KEYBOARD_MODIFIER_RIGHTSHIFT, KEYBOARD_MODIFIER_RIGHTALT,
     KEYBOARD_MODIFIER_RIGHTGUI};
 
-/// Test: Plain and left-shifted ordinary keys pass the guard
+/// Test: Plain and left-shifted ordinary keys pass the guard.
 TEST(IsBlocked, AllowsBaseAndLeftShift) {
   EXPECT_FALSE(IsBlocked(Base(HID_KEY_A)));
   EXPECT_FALSE(IsBlocked(Shift(HID_KEY_3)));
@@ -42,7 +42,7 @@ TEST(IsBlocked, AllowsBaseAndLeftShift) {
   EXPECT_FALSE(IsBlocked(Base(HID_KEY_SPACE)));
 }
 
-/// Test: Enter in its three forms and tab are blocked, shifted or not
+/// Test: Enter in its three forms and tab are blocked, shifted or not.
 TEST(IsBlocked, BlocksEnterAndTab) {
   for (const uint8_t keycode : kBlockedKeycodes) {
     EXPECT_TRUE(IsBlocked(Base(keycode))) << "keycode " << int{keycode};
@@ -50,7 +50,7 @@ TEST(IsBlocked, BlocksEnterAndTab) {
   }
 }
 
-/// Test: Each modifier other than left shift is blocked on a harmless key
+/// Test: Each modifier other than left shift is blocked on a harmless key.
 TEST(IsBlocked, BlocksEachOtherModifier) {
   for (const uint8_t modifier : kBlockedModifiers) {
     EXPECT_TRUE(IsBlocked(Key{modifier, HID_KEY_A}))
@@ -58,7 +58,7 @@ TEST(IsBlocked, BlocksEachOtherModifier) {
   }
 }
 
-/// Test: Left shift doesn't excuse another modifier pressed with it
+/// Test: Left shift doesn't excuse another modifier pressed with it.
 TEST(IsBlocked, BlocksLeftShiftWithAnotherModifier) {
   for (const uint8_t modifier : kBlockedModifiers) {
     const auto with_shift =
@@ -68,7 +68,7 @@ TEST(IsBlocked, BlocksLeftShiftWithAnotherModifier) {
   }
 }
 
-/// Test: The control forms of enter and tab are blocked
+/// Test: The control forms of enter and tab are blocked.
 TEST(IsBlocked, BlocksControlEquivalentsOfEnterAndTab) {
   EXPECT_TRUE(IsBlocked(Key{KEYBOARD_MODIFIER_LEFTCTRL, HID_KEY_M}));
   EXPECT_TRUE(IsBlocked(Key{KEYBOARD_MODIFIER_LEFTCTRL, HID_KEY_J}));
@@ -76,7 +76,7 @@ TEST(IsBlocked, BlocksControlEquivalentsOfEnterAndTab) {
   EXPECT_TRUE(IsBlocked(Key{KEYBOARD_MODIFIER_RIGHTCTRL, HID_KEY_M}));
 }
 
-/// Test: No key in any shipped pattern is blocked
+/// Test: No key in any shipped pattern is blocked.
 TEST(IsBlocked, AllowsEveryShippedPatternKey) {
   PatternList patterns;
   const std::string first_name = patterns.Current().name;

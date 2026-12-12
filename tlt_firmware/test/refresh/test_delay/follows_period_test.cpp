@@ -12,7 +12,7 @@
 
 namespace typing_latency_tester {
 
-/// Test: a period the lattice adopts mid run moves the targets with it.
+/// Test: A period the lattice adopts mid run moves the targets with it.
 TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u);
 
@@ -23,7 +23,7 @@ TEST_F(Delay100HzFixture, TargetsFollowAnAdoptedPeriod) {
   EXPECT_EQ(delay.OffsetTarget(2, 3).count(), 3'504u);
 }
 
-/// Test: the delay lands on the adopted lattice, from its new start.
+/// Test: The delay lands on the adopted lattice, from its new start.
 TEST_F(Delay100HzFixture, DelayLandsOnTheAdoptedLattice) {
   lattice.Adopt(impl::MicrosecondsF{10'010.0}, board.micros());
 
