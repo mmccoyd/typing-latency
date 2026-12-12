@@ -22,8 +22,9 @@ namespace typing_latency_tester::report {
 /// 40 shows bad latencies, but eats up comment space on right of the line.
 constexpr size_t kHistLen = 30;
 
-/// What both reports say about a run's latencies: the range text, the
-/// histogram's bin counts, and the histogram's characters.
+/// What both reports say about a run's latencies.
+///
+/// The range text, the histogram's bin counts, and the histogram's characters.
 ///
 /// Covers only the transitions that placed a latency.
 /// With none, the range reads `--- --- ---`, every bin is zero,

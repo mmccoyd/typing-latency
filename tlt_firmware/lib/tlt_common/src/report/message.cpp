@@ -17,7 +17,8 @@ namespace {
 // Set in SendHeader(), used in SendFooter().
 int32_t available_for_write_start{0};
 
-/// Send message opening '{' and type field
+/// Sends message opening '{' and type field.
+///
 /// The fake computer relies on this one-field-per-line, type first format.
 void SendHeader(TltPrint& cdc, const char* type) {
   available_for_write_start = cdc.availableForWrite();
@@ -80,9 +81,11 @@ void PrintStringOrNull(TltPrint& cdc, const char* key, const char* text) {
   }
 }
 
-/// The end's `latency_fail_reason`: the reason the transitions with no
-/// latency share, `multiple` when theirs differ, or null when every
-/// transition has a latency
+/// Returns the end's `latency_fail_reason`.
+///
+/// It's the reason the transitions with no latency share,
+/// `multiple` when theirs differ,
+/// or null when every transition has a latency.
 const char* EndLatencyFailName(const Sampler::LatencyFails& fails) {
   std::optional<LatencyFail> shared;
   for (const auto& fail : fails) {

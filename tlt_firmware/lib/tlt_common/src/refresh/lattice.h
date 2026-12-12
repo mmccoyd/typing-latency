@@ -14,8 +14,7 @@
 
 namespace typing_latency_tester {
 
-/// Widest spread of a pass's crossing residuals that still reads as
-/// on-lattice.
+/// Widest spread of a pass's crossing residuals still read as on-lattice.
 ///
 /// Real crossings scatter about 200 µs RMS about the lattice. A wrong Hz
 /// selection spreads them across the whole frame.
@@ -113,8 +112,10 @@ class RefreshLattice {
   /// Adds a `B` goal crossing to the current pass's set.
   void NoteCrossing(impl::Microseconds cross_at);
 
-  /// End the pass: moves the start by the gain times the set's mean
-  /// residual, when the set has at least two crossings and they agree.
+  /// Ends the pass, moving the start when the set's crossings agree.
+  ///
+  /// Moves the start by the gain times the set's mean residual,
+  /// when the set has at least two crossings and they agree.
   ///
   /// Returns the move made, if any. Clears the set either way.
   std::optional<impl::MicrosecondsF> EndPass();
@@ -131,8 +132,9 @@ class RefreshLattice {
   [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(
       impl::Microseconds time) const;
 
-  /// Returns argument's offset within the refresh interval, a span under
-  /// one period.
+  /// Returns argument's offset within the refresh interval.
+  ///
+  /// The offset is a span less than one period.
   [[nodiscard]] impl::SpanUs OffsetOf(impl::Microseconds time) const;
 
   /// Returns argument's signed offset from the nearest refresh start.

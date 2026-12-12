@@ -121,8 +121,9 @@ class RefreshDelay {
 
   /// Board for time and delay.
   Board& board_;
-  /// The refresh interval scheduled onto; its start and period may move under
-  /// us.
+  /// The refresh interval scheduled onto.
+  ///
+  /// Its start and period may move under us.
   const RefreshLattice& lattice_;
 
   /// Passes dividing a subinterval.

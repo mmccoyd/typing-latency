@@ -77,8 +77,10 @@ double MedianOfScratch(size_t count) {
   return *middle;
 }
 
-/// The line of median slope and median intercept, which a minority of bad
-/// crossings can't pull. Empty when every point is on one frame.
+/// Returns the line of median slope and median intercept.
+///
+/// A minority of bad crossings can't pull it.
+/// Empty when every point is on one frame.
 std::optional<FitLine> MedianLine(
     const std::array<FitPoint, kMaxFitCrossings>& points, size_t count) {
   // The slope between each pair of points on different frames

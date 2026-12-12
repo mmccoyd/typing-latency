@@ -18,17 +18,18 @@
 
 namespace typing_latency_tester {
 
-/// Time between the sensor stream's reads: one ADC conversion at the full
-/// rate. The stream runs from boot, so any time since names a read.
+/// Time between the sensor stream's reads: one ADC conversion at the full rate.
+///
+/// The stream runs from boot, so any time since names a read.
 constexpr impl::SpanUs kReadPeriod{2};
 
 /// Why `Board::CopyReads` couldn't deliver a span.
 enum class ReadsError : uint8_t {
-  /// The span's first read was older than the stream keeps by the time
-  /// of the copy.
+  /// By the copy, the span's first read was older than the stream keeps.
   kLapped,
-  /// The stream lost reads, so nothing before now can be timed; the board
-  /// has re-based, and spans from now on can.
+  /// The stream lost reads, so nothing before now can be timed.
+  ///
+  /// The board has re-based, and spans from now on can.
   kOverflowed,
   /// The stream isn't delivering: not started, or stalled.
   kStalled,
@@ -56,8 +57,9 @@ class Board {
   /// Types Keys, waiting for final release ack.
   virtual size_t Type(const KeySeq& keys) = 0;
 
-  /// Copy `count` reads of the sensor stream, from the one nearest `at`,
-  /// into `out`, blocking until the last has landed.
+  /// Copies `count` reads of the sensor stream into `out`.
+  ///
+  /// Starts from the read nearest `at`, and blocks until the last has landed.
   ///
   /// Each read is 12 bits, bit 15 set where the ADC flagged it.
   /// The first is at the time returned, within a µs of `at`, and the rest

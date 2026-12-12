@@ -105,8 +105,9 @@ class RefreshModel {
     return start_period_;
   }
 
-  /// The period fitted by the latest pass end, if good enough to start a
-  /// later run from.
+  /// The period fitted by the latest pass end.
+  ///
+  /// Empty unless it's good enough to start a later run from.
   [[nodiscard]] std::optional<impl::MicrosecondsF> fitted_period() const {
     return fitted_period_;
   }

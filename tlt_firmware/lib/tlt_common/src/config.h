@@ -36,6 +36,7 @@ namespace typing_latency_tester {
 /// Using at least three makes the progression of the start times clearer.
 constexpr size_t kSubIntervals = 3;  // >= 1
 /// Passes to use in latency timing.
+///
 /// 30 total transitions is a good quick test.
 /// 120 total transitions is enough for a smooth frequency distribution
 /// over the refresh interval, such that any outliers stand out more
@@ -43,8 +44,8 @@ constexpr size_t kSubIntervals = 3;  // >= 1
 constexpr size_t kPasses = 10;  // >= 1
 /// Number of AB transitions, resulting from subintervals and passes.
 constexpr size_t kABTransitionsToTime = kSubIntervals * kPasses;
-/// 2000 transitions is fine for the graph utility.
-/// 3000 transitions makes the graph utility run out of JavaScript memory.
+// 2000 transitions is fine for the graph utility.
+// 3000 transitions makes the graph utility run out of JavaScript memory.
 // Verify the above.
 static_assert(kSubIntervals > 0,
               "Must use at least one subinterval to measure latency.");
@@ -54,13 +55,13 @@ static_assert(
     "kABTransitionsToTime must be the product of kSubIntervals and kPasses.");
 
 /// Monitor refresh Hz options, selectable by the user with the tester.
-//
-// The first item is the initial selection when the tester is plugged in.
-// Options can be added or removed in the source as desired.
-// But they must all be the same type (int or float),
-// and there must be at least one.
-// Float allows an exact rate for a specific monitor,
-// for use when the adaptive fit is turned off.
+///
+/// The first item is the initial selection when the tester is plugged in.
+/// Options can be added or removed in the source as desired.
+/// But they must all be the same type (int or float),
+/// and there must be at least one.
+/// Float allows an exact rate for a specific monitor,
+/// for use when the adaptive fit is turned off.
 constexpr std::array kMonitorHzOptions{
     // xx.x,   // your monitor's Hz, replacing the whole list if desired
 
@@ -94,10 +95,10 @@ constexpr bool kAllElementsOneOrGreater = []() {
 static_assert(kAllElementsOneOrGreater,
               "All kMonitorHzOptions must be >= one.");
 
-/// Adapt to the monitor refresh:
-/// Whether a test's timed passes adjust the tester's view of the monitor
-/// refresh interval.
-/// On, the refresh start is resynced after each pass of `AB` transitions,
+/// Whether a test's timed passes adapt to the monitor refresh.
+///
+/// On, the tester's view of the monitor refresh interval adjusts:
+/// the refresh start is resynced after each pass of `AB` transitions,
 /// the refresh period is fitted and used once the fit is good enough,
 /// and later tests start with a good fit.
 /// Off, the selected Hz and the sync before the first pass
@@ -108,9 +109,10 @@ constexpr bool kAdaptToMonitorRefresh = true;
 // === Development tools    ===
 // ============================
 
-/// ADC raw capture, a development tool:
-/// Whether to build the capture of raw DMA-fed ADC reads to the CDC
-/// port, run by the dev button, `kButtonDevPin` in `tlt_device`'s
+/// Whether to build the ADC raw capture, a development tool.
+///
+/// The capture sends raw DMA-fed ADC reads to the CDC port,
+/// run by the dev button, `kButtonDevPin` in `tlt_device`'s
 /// `board/pins.h`.
 /// The main button still runs a latency test, so one build does both.
 /// Off for releases; the bursts don't fit the host utility's protocol.
@@ -123,9 +125,10 @@ constexpr bool kAdcRawCapture = false;
 // Usually below here don't need to be changed to adapt to a new board,
 // or use.
 
-/// The time span over which the B goal must hold,
-/// measured on the subsample means,
-/// to consider that the AB transition completed
+/// The time span over which the B goal must hold to complete a transition.
+///
+/// The hold is measured on the subsample means,
+/// and the AB transition is considered completed
 /// at the first subsample of that run.
 /// The tracker counts it in subsamples, `kBGoalHoldSubSamples`.
 ///
@@ -140,13 +143,15 @@ constexpr auto kBGoalHold = impl::SpanMs{10};
 static_assert(kBGoalHold >= impl::SpanMs{1});
 
 /// Extra time span to sample past that needed to satisfy the final brightness.
+///
 /// This gives a bit longer view of whether the brightness has settled.
 /// For example, if kBGoalHold is 3 ms, and kSamplingTailAfterHold
 /// is 5 ms, the extra X samples to take would be `AAAAA..BB..BBBXXXXX`.
 constexpr auto kSamplingTailAfterHold = impl::SpanMs{20};
 
-/// Each timed transition keeps every subsample,
-/// so the host can see what the goal crossing and hold were judged on.
+/// Whether each timed transition keeps every subsample.
+///
+/// With them the host can see what the goal crossing and hold were judged on.
 /// For debugging or an exact measure.
 /// Costs 2 bytes per subsample of static RAM, 24 KB at 600 ms, when on.
 constexpr bool kRecordSubSamples = false;
@@ -155,6 +160,7 @@ constexpr bool kRecordSubSamples = false;
 constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 
 /// Firmware version, this artifact's own version, not the release tag.
+///
 /// Bumped when the firmware changes, independently of the host utility
 /// and the protocol, so a capture records which build produced it.
 /// Also names the `.uf2` release assets, so the two can't disagree.
@@ -164,19 +170,24 @@ constexpr auto kFirmwareVersion = "0.1.0-alpha.10";
 // Here so they can be turned off or dimmed further if desired.
 
 /// Status color set briefly at firmware boot.
+///
 /// Default off.
 constexpr uint32_t kStatusColorBoot = 0x00'00'00'00u;
 /// Status color set once UART is up and while setup is still running.
+///
 /// Default yellow (red+green), for nothing definitive yet.
 // Different from the Tiny's hardware power-on weak red+green+blue
 constexpr uint32_t kStatusColorSetupRunning = 0x00'10'04'00u;
 /// Status color set once USB CDC is up.
+///
 /// Default green, for all good with logging up.
 constexpr uint32_t kStatusColorUsbCdcUp = 0x00'00'10'00u;
 /// Status color set once USB CDC startup timed out.
+///
 /// Default blue, for tester up, but logging might not be.
 constexpr uint32_t kStatusColorUsbCdcStartTimeout = 0x00'00'00'10u;
 /// Status color for fatal error.
+///
 /// Default red.
 constexpr uint32_t kStatusColorFatalError = 0x00'50'00'00u;
 

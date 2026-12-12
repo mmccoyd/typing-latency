@@ -76,8 +76,9 @@ inline RawBright abs(const RawBright& brightness) {
   return RawBright(std::abs(brightness.value()));
 }
 
-/// Brightness averaged from reads, in units of a fixed fraction of a code,
-/// so the average keeps its sub-code bits.
+/// Brightness averaged from reads, in units of a fixed fraction of a code.
+///
+/// In that unit the average keeps its sub-code bits.
 ///
 /// The steps are units, not precision. Averaging brings the ADC's noise
 /// down to about 11 effective bits, short of the 12 stored, but rounding
@@ -160,8 +161,10 @@ using SpanUs = std::chrono::duration<uint32_t, std::micro>;
 /// Never a clock reading. See `SpanUs`.
 using SpanMs = std::chrono::duration<uint32_t, std::milli>;
 
-/// Offset in microseconds as int32: a time from a nearby reference that
-/// can precede it, such as a subsample center from its key press.
+/// Offset in microseconds as int32: a time from a nearby reference.
+///
+/// The time can precede the reference,
+/// such as a subsample center from its key press.
 ///
 /// Never a clock reading.
 ///
@@ -191,8 +194,10 @@ struct NegativeOffset {};
   return SpanUs{static_cast<uint32_t>(offset.count())};
 }
 
-/// Fractional microseconds, as a double count, for spans that aren't a
-/// whole number of microseconds, such as the 16,666.67 µs of 60 Hz.
+/// Fractional microseconds, as a double count.
+///
+/// For spans that aren't a whole number of microseconds,
+/// such as the 16,666.67 µs of 60 Hz.
 ///
 /// Signed, so it also carries residuals and phase moves. A `Microseconds`
 /// converts in implicitly, as that loses nothing; going back takes an
