@@ -13,6 +13,7 @@
 #include "_shared/board_fake_scripted.h"
 #include "_shared/print_text.h"
 #include "data_types.h"
+#include "report/sample_print.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -130,7 +131,7 @@ TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
 TEST(SubSamples, PrintSendsThemFlat) {
   const auto arr = FilledThroughStep<true>();
   PrintText out;
-  arr.Print(out);
+  PrintSamples(out, arr);
   const auto text = out.Text();
 
   // A whole set per ms, in the subsample unit
@@ -153,6 +154,6 @@ TEST(SubSamples, PrintSendsThemFlat) {
 TEST(SubSamples, PrintWithoutThemLeavesTheFieldOut) {
   const auto arr = FilledThroughStep<false>();
   PrintText out;
-  arr.Print(out);
+  PrintSamples(out, arr);
   EXPECT_EQ(out.Text().find("bright_subsample_mean"), std::string::npos);
 }

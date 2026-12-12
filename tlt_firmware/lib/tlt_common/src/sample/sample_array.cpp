@@ -6,7 +6,6 @@
 #include <ArduinoLog.h>
 
 #include <algorithm>
-#include <cstdio>
 
 #include "config.h"
 #include "sample/crossing.h"
@@ -15,9 +14,6 @@
 namespace typing_latency_tester {
 
 namespace {
-/// Print width of data used within each column, printing out SampleArray
-const auto kPrintDataWidth = 4;
-
 /// Reduce ms `n` of the reference, or log why the stream couldn't deliver
 /// it. The array ends on the first ms it can't have: the reads from a
 /// lapped or overflowed stream aren't times anything can trust.
@@ -224,182 +220,6 @@ void SampleArray<N, kSubs>::Reset() {
   latency_.reset();
   latency_fail_.reset();
   cross_us_.reset();
-}
-
-namespace {
-/// Print array as column aligned, or `empty` when there's no sample to
-/// print: the wire's arrays always have an entry.
-template <typename T, std::size_t N>
-void PrintArray(TltPrint& out,                         //
-                const std::array<Sample, N>& samples,  //
-                const char* format,  /// format string, matched to T
-                const std::function<T(const Sample& sample)>& val_fn,  ///
-                uint count,        /// max to print
-                const char* empty  /// the whole array, for a count of 0
-) {
-  // Nothing sampled: the stand-in, not the storage's leftovers
-  if (count == 0) {
-    out.print(empty);
-    return;
-  }
-  // Print all values
-  auto cnt_printed = 0u;
-  std::array<char, kPrintDataWidth + 1> buff;
-  // Opening [
-  out.print("[");
-  // For each value
-  auto index = 0u;
-  for (const auto& v : samples) {
-    // Format for width and leading spaces -> "  3" or "122"
-    const auto val = val_fn(v);
-    std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
-    out.print(buff.data());
-    // Break out if printed all we should
-    ++cnt_printed;
-    if (cnt_printed == count) {
-      break;
-    }
-    // Comma separate
-    if (index < N - 1) {
-      out.print(",");
-    }
-    ++index;
-  }
-  // Ending ]
-  out.print("]");
-}
-}  // namespace
-
-template <std::size_t N, bool kSubs>
-void SampleArray<N, kSubs>::Print(TltPrint& out, bool trailing_comma) const {
-  // Mean first, as the main per-sample reading
-  out.print(R"(    "bright_mean"  : )");
-  PrintArray<int>(
-      out, samples_, "%*d",
-      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
-      samples_cnt_, "[null]");
-  out.println(",");
-
-  out.print(R"(    "bright_median": )");
-  PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Median().value(); },
-      samples_cnt_, "[null]");
-  out.println(",");
-
-  out.print(R"(    "bright_mad"   : )");
-  PrintArray<int>(
-      out, samples_, "%*d", [](const Sample& b) { return b.Mad().value(); },
-      samples_cnt_, "[null]");
-  out.println(",");
-
-  out.print(R"(    "bright_ms"    : )");
-  PrintArray<uint>(
-      out, samples_, "%*u",
-      [](const Sample& b) {
-        return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
-      },
-      samples_cnt_, "[0]");
-
-  // Every subsample, if they were kept
-  if constexpr (kSubs) {
-    if (samples_cnt_ > 0) {
-      out.println(",");
-      out.print(R"(    "bright_subsample_mean": [)");
-      for (uint32_t n = 0; n < samples_cnt_; ++n) {
-        for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
-          if (n > 0 || k > 0) {
-            out.print(",");
-          }
-          out.print(static_cast<uint32_t>(subsamples_[n][k]));
-        }
-      }
-      out.print("]");
-    }
-  }
-
-  out.println(",");
-
-  // The latency, or null beside the reason there's none
-  out.print(R"(    "latency_ms": )");
-  if (latency_) {
-    out.print(latency_->count());
-  } else {
-    out.print("null");
-  }
-
-  // The reasons, only on a failure
-  if (bright_fail_) {
-    out.println(",");
-    out.print(R"(    "bright_fail_reason": ")");
-    out.print(WireName(*bright_fail_));
-    out.print("\"");
-  }
-  if (latency_fail_) {
-    out.println(",");
-    out.print(R"(    "latency_fail_reason": ")");
-    out.print(WireName(*latency_fail_));
-    out.print("\"");
-  }
-
-  if (trailing_comma) {
-    out.println(",");
-  } else {
-    out.println();
-  }
-}
-
-template <std::size_t N, bool kSubs>
-void SampleArray<N, kSubs>::PrintBright(TltPrint& out, const char* key) const {
-  out.print("    \"");
-  out.print(key);
-  out.print("\": ");
-  // The means, the one statistic the graph plots, in the wire's whole codes
-  PrintArray<int>(
-      out, samples_, "%*d",
-      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
-      samples_cnt_, "[null]");
-}
-
-template <std::size_t N, bool kSubs>
-void SampleArray<N, kSubs>::PrintDebug(TltPrint& out) const {
-  // Print: Count; first, latency, and last times and brights; cross
-  out.print("Sample array: ");
-  // Samples cnt
-  out.print("cnt: ");
-  out.print(samples_cnt_);
-  out.print(", ");
-  // samp 0
-  out.print("samps: {");
-  out.print(" [0]: us ");
-  out.print(samples_[0].Time().count());
-  out.print(" med ");
-  out.print(samples_[0].Median().value());
-  out.print(", ");
-  // samp lat
-  if (latency_idx_) {
-    out.print("[lat]: us ");
-    out.print(samples_[*latency_idx_].Time().count());
-    out.print(" med ");
-    out.print(samples_[*latency_idx_].Median().value());
-    out.print(" ms ");
-    out.print(latency_.value_or(impl::SpanMs{0}).count());
-    out.print(", ");
-  }
-  // samp cnt - 1, when there is one
-  if (samples_cnt_ > 0) {
-    out.print("[cnt-1]: us ");
-    out.print(samples_[samples_cnt_ - 1].Time().count());
-    out.print(" med ");
-    out.print(samples_[samples_cnt_ - 1].Median().value());
-  }
-  out.print("}, ");
-  // Cross
-  if (cross_us_) {
-    out.print("cross: us ");
-    out.print(cross_us_->count());
-    out.print(", ");
-  }
-  out.println();
 }
 
 template <std::size_t N, bool kSubs>

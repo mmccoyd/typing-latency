@@ -1,0 +1,223 @@
+// SPDX-FileCopyrightText: 2026 Michael McCoyd
+// SPDX-License-Identifier: MIT
+
+#include "report/sample_print.h"
+
+#include <array>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <functional>
+
+#include "config.h"
+#include "data_types.h"
+#include "sample/sample.h"
+
+namespace typing_latency_tester {
+
+namespace {
+/// Print width of data used within each column, printing out SampleArray
+const auto kPrintDataWidth = 4;
+
+/// Print array as column aligned, or `empty` with no sample to print.
+///
+/// The wire's arrays always have an entry, hence the `empty` stand-in.
+template <typename T, std::size_t N>
+void PrintArray(TltPrint& out,                         //
+                const std::array<Sample, N>& samples,  //
+                const char* format,  /// format string, matched to T
+                const std::function<T(const Sample& sample)>& val_fn,  ///
+                uint count,        /// max to print
+                const char* empty  /// the whole array, for a count of 0
+) {
+  // Nothing sampled: the stand-in, not the storage's leftovers
+  if (count == 0) {
+    out.print(empty);
+    return;
+  }
+  // Print all values
+  auto cnt_printed = 0u;
+  std::array<char, kPrintDataWidth + 1> buff;
+  // Opening [
+  out.print("[");
+  // For each value
+  auto index = 0u;
+  for (const auto& v : samples) {
+    // Format for width and leading spaces -> "  3" or "122"
+    const auto val = val_fn(v);
+    std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
+    out.print(buff.data());
+    // Break out if printed all we should
+    ++cnt_printed;
+    if (cnt_printed == count) {
+      break;
+    }
+    // Comma separate
+    if (index < N - 1) {
+      out.print(",");
+    }
+    ++index;
+  }
+  // Ending ]
+  out.print("]");
+}
+}  // namespace
+
+template <std::size_t N, bool kSubs>
+void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
+                  bool trailing_comma) {
+  // Mean first, as the main per-sample reading
+  out.print(R"(    "bright_mean"  : )");
+  PrintArray<int>(
+      out, samples.samples_, "%*d",
+      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
+      samples.samples_cnt_, "[null]");
+  out.println(",");
+
+  out.print(R"(    "bright_median": )");
+  PrintArray<int>(
+      out, samples.samples_, "%*d",
+      [](const Sample& b) { return b.Median().value(); }, samples.samples_cnt_,
+      "[null]");
+  out.println(",");
+
+  out.print(R"(    "bright_mad"   : )");
+  PrintArray<int>(
+      out, samples.samples_, "%*d",
+      [](const Sample& b) { return b.Mad().value(); }, samples.samples_cnt_,
+      "[null]");
+  out.println(",");
+
+  out.print(R"(    "bright_ms"    : )");
+  PrintArray<uint>(
+      out, samples.samples_, "%*u",
+      [](const Sample& b) {
+        return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
+      },
+      samples.samples_cnt_, "[0]");
+
+  // Every subsample, if they were kept
+  if constexpr (kSubs) {
+    if (samples.samples_cnt_ > 0) {
+      out.println(",");
+      out.print(R"(    "bright_subsample_mean": [)");
+      for (uint32_t n = 0; n < samples.samples_cnt_; ++n) {
+        for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
+          if (n > 0 || k > 0) {
+            out.print(",");
+          }
+          out.print(static_cast<uint32_t>(samples.SubSample(n, k).value()));
+        }
+      }
+      out.print("]");
+    }
+  }
+
+  out.println(",");
+
+  // The latency, or null beside the reason there's none
+  out.print(R"(    "latency_ms": )");
+  if (samples.latency_) {
+    out.print(samples.latency_->count());
+  } else {
+    out.print("null");
+  }
+
+  // The reasons, only on a failure
+  if (samples.bright_fail_) {
+    out.println(",");
+    out.print(R"(    "bright_fail_reason": ")");
+    out.print(WireName(*samples.bright_fail_));
+    out.print("\"");
+  }
+  if (samples.latency_fail_) {
+    out.println(",");
+    out.print(R"(    "latency_fail_reason": ")");
+    out.print(WireName(*samples.latency_fail_));
+    out.print("\"");
+  }
+
+  if (trailing_comma) {
+    out.println(",");
+  } else {
+    out.println();
+  }
+}
+
+template <std::size_t N, bool kSubs>
+void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
+                 const char* key) {
+  out.print("    \"");
+  out.print(key);
+  out.print("\": ");
+  // The means, the one statistic the graph plots, in the wire's whole codes
+  PrintArray<int>(
+      out, samples.samples_, "%*d",
+      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
+      samples.samples_cnt_, "[null]");
+}
+
+template <std::size_t N, bool kSubs>
+void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
+  // Print: Count; first, latency, and last times and brights; cross
+  out.print("Sample array: ");
+  // Samples cnt
+  out.print("cnt: ");
+  out.print(samples.samples_cnt_);
+  out.print(", ");
+  // samp 0
+  out.print("samps: {");
+  out.print(" [0]: us ");
+  out.print(samples.samples_[0].Time().count());
+  out.print(" med ");
+  out.print(samples.samples_[0].Median().value());
+  out.print(", ");
+  // samp lat
+  if (samples.latency_idx_) {
+    out.print("[lat]: us ");
+    out.print(samples.samples_[*samples.latency_idx_].Time().count());
+    out.print(" med ");
+    out.print(samples.samples_[*samples.latency_idx_].Median().value());
+    out.print(" ms ");
+    out.print(samples.latency_.value_or(impl::SpanMs{0}).count());
+    out.print(", ");
+  }
+  // samp cnt - 1, when there is one
+  if (samples.samples_cnt_ > 0) {
+    out.print("[cnt-1]: us ");
+    out.print(samples.samples_[samples.samples_cnt_ - 1].Time().count());
+    out.print(" med ");
+    out.print(samples.samples_[samples.samples_cnt_ - 1].Median().value());
+  }
+  out.print("}, ");
+  // Cross
+  if (samples.cross_us_) {
+    out.print("cross: us ");
+    out.print(samples.cross_us_->count());
+    out.print(", ");
+  }
+  out.println();
+}
+
+// Instantiate for the array sizes SampleArray instantiates
+
+template void PrintSamples(TltPrint&, const SampleArray<kSamplesSmall>&, bool);
+template void PrintSamples(TltPrint&, const SampleArray<kSamplesLarge, false>&,
+                           bool);
+template void PrintSamples(TltPrint&, const SampleArray<kSamplesLarge, true>&,
+                           bool);
+
+template void PrintBright(TltPrint&, const SampleArray<kSamplesSmall>&,
+                          const char*);
+template void PrintBright(TltPrint&, const SampleArray<kSamplesLarge, false>&,
+                          const char*);
+template void PrintBright(TltPrint&, const SampleArray<kSamplesLarge, true>&,
+                          const char*);
+
+template void PrintSamplesDebug(TltPrint&, const SampleArray<kSamplesSmall>&);
+template void PrintSamplesDebug(TltPrint&,
+                                const SampleArray<kSamplesLarge, false>&);
+template void PrintSamplesDebug(TltPrint&,
+                                const SampleArray<kSamplesLarge, true>&);
+
+}  // namespace typing_latency_tester

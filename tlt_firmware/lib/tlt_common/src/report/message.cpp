@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "config.h"
+#include "report/sample_print.h"
 #include "sample/ms_window.h"
 
 namespace typing_latency_tester {
@@ -118,12 +119,12 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(pattern.name);
   cdc.println(R"(",)");
 
-  baseline.base_a_.PrintBright(cdc, "bright_a_base_mean");
+  PrintBright(cdc, baseline.base_a_, "bright_a_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintA(cdc);
 
-  baseline.base_b_.PrintBright(cdc, "bright_b_base_mean");
+  PrintBright(cdc, baseline.base_b_, "bright_b_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintB(cdc);
@@ -216,7 +217,7 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
 
   hid_times.PrintJson(cdc, true);
 
-  samp.Print(cdc);
+  PrintSamples(cdc, samp);
 
   // The crossing, when one was placed, the finer latency beside the ms.
   // The samples are timed from the press queue, so it's already from the

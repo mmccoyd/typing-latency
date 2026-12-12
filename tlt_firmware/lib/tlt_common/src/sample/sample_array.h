@@ -16,7 +16,6 @@
 #include "config.h"
 #include "data_types.h"
 #include "pal/board.h"
-#include "pal/print.h"
 #include "sample/ms_window.h"
 #include "sample/sample.h"
 #include "sample/util.h"
@@ -136,26 +135,6 @@ class SampleArray {
   void Fill(Board& board,
             impl::Microseconds reference,  /// reference start microseconds
             CleanedBright brightness_tgt, Direction direction);
-
-  // Prints
-
-  /// Print a fill, readable within JSON: mean, median, and MAD in whole
-  /// codes; ms; the latency; and any fail reasons.
-  ///
-  /// With no sample taken, the three statistics print as `[null]` and the
-  /// ms as `[0]`. With no latency, it prints as `null` beside its reason.
-  /// Only for an array `Fill` made, as only a fill sets that reason.
-  ///
-  /// As indented lines, with newline and default trailing comma, but no braces
-  void Print(TltPrint& out, bool trailing_comma = true) const;
-  /// Print the ms means only, in whole codes, readable within JSON,
-  /// prefixed by "    <key>: "; printed as `[null]` if no sample was taken
-  ///
-  /// As indented line, but no enclosing braces nor comma newline
-  void PrintBright(TltPrint& out, const char* key) const;
-
-  /// Debug line of contents: count; times and brights of 0, lat, last; cross
-  void PrintDebug(TltPrint& out) const;
 
   // Convert
 

@@ -7,6 +7,7 @@
 #include <cstdint>
 
 #include "data_types.h"
+#include "report/sample_print.h"
 #include "sample/sample_array.h"
 
 namespace typing_latency_tester::impl {
@@ -76,7 +77,7 @@ void PrintSensorStream(Board& board, TltPrint& out) {
         --samples_to_take;
         return samples_to_take == 0;
       });
-  samples.Print(out);
+  PrintSamples(out, samples);
 }
 
 }  // namespace typing_latency_tester::impl

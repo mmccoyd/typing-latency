@@ -13,6 +13,7 @@
 #include "config.h"
 #include "data_types.h"
 #include "pal/board.h"
+#include "report/sample_print.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -67,7 +68,7 @@ TEST(BelowTargetForever, HasLastSampleLatency) {
 
   // On the wire: the last ms beside its reason, and no brightness reason
   PrintText out;
-  arr.Print(out);
+  PrintSamples(out, arr);
   const std::string text = out.Text();
   const std::string latency =
       R"("latency_ms": )" + std::to_string(kSamplesSmall - 1) + ",";
@@ -150,7 +151,7 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
 
   // On the wire: one null entry per statistic, ms 0, and both reasons
   PrintText out;
-  arr.Print(out, false);
+  PrintSamples(out, arr, false);
   EXPECT_EQ(out.Text(),
             "    \"bright_mean\"  : [null],\n"
             "    \"bright_median\": [null],\n"
