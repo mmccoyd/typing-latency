@@ -10,7 +10,11 @@ Status: in progress, and some rules are ahead of the code.
 
 The floor:
 
--   C++17, matching what `pico-core` builds with.
+-   C++23, matching what `pico-core` builds with.
+    A feature newer than C++17 comes in deliberately, one at a time,
+    and is listed here when adopted: none yet.
+    Kept out for code size or weight: `std::format` and `std::print`,
+    ranges and views, coroutines, and modules.
 -   `clang-format` with `BasedOnStyle: Google`, 80 columns.
     It's the authority on layout, so don't hand-format against it.
 -   `cpplint` with the filters in `CPPLINT.cfg`.

@@ -19,7 +19,7 @@ CompileFlags:
     # - "-DARDUINO_PIMORONI_TINY2040"
     # - "-D__arm__"
     #
-    - "-std=c++17"
+    - "-std=gnu++23"
     # Warnings
     - "-Wall"
     - "-Wextra"

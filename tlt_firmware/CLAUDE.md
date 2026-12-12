@@ -1,6 +1,6 @@
 # Firmware
 
-Embedded C++17 for RP2040/RP2350 boards. PlatformIO project.
+Embedded C++23 for RP2040/RP2350 boards. PlatformIO project.
 Streams concatenated JSON test results over USB CDC serial.
 
 ## Library layout
@@ -34,7 +34,7 @@ lib/
 
 ## Tech stack
 
-- **Language**: C++17
+- **Language**: C++23
 - **Framework**: Arduino via earlephilhower `pico-core`
   (platform: `maxgerhardt/platform-raspberrypi`, core: `earlephilhower`)
 - **Build system**: PlatformIO

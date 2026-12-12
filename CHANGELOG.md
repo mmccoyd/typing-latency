@@ -210,6 +210,9 @@ Change
     takes, and log it to UART.
 -   A fourth `Dev` button was added. It does nothing by default,
     but can be set to do a raw ADC capture and log.
+-   The firmware builds as C++23, as `gnu++23`, up from C++17.
+    The earlephilhower pico-core moved its PlatformIO builds to `gnu++23`,
+    and the native test build now matches it.
 
 #### Graph
 

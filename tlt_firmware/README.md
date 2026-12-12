@@ -1,6 +1,6 @@
 # Firmware for the tester microcontroller
 
-Embedded C++17 for RP2040 and RP2350 boards, built with PlatformIO.
+Embedded C++23 for RP2040 and RP2350 boards, built with PlatformIO.
 The firmware enumerates as a USB HID keyboard,
 types and deletes test characters in the user's editor or text field,
 samples brightness with a light sensor,
@@ -41,5 +41,5 @@ local toolchain.
 -   [GoogleTest](https://github.com/google/googletest) — native
     unit tests in `test/`, run via `pio test -e native_test`.
 
-C++17 throughout, as the earlephilhower arduino-pico core defaults
+C++23 throughout, as the earlephilhower arduino-pico core defaults
 to it.

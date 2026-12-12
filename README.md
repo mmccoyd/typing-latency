@@ -32,7 +32,7 @@ as variation can be more disruptive than general slowness.
     and then types a short summary report line.
     Prebuilt firmware for a few boards is provided with the release
     or can be built for many RP2040/RP2350 boards from the
-    C++17 source in `tlt_firmware/`.
+    C++23 source in `tlt_firmware/`.
 -   A graphical report can be created with the optional utility
     that listens to data from the microcontroller over a
     USB serial port.
