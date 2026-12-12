@@ -121,7 +121,7 @@ TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
     for (size_t k = 0; k < kSubSamplesPerMs; ++k) {
       sum += arr.SubSample(n, k).value();
     }
-    EXPECT_EQ(arr.samples_[n].Mean(), CleanedBright((sum + kSubs / 2) / kSubs))
+    EXPECT_EQ(arr.samples_[n].mean(), CleanedBright((sum + kSubs / 2) / kSubs))
         << "ms " << n;
   }
 }

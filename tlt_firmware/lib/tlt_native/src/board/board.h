@@ -31,7 +31,7 @@ class BoardFake : public Board {
   explicit BoardFake(uint32_t) {}
 
   /// Replace the stream's source; the default is flat at 40
-  void SetReadSource(ReadSource source) { source_ = std::move(source); }
+  void set_read_source(ReadSource source) { source_ = std::move(source); }
 
   /// Do nothing and return true.
   bool Setup() { return true; }

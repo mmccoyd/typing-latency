@@ -59,7 +59,7 @@ TEST(RiseDipRise, IncreaseResetsInTargetCounterOnExcursion) {
             7u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // Sanity-check the dip and the ramps on either side
-  EXPECT_EQ(arr.samples_[5].Median(), RawBright(450));
-  EXPECT_EQ(arr.samples_[6].Median(), RawBright(100));
-  EXPECT_EQ(arr.samples_[7].Median(), RawBright(450));
+  EXPECT_EQ(arr.samples_[5].median(), RawBright(450));
+  EXPECT_EQ(arr.samples_[6].median(), RawBright(100));
+  EXPECT_EQ(arr.samples_[7].median(), RawBright(450));
 }

@@ -14,7 +14,7 @@ using typing_latency_tester::impl::MicrosecondsF;
 TEST_F(Delay100HzFixture, SimpleFirst) {
   // Set start 3,000
   board.delayMicroseconds(SpanUs{3'000});
-  lattice.SetStart(board.micros());
+  lattice.set_start(board.micros());
 
   // Test delay(0, 0) target is 0, final is 3,000
   auto target = delay.DelayUntil(0, 0);
@@ -31,7 +31,7 @@ TEST_F(Delay100HzFixture, SimpleFirst) {
 TEST_F(Delay100HzFixture, SimpleSecond) {
   // Start at 3,000
   board.delayMicroseconds(SpanUs{3'000});
-  lattice.SetStart(board.micros());
+  lattice.set_start(board.micros());
 
   // Move to 3,400, within first subinterval
   board.delayMicroseconds(SpanUs{400});
@@ -48,7 +48,7 @@ TEST_F(Delay100HzFixture, SimpleSecond) {
 TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
   // Start at 3,000, then learn the lattice sits 400 us later
   board.delayMicroseconds(SpanUs{3'000});
-  lattice.SetStart(board.micros());
+  lattice.set_start(board.micros());
   lattice.AdjustStart(MicrosecondsF{400.0});
 
   // Subinterval 1 is now 1,000 us past the moved start, at 4,400

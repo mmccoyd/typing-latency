@@ -60,7 +60,7 @@ TEST(CopyReads, PastSpanLeavesTheClock) {
 /// Test: Each read is the source at its own time, a period apart
 TEST(CopyReads, ReadsAreTheSourceAtEachReadsTime) {
   BoardFake board{2};
-  board.SetReadSource(TimeAsRead);
+  board.set_read_source(TimeAsRead);
   std::array<uint16_t, kWindow> reads{};
 
   ASSERT_TRUE(board.CopyReads(Microseconds(1'000), kWindow, reads.data()));
@@ -74,7 +74,7 @@ TEST(CopyReads, ReadsAreTheSourceAtEachReadsTime) {
 /// Test: Spans asked for 1 ms apart tile with no read shared or skipped
 TEST(CopyReads, MsSpansTile) {
   BoardFake board{2};
-  board.SetReadSource(TimeAsRead);
+  board.set_read_source(TimeAsRead);
   std::array<uint16_t, kWindow> ms0{};
   std::array<uint16_t, kWindow> ms1{};
 
@@ -87,7 +87,7 @@ TEST(CopyReads, MsSpansTile) {
 /// Test: The flag bit passes through from the source
 TEST(CopyReads, FlaggedReadKeepsItsBit) {
   BoardFake board{2};
-  board.SetReadSource([](Microseconds) { return uint16_t{0x8000 | 40}; });
+  board.set_read_source([](Microseconds) { return uint16_t{0x8000 | 40}; });
   std::array<uint16_t, 1> reads{};
 
   ASSERT_TRUE(board.CopyReads(Microseconds(0), 1, reads.data()));

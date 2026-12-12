@@ -86,7 +86,7 @@ class CrossingWindow {
   void Note(impl::Microseconds cross_at);
 
   /// Crossings held.
-  [[nodiscard]] size_t Count() const { return count_; }
+  [[nodiscard]] size_t count() const { return count_; }
 
   /// Fit the crossings held; see `FitCrossings`.
   [[nodiscard]] std::optional<RefreshFit> Fit(

@@ -25,7 +25,7 @@ TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
   EXPECT_NEAR(moved->count(), 600.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the mean residual";
   // The start holds whole microseconds, so it's within half of one
-  EXPECT_NEAR(static_cast<double>(lattice.StartTime().count()),
+  EXPECT_NEAR(static_cast<double>(lattice.start_time().count()),
               3'000.0 + 600.0 * kLatticeTrackGain, 0.5)
       << "start did not move by the returned amount";
 }
@@ -41,7 +41,7 @@ TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
   EXPECT_NEAR(moved->count(), -450.0 * kLatticeTrackGain, tolerance_us)
       << "move is not the gain times the negative mean residual";
   // The start holds whole microseconds, so it's within half of one
-  EXPECT_NEAR(static_cast<double>(lattice.StartTime().count()),
+  EXPECT_NEAR(static_cast<double>(lattice.start_time().count()),
               3'000.0 - 450.0 * kLatticeTrackGain, 0.5)
       << "start did not move back by the returned amount";
 }
@@ -52,7 +52,7 @@ TEST_F(Lattice100HzFixture, SingleCrossingNoMove) {
 
   EXPECT_FALSE(lattice.EndPass().has_value())
       << "a single crossing moved the start";
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
+  EXPECT_EQ(lattice.start_time().count(), 3'000u);
 }
 
 /// Test: A set spread wider than the limit is distrusted and doesn't move
@@ -63,7 +63,7 @@ TEST_F(Lattice100HzFixture, WideSpreadNoMove) {
 
   EXPECT_FALSE(lattice.EndPass().has_value())
       << "a widely spread set moved the start";
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u);
+  EXPECT_EQ(lattice.start_time().count(), 3'000u);
 }
 
 /// Test: A set straddling the half-frame mark disagrees in sign and is wide

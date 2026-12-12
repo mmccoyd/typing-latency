@@ -96,7 +96,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(80)),
            Direction::kIncrease);
 
-  // latency_ is sample[idx].Time() / 1000 — verifies the ms conversion
+  // latency_ is sample[idx].time() / 1000 — verifies the ms conversion
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 8u);
   EXPECT_EQ(arr.latency_, Milliseconds(8));
@@ -132,7 +132,7 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
   EXPECT_EQ(arr.cross_us_, Microseconds(5'200));
-  EXPECT_EQ(arr.samples_[5].Median(), RawBright(50));
+  EXPECT_EQ(arr.samples_[5].median(), RawBright(50));
 }
 
 /// Test: A run starting a window straddles the window's edge with its

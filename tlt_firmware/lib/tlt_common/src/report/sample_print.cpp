@@ -70,21 +70,21 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
   out.print(R"(    "bright_mean"  : )");
   PrintArray<int>(
       out, samples.samples_, "%*d",
-      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
+      [](const Sample& b) { return CodesFromSubSample(b.mean()).value(); },
       samples.samples_cnt_, "[null]");
   out.println(",");
 
   out.print(R"(    "bright_median": )");
   PrintArray<int>(
       out, samples.samples_, "%*d",
-      [](const Sample& b) { return b.Median().value(); }, samples.samples_cnt_,
+      [](const Sample& b) { return b.median().value(); }, samples.samples_cnt_,
       "[null]");
   out.println(",");
 
   out.print(R"(    "bright_mad"   : )");
   PrintArray<int>(
       out, samples.samples_, "%*d",
-      [](const Sample& b) { return b.Mad().value(); }, samples.samples_cnt_,
+      [](const Sample& b) { return b.mad().value(); }, samples.samples_cnt_,
       "[null]");
   out.println(",");
 
@@ -92,7 +92,7 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
   PrintArray<uint>(
       out, samples.samples_, "%*u",
       [](const Sample& b) {
-        return std::chrono::duration_cast<impl::SpanMs>(b.Time()).count();
+        return std::chrono::duration_cast<impl::SpanMs>(b.time()).count();
       },
       samples.samples_cnt_, "[0]");
 
@@ -153,7 +153,7 @@ void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
   // The means, the one statistic the graph plots, in the wire's whole codes
   PrintArray<int>(
       out, samples.samples_, "%*d",
-      [](const Sample& b) { return CodesFromSubSample(b.Mean()).value(); },
+      [](const Sample& b) { return CodesFromSubSample(b.mean()).value(); },
       samples.samples_cnt_, "[null]");
 }
 
@@ -168,16 +168,16 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   // samp 0
   out.print("samps: {");
   out.print(" [0]: us ");
-  out.print(samples.samples_[0].Time().count());
+  out.print(samples.samples_[0].time().count());
   out.print(" med ");
-  out.print(samples.samples_[0].Median().value());
+  out.print(samples.samples_[0].median().value());
   out.print(", ");
   // samp lat
   if (samples.latency_idx_) {
     out.print("[lat]: us ");
-    out.print(samples.samples_[*samples.latency_idx_].Time().count());
+    out.print(samples.samples_[*samples.latency_idx_].time().count());
     out.print(" med ");
-    out.print(samples.samples_[*samples.latency_idx_].Median().value());
+    out.print(samples.samples_[*samples.latency_idx_].median().value());
     out.print(" ms ");
     out.print(samples.latency_.value_or(impl::SpanMs{0}).count());
     out.print(", ");
@@ -185,9 +185,9 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   // samp cnt - 1, when there is one
   if (samples.samples_cnt_ > 0) {
     out.print("[cnt-1]: us ");
-    out.print(samples.samples_[samples.samples_cnt_ - 1].Time().count());
+    out.print(samples.samples_[samples.samples_cnt_ - 1].time().count());
     out.print(" med ");
-    out.print(samples.samples_[samples.samples_cnt_ - 1].Median().value());
+    out.print(samples.samples_[samples.samples_cnt_ - 1].median().value());
   }
   out.print("}, ");
   // Cross

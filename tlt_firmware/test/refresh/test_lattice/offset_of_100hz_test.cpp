@@ -35,7 +35,7 @@ TEST(LatticeOffsetOf100Hz, HighUptime) {
   // Start the lattice above the 32-bit range
   const Microseconds start{0x1'0000'0000ull + 3'000};
   RefreshLattice lattice{MicrosecondsF{10'000.0}};
-  lattice.SetStart(start);
+  lattice.set_start(start);
 
   // Offset partway into the interval
   EXPECT_EQ(lattice.OffsetOf(start + Microseconds(300)).count(), 300)

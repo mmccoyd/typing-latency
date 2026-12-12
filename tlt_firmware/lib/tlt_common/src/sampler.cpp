@@ -103,7 +103,7 @@ std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
   if (log_level_ >= LOG_LEVEL_TRACE) {
     Log.traceln("HID press delta from refresh start:     %u",
                 static_cast<uint32_t>(
-                    (hid_times.press_us - lattice_.StartTime()).count()));
+                    (hid_times.press_us - lattice_.start_time()).count()));
   }
 
   // Send log of Sample vs time to host
@@ -138,8 +138,8 @@ tl::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
 
   // Measure and report pattern's baseline A and B brightness ranges
   baseline_ = Baseline(board_, pattern_);
-  SendStartMsg(board_, cdc, refresh_model_.SelectedPeriod(),
-               refresh_model_.StartPeriod(), pattern_, baseline_);
+  SendStartMsg(board_, cdc, refresh_model_.selected_period(),
+               refresh_model_.start_period(), pattern_, baseline_);
   baseline_.RestoreToStart(board_, pattern_);
 
   // If the baseline gives nothing to time against, tell user, return failure.
@@ -166,7 +166,7 @@ tl::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
   auto log_level = Log.getLevel();
 
   // The schedule of presses onto the model's refresh lattice
-  const RefreshLattice& lattice = refresh_model_.Lattice();
+  const RefreshLattice& lattice = refresh_model_.lattice();
   const RefreshDelay refresh_delay(board_, lattice, kPasses, kSubIntervals);
 
   // The transition buffer, static so its size is reserved by the build;

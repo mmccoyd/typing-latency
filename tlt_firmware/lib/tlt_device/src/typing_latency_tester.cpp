@@ -142,13 +142,13 @@ void ButtonMainPressed() {
   auto run_result = sampler.Run(serial_cdc);
 
   // Keep a good fit for the next test; a run without one keeps the last
-  if (const auto fitted_period = sampler.GetRefreshModel().FittedPeriod();
+  if (const auto fitted_period = sampler.refresh_model().fitted_period();
       fitted_period) {
     earlier_fit_period = fitted_period;
   }
 
   if (run_result) {
-    const auto summary = report::Summarize(sampler.GetLatencies());
+    const auto summary = report::Summarize(sampler.latencies());
     report::SendTypedReport(board, summary);
     report::SendSerialReport(board, serial_cdc, sampler, summary);
     SendPostEndMsg(board, serial_cdc);

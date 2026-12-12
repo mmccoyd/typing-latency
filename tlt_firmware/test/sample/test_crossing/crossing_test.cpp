@@ -155,7 +155,7 @@ TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
   for (uint32_t n = 0; n < kHoldMs; ++n) {
     tracker.AddMs(n, Fill(kPast));
   }
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
 
   EXPECT_TRUE(tracker.AddMs(kHoldMs, Fill(kShort)));
   EXPECT_EQ(tracker.RunStartIdx(), 0u);
@@ -164,11 +164,11 @@ TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
 /// Test: A step is placed between the straddling pair of subsamples
 TEST(CrossingTracker, StepIsPlacedBetweenTheStraddlingPair) {
   BoardFake board{2};
-  board.SetReadSource(RisingStep());
+  board.set_read_source(RisingStep());
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
   // The step at 7,230 lands 10 of subsample 14's 25 reads past it, so
   // its trimmed mean, 5 × 400 + 10 × 2000 over 15, is still short of the
   // goal; the run starts at 15, centered 7,275
@@ -185,11 +185,11 @@ TEST(CrossingTracker, FallIsPlacedTheSameWay) {
   auto sensor = RisingStep();
   sensor.before = 2000;
   sensor.after = 400;
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kDecrease, 60);
 
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
   EXPECT_EQ(*tracker.CrossUs(), OffsetUs{7'237});
 }
 
@@ -199,7 +199,7 @@ TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
   BoardFake board{2};
   const auto sensor = RisingStep();
   // One trough from 12,000 to 12,500 µs after the reference, to 1000
-  board.SetReadSource([sensor](Microseconds at) {
+  board.set_read_source([sensor](Microseconds at) {
     const uint16_t read = sensor(at);
     const auto since = at - kReference;
     if (since >= Microseconds(12'000) && since < Microseconds(12'500)) {
@@ -210,7 +210,7 @@ TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
   // The first clean subsample is ms 13's first, centered 12,525; its
   // prior, centered 12,475, is in the trough at 1000
   EXPECT_EQ(*tracker.CrossUs(), OffsetUs{12'485});
@@ -223,11 +223,11 @@ TEST(CrossingTracker, DipAboveTheGoalKeepsTheWait) {
   sensor.pwm_period = Microseconds(5'560);
   sensor.pwm_low = Microseconds(500);
   sensor.pwm_depth = 500;  // troughs at 1500, past the goal of 1200
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
   // The same crossing as the step without troughs: the run held from 15
   EXPECT_EQ(tracker.CrossUs(), OffsetUs{7'237});
 }
@@ -240,11 +240,11 @@ TEST(CrossingTracker, TroughsBelowTheGoalEveryPeriodNeverConfirm) {
   sensor.pwm_period = Microseconds(5'560);
   sensor.pwm_low = Microseconds(500);
   sensor.pwm_depth = 1000;  // troughs at 1000, short of the goal
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  EXPECT_FALSE(tracker.Found());
+  EXPECT_FALSE(tracker.found());
 }
 
 /// Test: Never reaching the goal is no crossing
@@ -253,11 +253,11 @@ TEST(CrossingTracker, NoCrossingIsNotFound) {
   SyntheticSensor sensor;
   sensor.before = 400;
   sensor.step_at = Microseconds(1'000'000);
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  EXPECT_FALSE(tracker.Found());
+  EXPECT_FALSE(tracker.found());
 }
 
 /// Test: A run from the first subsample fed has no pair to cross between
@@ -266,10 +266,10 @@ TEST(CrossingTracker, AlreadyPastTheGoalHasNoPair) {
   SyntheticSensor sensor;
   sensor.before = 2000;
   sensor.step_at = Microseconds(1'000'000);
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto tracker = Track(board, RawBright{1200}, Direction::kIncrease, 60);
 
-  ASSERT_TRUE(tracker.Found());
+  ASSERT_TRUE(tracker.found());
   EXPECT_FALSE(tracker.CrossUs().has_value());
 }

@@ -60,21 +60,21 @@ TEST_F(FakeBoardScriptN, TracksScriptedBrightnessAcrossMsBoundaries) {
 
   // Each window falls fully inside its step, so the median equals the
   // scripted brightness for that ms
-  EXPECT_EQ(arr.samples_[0].Median(), RawBright(100));
-  EXPECT_EQ(arr.samples_[1].Median(), RawBright(200));
-  EXPECT_EQ(arr.samples_[2].Median(), RawBright(300));
-  EXPECT_EQ(arr.samples_[3].Median(), RawBright(400));
+  EXPECT_EQ(arr.samples_[0].median(), RawBright(100));
+  EXPECT_EQ(arr.samples_[1].median(), RawBright(200));
+  EXPECT_EQ(arr.samples_[2].median(), RawBright(300));
+  EXPECT_EQ(arr.samples_[3].median(), RawBright(400));
 
   // There should be no variation within the sample, and the mean is the
   // level too, in the subsample's unit
-  EXPECT_EQ(arr.samples_[0].Mad(), RawBright(0));
-  EXPECT_EQ(arr.samples_[1].Mad(), RawBright(0));
-  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
+  EXPECT_EQ(arr.samples_[0].mad(), RawBright(0));
+  EXPECT_EQ(arr.samples_[1].mad(), RawBright(0));
+  EXPECT_EQ(arr.samples_[1].mean(), SubSampleFromCodes(RawBright(200)));
 
   // Sample i is at i ms relative to the reference (board.micros() at ctor)
-  EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
-  EXPECT_EQ(arr.samples_[1].Time(), Microseconds(1'000));
-  EXPECT_EQ(arr.samples_[3].Time(), Microseconds(3'000));
+  EXPECT_EQ(arr.samples_[0].time(), Microseconds(0));
+  EXPECT_EQ(arr.samples_[1].time(), Microseconds(1'000));
+  EXPECT_EQ(arr.samples_[3].time(), Microseconds(3'000));
 
   // The array blocked until its last window had landed, half a ms past
   // sample 3's time
@@ -103,7 +103,7 @@ TEST(SubSampleRange, StepInsideAWindowWidensIt) {
   const auto arr = SampleArraySmall(board, 2);
 
   ASSERT_EQ(arr.samples_cnt_, 2u);
-  EXPECT_EQ(arr.samples_[1].Mean(), SubSampleFromCodes(RawBright(200)));
+  EXPECT_EQ(arr.samples_[1].mean(), SubSampleFromCodes(RawBright(200)));
   const auto range = arr.ToMinMax();
   ASSERT_TRUE(range.has_value());
   EXPECT_EQ(range->min, SubSampleFromCodes(RawBright(100)));

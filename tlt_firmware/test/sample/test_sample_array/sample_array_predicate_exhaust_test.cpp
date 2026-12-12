@@ -48,5 +48,5 @@ TEST(SampleArrayPredicate, StopsOnTheSampleThatFinishes) {
                        [](RawBright b) { return RawBright(200) <= b; });
 
   EXPECT_EQ(arr.samples_cnt_, 4u);
-  EXPECT_EQ(arr.samples_[3].Median(), RawBright(300));
+  EXPECT_EQ(arr.samples_[3].median(), RawBright(300));
 }

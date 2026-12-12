@@ -18,7 +18,7 @@ namespace typing_latency_tester {
 ///
 /// Deterministic with nothing stored per read: the noise at a time is a
 /// hash of that time and the seed, so a read re-evaluated is the same
-/// read. Pass one to `BoardFake::SetReadSource`, or wrap it in a lambda
+/// read. Pass one to `BoardFake::set_read_source`, or wrap it in a lambda
 /// for a one-off such as a flagged read.
 /// Constexpr, so the boot report's synthetic load can build its reads at
 /// compile time.

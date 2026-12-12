@@ -241,7 +241,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.print(R"(    "latencies_ms": [)");
   constexpr auto last = kABTransitionsToTime - 1;
   for (auto i = 0u; i < kABTransitionsToTime; ++i) {
-    if (const auto& latency = sampler.GetLatencies()[i]; latency) {
+    if (const auto& latency = sampler.latencies()[i]; latency) {
       serial_cdc.print(latency->count());
     } else {
       serial_cdc.print("null");
@@ -253,7 +253,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.println("],");
 
   // Why the null latencies have none, only when there are some
-  if (const char* reason = EndLatencyFailName(sampler.GetLatencyFails());
+  if (const char* reason = EndLatencyFailName(sampler.latency_fails());
       reason) {
     serial_cdc.print(R"(    "latency_fail_reason": ")");
     serial_cdc.print(reason);
@@ -282,18 +282,18 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   // The period the run's last presses were scheduled against, and whether
   // it's the selected rate's, an earlier test's fit, or this run's fit
   serial_cdc.print(R"(    "monitor_period_final_us": )");
-  const RefreshModel& refresh = sampler.GetRefreshModel();
-  serial_cdc.print(static_cast<float>(refresh.FinalPeriod().count()));
+  const RefreshModel& refresh = sampler.refresh_model();
+  serial_cdc.print(static_cast<float>(refresh.final_period().count()));
   serial_cdc.println(",");
   serial_cdc.print(R"(    "monitor_period_final_source": ")");
-  serial_cdc.print(PeriodSourceName(refresh.FinalPeriodSource()));
+  serial_cdc.print(PeriodSourceName(refresh.final_period_source()));
   serial_cdc.println(R"(",)");
 
   // Observed monitor refresh period, fit from the run's latest crossings.
   // Optional on the wire as a group: a run without a fit omits all four
   // rather than sending a placeholder period.
   // How to grade the fit is in the end schema's field descriptions.
-  if (const auto& fit = refresh.Fit(); fit) {
+  if (const auto& fit = refresh.fit(); fit) {
     serial_cdc.print(R"(    "observed_refresh_period_us": )");
     serial_cdc.print(static_cast<float>(fit->period.count()));
     serial_cdc.println(",");

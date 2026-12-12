@@ -181,9 +181,9 @@ uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
   out.print(scenario.name);
   out.print(odd ? ",   odd" : ",  even");  // spaced to line up with split
   out.print(R"(: per ms, copy min mean max μs; ms latency": ")");
-  fake.PerMs().Print(out);
+  fake.per_ms().Print(out);
   out.print("; ");
-  fake.Copy().Print(out);
+  fake.copy().Print(out);
   out.print("; ");
   out.print(static_cast<uint32_t>(array.samples_cnt_));
   out.print(" ");

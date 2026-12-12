@@ -68,7 +68,7 @@ void RunReduceTiming(Board& board, TltPrint& out) {
       break;
     }
     took.Add(took_us);
-    median = window->sample.Median();
+    median = window->sample.median();
   }
   if (took.count > 0) {
     out.print(R"(    "ReduceMs min, mean, max over )");

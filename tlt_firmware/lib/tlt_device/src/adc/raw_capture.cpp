@@ -73,7 +73,7 @@ class Burst {
   Burst() : first_(stream::Newest() + 1) {}
 
   /// Index of the burst's first read.
-  [[nodiscard]] stream::Index First() const { return first_; }
+  [[nodiscard]] stream::Index first() const { return first_; }
 
   /// Copy what has landed since the last pump.
   /// True once the burst is whole, or lapped, since the rest is gone.
@@ -269,7 +269,7 @@ void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
   board.delay(kSettle);
   Log.noticeln("ADC capture: burst %s start", kind);
   Burst reads;
-  BurstInfo info{kind, reads.First(), {}, false, {}, {}};
+  BurstInfo info{kind, reads.first(), {}, false, {}, {}};
   info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 }
@@ -309,7 +309,7 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   // pumped either side of them; `lapped` says if it didn't.
   Log.noticeln("ADC capture: burst ab start");
   Burst reads;
-  BurstInfo info{"ab", reads.First(), {}, true, {}, {}};
+  BurstInfo info{"ab", reads.first(), {}, true, {}, {}};
   reads.PumpFor(board, kTransitionLead);
 
   // Transition   (a->b)

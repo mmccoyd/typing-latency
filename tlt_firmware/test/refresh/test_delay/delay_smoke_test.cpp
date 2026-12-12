@@ -18,7 +18,7 @@ TEST(Delay, CompilesAndRuns) {
   BoardFake board = BoardFake(5);
   RefreshLattice lattice = RefreshLattice(MicrosecondsF{1'000'000.0 / 60});
   RefreshDelay delay = RefreshDelay(board, lattice, 4, 10);
-  lattice.SetStart(board.micros());
+  lattice.set_start(board.micros());
   std::ignore = delay.DelayUntil(0, 0);
   std::ignore = delay.DelayUntil(0, 1);
   std::ignore = delay.OffsetTarget(0, 1);

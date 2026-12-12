@@ -27,7 +27,7 @@ TEST(DelayHighUptime, SubIntervalAtHighUptime) {
   // Start the clock above the 32-bit range and begin the delay
   const auto start_uptime = Microseconds(0x1'0000'0000ull + 3'000);
   board.AdvanceClock(start_uptime);
-  lattice.SetStart(board.micros());
+  lattice.set_start(board.micros());
   ASSERT_GT(board.micros().count(), 0xFFFF'FFFFull)
       << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 

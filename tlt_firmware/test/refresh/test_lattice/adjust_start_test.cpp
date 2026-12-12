@@ -33,7 +33,7 @@ TEST_F(Lattice100HzFixture, ResidualOfIsSigned) {
 TEST_F(Lattice100HzFixture, AdjustForward) {
   lattice.AdjustStart(MicrosecondsF{400.0});
 
-  EXPECT_EQ(lattice.StartTime().count(), 3'400u)
+  EXPECT_EQ(lattice.start_time().count(), 3'400u)
       << "start did not move forward by 400 us";
   EXPECT_EQ(lattice.OffsetOf(Microseconds(3'400)).count(), 0u)
       << "OffsetOf is not zero at the moved start";
@@ -45,7 +45,7 @@ TEST_F(Lattice100HzFixture, AdjustForward) {
 TEST_F(Lattice100HzFixture, AdjustBackward) {
   lattice.AdjustStart(MicrosecondsF{-400.0});
 
-  EXPECT_EQ(lattice.StartTime().count(), 2'600u)
+  EXPECT_EQ(lattice.start_time().count(), 2'600u)
       << "start did not move back by 400 us";
   EXPECT_EQ(lattice.OffsetOf(Microseconds(3'600)).count(), 1'000u)
       << "OffsetOf is not 1,000 us at 1,000 us past the moved start";
@@ -54,11 +54,11 @@ TEST_F(Lattice100HzFixture, AdjustBackward) {
 /// Test: AdjustStart rounds a fractional amount to a whole microsecond
 TEST_F(Lattice100HzFixture, AdjustRounds) {
   lattice.AdjustStart(MicrosecondsF{0.4});
-  EXPECT_EQ(lattice.StartTime().count(), 3'000u)
+  EXPECT_EQ(lattice.start_time().count(), 3'000u)
       << "0.4 us did not round to no move";
 
   lattice.AdjustStart(MicrosecondsF{-0.6});
-  EXPECT_EQ(lattice.StartTime().count(), 2'999u)
+  EXPECT_EQ(lattice.start_time().count(), 2'999u)
       << "-0.6 us did not round to one microsecond back";
 }
 

@@ -42,7 +42,7 @@ default `3 * 10 = 30`.
 `RefreshLattice` holds the assumed refresh interval and where it starts,
 and `RefreshDelay` spreads the presses evenly across it:
 
--   `RefreshLattice::SetStart()` stamps the device-clock time that counts as
+-   `RefreshLattice::set_start()` stamps the device-clock time that counts as
     refresh offset 0.
 -   `RefreshDelay::DelayUntil(pass, sub)` busy-delays until the target offset
     `sub * sub_width + pass * pass_offset` within the interval.
@@ -61,7 +61,7 @@ an AB transition is run to observe when the monitor refresh interval
 occurs.
 The time of that transition crossing the `B` goal line is used
 to set the reference for the start of the refresh interval,
-`SetStart`.
+`set_start`.
 This starts the spanning of the refresh interval
 at a reproducible offset from the GPU's start of the refresh interval.
 

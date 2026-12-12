@@ -26,7 +26,7 @@ class Lattice100HzFixture : public ::testing::Test {
 
   RefreshLattice lattice{in_refresh_interval};
 
-  void SetUp() override { lattice.SetStart(start_time); }
+  void SetUp() override { lattice.set_start(start_time); }
 };
 
 /// 60 Hz: 16,666.67 us interval, started at 3,000 us.
@@ -37,7 +37,7 @@ class Lattice60HzFixture : public ::testing::Test {
 
   RefreshLattice lattice{in_refresh_interval};
 
-  void SetUp() override { lattice.SetStart(start_time); }
+  void SetUp() override { lattice.set_start(start_time); }
 };
 
 }  // namespace typing_latency_tester

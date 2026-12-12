@@ -69,7 +69,7 @@ class RefreshModel {
   /// Seed the lattice's phase from the sync pass.
   ///
   /// Seeds from the first crossing or from its last press when none crossed.
-  void SeedStart(impl::Microseconds start) { lattice_.SetStart(start); }
+  void SeedStart(impl::Microseconds start) { lattice_.set_start(start); }
 
   /// Add a `B` goal crossing to the pass's set and the fit's window.
   void NoteCrossing(impl::Microseconds cross_at) {
@@ -93,26 +93,26 @@ class RefreshModel {
   // Accessors
 
   /// The lattice presses are scheduled on, for `RefreshDelay` and offsets.
-  [[nodiscard]] const RefreshLattice& Lattice() const { return lattice_; }
+  [[nodiscard]] const RefreshLattice& lattice() const { return lattice_; }
 
   /// Monitor refresh period the user selected, which bounds any fit.
-  [[nodiscard]] impl::MicrosecondsF SelectedPeriod() const {
+  [[nodiscard]] impl::MicrosecondsF selected_period() const {
     return selected_period_;
   }
 
   /// Period the run schedules its presses against until it adopts a fit.
-  [[nodiscard]] impl::MicrosecondsF StartPeriod() const {
+  [[nodiscard]] impl::MicrosecondsF start_period() const {
     return start_period_;
   }
 
   /// The period fitted by the latest pass end, if good enough to start a
   /// later run from.
-  [[nodiscard]] std::optional<impl::MicrosecondsF> FittedPeriod() const {
+  [[nodiscard]] std::optional<impl::MicrosecondsF> fitted_period() const {
     return fitted_period_;
   }
 
   /// The period the latest pass's presses were scheduled against.
-  [[nodiscard]] impl::MicrosecondsF FinalPeriod() const {
+  [[nodiscard]] impl::MicrosecondsF final_period() const {
     return final_period_;
   }
 
@@ -122,10 +122,12 @@ class RefreshModel {
   /// the pass end that first adopts still reports the start period.
   /// Once any pass adopted, the lattice stays on this run's fit: a later pass
   /// whose fit wasn't adoptable leaves it where the last adoption put it.
-  [[nodiscard]] PeriodSource FinalPeriodSource() const { return final_source_; }
+  [[nodiscard]] PeriodSource final_period_source() const {
+    return final_source_;
+  }
 
   /// The fit of the run's latest crossings, good enough to adopt or not.
-  [[nodiscard]] const std::optional<RefreshFit>& Fit() const { return fit_; }
+  [[nodiscard]] const std::optional<RefreshFit>& fit() const { return fit_; }
 
  private:
   // Run inputs

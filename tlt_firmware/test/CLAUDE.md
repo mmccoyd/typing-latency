@@ -56,7 +56,7 @@ themselves. Adding a new suite needs no `platformio.ini` change.
 Use `BoardFake` from `tlt_native`—the clock starts at 0 and advances
 only on `delay*()` calls, or `AdvanceClock()` for a 64-bit jump, and its
 sensor stream is a function of time,
-flat at 40 of 4,095 until `SetReadSource` replaces it.
+flat at 40 of 4,095 until `set_read_source` replaces it.
 For tests that need scripted brightness, give it a `ReadSource` rather
 than mocking `Board` directly. The canonical example is
 `BoardFakeScripted` in `test/sample/test_sample_array/board_fake_scripted.h`,

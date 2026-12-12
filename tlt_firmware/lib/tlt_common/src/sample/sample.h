@@ -36,13 +36,13 @@ class Sample {
       : mean_(mean), median_(median), mad_(mad), time_(time) {}
 
   /// Mean brightness, in units of `1 / kSubSampleScale` code
-  [[nodiscard]] CleanedBright Mean() const { return mean_; }
+  [[nodiscard]] CleanedBright mean() const { return mean_; }
   /// Median brightness
-  [[nodiscard]] RawBright Median() const { return median_; }
+  [[nodiscard]] RawBright median() const { return median_; }
   /// MAD: Median Absolute Deviation from the median brightness
-  [[nodiscard]] RawBright Mad() const { return mad_; }
+  [[nodiscard]] RawBright mad() const { return mad_; }
   /// Millisecond of the sample, from the reference
-  [[nodiscard]] impl::SpanUs Time() const { return time_; }
+  [[nodiscard]] impl::SpanUs time() const { return time_; }
 
  private:
   // The public methods are const,

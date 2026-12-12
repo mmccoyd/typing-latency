@@ -62,8 +62,8 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
 
   // Spot-check that the recorded medians track the scripted timeline
-  EXPECT_EQ(arr.samples_[0].Median(), RawBright(50));
-  EXPECT_EQ(arr.samples_[5].Median(), RawBright(150));
+  EXPECT_EQ(arr.samples_[0].median(), RawBright(50));
+  EXPECT_EQ(arr.samples_[5].median(), RawBright(150));
 }
 
 /// Test: Reference far from the clock's start: sample times are from the
@@ -77,7 +77,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
       {Microseconds(15'000 + 4'500), RawBright(150)},
   });
 
-  // Advance the fake clock so "now" == reference; sample 0's Time() is 0
+  // Advance the fake clock so "now" == reference; sample 0's time() is 0
   board.delayMicroseconds(SpanUs{15'000});
 
   // Sample
@@ -86,12 +86,12 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
            Direction::kIncrease);
 
   // Latency is 5 ms
-  // Behaves identically as with any reference, as Time() is
+  // Behaves identically as with any reference, as time() is
   // reference-relative
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
-  EXPECT_EQ(arr.samples_[5].Time(), Microseconds(5'000));
+  EXPECT_EQ(arr.samples_[5].time(), Microseconds(5'000));
   EXPECT_EQ(arr.samples_cnt_,
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
@@ -120,8 +120,8 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
   arr.Fill(board, Microseconds(3'200), SubSampleFromCodes(RawBright(100)),
            Direction::kIncrease);
 
-  // Sample 0's Time() is 0, and the rising edge at +4.5 ms lands in ms 5
-  EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
+  // Sample 0's time() is 0, and the rising edge at +4.5 ms lands in ms 5
+  EXPECT_EQ(arr.samples_[0].time(), Microseconds(0));
   EXPECT_TRUE(arr.latency_idx_.has_value());
   EXPECT_EQ(arr.latency_idx_, 5u);
   EXPECT_EQ(arr.latency_, Milliseconds(5));
@@ -162,6 +162,6 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge
-  EXPECT_EQ(arr.samples_[0].Median(), RawBright(400));
-  EXPECT_EQ(arr.samples_[4].Median(), RawBright(180));
+  EXPECT_EQ(arr.samples_[0].median(), RawBright(400));
+  EXPECT_EQ(arr.samples_[4].median(), RawBright(180));
 }

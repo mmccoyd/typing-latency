@@ -42,7 +42,7 @@ constexpr double kLatticeTrackGain = 1.0;
 /// phase with it.
 ///
 /// The phase comes from the sensor:
-/// the caller seeds it with `SetStart` from one observed crossing,
+/// the caller seeds it with `set_start` from one observed crossing,
 /// then feeds crossings to `NoteCrossing` and
 /// calls `EndPass` to let a pass's crossings move the phase.
 ///
@@ -87,13 +87,13 @@ constexpr double kLatticeTrackGain = 1.0;
 /// The accumulation within a pass is a running sum and range.
 class RefreshLattice {
  public:
-  /// Construct, saving the period; the phase waits for `SetStart`.
+  /// Construct, saving the period; the phase waits for `set_start`.
   explicit RefreshLattice(impl::MicrosecondsF period) : period_(period) {}
 
   // Phase
 
   /// Sets the refresh start to an observed time on the lattice.
-  void SetStart(impl::Microseconds start) { start_ = start; }
+  void set_start(impl::Microseconds start) { start_ = start; }
 
   /// Moves the refresh start by a signed amount of microseconds.
   ///
@@ -122,10 +122,10 @@ class RefreshLattice {
   // Const results about the lattice
 
   /// The refresh start, for logging and scheduling.
-  [[nodiscard]] impl::Microseconds StartTime() const { return start_; }
+  [[nodiscard]] impl::Microseconds start_time() const { return start_; }
 
   /// The refresh period.
-  [[nodiscard]] impl::MicrosecondsF Period() const { return period_; }
+  [[nodiscard]] impl::MicrosecondsF period() const { return period_; }
 
   /// Returns argument's offset within the refresh interval, unrounded.
   [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(

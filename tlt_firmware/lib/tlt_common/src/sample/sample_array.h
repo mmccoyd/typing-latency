@@ -187,7 +187,7 @@ class SampleArray {
 
   /// Time the `B` goal line was crossed, interpolated between the
   /// straddling pair of subsamples, from the same reference as
-  /// Sample::Time(); it needn't fall on a sample or a subsample.
+  /// Sample::time(); it needn't fall on a sample or a subsample.
   ///
   /// Empty exactly when a fill placed no latency.
   ///

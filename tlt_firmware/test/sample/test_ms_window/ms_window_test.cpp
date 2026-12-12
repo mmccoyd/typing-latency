@@ -129,10 +129,10 @@ TEST(SubSampleFromCodes, UnitIsTheMiddleCount) {
 TEST(Reduce, FlatWindowIsItsLevel) {
   const auto window = Reduce(Flat(1234), Microseconds(5'000));
 
-  EXPECT_EQ(window.sample.Time(), Microseconds(5'000));
-  EXPECT_EQ(window.sample.Median(), RawBright{1234});
-  EXPECT_EQ(window.sample.Mad(), RawBright{0});
-  EXPECT_EQ(window.sample.Mean(), SubSampleFromCodes(RawBright{1234}));
+  EXPECT_EQ(window.sample.time(), Microseconds(5'000));
+  EXPECT_EQ(window.sample.median(), RawBright{1234});
+  EXPECT_EQ(window.sample.mad(), RawBright{0});
+  EXPECT_EQ(window.sample.mean(), SubSampleFromCodes(RawBright{1234}));
   EXPECT_EQ(window.flagged, 0);
   for (const auto& sub : window.sub_samples) {
     EXPECT_EQ(sub, SubSampleFromCodes(RawBright{1234}));
@@ -151,8 +151,8 @@ TEST(Reduce, MedianAndMadMatchSortingNearSaturation) {
   const auto window = Reduce(reads, Microseconds(0));
   const auto expected = BySorting(reads);
 
-  EXPECT_EQ(window.sample.Median().value(), expected.median);
-  EXPECT_EQ(window.sample.Mad().value(), expected.mad);
+  EXPECT_EQ(window.sample.median().value(), expected.median);
+  EXPECT_EQ(window.sample.mad().value(), expected.mad);
 }
 
 /// Test: The same at the bottom, where the noise clamps at code 0
@@ -166,8 +166,8 @@ TEST(Reduce, MedianAndMadMatchSortingAtZero) {
   const auto window = Reduce(reads, Microseconds(0));
   const auto expected = BySorting(reads);
 
-  EXPECT_EQ(window.sample.Median().value(), expected.median);
-  EXPECT_EQ(window.sample.Mad().value(), expected.mad);
+  EXPECT_EQ(window.sample.median().value(), expected.median);
+  EXPECT_EQ(window.sample.mad().value(), expected.mad);
 }
 
 /// Test: A window leaves nothing in the histogram for the next, which
@@ -181,8 +181,8 @@ TEST(Reduce, NextWindowStartsClean) {
 
   const auto window = Reduce(Flat(3'900), Microseconds(1'000));
 
-  EXPECT_EQ(window.sample.Median(), RawBright{3'900});
-  EXPECT_EQ(window.sample.Mad(), RawBright{0});
+  EXPECT_EQ(window.sample.median(), RawBright{3'900});
+  EXPECT_EQ(window.sample.mad(), RawBright{0});
 }
 
 /// Test: Under noise, each subsample's two selections match sorting
@@ -216,7 +216,7 @@ TEST(Reduce, StepSplitsTheSubSamples) {
         << "subsample " << k;
   }
   // Half and half: the upper middle is the first read of the after level
-  EXPECT_EQ(window.sample.Median(), RawBright{2000});
+  EXPECT_EQ(window.sample.median(), RawBright{2000});
 }
 
 /// Test: A step part way through the ms leaves the mean at the light the
@@ -230,9 +230,9 @@ TEST(Reduce, MeanBlendsAStepTheMedianSnaps) {
   const auto window = Reduce(FromSensor(sensor), Microseconds(0));
 
   // Eight subsamples at 400 and twelve at 2000
-  EXPECT_EQ(window.sample.Mean(),
+  EXPECT_EQ(window.sample.mean(),
             SubSampleFromCodes(RawBright{(8 * 400 + 12 * 2000) / 20}));
-  EXPECT_EQ(window.sample.Median(), RawBright{2000});
+  EXPECT_EQ(window.sample.median(), RawBright{2000});
 }
 
 /// Test: The mean keeps the sub-code part whole codes would round away
@@ -243,7 +243,7 @@ TEST(Reduce, MeanKeepsItsSubCodePart) {
 
   const auto window = Reduce(reads, Microseconds(0));
 
-  EXPECT_EQ(window.sample.Mean(), CleanedBright{15 * 1000 + 3});
+  EXPECT_EQ(window.sample.mean(), CleanedBright{15 * 1000 + 3});
 }
 
 /// Test: The wire's whole codes round half up: 7.5 of the 15 units a code
@@ -280,9 +280,9 @@ TEST(Reduce, WildTailReadIsRejected) {
   const auto window = Reduce(reads, Microseconds(0));
 
   EXPECT_EQ(window.sub_samples[3], SubSampleFromCodes(RawBright{1000}));
-  EXPECT_EQ(window.sample.Median(), RawBright{1000});
-  EXPECT_EQ(window.sample.Mad(), RawBright{0});
-  EXPECT_EQ(window.sample.Mean(), SubSampleFromCodes(RawBright{1000}));
+  EXPECT_EQ(window.sample.median(), RawBright{1000});
+  EXPECT_EQ(window.sample.mad(), RawBright{0});
+  EXPECT_EQ(window.sample.mean(), SubSampleFromCodes(RawBright{1000}));
 }
 
 /// Test: One more wild read than the trim on a side leaks in at the
@@ -308,8 +308,8 @@ TEST(Reduce, FlaggedReadIsLeftOut) {
 
   EXPECT_EQ(window.flagged, 1);
   EXPECT_EQ(window.sub_samples[0], SubSampleFromCodes(RawBright{1000}));
-  EXPECT_EQ(window.sample.Median(), RawBright{1000});
-  EXPECT_EQ(window.sample.Mad(), RawBright{0});
+  EXPECT_EQ(window.sample.median(), RawBright{1000});
+  EXPECT_EQ(window.sample.mad(), RawBright{0});
 }
 
 /// Test: A flagged read shrinks the trim, the low side first, and the
@@ -346,7 +346,7 @@ TEST(Reduce, MostlyFlaggedSubSampleFallsBackToMsMedian) {
   reads[2 * kSubSampleReads + kSubSampleReads - kSubSampleScale] |= 0x8000;
   const auto below = Reduce(reads, Microseconds(0));
 
-  EXPECT_EQ(at_floor.sample.Median(), RawBright{1000});
+  EXPECT_EQ(at_floor.sample.median(), RawBright{1000});
   EXPECT_EQ(at_floor.sub_samples[2], SubSampleFromCodes(RawBright{3000}));
   EXPECT_EQ(below.sub_samples[2], SubSampleFromCodes(RawBright{1000}));
 }
@@ -372,16 +372,16 @@ TEST(ReduceMs, WindowIsCenteredOnTheStamp) {
   sensor.before = 400;
   sensor.after = 2000;
   sensor.step_at = Microseconds(12'000);  // ms 2's stamp from the reference
-  board.SetReadSource(sensor);
+  board.set_read_source(sensor);
 
   const auto ms1 = ReduceMs(board, Microseconds(10'000), 1);
   const auto ms2 = ReduceMs(board, Microseconds(10'000), 2);
 
   ASSERT_TRUE(ms1.has_value());
   ASSERT_TRUE(ms2.has_value());
-  EXPECT_EQ(ms1->sample.Time(), Microseconds(1'000));
-  EXPECT_EQ(ms1->sample.Median(), RawBright{400});
-  EXPECT_EQ(ms2->sample.Time(), Microseconds(2'000));
+  EXPECT_EQ(ms1->sample.time(), Microseconds(1'000));
+  EXPECT_EQ(ms1->sample.median(), RawBright{400});
+  EXPECT_EQ(ms2->sample.time(), Microseconds(2'000));
   // The step at the stamp: the first half of ms 2's window is before it
   EXPECT_EQ(ms2->sub_samples[kSubSamplesPerMs / 2 - 1],
             SubSampleFromCodes(RawBright{400}));

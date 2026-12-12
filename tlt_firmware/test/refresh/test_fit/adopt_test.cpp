@@ -79,7 +79,7 @@ std::vector<PassResult> RunPasses(RefreshLattice& lattice,
     for (size_t sub = 0; sub < kPerPass; ++sub) {
       const auto cross_at = NextMonitorCrossing(press_us);
       if (!seeded) {
-        lattice.SetStart(cross_at);
+        lattice.set_start(cross_at);
         seeded = true;
       }
       worst_us =
@@ -143,12 +143,12 @@ TEST(RefreshFitAdoptable, PastTheRangeIsNot) {
 /// Test: adopting replaces both the lattice's period and its start.
 TEST(LatticeAdopt, ReplacesPeriodAndStart) {
   RefreshLattice lattice{kSeed60Hz};
-  lattice.SetStart(impl::Microseconds{3'000});
+  lattice.set_start(impl::Microseconds{3'000});
 
   lattice.Adopt(impl::MicrosecondsF{16'674.0}, impl::Microseconds{9'000'000});
 
-  EXPECT_DOUBLE_EQ(lattice.Period().count(), 16'674.0);
-  EXPECT_EQ(lattice.StartTime().count(), 9'000'000u);
+  EXPECT_DOUBLE_EQ(lattice.period().count(), 16'674.0);
+  EXPECT_EQ(lattice.start_time().count(), 9'000'000u);
   EXPECT_NEAR(lattice.OffsetOfMicroF(impl::Microseconds{9'016'674}).count(),
               0.0, 1e-6);
 }
@@ -159,7 +159,7 @@ TEST(RunAdoption, JudgesAgainstSelectedNotSeed) {
   const double period_us = kSeed60Hz.count() * (1.0 + 1'600e-6);
   const impl::MicrosecondsF seed{kSeed60Hz.count() * (1.0 + 1'500e-6)};
   RefreshLattice lattice{seed};
-  lattice.SetStart(impl::Microseconds{3'000});
+  lattice.set_start(impl::Microseconds{3'000});
   CrossingWindow window;
   for (size_t i = 0; i < kMaxFitCrossings; ++i) {
     window.Note(impl::Microseconds{static_cast<uint64_t>(
@@ -167,7 +167,7 @@ TEST(RunAdoption, JudgesAgainstSelectedNotSeed) {
   }
 
   EXPECT_FALSE(FitAndAdopt(lattice, window, seed, kSeed60Hz));
-  EXPECT_DOUBLE_EQ(lattice.Period().count(), seed.count());
+  EXPECT_DOUBLE_EQ(lattice.period().count(), seed.count());
   EXPECT_TRUE(window.Fit(seed));
 }
 
@@ -194,7 +194,7 @@ TEST(RunAdoption, ClosedLoopRemovesTheLag) {
   // Twelve crossings is the end of the fourth, the sync's set plus three
   ASSERT_NE(first_adopted, passes.end());
   EXPECT_EQ(first_adopted - passes.begin(), 3);
-  EXPECT_NEAR(lattice.Period().count(), kMonitorPeriodUs, 0.02);
+  EXPECT_NEAR(lattice.period().count(), kMonitorPeriodUs, 0.02);
   // The seed's period lags by about 480 ppm over each anchor's age...
   EXPECT_GT(first_adopted->worst_us, kTrackerLagUs);
   // ...and the fitted one leaves only rounding

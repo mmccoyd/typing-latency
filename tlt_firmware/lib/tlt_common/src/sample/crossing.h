@@ -55,7 +55,7 @@ class CrossingTracker {
   // Accessors
 
   /// Whether the crossing is confirmed.
-  [[nodiscard]] bool Found() const { return found_; }
+  [[nodiscard]] bool found() const { return found_; }
 
   /// Returns the µs goal crossing interpolated between the straddling pair.
   ///

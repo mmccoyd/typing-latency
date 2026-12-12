@@ -32,7 +32,7 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   board.AdvanceClock(Microseconds(0x1'0000'0000ull));
 
   // Capture reference after advancing the clock; it matches "now" so sample
-  // 0's Time() is zero
+  // 0's time() is zero
   const auto reference = board.micros();
   ASSERT_GT(reference.count(), 0xFFFF'FFFFull)
       << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
@@ -49,14 +49,14 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
   EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.cross_us_.has_value());
 
-  // Each sample's reference-relative Time() advances 1 ms, well above the
+  // Each sample's reference-relative time() advances 1 ms, well above the
   // 32-bit range — correct only if the window arithmetic is 64-bit wide
-  EXPECT_EQ(arr.samples_[0].Time(), Microseconds(0));
-  EXPECT_EQ(arr.samples_[3].Time(), Microseconds(3'000));
-  EXPECT_EQ(arr.samples_[4].Time(), Microseconds(4'000));
-  EXPECT_EQ(arr.samples_[19].Time(), Microseconds(19'000));
+  EXPECT_EQ(arr.samples_[0].time(), Microseconds(0));
+  EXPECT_EQ(arr.samples_[3].time(), Microseconds(3'000));
+  EXPECT_EQ(arr.samples_[4].time(), Microseconds(4'000));
+  EXPECT_EQ(arr.samples_[19].time(), Microseconds(19'000));
 
   // Median is the fake stream's constant 40 on every sample
-  EXPECT_EQ(arr.samples_[0].Median(), RawBright(40));
-  EXPECT_EQ(arr.samples_[4].Median(), RawBright(40));
+  EXPECT_EQ(arr.samples_[0].median(), RawBright(40));
+  EXPECT_EQ(arr.samples_[4].median(), RawBright(40));
 }

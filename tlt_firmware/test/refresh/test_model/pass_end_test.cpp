@@ -36,26 +36,27 @@ TEST_F(RefreshModelFixture, FinalPeriodLagsAdoptionByAPass) {
   Sync();
   for (size_t pass = 0; pass < kAdoptingPass; ++pass) {
     Pass(pass);
-    ASSERT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected)
+    ASSERT_EQ(model.final_period_source(), PeriodSource::kSelected)
         << "adopted before the window held enough crossings, at pass " << pass;
   }
 
   // The adopting pass: its presses used the start period, the lattice is
   // already on the fit, and the fit is offered to the next run
   Pass(kAdoptingPass);
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected)
+  EXPECT_EQ(model.final_period_source(), PeriodSource::kSelected)
       << "the source moved in the same pass end that adopted";
-  EXPECT_DOUBLE_EQ(model.FinalPeriod().count(), kSelected100Hz.count())
+  EXPECT_DOUBLE_EQ(model.final_period().count(), kSelected100Hz.count())
       << "the final period moved in the same pass end that adopted";
-  EXPECT_NEAR(model.Lattice().Period().count(), kMonitorPeriodUs,
+  EXPECT_NEAR(model.lattice().period().count(), kMonitorPeriodUs,
               kFitToleranceUs);
-  ASSERT_TRUE(model.FittedPeriod());
-  EXPECT_NEAR(model.FittedPeriod()->count(), kMonitorPeriodUs, kFitToleranceUs);
+  ASSERT_TRUE(model.fitted_period());
+  EXPECT_NEAR(model.fitted_period()->count(), kMonitorPeriodUs,
+              kFitToleranceUs);
 
   // The next pass's presses used the fit
   Pass(kAdoptingPass + 1);
-  EXPECT_NEAR(model.FinalPeriod().count(), kMonitorPeriodUs, kFitToleranceUs);
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kFit);
+  EXPECT_NEAR(model.final_period().count(), kMonitorPeriodUs, kFitToleranceUs);
+  EXPECT_EQ(model.final_period_source(), PeriodSource::kFit);
 }
 
 /// Test: once adopted, the source and lattice stay on the fit through passes
@@ -66,22 +67,22 @@ TEST_F(RefreshModelFixture, SourceSticksButTheOfferDoesNot) {
   for (size_t pass = 0; pass <= kAdoptingPass + 1; ++pass) {
     Pass(pass);
   }
-  ASSERT_EQ(model.FinalPeriodSource(), PeriodSource::kFit);
-  ASSERT_TRUE(model.FittedPeriod());
-  const auto adopted_period = model.Lattice().Period();
+  ASSERT_EQ(model.final_period_source(), PeriodSource::kFit);
+  ASSERT_TRUE(model.fitted_period());
+  const auto adopted_period = model.lattice().period();
 
   // Enough scattered passes that the good crossings are no longer a majority
   for (size_t i = 0; i < kScatteredPasses; ++i) {
     ScatteredPass(kAdoptingPass + 2 + i);
   }
 
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kFit)
+  EXPECT_EQ(model.final_period_source(), PeriodSource::kFit)
       << "a pass without an adoptable fit changed the source";
-  EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), adopted_period.count())
+  EXPECT_DOUBLE_EQ(model.lattice().period().count(), adopted_period.count())
       << "a pass without an adoptable fit moved the lattice";
-  EXPECT_NEAR(model.FinalPeriod().count(), adopted_period.count(),
+  EXPECT_NEAR(model.final_period().count(), adopted_period.count(),
               kFitToleranceUs);
-  EXPECT_FALSE(model.FittedPeriod())
+  EXPECT_FALSE(model.fitted_period())
       << "a period was offered to the next run from a pass that didn't adopt";
 }
 
@@ -92,33 +93,33 @@ TEST_F(RefreshModelFixture, NeverAdoptedKeepsTheStart) {
     Pass(pass);
   }
 
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected);
-  EXPECT_DOUBLE_EQ(model.FinalPeriod().count(), kSelected100Hz.count());
-  EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), kSelected100Hz.count());
-  EXPECT_FALSE(model.FittedPeriod()) << "a run that never adopted offered one";
-  ASSERT_TRUE(model.Fit()) << "the fit of too few crossings is not reported";
-  EXPECT_FALSE(model.Fit()->IsAdoptable(kSelected100Hz));
+  EXPECT_EQ(model.final_period_source(), PeriodSource::kSelected);
+  EXPECT_DOUBLE_EQ(model.final_period().count(), kSelected100Hz.count());
+  EXPECT_DOUBLE_EQ(model.lattice().period().count(), kSelected100Hz.count());
+  EXPECT_FALSE(model.fitted_period()) << "a run that never adopted offered one";
+  ASSERT_TRUE(model.fit()) << "the fit of too few crossings is not reported";
+  EXPECT_FALSE(model.fit()->IsAdoptable(kSelected100Hz));
 }
 
 /// Test: a static model keeps its synced lattice through passes that would
 /// adopt, offers no period, and reports the fit all the same.
 TEST_F(RefreshModelStaticFixture, KeepsTheLatticeAndReportsTheFit) {
   Sync();
-  const auto synced_start = model.Lattice().StartTime();
+  const auto synced_start = model.lattice().start_time();
   for (size_t pass = 0; pass <= kAdoptingPass + 1; ++pass) {
     Pass(pass);
   }
 
-  EXPECT_EQ(model.Lattice().StartTime().count(), synced_start.count())
+  EXPECT_EQ(model.lattice().start_time().count(), synced_start.count())
       << "a pass end moved a static model's start";
-  EXPECT_DOUBLE_EQ(model.Lattice().Period().count(), kSelected100Hz.count());
-  EXPECT_DOUBLE_EQ(model.FinalPeriod().count(), kSelected100Hz.count());
-  EXPECT_EQ(model.FinalPeriodSource(), PeriodSource::kSelected);
-  EXPECT_FALSE(model.FittedPeriod())
+  EXPECT_DOUBLE_EQ(model.lattice().period().count(), kSelected100Hz.count());
+  EXPECT_DOUBLE_EQ(model.final_period().count(), kSelected100Hz.count());
+  EXPECT_EQ(model.final_period_source(), PeriodSource::kSelected);
+  EXPECT_FALSE(model.fitted_period())
       << "a static model offered a period to the next run";
-  ASSERT_TRUE(model.Fit()) << "a static model does not report the fit";
-  EXPECT_TRUE(model.Fit()->IsAdoptable(kSelected100Hz));
-  EXPECT_NEAR(model.Fit()->period.count(), kMonitorPeriodUs, kFitToleranceUs);
+  ASSERT_TRUE(model.fit()) << "a static model does not report the fit";
+  EXPECT_TRUE(model.fit()->IsAdoptable(kSelected100Hz));
+  EXPECT_NEAR(model.fit()->period.count(), kMonitorPeriodUs, kFitToleranceUs);
 }
 
 }  // namespace typing_latency_tester

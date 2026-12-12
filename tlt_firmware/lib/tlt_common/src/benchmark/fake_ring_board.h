@@ -61,9 +61,9 @@ class FakeRingBoard final : public Board {
   void Close();
 
   /// Retrieve the per-ms stats, one call's entry to the next
-  [[nodiscard]] const Stats& PerMs() const { return per_ms_; }
+  [[nodiscard]] const Stats& per_ms() const { return per_ms_; }
   /// Retrieve the copy stats, the copy alone within each call
-  [[nodiscard]] const Stats& Copy() const { return copy_; }
+  [[nodiscard]] const Stats& copy() const { return copy_; }
 
  private:
   Board& real_;

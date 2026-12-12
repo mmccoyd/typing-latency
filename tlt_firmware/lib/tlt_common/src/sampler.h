@@ -63,19 +63,19 @@ class Sampler {
   /// - Update the refresh model after each pass, from its goal crossings
   [[nodiscard]] tl::expected<void, GoalFail> Run(TltPrint& cdc);
 
-  // Getters
+  // Accessors
 
-  [[nodiscard]] const Pattern& GetPattern() const { return pattern_; }
-  [[nodiscard]] const Baseline& GetBaseline() const { return baseline_; }
+  [[nodiscard]] const Pattern& pattern() const { return pattern_; }
+  [[nodiscard]] const Baseline& baseline() const { return baseline_; }
   /// Each transition's latency, empty where it placed none
-  [[nodiscard]] const Latencies& GetLatencies() const { return latencies_; }
+  [[nodiscard]] const Latencies& latencies() const { return latencies_; }
   /// Why each transition placed no latency, set exactly where its
   /// latency is empty
-  [[nodiscard]] const LatencyFails& GetLatencyFails() const {
+  [[nodiscard]] const LatencyFails& latency_fails() const {
     return latency_fails_;
   }
   /// The monitor refresh as the run saw it: its periods, source, and fit.
-  [[nodiscard]] const RefreshModel& GetRefreshModel() const {
+  [[nodiscard]] const RefreshModel& refresh_model() const {
     return refresh_model_;
   }
 

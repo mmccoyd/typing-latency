@@ -93,7 +93,7 @@ SampleArray<N, kSubs>::SampleArray(
       break;
     }
     Store(n, *window);
-    if (finished(samples_[n].Median())) {
+    if (finished(samples_[n].median())) {
       break;
     }
   }
@@ -207,7 +207,7 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
   // The ms latency is the time of the sample the crossing fell in
   if (latency_idx_) {
     latency_ = std::chrono::duration_cast<impl::SpanMs>(
-        samples_[*latency_idx_].Time());
+        samples_[*latency_idx_].time());
   }
 }
 

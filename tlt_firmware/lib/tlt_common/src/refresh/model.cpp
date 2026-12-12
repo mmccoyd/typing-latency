@@ -21,7 +21,7 @@ RefreshModel::RefreshModel(
 void RefreshModel::EndPass(size_t pass) {
   // Save the period this pass used and its source, before the lattice is
   // updated. On the last pass, they're the run's final period and source.
-  final_period_ = lattice_.Period();
+  final_period_ = lattice_.period();
   final_source_ = first_adopted_pass_ ? PeriodSource::kFit : start_source_;
 
   // Fit the refresh period from the latest crossings, needed for end report.
@@ -58,7 +58,7 @@ void RefreshModel::LogFit(impl::SpanUs pass_end_took) const {
     fit_->LogObserved();
   } else {
     Log.infoln("Refresh fit: none, from %u crossings",
-               static_cast<unsigned>(crossings_.Count()));
+               static_cast<unsigned>(crossings_.count()));
   }
   Log.infoln("Refresh fit: pass end took %u us",
              static_cast<unsigned>(pass_end_took.count()));

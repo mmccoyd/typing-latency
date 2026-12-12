@@ -49,7 +49,7 @@ class BoardFakeScripted : public BoardFake {
 
   /// Replace the brightness time line. Steps must be sorted by `at` ascending.
   void SetBrightnessTimeline(std::vector<Step> timeline) {
-    SetReadSource([timeline = std::move(timeline)](impl::Microseconds at) {
+    set_read_source([timeline = std::move(timeline)](impl::Microseconds at) {
       return ValueAt(timeline, at);
     });
   }

@@ -239,7 +239,7 @@ TEST(CrossingWindowFill, HoldsAllUntilFull) {
     window.Note(cross_at);
   }
 
-  EXPECT_EQ(window.Count(), kMaxFitCrossings - 1);
+  EXPECT_EQ(window.count(), kMaxFitCrossings - 1);
   const auto fit = window.Fit(kSeed100Hz);
   ASSERT_TRUE(fit);
   EXPECT_EQ(fit->used, kMaxFitCrossings - 1);
@@ -252,7 +252,7 @@ TEST(CrossingWindowFill, LongRunStaysAtTheWindow) {
     window.Note(cross_at);
   }
 
-  EXPECT_EQ(window.Count(), kMaxFitCrossings);
+  EXPECT_EQ(window.count(), kMaxFitCrossings);
   const auto fit = window.Fit(kSeed60Hz);
   ASSERT_TRUE(fit);
   EXPECT_EQ(fit->used, kMaxFitCrossings);
