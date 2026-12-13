@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <span>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -43,11 +44,11 @@ class BoardFakeStalling : public BoardFakeScripted {
 
   /// Stalls every read span that starts at or after `kAToB`.
   [[nodiscard]] std::expected<Microseconds, ReadsError> CopyReads(
-      Microseconds at, size_t count, uint16_t* out) override {
+      Microseconds at, std::span<uint16_t> out) override {
     if (at >= kAToB) {
       return std::unexpected(ReadsError::kStalled);
     }
-    return BoardFakeScripted::CopyReads(at, count, out);
+    return BoardFakeScripted::CopyReads(at, out);
   }
 };
 

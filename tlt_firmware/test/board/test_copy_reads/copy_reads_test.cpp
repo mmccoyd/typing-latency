@@ -36,8 +36,7 @@ TEST(CopyReads, BlocksUntilTheSpanHasLanded) {
   BoardFake board{2};
   std::array<uint16_t, kWindow> reads{};
 
-  const auto first =
-      board.CopyReads(Microseconds(1'000), kWindow, reads.data());
+  const auto first = board.CopyReads(Microseconds(1'000), reads);
 
   ASSERT_TRUE(first.has_value());
   EXPECT_EQ(*first, Microseconds(1'000));
@@ -50,8 +49,7 @@ TEST(CopyReads, PastSpanLeavesTheClock) {
   board.delayMicroseconds(SpanUs{5'000});
   std::array<uint16_t, kWindow> reads{};
 
-  const auto first =
-      board.CopyReads(Microseconds(1'000), kWindow, reads.data());
+  const auto first = board.CopyReads(Microseconds(1'000), reads);
 
   ASSERT_TRUE(first.has_value());
   EXPECT_EQ(board.micros(), Microseconds(5'000));
@@ -63,7 +61,7 @@ TEST(CopyReads, ReadsAreTheSourceAtEachReadsTime) {
   board.set_read_source(TimeAsRead);
   std::array<uint16_t, kWindow> reads{};
 
-  ASSERT_TRUE(board.CopyReads(Microseconds(1'000), kWindow, reads.data()));
+  ASSERT_TRUE(board.CopyReads(Microseconds(1'000), reads));
 
   EXPECT_EQ(reads[0], TimeAsRead(Microseconds(1'000)));
   EXPECT_EQ(reads[1], TimeAsRead(Microseconds(1'000) + kReadPeriod));
@@ -78,8 +76,8 @@ TEST(CopyReads, MsSpansTile) {
   std::array<uint16_t, kWindow> ms0{};
   std::array<uint16_t, kWindow> ms1{};
 
-  ASSERT_TRUE(board.CopyReads(Microseconds(500), kWindow, ms0.data()));
-  ASSERT_TRUE(board.CopyReads(Microseconds(1'500), kWindow, ms1.data()));
+  ASSERT_TRUE(board.CopyReads(Microseconds(500), ms0));
+  ASSERT_TRUE(board.CopyReads(Microseconds(1'500), ms1));
 
   EXPECT_EQ(ms1[0], ms0[kWindow - 1] + 1);
 }
@@ -90,7 +88,7 @@ TEST(CopyReads, FlaggedReadKeepsItsBit) {
   board.set_read_source([](Microseconds) { return uint16_t{0x8000 | 40}; });
   std::array<uint16_t, 1> reads{};
 
-  ASSERT_TRUE(board.CopyReads(Microseconds(0), 1, reads.data()));
+  ASSERT_TRUE(board.CopyReads(Microseconds(0), reads));
 
   EXPECT_EQ(reads[0], 0x8000 | 40);
 }
@@ -101,7 +99,7 @@ TEST(CopyReads, OlderThanTheRingIsLapped) {
   board.delayMicroseconds(BoardFake::kRingSpan + SpanUs{1'000});
   std::array<uint16_t, kWindow> reads{};
 
-  const auto first = board.CopyReads(Microseconds(0), kWindow, reads.data());
+  const auto first = board.CopyReads(Microseconds(0), reads);
 
   ASSERT_FALSE(first.has_value());
   EXPECT_EQ(first.error(), ReadsError::kLapped);
@@ -113,5 +111,5 @@ TEST(CopyReads, JustInsideTheRingIsServed) {
   board.delayMicroseconds(BoardFake::kRingSpan);
   std::array<uint16_t, kWindow> reads{};
 
-  EXPECT_TRUE(board.CopyReads(Microseconds(0), kWindow, reads.data()));
+  EXPECT_TRUE(board.CopyReads(Microseconds(0), reads));
 }

@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
+#include <span>
 
 #include "board/board.h"
 #include "data_types.h"
@@ -25,7 +26,7 @@ class TakesASensor {
 
   [[nodiscard]] uint16_t UseSensor() const {
     uint16_t read = 0;
-    (void)board_.CopyReads(Microseconds(1'000), 1, &read);
+    (void)board_.CopyReads(Microseconds(1'000), std::span{&read, 1});
     return read;
   }
 

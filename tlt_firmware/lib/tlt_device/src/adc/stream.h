@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <span>
 
 #include "data_types.h"
 
@@ -90,15 +91,15 @@ void Start();
 /// so the CPU was away longer than the ring covers.
 struct Lapped {};
 
-/// Copies up to `max` reads from `first` on into `out`, which holds `max`.
+/// Copies reads from `first` on into `out`, up to its size.
 ///
 /// Copies as many as have landed, so a consumer is a cursor advanced by the
 /// count returned, with no arithmetic against `Newest`.
 ///
 /// Lapped, with `out` not to be trusted, if the ring overwrote any of
 /// them before the copy finished.
-[[nodiscard]] std::expected<size_t, Lapped> Copy(Index first, size_t max,
-                                                 uint16_t* out);
+[[nodiscard]] std::expected<size_t, Lapped> Copy(Index first,
+                                                 std::span<uint16_t> out);
 
 /// Whether the FIFO has overflowed since the last `Repair`.
 ///

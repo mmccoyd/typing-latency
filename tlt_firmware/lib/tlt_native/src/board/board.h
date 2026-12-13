@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <utility>
 
 #include "data_types.h"
@@ -58,7 +59,7 @@ class BoardFake : public Board {
   /// The clock advances as `delay` would move it.
   /// Lapped if the span is older than `kRingSpan`.
   [[nodiscard]] std::expected<impl::Microseconds, ReadsError> CopyReads(
-      impl::Microseconds at, size_t count, uint16_t* out) override;
+      impl::Microseconds at, std::span<uint16_t> out) override;
 
   /// Returns microseconds timestamp since board created.
   [[nodiscard]] impl::Microseconds micros() const override;

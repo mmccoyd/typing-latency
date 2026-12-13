@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 
 #include "adc/stream.h"
 #include "board/pins.h"
@@ -85,7 +86,7 @@ class Burst {
   /// Returns true once the burst is whole, or lapped, since the rest is gone.
   bool Pump() {
     const auto copied =
-        stream::Copy(first_ + copied_, burst.size() - copied_, &burst[copied_]);
+        stream::Copy(first_ + copied_, std::span{burst}.subspan(copied_));
     if (!copied.has_value()) {
       lapped_ = true;  // the ring overwrote part of the span
     } else {

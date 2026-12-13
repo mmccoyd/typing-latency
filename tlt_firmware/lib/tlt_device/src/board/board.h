@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_BOARD_H_
 
 #include <cstdint>
+#include <span>
 
 #include "data_types.h"
 #include "pal/board.h"
@@ -46,7 +47,7 @@ class BoardArduino : public Board {
 
   /// From the ADC stream's ring, once it's started.
   [[nodiscard]] std::expected<impl::Microseconds, ReadsError> CopyReads(
-      impl::Microseconds at, size_t count, uint16_t* out) override;
+      impl::Microseconds at, std::span<uint16_t> out) override;
 
   [[nodiscard]] impl::Microseconds micros() const override;
   [[nodiscard]] impl::Milliseconds millis() const override;

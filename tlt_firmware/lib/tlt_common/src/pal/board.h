@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <expected>
+#include <span>
 
 #include "data_types.h"
 #include "pattern/key.h"
@@ -22,7 +23,7 @@ namespace typing_latency_tester {
 /// The stream runs from boot, so any time since names a read.
 constexpr impl::SpanUs kReadPeriod{2};
 
-/// Why `Board::CopyReads` couldn't deliver a span.
+/// Why `Board::CopyReads` couldn't deliver the sensor reads.
 enum class ReadsError : uint8_t {
   /// By the copy, the span's first read was older than the stream keeps.
   kLapped,
@@ -56,7 +57,7 @@ class Board {
   /// Types Keys, waiting for final release ack.
   virtual size_t Type(const KeySeq& keys) = 0;
 
-  /// Copies `count` reads of the sensor stream into `out`.
+  /// Fills all of `out` with reads of the sensor stream.
   ///
   /// Starts from the read nearest `at`, and blocks until the last has landed.
   ///
@@ -65,7 +66,7 @@ class Board {
   /// follow at `kReadPeriod`; so spans asked for 1,000 µs apart tile.
   /// On an error the reads aren't to be trusted, and `out` may be partial.
   [[nodiscard]] virtual std::expected<impl::Microseconds, ReadsError> CopyReads(
-      impl::Microseconds at, size_t count, uint16_t* out) = 0;
+      impl::Microseconds at, std::span<uint16_t> out) = 0;
 
   /// Returns microseconds timestamp.
   [[nodiscard]] virtual impl::Microseconds micros() const = 0;

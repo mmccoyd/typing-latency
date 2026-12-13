@@ -246,23 +246,25 @@ Index IndexAt(impl::Microseconds at) {
   return back < pair_index ? pair_index - back : 0;
 }
 
-std::expected<size_t, Lapped> Copy(Index first, size_t max, uint16_t* out) {
-  // As many as have landed, up to max
+std::expected<size_t, Lapped> Copy(Index first, std::span<uint16_t> out) {
+  // As many as have landed, up to what `out` holds
   const Index newest = Newest();
-  if (newest < first || max == 0) {
+  if (newest < first || out.empty()) {
     return 0;
   }
   const Index landed = newest - first + 1;
-  const size_t count = landed < max ? static_cast<size_t>(landed) : max;
+  const size_t count =
+      landed < out.size() ? static_cast<size_t>(landed) : out.size();
 
   // Up to two runs, split where the ring wraps
   const size_t start = first % kRingReads;
   const size_t to_end = kRingReads - start;
   if (count <= to_end) {
-    std::memcpy(out, &ring[start], count * sizeof(uint16_t));
+    std::memcpy(out.data(), &ring[start], count * sizeof(uint16_t));
   } else {
-    std::memcpy(out, &ring[start], to_end * sizeof(uint16_t));
-    std::memcpy(out + to_end, &ring[0], (count - to_end) * sizeof(uint16_t));
+    std::memcpy(out.data(), &ring[start], to_end * sizeof(uint16_t));
+    std::memcpy(out.subspan(to_end).data(), &ring[0],
+                (count - to_end) * sizeof(uint16_t));
   }
 
   // Valid only if the oldest copied slot was still `first` when done:

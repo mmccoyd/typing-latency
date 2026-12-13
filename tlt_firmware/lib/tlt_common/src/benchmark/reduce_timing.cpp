@@ -36,7 +36,7 @@ void RunReduceTiming(Board& board, TltPrint& out) {
   // Raw reads from the first window, 12 bits with bit 15 where the ADC
   // flagged the read
   std::array<uint16_t, kRawReadsShown> raw;
-  const auto copied = board.CopyReads(reference, raw.size(), raw.data());
+  const auto copied = board.CopyReads(reference, raw);
   if (copied.has_value()) {
     out.print(R"(    "Sensor readings": ")");
     for (const uint16_t read : raw) {

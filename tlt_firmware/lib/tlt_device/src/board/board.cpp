@@ -449,13 +449,13 @@ static_assert(adc::stream::kReadPeriod == kReadPeriod,
               "The ADC stream's read period must be the PAL's.");
 
 std::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
-    impl::Microseconds at, size_t count, uint16_t* out) {
+    impl::Microseconds at, std::span<uint16_t> out) {
   namespace stream = adc::stream;
   if (!stream::Started()) {
     return std::unexpected(ReadsError::kStalled);
   }
   const stream::Index first = stream::IndexAt(at);
-  if (count == 0) {
+  if (out.empty()) {
     return stream::TimeOf(first);
   }
 
@@ -463,7 +463,7 @@ std::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
   // than `sleep_us`, whose alarm path is a suspect in a 16 ms stall seen
   // once on a Tiny 2040; then on the index, bounded so a stalled stream
   // is an error, not a hang.
-  const stream::Index last = first + count - 1;
+  const stream::Index last = first + out.size() - 1;
   const impl::Microseconds last_at = stream::TimeOf(last);
   while (micros() < last_at) {
   }
@@ -474,8 +474,8 @@ std::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
     }
   }
 
-  // All `count` have landed, so a short copy can't happen; a lap can
-  if (!stream::Copy(first, count, out)) {
+  // All of `out` has landed, so a short copy can't happen; a lap can
+  if (!stream::Copy(first, out)) {
     return std::unexpected(ReadsError::kLapped);
   }
   // A lost read shifted every later index against time: re-base and say so

@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <span>
 
 #include "board/board.h"
 
@@ -21,7 +22,7 @@ int main() {
   (void)time_val;
 
   uint16_t read = 0;
-  auto copied = board.CopyReads(time_val, 1, &read);
+  auto copied = board.CopyReads(time_val, std::span{&read, 1});
   (void)copied;
 
   // Init ArduinoLog with our own Print implementation

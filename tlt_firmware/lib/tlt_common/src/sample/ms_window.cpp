@@ -242,7 +242,7 @@ std::expected<MsWindow, ReadsError> ReduceMs(Board& board,
   const impl::SpanMs stamp{n};
   const impl::Microseconds start = reference + stamp - impl::SpanUs{500};
 
-  const auto first = board.CopyReads(start, reads.size(), reads.data());
+  const auto first = board.CopyReads(start, reads);
   if (!first) {
     return std::unexpected(first.error());
   }

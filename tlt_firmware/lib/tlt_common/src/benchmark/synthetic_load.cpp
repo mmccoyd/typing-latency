@@ -146,7 +146,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   for (uint32_t n = 0; n < windows; ++n) {
     // Get data. Start timestamp; windows are 1 ms, centered on n ms.
     const Microseconds start = reference + SpanMs{n} - SpanUs{500};
-    (void)fake.CopyReads(start, reads.size(), reads.data());
+    (void)fake.CopyReads(start, reads);
     const Microseconds t0 = board.micros();
     // Time median mad
     const MsStats stats = MedianMad(reads);
