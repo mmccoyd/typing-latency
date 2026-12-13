@@ -42,7 +42,7 @@ std::vector<impl::Microseconds> CrossingsOn(double period_us, size_t count,
 /// Fits with the seed for the lattice's selection.
 std::optional<RefreshFit> Fit(const std::vector<impl::Microseconds>& crossings,
                               impl::MicrosecondsF seed) {
-  return FitCrossings(crossings.data(), crossings.size(), seed);
+  return FitCrossings(crossings, seed);
 }
 
 }  // namespace
@@ -134,7 +134,7 @@ TEST(RefreshFitGuards, BadInputGivesNoFit) {
   const auto crossings = CrossingsOn(10'000.15, kMaxFitCrossings, 47);
 
   EXPECT_FALSE(Fit(crossings, impl::MicrosecondsF{0.0}));
-  EXPECT_FALSE(FitCrossings(nullptr, crossings.size(), kSeed100Hz));
+  EXPECT_FALSE(FitCrossings({}, kSeed100Hz));
 }
 
 /// Test: A monitor's real rate near its 60 Hz label recovers from that seed.

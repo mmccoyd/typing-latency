@@ -7,6 +7,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <span>
 
 namespace typing_latency_tester {
 
@@ -40,20 +41,20 @@ struct FitLine {
   }
 };
 
-/// Fills `points` from the crossings, returning how many were kept.
-size_t CountFrames(const impl::Microseconds* crossings, size_t count,
-                   double seed_us,
-                   std::array<FitPoint, kMaxFitCrossings>& points) {
+/// Fills `storage` from the crossings, returning the points kept.
+std::span<const FitPoint> PointsOnFrames(
+    std::span<const impl::Microseconds> crossings, double seed_us,
+    std::array<FitPoint, kMaxFitCrossings>& storage) {
   // The first crossing roots the count, at frame zero
-  points[0] = FitPoint{.frame = 0.0, .from_seed_us = 0.0};
-  size_t kept = 1;
+  auto kept_end = storage.begin();
+  *kept_end++ = FitPoint{.frame = 0.0, .from_seed_us = 0.0};
   auto last_kept = crossings[0];
   double frame = 0.0;
 
-  for (size_t i = 1; i < count; ++i) {
+  for (const impl::Microseconds crossing : crossings.subspan(1)) {
     // Round the gap to whole frames, skipping one that doesn't round cleanly
     const double gap_frames =
-        static_cast<double>((crossings[i] - last_kept).count()) / seed_us;
+        static_cast<double>((crossing - last_kept).count()) / seed_us;
     const double gap = std::round(gap_frames);
     if (std::fabs(gap_frames - gap) > kMaxGapRoundingFrames) {
       continue;
@@ -61,20 +62,18 @@ size_t CountFrames(const impl::Microseconds* crossings, size_t count,
 
     // Keep it, as its distance from where the seed's line puts that frame
     frame += gap;
-    last_kept = crossings[i];
-    const auto elapsed =
-        static_cast<double>((crossings[i] - crossings[0]).count());
-    points[kept++] =
+    last_kept = crossing;
+    const auto elapsed = static_cast<double>((crossing - crossings[0]).count());
+    *kept_end++ =
         FitPoint{.frame = frame, .from_seed_us = elapsed - frame * seed_us};
   }
-  return kept;
+  return {storage.begin(), kept_end};
 }
 
-/// The middle of the first `count` scratch values, reordering them.
-double MedianOfScratch(size_t count) {
-  const auto middle = median_scratch.begin() + count / 2;
-  std::nth_element(median_scratch.begin(), middle,
-                   median_scratch.begin() + count);
+/// The middle of the values, reordering them.
+double MedianOf(std::span<double> values) {
+  const auto middle = values.begin() + values.size() / 2;
+  std::nth_element(values.begin(), middle, values.end());
   return *middle;
 }
 
@@ -82,52 +81,54 @@ double MedianOfScratch(size_t count) {
 ///
 /// A minority of bad crossings can't pull it.
 /// Empty when every point is on one frame.
-std::optional<FitLine> MedianLine(
-    const std::array<FitPoint, kMaxFitCrossings>& points, size_t count) {
+std::optional<FitLine> MedianLine(std::span<const FitPoint> points) {
   // The slope between each pair of points on different frames
-  size_t pairs = 0;
-  for (size_t i = 0; i < count; ++i) {
-    for (size_t j = i + 1; j < count; ++j) {
-      if (points[j].frame != points[i].frame) {
-        median_scratch[pairs++] = (points[j].from_seed_us -
-                                   points[i].from_seed_us) /
-                                  (points[j].frame - points[i].frame);
+  auto slopes_end = median_scratch.begin();
+  for (auto tail = points; !tail.empty(); tail = tail.subspan(1)) {
+    const FitPoint& earlier = tail.front();
+    for (const FitPoint& later : tail.subspan(1)) {
+      if (later.frame != earlier.frame) {
+        *slopes_end++ = (later.from_seed_us - earlier.from_seed_us) /
+                        (later.frame - earlier.frame);
       }
     }
   }
-  if (pairs == 0) {
+  const std::span slopes(median_scratch.begin(), slopes_end);
+  if (slopes.empty()) {
     return std::nullopt;
   }
-  const double slope = MedianOfScratch(pairs);
+  const double slope = MedianOf(slopes);
 
   // The intercept each point implies at that slope
-  for (size_t i = 0; i < count; ++i) {
-    median_scratch[i] = points[i].from_seed_us - slope * points[i].frame;
-  }
-  return FitLine{.slope = slope, .intercept = MedianOfScratch(count)};
+  const auto intercepts = std::span(median_scratch).first(points.size());
+  std::ranges::transform(points, intercepts.begin(),
+                         [slope](const FitPoint& point) {
+                           return point.from_seed_us - slope * point.frame;
+                         });
+  return FitLine{.slope = slope, .intercept = MedianOf(intercepts)};
 }
 
 }  // namespace
 
-std::optional<RefreshFit> FitCrossings(const impl::Microseconds* crossings,
-                                       size_t count,
-                                       impl::MicrosecondsF seed_period) {
+std::optional<RefreshFit> FitCrossings(
+    std::span<const impl::Microseconds> crossings,
+    impl::MicrosecondsF seed_period) {
   // Return early if bad input
-  if (crossings == nullptr || count < kMinFitCrossings ||
-      count > kMaxFitCrossings || seed_period.count() <= 0.0) {
+  if (crossings.size() < kMinFitCrossings ||
+      crossings.size() > kMaxFitCrossings || seed_period.count() <= 0.0) {
     return std::nullopt;
   }
 
   // Skipping can leave too few to fit
-  std::array<FitPoint, kMaxFitCrossings> points;
+  std::array<FitPoint, kMaxFitCrossings> storage;
   const double seed_us = seed_period.count();
-  const size_t kept = CountFrames(crossings, count, seed_us, points);
-  if (kept < kMinFitCrossings) {
+  const auto points = PointsOnFrames(crossings, seed_us, storage);
+  if (points.size() < kMinFitCrossings) {
     return std::nullopt;
   }
 
   // Find the line a minority of bad crossings can't pull
-  const auto median_line = MedianLine(points, kept);
+  const auto median_line = MedianLine(points);
   if (!median_line) {
     return std::nullopt;
   }
@@ -140,25 +141,24 @@ std::optional<RefreshFit> FitCrossings(const impl::Microseconds* crossings,
   double sum_frame_from_seed = 0.0;
   double first_frame = 0.0;
   double last_frame = 0.0;
-  for (size_t i = 0; i < kept; ++i) {
-    if (std::fabs(median_line->ResidualOf(points[i])) >
-        kMaxFitOffLine.count()) {
+  for (const FitPoint& point : points) {
+    if (std::fabs(median_line->ResidualOf(point)) > kMaxFitOffLine.count()) {
       continue;
     }
     if (used == 0.0) {
-      first_frame = points[i].frame;
+      first_frame = point.frame;
     }
-    last_frame = points[i].frame;
+    last_frame = point.frame;
     used += 1.0;
-    sum_frame += points[i].frame;
-    sum_from_seed += points[i].from_seed_us;
-    sum_frame_sq += points[i].frame * points[i].frame;
-    sum_frame_from_seed += points[i].frame * points[i].from_seed_us;
+    sum_frame += point.frame;
+    sum_from_seed += point.from_seed_us;
+    sum_frame_sq += point.frame * point.frame;
+    sum_frame_from_seed += point.frame * point.from_seed_us;
   }
   // The medians only stand for a line most of the crossings agree on.
   // A wrong Hz selection can leave a few on a line by chance.
   if (used < static_cast<double>(kMinFitCrossings) ||
-      used * 2.0 <= static_cast<double>(count)) {
+      used * 2.0 <= static_cast<double>(crossings.size())) {
     return std::nullopt;
   }
 
@@ -176,10 +176,9 @@ std::optional<RefreshFit> FitCrossings(const impl::Microseconds* crossings,
 
   // Grade the line by how tightly the kept crossings sit on it
   double sum_resid_sq = 0.0;
-  for (size_t i = 0; i < kept; ++i) {
-    const double resid = line.ResidualOf(points[i]);
-    if (std::fabs(median_line->ResidualOf(points[i])) <=
-        kMaxFitOffLine.count()) {
+  for (const FitPoint& point : points) {
+    const double resid = line.ResidualOf(point);
+    if (std::fabs(median_line->ResidualOf(point)) <= kMaxFitOffLine.count()) {
       sum_resid_sq += resid * resid;
     }
   }
@@ -188,9 +187,8 @@ std::optional<RefreshFit> FitCrossings(const impl::Microseconds* crossings,
   RefreshFit fit;
   fit.period = impl::MicrosecondsF{seed_us + line.slope};
   fit.line_end =
-      crossings[0] +
-      std::chrono::round<impl::Microseconds>(impl::MicrosecondsF{
-          line.intercept + (seed_us + line.slope) * last_frame});
+      crossings[0] + std::chrono::round<impl::Microseconds>(impl::MicrosecondsF{
+                         line.intercept + (seed_us + line.slope) * last_frame});
   fit.resid_rms = impl::MicrosecondsF{resid_rms};
   fit.period_se = impl::MicrosecondsF{resid_rms / std::sqrt(frame_spread)};
   fit.frames = static_cast<uint32_t>(last_frame - first_frame);

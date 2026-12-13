@@ -23,10 +23,13 @@ The floor:
 
     -   `std::expected`
     -   defaulted comparisons through `operator<=>`
-    -   designated initializers.
+    -   `std::span` for a pointer and count
+    -   designated initializers
+    -   a range algorithm called on a container, as
+        `std::ranges::transform`.
 
     Kept out for code size or weight: `std::format` and `std::print`,
-    ranges and views, coroutines, and modules.
+    range views and their pipelines, coroutines, and modules.
 -   `clang-format` with `BasedOnStyle: Google`, 80 columns.
     It's the authority on layout, so don't hand-format against it.
 -   `cpplint` with the filters in `CPPLINT.cfg`.

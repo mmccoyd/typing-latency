@@ -9,6 +9,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <span>
 
 #include "data_types.h"
 #include "refresh/fit.h"
@@ -68,14 +69,14 @@ constexpr impl::MicrosecondsF kMaxFitOffLine{300.0};
 ///
 /// ## Returns
 ///
-/// No fit when `count` is under `kMinFitCrossings` or over `kMaxFitCrossings`,
-/// when the seed is unusable, when every crossing is on one frame,
-/// or when the crossings left on the line are fewer than
-/// `kMinFitCrossings` or not a majority of `count`.
+/// No fit when the crossings are fewer than `kMinFitCrossings` or more than
+/// `kMaxFitCrossings`, when the seed is unusable, when every crossing is on
+/// one frame, or when the crossings left on the line are fewer than
+/// `kMinFitCrossings` or not a majority of those given.
 /// The first crossing roots the count, so a first crossing far enough off
 /// skips the rest and leaves no fit.
 [[nodiscard]] std::optional<RefreshFit> FitCrossings(
-    const impl::Microseconds* crossings, size_t count,
+    std::span<const impl::Microseconds> crossings,
     impl::MicrosecondsF seed_period);
 
 /// The latest crossings of a run, in time order, for the fit.
@@ -93,7 +94,7 @@ class CrossingWindow {
   /// Fits the crossings held; see `FitCrossings`.
   [[nodiscard]] std::optional<RefreshFit> Fit(
       impl::MicrosecondsF seed_period) const {
-    return FitCrossings(crossings_.data(), count_, seed_period);
+    return FitCrossings(std::span(crossings_).first(count_), seed_period);
   }
 
  private:
