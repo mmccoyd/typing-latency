@@ -19,8 +19,7 @@ generation for both host and companion `tl-codev` container work.
 Otherwise, LSP results will be incomplete.
 
 ```sh
-cd tlt_firmware
-pio run -e native_test --target compiledb  # regen compile_commands.json
+(cd tlt_firmware; pio run -e native_test --target compiledb)
 ```
 
 ## Where things can be done

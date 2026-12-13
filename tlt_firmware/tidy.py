@@ -6,10 +6,10 @@ tests, and with the Arm cross compiler for `tlt_device` and `src/`.
 This script has PlatformIO write a compile database for each way a
 requested file needs, then runs clang-tidy against the matching one.
 
-PlatformIO writes one database at a time, to `compile_commands.json`.
-Each is moved under `.pio/tidy/` as it's made, and whatever
-`compile_commands.json` was there before is put back at the end,
-so the editor's database is left alone.
+PlatformIO writes a database to `compile_commands.json` unless told
+otherwise, and that file is the editor's.
+A small build script points each one under `.pio/tidy/` instead,
+so the editor's database is never replaced or missing, even briefly.
 
 Use, from anywhere:
 
@@ -32,15 +32,21 @@ import argparse
 import json
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-EDITOR_DB = ROOT / 'compile_commands.json'
 WORK = ROOT / '.pio' / 'tidy'
+
+# The build script PlatformIO runs to write a database where it's told.
+DB_PATH_VAR = 'TLT_TIDY_COMPILEDB'
+DB_PATH_SCRIPT = f"""\
+import os
+Import('env')
+env.Replace(COMPILATIONDB_PATH=os.environ['{DB_PATH_VAR}'])
+"""
 
 # The PlatformIO environment each way of compiling is read from.
 NATIVE_ENV = 'native_test'
@@ -63,15 +69,9 @@ def main() -> int:
         print('tidy: no firmware .cpp files to check', file=sys.stderr)
         return 1
 
-    # Make only the databases the files need, keeping the editor's own
-    saved = EDITOR_DB.read_bytes() if EDITOR_DB.exists() else None
-    try:
-        native_db = make_database(NATIVE_ENV) if native else None
-        device_db = make_database(DEVICE_ENV) if device else None
-    finally:
-        EDITOR_DB.unlink(missing_ok=True)
-        if saved is not None:
-            EDITOR_DB.write_bytes(saved)
+    # Make only the databases the files need
+    native_db = make_database(NATIVE_ENV) if native else None
+    device_db = make_database(DEVICE_ENV) if device else None
 
     # One clang-tidy per file, each with its own database's arguments
     jobs: list[tuple[Path, list[str]]] = []
@@ -123,14 +123,22 @@ def split_by_build(files: list[Path]) -> tuple[list[Path], list[Path]]:
 
 def make_database(env: str) -> Path:
     """Have PlatformIO write `env`'s database, and return its directory."""
+    home = WORK / env
+    home.mkdir(parents=True, exist_ok=True)
+    script = WORK / 'compiledb_path.py'
+    script.write_text(DB_PATH_SCRIPT)
+
+    # PlatformIO adds this script to the ones `platformio.ini` lists
+    build_env = os.environ | {
+        'PLATFORMIO_EXTRA_SCRIPTS': f'pre:{script}',
+        DB_PATH_VAR: str(home / 'compile_commands.json'),
+    }
     subprocess.run(
         ['pio', 'run', '-e', env, '--target', 'compiledb', '--silent'],
         cwd=ROOT,
+        env=build_env,
         check=True,
     )
-    home = WORK / env
-    home.mkdir(parents=True, exist_ok=True)
-    shutil.move(EDITOR_DB, home / 'compile_commands.json')
     return home
 
 
