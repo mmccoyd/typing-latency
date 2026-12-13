@@ -1,0 +1,57 @@
+# clang-tidy checks for the rules in CPP.md that a tool can hold.
+#
+# Each check is here for one written rule, named beside it.
+# The compiler warnings, clang-format, and cpplint stay the floor;
+# this file adds nothing that isn't a rule in CPP.md.
+#
+# clangd reads this file too, and adds the wider editor-only hints
+# listed in `.clangd`.
+---
+Checks: >
+  -*,
+  clang-diagnostic-switch,
+  clang-diagnostic-switch-enum,
+  clang-diagnostic-covered-switch-default,
+  modernize-loop-convert,
+  modernize-use-using,
+  modernize-use-nullptr,
+  cppcoreguidelines-use-enum-class,
+  google-explicit-constructor,
+  google-readability-casting,
+  google-build-using-namespace,
+  misc-use-anonymous-namespace
+
+# What each check holds:
+#
+# clang-diagnostic-switch*, covered-switch-default
+#     A `switch` on an `enum class` lists every enumerator
+#     and has no `default`.
+# modernize-loop-convert
+#     A loop over a container is a range-`for`.
+# modernize-use-using
+#     An alias is `using`, not `typedef`.
+# modernize-use-nullptr
+#     A null pointer is `nullptr`.
+# cppcoreguidelines-use-enum-class
+#     There are no plain `enum`s.
+# google-explicit-constructor
+#     A single-argument constructor is `explicit`.
+# google-readability-casting
+#     Conversions are `static_cast`, never a C-style cast.
+# google-build-using-namespace
+#     `using namespace` doesn't appear.
+# misc-use-anonymous-namespace
+#     File-local functions and state go in an anonymous namespace,
+#     not behind `static`.
+
+# The switch rule needs two warnings `-Wall` leaves off:
+# one for an enumerator a `default` hides,
+# one for a `default` when every enumerator is listed.
+ExtraArgsBefore:
+  - "-Wswitch-enum"
+  - "-Wcovered-switch-default"
+
+# Report on this project's headers, not vendored, fetched,
+# or fake-Arduino ones.
+HeaderFilterRegex: '(lib/tlt_(common|device|native)/src|test)/'
+ExcludeHeaderFilterRegex: '(^|/)(extern|\.pio)/'

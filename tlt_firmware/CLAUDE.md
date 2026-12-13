@@ -100,7 +100,7 @@ the conventions for what a formatter or lint can't see,
 and the doc comment shape.
 Read it in full before writing, reviewing, or proposing any C++
 in this directory, and again after a context compaction.
-clang-format, cpplint, and the compiler warnings are the floor.
+clang-format, cpplint, clang-tidy, and the compiler warnings are the floor.
 
 Before presenting C++, run these from `tlt_firmware/`,
 since no edit hook formats or lints a C++ file:
@@ -108,6 +108,12 @@ since no edit hook formats or lints a C++ file:
 ```bash
 clang-format --dry-run -Werror <changed files>
 uvx cpplint <changed files>
+python3 tidy.py <changed .cpp files>
 pio test -e native_test
 pio run
 ```
+
+`tidy.py` runs clang-tidy with the checks in `.clang-tidy`.
+It has PlatformIO write the compile database each file needs,
+native or device, and puts back any `compile_commands.json` it found.
+With no files it checks every source file, in under a minute.

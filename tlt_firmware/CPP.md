@@ -18,6 +18,8 @@ The floor:
 -   `clang-format` with `BasedOnStyle: Google`, 80 columns.
     It's the authority on layout, so don't hand-format against it.
 -   `cpplint` with the filters in `CPPLINT.cfg`.
+-   `clang-tidy` with the checks in `.clang-tidy`,
+    each one there for a rule in this file.
 -   `-Wall` everywhere, and `-Wconversion` on this project's own libs
     through each `library.json`.
     `system_includes.py` marks foreign headers as system so they stay
