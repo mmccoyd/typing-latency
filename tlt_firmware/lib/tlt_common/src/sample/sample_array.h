@@ -9,9 +9,9 @@
 #include <array>
 #include <cstdint>
 #include <functional>
-#include <limits>
 #include <optional>
 #include <type_traits>
+#include <utility>
 
 #include "config.h"
 #include "data_types.h"
@@ -26,6 +26,9 @@ namespace typing_latency_tester {
 constexpr std::size_t kSamplesSmall = 20;
 /// Size of SampleArrayLarge.
 constexpr std::size_t kSamplesLarge = 600;
+static_assert(
+    std::in_range<impl::OffsetUs::rep>(uint64_t{kSamplesLarge} * 1'000),
+    "Every ms of the array must fit the offset, in µs, from its reference.");
 
 /// Why a fill placed no latency: the wire's `latency_fail_reason`.
 ///
@@ -207,17 +210,14 @@ class SampleArray {
   std::optional<impl::SpanUs> cross_us_;
 
  private:
-  /// The largest subsample: the 12-bit ADC's top code, in subsample units.
-  static constexpr int32_t kSubSampleMax =
-      0x0fff * static_cast<int32_t>(kSubSampleScale);
-  static_assert(kSubSampleMax <= std::numeric_limits<uint16_t>::max(),
-                "A subsample must fit the uint16_t it's kept in.");
-
   /// Every subsample of each ms, narrowed for storage, widened on read.
   ///
   /// Stored as uint16_t, as the largest subsample, 4,095 codes x 15, fits.
   std::array<std::array<uint16_t, kSubSamplesPerMs>, kSubs ? N : 0>
       subsamples_{};
+  // Assert that all subsamples fit.
+  static_assert(std::in_range<uint16_t>(0x0fff * kSubSampleScale),
+                "A subsample must fit the uint16_t it's kept in.");
 
   /// Forget an earlier fill: the count, the span, and the derived results.
   ///

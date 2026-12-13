@@ -26,7 +26,9 @@ The floor:
     -   `std::span` for a pointer and count
     -   designated initializers
     -   a range algorithm called on a container, as
-        `std::ranges::transform`.
+        `std::ranges::transform`
+    -   `std::in_range` for a compile-time check ahead of a narrowing
+        cast, in a `static_assert` or a `consteval` function.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     range views and their pipelines, coroutines, and modules.
@@ -87,6 +89,13 @@ Types:
 -   A constant is `constexpr`, and one derived from others is computed
     from them, as `kBGoalHoldSubSamples` is from `kBGoalHold`.
     A compile-time check on constants is a `static_assert` beside them.
+-   A `static_assert` states its condition directly,
+    `static_assert(std::in_range<uint16_t>(0x0fff * kSubSampleScale))`.
+    A member or constant isn't created only to feed one:
+    its name reads as something the code uses.
+    A name that two asserts share, or that names a term of a sum,
+    stays.
+    A check on what a member can hold sits beside that member.
 -   An alias is `using`, not `typedef`.
 -   A single-argument constructor is `explicit`.
 -   A struct literal names its fields when the struct has two or more,

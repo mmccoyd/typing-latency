@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <expected>
+#include <utility>
 
 #include "data_types.h"
 #include "pal/board.h"
@@ -53,6 +54,8 @@ namespace typing_latency_tester {
 
 /// Reads in the 1 ms window, how fast the ADC is read.
 constexpr size_t kReadsPerMs = 1'000 / kReadPeriod.count();
+static_assert(std::in_range<uint16_t>(kReadsPerMs),
+              "A count of the window's reads must fit a uint16_t.");
 /// Reads per subsample, how many reads are processed together.
 constexpr size_t kSubSampleReads = 25;
 /// Subsamples per ms.
@@ -137,12 +140,14 @@ struct MsStats {
       static_cast<int32_t>(kSubSampleReads * kReadPeriod.count())};
 
   // Ms n's window is centered on its timestamp, so it opens half a ms before.
-  // n indexes a sample array, far short of the 2^31 µs the offset holds.
+  // n indexes a sample array, whose size `sample_array.h` checks against
+  // the offset's range.
   const impl::OffsetUs ms_stamp_us = kOneMs * static_cast<int32_t>(n);
   const impl::OffsetUs window_start_us = ms_stamp_us - kOneMs / 2;
 
   // Subsample k opens k blocks in; its center is half a block further.
-  // k is under kSubSamplesPerMs, so the cast only makes it signed.
+  // k is under kSubSamplesPerMs, which the check on kReadsPerMs bounds,
+  // so the cast only makes it signed.
   const impl::OffsetUs sub_start_us =
       window_start_us + static_cast<int32_t>(k) * kSubSampleUs;
   return sub_start_us + kSubSampleUs / 2;

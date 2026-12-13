@@ -9,6 +9,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_CONFIG_H_
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -52,7 +53,7 @@ static_assert(kSubIntervals > 0,
 static_assert(kPasses > 0, "Must use at least one pass to measure latency.");
 static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
-    "kABTransitionsToTime must be the product of kSubIntervals and kPasses.");
+    "kABTransitionsToTime must stay the product of kSubIntervals and kPasses.");
 
 /// Monitor refresh Hz options, selectable by the user with the tester.
 ///
@@ -84,15 +85,8 @@ static_assert(!kMonitorHzOptions.empty(),
               "Must have at least one monitor Hz option.");
 static_assert(std::is_arithmetic_v<decltype(kMonitorHzOptions)::value_type>,
               "kMonitorHzOptions must be numeric.");
-constexpr bool kAllElementsOneOrGreater = []() {
-  for (const auto& hz : kMonitorHzOptions) {
-    if (hz < 1.0) {
-      return false;
-    }
-  }
-  return true;
-}();
-static_assert(kAllElementsOneOrGreater,
+static_assert(std::ranges::all_of(kMonitorHzOptions,
+                                  [](auto hz) { return hz >= 1; }),
               "All kMonitorHzOptions must be >= one.");
 
 /// Whether a test's timed passes adapt to the monitor refresh.

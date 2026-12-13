@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <expected>
+#include <utility>
 
 namespace typing_latency_tester {
 
@@ -187,22 +188,35 @@ struct NegativeOffset {};
 /// explicit `std::chrono::round<Microseconds>` or `floor`.
 using MicrosecondsF = std::chrono::duration<double, std::micro>;
 
+/// Stops the build at a literal too large for its span.
+///
+/// Declared and never defined: it isn't `constexpr`, so a suffix that
+/// reaches it fails its compile-time evaluation, and the error names it.
+void LiteralExceedsSpan();
+
 }  // namespace impl
 
 // A literal is a span, never a clock reading, so the suffixes make the
-// 32-bit types. Adding one to a `Microseconds` widens it back. The cast
-// doesn't check the wrap, so keep literals well under 71 minutes.
+// 32-bit types. Adding one to a `Microseconds` widens it back.
+// Each suffix is `consteval` and checks the range, so a literal that
+// would wrap its span, about 71 minutes of µs, doesn't compile.
 
 /// Suffix of _ms on literals to create a SpanMs: 22_ms.
-constexpr impl::SpanMs operator""_ms(
+consteval impl::SpanMs operator""_ms(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::SpanMs(static_cast<uint32_t>(value));
+  if (!std::in_range<impl::SpanMs::rep>(value)) {
+    impl::LiteralExceedsSpan();
+  }
+  return impl::SpanMs(static_cast<impl::SpanMs::rep>(value));
 }
 
 /// Suffix of _us on literals to create a SpanUs: 12_us.
-constexpr impl::SpanUs operator""_us(
+consteval impl::SpanUs operator""_us(
     unsigned long long value) {  // NOLINT(runtime/int), has to be long long
-  return impl::SpanUs(static_cast<uint32_t>(value));
+  if (!std::in_range<impl::SpanUs::rep>(value)) {
+    impl::LiteralExceedsSpan();
+  }
+  return impl::SpanUs(static_cast<impl::SpanUs::rep>(value));
 }
 
 }  // namespace typing_latency_tester
