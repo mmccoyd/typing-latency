@@ -7,10 +7,9 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_STREAM_H_
 #define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_STREAM_H_
 
-#include <tl/expected.h>
-
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 
 #include "data_types.h"
 
@@ -98,8 +97,8 @@ struct Lapped {};
 ///
 /// Lapped, with `out` not to be trusted, if the ring overwrote any of
 /// them before the copy finished.
-[[nodiscard]] tl::expected<size_t, Lapped> Copy(Index first, size_t max,
-                                                uint16_t* out);
+[[nodiscard]] std::expected<size_t, Lapped> Copy(Index first, size_t max,
+                                                 uint16_t* out);
 
 /// Whether the FIFO has overflowed since the last `Repair`.
 ///

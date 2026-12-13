@@ -448,11 +448,11 @@ constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
 static_assert(adc::stream::kReadPeriod == kReadPeriod,
               "The ADC stream's read period must be the PAL's.");
 
-tl::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
+std::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
     impl::Microseconds at, size_t count, uint16_t* out) {
   namespace stream = adc::stream;
   if (!stream::Started()) {
-    return tl::unexpected(ReadsError::kStalled);
+    return std::unexpected(ReadsError::kStalled);
   }
   const stream::Index first = stream::IndexAt(at);
   if (count == 0) {
@@ -470,18 +470,18 @@ tl::expected<impl::Microseconds, ReadsError> BoardArduino::CopyReads(
   const impl::Microseconds give_up = last_at + kStreamStallWait;
   while (stream::Newest() < last) {
     if (micros() > give_up) {
-      return tl::unexpected(ReadsError::kStalled);
+      return std::unexpected(ReadsError::kStalled);
     }
   }
 
   // All `count` have landed, so a short copy can't happen; a lap can
   if (!stream::Copy(first, count, out)) {
-    return tl::unexpected(ReadsError::kLapped);
+    return std::unexpected(ReadsError::kLapped);
   }
   // A lost read shifted every later index against time: re-base and say so
   if (stream::Overflowed()) {
     stream::Repair();
-    return tl::unexpected(ReadsError::kOverflowed);
+    return std::unexpected(ReadsError::kOverflowed);
   }
   return stream::TimeOf(first);
 }

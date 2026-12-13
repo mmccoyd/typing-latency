@@ -6,9 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PATTERN_KEY_H_
 
-#include <tl/expected.h>
-
 #include <cstdint>
+#include <expected>
 #include <vector>
 
 namespace typing_latency_tester {
@@ -61,13 +60,13 @@ struct NotModeled {};
 ///
 /// Fails for a key that isn't modeled.
 /// For testing code, to verify a pattern is internally consistent.
-[[nodiscard]] tl::expected<int, NotModeled> GetDelta(Key key);
+[[nodiscard]] std::expected<int, NotModeled> GetDelta(Key key);
 
 /// Returns the cursor position change for a sequence of keys.
 ///
 /// Fails if any key isn't modeled.
 /// For testing code, to verify a pattern is internally consistent.
-[[nodiscard]] tl::expected<int, NotModeled> GetDelta(const KeySeq& keys);
+[[nodiscard]] std::expected<int, NotModeled> GetDelta(const KeySeq& keys);
 
 /// True if key is one the tester must never send.
 ///

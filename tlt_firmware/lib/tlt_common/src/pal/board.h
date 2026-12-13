@@ -6,11 +6,10 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PAL_BOARD_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_PAL_BOARD_H_
 
-#include <tl/expected.h>
-
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <expected>
 
 #include "data_types.h"
 #include "pattern/key.h"
@@ -65,7 +64,7 @@ class Board {
   /// The first is at the time returned, within a µs of `at`, and the rest
   /// follow at `kReadPeriod`; so spans asked for 1,000 µs apart tile.
   /// On an error the reads aren't to be trusted, and `out` may be partial.
-  [[nodiscard]] virtual tl::expected<impl::Microseconds, ReadsError> CopyReads(
+  [[nodiscard]] virtual std::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) = 0;
 
   /// Returns microseconds timestamp.

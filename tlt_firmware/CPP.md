@@ -12,7 +12,7 @@ The floor:
 
 -   C++23, matching what `pico-core` builds with.
     A feature newer than C++17 comes in deliberately, one at a time,
-    and is listed here when adopted: none yet.
+    and is listed here when adopted: `std::expected`.
     Kept out for code size or weight: `std::format` and `std::print`,
     ranges and views, coroutines, and modules.
 -   `clang-format` with `BasedOnStyle: Google`, 80 columns.
@@ -80,7 +80,7 @@ Functions and flow:
     returns `std::optional<T>`, as `BGoal()` does when the baseline
     ranges leave no gap to place a goal in.
     That's Rust's `Option`.
--   A function that can fail returns `tl::expected<T, E>`,
+-   A function that can fail returns `std::expected<T, E>`,
     Rust's `Result`.
     `E` is an `enum class` naming the ways to fail, as `ReadsError`,
     or a named empty struct where there's one way, as `Lapped`.
@@ -145,7 +145,7 @@ Files and libraries:
 -   The include guard is the full path in capitals,
     `TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_`.
 -   Includes are grouped, a blank line between: in a `.cpp` its own
-    header first, then `<tl/expected.h>`, then the standard library,
+    header first, then the standard library,
     then this project's headers in quotes.
     A project include is relative to its library's `src/`,
     `"sample/crossing.h"`.
@@ -163,7 +163,7 @@ Follow it with an empty `///` line, then the details.
 ///
 /// Uses the median line through the last 33 crossings,
 /// and returns an error until the window has filled.
-tl::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
+std::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
 ```
 
 -   The summary must fit on one line within the comment width.

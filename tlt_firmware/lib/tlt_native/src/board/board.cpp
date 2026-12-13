@@ -7,7 +7,7 @@
 
 namespace typing_latency_tester {
 
-tl::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
+std::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
     impl::Microseconds at, size_t count, uint16_t* out) {
   // Block until the last read has landed: the clock moves as delay does
   const impl::Microseconds end = at + kReadPeriod * count;
@@ -16,7 +16,7 @@ tl::expected<impl::Microseconds, ReadsError> BoardFake::CopyReads(
   }
   // Lapped once the span's first read is older than the ring keeps
   if (micro_ - at > kRingSpan) {
-    return tl::unexpected(ReadsError::kLapped);
+    return std::unexpected(ReadsError::kLapped);
   }
   // Each read is the source at its own time
   for (size_t i = 0; i < count; ++i) {

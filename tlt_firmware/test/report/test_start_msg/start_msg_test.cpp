@@ -42,10 +42,10 @@ class BoardFakeStalling : public BoardFakeScripted {
   using BoardFakeScripted::BoardFakeScripted;
 
   /// Stalls every read span that starts at or after `kAToB`.
-  [[nodiscard]] tl::expected<Microseconds, ReadsError> CopyReads(
+  [[nodiscard]] std::expected<Microseconds, ReadsError> CopyReads(
       Microseconds at, size_t count, uint16_t* out) override {
     if (at >= kAToB) {
-      return tl::unexpected(ReadsError::kStalled);
+      return std::unexpected(ReadsError::kStalled);
     }
     return BoardFakeScripted::CopyReads(at, count, out);
   }

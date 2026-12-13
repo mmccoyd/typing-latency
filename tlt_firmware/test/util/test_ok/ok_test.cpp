@@ -1,4 +1,4 @@
-// Test Ok: a `tl::expected` as a `std::optional` of its value
+// Test Ok: a `std::expected` as a `std::optional` of its value
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

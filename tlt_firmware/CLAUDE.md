@@ -29,7 +29,7 @@ lib/
 | `system/` | Error handling (`error_out`) and free memory utilities |
 | `refresh/` | Monitor refresh: `RefreshModel` entry point over the `RefreshLattice`, crossing window, and fit; `RefreshDelay` scheduling; `UserHzSelection` selection |
 | `sample/` | Sampling: `SampleArray`, `ms_window`, `crossing`, `interpolate`, `Direction` and `MinMax` |
-| `util/`   | `hid_times`, the keypress and ack times; `Ok`, a `tl::expected` as a `std::optional` |
+| `util/`   | `hid_times`, the keypress and ack times; `Ok`, a `std::expected` as a `std::optional` |
 
 
 ## Tech stack
@@ -38,8 +38,8 @@ lib/
 - **Framework**: Arduino via earlephilhower `pico-core`
   (platform: `maxgerhardt/platform-raspberrypi`, core: `earlephilhower`)
 - **Build system**: PlatformIO
-- **Key libraries**: Bounce2 (button debounce), ArduinoLog, TinyUSB,
-  `tl::expected` (error handling)
+- **Key libraries**: Bounce2 (button debounce), ArduinoLog, TinyUSB
+- **Error handling**: `std::expected`, no exceptions
 - **Testing**: GoogleTest via `native_test` PlatformIO environment
 - **Namespace**: `typing_latency_tester`
 

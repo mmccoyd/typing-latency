@@ -6,11 +6,10 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_BENCHMARK_FAKE_RING_BOARD_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_BENCHMARK_FAKE_RING_BOARD_H_
 
-#include <tl/expected.h>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 
 #include "benchmark/stats.h"
 #include "data_types.h"
@@ -55,7 +54,7 @@ class FakeRingBoard final : public Board {
   ///
   /// The ring's time 0 is at slot 0.
   /// Copies as the real stream copies, in two runs where the span wraps.
-  [[nodiscard]] tl::expected<Microseconds, ReadsError> CopyReads(
+  [[nodiscard]] std::expected<Microseconds, ReadsError> CopyReads(
       Microseconds at, size_t count, uint16_t* out) override;
 
   /// Forgets what's timed so far, as after a warm-up.

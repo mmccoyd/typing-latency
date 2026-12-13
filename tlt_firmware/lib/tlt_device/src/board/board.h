@@ -45,7 +45,7 @@ class BoardArduino : public Board {
   size_t Type(const KeySeq& keys) override;
 
   /// From the ADC stream's ring, once it's started.
-  [[nodiscard]] tl::expected<impl::Microseconds, ReadsError> CopyReads(
+  [[nodiscard]] std::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) override;
 
   [[nodiscard]] impl::Microseconds micros() const override;

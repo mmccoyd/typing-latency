@@ -9,11 +9,10 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_MS_WINDOW_H_
 
-#include <tl/expected.h>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <expected>
 
 #include "data_types.h"
 #include "pal/board.h"
@@ -125,9 +124,9 @@ struct MsStats {
 ///
 /// The reference must be at least half a ms into the stream, as a press
 /// timestamp is. An error is the stream's: see `ReadsError`.
-tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
-                                            impl::Microseconds reference,
-                                            uint32_t n);
+std::expected<MsWindow, ReadsError> ReduceMs(Board& board,
+                                             impl::Microseconds reference,
+                                             uint32_t n);
 
 /// Center time of subsample `k` of ms `n`, in µs from the reference.
 ///
@@ -158,13 +157,13 @@ struct BeforeFirstWindow {};
 /// The inverse of `SubSampleCenterUs`.
 /// Windows are centered on their ms, so this is the offset rounded to the
 /// nearest ms, half up; the `latency_ms` of a crossing.
-[[nodiscard]] constexpr tl::expected<uint32_t, BeforeFirstWindow> WindowIdxOf(
+[[nodiscard]] constexpr std::expected<uint32_t, BeforeFirstWindow> WindowIdxOf(
     impl::OffsetUs offset_us) {
   constexpr impl::OffsetUs kOneMs{1'000};
   // Shift the window start onto the ms boundary, then count whole ms
   const impl::OffsetUs from_window_0 = offset_us + kOneMs / 2;
   if (from_window_0 < impl::OffsetUs::zero()) {
-    return tl::unexpected(BeforeFirstWindow{});
+    return std::unexpected(BeforeFirstWindow{});
   }
   // Non-negative by the check above, so the cast holds
   return static_cast<uint32_t>(from_window_0 / kOneMs);

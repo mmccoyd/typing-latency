@@ -57,7 +57,7 @@ class BoardFake : public Board {
   ///
   /// The clock advances as `delay` would move it.
   /// Lapped if the span is older than `kRingSpan`.
-  [[nodiscard]] tl::expected<impl::Microseconds, ReadsError> CopyReads(
+  [[nodiscard]] std::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, size_t count, uint16_t* out) override;
 
   /// Returns microseconds timestamp since board created.

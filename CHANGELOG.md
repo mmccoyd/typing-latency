@@ -213,6 +213,8 @@ Change
 -   The firmware builds as C++23, as `gnu++23`, up from C++17.
     The earlephilhower pico-core moved its PlatformIO builds to `gnu++23`,
     and the native test build now matches it.
+-   Errors return through the standard library's `std::expected`,
+    replacing the vendored `tl::expected`.
 
 #### Graph
 

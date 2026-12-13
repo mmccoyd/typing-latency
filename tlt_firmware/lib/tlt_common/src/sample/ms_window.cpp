@@ -231,9 +231,9 @@ MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
   return window;
 }
 
-tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
-                                            impl::Microseconds reference,
-                                            uint32_t n) {
+std::expected<MsWindow, ReadsError> ReduceMs(Board& board,
+                                             impl::Microseconds reference,
+                                             uint32_t n) {
   std::array<uint16_t, kReadsPerMs> reads;
 
   // The nth ms window is centered on its stamp, so it opens half a ms before.
@@ -244,7 +244,7 @@ tl::expected<MsWindow, ReadsError> ReduceMs(Board& board,
 
   const auto first = board.CopyReads(start, reads.size(), reads.data());
   if (!first) {
-    return tl::unexpected(first.error());
+    return std::unexpected(first.error());
   }
   return Reduce(reads, stamp);
 }

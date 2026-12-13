@@ -36,10 +36,9 @@ local toolchain.
     UART logging for debug.
 -   [Bounce2](https://github.com/thomasfredericks/Bounce2) — button
     debouncing.
--   [`tl::expected`](https://github.com/TartanLlama/expected) —
-    error propagation without exceptions.
 -   [GoogleTest](https://github.com/google/googletest) — native
     unit tests in `test/`, run via `pio test -e native_test`.
 
 C++23 throughout, as the earlephilhower arduino-pico core defaults
 to it.
+Errors propagate through `std::expected`, without exceptions.

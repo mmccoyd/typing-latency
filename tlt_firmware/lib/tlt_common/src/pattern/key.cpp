@@ -17,10 +17,10 @@ Key Shift(uint8_t keycode) { return {KEYBOARD_MODIFIER_LEFTSHIFT, keycode}; }
 
 namespace key {
 
-tl::expected<int, NotModeled> GetDelta(Key key) {
+std::expected<int, NotModeled> GetDelta(Key key) {
   // Left shift is the only supported modifier
   if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
-    return tl::unexpected(NotModeled{});
+    return std::unexpected(NotModeled{});
   }
   // Normal keys move +1
   auto keycode = key.keycode;
@@ -30,7 +30,7 @@ tl::expected<int, NotModeled> GetDelta(Key key) {
   }
   // The remaining keys must not be shifted
   if (key.modifier) {
-    return tl::unexpected(NotModeled{});
+    return std::unexpected(NotModeled{});
   }
   // Editing and movement keys
   if (keycode == HID_KEY_ARROW_LEFT) {
@@ -45,17 +45,17 @@ tl::expected<int, NotModeled> GetDelta(Key key) {
   if (keycode == HID_KEY_ARROW_RIGHT) {
     return 1;
   }
-  return tl::unexpected(NotModeled{});
+  return std::unexpected(NotModeled{});
 }
 
-tl::expected<int, NotModeled> GetDelta(const KeySeq& keys) {
+std::expected<int, NotModeled> GetDelta(const KeySeq& keys) {
   auto cursor_delta = 0;
   for (auto k : keys) {
     // If modeled, add to tally
     if (auto delta = GetDelta(k))
       cursor_delta += *delta;
     else
-      return tl::unexpected(NotModeled{});
+      return std::unexpected(NotModeled{});
   }
   return cursor_delta;
 }

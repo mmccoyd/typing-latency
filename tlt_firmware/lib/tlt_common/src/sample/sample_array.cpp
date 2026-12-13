@@ -21,9 +21,9 @@ namespace {
 /// lapped or overflowed stream aren't times anything can trust.
 ///
 /// An error checking wrapper around `ReduceMs`.
-tl::expected<MsWindow, ReadsError> TakeMs(Board& board,
-                                          impl::Microseconds reference,
-                                          uint32_t n) {
+std::expected<MsWindow, ReadsError> TakeMs(Board& board,
+                                           impl::Microseconds reference,
+                                           uint32_t n) {
   auto window = ReduceMs(board, reference, n);
   if (!window) {
     Log.warningln("Sample array ends at ms %u: stream error %d", n,

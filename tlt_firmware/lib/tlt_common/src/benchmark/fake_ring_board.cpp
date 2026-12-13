@@ -16,7 +16,7 @@
 
 namespace typing_latency_tester::impl {
 
-tl::expected<Microseconds, ReadsError> FakeRingBoard::CopyReads(
+std::expected<Microseconds, ReadsError> FakeRingBoard::CopyReads(
     Microseconds at, size_t count, uint16_t* out) {
   // Each call opens the next ms, so the time since the last opening is
   // the last ms's whole cost

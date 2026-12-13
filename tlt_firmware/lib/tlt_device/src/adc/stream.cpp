@@ -246,7 +246,7 @@ Index IndexAt(impl::Microseconds at) {
   return back < pair_index ? pair_index - back : 0;
 }
 
-tl::expected<size_t, Lapped> Copy(Index first, size_t max, uint16_t* out) {
+std::expected<size_t, Lapped> Copy(Index first, size_t max, uint16_t* out) {
   // As many as have landed, up to max
   const Index newest = Newest();
   if (newest < first || max == 0) {
@@ -271,7 +271,7 @@ tl::expected<size_t, Lapped> Copy(Index first, size_t max, uint16_t* out) {
   // otherwise wrap on.
   const Index written = Newest() + 1;
   if (written > kRingReads && first < written - kRingReads) {
-    return tl::unexpected(Lapped{});
+    return std::unexpected(Lapped{});
   }
   return count;
 }

@@ -6,9 +6,8 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLER_H_
 
-#include <tl/expected.h>
-
 #include <array>
+#include <expected>
 #include <optional>
 
 #include "baseline.h"
@@ -61,7 +60,7 @@ class Sampler {
   /// - Type A to B, measuring latency, spanning the refresh interval
   /// - Send detailed data and update summary data
   /// - Update the refresh model after each pass, from its goal crossings
-  [[nodiscard]] tl::expected<void, GoalFail> Run(TltPrint& cdc);
+  [[nodiscard]] std::expected<void, GoalFail> Run(TltPrint& cdc);
 
   // Accessors
 

@@ -21,12 +21,11 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_DATA_TYPES_H_
 
-#include <tl/expected.h>
-
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <expected>
 
 namespace typing_latency_tester {
 
@@ -186,10 +185,10 @@ struct NegativeOffset {};
 ///
 /// The only conversion from an offset to a span,
 /// so the sign check lives here.
-[[nodiscard]] constexpr tl::expected<SpanUs, NegativeOffset> SpanOf(
+[[nodiscard]] constexpr std::expected<SpanUs, NegativeOffset> SpanOf(
     OffsetUs offset) {
   if (offset < OffsetUs::zero()) {
-    return tl::unexpected(NegativeOffset{});
+    return std::unexpected(NegativeOffset{});
   }
   return SpanUs{static_cast<uint32_t>(offset.count())};
 }

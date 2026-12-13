@@ -127,7 +127,7 @@ std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
   return samples.latency_;
 }
 
-tl::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
+std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
   // Test start time for UART log and CDC stream, as lightweight ID
   const auto test_start = board_.millis();
   Log.infoln("--- Test start at %u ms ---",
@@ -146,7 +146,7 @@ tl::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
   // The start message has already told the host why.
   if (baseline_.goal_fail_) {
     baseline_.TypeGoalFailReport(board_);
-    return tl::unexpected(*baseline_.goal_fail_);
+    return std::unexpected(*baseline_.goal_fail_);
   }
 
   // Setup for AB

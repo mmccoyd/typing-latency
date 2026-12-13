@@ -1,4 +1,4 @@
-// `Ok`, from a `tl::expected` to a `std::optional` of its value.
+// `Ok`, from a `std::expected` to a `std::optional` of its value.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -6,8 +6,7 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_OK_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_UTIL_OK_H_
 
-#include <tl/expected.h>
-
+#include <expected>
 #include <optional>
 
 namespace typing_latency_tester {
@@ -18,7 +17,7 @@ namespace typing_latency_tester {
 /// so one `std::optional` covers both.
 /// Rust's `Result::ok`.
 template <typename T, typename E>
-[[nodiscard]] constexpr std::optional<T> Ok(const tl::expected<T, E>& result) {
+[[nodiscard]] constexpr std::optional<T> Ok(const std::expected<T, E>& result) {
   return result ? std::optional<T>{*result} : std::nullopt;
 }
 
