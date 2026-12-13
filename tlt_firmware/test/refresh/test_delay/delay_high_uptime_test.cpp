@@ -33,13 +33,13 @@ TEST(DelayHighUptime, SubIntervalAtHighUptime) {
 
   // First subinterval target is 1,000, lands 1,000 us after start
   auto target = delay.DelayUntil(0, 1);
-  EXPECT_EQ(target.count(), 1'000) << "DelayUntil target is not 1000";
+  EXPECT_EQ(target.count(), 1'000u) << "DelayUntil target is not 1000";
   Microseconds sub_0 = board.micros();
   EXPECT_EQ(sub_0.count(), start_uptime.count() + 1'000);
 
   // Second subinterval target, one interval-tenth later, lands at 2,000 us
   auto target2 = delay.DelayUntil(0, 2);
-  EXPECT_EQ(target2.count(), 2'000) << "DelayUntil target is not 2000";
+  EXPECT_EQ(target2.count(), 2'000u) << "DelayUntil target is not 2000";
   Microseconds end_micros = board.micros();
   EXPECT_EQ(end_micros.count(), start_uptime.count() + 2'000)
       << "DelayUntil did not land at the expected time at high uptime";

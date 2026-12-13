@@ -15,18 +15,18 @@ using typing_latency_tester::impl::MicrosecondsF;
 /// Test: First interval.
 TEST_F(Lattice100HzFixture, FirstInterval) {
   // Check OffsetOf at interval start is 0
-  EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0u)
       << "OffsetOf is not zero at the start of the interval";
 
   // Check OffsetOf at 3,600 us is 600 us
-  EXPECT_EQ(lattice.OffsetOf(Microseconds(3'600)).count(), 600)
+  EXPECT_EQ(lattice.OffsetOf(Microseconds(3'600)).count(), 600u)
       << "OffsetOf is not 600 us at 3,600 us";
 }
 
 /// Test: Second interval.
 TEST_F(Lattice100HzFixture, SecondInterval) {
   // Check OffsetOf at 13,600 us is 600 us
-  EXPECT_EQ(lattice.OffsetOf(Microseconds(13'600)).count(), 600)
+  EXPECT_EQ(lattice.OffsetOf(Microseconds(13'600)).count(), 600u)
       << "OffsetOf is not 600 us at 13,600 us";
 }
 
@@ -38,11 +38,11 @@ TEST(LatticeOffsetOf100Hz, HighUptime) {
   lattice.set_start(start);
 
   // Offset partway into the interval
-  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(300)).count(), 300)
+  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(300)).count(), 300u)
       << "OffsetOf is not 300 us at start + 300 us";
 
   // Offset further into the interval
-  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(3'600)).count(), 3'600)
+  EXPECT_EQ(lattice.OffsetOf(start + Microseconds(3'600)).count(), 3'600u)
       << "OffsetOf is not 3,600 us at start + 3,600 us";
 }
 
@@ -54,7 +54,7 @@ TEST_F(Lattice100HzFixture, FourthInterval) {
   auto new_time = start_time + Microseconds(30'000);
 
   // Check OffsetOf at start is 0 us
-  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the fourth interval";
 }
 
@@ -64,6 +64,6 @@ TEST_F(Lattice100HzFixture, SeventhInterval) {
   auto new_time = start_time + Microseconds(60'000);
 
   // Check OffsetOf at start is 0 us
-  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the seventh interval";
 }

@@ -13,11 +13,11 @@ using typing_latency_tester::impl::MicrosecondsF;
 /// Test: First interval.
 TEST_F(Lattice60HzFixture, FirstInterval) {
   // Check OffsetOf at first interval start is 0
-  EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0u)
       << "OffsetOf is not zero at the start of the interval";
 
   // Check OffsetOf at 3,600 us is 600 us
-  EXPECT_EQ(lattice.OffsetOf(start_time + Microseconds(600)).count(), 600)
+  EXPECT_EQ(lattice.OffsetOf(start_time + Microseconds(600)).count(), 600u)
       << "OffsetOf is not 600 us at 3,600 us";
 }
 
@@ -29,7 +29,7 @@ TEST_F(Lattice60HzFixture, FourthInterval) {
   auto new_time = start_time + Microseconds(50'000);
 
   // Check OffsetOf at start is 0 us
-  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the fourth interval";
 }
 
@@ -49,7 +49,7 @@ TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderPeriod) {
       << "unrounded offset is not within a hair of the period";
 
   // The rounded offset wraps it to zero; the residual folds it negative
-  EXPECT_EQ(lattice.OffsetOf(on_point).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(on_point).count(), 0u)
       << "OffsetOf did not treat a hair under the period as zero";
   EXPECT_NEAR(lattice.ResidualOf(on_point).count(), 0.0, 1e-9)
       << "ResidualOf is not about zero on the lattice point";
@@ -63,6 +63,6 @@ TEST_F(Lattice60HzFixture, SeventhInterval) {
   auto new_time = start_time + Microseconds(100'000);
 
   // Check OffsetOf at start is 0 us
-  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0)
+  EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the seventh interval";
 }
