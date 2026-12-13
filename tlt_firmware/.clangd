@@ -26,7 +26,6 @@ CompileFlags:
     # Include paths for native build
     # Assumed relative to tlt_firmware, which may not resolve properly.
     - "-Ilib/tlt_common/src"
-    - "-Ilib/tl-expected/src"
     - "-Ilib/tlt_native/src"
     - "-Ilib/tlt_native_arduino/src"
 ---

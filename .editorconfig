@@ -42,11 +42,6 @@ space_redirects = true
 [*.md]
 indent_size = 4
 
-# Vendored trees stay byte-identical to upstream
-[tlt_firmware/lib/tl-expected/**]
-insert_final_newline = unset
-trim_trailing_whitespace = unset
-
 # Written by harper-ls
 [.config/harper-ls/**]
 insert_final_newline = unset

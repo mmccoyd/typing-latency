@@ -1,7 +1,6 @@
 # Library code
 
-`lib/` holds the firmware's own libraries
-plus a third-party error handling library.
+`lib/` holds the firmware's own libraries.
 `platformio.ini` decides which library subset compiles for each environment.
 
 It's most of the firmware;
@@ -41,9 +40,6 @@ Helper libraries
     plus `Print` (the base class for the fake CDC),
     so the native build can link without an Arduino core.
     Compiled only for native environments.
--   `tl-expected/`:
-    Third-party `tl::expected<T, E>` headers
-    for error propagation without exceptions.
 
 ## Arduino versus native split
 
