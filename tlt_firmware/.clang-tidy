@@ -15,6 +15,7 @@ Checks: >
   modernize-loop-convert,
   modernize-use-using,
   modernize-use-nullptr,
+  modernize-use-designated-initializers,
   cppcoreguidelines-use-enum-class,
   google-explicit-constructor,
   google-readability-casting,
@@ -32,6 +33,9 @@ Checks: >
 #     An alias is `using`, not `typedef`.
 # modernize-use-nullptr
 #     A null pointer is `nullptr`.
+# modernize-use-designated-initializers
+#     A struct literal names its fields when the struct has two or more.
+#     `test/.clang-tidy` turns it off for the tests.
 # cppcoreguidelines-use-enum-class
 #     There are no plain `enum`s.
 # google-explicit-constructor

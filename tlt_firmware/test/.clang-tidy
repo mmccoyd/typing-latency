@@ -1,0 +1,8 @@
+# clang-tidy checks for the tests: the firmware's, less one.
+#
+# A test's script rows and brightness points read as tables of values,
+# and naming each field would bury them.
+# CPP.md states the exemption beside the rule.
+---
+InheritParentConfig: true
+Checks: "-modernize-use-designated-initializers"

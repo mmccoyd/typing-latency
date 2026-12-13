@@ -120,8 +120,11 @@ class Burst {
       }
       PausePump(board);
     }
-    return {stream::Overflowed(), lapped_, timeout, max_gap_reads_,
-            max_gap_at_};
+    return {.over = stream::Overflowed(),
+            .lapped = lapped_,
+            .timeout = timeout,
+            .max_gap_reads = max_gap_reads_,
+            .max_gap_at = max_gap_at_};
   }
 
  private:
@@ -277,7 +280,12 @@ void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
   board.delay(kSettle);
   Log.noticeln("ADC capture: burst %s start", kind);
   Burst reads;
-  BurstInfo info{kind, reads.first(), {}, false, {}, {}};
+  BurstInfo info{.kind = kind,
+                 .first = reads.first(),
+                 .end = {},
+                 .has_press = false,
+                 .type_pre_us = {},
+                 .press = {}};
   info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 }
@@ -317,7 +325,12 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   // pumped either side of them; `lapped` says if it didn't.
   Log.noticeln("ADC capture: burst ab start");
   Burst reads;
-  BurstInfo info{"ab", reads.first(), {}, true, {}, {}};
+  BurstInfo info{.kind = "ab",
+                 .first = reads.first(),
+                 .end = {},
+                 .has_press = true,
+                 .type_pre_us = {},
+                 .press = {}};
   reads.PumpFor(board, kTransitionLead);
 
   // Transition   (a->b)

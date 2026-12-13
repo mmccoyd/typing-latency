@@ -45,7 +45,7 @@ size_t CountFrames(const impl::Microseconds* crossings, size_t count,
                    double seed_us,
                    std::array<FitPoint, kMaxFitCrossings>& points) {
   // The first crossing roots the count, at frame zero
-  points[0] = {0.0, 0.0};
+  points[0] = FitPoint{.frame = 0.0, .from_seed_us = 0.0};
   size_t kept = 1;
   auto last_kept = crossings[0];
   double frame = 0.0;
@@ -64,7 +64,8 @@ size_t CountFrames(const impl::Microseconds* crossings, size_t count,
     last_kept = crossings[i];
     const auto elapsed =
         static_cast<double>((crossings[i] - crossings[0]).count());
-    points[kept++] = {frame, elapsed - frame * seed_us};
+    points[kept++] =
+        FitPoint{.frame = frame, .from_seed_us = elapsed - frame * seed_us};
   }
   return kept;
 }
@@ -103,7 +104,7 @@ std::optional<FitLine> MedianLine(
   for (size_t i = 0; i < count; ++i) {
     median_scratch[i] = points[i].from_seed_us - slope * points[i].frame;
   }
-  return FitLine{slope, MedianOfScratch(count)};
+  return FitLine{.slope = slope, .intercept = MedianOfScratch(count)};
 }
 
 }  // namespace

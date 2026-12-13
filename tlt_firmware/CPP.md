@@ -22,7 +22,8 @@ The floor:
     and is listed here when adopted:
 
     -   `std::expected`
-    -   defaulted comparisons through `operator<=>`.
+    -   defaulted comparisons through `operator<=>`
+    -   designated initializers.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     ranges and views, coroutines, and modules.
@@ -85,6 +86,14 @@ Types:
     A compile-time check on constants is a `static_assert` beside them.
 -   An alias is `using`, not `typedef`.
 -   A single-argument constructor is `explicit`.
+-   A struct literal names its fields when the struct has two or more,
+    `FitLine{.slope = slope, .intercept = intercept}`.
+    Two fields of one type swap in a positional literal
+    without a compile error.
+    Rust's struct literals name every field.
+    The tests are exempt, through `test/.clang-tidy`:
+    their script rows and brightness points read as tables of values,
+    and naming each field would bury them.
 
 Functions and flow:
 

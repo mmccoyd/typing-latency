@@ -106,10 +106,10 @@ struct Scenario {
 };
 
 constexpr std::array<Scenario, 4> kScenarios{{
-    {"steady", &kSteadyReads, 4095},
-    {"ramp  ", &kRampReads, 400 + 1600 * 2 / 3},
-    {"pwm   ", &kPwmReads, 400 + 600 * 2 / 3},
-    {"fast  ", &kFastReads, 100 + 3900 * 2 / 3},
+    {.name = "steady", .reads = &kSteadyReads, .goal = 4095},
+    {.name = "ramp  ", .reads = &kRampReads, .goal = 400 + 1600 * 2 / 3},
+    {.name = "pwm   ", .reads = &kPwmReads, .goal = 400 + 600 * 2 / 3},
+    {.name = "fast  ", .reads = &kFastReads, .goal = 100 + 3900 * 2 / 3},
 }};
 
 /// The fake ring.
