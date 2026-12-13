@@ -29,10 +29,10 @@ struct Key {
 using KeySeq = std::vector<Key>;
 
 /// Returns Key for keycode with no modifiers.
-Key Base(uint8_t keycode);
+[[nodiscard]] Key Base(uint8_t keycode);
 
 /// Returns Key for keycode with left shift.
-Key Shift(uint8_t keycode);
+[[nodiscard]] Key Shift(uint8_t keycode);
 
 /// Return the cursor position change from typing Key(s): -n, 0, n.
 //
@@ -77,7 +77,7 @@ struct NotModeled {};
 /// Ctrl-M, Ctrl-J, and Ctrl-I are enter and tab equivalents.
 /// Gui or Alt combinations often activate shortcuts and aren't needed.
 /// Refusing them at the send site bounds what the emulated keyboard can do.
-bool IsBlocked(Key key);
+[[nodiscard]] bool IsBlocked(Key key);
 
 }  // namespace key
 }  // namespace typing_latency_tester

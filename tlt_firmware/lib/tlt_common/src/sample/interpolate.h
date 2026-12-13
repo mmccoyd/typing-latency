@@ -36,8 +36,8 @@ struct BrightnessAt {
 /// The math is the same in any consistent unit, so the brightness type is
 /// generic; the product below holds at a `CleanedBright` scale too.
 template <typename B>
-impl::OffsetUs InterpolateCross(BrightnessAt<B> prior, BrightnessAt<B> at,
-                                B target) {
+[[nodiscard]] impl::OffsetUs InterpolateCross(BrightnessAt<B> prior,
+                                              BrightnessAt<B> at, B target) {
   // Brightness change in span. If no change in span, return the at time
   int32_t bright_change = (at.bright - prior.bright).value();
   if (bright_change == 0) {

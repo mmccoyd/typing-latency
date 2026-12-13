@@ -71,7 +71,7 @@ class RawBright {
 };
 
 // Math
-inline RawBright abs(const RawBright& brightness) {
+[[nodiscard]] inline RawBright abs(const RawBright& brightness) {
   return RawBright(std::abs(brightness.value()));
 }
 
@@ -94,7 +94,8 @@ class CleanedBright {
   constexpr explicit CleanedBright(int32_t value) : value_(value) {}
 
   /// `codes` in units of `1 / per_code` code, exactly.
-  static constexpr CleanedBright FromCodes(RawBright codes, int32_t per_code) {
+  [[nodiscard]] static constexpr CleanedBright FromCodes(RawBright codes,
+                                                         int32_t per_code) {
     return CleanedBright(codes.value() * per_code);
   }
 

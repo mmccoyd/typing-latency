@@ -16,7 +16,7 @@
 namespace typing_latency_tester::impl {
 
 /// Returns number of bytes free between stack and heap.
-int FreeMemory();
+[[nodiscard]] int FreeMemory();
 
 /// Prints free memory as JSON key/value pair to out argument.
 void FreeMemoryPrint(TltPrint& out);

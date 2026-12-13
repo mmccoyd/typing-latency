@@ -6,7 +6,14 @@ The Rust port of this firmware is planned,
 so where C++ and Rust share an idea, the rule here matches
 `tlt_fake_computer/RUST.md`, and a rule's Rust counterpart is named
 where it has one.
-Status: in progress, and some rules are ahead of the code.
+
+The code follows these rules, so a break is a defect, not a backlog.
+
+-   In code you're changing, fix it.
+    If the fix isn't part of your change, it's its own commit.
+-   In code you're not changing, report it and leave it.
+-   A new rule lands with the sweep that makes the code follow it,
+    or names what it leaves unswept.
 
 The floor:
 
@@ -151,6 +158,9 @@ Files and libraries:
     then this project's headers in quotes.
     A project include is relative to its library's `src/`,
     `"sample/crossing.h"`.
+    An include that an `#if` selects sits where the condition needs it,
+    as `rgb_led.cpp` includes `board/pins.h` ahead of the `HAVE_NEOPIXEL`
+    test it defines.
 -   `using namespace` doesn't appear.
 
 ## Doc comments
@@ -183,9 +193,6 @@ std::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
     It's one line and ends with a period, as any summary.
 -   A doc comment that's only the summary has no empty `///` line
     after it.
--   If a block you're editing already has a two-line summary,
-    fix it there.
-    Don't sweep through the files fixing them all.
 -   The doc comment is on the declaration in the header and says what
     a caller needs.
     The definition in the `.cpp` doesn't repeat it.

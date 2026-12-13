@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <numeric>
+#include <tuple>
 
 #include "benchmark/synthetic_sensor.h"
 #include "board/board.h"
@@ -184,7 +185,8 @@ TEST(Reduce, NextWindowStartsClean) {
   sensor.before = 3'900;
   sensor.step_at = Microseconds(1'000'000);
   sensor.noise = 60;
-  Reduce(FromSensor(sensor), Microseconds(0));
+  // Only what this window leaves behind matters, not its result
+  std::ignore = Reduce(FromSensor(sensor), Microseconds(0));
 
   const auto window = Reduce(Flat(3'900), Microseconds(1'000));
 

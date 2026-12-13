@@ -71,14 +71,14 @@ constexpr size_t kSubSampleScale = kSubSampleReads - 2 * kSubSampleTrim;
 static_assert(kSubSampleScale > 0, "The trim must leave reads to sum.");
 
 /// A subsample's unit from a brightness in codes.
-constexpr CleanedBright SubSampleFromCodes(RawBright codes) {
+[[nodiscard]] constexpr CleanedBright SubSampleFromCodes(RawBright codes) {
   return CleanedBright::FromCodes(codes, static_cast<int32_t>(kSubSampleScale));
 }
 
 /// Returns whole codes from a brightness in the subsample's unit.
 ///
 /// Rounded half up, for the wire: a cleaned brightness is never negative.
-constexpr RawBright CodesFromSubSample(CleanedBright sub) {
+[[nodiscard]] constexpr RawBright CodesFromSubSample(CleanedBright sub) {
   constexpr auto kScale = static_cast<int32_t>(kSubSampleScale);
   return RawBright{(sub.value() + kScale / 2) / kScale};
 }
@@ -99,8 +99,8 @@ struct MsWindow {
 ///
 /// A subsample with fewer than `kSubSampleScale` reads unflagged, mostly
 /// broken, takes the ms median in its unit, so it can't fake a crossing.
-MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
-                impl::SpanUs time);
+[[nodiscard]] MsWindow Reduce(const std::array<uint16_t, kReadsPerMs>& reads,
+                              impl::SpanUs time);
 
 // `Reduce`'s two halves, apart so the boot report can time each
 
@@ -124,15 +124,14 @@ struct MsStats {
 ///
 /// The reference must be at least half a ms into the stream, as a press
 /// timestamp is. An error is the stream's: see `ReadsError`.
-std::expected<MsWindow, ReadsError> ReduceMs(Board& board,
-                                             impl::Microseconds reference,
-                                             uint32_t n);
+[[nodiscard]] std::expected<MsWindow, ReadsError> ReduceMs(
+    Board& board, impl::Microseconds reference, uint32_t n);
 
 /// Center time of subsample `k` of ms `n`, in µs from the reference.
 ///
 /// The block's center: the reads that make the trimmed mean are picked by
 /// rank, which the noise sets, so their positions carry no information.
-constexpr impl::OffsetUs SubSampleCenterUs(uint32_t n, size_t k) {
+[[nodiscard]] constexpr impl::OffsetUs SubSampleCenterUs(uint32_t n, size_t k) {
   constexpr impl::OffsetUs kOneMs{1'000};
   constexpr impl::OffsetUs kSubSampleUs{
       static_cast<int32_t>(kSubSampleReads * kReadPeriod.count())};
