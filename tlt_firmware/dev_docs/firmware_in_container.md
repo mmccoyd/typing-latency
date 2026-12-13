@@ -7,11 +7,15 @@ from inside.
 
 Why each half works the way it does:
 
--   The container ships PlatformIO (`pio --version` → 6.2.0) and the
-    container firewall allows GitHub. The earlephilhower platform is
-    fetched directly from `github.com/maxgerhardt/platform-raspberrypi.git`
-    (see `platformio.ini`), so the toolchain, framework, and tools all
-    install cleanly on first build.
+-   The container ships PlatformIO (`pio --version` → 6.2.0)
+    with the device platform already installed.
+    -   `platformio.ini` pins the earlephilhower platform to a commit of
+        `github.com/maxgerhardt/platform-raspberrypi.git`.
+    -   The container image bakes that same commit,
+        along with the framework, toolchain, and tools it selects.
+    -   A first build downloads only the libraries.
+    -   `../TOOLING_PLATFORMIO.md` describes each of those parts,
+        and what chooses its version.
 -   The container doesn't include host device access, so no
     `/dev/ttyACM*` is exposed.
     That's an intentional sandbox choice,
@@ -45,12 +49,28 @@ cd tlt_firmware
 pio run -e pimoroni_tiny2350
 ```
 
-Env names live in `platformio.ini`. The first build for a given
-environment downloads the platform, toolchain, framework, and libraries
-into `~/.platformio/` (around 1.9 GB for the RP2350 toolchain).
-Subsequent builds are incremental. A clean first build of
-`pimoroni_tiny2040` takes roughly two minutes; incremental builds
-are seconds.
+Env names live in `platformio.ini`.
+The platform, framework, and toolchain are already in `~/.platformio/`,
+around 2 GB, baked into the image.
+The first build for a given environment downloads its libraries
+into `tlt_firmware/.pio/`.
+A clean first build of `pimoroni_tiny2350` takes roughly half a minute;
+incremental builds are seconds.
+
+### When the platform pin is bumped
+
+PlatformIO matches the `platform =` line against what's installed as text,
+so the container's baked copy only counts while the two agree exactly.
+The image sets its copy with `PIO_DEVICE_PLATFORM` in the container's
+Dockerfile.
+
+When `platformio.ini` names a commit the image doesn't have,
+the build doesn't stop.
+PlatformIO clones the new platform into `~/.platformio/`,
+with whatever framework commit it selects, and carries on.
+That's fine for trying a bump,
+but the download repeats in every new container
+until the image's value is changed to match and the image rebuilt.
 
 The build produces artifacts under:
 
@@ -95,9 +115,10 @@ cd <host repo>/tlt_firmware
 pio run -e pimoroni_tiny2350 --target upload
 ```
 
-Host PlatformIO reuses the container's `.pio/build/` artifacts. If
-the host hasn't built before, it might fetch its own copy of the
-platform and toolchain into the host's `~/.platformio/`.
+Host PlatformIO reuses the container's `.pio/build/` artifacts.
+If the host hasn't built at the pinned commit before,
+it fetches its own copy of the platform and toolchain
+into the host's `~/.platformio/`.
 
 ## Debug builds and the `Pi Debug Probe`
 

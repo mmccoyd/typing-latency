@@ -9,6 +9,9 @@ generation for both host and companion `tl-codev` container work.
     [`typing-latency/docs/source/02_build/others.md`](../docs/source/02_build/others.md).
 -   For the container side, see
     [`tlt_firmware/dev_docs/firmware_in_container.md`](dev_docs/firmware_in_container.md).
+-   For what PlatformIO installs to build the firmware, and what chooses
+    each version, see
+    [`tlt_firmware/TOOLING_PLATFORMIO.md`](TOOLING_PLATFORMIO.md).
 
 ## Commonly needed
 

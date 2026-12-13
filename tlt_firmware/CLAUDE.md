@@ -35,7 +35,8 @@ lib/
 
 - **Language**: C++23
 - **Framework**: Arduino via earlephilhower `pico-core`
-  (platform: `maxgerhardt/platform-raspberrypi`, core: `earlephilhower`)
+  (platform: `maxgerhardt/platform-raspberrypi`, pinned to a commit in
+  `platformio.ini`, core: `earlephilhower`)
 - **Build system**: PlatformIO
 - **Key libraries**: Bounce2 (button debounce), ArduinoLog, TinyUSB
 - **Error handling**: `std::expected`, no exceptions
