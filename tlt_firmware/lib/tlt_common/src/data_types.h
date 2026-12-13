@@ -23,6 +23,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <compare>
 #include <cstdint>
 #include <cstdlib>
 #include <expected>
@@ -43,15 +44,8 @@ class RawBright {
   [[nodiscard]] constexpr int32_t value() const { return value_; }
   explicit operator int32_t() const { return value_; }
 
-  // Comparison
-  bool operator==(const RawBright& other) const {
-    return value_ == other.value_;
-  }
-  bool operator!=(const RawBright& other) const { return !(*this == other); }
-  bool operator<(const RawBright& other) const { return value_ < other.value_; }
-  bool operator<=(const RawBright& other) const {
-    return !(other.value_ < value_);
-  }
+  // Comparison, by value: `<=>` supplies the four orderings and `==`
+  constexpr auto operator<=>(const RawBright& other) const = default;
 
   // Math
   RawBright operator+(const RawBright& other) const {
@@ -102,19 +96,8 @@ class CleanedBright {
   // Value access
   [[nodiscard]] constexpr int32_t value() const { return value_; }
 
-  // Comparison
-  constexpr bool operator==(const CleanedBright& other) const {
-    return value_ == other.value_;
-  }
-  constexpr bool operator!=(const CleanedBright& other) const {
-    return !(*this == other);
-  }
-  constexpr bool operator<(const CleanedBright& other) const {
-    return value_ < other.value_;
-  }
-  constexpr bool operator<=(const CleanedBright& other) const {
-    return !(other.value_ < value_);
-  }
+  // Comparison, by value: `<=>` supplies the four orderings and `==`
+  constexpr auto operator<=>(const CleanedBright& other) const = default;
 
   // Math
   constexpr CleanedBright operator+(const CleanedBright& other) const {

@@ -19,7 +19,11 @@ The floor:
 
 -   C++23, matching what `pico-core` builds with.
     A feature newer than C++17 comes in deliberately, one at a time,
-    and is listed here when adopted: `std::expected`.
+    and is listed here when adopted:
+
+    -   `std::expected`
+    -   defaulted comparisons through `operator<=>`.
+
     Kept out for code size or weight: `std::format` and `std::print`,
     ranges and views, coroutines, and modules.
 -   `clang-format` with `BasedOnStyle: Google`, 80 columns.
