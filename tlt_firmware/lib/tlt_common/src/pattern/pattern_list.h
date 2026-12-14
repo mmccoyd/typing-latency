@@ -14,10 +14,9 @@ namespace typing_latency_tester {
 
 /// The available typable testing patterns. Provides current, advances to next.
 ///
-/// The pattern table itself lives as a function-local static in the .cpp,
-/// so it's constructed on first use rather than at global-static time —
-/// see the commentary there. The returned references point into that
-/// static array, so they remain valid for the lifetime of the program.
+/// The pattern table is a compile-time constant in the .cpp.
+/// The returned references point into it,
+/// so they remain valid for the lifetime of the program.
 class PatternList {
  public:
   PatternList() = default;
