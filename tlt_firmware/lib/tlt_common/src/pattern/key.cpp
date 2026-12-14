@@ -9,17 +9,14 @@
 #include "extern/hid.h"
 #endif
 
-namespace typing_latency_tester {
+namespace typing_latency_tester::key {
 
-Key Base(uint8_t keycode) { return {0, keycode}; }
-
-Key Shift(uint8_t keycode) { return {KEYBOARD_MODIFIER_LEFTSHIFT, keycode}; }
-
-namespace key {
+// The header's own left shift bit must be the one TinyUSB sends.
+static_assert(kLeftShift == KEYBOARD_MODIFIER_LEFTSHIFT);
 
 std::expected<int, NotModeled> GetDelta(Key key) {
   // Left shift is the only supported modifier
-  if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
+  if (key.modifier & ~kLeftShift) {
     return std::unexpected(NotModeled{});
   }
   // Normal keys move +1
@@ -51,7 +48,7 @@ std::expected<int, NotModeled> GetDelta(Key key) {
 bool IsBlocked(Key key) {
   // Left shift is the only modifier the tester sends.
   // Any other bit blocks the key, whatever its keycode.
-  if (key.modifier & ~KEYBOARD_MODIFIER_LEFTSHIFT) {
+  if (key.modifier & ~kLeftShift) {
     return true;
   }
   // Enter in its three HID forms (0x28 main, 0x58 keypad, 0x9E legacy),
@@ -61,5 +58,4 @@ bool IsBlocked(Key key) {
          keycode == HID_KEY_RETURN || keycode == HID_KEY_TAB;
 }
 
-}  // namespace key
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::key

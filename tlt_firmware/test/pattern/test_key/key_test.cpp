@@ -35,6 +35,11 @@ constexpr std::array<uint8_t, 7> kBlockedModifiers = {
     KEYBOARD_MODIFIER_RIGHTSHIFT, KEYBOARD_MODIFIER_RIGHTALT,
     KEYBOARD_MODIFIER_RIGHTGUI};
 
+// A Key is built at compile time, as the pattern definitions need.
+static_assert(Shift(HID_KEY_3).modifier ==
+              typing_latency_tester::key::kLeftShift);
+static_assert(Base(HID_KEY_3).modifier == 0);
+
 /// Test: Plain and left-shifted ordinary keys pass the guard.
 TEST(IsBlocked, AllowsBaseAndLeftShift) {
   EXPECT_FALSE(IsBlocked(Base(HID_KEY_A)));

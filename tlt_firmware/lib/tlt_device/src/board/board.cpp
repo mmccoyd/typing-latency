@@ -276,7 +276,7 @@ void TypeFromAscii(char ascii) {
   // If the mapped keycode is one of them, drop it and log.
   // Bail before the handshake below, which would otherwise
   // wait forever on an ack for a report we never send.
-  if (key::IsBlocked(Key{modifier, code})) {
+  if (key::IsBlocked(Key{.modifier = modifier, .keycode = code})) {
     Log.errorln("BLOCKED type of 0x%02X: keycode %d is enter or tab.",
                 uint8_t{ascii}, code);
     return;

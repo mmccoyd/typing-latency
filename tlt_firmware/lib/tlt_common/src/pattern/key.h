@@ -11,22 +11,36 @@
 
 namespace typing_latency_tester {
 
-/// Key that is typed with modifiers. Such a 'a', shifted 'a', or left arrow.
+/// Key that is typed with modifiers. Such as 'a', shifted 'a', or left arrow.
 ///
-/// Matching TinyUSB use in <class/hid/hid.h>, and USB use.
-/// Uses uint8 for the active modifiers and for each keycode,
+/// Matches TinyUSB's use in <class/hid/hid.h>, and USB's:
+/// a uint8 for the active modifiers and one for the keycode.
 struct Key {
-  Key(uint8_t modifier, uint8_t keycode)
-      : modifier(modifier), keycode(keycode) {}
-  uint8_t modifier = 0;  /// Bit mask of R/L Gui/Alt/Shift/Ctrl
-  uint8_t keycode = 0;   /// HID_KEY_XXX code
+  /// Bit mask of R/L Gui/Alt/Shift/Ctrl.
+  uint8_t modifier = 0;
+  /// HID_KEY_XXX code.
+  uint8_t keycode = 0;
 };
 
+namespace key {
+
+/// Modifier bit for left shift, the only modifier the tester sends.
+///
+/// Equal to TinyUSB's `KEYBOARD_MODIFIER_LEFTSHIFT`, checked in `key.cpp`,
+/// so this header doesn't need the HID header.
+constexpr uint8_t kLeftShift = 0x02;
+
+}  // namespace key
+
 /// Returns Key for keycode with no modifiers.
-[[nodiscard]] Key Base(uint8_t keycode);
+[[nodiscard]] constexpr Key Base(uint8_t keycode) {
+  return {.modifier = 0, .keycode = keycode};
+}
 
 /// Returns Key for keycode with left shift.
-[[nodiscard]] Key Shift(uint8_t keycode);
+[[nodiscard]] constexpr Key Shift(uint8_t keycode) {
+  return {.modifier = key::kLeftShift, .keycode = keycode};
+}
 
 /// Return the cursor position change from typing Key(s): -n, 0, n.
 //
