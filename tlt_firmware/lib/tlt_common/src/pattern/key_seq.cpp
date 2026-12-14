@@ -3,9 +3,7 @@
 
 #include "pattern/key_seq.h"
 
-namespace typing_latency_tester {
-
-namespace key {
+namespace typing_latency_tester::key {
 
 std::expected<int, NotModeled> GetDelta(const KeySeq& keys) {
   auto cursor_delta = 0;
@@ -19,5 +17,4 @@ std::expected<int, NotModeled> GetDelta(const KeySeq& keys) {
   return cursor_delta;
 }
 
-}  // namespace key
-}  // namespace typing_latency_tester
+}  // namespace typing_latency_tester::key
