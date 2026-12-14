@@ -109,6 +109,13 @@ constexpr std::array kPatternsActive{
 };
 static_assert(!kPatternsActive.empty(),
               "Must have at least one active pattern.");
+// To avoid user confusion in use, fail the build if a pattern is duplicated.
+static_assert(std::ranges::all_of(kPatternsActive,
+                                  [](const auto* pattern) {
+                                    return std::ranges::count(kPatternsActive,
+                                                              pattern) == 1;
+                                  }),  // NOLINT(whitespace/indent_namespace)
+              "Each active pattern must be listed only once.");
 
 /// Whether a test's timed passes adapt to the monitor refresh.
 ///
