@@ -1,29 +1,73 @@
 # Patterns
 
-Static data classes used by other classes.
-Their only dynamic aspect is that PatternList
-tracks which Pattern is currently selected.
+Patterns define what's typed to test the latency:
+the keys that go from `A` to `B` and back.
+They're defined here, in `src/pattern/`,
+and the **Pattern** button cycles through
+the patterns listed for it in `src/config.h`.
 
-Their uses are:
+An example is the `kHash1` Pattern
+that adds the hash character `#`, a sequence of one key,
+and later deletes it, a sequence of one key (backspace).
 
-- PatternList: used by the typing_latency_tester
-  to pick the pattern.
-- Pattern: used by the Sampler and Baseline to test latency.
-- Keys and Key: are how the things to type are described in
-  Pattern.
+## Structure of the code
 
-A Pattern holds several Key sequences.
-Each of which, when typed, changes
-a line on the computer screen to alternate between
-two different character sequences
-to cause a detectable brightness change,
-or to setup or recover from such as shift.
+A `Pattern` structure is built from a few parts:
 
-A simple example is a Pattern adding the hash character '#'
-and later deleting it, which could work well with a
-bar '|' or underline '_' cursor.
-For a solid block cursor '█', a better simple Pattern to use would
-type and later delete a space ' '.
+-   `Key` (`key.h|cpp`): a HID key with modifiers
+-   `KeySeq` (`key_seq.h|cpp`): a sequence of Keys typed in one
+    phase of the pattern.
+    Each is limited to 16 Keys, `KeySeq::kCapacity`.
+    A longer sequence fails the build.
+-   `Pattern` (`pattern.h`): a `KeySeq` for each phase of using a pattern,
+    such as for setup, `A` → `B`, `B` → `A`, and cleanup.
 
-We provide predefined Patterns for some common situations,
-and more can be easily added.
+The patterns themselves are in `patterns_defined.h|cpp`:
+
+-   The patterns, `patterns::kHash1`, …:
+
+    -   Declared `extern const Pattern kHash1` in `.h`.
+        Each describes its name, typical use,
+        what it assumes in the window,
+        and a line by line sketch of what it does.
+    -   Defined `constexpr Pattern kHash1` in `.cpp`.
+
+-   The list of all of them `patterns::kDefined` in `.h`:
+    `inline constexpr std::array kDefined{&kHash1, ...}`
+
+The **Pattern** button cycles through the list in:
+
+-   `kPatternsActive` (`src/config.h`):
+    `constexpr std::array kPatternsActive{&patterns::kHash1, ...}`
+
+Advancing through that list is managed by:
+
+-   `PatternsActive` (`patterns_active.h|cpp`)
+
+## Sequence length
+
+Longer sequences are mostly useful for preparing the typing area
+ahead of time, including putting a prefix of a word before typing
+the final character,
+such as `keywor` before typing `d`.
+The timed part, `A` → `B`, should stay short, or the results won't be
+very meaningful.
+
+## Immutable
+
+The patterns and lists are deliberately immutable at runtime
+to simplify reasoning about the code.
+Only the selection of the current pattern
+changes while the tester is running.
+
+## Adding patterns
+
+-   New patterns need to be
+
+    -   Declared in `patterns_defined.h`
+    -   Defined in `patterns_defined.cpp`
+    -   Added to `patterns::kDefined` in `patterns_defined.h`
+        (or it will miss being tested)
+    -   Optionally listed in `config.h`'s `kPatternsActive`.
+
+-   A sequence longer than 16 keys needs increasing `KeySeq::kCapacity`.
