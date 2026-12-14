@@ -9,20 +9,19 @@
 
 #include <array>
 #include <cstdint>
-#include <string>
 
 #include "extern/hid.h"
 #include "pattern/key_seq.h"
 #include "pattern/pattern.h"
-#include "pattern/pattern_list.h"
+#include "pattern/patterns_defined.h"
 
 using typing_latency_tester::Base;
 using typing_latency_tester::Key;
 using typing_latency_tester::KeySeq;
 using typing_latency_tester::Pattern;
-using typing_latency_tester::PatternList;
 using typing_latency_tester::Shift;
 using typing_latency_tester::key::IsBlocked;
+using typing_latency_tester::patterns::kDefined;
 
 // The three enter usage IDs and tab, the keycodes the tester never sends.
 constexpr std::array<uint8_t, 4> kBlockedKeycodes = {
@@ -82,14 +81,10 @@ TEST(IsBlocked, BlocksControlEquivalentsOfEnterAndTab) {
   EXPECT_TRUE(IsBlocked(Key{KEYBOARD_MODIFIER_RIGHTCTRL, HID_KEY_M}));
 }
 
-/// Test: No key in any shipped pattern is blocked.
-TEST(IsBlocked, AllowsEveryShippedPatternKey) {
-  PatternList patterns;
-  const std::string first_name = patterns.Current().name;
-  const Pattern* pattern = &patterns.Current();
-
-  // Walk the list once, until Next() wraps back to the first pattern.
-  do {
+/// Test: No key in any defined pattern is blocked.
+TEST(IsBlocked, AllowsEveryDefinedPatternKey) {
+  for (const Pattern* pattern : kDefined) {
+    // Check each of the pattern's five sequences.
     for (const KeySeq* keys :
          {&pattern->clear_and_at_sensor, &pattern->a_from_sensor,
           &pattern->b_from_a, &pattern->a_from_b, &pattern->sensor_from_a}) {
@@ -99,6 +94,5 @@ TEST(IsBlocked, AllowsEveryShippedPatternKey) {
             << " keycode " << int{key.keycode};
       }
     }
-    pattern = &patterns.Next();
-  } while (pattern->name != first_name);
+  }
 }

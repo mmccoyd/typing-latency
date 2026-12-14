@@ -1,37 +1,19 @@
-// Test key::GetDelta: the cursor model, and that shipped patterns balance.
+// Test key::GetDelta: the cursor model, and that defined patterns balance.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
 #include <gtest/gtest.h>
 
-#include <string>
-#include <vector>
-
 #include "extern/hid.h"
 #include "pattern/key.h"
 #include "pattern/key_seq.h"
 #include "pattern/pattern.h"
-#include "pattern/pattern_list.h"
+#include "pattern/patterns_defined.h"
 
 namespace typing_latency_tester {
 
 namespace {
-
-/// Returns every shipped pattern, in list order.
-std::vector<const Pattern*> ShippedPatterns() {
-  PatternList patterns;
-  const std::string first_name = patterns.Current().name;
-  std::vector<const Pattern*> shipped;
-
-  // Walk the list once, until Next() wraps back to the first pattern.
-  const Pattern* pattern = &patterns.Current();
-  do {
-    shipped.push_back(pattern);
-    pattern = &patterns.Next();
-  } while (pattern->name != first_name);
-  return shipped;
-}
 
 /// Returns the cursor change of `keys`, failing the test if one isn't modeled.
 int DeltaOf(const Pattern& pattern, const char* sequence, const KeySeq& keys) {
@@ -102,13 +84,13 @@ TEST(GetDelta, SequenceWithAnUnmodeledKeyIsNotModeled) {
   EXPECT_FALSE(key::GetDelta(keys).has_value());
 }
 
-/// Test: Every shipped pattern returns the cursor to where it started.
+/// Test: Every defined pattern returns the cursor to where it started.
 ///
 /// The clear leaves the cursor at the sensor,
 /// sensor to A and back nets to nothing,
 /// and so does A to B and back, so repeating a transition doesn't drift.
-TEST(ShippedPatterns, CursorChangesBalance) {
-  for (const Pattern* pattern : ShippedPatterns()) {
+TEST(DefinedPatterns, CursorChangesBalance) {
+  for (const Pattern* pattern : patterns::kDefined) {
     const int clear =
         DeltaOf(*pattern, "clear_and_at_sensor", pattern->clear_and_at_sensor);
     const int a_from_sensor =
