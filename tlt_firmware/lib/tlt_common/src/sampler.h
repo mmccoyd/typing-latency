@@ -104,8 +104,8 @@ class Sampler {
     ///
     /// Returns its latency, or empty with `samples.latency_fail_` saying
     /// why there's none.
-    std::optional<impl::SpanMs> Sample(uint32_t pass, uint32_t sub,
-                                       uint32_t id, SampleArrayLarge& samples);
+    std::optional<impl::SpanMs> Sample(uint32_t pass, uint32_t sub, uint32_t id,
+                                       SampleArrayLarge& samples);
 
    private:
     // Const references and data

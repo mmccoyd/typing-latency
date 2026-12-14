@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_FINAL_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_FINAL_H_
 
 #include <array>
 #include <cstddef>
@@ -12,7 +12,6 @@
 #include "pal/board.h"
 #include "pal/print.h"
 #include "sampler.h"
-
 
 namespace typing_latency_tester::report {
 
@@ -51,6 +50,6 @@ void SendTypedReport(Board& board, const LatencySummary& summary);
 void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler, const LatencySummary& summary);
 
-} // namespace typing_latency_tester::report
+}  // namespace typing_latency_tester::report
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_REPORT_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_FINAL_H_

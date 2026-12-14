@@ -3,13 +3,12 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "report/final.h"
-
 #include <gtest/gtest.h>
 
 #include <numeric>
 #include <string>
 
+#include "report/final.h"
 #include "sampler.h"
 
 using typing_latency_tester::Sampler;

@@ -59,8 +59,7 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
       return static_cast<unsigned int>(std::min<uint32_t>(v, 999u));
     };
     std::snprintf(range.data(), range.size(), "%3u %3u %3u",
-                  clamp_3u(sorted_lat[0].count()),
-                  clamp_3u(median_lat.count()),
+                  clamp_3u(sorted_lat[0].count()), clamp_3u(median_lat.count()),
                   clamp_3u(sorted_lat[n - 1].count()));
   }
   range[range.size() - 1] = 0;
@@ -77,8 +76,8 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
 
   // Histogram: max bin, at least 1 so no latencies leaves every bin blank
   // rather than dividing by zero
-  const auto max = std::max(
-      1u, *std::max_element(hist_counts.begin(), hist_counts.end()));
+  const auto max =
+      std::max(1u, *std::max_element(hist_counts.begin(), hist_counts.end()));
   // Histogram: output chars
   auto& hist = summary.hist;
   std::transform(hist_counts.begin(), hist_counts.end(), hist.begin(),

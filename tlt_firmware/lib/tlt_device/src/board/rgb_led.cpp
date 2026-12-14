@@ -23,7 +23,8 @@ Adafruit_NeoPixel pixels(1, PIN_NEOPIXEL);
 
 void Setup(uint32_t color) {
 #if defined(NEOPIXEL_POWER)
-  // Some boards gate the pixel's supply; the core names the pin but leaves it off
+  // Some boards gate the pixel's supply;
+  // the core names the pin but leaves it off
   ::pinMode(NEOPIXEL_POWER, OUTPUT);
   ::digitalWrite(NEOPIXEL_POWER, HIGH);
 #endif

@@ -3,14 +3,13 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "refresh/crossing_window.h"
-
 #include <gtest/gtest.h>
 
 #include <cmath>
 #include <vector>
 
 #include "data_types.h"
+#include "refresh/crossing_window.h"
 
 namespace typing_latency_tester {
 
@@ -209,9 +208,8 @@ TEST(RefreshFitLineEnd, SitsOnTheLatestCrossing) {
   const auto fit = Fit(crossings, kSeed60Hz);
 
   ASSERT_TRUE(fit);
-  const double off_us =
-      static_cast<double>(fit->line_end.count()) -
-      static_cast<double>(crossings.back().count());
+  const double off_us = static_cast<double>(fit->line_end.count()) -
+                        static_cast<double>(crossings.back().count());
   EXPECT_NEAR(off_us, 0.0, 2.0);
 }
 

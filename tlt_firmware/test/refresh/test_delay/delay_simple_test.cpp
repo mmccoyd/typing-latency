@@ -7,8 +7,8 @@
 #include "delay_fixture.h"
 
 using typing_latency_tester::Delay100HzFixture;
-using typing_latency_tester::impl::SpanUs;
 using typing_latency_tester::impl::MicrosecondsF;
+using typing_latency_tester::impl::SpanUs;
 
 /// Test: Delay to the first interval, a no-op.
 TEST_F(Delay100HzFixture, SimpleFirst) {

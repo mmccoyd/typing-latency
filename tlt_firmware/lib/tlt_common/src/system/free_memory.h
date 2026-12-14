@@ -12,7 +12,6 @@
 
 #include "pal/print.h"
 
-
 namespace typing_latency_tester::impl {
 
 /// Returns number of bytes free between stack and heap.
@@ -21,6 +20,6 @@ namespace typing_latency_tester::impl {
 /// Prints free memory as JSON key/value pair to out argument.
 void FreeMemoryPrint(TltPrint& out);
 
-} // namespace typing_latency_tester::impl
+}  // namespace typing_latency_tester::impl
 
 #endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_FREE_MEMORY_H_
