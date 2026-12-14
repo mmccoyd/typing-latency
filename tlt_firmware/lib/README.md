@@ -73,7 +73,7 @@ Conditional inside `tlt_common`, via `#ifdef`:
     -   `system/free_memory.cpp` (Arduino vs native heap inspection)
 -   For where the TinyUSB keycode include lives:
     -   `pattern/key.cpp`
-    -   `pattern/pattern_list.cpp`
+    -   `pattern/patterns_defined.cpp`
 
 Which side of the split a file lands on is determined by the
 environment selected in `platformio.ini`, not by the including

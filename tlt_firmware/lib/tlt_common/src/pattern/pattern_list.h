@@ -14,8 +14,8 @@ namespace typing_latency_tester {
 
 /// The available typable testing patterns. Provides current, advances to next.
 ///
-/// The pattern table is a compile-time constant in the .cpp.
-/// The returned references point into it,
+/// The patterns are the compile-time constants of `patterns::kDefined`.
+/// The returned references are to them,
 /// so they remain valid for the lifetime of the program.
 class PatternList {
  public:
