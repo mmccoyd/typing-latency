@@ -32,12 +32,12 @@ such as [tio](https://github.com/tio/tio)
 or [Microsoft Serial Monitor](https://learn.microsoft.com/en-us/cpp/embedded/serial-monitor).
 The raw serial data can still reasonably be checked by hand
 as each `A` to `B` transition has
-dedicated column aligned lines in the logfile for the brightness
+dedicated column-aligned lines in the logfile for the brightness
 and elapsed times.
 The logged data can still be graphed later using the `tlt-graph file` command,
 though it won't have user and host context information.
 
-An example of using a simple logger and later graphing the result is
+An example of using a simple logger and later graphing the result is:
 
 ```sh
 cd raw_latency_captures

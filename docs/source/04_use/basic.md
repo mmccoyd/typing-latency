@@ -181,9 +181,9 @@ Once started, the default test only takes about 20 seconds.
 The tester assumes the brightness sensor is measuring
 on the line right where the text cursor was when the tester starts
 its test.
-For a block cursor, positioning is easy,
+For a block cursor, positioning is easy:
 cover the cursor with the sensor.
-For the other cursors, cover where typing would next change the brightness the most.
+For the other cursors: cover where typing would next change the brightness the most.
 That might be biased toward one edge of the cursor area.
 
 ```text
@@ -331,12 +331,12 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 
 It's usually better to
 look at the graph in `latest.png`,
-than to just relying on the summary typed report.
+than to rely on just the typed summary report.
 It's more detailed
 and can show if the results
 were thrown off by sensor movement or a bright environment.
 If the typed report shows
-unexpectedly low or high latencies
+unexpectedly low or high latencies,
 use the graph to check the source readings.
 
 The graph is in the folder you started the utility from;
@@ -380,8 +380,9 @@ you're likely to get results closer to this.
 Here, more of the typing appearing on-screen is
 delayed by extra computer processing
 until a later monitor refresh interval.
-In this case, caused by waving the mouse around in the editor window
-during the last few `AB` transitions.
+In this case, the latency was caused by
+waving the mouse around in the editor window
+during the last few AB transitions.
 
 ```{literalinclude} /_static/demo_simple/editor_t2_post.txt
 :class: editor-block

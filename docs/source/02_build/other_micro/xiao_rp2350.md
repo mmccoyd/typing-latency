@@ -92,7 +92,7 @@ For UART debug log monitoring, if you want it:
     -   [Seeed Studio pre-soldered
         ](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2350-Pre-Soldered-p-6336.html)
 
-    -   [PiHut][PiHut XIAO RP2350],
+    -   [PiHut][PiHut XIAO RP2350]
     -   [DigiKey
         ](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010637/26553898)
 

@@ -68,7 +68,7 @@ printf '\e[2 q'  # block       (blink: 1)
 ```
 
 In the Vim or Neovim GUI applications,
-use `:set guicursor=i:STYLE`
+use `:set guicursor=i:STYLE`.
 
 ```vim
 :set guicursor=i:ver10
@@ -105,9 +105,9 @@ printf '\e[?0c'  # default (underscore)
 printf '\e[?1c'  # invisible
 ```
 
-## VSCode
+## VS Code
 
-Go to Settings and search for 'editor cursor'.
-Under 'Cursor Blinking', choose solid.
+Go to Settings and search for "editor cursor".
+Under "Cursor Blinking", choose solid.
 
 <!-- spellchecker:ignore fbcon mintty minttyrc -->

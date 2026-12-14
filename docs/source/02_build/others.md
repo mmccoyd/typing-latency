@@ -39,7 +39,7 @@ constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
 ## Plan
 
 First check that the board you want to use is supported by the
-[Arduino-pico](https://github.com/earlephilhower/arduino-pico)
+[arduino-pico](https://github.com/earlephilhower/arduino-pico)
 Arduino core.
 Their README lists what they support.
 Though the more definitive list is the folder names in the
@@ -129,12 +129,12 @@ In your fork's `platformio.ini` file is the template section you'll edit
 
 The first step is to generate a new firmware file by
 creating your `my_foo_board` environment, but with it
-just building a second copy of the default boards firmware.
+just building a second copy of the default board's firmware.
 To do that:
 
 -   Click the pencil edit icon in the top right of the file view
     to edit this file in place.
--   Paste an uncommented copy of the last three lines after it
+-   Paste an uncommented copy of the last three lines after it.
 -   Trim down the board name to just the `pimoroni_tiny2350` part.
 
 ```ini
@@ -230,7 +230,7 @@ constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
 
 For the `#ifdef FOO` flag to control its inclusion,
 look in the `extra_flags` field in the `arduino-pico` core
-[json file](https://github.com/earlephilhower/arduino-pico/tree/master/tools/json)
+[JSON file](https://github.com/earlephilhower/arduino-pico/tree/master/tools/json)
 for your board.
 Use the one that looks like `ARDUINO_MAKER_BOARD`.
 
@@ -238,8 +238,8 @@ For example,
 the
 [adafruit_qtpy.json](https://github.com/earlephilhower/arduino-pico/blob/master/tools/json/adafruit_qtpy.json)
 has `-DARDUINO_ADAFRUIT_QTPY_RP2040` in the `extra_flags` defines,
-so you would use `ARDUINO_ADAFRUIT_QTPY_RP2040` in the `ifdef` guard.
-Stripping out the `-D` at the start of it, which is just saying define this.
+so you would use `ARDUINO_ADAFRUIT_QTPY_RP2040` in the `ifdef` guard,
+stripping out the `-D` at the start of it, which was just saying "define this".
 
 So that portion would look like
 
@@ -302,7 +302,7 @@ constexpr Pin kButtonDevPin = 24;    // Labeled SDA, chip pin 24
 #endif
 ```
 
-With handy end of line comments to help
+With handy end-of-line comments to help
 future you understand how you came up with those numbers.
 
 #### Build

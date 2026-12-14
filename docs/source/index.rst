@@ -1,6 +1,6 @@
 .. Typing latency tester documentation master file
 
-.. vale warns on this heading, but we're leaving it for now as its RST.
+.. vale warns on this heading, but we're leaving it for now as it's RST.
 
 Typing Latency Tester
 =====================

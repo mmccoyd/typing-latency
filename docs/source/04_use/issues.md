@@ -48,8 +48,8 @@ The sensor is near the change but not sufficiently centered on it.
     The `hash3` pattern changes a large area on the line,
     leaving vertical alignment the main concern.
     But it can report longer latencies than the real ones,
-    depending on where the sensor lands within it,
-    see the [multi-key patterns](#ex-multi-key-patterns) example.
+    depending on where the sensor lands within it.
+    See the [multi-key patterns](#ex-multi-key-patterns) example.
 
 ### Too subtle
 

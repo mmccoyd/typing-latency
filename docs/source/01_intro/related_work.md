@@ -68,7 +68,7 @@ the electronic parts of latency have benefited from
 algorithm and speed improvements, including
 broader use of debounce algorithms that don't add latency,
 faster key matrix scanning,
-and faster 1 millisecond (1000 Hz) USB polling.
+and faster 1-millisecond (1,000 Hz) USB polling.
 
 Two more recent works see some of those changes
 and scope their measures from the key switch electrical closing
@@ -113,7 +113,7 @@ They report USB boards as low as 1 millisecond with 1 millisecond USB polling,
 and Bluetooth LE boards as low as 8 milliseconds.
 But they also report a board with 1 millisecond USB polling that has
 a 23-millisecond latency, and a Bluetooth board with a 50-millisecond latency.
-Their work, as the above, doesn't include the physical key travel.
+Their work, like the work above, doesn't include the physical key travel.
 The keyboards they examine include a mix of commercial keyboards
 as well as hobbyist boards based on common open source firmware.
 

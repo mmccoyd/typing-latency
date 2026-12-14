@@ -42,7 +42,7 @@ with the breadboard's row one away from you and
 with the USB port pointing up and away from you
 along the breadboard center line.
 Position the microcontroller so that its top pins
-are in the breadboards row one,
+are in the breadboard's row one,
 with two empty columns on either side.
 
 The Pico has no pin labels on top,

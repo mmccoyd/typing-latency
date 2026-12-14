@@ -21,9 +21,9 @@ All the graphs have the same structure:
 
 <!-- vale Google.Headings = YES -->
 
-Most laptop screens have a 60 Hz refresh interval as seen in the
+Most laptop screens have a 60 Hz refresh rate as seen in the
 [basic use](../04_use/basic) walkthrough.
-But a 100 Hz refresh interval lets us illustrate two things.
+But a 100 Hz refresh rate lets us illustrate two things.
 
 ```{figure} /_static/examples/tidy.png
 ---
@@ -105,7 +105,7 @@ the difference between those `ack` times is the total clock drift
 between the USB and microcontroller clocks over that period.
 So that provides an easy slight underestimate of the clock drift
 over the full test run.
-Here, seen around 7 ms, that drift's around 0.2 ms,
+Here, seen around 7 ms, the drift is around 0.2 ms,
 not enough to affect the latency result validity.
 
 ## Latency tail
@@ -203,29 +203,30 @@ and measure a few AB transitions.
 Then we slowly moved the sensor
 toward the empty line above where the tester was typing.
 
-For bright to dark transition,
+For bright-to-dark transition,
 an effect of that sensor movement is to
 move the pre-transition brightness closer to the `B` goal brightness.
 
 In the graph below,
 the initial transitions are the nine traces starting around
 the `A` brightness of 250.
-Among those, the first `AB` transition is the right most pale-blue trace.
+Among those, the first AB transition is the rightmost pale-blue trace.
 As the keypresses are timed to be 1/30 of the refresh interval apart,
-the second pale-blue trace appears 1/3 of a millisecond the left of the first,
+the second pale-blue trace appears 1/3 of a millisecond
+to the left of the first,
 and the third 1/3 ms to the left of the second.
 
 But once the sensor moves,
 the starting brightness is much closer to the `B` goal line,
 so reducing the real line's brightness
-caused what the sensor sees to cross the goal more quickly.
+causes what the sensor sees to cross the goal more quickly.
 The fourth pale-blue trace crosses the `B` goal line with a wider spacing
 from the third
 than there was between the earlier two pairs.
 The fourth trace reads as lower latency as it started closer to the goal line.
 The same can be seen between the fifth and fourth,
 and the sixth and fifth.
-Each of those shifts move the reported latency earlier than it would have
+Each of those shifts moves the reported latency earlier than it would have
 been without the sensor movement.
 The sixth moves the latency outside the range seen in tests without sensor
 movement,
@@ -282,14 +283,14 @@ alt: >-
 
 As the sensor drifts off the typed area, each transition starts dimmer
 and is measured as an artificially lower latency.
-Transition starting below the `B` goal line are excluded from
+Transitions starting below the `B` goal line are excluded from
 the latency histogram and statistics.
 ```
 
 Sensor drift could also cause the expected `B` brightness to never be reached.
 This could occur with a pattern that adds to the screen
 if the sensor moves away from the typed area into an already blank area.
-The sensor would see one blank area changed to anouther blank area,
+The sensor would see one blank area changed to another blank area,
 and be blind to the typed change in the first blank area
 it was no longer looking at.
 The tester removes traces with no `B` goal line closing

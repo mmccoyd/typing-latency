@@ -41,7 +41,7 @@ uniform distribution over the monitor's refresh interval.
 That input distribution gives the keypress a uniformly varying amount of
 time before the refresh-interval cutoff to complete the processing
 the keystroke needs,
-or to roll into the next refresh-interval for more processing.
+or to roll into the next refresh interval for more processing.
 Doing that uniform sampling requires knowing the period of the
 monitor's refresh interval.
 
@@ -255,7 +255,7 @@ across similar tests,
 which makes it easier to compare graphs.
 
 The time between when the GPU starts its updates
-and when the tester sees the cross at the `B` goal line
+and when the tester sees the crossing of the `B` goal line
 is consistent if four things are true.
 
 -   The monitor must be using a fixed monitor refresh rate.
@@ -265,7 +265,7 @@ is consistent if four things are true.
 
 If those are true,
 everything between the GPU starting to send the frame
-and the microcontroller time stamping the brightness that crosses the `B` goal,
+and the microcontroller time stamping the brightness that crosses the `B` goal
 takes a fixed time.
 Each task between
 the GPU starting its refresh interval update

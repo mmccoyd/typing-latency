@@ -48,7 +48,7 @@ wraps up the exposed leads to prevent messing
 with the circuit while holding the sensor.
 
 Cut a section that fits up against the back of the sensor body
-yet leave enough of the sensor lead ends free to fully seat into
+yet leaves enough of the sensor lead ends free to fully seat into
 the jumper wire sockets. A bit of a gap left with bare sensor leads
 is better than the sensor always pulling out of the jumper sockets.
 

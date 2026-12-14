@@ -67,11 +67,12 @@ Selected examples are then moved into this folder.
         --note-b4 "App: Neovim with neither plugins nor user config" \
         --note "Sensor moves during test"
         ```
-### Firmare sends subsamples, `nvim -u NONE scratch`
+
+### Firmware sends subsamples, `nvim -u NONE scratch`
 
 -   PWM
     -   `space1`
-    -   Goal: Visible brightness oscilation from PWM, but still runs
+    -   Goal: Visible brightness oscillation from PWM, but still runs
     -   Firmware sends subsamples, for PWM detail
     -   one pass only, of three traces
     -   Graph args

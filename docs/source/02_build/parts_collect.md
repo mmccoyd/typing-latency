@@ -44,24 +44,24 @@ The core parts
 | Light sensor      | Phototransistor                |   1 |  \$1 | [Adafruit: sensor HW5P-1]       |
 | Resistor          | 47 kΩ                          |   1 |  \$1 | [Adafruit][Adafruit: resistor] |
 | Microcontroller   | Pimoroni Tiny 2350             |   1 | \$11 | Pre-soldered: [Pimoroni][Pimoroni Tiny 2350], [PiShop]<br> Requires soldering: [Adafruit][Adafruit: Tiny 2350] |
-|                   |                                |     | \$13–\$18 | Total before tax and ship  |
+|                   |                                |     | \$13–\$18 | Total before tax and shipping |
 | USB data cable    | To the computer                | 1 | -  | - |
 
 The wiring for a no-solder setup
 
 | Part             | Type                              | Num | Cost | Adafruit                  |
 | ---              | ---                               | ---:| ----: | ---                    |
-| Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2–\$10 | [PVC][Adafruit: jumper] or [Silicone][silicon jumper]  |
+| Jumper wire extension | Pin to socket, one to three feet  |   2 | \$2–\$10 | [PVC][Adafruit: jumper] or [Silicone][silicone jumper]  |
 | Breadboard       | 1/4 size                          |   1 |  \$4 | [tiny breadboard][Adafruit: breadboard tiny] |
 | Buttons          | Tactile breadboard friendly       |   3 |  \$1–\$5 | [pack 20x][Adafruit: buttons]<br> (or DigiKey 3/$1)|
 | Solid wire       | 22 AWG (black, red, and green)    | 1–3 |  \$3–\$9 | [black][Adafruit: wire black], [red][Adafruit: wire red], and [green][Adafruit: wire green]|
-|                  |                                   |     | \$10–\$28 | Total before tax and ship  |
+|                  |                                   |     | \$10–\$28 | Total before tax and shipping  |
 
 [Adafruit: sensor HW5P-1]:https://www.adafruit.com/product/2831
 [Adafruit: heat shrink]: https://www.adafruit.com/product/344
 [Adafruit: resistor]: https://www.adafruit.com/product/2786
 [Adafruit: jumper]: https://www.adafruit.com/product/5018
-[silicon jumper]: https://www.adafruit.com/product/5837
+[silicone jumper]: https://www.adafruit.com/product/5837
 [Adafruit: wire black]: https://www.adafruit.com/product/290
 [Adafruit: wire red]: https://www.adafruit.com/product/288
 [Adafruit: wire green]: https://www.adafruit.com/product/2988
