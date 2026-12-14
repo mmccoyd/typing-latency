@@ -48,18 +48,6 @@ std::expected<int, NotModeled> GetDelta(Key key) {
   return std::unexpected(NotModeled{});
 }
 
-std::expected<int, NotModeled> GetDelta(const KeySeq& keys) {
-  auto cursor_delta = 0;
-  for (auto k : keys) {
-    // If modeled, add to tally
-    if (auto delta = GetDelta(k))
-      cursor_delta += *delta;
-    else
-      return std::unexpected(NotModeled{});
-  }
-  return cursor_delta;
-}
-
 bool IsBlocked(Key key) {
   // Left shift is the only modifier the tester sends.
   // Any other bit blocks the key, whatever its keycode.

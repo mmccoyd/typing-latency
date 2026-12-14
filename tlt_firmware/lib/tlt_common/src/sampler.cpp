@@ -9,7 +9,7 @@
 #include "config.h"
 #include "data_types.h"
 #include "pal/board.h"
-#include "pattern/key.h"
+#include "pattern/key_seq.h"
 #include "pattern/pattern.h"
 #include "refresh/delay.h"
 #include "report/message.h"

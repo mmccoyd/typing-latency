@@ -15,6 +15,8 @@
 #include "benchmark/stats.h"
 #include "data_types.h"
 #include "pal/board.h"
+#include "pattern/key.h"
+#include "pattern/key_seq.h"
 
 namespace typing_latency_tester::impl {
 

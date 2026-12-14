@@ -12,6 +12,7 @@
 #include <string>
 
 #include "extern/hid.h"
+#include "pattern/key_seq.h"
 #include "pattern/pattern.h"
 #include "pattern/pattern_list.h"
 

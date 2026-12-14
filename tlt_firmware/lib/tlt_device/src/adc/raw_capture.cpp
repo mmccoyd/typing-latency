@@ -15,6 +15,7 @@
 #include "board/pins.h"
 #include "config.h"
 #include "data_types.h"
+#include "pattern/key_seq.h"
 #include "util/hid_times.h"
 
 namespace typing_latency_tester::adc::raw_capture {

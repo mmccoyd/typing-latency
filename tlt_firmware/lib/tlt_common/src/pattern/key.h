@@ -8,7 +8,6 @@
 
 #include <cstdint>
 #include <expected>
-#include <vector>
 
 namespace typing_latency_tester {
 
@@ -22,11 +21,6 @@ struct Key {
   uint8_t modifier = 0;  /// Bit mask of R/L Gui/Alt/Shift/Ctrl
   uint8_t keycode = 0;   /// HID_KEY_XXX code
 };
-
-/// Sequence of keys.
-//
-// Using a std::vector for ease of creation. Likely const static anyway.
-using KeySeq = std::vector<Key>;
 
 /// Returns Key for keycode with no modifiers.
 [[nodiscard]] Key Base(uint8_t keycode);
@@ -61,12 +55,6 @@ struct NotModeled {};
 /// Fails for a key that isn't modeled.
 /// For testing code, to verify a pattern is internally consistent.
 [[nodiscard]] std::expected<int, NotModeled> GetDelta(Key key);
-
-/// Returns the cursor position change for a sequence of keys.
-///
-/// Fails if any key isn't modeled.
-/// For testing code, to verify a pattern is internally consistent.
-[[nodiscard]] std::expected<int, NotModeled> GetDelta(const KeySeq& keys);
 
 /// True if key is one the tester must never send.
 ///
