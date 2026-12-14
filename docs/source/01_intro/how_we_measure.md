@@ -207,9 +207,11 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 :start-at: In
 ```
 
-As with the graph,
-transitions that don't satisfy the `B` goal line after the press
-are excluded.
+The filtering and reporting of latencies are the same as for the
+graphical report.
+Transitions that never satisfy the `B` goal line
+use the max sampling time as their latency.
+Transitions at or past the goal before the press are excluded.
 If no transitions satisfy it,
 the latencies are shown as `---` and the histogram is blank.
 

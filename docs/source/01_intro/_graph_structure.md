@@ -4,6 +4,8 @@
 
 -   The top summary shows
     the latency of the transitions that satisfy the `B` goal.
+    Transitions that never satisfied the goal
+    use the max sampling time as their latency.
     Transitions at or past the goal before the press are excluded.
     The minimum, median, and maximum latency are labeled.
 -   The middle plots

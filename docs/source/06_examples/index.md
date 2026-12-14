@@ -293,9 +293,10 @@ if the sensor moves away from the typed area into an already blank area.
 The sensor would see one blank area changed to another blank area,
 and be blind to the typed change in the first blank area
 it was no longer looking at.
-The tester removes traces with no `B` goal line closing
-from the latency histogram and statistics as well,
-but it still plots the complete trace of waiting for the goal to be reached.
+The tester
+still plots these and uses the max sampling time as their latency,
+as the tester doesn't know if never reaching the goal is from
+sensor movement or from a slow computer response.
 
 Small sensor vibration that oscillates around the measured start-of-test spot
 will show up as brightness noise.
