@@ -278,7 +278,8 @@ Over Bluetooth or Wi-Fi:
 
 -   Collects and adds to the log and graph
     basic computer information including
-    CPU model, core count, total RAM, uptime, local time, Python version,
+    CPU architecture, model, frequency, core count,
+    total RAM, uptime, local time, Python version,
     one-minute load average, and CPU and RAM use.
     These provide the basic context of the system setup and load during
     the typing test.

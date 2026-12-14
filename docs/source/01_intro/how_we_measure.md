@@ -43,7 +43,7 @@ Sensor sees | Commentary on the screen state ...
    Sensor location                                     - Hopefully not moving
 ```
 
-Removing text is less intuitive than adding it from `A` to `B`,
+Going from `A` to `B` by removing text is less intuitive than adding it,
 but typing might add or remove text.
 
 The separate views of `A` and `B` below may help,
@@ -94,8 +94,9 @@ two-thirds of the way between
 the edges of the `A` and `B` ranges,
 the _`B` goal_ line.
 The detail graph shows the `B` goal line where the AB traces cross it.
-If there isn't enough separation between the ranges,
-at least 12 ADC counts at the analog-to-digital converter (ADC),
+If the analog-to-digital converter (ADC)
+didn't measure enough separation between the ranges,
+at least 12 ADC counts,
 the test is stopped.
 
 The tester is always recording the sensor brightness, every 2 microseconds.
@@ -128,7 +129,7 @@ with a microsecond timestamp taken on the microcontroller's clock.
 The raw sensor readings are summarized into
 50-microsecond-wide subsamples by condensing
 batches of 25 readings into a mean brightness,
-after removing a few of the lowest and highest readings from the batch.
+after removing the 5 lowest and the 5 highest readings from the batch.
 
 To satisfy the `B` goal line,
 the mean for each subsample must stay

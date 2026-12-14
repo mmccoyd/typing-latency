@@ -61,8 +61,9 @@ and the press and release of a key fall in separate polling intervals.
 
 ## Faster keyboards
 
-Getting keys to the computer faster than a 1 kHz USB keyboard does
-isn't usually a main contributor to everyday typing latency.
+On most computers,
+the small delay in retrieving keys from a 1 kHz keyboard
+doesn't add much to everyday typing latency.
 Gaming keyboards shave down the first millisecond of latency
 using high-speed USB with a higher polling rate, 4–8 kHz.
 A custom vendor-defined report could send sequences of keys down and up

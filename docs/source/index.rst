@@ -18,7 +18,7 @@ This tester measures most of the latency between you pressing a key
 and the change appearing on-screen.
 The tester itself has no system dependencies,
 as it's an input-to-photon tester that the computer treats as just another keyboard.
-It's easy to build from $23–$46 of parts with a $7 wire stripper.
+It's easy to build from $24–$47 of parts with a $7 wire stripper.
 It doesn't resolve the latency, but accurately measures and reports it,
 which is a great first step to understanding and improving things.
 

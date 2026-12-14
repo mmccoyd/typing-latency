@@ -3,10 +3,12 @@
 You can use the tester by itself or with the graph and log utility.
 
 ````{warning}
-If you use the tester to measure your terminal's latency,
+If you measure your terminal's latency with the tester,
 redirect the tester's typing to some benign file,
-so your shell doesn't interpret it as commands.
-For example, with an echo command appended to a log or abandoned.
+so your shell doesn't interpret it as commands,
+such as with an echo command appended to a log.
+Or cancel the command after getting the latency
+measurements, instead of pressing enter.
 
 ```sh
 echo '
@@ -18,11 +20,12 @@ quote> ' >> typing_latency_log
 ## If graphing: Install graph utility
 
 A simple way to install the graph utility
-is with the popular Python package and project manager
-[`uv`](https://docs.astral.sh/uv/), which also fetches a matching
+is with [`uv`](https://docs.astral.sh/uv/),
+the popular Python package and project manager,
+which also fetches a matching
 Python interpreter if you don't have that.
 
-Ensure you have `uv`. If you don't, follow its
+To use `uv`, ensure you have it installed. If you don't, follow its
 [install page](https://docs.astral.sh/uv/getting-started/installation/).
 The one-line shell installer is the quickest, and the same page
 covers `pip` and `homebrew` alternatives.
@@ -113,7 +116,7 @@ From within your results folder,
 start the `tlt-graph serial` command on that serial port.
 
 ```sh
-tlt-graph serial <your port from above>
+tlt-graph serial <your port from above>   # e.g.: tlt-graph serial /dev/ttyACM7
 ```
 
 ### Select the monitor Hz rate
@@ -299,7 +302,7 @@ see <project:../01_intro/how_we_measure.md>.
 ```
 
 If the microcontroller can't distinguish between the initial brightness
-of parts `A` and `B`, it prints a diagnostic and cancels the test.
+of parts `A` and `B`, it types a diagnostic and cancels the test.
 
 ```{literalinclude} /_static/demo_simple/editor_4_not_enough.txt
 :class: editor-block

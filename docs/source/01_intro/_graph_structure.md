@@ -13,7 +13,7 @@
     the `B` goal line.
     Optionally, instead of the millisecond brightness,
     it shows the 50-microsecond
-     [subsample brightness](#ex-pwm-dimming-example)
+    [subsample brightness](#ex-pwm-dimming-example)
     for a few transitions.
 -   The bottom shows the queue and acknowledgment times of the
     first keypresses within the refresh interval.

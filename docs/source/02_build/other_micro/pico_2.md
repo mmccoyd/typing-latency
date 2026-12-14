@@ -27,7 +27,7 @@ For embedded development,
 the Pico 2 has through-hole pins or a connector for the debug SWD.
 The similar [Pimoroni Pico Plus 2] is another option,
 but we've not tested it and it would need a board
-[profile added](../others.md) and uses the RP2350B 80-pin QFN-80 package.
+[profile added](../others.md) and uses the RP2350B 80-pin (QFN-80) package.
 
 ## Board specs and pinout
 
@@ -71,8 +71,7 @@ Pre-soldered:
     [Raspberry Pi][Raspberry Pi Pico 2],
     [Adafruit][Adafruit Pi Pico 2 pre-soldered].
 
-If getting a board that you need to solder on the headers
-yourself,
+If getting a board that you need to solder the headers onto,
 you typically need to order two `1x20` headers as well.
 
 [Raspberry Pi Pico 2]: https://www.raspberrypi.com/products/raspberry-pi-pico-2/

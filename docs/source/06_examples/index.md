@@ -60,7 +60,7 @@ in how the acknowledgments show up.
 That graph plots all the monitor refresh intervals on top of each other
 to show where the keypress queuing and acknowledgments occur
 relative to the monitor refresh interval.
-With a 60 Hz monitor, the monitor refresh interval is 16.67 ms,
+With a 60 Hz monitor, the monitor refresh interval is 16.7 ms,
 which doesn't combine cleanly with a USB polling interval of 1 ms.
 At 60 Hz, the USB polling occurs three times
 in every overlaid millisecond of the monitor refresh intervals.
@@ -95,7 +95,7 @@ One such neighbor is near the very start of the total test run,
 and another is near the very end of the total test run.
 For example,
 the last medium-blue sample is near the end of the run,
-while the first deep-blue sample, its neighbor to the right,
+while the first dark-blue sample, its neighbor to the right,
 is near the very start of the test run.
 This is because each subinterval is filled in from earlier to later, left to right.
 
@@ -145,7 +145,7 @@ several latencies shift higher, to the next monitor refresh interval.
 ## Multi-key patterns
 
 Using a multi-key pattern,
-such as `backspace3` `"###▏" -> "▏"`,
+such as `backspace3` `"###▏" → "▏"`,
 adds a latency artifact from the pattern setup, not the system.
 Multi-key patterns will give results with a less careful sensor
 placement,
@@ -242,9 +242,9 @@ so those transitions are excluded from the latency histogram and statistics.
 But the sensor movement means
 that the reported latency statistics are based on fewer measurements.
 
-Sensor movement can create latencies even earlier than their normal distribution
-than seen here,
-if sensor noise keeps them about the goal just long enough to
+Sensor movement can create latencies
+much earlier than their normal range
+if sensor noise keeps them short of the goal just long enough to
 get past the 0 ms time.
 
 This graph also illustrates why sampling is split into three subintervals.
@@ -341,8 +341,8 @@ but they don't yet overlap because of the slow CCFL response.
 To better show the PWM,
 the brightness traces show the individual 50-microsecond subsamples,
 while
-the `B` goal line's ends
-and the MAD values
+the MAD values
+and the left and right ends of the `B` goal line
 remain at millisecond resolution.
 
 ```{figure} /_static/examples/pwm_80.png

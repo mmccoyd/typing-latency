@@ -32,8 +32,8 @@ for creating real keyboards to type on.
 It creates a nice clean sensor signal
 and appears to use an LDO linear power regulator.
 
-Similar Pro Micro footprint 2040 variants from other companies likely work
-just as well, but haven't been tested.
+Similar Pro Micro footprint 2040 or 2350 variants from other companies
+likely work just as well, but haven't been tested.
 
 For embedded development,
 the Pro Micro RP2040 has solder pads on the back for debug SWD wires.

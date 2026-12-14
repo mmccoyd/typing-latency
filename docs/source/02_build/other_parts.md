@@ -36,20 +36,20 @@ the wiring connectors below are also handy.
 A resistor from sensor to ground is needed,
 somewhere between 20 and 100 kΩ.
 47 kΩ has worked well.
-A 10 kΩ trim potentiometer can be used to see the effect
-of the resistor.
+A 20 kΩ fixed resistor plus a 10 kΩ trim potentiometer
+can be used to see the effect of different resistor values.
 
-If your sensor is on a breakout that already includes a resistor,
-you would need three wires from the sensor to the main breadboard
+If your light sensor is on a breakout that already includes a resistor,
+you would need three wires from the sensor board to the main breadboard
 and wouldn't need an extra resistor.
 
 ### Microcontroller
 
 The microcontroller needs to have
 native USB support with a 1 kHz (full-speed) USB polling rate.
-We use the
-[arduino-pico core](https://github.com/earlephilhower/arduino-pico)
-which limits choices to RP2040 and RP2350 boards.
+The tester's firmware is built around the
+[arduino-pico core](https://github.com/earlephilhower/arduino-pico),
+which limits the choices to RP2040 and RP2350 boards.
 
 A microcontroller with a USB-C connector is nice for using any recent
 data cable lying about.
@@ -58,7 +58,10 @@ PlatformIO would need to be told to target
 the board you choose, after loading any extra hardware definition files for it
 and adjusting pin assignments as needed.
 
-For a more detailed discussion, see <project:other_microcontrollers.md>.
+For a more detailed discussion, see
+<project:other_microcontrollers.md>
+and
+[Adapting to other boards](./others.md).
 
 ### USB cable to computer
 

@@ -23,7 +23,7 @@ These strings are placed in the graph and stored in the `.json` file.
 -   The `--app` string starts the graph subtitle.
 -   The `--note` string follows the app string in the subtitle.
 -   The `--note-b1`, `--note-b2`, `--note-b3`, and `--note-b4` strings
-    append to those bottom lines.
+    append to their respective existing bottom lines.
 -   The `--note-b-extra` string creates a fifth bottom line.
 
 The `--note-log` string only gets stored in the `.json` file and

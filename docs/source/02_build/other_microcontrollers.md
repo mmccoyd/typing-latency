@@ -39,6 +39,8 @@ if they're supported by the
 
 <!-- vale Google.Colons = NO -->
 
+Using a microcontroller beyond the RP2350 and RP2040 would need much more work.
+
 SAMD21, SAMD51: These would need some library changes,
 and the RP2040 and RP2350 are generally more capable.
 
@@ -51,7 +53,7 @@ nRF52: These would likely work well with effort,
 and testing Bluetooth would be nice.
 But the Raspberry Pi microcontrollers satisfy the core
 USB base scenario more simply, and we're focused on the
-computer side latency, not the getting to the computer latency.
+computer-side latency, not the getting-to-the-computer latency.
 
 Teensy: The [Teensy 4.0](https://www.pjrc.com/store/teensy40.html)
 is a very fast microcontroller which supports High-Speed USB 2.0

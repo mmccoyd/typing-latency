@@ -103,8 +103,8 @@ until that brightness change reached the display.
 
 13. The tester clears its typing and types a report of the latency.
 It types to remove the original keypress and then types
-to send the report. (Each press and release of which trails
-through the system, repeating the preceding steps.)
+to send the report. (Each press and release of that report trails
+through the system, repeating the above steps.)
 
 14. That report is added to the editor contents for the user to see.
 
@@ -144,7 +144,7 @@ A bit of what was left out:
 -   *Display update*:
     The "every 10 milliseconds" is for a 100 Hz display.
     For a 60 Hz display, it would be every 16.7 milliseconds;
-    for 240 Hz, every 4 milliseconds.
+    for 240 Hz, every 4.2 milliseconds.
 -   *Detailed data reports after each test sequence*:
     When the tester decides the typing has reached the display,
     the tester sends a detailed brightness log

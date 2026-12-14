@@ -13,7 +13,7 @@ The latency chain begins with
     related activity within the keyboard.
 It then continues through the USB connection,
     operating system,
-    application,
+    app,
     graphics,
     display,
     and finally physical panel brightness change.
@@ -156,7 +156,7 @@ The speed of various graphics cards and displays is a heavy
 focus of the gaming community, and can be intricate.
 We just point to some entry points.
 Most of the efforts measure click-to-photon latency
-with a game or a simple screen color changing application
+with a game or a simple screen-color-changing app,
 given the gaming focus.
 
 A very broad overview of displays is that
@@ -192,7 +192,7 @@ that changes from displaying a black to a white square
 on screen with a keypress or mouse click.
 But these don't help as much with latency in our editor of choice.
 
-For a focus of typing in an editor,
+On typing in an editor,
 the closest work to ours is Tristan Hume's
 "[keyboard-to-photon latency tester](https://thume.ca/2020/05/20/making-a-latency-tester/)".
 They measure the same boundary points as we do:

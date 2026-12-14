@@ -2,7 +2,7 @@
 
 There are many RP2040 and RP2350 microcontroller boards
 that you could use for the tester.
-The practical constraint for easier adaption
+The practical constraint for easier use
 is that they need to be included in the
 [arduino-pico](
 https://github.com/earlephilhower/arduino-pico)
@@ -26,7 +26,7 @@ The file sections start out as:
 ```C
 // === User custom board (my_foo_board)
 #ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
-constexpr auto kBoardName = "Pimoroni Tiny 2350";
+constexpr auto kBoardName = "My custom board modeled on Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
@@ -129,7 +129,7 @@ In your fork's `platformio.ini` file is the template section you'll edit
 
 The first step is to generate a new firmware file by
 creating your `my_foo_board` environment, but with it
-just building a second copy of the default board's firmware.
+initially just building a second copy of the default board's firmware.
 To do that:
 
 -   Click the pencil edit icon in the top right of the file view
@@ -148,7 +148,7 @@ board = pimoroni_tiny2350
 
 ```
 
-Click "Commit changes…" in the top right and give a brief description
+Click "Commit changes …" in the top right and give a brief description
 of your change.
 GitHub will run a new build
 and the Actions tab should show a new workflow run in progress.
@@ -217,7 +217,7 @@ You need to edit that for your board and your wiring plan.
 // ... <description that mirrors the discussion here> ...
 //
 #ifdef ARDUINO_SOME_SUPPORTED_BOARD_BUT_FIND_WHAT_IS_NEEDED
-constexpr auto kBoardName = "Pimoroni Tiny 2350";
+constexpr auto kBoardName = "My custom board modeled on Pimoroni Tiny 2350";
 constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;

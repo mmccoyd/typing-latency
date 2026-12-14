@@ -32,7 +32,7 @@ not the exact values or ranges.
 
 ## Planned sampling
 
-Because each `AB` transition measurement cycle takes a long time,
+Because each AB transition measurement cycle takes a long time,
 the tester has a small sampling size.
 So it can't rely on random keypress times creating a uniform
 distribution over input times.
@@ -134,6 +134,9 @@ Each example test has 100 Hz selected
 and measures 18 transitions, roughly half a second apart.
 
 ::::{tab-set}
+
+% "Period" is left off the tab titles as the text says it,
+% and it gets cumbersome.
 
 :::{tab-item} Real > selected
 
