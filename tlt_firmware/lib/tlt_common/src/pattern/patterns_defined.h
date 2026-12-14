@@ -16,47 +16,7 @@
 
 namespace typing_latency_tester::patterns {
 
-/// hash3: simple, a few chars, nothing after it.
-///
-/// Use: good for bar or under cursor.
-///
-/// Pre: assumes and adds nothing to right.
-///
-/// '..|<CR>'    -- Assumed start of cursor and sensor, in line area used
-/// '  |<CR>'    Clear and at sensor - from initial
-/// '|<CR>'      A - from sensor
-/// ' ###|<CR>'  B - from A
-/// '|<CR>'      A - from B
-/// '  |<CR>'    sensor -  from A finishing
-extern const Pattern kHash3;
-
-/// backspace1: delete one character the pattern places under the sensor.
-///
-/// Use: inverts the brightness change of hash1.
-///
-/// Pre: assumes and adds nothing to right.
-///
-/// '▏<CR>'   -- Assumed start of cursor and sensor, in line area
-/// '▏<CR>'   Clear and at sensor  - from initial (noop)
-/// '#▏<CR>'  A - from sensor
-/// '▏<CR>'   B - from A
-/// '#▏<CR>'  A - from B
-/// '▏<CR>'   sensor - from A finishing
-extern const Pattern kBackspace1;
-
-/// backspace3: delete three characters the pattern places under the sensor.
-///
-/// Use: inverts the brightness change of hash3.
-///
-/// Pre: assumes and adds nothing to right.
-///
-/// '.▏<CR>'     -- Assumed start of cursor and sensor, in line area
-/// ' ▏<CR>'     Clear and at sensor  - from initial
-/// '###▏<CR>'   A - from sensor
-/// '▏<CR>'      B - from A
-/// '###▏<CR>'   A - from B
-/// ' ▏<CR>'     sensor - from A finishing
-extern const Pattern kBackspace3;
+// Single-key patterns
 
 /// hash1: simplest, one char, nothing after it.
 ///
@@ -72,6 +32,20 @@ extern const Pattern kBackspace3;
 /// '|<CR>'   sensor - from A finishing
 extern const Pattern kHash1;
 
+/// backspace1: delete one character the pattern places under the sensor.
+///
+/// Use: inverts the brightness change of hash1.
+///
+/// Pre: assumes and adds nothing to right.
+///
+/// '▏<CR>'   -- Assumed start of cursor and sensor, in line area
+/// '▏<CR>'   Clear and at sensor  - from initial (noop)
+/// '#▏<CR>'  A - from sensor
+/// '▏<CR>'   B - from A
+/// '#▏<CR>'  A - from B
+/// '▏<CR>'   sensor - from A finishing
+extern const Pattern kBackspace1;
+
 /// space1: simplest, one char, nothing after it.
 ///
 /// Use: good for solid block cursor.
@@ -85,6 +59,36 @@ extern const Pattern kHash1;
 /// '█<CR>'   A - from B
 /// '█<CR>'   sensor - from A finishing
 extern const Pattern kSpace1;
+
+// Multi-key patterns
+
+/// hash3: simple, a few chars, nothing after it.
+///
+/// Use: good for bar or under cursor.
+///
+/// Pre: assumes and adds nothing to right.
+///
+/// '..|<CR>'    -- Assumed start of cursor and sensor, in line area used
+/// '  |<CR>'    Clear and at sensor - from initial
+/// '|<CR>'      A - from sensor
+/// ' ###|<CR>'  B - from A
+/// '|<CR>'      A - from B
+/// '  |<CR>'    sensor -  from A finishing
+extern const Pattern kHash3;
+
+/// backspace3: delete three characters the pattern places under the sensor.
+///
+/// Use: inverts the brightness change of hash3.
+///
+/// Pre: assumes and adds nothing to right.
+///
+/// '.▏<CR>'     -- Assumed start of cursor and sensor, in line area
+/// ' ▏<CR>'     Clear and at sensor  - from initial
+/// '###▏<CR>'   A - from sensor
+/// '▏<CR>'      B - from A
+/// '###▏<CR>'   A - from B
+/// ' ▏<CR>'     sensor - from A finishing
+extern const Pattern kBackspace3;
 
 /// space3: simple, nothing after it.
 ///
@@ -116,7 +120,15 @@ extern const Pattern kDrag3;
 
 /// Every defined pattern, for checks that cover them all.
 inline constexpr std::array kDefined{
-    &kHash3, &kBackspace1, &kBackspace3, &kHash1, &kSpace1, &kSpace3, &kDrag3,
+    // Single-key patterns
+    &kHash1,       //
+    &kBackspace1,  //
+    &kSpace1,      //
+    // Multi-key patterns
+    &kHash3,       //
+    &kBackspace3,  //
+    &kSpace3,      //
+    &kDrag3,       //
 };
 
 }  // namespace typing_latency_tester::patterns
