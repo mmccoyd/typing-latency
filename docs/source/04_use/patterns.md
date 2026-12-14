@@ -37,6 +37,7 @@ either affects the starting `A` text or bleeds into the sensor
 field in `B`.
 So they may require a high screen contrast, very exact and narrow sensor
 positioning, or large font.
+`hash1` is the default pattern.
 
 The pattern `space1` is the second one-character pattern;
 it works well with a block cursor.
@@ -56,9 +57,8 @@ If the on-screen situation is challenging,
     expanding the changed area under and near the cursor
     with a multi-character pattern helps.
 
--   `hash3` is the default pattern and,
-    with good screen contrast and font size,
-    can work well with any cursor.
+-   `hash3` can work well with any cursor
+    with good screen contrast and font size.
 -   `space3` is for the block cursor and adds spaces instead of hashes.
 -   `backspace3` is generally the inverse of `hash3`;
     it times removing three hash characters.

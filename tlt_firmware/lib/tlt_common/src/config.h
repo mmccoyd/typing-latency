@@ -101,11 +101,13 @@ static_assert(std::ranges::all_of(kMonitorHzOptions,
 /// Any of the patterns declared in `pattern/patterns_defined.h` can
 /// be listed, in any order.
 constexpr std::array kPatternsActive{
-    &patterns::kHash3,       //
-    &patterns::kBackspace1,  //
-    &patterns::kBackspace3,  //
+    // The most accurate
     &patterns::kHash1,       //
+    &patterns::kBackspace1,  //
     &patterns::kSpace1,      //
+    // Handy if readings are difficult, but they inflate the reported latency
+    &patterns::kHash3,       //
+    &patterns::kBackspace3,  //
     &patterns::kSpace3,      //
     &patterns::kDrag3,       //
 };

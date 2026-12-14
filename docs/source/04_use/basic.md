@@ -133,8 +133,8 @@ Less common Hz values can be [added](options.md).
 
 ### Set the AB pattern to type
 
-By default, the tester types and deletes `###`,
-as that's a pattern that's difficult for the sensor to miss.
+By default, the tester types and deletes `#`,
+as that's a one-character pattern similar to normal typing.
 But other [patterns](patterns.md)
 have advantages as well.
 Press the **Pattern** button to cycle to the one you would
@@ -248,11 +248,17 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 ```
 
 ````{note}
-If the positioning isn't working well, use the `hash3` pattern.
-It measures adding `###` to the line,
-so its `A` and `B` transition changes a wide area around the cursor's start position.
-Its disadvantage is that the brightness vs. time graph is much busier,
-with the multiple `#` press and releases percolating through the system.
+If the positioning isn't working well, increase the font size,
+at least when initially figuring out the tester.
+
+Alternatively, use a multi-key pattern, such as `hash3`.
+`hash3` measures adding `###` to the line,
+so its `A` to `B` transition changes a wide area around the cursor's start position.
+Its disadvantage is that it usually types more keys before
+changing what's under the sensor,
+artificially measuring the latency as higher.
+Its graph is also much busier
+with the multiple `#` presses and releases percolating through the system.
 
 ```{pikchr}
 ---
