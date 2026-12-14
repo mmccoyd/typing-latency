@@ -93,8 +93,12 @@ The tester types only on user request.
     test and types the name of the new pattern.
     The pattern names
     are set in the firmware at compile time,
-    in `tlt_firmware/lib/tlt_common/src/pattern/pattern_list.cpp`,
+    in `tlt_firmware/lib/tlt_common/src/pattern/patterns_defined.cpp`,
     and don't change after that.
+    The list of them that the **Pattern** button cycles through
+    is set at compile time,
+    in `tlt_firmware/lib/tlt_common/src/config.h`,
+    and doesn't change after that.
 
 -   Hz selected:
     When you press the **Hz** button,
@@ -125,7 +129,7 @@ The tester types only on user request.
     The AB patterns are described in
     [Patterns](../04_use/patterns.md)
     and coded in
-    `tlt_firmware/lib/tlt_common/src/pattern/pattern_list.cpp`.
+    `tlt_firmware/lib/tlt_common/src/pattern/patterns_defined.cpp`.
 
     After it's finished alternating between `A` and `B`,
     the firmware types a report of
