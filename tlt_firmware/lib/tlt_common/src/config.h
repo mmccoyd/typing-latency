@@ -1,6 +1,7 @@
 // Define the tester's device-neutral settings.
 //
-// Defines test size, Hz options, versions, and status colors.
+// Defines test size, Hz options, active patterns, versions, and status
+// colors.
 // Board names and pins are in `tlt_device`'s `board/pins.h`.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
@@ -15,6 +16,7 @@
 #include <cstdint>
 
 #include "data_types.h"
+#include "pattern/patterns_defined.h"
 
 // spellchecker:ignore BBBXXXXX
 
@@ -88,6 +90,25 @@ static_assert(std::is_arithmetic_v<decltype(kMonitorHzOptions)::value_type>,
 static_assert(std::ranges::all_of(kMonitorHzOptions,
                                   [](auto hz) { return hz >= 1; }),
               "All kMonitorHzOptions must be >= one.");
+
+/// Patterns the user can select with the Pattern button.
+///
+/// The first is selected when the tester boots,
+/// and the button cycles through them.
+///
+/// Any of the patterns declared in `pattern/patterns_defined.h` can
+/// be listed, in any order.
+constexpr std::array kPatternsActive{
+    &patterns::kHash3,       //
+    &patterns::kBackspace1,  //
+    &patterns::kBackspace3,  //
+    &patterns::kHash1,       //
+    &patterns::kSpace1,      //
+    &patterns::kSpace3,      //
+    &patterns::kDrag3,       //
+};
+static_assert(!kPatternsActive.empty(),
+              "Must have at least one active pattern.");
 
 /// Whether a test's timed passes adapt to the monitor refresh.
 ///

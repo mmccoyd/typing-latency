@@ -16,13 +16,13 @@
 #include "baseline.h"
 #include "data_types.h"
 #include "pal/board.h"
-#include "pattern/pattern_list.h"
+#include "pattern/patterns_active.h"
 #include "report/message.h"
 
 using typing_latency_tester::Baseline;
 using typing_latency_tester::BoardFakeScripted;
 using typing_latency_tester::GoalFail;
-using typing_latency_tester::PatternList;
+using typing_latency_tester::PatternsActive;
 using typing_latency_tester::PrintText;
 using typing_latency_tester::RawBright;
 using typing_latency_tester::ReadsError;
@@ -58,14 +58,14 @@ Baseline Measure(BoardFakeScripted& board, int32_t a_codes, int32_t b_codes) {
       {Microseconds(0), RawBright(a_codes)},
       {kAToB, RawBright(b_codes)},
   });
-  return Baseline(board, PatternList().Current());
+  return Baseline(board, PatternsActive().Current());
 }
 
 /// Returns the start message for `baseline`, as printed.
 std::string StartText(BoardFakeScripted& board, const Baseline& baseline) {
   PrintText out;
   SendStartMsg(board, out, MicrosecondsF(10'000.0F), MicrosecondsF(10'000.0F),
-               PatternList().Current(), baseline);
+               PatternsActive().Current(), baseline);
   return out.Text();
 }
 

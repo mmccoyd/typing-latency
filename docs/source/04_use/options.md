@@ -1,4 +1,3 @@
-
 # Options
 
 ## Change test pattern
@@ -10,6 +9,9 @@ typing the name of each new one as it's selected,
 appended to the current line.
 The tester doesn't type the return or tab keys as a safety measure to prevent
 it from submitting a form or a command.
+The list that the **Pattern** button cycles through
+can be edited in `tlt_firmware/lib/tlt_common/src/config.h`,
+and the firmware rebuilt with it.
 
 ## Change monitor refresh rate
 

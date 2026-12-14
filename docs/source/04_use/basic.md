@@ -138,6 +138,7 @@ Press the **Pattern** button to cycle to the one you would
 like to use.
 A message is typed identifying each new option as it's selected,
 appending to the current line.
+You can [modify](options.md) or add to the pattern list.
 
 In this example,
 we use the `backspace1` pattern, which places a `#` in the editor

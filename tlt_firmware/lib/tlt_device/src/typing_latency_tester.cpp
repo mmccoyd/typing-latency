@@ -19,7 +19,7 @@
 #include "config.h"
 #include "data_types.h"
 #include "pal/rgb_led.h"
-#include "pattern/pattern_list.h"
+#include "pattern/patterns_active.h"
 #include "refresh/user_hz_selection.h"
 #include "report/boot_metrics.h"
 #include "report/final.h"
@@ -32,7 +32,8 @@ namespace {
 BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
 
 // User selections
-PatternList pattern_list;
+/// Current pattern, initialized at compile time, so ready before `Setup()`.
+constinit PatternsActive patterns_active;
 UserHzSelection hz_selection;
 
 // State
@@ -134,7 +135,7 @@ void ButtonMainPressed() {
   // Get pattern and refresh interval; sample on board; type and send reports
   Log.traceln("--Button main: start --");
 
-  const Pattern& pattern = pattern_list.Current();
+  const Pattern& pattern = patterns_active.Current();
 
   // Start from a period an earlier test fitted, else from the selected Hz
   Sampler sampler =
@@ -158,10 +159,10 @@ void ButtonMainPressed() {
 }
 
 void ButtonSecondPressed() {
-  // Advance pattern_list to next; type the new pattern name.
+  // Advance patterns_active to next; type the new pattern name.
   Log.traceln("-- Button second: start --");
 
-  const Pattern& next_pattern = pattern_list.Next();
+  const Pattern& next_pattern = patterns_active.Next();
   board.Type(next_pattern.name);
   board.Type(" set, ");  // short, as these accumulate on the line.
 
@@ -185,7 +186,7 @@ void ButtonDevPressed() {
   if constexpr (kAdcRawCapture) {
     // Raw ADC bursts of the current pattern, sent to the host
     Log.traceln("-- Button dev: ADC capture start --");
-    adc::raw_capture::Run(board, serial_cdc, pattern_list.Current());
+    adc::raw_capture::Run(board, serial_cdc, patterns_active.Current());
     Log.traceln("-- Button dev: ADC capture end --");
   } else {
     Log.infoln("Button dev: no dev tool built");
