@@ -57,10 +57,12 @@ static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
     "kABTransitionsToTime must stay the product of kSubIntervals and kPasses.");
 
-/// Monitor refresh Hz options, selectable by the user with the tester.
+/// Monitor refresh Hz settings the user can select with the Hz button.
 ///
-/// The first item is the initial selection when the tester is plugged in.
-/// Options can be added or removed in the source as desired.
+/// The first is selected when the tester boots,
+/// and the button cycles through them.
+///
+/// Hz can be added or removed from the list as desired.
 /// But they must all be the same type (int or float),
 /// and there must be at least one.
 /// Float allows an exact rate for a specific monitor,
