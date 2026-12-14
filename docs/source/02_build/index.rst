@@ -44,8 +44,6 @@ The circuit creates a
 `voltage divider <https://en.wikipedia.org/wiki/Voltage_divider>`__
 for the microcontroller to read the brightness sensor
 and provides four buttons for user control and reset.
-Using colored wires in your build helps to keep straight the connections
-for power (red), signal (green), and ground (black).
 
 
 .. image:: /_static/tlt_breadboard_schematic.svg
@@ -62,6 +60,7 @@ for power (red), signal (green), and ground (black).
    wire_breadboard
    firmware
    verify
+   other_micro/index
 
 
 .. toctree::
@@ -70,5 +69,4 @@ for power (red), signal (green), and ground (black).
 
    other_parts
    other_microcontrollers
-   other_micro/index
    others

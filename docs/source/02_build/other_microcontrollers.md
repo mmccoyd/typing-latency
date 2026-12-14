@@ -1,41 +1,13 @@
-# Microcontrollers and boards
+# Other microcontroller boards
 
-The tester has focused on support for boards using
-the Raspberry Pi RP2040 or RP2350 microcontrollers,
-as they're capable, common, and modest in cost,
-with a solid C++ framework in earlephilhower's
+RP2350 and RP2040 microcontroller boards similar to the recommended
+ones should be easy to adapt to if they're supported by
+earlephilhower's C++ framework
 [arduino-pico core](https://github.com/earlephilhower/arduino-pico).
+For how to adapt to them,
+see [Adapting to other boards](./others.md).
 
-## Recommended
-
-To keep the tester accessible to those without soldering skills or gear,
-it focuses on common boards that allow a no-solder build.
-The tester has precompiled firmware for these boards,
-which range in price from \$4 to \$12:
-
-Boards that can be ordered with pre-soldered header pins:
-
--   [Tiny 2350 and 2040](./other_micro/tiny_2350.md)
-    (very nice useful buttons and pin labels)
--   [Pico 2](./other_micro/pico_2.md)
-    (RP2350, twice as large as the Tiny)
--   [XIAO RP2350 and RP2040](./other_micro/xiao_rp2350.md)
-    (the lowest price, miniature buttons)
-
-Boards that require soldering on the header pins:
-
--   [QT Py RP2040](./other_micro/qt_py.md)
-    (XIAO format but good buttons and labels)
--   [Pro Micro RP2040](./other_micro/promicro_2040.md)
-    (often used for custom enthusiast keyboards)
-
-## Other similar boards
-
-Other similar RP2040 or RP2350 boards should be easy to adapt to
-if they're supported by the
-[arduino-pico core](https://github.com/earlephilhower/arduino-pico).
-
-## Would need work
+## Beyond RP2350/RP2040
 
 <!-- vale Google.Colons = NO -->
 
