@@ -67,6 +67,7 @@ html {
 
 /* Pikchr line diagram */
 .pikchr-three-line svg {
+    background-color: #999999;
     height: 100px;
     width: auto;
 }

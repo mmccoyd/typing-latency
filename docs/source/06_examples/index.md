@@ -93,7 +93,7 @@ Thus, little real time will have elapsed for clock drift to build up.
 But this changes between subintervals.
 One such neighbor is near the very start of the total test run,
 and another is near the very end of the total test run.
-For example,
+For example, looking near 7 ms in the graph,
 the last medium-blue sample is near the end of the run,
 while the first dark-blue sample, its neighbor to the right,
 is near the very start of the test run.
@@ -119,7 +119,7 @@ but its extent depends on the system stack and tools being used.
 This shows a modest latency expansion from
 editing Markdown with a normal editor configuration,
 while playing a video.
-Repeatedly making the same `backspace1` change to a line (`...#▏` → `...▏`)
+Repeatedly making the same `backspace1` change to a line, `...#▏` → `...▏`,
 doesn't vary the conditions the way typing a variety of characters would.
 But the expanded load still drags out the latency distribution,
 not just moves its center.
@@ -146,7 +146,8 @@ several latencies shift higher, to the next monitor refresh interval.
 
 Using a multi-key pattern,
 such as `backspace3` `"###▏" → "▏"`,
-adds a latency artifact from the pattern setup, not the system.
+adds a latency measurement artifact from the pattern setup,
+while the system hasn't changed.
 Multi-key patterns will give results with a less careful sensor
 placement,
 but those results likely don't measure where the first change appeared,
@@ -160,7 +161,7 @@ That adds some initial delay.
 The update window here is still 10 ms wide, yet the latencies span 26 ms.
 One update got lucky,
 appearing in the normal latency range.
-From the brightness values of the other traces,
+For the longer measured latencies,
 it looks as if the cursor's brightness entered into the sensor's field,
 thus raising the brightness,
 before the next keypress deleted the character under the sensor,
@@ -203,7 +204,7 @@ and measure a few AB transitions.
 Then we slowly moved the sensor
 toward the empty line above where the tester was typing.
 
-For bright-to-dark transition,
+For a bright-to-dark transition,
 an effect of that sensor movement is to
 move the pre-transition brightness closer to the `B` goal brightness.
 
@@ -298,10 +299,10 @@ still plots these and uses the max sampling time as their latency,
 as the tester doesn't know if never reaching the goal is from
 sensor movement or from a slow computer response.
 
-Small sensor vibration that oscillates around the measured start-of-test spot
-will show up as brightness noise.
-As long as there is enough brightness separation between `A` and `B`,
-such vibration won't significantly affect the latency results.
+Small sensor position vibration can be present,
+as in all the traces of this figure,
+without by itself significantly affecting the latency results,
+as long as there is enough brightness separation between `A` and `B`.
 
 (ex-pwm-dimming)=
 ## PWM dimming
@@ -380,6 +381,7 @@ and the system parameters of the [monitor refresh](../01_intro/monitor_refresh.m
 simulations:
 2 ms for the CPU to decide a response, 10 ms refresh period, and
 roughly 6–10 ms for the display panel to settle.
+The overlapping `A` and `B` ranges would cancel the test.
 
 ```{pikchr} 06_examples/pwm/pwm_led.pikchr
 ---

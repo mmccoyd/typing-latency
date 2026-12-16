@@ -18,6 +18,6 @@
     [subsample brightness](#ex-pwm-dimming-example)
     for a few transitions.
 -   The bottom shows the queue and acknowledgment times of the
-    first keypresses within the refresh interval.
+    first keypress of each transition, placed within the refresh interval.
     The press times are colored in three shades of blue that match
     corresponding brightness lines in the middle graph.

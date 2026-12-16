@@ -25,9 +25,9 @@ and under the PowerShell 5.1 that ships with Windows,
 write `"$([char]27)[2 q"` instead.
 
 ```powershell
-Write-Host -NoNewline "`e[6 q"  # bar         (blink: 5)
-Write-Host -NoNewline "`e[4 q"  # underscore  (blink: 3)
-Write-Host -NoNewline "`e[2 q"  # block       (blink: 1)
+Write-Host -NoNewline "`e[6 q"  # bar         (for blink, use 5)
+Write-Host -NoNewline "`e[4 q"  # underscore  (for blink, use 3)
+Write-Host -NoNewline "`e[2 q"  # block       (for blink, use 1)
 ```
 
 The cursor shape persists, but the blinking doesn't.
@@ -62,20 +62,10 @@ use `printf` to change to a solid cursor.
 To restore a blinking cursor, use the corresponding odd value.
 
 ```sh
-printf '\e[6 q'  # bar         (blink: 5)
-printf '\e[4 q'  # underscore  (blink: 3)
-printf '\e[2 q'  # block       (blink: 1)
+printf '\e[6 q'  # bar         (for blink, use 5)
+printf '\e[4 q'  # underscore  (for blink, use 3)
+printf '\e[2 q'  # block       (for blink, use 1)
 ```
-
-In the Vim or Neovim GUI applications,
-use `:set guicursor=i:STYLE`.
-
-```vim
-:set guicursor=i:ver10
-:set guicursor=i:hor10
-:set guicursor=i:block
-```
-
 
 ## Linux
 
@@ -109,5 +99,15 @@ printf '\e[?1c'  # invisible
 
 Go to Settings and search for "editor cursor".
 Under "Cursor Blinking", choose solid.
+
+## Vim/Neovim
+
+Use `:set guicursor=i:STYLE`.
+
+```vim
+:set guicursor=i:ver10
+:set guicursor=i:hor10
+:set guicursor=i:block
+```
 
 <!-- spellchecker:ignore fbcon mintty minttyrc -->

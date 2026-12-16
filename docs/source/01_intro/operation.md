@@ -8,9 +8,11 @@ fits within normal USB typing may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
-This overview measures the latency of typing a pound sign, '#'.
+This overview measures the latency of typing a pound sign, '#',
+[pattern](../04_use/patterns.md) `hash1`.
 The later [use](../04_use/basic.md) and [example](../06_examples/index.md) sections
-measure typing backspace to remove a '#'.
+measure typing backspace to remove a '#',
+[pattern](../04_use/patterns.md) `backspace1`.
 
 ## Overview assumptions and simplification
 

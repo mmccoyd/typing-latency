@@ -127,7 +127,7 @@ so the initial queuing times are spread evenly across the
 monitor refresh interval.
 Press the **Hz** button to cycle through the configured common
 values until you see the one for your monitor.
-A message is typed identifying each new option as it's selected,
+A message is typed identifying each new Hz as it's selected,
 appending to the current line.
 Less common Hz values can be [added](options.md).
 
@@ -139,7 +139,7 @@ But other [patterns](patterns.md)
 have advantages as well.
 Press the **Pattern** button to cycle to the one you would
 like to use.
-A message is typed identifying each new option as it's selected,
+A message is typed identifying each new pattern as it's selected,
 appending to the current line.
 You can [modify](options.md) or add to the pattern list.
 
@@ -178,11 +178,10 @@ Clicking in some other window while the test is running
 sends all the tester's typing into that other window.
 Once started, the default test only takes about 20 seconds.
 
-
 ### Put the light sensor over the cursor's position
 
 The tester assumes the brightness sensor is measuring
-on the line right where the text cursor was when the tester starts
+at the spot on the line where the cursor was when the tester started
 its test.
 For a block cursor, positioning is easy:
 cover the cursor with the sensor.
@@ -247,12 +246,13 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 
 ```
 
+
 ````{note}
 If the positioning isn't working well, increase the font size,
 at least when initially figuring out the tester.
 
 Alternatively, use a multi-key pattern, such as `hash3`.
-`hash3` measures adding `###` to the line,
+`hash3` measures typing `###` to the line,
 so its `A` to `B` transition changes a wide area around the cursor's start position.
 Its disadvantage is that it usually types more keys before
 changing what's under the sensor,
@@ -290,7 +290,7 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 Press the **Test** button on the tester.
 The tester repeatedly types the few keystrokes it needs
 to make and then reverse its AB change
-around the starting cursor position on that line.
+around the starting cursor position on the line.
 Typically, the patterns contain only '#', space, backspace,
 and motion of the cursor itself.
 It first leaves a long delay between the pattern's `A` and `B` parts
@@ -339,7 +339,7 @@ using `9` for many in a bin, `1` for few, and `_` for almost none.
 ### If graphing: Detailed graph results
 
 It's usually better to
-look at the graph in `latest.png`,
+look at the result graph `latest.png`
 than to rely on just the typed summary report.
 It's more detailed
 and can show if the results
@@ -385,11 +385,11 @@ Copies are stored in `DATE-TIME.[json|png]`.
 
 
 If your machine is doing things while you type,
-you're likely to get results closer to this.
+you're likely to get results closer to {numref}`Fig. %s <fig-basic-busy>`.
 Here, more of the typing appearing on-screen is
 delayed by extra computer processing
 until a later monitor refresh interval.
-In this case, the latency was caused by
+In this example, the latency was caused by
 waving the mouse around in the editor window
 during the last few AB transitions.
 
@@ -413,7 +413,7 @@ alt: >-
 
 The same setup as {numref}`Fig. %s <fig-basic-quiet>`,
 but with the mouse moved during the last few transitions:
-the median holds near 33 ms,
+the median stays near 33 ms,
 while the slowest transitions stretch to 51 ms.
 ```
 

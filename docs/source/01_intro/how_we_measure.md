@@ -9,8 +9,11 @@ the brightness expected from
 the starting text and cursor location, `A`,
 to
 the new text and cursor location, `B`.
-An example of going from `A` to `B` would be using backspace to remove the '#'
+An example of going from `A` to `B` would be typing
+backspace
+to remove the '#'
 in '#▏' to get to '▏'.
+That [pattern](../04_use/patterns.md), `backspace1`, is used below.
 
 The tester reports latencies in milliseconds,
 as a meaningful resolution when discussing typing latency.

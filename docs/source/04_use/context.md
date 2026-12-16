@@ -1,7 +1,6 @@
-# Add context
+# Machine context
 
-
-Some context is added automatically for each test
+Some context is added automatically for each test result file
 by the graph and log utility,
 but more might be desired to help your future self.
 You can add notes to the end of each context line in the graph,
@@ -9,11 +8,14 @@ and you can add a note that appears only in the logfile.
 
 The auto-gathered static and dynamic host data
 can be seen in the graph footer and in the start of the `.json` file.
-It has been kept rather generic.
+It has been kept generic.
 Collecting more than that might feel like privacy invasion,
-so it's left for you to provide as desired.
+so it's left for you to provide more manually if desired.
 
-## How to add
+If you wish to reduce or increase the auto-gathered context,
+it's collected in `src/typing_latency/context.py`.
+
+## Adding more context manually
 
 The optional `--app` and `--note*` string arguments of
 `tlt-graph serial` let you add context.
@@ -33,11 +35,12 @@ The `--note-log` string only gets stored in the `.json` file and
 
 You might consider adding:
 
--   machine hardware
--   keyboard input preprocessing utilities
--   operating system and windowing setup
--   monitor and panel
--   other software running
--   conditions (compiling, playing audio or video)
--   bright or dark room (as that affects brightness separation)
--   sensor location (though its impact isn't large).
+-   Machine hardware
+-   Keyboard input preprocessing utilities
+-   Operating system and windowing setup
+-   Editor or app you're typing in and its settings
+-   Monitor and panel
+-   Other software running
+-   Conditions (compiling, playing audio or video)
+-   Bright or dark room (as that affects brightness separation)
+-   Sensor location (though its impact isn't large).
