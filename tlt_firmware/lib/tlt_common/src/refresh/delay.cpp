@@ -26,12 +26,13 @@ impl::MicrosecondsF RefreshDelay::OffsetTargetMicroF(size_t pass,
 }
 
 namespace {
-const impl::SpanUs CALCULATE_BUDGET_US{500};
-}
+/// Time allowed for `DelayUntil` to compute its delay.
+constexpr impl::SpanUs kCalculateBudget{500};
+}  // namespace
 
 impl::SpanUs RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
   // Pretend the current time is in the future to give us some compute time.
-  const impl::Microseconds near_future = board_.micros() + CALCULATE_BUDGET_US;
+  const impl::Microseconds near_future = board_.micros() + kCalculateBudget;
 
   const auto near_offset{lattice_.OffsetOfMicroF(near_future)};
   const auto target_offset{OffsetTargetMicroF(pass, sub)};

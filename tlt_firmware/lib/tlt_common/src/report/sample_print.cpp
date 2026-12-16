@@ -17,7 +17,7 @@ namespace typing_latency_tester {
 
 namespace {
 /// Print width of data used within each column, printing out SampleArray.
-const auto kPrintDataWidth = 4;
+constexpr auto kPrintDataWidth = 4;
 
 /// Prints array as column aligned, or `empty` with no sample to print.
 ///

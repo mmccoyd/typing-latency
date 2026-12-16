@@ -25,7 +25,7 @@ constexpr impl::MicrosecondsF kSeed60Hz{1'000'000.0 / 60.0};
 /// Time between the transitions of a run, about what a real one takes.
 constexpr uint64_t kTransitionGapUs = 520'000;
 /// The monitor's real period, 480 ppm wide of the 60 Hz label.
-const double kMonitorPeriodUs = 1'000'000.0 / 59.972;
+constexpr double kMonitorPeriodUs = 1'000'000.0 / 59.972;
 
 /// Returns a fit good enough to adopt, for tests to spoil one field of.
 RefreshFit AdoptableFit() {

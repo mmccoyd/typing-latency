@@ -14,7 +14,7 @@ namespace typing_latency_tester::impl {
 
 void PrintMicrosCallTime(Board& board, TltPrint& out) {
   // Array to store several timer samples in
-  const auto kMicroSampleCount = 101u;
+  constexpr auto kMicroSampleCount = 101u;
   std::array<Microseconds, kMicroSampleCount> micro_samples;
   // Get the time and store
   for (auto& sample : micro_samples) {
@@ -29,7 +29,7 @@ void PrintMicrosCallTime(Board& board, TltPrint& out) {
 }
 
 void PrintStaticLineTime(Board& board, TltPrint& out) {
-  const auto kRepeatCount = 3;
+  constexpr auto kRepeatCount = 3;
   // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
   const char* lines[kRepeatCount] = {R"(    "skip static 1": 1,)",
                                      R"(    "skip static 2": 2,)",
@@ -46,7 +46,7 @@ void PrintStaticLineTime(Board& board, TltPrint& out) {
 }
 
 void PrintDynamicLineTime(Board& board, TltPrint& out) {
-  const auto kRepeatCount = 3;
+  constexpr auto kRepeatCount = 3;
   // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
   const char* headers[kRepeatCount] = {
       "    \"skip dynamic 1\": ",

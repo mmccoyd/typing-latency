@@ -24,7 +24,7 @@ class BoardArduino : public Board {
   ///
   /// The sensor pin is the ADC stream's, `kSensorPin`.
   /// The argument stays so the device and the fakes construct alike.
-  explicit BoardArduino(uint32_t) {}
+  constexpr explicit BoardArduino(uint32_t) {}
 
   // Prevent copying and moving the singleton
   BoardArduino(const BoardArduino&) = delete;

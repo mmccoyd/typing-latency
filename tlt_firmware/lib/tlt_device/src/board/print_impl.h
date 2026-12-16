@@ -17,7 +17,7 @@ namespace typing_latency_tester {
 /// Wrapper using Adafruit_USBD_CDC to print data to host.
 class WrapArduinoPrint : public TltPrint {
  public:
-  explicit WrapArduinoPrint(Print& arduino_print)
+  constexpr explicit WrapArduinoPrint(Print& arduino_print)
       : arduino_print_(arduino_print) {}
   ~WrapArduinoPrint() override = default;
 
