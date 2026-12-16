@@ -194,6 +194,15 @@ Files and libraries:
     An include that an `#if` selects sits where the condition needs it,
     as `rgb_led.cpp` includes `board/pins.h` ahead of the `HAVE_NEOPIXEL`
     test it defines.
+-   A file includes the header of each name it uses.
+    It doesn't rely on another header to bring one in:
+    a file that names both `Key` and `KeySeq` includes `pattern/key.h`
+    and `pattern/key_seq.h`, though the second includes the first.
+    The include list then says what the file depends on.
+    The exception is a `.cpp` file and its own header:
+    it need not repeat an include that its header already has.
+    The `pattern/` headers and their users follow this;
+    the rest of the tree isn't swept for it.
 -   `using namespace` doesn't appear.
 
 ## Doc comments
