@@ -154,6 +154,13 @@ It goes through editor line contents of:
 -   `B  `: `...▏` — after the tester types `backspace` to remove the `#`.
     The latency from `A` to `B` is measured.
 
+### Use a HUGE font (at first)
+
+Positioning the sensor where the typing will change the light
+can initially be challenging.
+That's simplified by making your editor's font huge.
+With familiarization, you likely don't need to do that,
+but it makes the first few uses much easier.
 
 ### Position your cursor
 
@@ -284,6 +291,10 @@ T3b: text ""  mono at last text.e + (0.22, 0)
 ```
 
 ````
+
+Some screens change brightness when pressed on,
+so steady your hand on the frame around the screen
+or just lightly on the screen.
 
 ## Run test, holding the sensor still
 

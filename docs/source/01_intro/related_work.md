@@ -111,7 +111,7 @@ reflects wider use of faster USB polling and eager debounce.
 It again uses LagBox for measurement.
 They report USB boards as low as 1 millisecond with 1 millisecond USB polling,
 and Bluetooth LE boards as low as 8 milliseconds.
-But they also report a board with 1 millisecond USB polling that has
+But they also report a board with 1-millisecond USB polling that has
 a 23-millisecond latency, and a Bluetooth board with a 50-millisecond latency.
 Their work, like the work above, doesn't include the physical key travel.
 The keyboards they examine include a mix of commercial keyboards

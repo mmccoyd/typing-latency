@@ -5,7 +5,8 @@ designed to create a high brightness contrast under the sensor.
 The simplest and most intuitive pattern is typing one visible
 character to go from `A` to `B`, and later deleting that character
 to go back to `A`.
-The `hash1` pattern does that.
+
+`hash1` does that.
 
 ```text
   _       cursor: before starting
@@ -18,31 +19,38 @@ The `A` and `B` versions of a pattern are a combination of the assumed
 sensor location,
 text around the sensor,
 and
-cursor location.
+the cursor location.
 The screen cursor is used to initially align the sensor.
-Though the cursor might then be moved out of the way if necessary,
-    or it might be visible to the sensor in `A` or `B`.
+The pattern might leave the cursor near where it started,
+    likely visible to the sensor in `A` or `B`,
+    or it might type enough to put the cursor farther away,
+    likely outside the sensor's view.
 The tester assumes that the lines above and below the sensor are fixed.
 
 ## One-character patterns
 
-The simplest patterns are typing and deleting one printable ASCII character,
-    such as done by the pattern `hash1` above.
+The simplest patterns are typing and deleting one printable ASCII character.
 Only one character gets typed,
-    so they're the fastest at causing a change under the cursor.
-Though that speed advantage is only about 2 ms per character,
-which is small relative to typical system latencies.
-Their disadvantage is that the cursor's brightness
-either affects the starting `A` text or bleeds into the sensor
-field in `B`.
-So they may require a high screen contrast, very exact and narrow sensor
-positioning, or large font.
-`hash1` is the default pattern.
+    so they're the most accurate for causing a timed change under the cursor.
+A disadvantage is that the cursor's brightness
+    either affects the starting `A` text or bleeds into the sensor
+    field in `B`.
+So they need good sensor positioning, or a large font.
 
-The pattern `space1` is the second one-character pattern;
-it works well with a block cursor.
-The `backspace1` pattern was introduced earlier
-and is the third one-character pattern.
+The default pattern is the one-character pattern `hash1`
+because one-character patterns
+give the most accurate and least confusing results,
+and a larger font can be used if needed.
+
+-   `hash1` is described above.
+
+-   `backspace1` was introduced
+[earlier](../01_intro/how_we_measure.md)
+and is the second one-character pattern.
+
+-   `space1` is the third one-character pattern and
+works well with a block cursor.
+It pushes the cursor block out from under the sensor.
 
 ```text
   █       cursor: before starting
@@ -54,14 +62,13 @@ and is the third one-character pattern.
 ## Multi-character patterns
 
 If the on-screen situation is challenging,
-    expanding the changed area under and near the cursor
-    with a multi-character pattern helps.
+    it can help to expand
+    the area of the change relative to the area the sensor sees.
+A multi-character pattern is a way to do that,
+    if a larger font can't be used.
 
 -   `hash3` can work well with any cursor
-    with good screen contrast and font size.
--   `space3` is for the block cursor and adds spaces instead of hashes.
--   `backspace3` is generally the inverse of `hash3`;
-    it times removing three hash characters.
+    with good screen contrast.
 
 ```text
 xx_       cursor: existing position before starting (with existing xx)
@@ -69,6 +76,11 @@ _         A version of hash3     (backed up to clear under the sensor)
  ###_     B    "
   ^       sensor: position held at (over the prestart cursor location)
 ```
+
+-   `backspace3` is generally the inverse of `hash3`;
+    it times removing three hash characters.
+
+-   `space3` is for the block cursor and adds spaces instead of hashes.
 
 ## Unicode drag pattern
 
@@ -91,45 +103,17 @@ operating systems and applications, so are left to the user.
 
 ## Pattern recommendations
 
-Which `A` to `B` patterns work best depends on the screen contrast, cursor,
-    and font size.
-These are some recommendations.
+Which pattern is better depends on your cursor and whether you want to
+add or remove text.
 
--   With an easy on-screen situation
-    -   `hash3` (or `hash1`)
-        -   Good easy pattern that often works fine
+With an easy on-screen situation, use:
 
-            ```text
-            from:  '_    '  or  '_ '
-            to:    ' ###_'  or  '#_'
-            sensor:   ^          ^
-            ```
+-   Bar or underline cursor: `hash1` or `backspace1`
+-   Block cursor: `space1` or, with the sensor after the cursor, `backspace1`
 
--   Block cursor
-    -   `space3`, `space1`
-        -   Easy highest contrast
+With a difficult on-screen situation,
+use a larger font or the multi-character patterns.
 
-            ```text
-            from:  ' █  '  or  '█'
-            to:    '   █'  or  ' █'
-            sensor:  ^          ^
-            ```
-
--   Pipe or bar cursor
-    -   `drag3`
-        -   Highest contrast, but more work to set up
-        -   Requires adding block characters, █, to the right of the cursor.
-
-            ```text
-            from:  '   ▏ ███ '
-            to:    '▏ ███    '
-            sensor:    ^
-            ```
-
-The `backspace1` and `backspace3` patterns are just
-brightness inverses of the hash patterns.
-In the future, they'll make it easier to detect that `A` has been returned to,
-that the sensor hasn't moved away from its starting position.
-But that detection isn't implemented yet.
-Detecting that you're back at something to delete is feasible.
-Detecting that you're at the same spot in the uniform background isn't.
+-   Bar or underline cursor: `hash3` or `backspace3`
+-   Block cursor: `space3`
+-   For the highest contrast: `drag3`
