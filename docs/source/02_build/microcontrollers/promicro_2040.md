@@ -25,8 +25,7 @@ alt: >-
 ---
 ```
 
-This [SparkFun](
-https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html)
+This [SparkFun]
 board is popular with keyboard enthusiasts
 for creating real keyboards to type on.
 It creates a nice clean sensor signal
@@ -83,3 +82,12 @@ For UART debug log monitoring, if you want it:
 
 -   Transmit: `TX` 1st pin on the right, `TX0`, at 921,600 baud
 -   Ground: `GND` 3rd or 4th pin on the right.
+
+## Shops
+
+-   [SparkFun]
+-   [DigiKey]
+
+
+[SparkFun]: https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html
+[DigiKey]: https://www.digikey.com/en/products/detail/sparkfun-electronics/18288/15216111
