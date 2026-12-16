@@ -46,10 +46,10 @@ constexpr std::array<std::array<uint8_t, 2>, 128> kAsciiToHid = {
 
 /// C buffer for TinyUSB HID to read from.
 // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-uint8_t keycode[6] = {0};
+constinit uint8_t keycode[6] = {0};
 
 /// BUFF_STATUS bit for HID IN endpoint transfer complete, set by Setup().
-uint32_t hid_in_mask{0};  // unchanged after set
+constinit uint32_t hid_in_mask{0};  // unchanged after set
 
 /// Stamp of the latest HID ack, from the tester's early USB interrupt handler.
 ///
@@ -68,7 +68,7 @@ struct HidIrqAck {
   /// False when it left the frame number to the callback, see `StampHidAck`.
   volatile bool frame_read{false};
 };
-HidIrqAck irq_ack;
+constinit HidIrqAck irq_ack;
 
 /// Stamp of TinyUSB finishing the latest HID ack processing, from its callback.
 ///
@@ -87,7 +87,7 @@ struct TinyUsbAck {
   /// Whether TinyUSB finished a new host-acknowledged report transfer.
   volatile bool done{false};
 };
-TinyUsbAck tinyusb_ack;
+constinit TinyUsbAck tinyusb_ack;
 
 /// HID object.
 Adafruit_USBD_HID usb_hid;

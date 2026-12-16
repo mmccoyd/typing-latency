@@ -12,8 +12,8 @@ namespace typing_latency_tester {
 
 namespace {
 // Remember how often we've tried to die
-auto entered_first_death = false;
-auto entered_second_death = false;
+constinit auto entered_first_death = false;
+constinit auto entered_second_death = false;
 }  // namespace
 
 [[noreturn]] void error_fatal(const char* msg) {

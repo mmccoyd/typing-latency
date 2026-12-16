@@ -68,33 +68,33 @@ static_assert((kRingBytes & (kRingBytes - 1)) == 0,
 constexpr uint kRingBits = __builtin_ctz(kRingBytes);
 
 /// The ring. Raw reads, bit 15 set where the ADC flagged a conversion error.
-alignas(kRingBytes) uint16_t ring[kRingReads];
+alignas(kRingBytes) constinit uint16_t ring[kRingReads];
 
 /// The DMA interrupt line used; TinyUSB and the core leave it alone.
 constexpr uint kDmaIrqIndex = 1;
 
 /// Channel writing the ring, one lap per transfer.
-int ring_channel = -1;
+constinit int ring_channel = -1;
 /// Channel chained from the ring channel that starts its next lap.
 ///
 /// Starts it by writing the transfer count's trigger alias
 /// from `kRingReads` in memory.
-int restart_channel = -1;
+constinit int restart_channel = -1;
 /// What the restart channel writes: a lap's worth of reads.
 ///
 /// In RAM, not const in flash, so the restart never waits on XIP.
-uint32_t lap_count = kRingReads;
+constinit uint32_t lap_count = kRingReads;
 
 /// Laps the ring channel has completed, counted in its interrupt.
 ///
 /// Its only writer is the `OnLap` interrupt.
-volatile uint32_t laps = 0;
+constinit volatile uint32_t laps = 0;
 
 /// The pairing: the read at `pair_index` landed at `pair_time`.
-Index pair_index = 0;
-impl::Microseconds pair_time{0};
+constinit Index pair_index = 0;
+constinit impl::Microseconds pair_time{0};
 
-bool started = false;
+constinit bool started = false;
 
 /// Increments the DMA lap counter, as the DMA interrupt's handler.
 ///

@@ -29,20 +29,21 @@
 namespace typing_latency_tester {
 
 namespace {
-BoardArduino board(kSensorPin);  // Board to type, read sensor, and time
+// Board to type, read sensor, and time
+constinit BoardArduino board(kSensorPin);
 
 // User selections
 /// Current pattern, initialized at compile time, so ready before `Setup()`.
 constinit PatternsActive patterns_active;
-UserHzSelection hz_selection;
+constinit UserHzSelection hz_selection;
 
 // State
 /// Refresh period fitted by an earlier test, saved until the Hz changes.
-std::optional<impl::MicrosecondsF> earlier_fit_period;
+constinit std::optional<impl::MicrosecondsF> earlier_fit_period;
 
 // Outputs
-WrapArduinoPrint serial_cdc(SerialTinyUSB);
-WrapArduinoPrint debug_uart(Serial1);
+constinit WrapArduinoPrint serial_cdc(SerialTinyUSB);
+constinit WrapArduinoPrint debug_uart(Serial1);
 
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;

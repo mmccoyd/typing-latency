@@ -171,7 +171,7 @@ std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
 
   // The transition buffer, static so its size is reserved by the build;
   // SyncRefreshStart and each Sample borrow it in turn.
-  static SampleArrayLarge transition_samples;
+  static constinit SampleArrayLarge transition_samples;
 
   // Set the lattice's refresh start to when we see the monitor's refresh.
   SyncRefreshStart(refresh_delay, b_goal, transition_samples);

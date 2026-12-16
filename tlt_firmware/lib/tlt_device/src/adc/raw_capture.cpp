@@ -28,7 +28,7 @@ namespace {
 /// buffer.
 constexpr size_t kBurstReads = kAdcRawCapture ? 50'000 : 1;
 /// Raw reads, bit 15 set where the ADC flagged a conversion error.
-std::array<uint16_t, kBurstReads> burst;
+constinit std::array<uint16_t, kBurstReads> burst{};
 
 /// Settling time after typing, before an A or B burst.
 constexpr impl::SpanMs kSettle{300};

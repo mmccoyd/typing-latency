@@ -28,7 +28,8 @@ The floor:
     -   a range algorithm called on a container, as
         `std::ranges::transform`
     -   `std::in_range` for a compile-time check ahead of a narrowing
-        cast, in a `static_assert` or a `consteval` function.
+        cast, in a `static_assert` or a `consteval` function
+    -   `constinit` on a variable with static storage.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     range views and their pipelines, coroutines, and modules.
@@ -158,6 +159,13 @@ Memory and shared data:
     It isn't `std::atomic`: on the RP2040 an atomic `++` calls a
     routine in flash, which a handler kept in RAM must not wait on.
     In the port each one is an atomic.
+-   A variable at file scope, and a `static` local, is `constinit`:
+    the build sets its first value, so it's ready before any code runs
+    and doesn't depend on the order files initialize in.
+    A class of this project gets a `constexpr` constructor for it,
+    and a `std::array` an empty `{}`, which clang needs.
+    The exception is an object of a library class with no such
+    constructor, as `usb_hid` and the `Bounce2` buttons.
 -   A null pointer is `nullptr`.
 -   File-local functions and state go in an anonymous namespace,
     not behind `static`.

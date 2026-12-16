@@ -118,7 +118,7 @@ constexpr std::array<Scenario, 4> kScenarios{{
 /// so word alignment and the bank stripe are what match the real ring.
 /// The real ring's 16 KB alignment is for the DMA's wrap,
 /// which this needs not.
-alignas(64) RingReads fake_ring{};
+alignas(64) constinit RingReads fake_ring{};
 
 /// Returns the reference time that sets the parity of the spans' first read.
 ///

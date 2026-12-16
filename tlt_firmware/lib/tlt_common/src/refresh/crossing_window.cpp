@@ -20,7 +20,7 @@ constexpr double kMaxGapRoundingFrames = 0.35;
 constexpr size_t kMaxFitPairs = kMaxFitCrossings * (kMaxFitCrossings - 1) / 2;
 
 /// Scratch for the medians, too large for the stack.
-std::array<double, kMaxFitPairs> median_scratch;
+constinit std::array<double, kMaxFitPairs> median_scratch{};
 
 /// A crossing as its frame count and its distance from the seed's line.
 ///

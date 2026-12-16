@@ -15,7 +15,7 @@ namespace {
 // Serial's available writable bytes, to know when buffer is as
 // flushed as when we got it.
 // Set in SendHeader(), used in SendFooter().
-int32_t available_for_write_start{0};
+constinit int32_t available_for_write_start{0};
 
 /// Sends message opening '{' and type field.
 ///

@@ -32,8 +32,8 @@ constexpr uint16_t kCodeMask = 0x0fff;
 constexpr size_t kCodes = kCodeMask + 1;
 constexpr size_t kCoarseWidth = 64;
 constexpr size_t kCoarseBins = kCodes / kCoarseWidth;
-std::array<uint16_t, kCodes> bins;
-std::array<uint16_t, kCoarseBins> coarse;
+constinit std::array<uint16_t, kCodes> bins{};
+constinit std::array<uint16_t, kCoarseBins> coarse{};
 
 /// Zeros the bins by the coarse level's map of what the ms touched.
 ///
