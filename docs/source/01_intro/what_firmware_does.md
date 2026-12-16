@@ -74,7 +74,7 @@ The tester types only on user request.
     sends any of those keys' byte patterns over the wire.
 
 -   Uses only the left Shift modifier key:
-    This avoids use of control-M or control-J for Return, control-I for Tab,
+    This avoids use of Control-M or Control-J for Return, Control-I for Tab,
     and shortcut combinations using the Control, Windows/Command, or Alt keys.
     The `Type()` send-guard logs and drops
     keys that use modifiers beyond left Shift;

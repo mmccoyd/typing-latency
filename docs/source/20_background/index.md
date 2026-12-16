@@ -18,8 +18,8 @@ The data retrieved is a USB HID report.
 The string "I saw snow" could be reported as follows
 (if typed faster than a human).
 In the diagram,
-'⇧' marks when the left Shift is down,
-and '·' marks an empty byte.
+`⇧` marks when the left Shift is down,
+and `·` marks an empty byte.
 The first byte holds the modifiers, the second is reserved,
 and the remaining six hold pressed keys.
 
@@ -33,10 +33,10 @@ and the remaining six hold pressed keys.
 
 Reading by polling interval, the HID reports are:
 
--   1: `Shift` and `i` are down
--   2: `Space`, `s`, `a`, `w` are down; everything else is released
--   3: Everything is released; nothing new, as `Space` and others repeat next
--   4: `Space`, `s`, `n`, `o`, `w` are down; everything else is released
+-   1: Shift and `i` are down
+-   2: Space, `s`, `a`, `w` are down; everything else is released
+-   3: Everything is released; nothing new, as Space and others repeat next
+-   4: Space, `s`, `n`, `o`, `w` are down; everything else is released
 -   5: Everything is released
 
 That's the fastest this could be typed and reported using

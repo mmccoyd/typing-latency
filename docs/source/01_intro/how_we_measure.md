@@ -10,7 +10,7 @@ the starting text and cursor location, `A`,
 to
 the new text and cursor location, `B`.
 An example of going from `A` to `B` would be typing
-backspace
+Backspace
 to remove the `#`
 in `#▏` to get to `▏`.
 That [pattern](../04_use/patterns.md), `backspace1`, is used below.
@@ -23,7 +23,7 @@ the description here skips some monitor refresh-interval setup steps
 covered on the [next page](monitor_refresh.md).
 
 The typed changes are intended to remain on one screen line,
-and, for safety, the tester never types enter or tab.
+and, for safety, the tester never types Enter or Tab.
 But for illustration,
 it helps to lay out multiple copies of that line
 to show how the line changes throughout the test.
@@ -41,7 +41,7 @@ In your editor or text field.
 Sensor sees | Commentary on the screen state ...
 
    #▏         text A: '#' and cursor '▏', time 0.
-   ▏           "   B: ''   "    "    '▏', time later.  - After typing backspace
+   ▏           "   B: ''   "    "    '▏', time later.  - After typing Backspace
    ↑
    Sensor location                                     - Hopefully not moving
 ```
@@ -72,7 +72,7 @@ text.  #▏
        Sensor location
 ```
 
-And separately at `B`, such as after typing backspace to remove the `#`.
+And separately at `B`, such as after typing Backspace to remove the `#`.
 
 ```text
 In your editor or text field.

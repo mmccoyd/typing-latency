@@ -92,6 +92,9 @@ These were deliberate choices from the prose editing pass:
 - Typed characters and on-screen text in code font, not quotes:
   `#`, `###`, `...#▏`, and the cursor `▏`;
   inside a `text` code block, single quotes are fine
+- Key names in plain capitals, not code font:
+  Backspace, Space, Shift, Enter, Return, and Tab;
+  code font stays for typed text and pattern names, such as `backspace1`
 - Passive voice kept where the data or hardware event is the natural subject
 - "will not type" kept uncontracted in the security notice — emphasis intentional
 - Colons followed by capitalized text in label patterns (e.g., `SAMD21: These...`) — intentional

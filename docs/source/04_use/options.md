@@ -7,7 +7,7 @@ or the cursor type.
 The **Pattern** button cycles through alternate test patterns,
 typing the name of each new one as it's selected,
 appended to the current line.
-The tester doesn't type the return or tab keys as a safety measure to prevent
+The tester doesn't type the Return or Tab keys as a safety measure to prevent
 it from submitting a form or a command.
 
 The list that the **Pattern** button cycles through

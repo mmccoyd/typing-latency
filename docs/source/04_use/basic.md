@@ -8,7 +8,7 @@ redirect the tester's typing to some benign file,
 so your shell doesn't interpret it as commands,
 such as with an echo command appended to a log.
 Or cancel the command after getting the latency
-measurements, instead of pressing enter.
+measurements, instead of pressing Enter.
 
 ```sh
 echo '
@@ -145,13 +145,13 @@ You can [modify](options.md) or add to the pattern list.
 
 In this example,
 we use the `backspace1` pattern, which places a `#` in the editor
-and then measures the latency for typing `backspace` to remove it.
+and then measures the latency for typing Backspace to remove it.
 It goes through editor line contents of:
 
 -   `Pre`: `...▏` — before the test,
 -   `A  `: `...#▏` — after the tester adds `#` to set up the AB transition
     (by typing `#`),
--   `B  `: `...▏` — after the tester types `backspace` to remove the `#`.
+-   `B  `: `...▏` — after the tester types Backspace to remove the `#`.
     The latency from `A` to `B` is measured.
 
 ### Use a HUGE font (at first)
@@ -222,7 +222,7 @@ The editor line has initial text `...` followed by the cursor `▏`.
 Below, we represent the sensor by a circle.
 The `backspace1` pattern first adds a `#` to the line,
 pushing the cursor over, creating screen state `A`.
-Then it measures the latency of typing `backspace` to remove the `#`,
+Then it measures the latency of typing Backspace to remove the `#`,
 creating screen state `B`.
 Put the sensor over where the hash and cursor will be.
 That gives the best contrast when the hash is removed and the cursor
@@ -302,7 +302,7 @@ Press the **Test** button on the tester.
 The tester repeatedly types the few keystrokes it needs
 to make and then reverse its AB change
 around the starting cursor position on the line.
-Typically, the patterns contain only `#`, space, backspace,
+Typically, the patterns contain only `#`, Space, Backspace,
 and motion of the cursor itself.
 It first leaves a long delay between the pattern's `A` and `B` parts
 to judge what brightness it should expect from each.

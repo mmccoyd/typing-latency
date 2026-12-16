@@ -45,7 +45,7 @@ even if that isn't your monitor's real refresh rate.
 The **incomplete** reference latency system
 is a separate microcontroller acting as a USB host with an LED.
 The tester typing `#` turns the reference's LED on, and
-typing backspace turns it off.
+typing Backspace turns it off.
 Its latency is configurable and should be accurate to
 better than about 30 microseconds,
 well below the tester's millisecond resolution.
