@@ -249,7 +249,7 @@ if sensor noise keeps them short of the goal just long enough to
 get past the 0 ms time.
 
 This graph also illustrates why sampling is split into three subintervals.
-The first three `AB` transitions (the first each of pale, medium, and dark blue)
+The first three AB transitions (the first each of pale, medium, and dark blue)
 roughly span the full monitor refresh window,
 with the next six starting to fill in between them.
 So when we drift away, as here, or, more typically, when some process starts up

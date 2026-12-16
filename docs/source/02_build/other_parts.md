@@ -69,10 +69,10 @@ You need a USB data cable, not a power-only one.
 
 ## Wires and such
 
-### Wires from sensor to main breadboard
+### Wires from sensor to breadboard
 
 Any way of routing power to the sensor and the sensor return back to the
-mainboard is fine.
+breadboard is fine.
 
 Using heat shrink tubing to
 join together pairs of the jumper wires in the example setup has

@@ -4,7 +4,7 @@ Brightness separation and sensor movement are the two likeliest issues
 when trying to measure the latency.
 
 (issue-ab-separation)=
-## Not enough `AB` brightness separation
+## Not enough AB brightness separation
 
 If the microcontroller can't distinguish between the initial brightness
 of parts `A` and `B`, it types a diagnostic and cancels the test.
@@ -96,7 +96,7 @@ It shows up in the graph as brightness noise,
 moving brightness lines up or down.
 It mostly affects how clean the plot looks, not the latency results.
 As long as vibration doesn't change the brightness by more than about a third
-of the `AB` brightness separation, some vibration is fine.
+of the AB brightness separation, some vibration is fine.
 
 Solution: A little is fine, or bracing reduces it.
 

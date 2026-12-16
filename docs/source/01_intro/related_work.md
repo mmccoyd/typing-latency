@@ -109,7 +109,7 @@ Joel Spadin's 2023
 "[keyboard-latency-tester](https://github.com/joelspadin/keyboard-latency-tester)"
 reflects wider use of faster USB polling and eager debounce.
 It again uses LagBox for measurement.
-They report USB boards as low as 1 millisecond with 1 millisecond USB polling,
+They report USB boards as low as 1 millisecond with 1-millisecond USB polling,
 and Bluetooth LE boards as low as 8 milliseconds.
 But they also report a board with 1-millisecond USB polling that has
 a 23-millisecond latency, and a Bluetooth board with a 50-millisecond latency.
@@ -135,7 +135,7 @@ and optical or magnetic switches.
 
 ### Application latency
 
-To measure application latency,
+To measure app latency,
 Pavel Fatin's
 ["Typing with pleasure"](https://pavelfatin.com/typing-with-pleasure/) (2015),
 presents a Java program
