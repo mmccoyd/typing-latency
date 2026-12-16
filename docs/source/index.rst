@@ -78,7 +78,7 @@ Explore the documentation
 -   :doc:`Build <02_build/index>`:
     How to build the tester,
     including
-    :doc:`recommended microcontrollers <02_build/other_micro/index>`
+    :doc:`recommended microcontrollers <02_build/microcontrollers/index>`
     or adapting to :doc:`other microcontrollers <02_build/others>`.
 -   :doc:`Use <04_use/index>`:
     Measuring your computer system's latency.

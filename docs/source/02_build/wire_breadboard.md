@@ -27,7 +27,7 @@ The button layout puts the primary button, **Test**, conveniently in the corner,
 
 ## Wiring
 
-```{include} other_micro/_tiny_2350_wiring.md
+```{include} microcontrollers/_tiny_2350_wiring.md
 ```
 
 ## Schematic

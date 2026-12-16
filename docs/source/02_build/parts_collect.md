@@ -18,7 +18,7 @@ setup.
 
 This build uses the [Pimoroni Tiny 2350] for its
 buttons, size, low-noise power supply, and no-solder availability.
-For others, see <project:other_micro/index.md>.
+For others, see <project:microcontrollers/index.md>.
 
 Almost any visible-light phototransistor should work fine.
 A cylindrical one is handy when fitting the light shield around it.

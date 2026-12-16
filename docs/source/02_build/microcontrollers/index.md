@@ -4,7 +4,7 @@ To keep the tester accessible to those without soldering skills or gear,
 it focuses on common RP2350/RP2040 boards that allow a no-solder build.
 Such boards are capable, common, and modest in cost.
 
-The tester has precompiled firmware for the below recommended boards,
+The tester has precompiled firmware for the recommended boards below,
 which range in price from \$4 to \$12.
 
 Boards that can be ordered with pre-soldered header pins:
@@ -12,7 +12,7 @@ Boards that can be ordered with pre-soldered header pins:
 -   [Tiny 2350 and 2040](./tiny_2350.md):
     nice useful buttons and pin labels.
 -   [Pico 2](./pico_2.md):
-    twice as large as the Tiny, handy for other projects, an RP2350.
+    twice as large as the Tiny, handy for other projects, RP2350.
 -   [XIAO RP2350 and RP2040](./xiao_rp2350.md):
     lowest price but tiny or miniature buttons and no labels.
 

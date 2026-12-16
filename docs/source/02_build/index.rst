@@ -60,7 +60,7 @@ and provides four buttons for user control and reset.
    wire_breadboard
    firmware
    verify
-   other_micro/index
+   microcontrollers/index
 
 
 .. toctree::

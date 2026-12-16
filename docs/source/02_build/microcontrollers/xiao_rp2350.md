@@ -83,19 +83,15 @@ For UART debug log monitoring, if you want it:
 ## Shops
 
 -   RP2040
-    -   [Seeed Studio pre-soldered
-        ](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Pre-Soldered-p-6333.html)
-    -   [DigiKey
-        ](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010428/14672129)
+    -   [Seeed Studio pre-soldered][Seeed 2040]
+    -   [DigiKey][DigiKey 2040]
 -   RP2350
-
-    -   [Seeed Studio pre-soldered
-        ](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2350-Pre-Soldered-p-6336.html)
-
+    -   [Seeed Studio pre-soldered][Seeed 2350]
     -   [PiHut][PiHut XIAO RP2350]
-    -   [DigiKey
-        ](https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010637/26553898)
-
-
+    -   [DigiKey][DigiKey 2350]
 
 [PiHut XIAO RP2350]: https://thepihut.com/products/xiao-rp2350-raspberry-pi-rp2350?variant=53975452156289
+[Seeed 2040]: https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Pre-Soldered-p-6333.html
+[Seeed 2350]: https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2350-Pre-Soldered-p-6336.html
+[DigiKey 2040]: https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010428/14672129
+[DigiKey 2350]: https://www.digikey.com/en/products/detail/seeed-technology-co-ltd/102010637/26553898

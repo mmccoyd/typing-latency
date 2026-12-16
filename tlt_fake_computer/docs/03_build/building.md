@@ -142,7 +142,7 @@ which brings the threshold under 3.3 V.
     [Pico 2 W with headers][Raspberry Pi Pico 2 W].
 -   Status LED: [Adafruit breadboard-friendly NeoPixel][Adafruit NeoPixel].
 
-[Tester Pico 2]: https://typing-latency.readthedocs.io/en/latest/02_build/other_micro/pico_2.html
+[Tester Pico 2]: https://typing-latency.readthedocs.io/en/latest/02_build/microcontrollers/pico_2.html
 [Raspberry Pi Pico 2]: https://www.raspberrypi.com/products/raspberry-pi-pico-2/
 [Raspberry Pi Pico 2 W]: https://www.raspberrypi.com/products/raspberry-pi-pico-2-w/
 [Adafruit NeoPixel]: https://www.adafruit.com/product/1312
