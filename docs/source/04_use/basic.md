@@ -302,7 +302,7 @@ Press the **Test** button on the tester.
 The tester repeatedly types the few keystrokes it needs
 to make and then reverse its AB change
 around the starting cursor position on the line.
-Typically, the patterns contain only '#', space, backspace,
+Typically, the patterns contain only `#`, space, backspace,
 and motion of the cursor itself.
 It first leaves a long delay between the pattern's `A` and `B` parts
 to judge what brightness it should expect from each.

@@ -8,10 +8,10 @@ fits within normal USB typing may be helpful.
 This is a big-picture overview;
 a hands-on tutorial walk-through is in the
 [use section](../04_use/basic.md).
-This overview measures the latency of typing a pound sign, '#',
+This overview measures the latency of typing a pound sign, `#`,
 [pattern](../04_use/patterns.md) `hash1`.
 The later [use](../04_use/basic.md) and [example](../06_examples/index.md) sections
-measure typing backspace to remove a '#',
+measure typing backspace to remove a `#`,
 [pattern](../04_use/patterns.md) `backspace1`.
 
 ## Overview assumptions and simplification
@@ -58,7 +58,7 @@ Type
 1. You press the **Test** button. (The tester does stuff that the overview omits.)
 
 2. The tester records the current microcontroller clock time and
-adds a keypress for '#' (shift '3'),
+adds a keypress for `#` (shift `3`),
 the input,
 to its outgoing USB queue.
 
@@ -74,7 +74,7 @@ that the typing has reached the display.
         checks with the keyboard (the tester)
         to learn what keys are held down.
         The cadence is set by the host USB controller clock's frame timer.
-    -   The tester reports the '#' as down (pressed).
+    -   The tester reports the `#` as down (pressed).
     -   The computer acknowledges that it has retrieved that state.
 
 5. The computer's operating system gets the keypress state,
@@ -125,7 +125,7 @@ A bit of what was left out:
 -   *Key release and longer sequences*:
     The tester types at least the key release as well, and may type more
     keypresses and releases as part of a test sequence.
-    If the test sequence is typing a series of keys, such as '###',
+    If the test sequence is typing a series of keys, such as `###`,
     each key will percolate through the system separately, and
     the change in brightness values may show that.
 -   *Preparation to learn expected brightness*:

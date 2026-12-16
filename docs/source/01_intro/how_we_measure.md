@@ -11,8 +11,8 @@ to
 the new text and cursor location, `B`.
 An example of going from `A` to `B` would be typing
 backspace
-to remove the '#'
-in '#▏' to get to '▏'.
+to remove the `#`
+in `#▏` to get to `▏`.
 That [pattern](../04_use/patterns.md), `backspace1`, is used below.
 
 The tester reports latencies in milliseconds,
@@ -31,10 +31,10 @@ This shows the within-line alignments between the `A` text,
 the `B` text,
 and the sensor location.
 Below,
-the line with `A` shows '#' at the sensor location
-and the text cursor '▏' next to it.
-The test removes the '#' to reach `B`,
-which shows just the cursor '▏' at the sensor location.
+the line with `A` shows `#` at the sensor location
+and the text cursor `▏` next to it.
+The test removes the `#` to reach `B`,
+which shows just the cursor `▏` at the sensor location.
 
 ```text
 In your editor or text field.
@@ -62,7 +62,7 @@ For each of `A` and `B`, the tester types what's needed to get it on screen,
 waits long enough to be sure the change has appeared,
 and then measures a few milliseconds of brightness at the sensor.
 
-Measuring at `A`, such as with pattern text of '#'.
+Measuring at `A`, such as with pattern text of `#`.
 
 ```text
 In your editor or text field.
@@ -72,7 +72,7 @@ text.  #▏
        Sensor location
 ```
 
-And separately at `B`, such as after typing backspace to remove the '#'.
+And separately at `B`, such as after typing backspace to remove the `#`.
 
 ```text
 In your editor or text field.

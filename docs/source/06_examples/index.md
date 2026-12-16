@@ -145,7 +145,7 @@ several latencies shift higher, to the next monitor refresh interval.
 ## Multi-key patterns
 
 Using a multi-key pattern,
-such as `backspace3` `"###▏" → "▏"`,
+such as `backspace3` `###▏` → `▏`,
 adds a latency measurement artifact from the pattern setup,
 while the system hasn't changed.
 Multi-key patterns will give results with a less careful sensor

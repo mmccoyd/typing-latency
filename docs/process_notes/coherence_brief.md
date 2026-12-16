@@ -89,6 +89,9 @@ These were deliberate choices from the prose editing pass:
 - "above" preferred over "preceding"
 - Plain AB for the compound ("AB transition", "AB pattern"),
   while the single states stay in code font, `A` and `B`
+- Typed characters and on-screen text in code font, not quotes:
+  `#`, `###`, `...#▏`, and the cursor `▏`;
+  inside a `text` code block, single quotes are fine
 - Passive voice kept where the data or hardware event is the natural subject
 - "will not type" kept uncontracted in the security notice — emphasis intentional
 - Colons followed by capitalized text in label patterns (e.g., `SAMD21: These...`) — intentional
