@@ -37,3 +37,11 @@ Diagnostics:
   ClangTidy:
     Add: [performance*, modernize*]
     Remove: [modernize-use-trailing-return-type]
+---
+# test/.clang-tidy turns designated initializers off for the tests,
+# but the modernize* above turns them back on in the editor.
+If:
+  PathMatch: test/.*
+Diagnostics:
+  ClangTidy:
+    Remove: [modernize-use-designated-initializers]

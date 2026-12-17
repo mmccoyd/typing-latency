@@ -30,7 +30,9 @@ The floor:
     -   `std::in_range` for a compile-time check ahead of a narrowing
         cast, in a `static_assert` or a `consteval` function
     -   `constinit` on a variable with static storage
-    -   `using enum` inside a `switch` body.
+    -   `using enum` inside a `switch` body
+    -   a `requires` clause on a member of a class template,
+        in place of `std::enable_if`.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     range views and their pipelines, coroutines, and modules.

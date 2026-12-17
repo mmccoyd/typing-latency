@@ -68,12 +68,12 @@ struct Sorted {
   uint16_t mad;
 };
 Sorted BySorting(Reads reads) {
-  std::sort(reads.begin(), reads.end());
+  std::ranges::sort(reads);
   const uint16_t median = reads[reads.size() / 2];
   for (auto& read : reads) {
     read = static_cast<uint16_t>(std::abs(read - median));
   }
-  std::sort(reads.begin(), reads.end());
+  std::ranges::sort(reads);
   return {median, reads[reads.size() / 2]};
 }
 
@@ -85,7 +85,7 @@ CleanedBright TrimmedBySorting(const Reads& reads, size_t k) {
   std::array<uint16_t, kSubSampleReads> block;
   std::copy_n(reads.begin() + k * kSubSampleReads, kSubSampleReads,
               block.begin());
-  std::sort(block.begin(), block.end());
+  std::ranges::sort(block);
   const auto first = block.begin() + kSubSampleTrim;
   return CleanedBright{
       std::accumulate(first, first + kSubSampleScale, int32_t{0})};

@@ -62,9 +62,7 @@ class BoardFakeScripted : public BoardFake {
   static uint16_t ValueAt(const std::vector<Step>& timeline,
                           impl::Microseconds at) {
     // Find first step strictly after `at`; the one before it is the answer
-    const auto next = std::upper_bound(
-        timeline.begin(), timeline.end(), at,
-        [](impl::Microseconds t, const Step& s) { return t < s.at; });
+    const auto next = std::ranges::upper_bound(timeline, at, {}, &Step::at);
     if (next == timeline.begin()) {
       return 0;
     }

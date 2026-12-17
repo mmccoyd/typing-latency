@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
-#include <type_traits>
 #include <utility>
 
 #include "config.h"
@@ -160,8 +159,9 @@ class SampleArray {
   ///
   /// Only available if `kSubs` == true.
   /// `n` must be < `samples_cnt_`.
-  template <bool S = kSubs, std::enable_if_t<S, int> = 0>
-  [[nodiscard]] constexpr CleanedBright SubSample(uint32_t n, size_t k) const {
+  [[nodiscard]] constexpr CleanedBright SubSample(uint32_t n, size_t k) const
+    requires kSubs
+  {  // NOLINT(whitespace/braces): cpplint misreads a requires clause
     return CleanedBright(subsamples_[n][k]);
   }
 

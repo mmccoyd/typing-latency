@@ -63,8 +63,7 @@ template <std::size_t N, bool kSubs>
 void SampleArray<N, kSubs>::Store(uint32_t n, const MsWindow& window) {
   samples_[n] = window.sample;
   // The span starts at the first window's; later ones widen it
-  const auto [low, high] = std::minmax_element(window.sub_samples.cbegin(),
-                                               window.sub_samples.cend());
+  const auto [low, high] = std::ranges::minmax_element(window.sub_samples);
   if (samples_cnt_ == 0) {
     sub_min_ = *low;
     sub_max_ = *high;

@@ -188,8 +188,7 @@ TEST(RunAdoption, ClosedLoopRemovesTheLag) {
   RefreshLattice lattice{kSeed60Hz};
   const auto passes = RunPasses(lattice, kSeed60Hz);
   const auto first_adopted =
-      std::find_if(passes.begin(), passes.end(),
-                   [](const PassResult& pass) { return pass.adopted; });
+      std::ranges::find(passes, true, &PassResult::adopted);
 
   // Twelve crossings is the end of the fourth, the sync's set plus three
   ASSERT_NE(first_adopted, passes.end());

@@ -76,19 +76,17 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
 
   // Histogram: max bin, at least 1 so no latencies leaves every bin blank
   // rather than dividing by zero
-  const auto max =
-      std::max(1u, *std::max_element(hist_counts.begin(), hist_counts.end()));
+  const auto max = std::max(1u, *std::ranges::max_element(hist_counts));
   // Histogram: output chars
   auto& hist = summary.hist;
-  std::transform(hist_counts.begin(), hist_counts.end(), hist.begin(),
-                 [&max](unsigned count) {
-                   unsigned level = (count * kHistTopLevel) / max;
-                   char out = kHistLevelChars[level];
-                   if (level == 0 && count > 0) {
-                     out = '_';
-                   }
-                   return out;
-                 });
+  std::ranges::transform(hist_counts, hist.begin(), [&max](unsigned count) {
+    unsigned level = (count * kHistTopLevel) / max;
+    char out = kHistLevelChars[level];
+    if (level == 0 && count > 0) {
+      out = '_';
+    }
+    return out;
+  });
   hist[hist.size() - 1] = 0;
 
   return summary;
