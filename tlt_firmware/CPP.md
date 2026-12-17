@@ -15,7 +15,7 @@ The code follows these rules, so a break is a defect, not a backlog.
 -   A new rule lands with the sweep that makes the code follow it,
     or names what it leaves unswept.
 
-The floor:
+## The floor
 
 -   C++23, matching what `pico-core` builds with.
     A feature newer than C++17 comes in deliberately, one at a time,
@@ -47,7 +47,7 @@ The floor:
     quiet.
 -   A `NOLINT` names its category.
 
-Names:
+## Names
 
 -   Names follow the Google C++ style: `PascalCase` for types and
     functions, `snake_case` for variables and files, a trailing `_` on
@@ -69,7 +69,7 @@ Names:
     the work is.
 -   Everything is in `namespace typing_latency_tester`.
 
-Types:
+## Types
 
 -   Put the domain in types.
     `RawBright` and `CleanedBright` are different brightness units,
@@ -111,7 +111,7 @@ Types:
     their script rows and brightness points read as tables of values,
     and naming each field would bury them.
 
-Functions and flow:
+## Functions and flow
 
 -   No exceptions.
 -   A function with no value to give, where that's a normal answer,
@@ -168,7 +168,7 @@ Functions and flow:
     or a name that Arduino code expects, such as `DEC` and `HEX`.
     A value is `constexpr`.
 
-Memory and shared data:
+## Memory and shared data
 
 -   No heap allocation in the sampling path:
     no `new`, `delete`, or `malloc`.
@@ -194,7 +194,7 @@ Memory and shared data:
 -   File-local functions and state go in an anonymous namespace,
     not behind `static`.
 
-Files and libraries:
+## Files and libraries
 
 -   Logic with no hardware in it goes in `tlt_common`,
     where the native tests reach it.
