@@ -161,7 +161,7 @@ class SampleArray {
   /// Only available if `kSubs` == true.
   /// `n` must be < `samples_cnt_`.
   template <bool S = kSubs, std::enable_if_t<S, int> = 0>
-  [[nodiscard]] CleanedBright SubSample(uint32_t n, size_t k) const {
+  [[nodiscard]] constexpr CleanedBright SubSample(uint32_t n, size_t k) const {
     return CleanedBright(subsamples_[n][k]);
   }
 

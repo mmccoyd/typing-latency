@@ -33,7 +33,7 @@ using RingReads = std::array<uint16_t, kFakeRingReads>;
 /// Nothing timed in the benchmark calls them.
 class FakeRingBoard final : public Board {
  public:
-  FakeRingBoard(Board& real, const RingReads& ring)
+  constexpr FakeRingBoard(Board& real, const RingReads& ring)
       : real_(real), ring_(ring) {}
 
   /// Returns the real board's name.
@@ -66,9 +66,9 @@ class FakeRingBoard final : public Board {
   void Close();
 
   /// Retrieves the per-ms stats, one call's entry to the next.
-  [[nodiscard]] const Stats& per_ms() const { return per_ms_; }
+  [[nodiscard]] constexpr const Stats& per_ms() const { return per_ms_; }
   /// Retrieves the copy stats, the copy alone within each call.
-  [[nodiscard]] const Stats& copy() const { return copy_; }
+  [[nodiscard]] constexpr const Stats& copy() const { return copy_; }
 
  private:
   Board& real_;

@@ -136,9 +136,11 @@ Functions and flow:
     A body isn't moved into a header for it.
     One that calls a library function that isn't `constexpr` on every
     compiler stays unmarked, as `abs(RawBright)` does over `std::abs`.
-    The value types follow this;
-    the classes a run builds, such as `Sampler`, `Baseline`,
-    `RefreshModel`, and `SampleArray`, aren't swept for it.
+    An accessor of a class whose constructor is in a `.cpp` stays
+    unmarked too, as no object of it exists at compile time:
+    `RefreshModel`, and `Sampler`, which holds one.
+    An override of a `virtual` in `pal/` isn't marked,
+    as the seam's own declaration isn't.
 -   Conversions are `static_cast`, never a C-style cast.
     `-Wconversion` flags the implicit ones.
 -   A loop over a container is a range-`for`.
