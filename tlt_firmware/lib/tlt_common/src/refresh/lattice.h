@@ -88,12 +88,13 @@ constexpr double kLatticeTrackGain = 1.0;
 class RefreshLattice {
  public:
   /// Constructs, saving the period; the phase waits for `set_start`.
-  explicit RefreshLattice(impl::MicrosecondsF period) : period_(period) {}
+  constexpr explicit RefreshLattice(impl::MicrosecondsF period)
+      : period_(period) {}
 
   // Phase
 
   /// Sets the refresh start to an observed time on the lattice.
-  void set_start(impl::Microseconds start) { start_ = start; }
+  constexpr void set_start(impl::Microseconds start) { start_ = start; }
 
   /// Moves the refresh start by a signed amount of microseconds.
   ///
@@ -124,10 +125,12 @@ class RefreshLattice {
   // Const results about the lattice
 
   /// The refresh start, for logging and scheduling.
-  [[nodiscard]] impl::Microseconds start_time() const { return start_; }
+  [[nodiscard]] constexpr impl::Microseconds start_time() const {
+    return start_;
+  }
 
   /// The refresh period.
-  [[nodiscard]] impl::MicrosecondsF period() const { return period_; }
+  [[nodiscard]] constexpr impl::MicrosecondsF period() const { return period_; }
 
   /// Returns argument's offset within the refresh interval, unrounded.
   [[nodiscard]] impl::MicrosecondsF OffsetOfMicroF(

@@ -24,7 +24,7 @@ struct Stats {
   /// Adds a span to the stats.
   void Add(SpanUs us);
   /// Mean of collected, or 0 if none.
-  [[nodiscard]] SpanUs Mean() const {
+  [[nodiscard]] constexpr SpanUs Mean() const {
     return SpanUs{count > 0 ? static_cast<uint32_t>(sum_us / count) : 0};
   }
   /// Prints as "min mean max", 0 for each when empty.

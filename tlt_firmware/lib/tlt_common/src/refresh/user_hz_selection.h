@@ -18,16 +18,20 @@ namespace typing_latency_tester {
 class UserHzSelection {
  public:
   /// Selects the next refresh Hz, wrapping back to the first.
-  void Next() { hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size(); }
+  constexpr void Next() {
+    hz_index_ = (hz_index_ + 1) % kMonitorHzOptions.size();
+  }
 
   /// Returns the current refresh Hz, for display.
-  [[nodiscard]] double Current() const { return kMonitorHzOptions[hz_index_]; }
+  [[nodiscard]] constexpr double Current() const {
+    return kMonitorHzOptions[hz_index_];
+  }
 
   /// Returns the current refresh period in microseconds.
   ///
   /// The one place the user's Hz choice becomes the period the
   /// timing code works in.
-  [[nodiscard]] impl::MicrosecondsF Period() const {
+  [[nodiscard]] constexpr impl::MicrosecondsF Period() const {
     return impl::MicrosecondsF{1'000'000.0 / Current()};
   }
 

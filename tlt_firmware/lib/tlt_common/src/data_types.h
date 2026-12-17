@@ -43,16 +43,16 @@ class RawBright {
 
   // Value access
   [[nodiscard]] constexpr int32_t value() const { return value_; }
-  explicit operator int32_t() const { return value_; }
+  constexpr explicit operator int32_t() const { return value_; }
 
   // Comparison, by value: `<=>` supplies the four orderings and `==`
   constexpr auto operator<=>(const RawBright& other) const = default;
 
   // Math
-  RawBright operator+(const RawBright& other) const {
+  constexpr RawBright operator+(const RawBright& other) const {
     return RawBright(value_ + other.value_);
   }
-  RawBright operator-(const RawBright& other) const {
+  constexpr RawBright operator-(const RawBright& other) const {
     return RawBright(value_ - other.value_);
   }
   /// Returns float multiple, floored to nearest integer.

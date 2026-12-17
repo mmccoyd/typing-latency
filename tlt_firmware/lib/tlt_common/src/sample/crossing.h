@@ -41,7 +41,7 @@ constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 class CrossingTracker {
  public:
   /// Constructs from goal and direction to cross goal.
-  CrossingTracker(CleanedBright goal, Direction direction)
+  constexpr CrossingTracker(CleanedBright goal, Direction direction)
       : goal_(goal), direction_(direction) {}
 
   /// Adds ms `n`'s subsamples, in order.
@@ -55,7 +55,7 @@ class CrossingTracker {
   // Accessors
 
   /// Whether the crossing is confirmed.
-  [[nodiscard]] bool found() const { return found_; }
+  [[nodiscard]] constexpr bool found() const { return found_; }
 
   /// Returns the µs goal crossing interpolated between the straddling pair.
   ///

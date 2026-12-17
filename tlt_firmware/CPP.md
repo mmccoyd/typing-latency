@@ -128,6 +128,17 @@ Functions and flow:
     It doesn't take a pointer to fill and return a `bool`.
 -   A function whose return is the point of the call is
     `[[nodiscard]]`, as Rust's `#[must_use]`.
+-   A function or constructor defined in a header is `constexpr` when
+    its body can run at compile time, as `MinMax::Contains` and the
+    `Sample` accessors are.
+    A `static_assert` or a `constinit` initializer can then call it,
+    as Rust's `const fn`.
+    A body isn't moved into a header for it.
+    One that calls a library function that isn't `constexpr` on every
+    compiler stays unmarked, as `abs(RawBright)` does over `std::abs`.
+    The value types follow this;
+    the classes a run builds, such as `Sampler`, `Baseline`,
+    `RefreshModel`, and `SampleArray`, aren't swept for it.
 -   Conversions are `static_cast`, never a C-style cast.
     `-Wconversion` flags the implicit ones.
 -   A loop over a container is a range-`for`.

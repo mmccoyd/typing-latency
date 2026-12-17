@@ -25,7 +25,7 @@ enum class Direction : uint8_t { kIncrease, kDecrease };
 /// The prints round to whole codes.
 struct MinMax {
   MinMax() = default;
-  MinMax(CleanedBright min, CleanedBright max) : min(min), max(max) {}
+  constexpr MinMax(CleanedBright min, CleanedBright max) : min(min), max(max) {}
   MinMax(const MinMax& other) = default;
   MinMax& operator=(const MinMax& other) = default;
 
@@ -33,13 +33,13 @@ struct MinMax {
   CleanedBright max;
 
   /// Returns separation between ranges.
-  [[nodiscard]] CleanedBright Separation(const MinMax& other) const {
+  [[nodiscard]] constexpr CleanedBright Separation(const MinMax& other) const {
     auto ab = other.min - max;
     auto ba = min - other.max;
     return std::max({CleanedBright{0}, ab, ba});
   }
   /// Returns whether value is within the range.
-  [[nodiscard]] bool Contains(CleanedBright val) const {
+  [[nodiscard]] constexpr bool Contains(CleanedBright val) const {
     return min <= val && val <= max;
   }
 

@@ -33,17 +33,18 @@ class Sample {
   /// Constructs as all zeros.
   Sample() = default;
   /// Constructs from values: mean, median, MAD, and time from a reference.
-  Sample(CleanedBright mean, RawBright median, RawBright mad, impl::SpanUs time)
+  constexpr Sample(CleanedBright mean, RawBright median, RawBright mad,
+                   impl::SpanUs time)
       : mean_(mean), median_(median), mad_(mad), time_(time) {}
 
   /// Mean brightness, in units of `1 / kSubSampleScale` code.
-  [[nodiscard]] CleanedBright mean() const { return mean_; }
+  [[nodiscard]] constexpr CleanedBright mean() const { return mean_; }
   /// Median brightness.
-  [[nodiscard]] RawBright median() const { return median_; }
+  [[nodiscard]] constexpr RawBright median() const { return median_; }
   /// MAD: Median Absolute Deviation from the median brightness.
-  [[nodiscard]] RawBright mad() const { return mad_; }
+  [[nodiscard]] constexpr RawBright mad() const { return mad_; }
   /// Millisecond of the sample, from the reference.
-  [[nodiscard]] impl::SpanUs time() const { return time_; }
+  [[nodiscard]] constexpr impl::SpanUs time() const { return time_; }
 
  private:
   // The public methods are const,
