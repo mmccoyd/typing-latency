@@ -9,7 +9,6 @@
 #include <cstdio>
 #include <functional>
 
-#include "config.h"
 #include "data_types.h"
 #include "sample/sample.h"
 

@@ -13,7 +13,6 @@
 #include "pattern/pattern.h"
 #include "refresh/delay.h"
 #include "report/message.h"
-#include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "util/hid_times.h"
 

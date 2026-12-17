@@ -7,7 +7,6 @@
 #include <Arduino.h>
 #include <ArduinoLog.h>
 #include <SerialUART.h>
-#include <sys/types.h>
 
 #include <optional>
 

@@ -23,7 +23,7 @@
 
 #include <chrono>
 #include <cmath>
-#include <compare>
+#include <compare>  // IWYU pragma: keep, for <=>
 #include <cstdint>
 #include <cstdlib>
 #include <expected>

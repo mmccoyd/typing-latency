@@ -28,6 +28,10 @@ CompileFlags:
     - "-Ilib/tlt_common/src"
     - "-Ilib/tlt_native/src"
     - "-Ilib/tlt_native_arduino/src"
+    # Test helpers, included from test/ as "_shared/…".
+    # PlatformIO adds this path for test builds, but the compile
+    # database it writes leaves it out.
+    - "-Itest"
 ---
 Diagnostics:
   ClangTidy:

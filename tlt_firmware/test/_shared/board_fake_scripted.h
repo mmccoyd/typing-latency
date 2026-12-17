@@ -13,7 +13,6 @@
 
 #include "board/board.h"
 #include "data_types.h"
-#include "pal/board.h"
 
 namespace typing_latency_tester {
 
