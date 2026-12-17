@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "config.h"
+#include "refresh/model.h"
 #include "report/sample_print.h"
 #include "sample/ms_window.h"
 
@@ -57,11 +58,12 @@ void SendFooter(Board& board, TltPrint& cdc) {
 /// The wire spelling of a period source, as the end schema's enum lists them.
 const char* PeriodSourceName(PeriodSource source) {
   switch (source) {
-    case PeriodSource::kSelected:
+    using enum PeriodSource;
+    case kSelected:
       return "selected";
-    case PeriodSource::kEarlierFit:
+    case kEarlierFit:
       return "earlier_fit";
-    case PeriodSource::kFit:
+    case kFit:
       return "fit";
   }
   return "unknown";  // unreachable with a valid enum; keeps the JSON a string

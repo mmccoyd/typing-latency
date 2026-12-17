@@ -53,9 +53,10 @@ void TypeRange(Board& board, const std::optional<MinMax>& range) {
 
 const char* WireName(GoalFail fail) {
   switch (fail) {
-    case GoalFail::kSamplingFailed:
+    using enum GoalFail;
+    case kSamplingFailed:
       return "sampling_failed";
-    case GoalFail::kLowSeparation:
+    case kLowSeparation:
       return "low_separation";
   }
   return "sampling_failed";  // unreachable with a valid enum

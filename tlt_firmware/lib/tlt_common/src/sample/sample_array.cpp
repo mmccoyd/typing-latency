@@ -35,11 +35,12 @@ std::expected<MsWindow, ReadsError> TakeMs(Board& board,
 
 const char* WireName(LatencyFail fail) {
   switch (fail) {
-    case LatencyFail::kMetAtStart:
+    using enum LatencyFail;
+    case kMetAtStart:
       return "met_at_start";
-    case LatencyFail::kSamplingFailed:
+    case kSamplingFailed:
       return "sampling_failed";
-    case LatencyFail::kNeverCrossed:
+    case kNeverCrossed:
       return "never_crossed";
   }
   return "sampling_failed";  // unreachable with a valid enum
@@ -47,11 +48,12 @@ const char* WireName(LatencyFail fail) {
 
 const char* WireName(ReadsError error) {
   switch (error) {
-    case ReadsError::kLapped:
+    using enum ReadsError;
+    case kLapped:
       return "lapped";
-    case ReadsError::kOverflowed:
+    case kOverflowed:
       return "overflowed";
-    case ReadsError::kStalled:
+    case kStalled:
       return "stalled";
   }
   return "stalled";  // unreachable with a valid enum; keeps the JSON valid

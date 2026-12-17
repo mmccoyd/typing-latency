@@ -29,7 +29,8 @@ The floor:
         `std::ranges::transform`
     -   `std::in_range` for a compile-time check ahead of a narrowing
         cast, in a `static_assert` or a `consteval` function
-    -   `constinit` on a variable with static storage.
+    -   `constinit` on a variable with static storage
+    -   `using enum` inside a `switch` body.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     range views and their pipelines, coroutines, and modules.
@@ -134,6 +135,14 @@ Functions and flow:
 -   A `switch` on an `enum class` lists every enumerator and has no
     `default`, so `-Wswitch` names the `switch` a new enumerator
     missed, as Rust's `match` does.
+    A `using enum` as the first line of the `switch` body lets the
+    `case` labels drop the type, as `WireName` does.
+    That's its only place: everywhere else an enumerator keeps its
+    type's name.
+-   An enumerator printed as a number is a `static_cast` to the type
+    the call takes, not `std::to_underlying`.
+    The `uint8_t` it returns is ambiguous among the `TltPrint::print`
+    overloads on the device, and compiles on native.
 -   `virtual` is for the platform seam in `pal/`, `Board` and
     `TltPrint`, where the device and the native tests each supply
     theirs.
