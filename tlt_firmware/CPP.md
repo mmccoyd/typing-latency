@@ -124,7 +124,7 @@ The code follows these rules, so a break is a defect, not a backlog.
     or a named empty struct where there's one way, as `Lapped`.
     `E` is never `bool`: it has no name, and one of its two values
     means nothing.
--   A plain `bool` return is for a question, `IsBlocked()`.
+-   A plain `bool` return is for a question, `IsAllowed()`.
     It doesn't report whether the call worked.
 -   A function returns its value.
     It doesn't take a pointer to fill and return a `bool`.

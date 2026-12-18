@@ -36,27 +36,26 @@ TEST(GetDelta, PrintableKeysMoveOneRight) {
   }
 }
 
-/// Test: Each editing and movement key moves the cursor as an editor does.
-TEST(GetDelta, EditingAndMovementKeys) {
-  // Left arrow and backspace step back, right arrow forward
-  EXPECT_EQ(key::GetDelta(Base(HID_KEY_ARROW_LEFT)), -1);
+/// Test: Backspace steps the cursor back one.
+TEST(GetDelta, BackspaceMovesOneLeft) {
   EXPECT_EQ(key::GetDelta(Base(HID_KEY_BACKSPACE)), -1);
-  EXPECT_EQ(key::GetDelta(Base(HID_KEY_ARROW_RIGHT)), 1);
-
-  // Delete removes the character ahead, so the cursor stays
-  EXPECT_EQ(key::GetDelta(Base(HID_KEY_DELETE)), 0);
 }
 
 /// Test: A key outside the model has no cursor change to give.
 TEST(GetDelta, OtherKeysAreNotModeled) {
   // Keys the model leaves out
   EXPECT_FALSE(key::GetDelta(Base(HID_KEY_ESCAPE)).has_value());
-  EXPECT_FALSE(key::GetDelta(Base(HID_KEY_ARROW_UP)).has_value());
   EXPECT_FALSE(key::GetDelta(Base(HID_KEY_TAB)).has_value());
 
-  // Shift is modeled on printable keys only
-  EXPECT_FALSE(key::GetDelta(Shift(HID_KEY_ARROW_LEFT)).has_value());
+  // Movement and forward delete, which the tester doesn't type
+  EXPECT_FALSE(key::GetDelta(Base(HID_KEY_ARROW_LEFT)).has_value());
+  EXPECT_FALSE(key::GetDelta(Base(HID_KEY_ARROW_RIGHT)).has_value());
+  EXPECT_FALSE(key::GetDelta(Base(HID_KEY_ARROW_UP)).has_value());
+  EXPECT_FALSE(key::GetDelta(Base(HID_KEY_DELETE)).has_value());
+
+  // Shift is modeled on letters, digits, and symbols only
   EXPECT_FALSE(key::GetDelta(Shift(HID_KEY_BACKSPACE)).has_value());
+  EXPECT_FALSE(key::GetDelta(Shift(HID_KEY_SPACE)).has_value());
 
   // Any modifier other than left shift, alone or with it
   EXPECT_FALSE(
@@ -70,7 +69,7 @@ TEST(GetDelta, OtherKeysAreNotModeled) {
 /// Test: A sequence's change is the sum of its keys' changes.
 TEST(GetDelta, SequenceSumsItsKeys) {
   const KeySeq keys = {Base(HID_KEY_A), Base(HID_KEY_B), Base(HID_KEY_C),
-                       Base(HID_KEY_ARROW_LEFT)};
+                       Base(HID_KEY_BACKSPACE)};
   EXPECT_EQ(key::GetDelta(keys), 2);
 
   // No keys, no movement

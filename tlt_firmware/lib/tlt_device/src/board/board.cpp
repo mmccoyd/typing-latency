@@ -263,8 +263,7 @@ uint16_t AckFrame(uint32_t acks_before) {
 
 /// Press and release key for char, waiting for ack of each.
 ///
-/// Maps ASCII to its keycode and sends it, unless the mapping is a blocked
-/// key (enter or tab, for example from '\n' or '\t'), which is dropped.
+/// Maps ASCII to its keycode and sends it, if the mapping is an allowed key.
 void TypeFromAscii(char ascii) {
   // Map ASCII to keycode and a possible left shift,
   // so we can screen the keycode before any USB work.
@@ -272,12 +271,11 @@ void TypeFromAscii(char ascii) {
   const uint8_t modifier =
       (kAsciiToHid[uint8_t{ascii}][0] ? KEYBOARD_MODIFIER_LEFTSHIFT : 0);
 
-  // Safety guard: the tester never presses enter or tab.
-  // If the mapped keycode is one of them, drop it and log.
-  // Bail before the handshake below, which would otherwise
-  // wait forever on an ack for a report we never send.
-  if (key::IsBlocked(Key{.modifier = modifier, .keycode = code})) {
-    Log.errorln("BLOCKED type of 0x%02X: keycode %d is enter or tab.",
+  // Safety guard: the tester only types allowed keys.
+  // If the mapped keycode isn't one of them, drop it and log.
+  // Bail before the handshake, which would hang on an ack we never trigger.
+  if (!key::IsAllowed(Key{.modifier = modifier, .keycode = code})) {
+    Log.errorln("BLOCKED type of 0x%02X: keycode %d isn't an allowed key.",
                 uint8_t{ascii}, code);
     return;
   }
@@ -355,14 +353,14 @@ HidTimes BoardArduino::Type(const Key& key) {
   // Store queue and ack times for press and release
   HidTimes times;
 
-  // Safety guard: the tester never presses enter or tab,
-  // and never a modifier other than left shift.
-  // Skip a blocked key and return empty times.
+  // Safety guard: the tester only types allowed key modifier combinations.
+  // If the key isn't one of them, drop it and log.
+  // Return empty times.
   // Bail before the handshake, which would hang on an ack we never trigger.
-  if (key::IsBlocked(key)) {
+  if (!key::IsAllowed(key)) {
     Log.errorln(
         "BLOCKED key: modifier 0x%02X keycode %d "
-        "is enter, tab, or a modifier other than left shift.",
+        "isn't an allowed key and modifier.",
         key.modifier, key.keycode);
     return times;
   }

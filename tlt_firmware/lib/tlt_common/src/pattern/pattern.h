@@ -14,9 +14,11 @@ namespace typing_latency_tester {
 ///
 /// Keys might be
 ///
-/// -   Printable characters: HID_KEY_A
-/// -   Movement or editing keys: HID_KEY_BACKSPACE, HID_KEY_ARROW_RIGHT
-/// -   Each with any active modifiers
+/// -   Printable characters: HID_KEY_A, each bare or with left Shift
+/// -   Nonprinting keys: HID_KEY_BACKSPACE
+///
+/// The data structure supports expressing keys that the firmware will
+/// refuse to type.
 struct Pattern {
   /// Name the tester types when the pattern is selected.
   const char* name;

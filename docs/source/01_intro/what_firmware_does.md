@@ -20,8 +20,8 @@ the computer registers the microcontroller as
 a USB device with keyboard (HID) and serial port (CDC) connections.
 
 -   USB HID keyboard:
-    This means that when the microcontroller sends keypresses and releases,
-    they get treated like those from any other connected keyboard.
+    When the microcontroller types keypresses and releases,
+    they're treated like those from any other connected keyboard.
     The operating system generally sends them
     to whatever app has the current text cursor focus.
 -   USB serial port (CDC):
@@ -44,41 +44,66 @@ while plugging it in
 and then [flashing the firmware](../02_build/firmware.md) again,
 assuming it wasn't locked against reflashing.
 
+### Keys it types
+
+To limit its effect beyond where the cursor is,
+the tester types only printable characters and Backspace,
+listed below.
+
+-   Unshifted or with left Shift
+    -   Letters (`0x04`–`0x1D`)
+        -   `a` to `z`
+        -   `A` to `Z`
+    -   Digits or symbols (`0x1E`–`0x27`)
+        -   `1234567890`
+        -   `!@#$%^&*()`
+    -   Symbols (`0x2D`–`0x38`)
+        -   `` -=[]\#;'`,./ `` (including `0x32`: `\` or non-US `#`)
+        -   `` _+{}|~:"~<>? `` (including `0x32`: `|` or non-US `~`)
+
+-   Unshifted only
+    -   Backspace `0x2A`
+    -   Space `0x2C`
+
+That excludes Enter/Return and Tab,
+as those could submit a text field or command,
+or change where the typing focus is;
+it also excludes Arrow keys,
+as those could move the cursor within any preexisting text.
+It excludes all modifiers except left Shift.
+It includes symbol keys for typing result summaries
+and for measuring the latency of semantically highlighted words,
+not just generic characters.
+
+Any request to type a key plus modifier not in this list
+is logged and dropped by the
+methods that all typing goes through
+(`tlt_firmware/lib/tlt_device/src/board/board.cpp`
+`Type()` and `TypeFromAscii()`).
+
+Both the lack of other keys in the prebuilt patterns and the send-guards
+can be checked easily in the source.
+However, it would be harder to formally verify that nothing in the code,
+or libraries used,
+sends other keys or key plus modifier combinations over the HID connection.
+
+The keycodes are defined in the
+[HID Usage Tables for Universal Serial Bus (USB)]
+(version 1.7 of January 27, 2026)
+section 10,
+Keyboard/Keypad Page (`0x07`),
+page 86.
+The list shows the US keyboard layout interpretation of the keycodes.
+
 ### What it types
 
-To test the computer system's typing latency,
-the tester needs to type.
-It also uses typing as a simple user interface to show changes
-that the user has made to the tester's settings
-and for its summary latency report.
+The tester types to measure the latency
+and as a simple user interface to show
+the summary latency report
+and
+any changes the user has made to the tester's settings.
 
 The tester types only on user request.
-
--   Never types Enter/Return or Tab:
-    These are avoided as they could submit a text field or command,
-    or change where the typing focus is.
-    Specifically, it never types the three Enter/Return variants and Tab
-    (`0x28`, `0x58`, `0x9E`, and `0x2B`).
-
-    The patterns and messages the tester types don't include those keys.
-    Additionally, the methods that all typing is sent through
-    (`tlt_firmware/lib/tlt_device/src/board/board.cpp`
-    `Type()` and `TypeFromAscii()`)
-    check against that list, then log and drop any
-    requests that would type those banned keys.
-
-    Both the lack of them in the prebuilt patterns and the send-guards
-    can be checked easily in the source.
-    However, it would be harder to formally verify that nothing in the code,
-    or libraries used,
-    sends any of those keys' byte patterns over the wire.
-
--   Uses only the left Shift modifier key:
-    This avoids use of Control-M or Control-J for Return, Control-I for Tab,
-    and shortcut combinations using the Control, Windows/Command, or Alt keys.
-    The `Type()` send-guard logs and drops
-    keys that use modifiers beyond left Shift;
-    `TypeFromAscii()` uses the left Shift modifier or no modifier.
 
 -   Backspace and Space:
     The typed patterns use Backspace,
@@ -298,3 +323,6 @@ Over Bluetooth or Wi-Fi:
 -   Doesn't import any modules for network access
     and doesn't access the network in its code.
 
+% Links
+
+[HID Usage Tables for Universal Serial Bus (USB)]: https://usb.org/document-library/hid-usage-tables-17

@@ -22,40 +22,42 @@ std::expected<int, NotModeled> GetDelta(Key key) {
   // Normal keys move +1
   auto keycode = key.keycode;
   if ((HID_KEY_A <= keycode && keycode <= HID_KEY_0) ||
-      (HID_KEY_SPACE <= keycode && keycode <= HID_KEY_SLASH)) {
+      (HID_KEY_MINUS <= keycode && keycode <= HID_KEY_SLASH)) {
     return 1;
   }
   // The remaining keys must not be shifted
   if (key.modifier) {
     return std::unexpected(NotModeled{});
   }
-  // Editing and movement keys
-  if (keycode == HID_KEY_ARROW_LEFT) {
-    return -1;
-  }
+  // Backspace
   if (keycode == HID_KEY_BACKSPACE) {
     return -1;
   }
-  if (keycode == HID_KEY_DELETE) {
-    return 0;
-  }
-  if (keycode == HID_KEY_ARROW_RIGHT) {
+  // Space
+  if (keycode == HID_KEY_SPACE) {
     return 1;
   }
+  // Others aren't modeled
   return std::unexpected(NotModeled{});
 }
 
-bool IsBlocked(Key key) {
-  // Left shift is the only modifier the tester sends.
-  // Any other bit blocks the key, whatever its keycode.
-  if (key.modifier & ~kLeftShift) {
+bool IsAllowed(Key key) {
+  const auto [modifier, keycode] = key;
+
+  // Letters, numbers, and symbols: bare or with left Shift.
+  if (modifier == 0 || modifier == kLeftShift) {
+    if (0x04 <= keycode && keycode <= 0x1D) return true;
+    if (0x1E <= keycode && keycode <= 0x27) return true;
+    if (0x2D <= keycode && keycode <= 0x38) return true;
+  }
+
+  // Backspace and Space: bare only
+  if (modifier == 0 &&
+      (keycode == HID_KEY_BACKSPACE || keycode == HID_KEY_SPACE)) {
     return true;
   }
-  // Enter in its three HID forms (0x28 main, 0x58 keypad, 0x9E legacy),
-  // plus tab (0x2B).
-  const auto keycode = key.keycode;
-  return keycode == HID_KEY_ENTER || keycode == HID_KEY_KEYPAD_ENTER ||
-         keycode == HID_KEY_RETURN || keycode == HID_KEY_TAB;
+
+  return false;
 }
 
 }  // namespace typing_latency_tester::key
