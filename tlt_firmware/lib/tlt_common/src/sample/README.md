@@ -39,7 +39,7 @@ acknowledged.
 Every time is on the device's microsecond clock,
 except the USB frame number, which counts the host's milliseconds.
 There are three absolute reference times, of which two are reported:
-the scheduled time intended for the press `S` and when
+the end of the refresh delay that schedules the press `S` and when
 the press was queued `Q`.
 The current presumed monitor refresh start `R` is computed
 and appears as `Q`'s offset from `R`.
@@ -47,17 +47,19 @@ and appears as `Q`'s offset from `R`.
 The tester reports the computer's latency, not the tester's own.
 The start of the latency is when the tester puts the first key
 in the USB HID queue array, time `Q`.
-The time the tester tries to schedule the press for,
+The time the refresh delay returns,
+a little after the time it schedules the press for
 to span the refresh interval, is time `S`.
 The tester's latency and jitter in setting up the press
-for the computer is `Q` minus `S`.
+for the computer is `Q` minus `S`,
+plus any oversleep by the refresh delay.
 
 ```text
 device µs ─────────────────────────────────────────────────🡆
 
 ==== Location within the interval ====
 
-schedule                 S: schedule time intended, to span refresh (reported)
+schedule                 S: refresh delay's end, at the schedule (reported)
                          │
             R: refresh start
 refresh     ├──────────────┤ hid_press_que_from_refresh_us
@@ -96,7 +98,8 @@ where `n` is 10 and the last sample, `z`, is 13.
 
 -   `R`: the refresh start, as the tracker's lattice places it for this
     pass.
--   `S`: the schedule intended for the press queue.
+-   `S`: the end of the refresh delay, just after the schedule intended
+    for the press queue.
 -   `Q`: the actual queue time and sample start;
     window `ms 0` is centered on it, so it opens 500 µs before.
 -   `a`, `r`, `k`: the press ack, release queue, and release ack.
@@ -105,7 +108,7 @@ where `n` is 10 and the last sample, `z`, is 13.
 
 | JSON key | Base | Meaning |
 |---|---|---|
-| `press_schedule_us` | device boot | `S`, when the press was scheduled; `Q` − `S` is the tester's own lag |
+| `press_delay_end_us` | device boot | `S`, when the refresh delay ended; `Q` − `S`, plus oversleep, is the tester's own lag |
 | `hid_press_que_us` | device boot | `Q`, when the press began queuing |
 | `hid_press_que_from_refresh_us` | `R`, modulo the period | where the press sat in the refresh, as the tracker saw it |
 | `hid_press_ack_from_press_us` | `Q` | when the host polled the press |
@@ -126,11 +129,13 @@ Why each base:
     or onto the fitted line once that fit is good enough.
     It's sent only through `hid_press_que_from_refresh_us`;
     `Q` minus that offset recovers it, modulo the period.
--   **`S`, the press schedule intended,**
-    is a clock read taken just before `Board::Type`, in `Sampler::Run`:
-    the time the refresh delay intended to type at.
-    It's sent as `press_schedule_us`,
-    so the host can see the tester's own lag, `Q` − `S`.
+-   **`S`, the refresh delay's end,**
+    is a clock read taken when the refresh delay returns,
+    just before `Board::Type`, in `ABSampler::Sample`.
+    It trails the time the delay aimed at by the delay's oversleep:
+    a median of about 6 µs and at most 10 µs, on both a 2350 and a 2040.
+    It's sent as `press_delay_end_us`,
+    so the host can see the tester's own lag from there, `Q` − `S`.
 -   **`Q`, the press queue,** is the moment the measurement starts.
     `Type` blocks until the release is acknowledged, so `Q` is known
     only a millisecond or more after it;

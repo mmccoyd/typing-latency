@@ -41,7 +41,7 @@ def _ab(
         'bright_median': [20] * n_ms,
         'bright_mad': [1] * n_ms,
         'latency_ms': 1,
-        'press_schedule_us': 0,
+        'press_delay_end_us': 0,
         'hid_press_que_us': 0,
         'hid_press_que_from_refresh_us': 0,
         'hid_press_ack_from_press_us': 0,

@@ -4,7 +4,7 @@
     "id": 1,
     "subinterval": 1,
     "pass": 0,
-    "press_schedule_us": 274748483,
+    "press_delay_end_us": 274748483,
     "hid_press_que_from_refresh_us": 5034,
     "hid_press_que_us": 274748490,
     "hid_press_ack_from_press_us": 559,

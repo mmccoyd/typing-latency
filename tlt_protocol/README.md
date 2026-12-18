@@ -113,7 +113,7 @@ what each message is for.
             -   `pass`
             -   `subinterval`
             -   `id`
-            -   `press_schedule_us`.
+            -   `press_delay_end_us`.
         -   HID times of the first keypress
             -   `hid_press_que_from_refresh_us`
             -   `hid_press_que_us`

@@ -83,10 +83,10 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 
 std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
     uint32_t pass, uint32_t sub, uint32_t id, SampleArrayLarge& samples) {
-  // Delay until desired monitor refresh subinterval, note that time
+  // Delay until desired monitor refresh subinterval, note when it returns
   std::ignore =
       refresh_delay_.DelayUntil(pass, sub);  // ignore the target offset
-  auto press_schedule = board_.micros();
+  auto press_delay_end = board_.micros();
 
   // Send A to B keys, record the press queue time for the first key
   HidTimes hid_times = TypeTimed(board_, pattern_.b_from_a);
@@ -107,7 +107,7 @@ std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
   }
 
   // Send log of Sample vs time to host
-  SendAbMsg(board_, cdc_, id, sub, pass, press_schedule, hid_times,
+  SendAbMsg(board_, cdc_, id, sub, pass, press_delay_end, hid_times,
             samples);  // Takes about 10 ms
 
   // Record to the lattice when the screen actually changed,

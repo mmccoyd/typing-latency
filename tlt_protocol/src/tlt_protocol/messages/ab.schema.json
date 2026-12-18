@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://tlt.local/protocol/messages/ab.schema.json",
     "title": "ab — one timed A to B brightness transition.",
-    "description": "Emitted once per ab transition during a test run. (subinterval, pass) identifies the slot and id is a sequential counter. A value with no valid data is null, and a fail reason says why: bright_fail_reason for the brightness arrays, latency_fail_reason for latency_ms. A latency_fail_reason of never_crossed instead comes with the last sample's latency_ms, so a long latency stays in view. This schema enforces which of those appear together: latency_fail_reason whenever latency_ms is null and never_crossed only when it isn't, bright_fail_reason with any null brightness entry and with a latency_fail_reason of sampling_failed, and cross_from_press_us only beside a latency_ms that isn't null and has no latency_fail_reason. Cross-field invariants on the values are enforced by a separate Python check (not by this schema). 1) bright_mean, bright_median, bright_mad, and bright_ms are co-indexed and equal length. 2) bright_ms is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms, when not null, equals one of the bright_ms entries, the sample time at which the brightness transition was detected. 4) press_schedule_us is at or before hid_press_que_us. 5) cross_from_press_us, when present, lies in latency_ms's millisecond window, centered on it, or up to a subsample before it. 6) bright_subsample_mean, when present, holds the same whole number of entries for each bright_ms entry. 7) bright_mean, bright_median, and bright_mad are null at the same entries. 8) bright_subsample_mean, when present, is null for exactly the entries of each millisecond whose bright_mean is null. 9) latency_ms, with a latency_fail_reason of never_crossed, is the last bright_ms entry.",
+    "description": "Emitted once per ab transition during a test run. (subinterval, pass) identifies the slot and id is a sequential counter. A value with no valid data is null, and a fail reason says why: bright_fail_reason for the brightness arrays, latency_fail_reason for latency_ms. A latency_fail_reason of never_crossed instead comes with the last sample's latency_ms, so a long latency stays in view. This schema enforces which of those appear together: latency_fail_reason whenever latency_ms is null and never_crossed only when it isn't, bright_fail_reason with any null brightness entry and with a latency_fail_reason of sampling_failed, and cross_from_press_us only beside a latency_ms that isn't null and has no latency_fail_reason. Cross-field invariants on the values are enforced by a separate Python check (not by this schema). 1) bright_mean, bright_median, bright_mad, and bright_ms are co-indexed and equal length. 2) bright_ms is sequential with step 1 (a 1 ms sampling interval). 3) latency_ms, when not null, equals one of the bright_ms entries, the sample time at which the brightness transition was detected. 4) press_delay_end_us is at or before hid_press_que_us. 5) cross_from_press_us, when present, lies in latency_ms's millisecond window, centered on it, or up to a subsample before it. 6) bright_subsample_mean, when present, holds the same whole number of entries for each bright_ms entry. 7) bright_mean, bright_median, and bright_mad are null at the same entries. 8) bright_subsample_mean, when present, is null for exactly the entries of each millisecond whose bright_mean is null. 9) latency_ms, with a latency_fail_reason of never_crossed, is the last bright_ms entry.",
     "allOf": [
         { "$ref": "../common.schema.json#/$defs/envelope" },
         {
@@ -12,7 +12,7 @@
                 "id",
                 "subinterval",
                 "pass",
-                "press_schedule_us",
+                "press_delay_end_us",
                 "hid_press_que_from_refresh_us",
                 "hid_press_que_us",
                 "hid_press_ack_from_press_us",
@@ -44,10 +44,10 @@
                     "description": "Index of the pass over all subintervals."
                 },
 
-                "press_schedule_us": {
+                "press_delay_end_us": {
                     "type": "integer",
                     "minimum": 0,
-                    "description": "Microsecond timestamp when the tester scheduled the press, zeroed at device boot: the time the refresh delay aimed the press at. It's at or before hid_press_que_us, and the gap is the tester's own lag and jitter in queuing the press, not the computer's. Store it in a 64-bit integer type, as hid_press_que_us."
+                    "description": "Microsecond timestamp read when the refresh delay returns, just before the tester types the press, zeroed at device boot. It trails the time the delay aimed the press at by the delay's oversleep, a few microseconds to a few tens depending on the board. It's at or before hid_press_que_us, and the gap is the tester's own lag in queuing the press once the delay returns, not the computer's. Store it in a 64-bit integer type, as hid_press_que_us."
                 },
 
                 "hid_press_que_from_refresh_us": {

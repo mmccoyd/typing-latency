@@ -30,12 +30,12 @@ void SendStartMsg(Board& board, TltPrint& cdc,
 
 /// Sends 'ab' to host, with bright, MAD, time, and latency.
 ///
-/// `press_schedule` is when the press was scheduled, from device boot;
+/// `press_delay_end` is when the refresh delay returned, from device boot;
 /// the gap to the press queue is the tester's own lag.
 /// `samp` is timed from the press queue, so its crossing, when there is
 /// one, goes out as `cross_from_press_us`.
 void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
-               size_t pass, impl::Microseconds press_schedule,
+               size_t pass, impl::Microseconds press_delay_end,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
 /// Sends 'end' to host, with latencies, bins counts, and histogram.

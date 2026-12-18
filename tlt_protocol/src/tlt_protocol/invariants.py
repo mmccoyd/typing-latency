@@ -148,7 +148,7 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
     Checks the bright mean/median/mad/ms arrays are the same length,
     each new bright_ms value is one more than the prior,
     latency_ms, when not null, is present in the bright_ms array,
-    press_schedule_us is at or before hid_press_que_us,
+    press_delay_end_us is at or before hid_press_que_us,
     cross_from_press_us, when present, falls at latency_ms,
     bright_subsample_mean, when present, has a whole set per ms,
     the mean/median/mad arrays are null at the same entries,
@@ -195,9 +195,9 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         )
     # 4. The press is scheduled, then queued, so the schedule can't trail
     #    the queue; the gap is the tester's own lag.
-    if doc['press_schedule_us'] > doc['hid_press_que_us']:
+    if doc['press_delay_end_us'] > doc['hid_press_que_us']:
         errors.append(
-            f'press_schedule_us={doc["press_schedule_us"]} is after '
+            f'press_delay_end_us={doc["press_delay_end_us"]} is after '
             f'hid_press_que_us={doc["hid_press_que_us"]}',
         )
     # 5. The crossing is the event latency_ms bins, so it lies in that
