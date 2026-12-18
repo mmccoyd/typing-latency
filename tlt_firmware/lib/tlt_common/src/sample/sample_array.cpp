@@ -33,32 +33,6 @@ std::expected<MsWindow, ReadsError> TakeMs(Board& board,
 }
 }  // namespace
 
-const char* WireName(LatencyFail fail) {
-  switch (fail) {
-    using enum LatencyFail;
-    case kMetAtStart:
-      return "met_at_start";
-    case kSamplingFailed:
-      return "sampling_failed";
-    case kNeverCrossed:
-      return "never_crossed";
-  }
-  return "sampling_failed";  // unreachable with a valid enum
-}
-
-const char* WireName(ReadsError error) {
-  switch (error) {
-    using enum ReadsError;
-    case kLapped:
-      return "lapped";
-    case kOverflowed:
-      return "overflowed";
-    case kStalled:
-      return "stalled";
-  }
-  return "stalled";  // unreachable with a valid enum; keeps the JSON valid
-}
-
 template <std::size_t N, bool kSubs>
 void SampleArray<N, kSubs>::Store(uint32_t n, const MsWindow& window) {
   samples_[n] = window.sample;
@@ -166,25 +140,25 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
 
       if (cross_span) {
         // A crossing at or after the press, get its time
-        cross_us_ = *cross_span;
+        latency_.cross_us = *cross_span;
 
         // Get the latency index of the crossing
         const auto idx = WindowIdxOf(*cross);
         if (idx) {
-          latency_idx_ = *idx;
+          latency_.idx = *idx;
         } else {
           // Unreachable: a crossing at or after ms 0 is within
           // some ms's window. Log it and take the floor.
           Log.errorln(
               "Crossing at or after the press, yet has no ms window: "
               "using ms 0");
-          latency_idx_ = 0;
+          latency_.idx = 0;
         }
 
       } else {
         // No crossing after the press: the brightness was at or past the
         // goal from the first subsample, or crossed it before the press
-        latency_fail_ = LatencyFail::kMetAtStart;
+        latency_.fail = LatencyFail::kMetAtStart;
       }
     }
 
@@ -198,18 +172,18 @@ void SampleArray<N, kSubs>::Fill(Board& board, impl::Microseconds reference,
   if (!confirmed) {
     // With a bright fail, report no latency.
     if (bright_fail_) {
-      latency_fail_ = LatencyFail::kSamplingFailed;
+      latency_.fail = LatencyFail::kSamplingFailed;
     } else {
       // After running out of array, report the array max index.
-      latency_fail_ = LatencyFail::kNeverCrossed;
-      latency_idx_ = samples_.max_size() - 1;
+      latency_.fail = LatencyFail::kNeverCrossed;
+      latency_.idx = samples_.max_size() - 1;
     }
   }
 
   // The ms latency is the time of the sample the crossing fell in
-  if (latency_idx_) {
-    latency_ = std::chrono::duration_cast<impl::SpanMs>(
-        samples_[*latency_idx_].time());
+  if (latency_.idx) {
+    latency_.span = std::chrono::duration_cast<impl::SpanMs>(
+        samples_[*latency_.idx].time());
   }
 }
 
@@ -219,10 +193,7 @@ void SampleArray<N, kSubs>::Reset() {
   sub_min_ = CleanedBright{0};
   sub_max_ = CleanedBright{0};
   bright_fail_.reset();
-  latency_idx_.reset();
-  latency_.reset();
-  latency_fail_.reset();
-  cross_us_.reset();
+  latency_.Reset();
 }
 
 template <std::size_t N, bool kSubs>

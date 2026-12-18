@@ -11,6 +11,7 @@
 
 #include "board/board.h"
 #include "data_types.h"
+#include "sample/latency.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -45,9 +46,9 @@ TEST(SamplingAtHighUptime, SampleTimesAreCorrectAtHighUptime) {
 
   // Full Small array, with the last sample's latency as it never crossed
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
-  EXPECT_EQ(arr.latency_idx_, kSamplesSmall - 1);
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
-  EXPECT_FALSE(arr.cross_us_.has_value());
+  EXPECT_EQ(arr.latency().idx, kSamplesSmall - 1);
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kNeverCrossed);
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
 
   // Each sample's reference-relative time() advances 1 ms, well above the
   // 32-bit range — correct only if the window arithmetic is 64-bit wide

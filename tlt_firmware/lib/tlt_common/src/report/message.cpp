@@ -6,8 +6,10 @@
 #include <optional>
 
 #include "config.h"
+#include "pal/board.h"
 #include "refresh/model.h"
 #include "report/sample_print.h"
+#include "sample/latency.h"
 #include "sample/ms_window.h"
 
 namespace typing_latency_tester {
@@ -227,9 +229,9 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
   // The crossing, when one was placed, the finer latency beside the ms.
   // The samples are timed from the press queue, so it's already from the
   // press. The footer follows, so the ending comma is needed.
-  if (samp.cross_us_) {
+  if (samp.latency().cross_us) {
     cdc.print(R"(    "cross_from_press_us": )");
-    cdc.print(samp.cross_us_->count());
+    cdc.print(samp.latency().cross_us->count());
     cdc.println(",");
   }
 

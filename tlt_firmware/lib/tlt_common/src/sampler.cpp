@@ -57,8 +57,9 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
     sync_samples.Fill(board_, hid_times.press_us, b_goal, baseline_.direction_);
 
     // Seed the refresh start with the first crossing and add each to the set
-    if (sync_samples.cross_us_) {
-      const auto cross_at = hid_times.press_us + *sync_samples.cross_us_;
+    if (sync_samples.latency().cross_us) {
+      const auto cross_at =
+          hid_times.press_us + *sync_samples.latency().cross_us;
       if (!refresh_seeded) {
         refresh_model_.SeedStart(cross_at);
         refresh_seeded = true;
@@ -115,15 +116,16 @@ std::optional<impl::SpanMs> Sampler::ABSampler::Sample(
   // the two compose without a second clock reading.
   // A transition with no crossing after the press, as when its window
   // opened already past the goal, simply doesn't contribute.
-  if (samples.cross_us_) {
-    refresh_model_.NoteCrossing(hid_times.press_us + *samples.cross_us_);
+  if (samples.latency().cross_us) {
+    refresh_model_.NoteCrossing(hid_times.press_us +
+                                *samples.latency().cross_us);
   }
 
   // Reset with a BA transition
   board_.Type(pattern_.a_from_b);
   board_.delay(impl::SpanMs{400});
 
-  return samples.latency_;
+  return samples.latency().span;
 }
 
 std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
@@ -192,7 +194,7 @@ std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
       }
       // Sample one AB, report, and store its latency, or why it has none
       latencies_[id] = ab_sampler.Sample(pass, sub, id, transition_samples);
-      latency_fails_[id] = transition_samples.latency_fail_;
+      latency_fails_[id] = transition_samples.latency().fail;
       id++;
     }
 

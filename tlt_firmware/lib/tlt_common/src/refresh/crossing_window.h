@@ -22,7 +22,8 @@ constexpr size_t kMinFitCrossings = 6;
 /// Most crossings the fit takes, about 17 s of them.
 ///
 /// Comparing all pairs grows with the square of this, so it stays fixed for
-/// any length of test. The tracker re-anchors each pass, so a period error only
+/// any length of test.
+/// The `RefreshModel` re-anchors its lattice each pass, so a period error only
 /// adds up over about 1.5 s, and this many pin the period well past that need.
 /// Sized for three subintervals per pass, the sync's set and 10 timed passes,
 /// at about half a second a transition for the 17 s.

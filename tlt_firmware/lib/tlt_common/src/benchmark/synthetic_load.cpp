@@ -199,7 +199,7 @@ uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
   out.print(static_cast<uint32_t>(array.samples_cnt_));
   out.print(" ");
   // Every scenario crosses its goal; a 0 here says one didn't
-  out.print(array.latency_.value_or(impl::SpanMs{0}).count());
+  out.print(array.latency().span.value_or(impl::SpanMs{0}).count());
   out.println("\",");
   return static_cast<uint32_t>(array.samples_cnt_);
 }

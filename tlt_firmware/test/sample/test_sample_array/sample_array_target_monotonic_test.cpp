@@ -50,9 +50,9 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
 
   // Latency is 5 ms.
   // First sample at or above target is index 5; the satisfy run starts there
-  EXPECT_TRUE(arr.latency_idx_.has_value());
-  EXPECT_EQ(arr.latency_idx_, 5u);
-  EXPECT_EQ(arr.latency_, Milliseconds(5));
+  EXPECT_TRUE(arr.latency().idx.has_value());
+  EXPECT_EQ(arr.latency().idx, 5u);
+  EXPECT_EQ(arr.latency().span, Milliseconds(5));
 
   // 5 pre-latch + 10 hold, latch ms included, + 30 tail = 45
   EXPECT_EQ(arr.samples_cnt_,
@@ -60,7 +60,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
 
   // The crossing is placed between the subsamples straddling the step,
   // centered 25 µs either side of it, so it lands on the step
-  EXPECT_EQ(arr.cross_us_, Microseconds(4'500));
+  EXPECT_EQ(arr.latency().cross_us, Microseconds(4'500));
 
   // Spot-check that the recorded medians track the scripted timeline
   EXPECT_EQ(arr.samples_[0].median(), RawBright(50));
@@ -90,9 +90,9 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
   // Latency is 5 ms
   // Behaves identically as with any reference, as time() is
   // reference-relative
-  EXPECT_TRUE(arr.latency_idx_.has_value());
-  EXPECT_EQ(arr.latency_idx_, 5u);
-  EXPECT_EQ(arr.latency_, Milliseconds(5));
+  EXPECT_TRUE(arr.latency().idx.has_value());
+  EXPECT_EQ(arr.latency().idx, 5u);
+  EXPECT_EQ(arr.latency().span, Milliseconds(5));
   EXPECT_EQ(arr.samples_[5].time(), Microseconds(5'000));
   EXPECT_EQ(arr.samples_cnt_,
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
@@ -125,9 +125,9 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
 
   // Sample 0's time() is 0, and the rising edge at +4.5 ms lands in ms 5
   EXPECT_EQ(arr.samples_[0].time(), Microseconds(0));
-  EXPECT_TRUE(arr.latency_idx_.has_value());
-  EXPECT_EQ(arr.latency_idx_, 5u);
-  EXPECT_EQ(arr.latency_, Milliseconds(5));
+  EXPECT_TRUE(arr.latency().idx.has_value());
+  EXPECT_EQ(arr.latency().idx, 5u);
+  EXPECT_EQ(arr.latency().span, Milliseconds(5));
   EXPECT_EQ(arr.samples_cnt_,
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 }
@@ -151,9 +151,9 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
            Direction::kDecrease);
 
   // First sample at or below target is index 4; the satisfy run starts there
-  EXPECT_TRUE(arr.latency_idx_.has_value());
-  EXPECT_EQ(arr.latency_idx_, 4u);
-  EXPECT_EQ(arr.latency_, Milliseconds(4));
+  EXPECT_TRUE(arr.latency().idx.has_value());
+  EXPECT_EQ(arr.latency().idx, 4u);
+  EXPECT_EQ(arr.latency().span, Milliseconds(4));
 
   // 4 pre-latch + 10 hold, latch ms included, + 30 tail = 44
   EXPECT_EQ(arr.samples_cnt_,
@@ -162,7 +162,7 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
   // The fall is placed the same way as a rise, linearly between the
   // straddling subsamples' levels: the goal is 150 of the 220 down from
   // 400 to 180, so 34 µs past the subsample centered 25 µs before the step
-  EXPECT_EQ(arr.cross_us_, Microseconds(3'509));
+  EXPECT_EQ(arr.latency().cross_us, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge
   EXPECT_EQ(arr.samples_[0].median(), RawBright(400));

@@ -36,6 +36,22 @@ enum class ReadsError : uint8_t {
   kStalled,
 };
 
+/// The wire's `bright_fail_reason` value for a stream error.
+///
+/// Shared by `start` and `ab`.
+[[nodiscard]] constexpr const char* WireName(ReadsError error) {
+  switch (error) {
+    using enum ReadsError;
+    case kLapped:
+      return "lapped";
+    case kOverflowed:
+      return "overflowed";
+    case kStalled:
+      return "stalled";
+  }
+  return "stalled";  // unreachable with a valid enum; keeps the JSON valid
+}
+
 /// Interface to type, copy the sensor stream, get time, or delay.
 class Board {
  public:

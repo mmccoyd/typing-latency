@@ -14,6 +14,7 @@
 #include "data_types.h"
 #include "pal/board.h"
 #include "report/sample_print.h"
+#include "sample/latency.h"
 #include "sample/ms_window.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
@@ -57,13 +58,13 @@ TEST(BelowTargetForever, HasLastSampleLatency) {
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
 
   // The last slot as a floor on the latency, with the reason, and no crossing
-  ASSERT_TRUE(arr.latency_idx_.has_value());
-  EXPECT_EQ(*arr.latency_idx_, kSamplesSmall - 1);
-  ASSERT_TRUE(arr.latency_.has_value());
-  EXPECT_EQ(arr.latency_->count(), kSamplesSmall - 1);
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kNeverCrossed);
+  ASSERT_TRUE(arr.latency().idx.has_value());
+  EXPECT_EQ(*arr.latency().idx, kSamplesSmall - 1);
+  ASSERT_TRUE(arr.latency().span.has_value());
+  EXPECT_EQ(arr.latency().span->count(), kSamplesSmall - 1);
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kNeverCrossed);
   EXPECT_FALSE(arr.bright_fail_.has_value());
-  EXPECT_FALSE(arr.cross_us_.has_value());
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
 
   // On the wire: the last ms beside its reason, and no brightness reason
   PrintText out;
@@ -95,10 +96,10 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
            Direction::kIncrease);
 
   // Nothing precedes the run to straddle the goal: met at the start
-  EXPECT_FALSE(arr.latency_idx_.has_value());
-  EXPECT_FALSE(arr.latency_.has_value());
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
-  EXPECT_FALSE(arr.cross_us_.has_value());
+  EXPECT_FALSE(arr.latency().idx.has_value());
+  EXPECT_FALSE(arr.latency().span.has_value());
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kMetAtStart);
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
 
   // The run starts at ms 0's first subsample, so the hold completes in
   // ms hold - 1 and the tail follows it
@@ -124,9 +125,9 @@ TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
 
-  EXPECT_FALSE(arr.latency_idx_.has_value());
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
-  EXPECT_FALSE(arr.cross_us_.has_value());
+  EXPECT_FALSE(arr.latency().idx.has_value());
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kMetAtStart);
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
 }
 
 /// Test: A ms the stream can't deliver ends the array there.
@@ -145,11 +146,11 @@ TEST(StreamError, EndsTheArrayWhereItHappens) {
 
   // Nothing filled in, so no sample to read a latency from
   EXPECT_EQ(arr.samples_cnt_, 0u);
-  EXPECT_FALSE(arr.latency_idx_.has_value());
-  EXPECT_FALSE(arr.latency_.has_value());
+  EXPECT_FALSE(arr.latency().idx.has_value());
+  EXPECT_FALSE(arr.latency().span.has_value());
   EXPECT_EQ(arr.bright_fail_, ReadsError::kLapped);
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kSamplingFailed);
-  EXPECT_FALSE(arr.cross_us_.has_value());
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kSamplingFailed);
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
 
   // On the wire: one null entry per statistic, ms 0, and both reasons
   PrintText out;

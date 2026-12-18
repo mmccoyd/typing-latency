@@ -15,6 +15,7 @@
 #include "config.h"
 #include "data_types.h"
 #include "pal/board.h"
+#include "sample/latency.h"
 #include "sample/ms_window.h"
 #include "sample/sample.h"
 #include "sample/util.h"
@@ -28,32 +29,6 @@ constexpr std::size_t kSamplesLarge = 600;
 static_assert(
     std::in_range<impl::OffsetUs::rep>(uint64_t{kSamplesLarge} * 1'000),
     "Every ms of the array must fit the offset, in µs, from its reference.");
-
-/// Why a fill placed no latency: the wire's `latency_fail_reason`.
-///
-/// The wire also has `no_goal`, for sampling without a goal;
-/// this firmware stops the run instead, so it has no such case.
-enum class LatencyFail : uint8_t {
-  /// The crossing wasn't caused by this press.
-  ///
-  /// The brightness was at or past the goal when sampling began,
-  /// or crossed it before the press.
-  kMetAtStart,
-  /// The stream ended the array early, with no crossing confirmed.
-  ///
-  /// It ended before the array was full; `bright_fail_` says why.
-  kSamplingFailed,
-  /// The array filled without the brightness reaching the goal to stay.
-  kNeverCrossed,
-};
-
-/// The wire's `latency_fail_reason` value, shared by `ab` and `end`.
-[[nodiscard]] const char* WireName(LatencyFail fail);
-
-/// The wire's `bright_fail_reason` value for a stream error.
-///
-/// Shared by `start` and `ab`.
-[[nodiscard]] const char* WireName(ReadsError error);
 
 /// Array of Samples, 1 ms apart, each reduced from the stream's ms window.
 ///
@@ -102,21 +77,20 @@ class SampleArray {
   /// Replaces whatever an earlier fill left, so one array can be reused
   /// across transitions.
   ///
-  /// The resulting `latency_idx_` is the ms whose window holds the goal
+  /// The resulting `latency_.idx` is the ms whose window holds the goal
   /// crossing, interpolated between the run's first subsample and the one
   /// before it: the nearest ms to the crossing, as windows are centered.
   /// A run starting a window can place the crossing in the window before,
   /// so the latency can be one less than the run's starting ms.
-  ///
-  /// A fill that places no crossing after the press has no latency, and
-  /// `latency_fail_` says which way: see `LatencyFail`.
-  /// A latency and a crossing come together or not at all.
   ///
   /// Sampling continues `kSamplingTailAfterHold` ms past the ms the hold
   /// check completes in.
   /// The subsamples control how much is sampled, as the hold counts them.
   /// A run starting partway into its ms completes partway into a later ms,
   /// and the tail follows that later ms.
+  ///
+  /// A fill that places no crossing after the press sets `latency_.fail`.
+  /// But a `LatencyFail::kNeverCrossed` keeps a span of the last Sample.
   ///
   /// ## Examples
   ///
@@ -126,7 +100,7 @@ class SampleArray {
   /// `A` is used for short of the goal; `B` for at or past it.
   ///
   /// If the run starts at ms 2's second subsample, the crossing lies
-  /// between its first two subsamples, so `latency_idx_` is 2;
+  /// between its first two subsamples, so `latency_.idx` is 2;
   /// its 15 subsamples complete in ms 5, and the array ends 2 ms later,
   /// at 8 samples.
   ///
@@ -165,6 +139,11 @@ class SampleArray {
     return CleanedBright(subsamples_[n][k]);
   }
 
+  // Result
+
+  /// Returns the Latency of the samples.
+  [[nodiscard]] constexpr Latency const& latency() const { return latency_; }
+
   // Data raw
 
   std::array<Sample, N> samples_;
@@ -186,29 +165,6 @@ class SampleArray {
   /// and leave the latency good.
   std::optional<ReadsError> bright_fail_;
 
-  /// Index of the sample the latency is read from.
-  ///
-  /// Its the ms whose window holds the crossing.
-  ///
-  /// Empty before a fill, and after one that placed no latency.
-  std::optional<uint32_t> latency_idx_;
-  /// Time of the `latency_idx_` sample; empty if no `latency_idx_`.
-  std::optional<impl::SpanMs> latency_;
-  /// Why a fill placed no latency; set by every fill that places none.
-  std::optional<LatencyFail> latency_fail_;
-
-  /// Time the `B` goal line was crossed, from Sample::time()'s reference.
-  ///
-  /// Interpolated between the straddling pair of subsamples,
-  /// so it needn't fall on a sample or a subsample.
-  ///
-  /// Empty exactly when a fill placed no latency.
-  ///
-  /// Microsecond resolution as some of that resolution can be captured.
-  ///
-  /// Use: Syncing to the monitor refresh interval.
-  std::optional<impl::SpanUs> cross_us_;
-
  private:
   /// Every subsample of each ms, narrowed for storage, widened on read.
   ///
@@ -218,6 +174,9 @@ class SampleArray {
   // Assert that all subsamples fit.
   static_assert(std::in_range<uint16_t>(0x0fff * kSubSampleScale),
                 "A subsample must fit the uint16_t it's kept in.");
+
+  /// The Latency of the fill.
+  Latency latency_;
 
   /// Forget an earlier fill: the count, the span, and the derived results.
   ///

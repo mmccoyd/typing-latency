@@ -46,8 +46,8 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
   auto arr = SampleArrayLarge();
   arr.Fill(board, kFirstReference, SubSampleFromCodes(RawBright(75)),
            Direction::kIncrease);
-  ASSERT_TRUE(arr.cross_us_.has_value());
-  ASSERT_GT(arr.latency_idx_, 0u);
+  ASSERT_TRUE(arr.latency().cross_us.has_value());
+  ASSERT_GT(arr.latency().idx, 0u);
   ASSERT_EQ(arr.ToMinMax()->min, SubSampleFromCodes(RawBright(20)));
 
   // Move on to the second reference, where it's already past the goal
@@ -58,10 +58,10 @@ TEST(Refill, SecondFillKeepsNothingFromTheFirst) {
            Direction::kIncrease);
 
   // The crossing and latency are this fill's, not left over
-  EXPECT_FALSE(arr.cross_us_.has_value());
-  EXPECT_FALSE(arr.latency_idx_.has_value());
-  EXPECT_FALSE(arr.latency_.has_value());
-  EXPECT_EQ(arr.latency_fail_, LatencyFail::kMetAtStart);
+  EXPECT_FALSE(arr.latency().cross_us.has_value());
+  EXPECT_FALSE(arr.latency().idx.has_value());
+  EXPECT_FALSE(arr.latency().span.has_value());
+  EXPECT_EQ(arr.latency().fail, LatencyFail::kMetAtStart);
 
   // The count restarts, so the hold and tail alone set it
   EXPECT_EQ(arr.samples_cnt_,

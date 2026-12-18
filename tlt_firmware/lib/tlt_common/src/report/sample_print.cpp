@@ -10,6 +10,8 @@
 #include <functional>
 
 #include "data_types.h"
+#include "pal/board.h"
+#include "sample/latency.h"
 #include "sample/sample.h"
 
 namespace typing_latency_tester {
@@ -116,8 +118,8 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
 
   // The latency, or null beside the reason there's none
   out.print(R"(    "latency_ms": )");
-  if (samples.latency_) {
-    out.print(samples.latency_->count());
+  if (samples.latency().span) {
+    out.print(samples.latency().span->count());
   } else {
     out.print("null");
   }
@@ -129,10 +131,10 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
     out.print(WireName(*samples.bright_fail_));
     out.print("\"");
   }
-  if (samples.latency_fail_) {
+  if (samples.latency().fail) {
     out.println(",");
     out.print(R"(    "latency_fail_reason": ")");
-    out.print(WireName(*samples.latency_fail_));
+    out.print(WireName(*samples.latency().fail));
     out.print("\"");
   }
 
@@ -172,13 +174,13 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   out.print(samples.samples_[0].median().value());
   out.print(", ");
   // samp lat
-  if (samples.latency_idx_) {
+  if (samples.latency().idx) {
     out.print("[lat]: us ");
-    out.print(samples.samples_[*samples.latency_idx_].time().count());
+    out.print(samples.samples_[*samples.latency().idx].time().count());
     out.print(" med ");
-    out.print(samples.samples_[*samples.latency_idx_].median().value());
+    out.print(samples.samples_[*samples.latency().idx].median().value());
     out.print(" ms ");
-    out.print(samples.latency_.value_or(impl::SpanMs{0}).count());
+    out.print(samples.latency().span.value_or(impl::SpanMs{0}).count());
     out.print(", ");
   }
   // samp cnt - 1, when there is one
@@ -190,9 +192,9 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   }
   out.print("}, ");
   // Cross
-  if (samples.cross_us_) {
+  if (samples.latency().cross_us) {
     out.print("cross: us ");
-    out.print(samples.cross_us_->count());
+    out.print(samples.latency().cross_us->count());
     out.print(", ");
   }
   out.println();

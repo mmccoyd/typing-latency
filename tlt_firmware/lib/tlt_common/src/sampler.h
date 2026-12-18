@@ -18,6 +18,7 @@
 #include "pattern/pattern.h"
 #include "refresh/delay.h"
 #include "refresh/model.h"
+#include "sample/latency.h"
 #include "sample/sample_array.h"
 #include "sample/util.h"
 
@@ -102,8 +103,8 @@ class Sampler {
 
     /// Samples and reports one AB transition, filling `samples` with it.
     ///
-    /// Returns its latency, or empty with `samples.latency_fail_` saying
-    /// why there's none.
+    /// Returns its latency, or empty with `samples.latency().fail` saying
+    /// why there's none. A `kNeverCrossed` returns a latency floor.
     std::optional<impl::SpanMs> Sample(uint32_t pass, uint32_t sub, uint32_t id,
                                        SampleArrayLarge& samples);
 
