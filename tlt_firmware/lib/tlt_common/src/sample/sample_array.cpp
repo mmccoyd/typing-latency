@@ -8,7 +8,7 @@
 #include <algorithm>
 
 #include "config.h"
-#include "sample/crossing.h"
+#include "sample/crossing_tracker.h"
 #include "sample/ms_window.h"
 #include "util/ok.h"
 

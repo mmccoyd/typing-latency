@@ -27,7 +27,7 @@ acknowledged.
     stamped with the window's center.
 -   `sample_array.{h|cpp}`: `SampleArray`, a transition's samples, its
     `latency_ms`, and its interpolated crossing.
--   `crossing.{h|cpp}`: `CrossingTracker`, the first subsample past the
+-   `crossing_tracker.{h|cpp}`: `CrossingTracker`, the first subsample past the
     goal that stays there, and the crossing before it.
 -   `interpolate.h`: places the crossing between two subsamples.
 -   `util.h`: `Direction` and `MinMax`, the brightness range a baseline

@@ -209,12 +209,12 @@ The code follows these rules, so a break is a defect, not a backlog.
     which is as far as cpplint's `legal/copyright` reads.
     A `.cpp` file opens with the SPDX pair.
 -   The include guard is the full path in capitals,
-    `TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_`.
+    `TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_TRACKER_H_`.
 -   Includes are grouped, a blank line between: in a `.cpp` its own
     header first, then the standard library,
     then this project's headers in quotes.
     A project include is relative to its library's `src/`,
-    `"sample/crossing.h"`.
+    `"sample/crossing_tracker.h"`.
     An include that an `#if` selects sits where the condition needs it,
     as `rgb_led.cpp` includes `board/pins.h` ahead of the `HAVE_NEOPIXEL`
     test it defines.

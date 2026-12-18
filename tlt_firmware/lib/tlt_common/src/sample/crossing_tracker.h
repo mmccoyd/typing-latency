@@ -1,10 +1,10 @@
-// The B goal line crossing found and interpolated among the subsamples.
+// Determines when `B` goal is crossed among the subsamples; interpolates it.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_TRACKER_H_
+#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_TRACKER_H_
 
 #include <array>
 #include <cstddef>
@@ -22,7 +22,7 @@ namespace typing_latency_tester {
 /// Subsamples needed in a row at or past the goal to confirm a crossing.
 constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 
-/// Adds each ms's subsamples in order, to find the `B` goal crossing.
+/// Determines when the `B` goal has been crossed, from collected subsamples.
 ///
 /// The crossing run start is the first subsample at or past the goal
 /// with the next `kBGoalHoldSubSamples - 1` also at or past,
@@ -108,4 +108,4 @@ class CrossingTracker {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_TRACKER_H_

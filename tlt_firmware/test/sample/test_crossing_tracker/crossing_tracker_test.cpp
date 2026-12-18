@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#include "sample/crossing.h"
+#include "sample/crossing_tracker.h"
 
 #include <gtest/gtest.h>
 
