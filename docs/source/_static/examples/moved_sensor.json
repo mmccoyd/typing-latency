@@ -3,7 +3,7 @@
     "data_format_version": "0.2.0-alpha.1",
     "device_test_start_ms": 2922890,
     "host_static": {
-        "time": "2026-12-10-221248",
+        "time": "2026-12-10T22:12:48",
         "cpu_arch": "X86_64",
         "cpu_brand_raw": "Intel(R) Xeon(R) CPU E3-1246 v3 @ 3.50GHz",
         "cpu_count_logical": 8,
@@ -23,7 +23,7 @@
         "note_log": ""
     },
     "host_dynamic": {
-        "time": "2026-12-10-230122",
+        "time": "2026-12-10T23:01:22",
         "cpu_freq": {
             "current": 2318,
             "min": 800,

@@ -13,8 +13,6 @@ from typing import TypedDict
 import cpuinfo as m_cpuinfo
 import psutil
 
-DT_FORMAT = '%Y-%m-%d-%H%M%S'
-
 #
 ## Context data types
 #
@@ -37,7 +35,7 @@ class HostStatic(TypedDict):
     """Static computer information such as processor and memory."""
 
     time: str
-    """Time data was retrieved, e.g. '2026-01-01-142530'."""
+    """Time data was retrieved, such as '2026-01-01T14:25:30'."""
     cpu_arch: str
     """CPU architecture, e.g. 'X86_64', 'ARM_9'"""
     cpu_brand_raw: str
@@ -66,7 +64,7 @@ class HostDynamic(TypedDict):
     """Dynamic computer information such as CPU load."""
 
     time: str
-    """Time data was retrieved, e.g. '2026-01-01-142530'."""
+    """Time data was retrieved, such as '2026-01-01T14:25:30'."""
     cpu_freq: dict[str, int] | None
     """The current, min, and max CPU frequency in MHz, rounded to whole MHz.
 
@@ -109,8 +107,12 @@ def _build_uptime_str() -> str:
 
 
 def now_local_str() -> str:
-    """Return current local time as formatted string."""
-    return dt.datetime.now().strftime(DT_FORMAT)  # noqa: DTZ005
+    """Return current local time as ISO 8601 extended, with no time zone.
+
+    To the second, such as `2026-12-08T07:39:58`.
+    The zone is left out as a privacy measure.
+    """
+    return dt.datetime.now().isoformat(timespec='seconds')  # noqa: DTZ005
 
 
 def cpu_percent_since_last_call() -> float:

@@ -3,7 +3,7 @@
     "data_format_version": "0.2.0-alpha.1",
     "device_test_start_ms": 34516,
     "host_static": {
-        "time": "2026-05-11-183647",
+        "time": "2026-05-11T18:36:47",
         "cpu_arch": "X86_64",
         "cpu_brand_raw": "Example CPU brand string",
         "cpu_count_logical": 8,
@@ -23,7 +23,7 @@
         "note_log": "Some note for the log"
     },
     "host_dynamic": {
-        "time": "2026-05-11-183650",
+        "time": "2026-05-11T18:36:50",
         "cpu_freq": {
             "current": 1500,
             "min": 800,

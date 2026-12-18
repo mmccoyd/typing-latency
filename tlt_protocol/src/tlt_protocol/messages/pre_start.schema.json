@@ -48,7 +48,7 @@
                                 "python_version"
                             ],
                             "properties": {
-                                "time": { "type": "string" },
+                                "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", "description": "Host local time when the host wrote this block, as ISO 8601 extended to the second, such as 2026-12-08T07:39:58. It carries no time zone, as a privacy measure." },
                                 "cpu_arch": { "type": "string" },
                                 "cpu_brand_raw": { "type": "string" },
                                 "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0 },
@@ -101,7 +101,7 @@
                                 "cpu_percent"
                             ],
                             "properties": {
-                                "time": { "type": "string" },
+                                "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", "description": "Host local time when the host wrote this block, as ISO 8601 extended to the second, such as 2026-12-08T07:39:58. It carries no time zone, as a privacy measure." },
                                 "cpu_freq": {
                                     "type": ["object", "null"],
                                     "description": "CPU frequency in MHz. Rounded to whole MHz. Sub-MHz precision is noise, not signal. Null if the host cannot determine it.",

@@ -23,7 +23,9 @@ from typing_latency.cli.status import StatusUI
 
 logger = logging.getLogger(__name__)
 
-DT_FORMAT = '%Y-%m-%d-%H%M%S'
+# Log and graph file stem: the wire's ISO 8601 time with - for each :,
+# as a colon isn't allowed in a Windows file name
+DT_FORMAT = '%Y-%m-%dT%H-%M-%S'
 
 LIVE_UPDATE_INTERVAL: int = 5
 

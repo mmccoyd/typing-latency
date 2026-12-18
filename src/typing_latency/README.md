@@ -54,7 +54,9 @@ Running involves:
 ## Details
 
 Filename timestamps include seconds to disambiguate them
-but omit the time zone.
+but omit the time zone, such as `2026-12-08T07-39-58.json`.
+That's the log's ISO 8601 `time` with a `-` for each `:`,
+which a filename can't use on Windows.
 Local time is usually more useful,
 and cross-time-zone reconciliation is rarely needed.
 

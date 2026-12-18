@@ -287,6 +287,10 @@ changes.
 
 -   `data_format_version` lives on the **envelope**, not just on `start`,
     so every doc is self-describing.
+-   Date times are ISO 8601 extended, to the second,
+    such as `2026-12-08T07:39:58`.
+    They're local time without a time zone, as a privacy measure and as
+    needing to compare them across time zones is unlikely.
 -   `device_test_start_ms` in `pre_start` is a lightweight test ID
     to order tests and match them to the UART log,
     suitable only within one device and boot.
