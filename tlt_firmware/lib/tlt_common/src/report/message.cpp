@@ -313,7 +313,7 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
     serial_cdc.print(fit->frames);
     serial_cdc.println(",");
 
-    serial_cdc.print(R"(    "observed_refresh_used": )");
+    serial_cdc.print(R"(    "observed_refresh_crossings": )");
     serial_cdc.print(fit->used);
     serial_cdc.println(",");
   }

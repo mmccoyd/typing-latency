@@ -315,7 +315,7 @@ OBSERVED_REFRESH_FIELDS = (
     'observed_refresh_period_us',
     'observed_refresh_resid_us',
     'observed_refresh_frames',
-    'observed_refresh_used',
+    'observed_refresh_crossings',
 )
 
 

@@ -63,13 +63,13 @@
                 "observed_refresh_period_us": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "description": "Monitor refresh period the firmware observed during this run, in microseconds on the device clock, fitted from where this run's latest transitions crossed the B goal. Grade it with observed_refresh_resid_us and observed_refresh_used. Compare against monitor_rate_selected_hz in 'start'. Optional as a group with the other three observed_refresh_* fields: a run omits all four when too few crossings, or no majority of them, lie on a line, as when the monitor isn't running at the selected rate. Accuracy is bounded by the tester board crystal, not by the fit's own precision; two boards can read the same monitor about a hundred parts per million apart."
+                    "description": "Monitor refresh period the firmware observed during this run, in microseconds on the device clock, fitted from where this run's latest transitions crossed the B goal. Grade it with observed_refresh_resid_us and observed_refresh_crossings. Compare against monitor_rate_selected_hz in 'start'. Optional as a group with the other three observed_refresh_* fields: a run omits all four when too few crossings, or no majority of them, lie on a line, as when the monitor isn't running at the selected rate. Accuracy is bounded by the tester board crystal, not by the fit's own precision; two boards can read the same monitor about a hundred parts per million apart."
                 },
 
                 "observed_refresh_resid_us": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "Residual scatter about the fitted refresh lattice of the crossings kept on it, in microseconds. Grades observed_refresh_period_us: tens of microseconds is typical of a clean run. Crossings far off the lattice are dropped rather than counted here, so they lower observed_refresh_used instead of raising this."
+                    "description": "Residual scatter about the fitted refresh lattice of the crossings kept on it, in microseconds. Grades observed_refresh_period_us: tens of microseconds is typical of a clean run. Crossings far off the lattice are dropped rather than counted here, so they lower observed_refresh_crossings instead of raising this."
                 },
 
                 "observed_refresh_frames": {
@@ -78,7 +78,7 @@
                     "description": "Refresh frames spanned between the first and last fitted crossing. The fit's lever arm: precision scales with this, not with the count of transitions. The fit takes a fixed count of the latest crossings, so this stops growing once a run outlasts them."
                 },
 
-                "observed_refresh_used": {
+                "observed_refresh_crossings": {
                     "type": "integer",
                     "minimum": 0,
                     "description": "Crossings that contributed to the fit, a majority of those it considered. They're the run's latest, and can include the untimed transitions that sync the refresh start before the first timed one, so this isn't bounded by the length of latencies_ms. The fit skips a crossing too far off the refresh lattice, and a transition has none when its sampling window opened already past the B goal."

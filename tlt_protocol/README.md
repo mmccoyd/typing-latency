@@ -204,7 +204,7 @@ what each message is for.
             -   `observed_refresh_period_us`
             -   `observed_refresh_resid_us`
             -   `observed_refresh_frames`
-            -   `observed_refresh_used`.
+            -   `observed_refresh_crossings`.
 
 -   **`post_end`** — Per-run marker after each test. Two shapes on the
     wire, both carry the full envelope:

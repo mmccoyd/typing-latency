@@ -695,7 +695,7 @@
     "observed_refresh_period_us": 16680.797,
     "observed_refresh_resid_us": 29.282833,
     "observed_refresh_frames": 921,
-    "observed_refresh_used": 33,
+    "observed_refresh_crossings": 33,
     "device_message_us": 3866314473
 }
 {
