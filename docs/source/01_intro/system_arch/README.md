@@ -19,7 +19,7 @@ pipeline.
 | `step_labels.md` | Step circle label/position reference |
 
 The chunks are shared with the fake computer's diagram,
-`tlt_fake_computer/docs/fake_overview.pikchr`,
+`tlt_fake_computer/docs/01_overview/fake_overview.pikchr`,
 through `#include` lines that the extension expands before rendering.
 Each chunk's header comment names what it expects to exist already
 (objects such as `Display`, variables such as `tester_x`)

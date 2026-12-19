@@ -12,9 +12,12 @@ touches has to be bootstrappable from this repo.
 
 Key choices:
 
--   **Python 3.13** — used for the RTD build VM. The project pins 3.14+ for
-    runtime, but the doc build can run on 3.13. Verify RTD's current supported
-    versions at https://docs.readthedocs.io/en/stable/config-file/v2.html
+-   **Python 3.14** — used for the RTD build VM.
+    The project pins 3.14+ for runtime.
+    The RTD build image sets its own Python, and it now offers 3.14.
+    Verify RTD's current supported versions,
+    at https://docs.readthedocs.io/en/stable/config-file/v2.html
+    under `build.tools.python`,
     before pushing.
 -   **`commands` build mode** — used instead of RTD's built-in `python.install`
     block because dependencies are declared as `dependency-groups` (PEP 735),

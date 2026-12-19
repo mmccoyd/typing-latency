@@ -68,7 +68,7 @@ packaged in an extension.
 |------|---------|
 | `docs/source/01_intro/system_arch/*.pikchr` | Diagram source and the chunks it shares |
 | `docs/source/01_intro/refresh/` | Brightness-trace sketches for the refresh page, with their drawing spec and an `include/` of shared chunks |
-| `tlt_fake_computer/docs/fake_overview.pikchr` | The fake computer's diagram, built from the same chunks |
+| `tlt_fake_computer/docs/01_overview/fake_overview.pikchr` | The fake computer's diagram, built from the same chunks |
 | `docs/source/_ext/pikchr_directive.py` | Sphinx extension |
 | `docs/scripts/install-pikchr.sh` | Builds the Pikchr CLI from source |
 | `.readthedocs.yaml` | Calls install script before sphinx-build |

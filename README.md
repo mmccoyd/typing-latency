@@ -44,6 +44,7 @@ as variation can be more disruptive than general slowness.
 ## Project structure
 
 -   `/`: Tooling setup for the Python graph and log utility
+-   `arch/`: Code architecture documents
 -   `docs/`: [User documentation site][docs] source
 -   [`src/`][src]: Graphing and logging utility (Python)
 -   [`tlt_firmware/`][firmware]: Microcontroller firmware

@@ -29,6 +29,7 @@ tlt_protocol/        Schemas + tlt-protocol Python package (uv workspace member)
 src/typing_latency/  Python host utility
 docs/                User documentation in Sphinx (MyST markdown, PyData theme)
 
+arch/                Code architecture documents
 dev_docs/            Developer overview documents
 tests/               Test code for Python utility
 tlt_fake_computer/   Known latency "computer" from microcontroller and LED for tests
