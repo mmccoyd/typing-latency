@@ -4,13 +4,13 @@
     "id": 0,
     "subinterval": 0,
     "pass": 0,
-    "press_delay_end_us": 273828483,
-    "hid_press_que_from_refresh_us": 34,
-    "hid_press_que_us": 273828490,
-    "hid_press_ack_from_press_us": 559,
-    "hid_press_ack_frame": 1001,
-    "hid_release_que_from_press_us": 564,
-    "hid_release_ack_from_press_us": 1556,
+    "press_delay_end_us": 41590443,
+    "hid_press_que_from_refresh_us": 13,
+    "hid_press_que_us": 41590450,
+    "hid_press_ack_from_press_us": 701,
+    "hid_press_ack_frame": 1387,
+    "hid_release_que_from_press_us": 718,
+    "hid_release_ack_from_press_us": 1702,
     "bright_mean": [20, 20, 20, 20, 20, 20, 20, 20, 25, 40, 49, 55, 60, 60],
     "bright_median": [20, 21, 20, 20, 21, 20, 20, 21, 25, 40, 50, 55, 60, 61],
     "bright_mad": [0, 1, 0, 0, 1, 0, 0, 1, 1, 4, 3, 2, 1, 1],
@@ -33,5 +33,5 @@
     ],
     "latency_ms": 10,
     "cross_from_press_us": 9612,
-    "device_message_us": 273944441
+    "device_message_us": 41681867
 }

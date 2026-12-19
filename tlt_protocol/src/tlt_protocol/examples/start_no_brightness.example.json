@@ -12,9 +12,9 @@
     "subsamples_per_ms": 20,
     "tester_board": "Pimoroni Tiny 2040",
     "firmware_version": "0.1.0-alpha.10",
-    "monitor_rate_selected_hz": 75,
-    "monitor_period_start_us": 13333.333,
+    "monitor_rate_selected_hz": 100,
+    "monitor_period_start_us": 10000,
     "bright_fail_reason": "stalled",
     "goal_fail_reason": "sampling_failed",
-    "device_message_us": 42459603
+    "device_message_us": 61823186
 }

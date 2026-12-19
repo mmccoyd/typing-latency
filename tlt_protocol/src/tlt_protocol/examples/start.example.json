@@ -11,8 +11,8 @@
     "subsample_scale": 15,
     "subsamples_per_ms": 20,
     "tester_board": "Pimoroni Tiny 2040",
-    "firmware_version": "0.1.0-alpha.9",
-    "monitor_rate_selected_hz": 75,
-    "monitor_period_start_us": 13333.333,
-    "device_message_us": 42459603
+    "firmware_version": "0.1.0-alpha.10",
+    "monitor_rate_selected_hz": 60,
+    "monitor_period_start_us": 16666.666,
+    "device_message_us": 39290827
 }
