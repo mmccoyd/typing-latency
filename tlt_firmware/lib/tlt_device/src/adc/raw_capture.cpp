@@ -138,7 +138,7 @@ class Burst {
 };
 
 /// Types keys, returning the first key's times, as `Sampler` does.
-HidTimes TypeTimed(Board& board, const KeySeq& keys) {
+[[nodiscard]] HidTimes TypeTimed(Board& board, const KeySeq& keys) {
   bool is_first = true;
   HidTimes first;
   for (const auto& k : keys) {

@@ -23,7 +23,7 @@ class PatternsActive {
   [[nodiscard]] const Pattern& Current() const;
 
   /// Advances to the next active pattern, wrapping at the end, and returns it.
-  const Pattern& Next();
+  [[nodiscard]] const Pattern& Next();
 
  private:
   /// Index into `kPatternsActive` of the current pattern.

@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <tuple>
 
 #include "benchmark/synthetic_sensor.h"
 #include "board/board.h"
@@ -158,7 +159,7 @@ TEST(CrossingTracker, WaitCountsSubSamplesAcrossMs) {
 TEST(CrossingTracker, ShortAfterConfirmingChangesNothing) {
   RunStartTracker tracker(kGoal, Direction::kIncrease);
   for (uint32_t n = 0; n < kHoldMs; ++n) {
-    tracker.AddMs(n, Fill(kPast));
+    std::ignore = tracker.AddMs(n, Fill(kPast));
   }
   ASSERT_TRUE(tracker.found());
 

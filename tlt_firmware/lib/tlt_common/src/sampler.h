@@ -105,8 +105,9 @@ class Sampler {
     ///
     /// Returns its latency, or empty with `samples.latency().fail` saying
     /// why there's none. A `kNeverCrossed` returns a latency floor.
-    std::optional<impl::SpanMs> Sample(uint32_t pass, uint32_t sub, uint32_t id,
-                                       SampleArrayLarge& samples);
+    [[nodiscard]] std::optional<impl::SpanMs> Sample(uint32_t pass,
+                                                     uint32_t sub, uint32_t id,
+                                                     SampleArrayLarge& samples);
 
    private:
     // Const references and data

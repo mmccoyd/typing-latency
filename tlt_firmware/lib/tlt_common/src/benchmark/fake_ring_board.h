@@ -44,7 +44,7 @@ class FakeRingBoard final : public Board {
   size_t Type(const char* /*characters*/) override { return 0; }
   size_t FormatAndType(int32_t /*val*/) override { return 0; }
   size_t FormatFloatAndType(float /*val*/) override { return 0; }
-  HidTimes Type(const Key& /*key*/) override { return {}; }
+  [[nodiscard]] HidTimes Type(const Key& /*key*/) override { return {}; }
   size_t Type(const KeySeq& /*keys*/) override { return 0; }
 
   // Time is the real board's

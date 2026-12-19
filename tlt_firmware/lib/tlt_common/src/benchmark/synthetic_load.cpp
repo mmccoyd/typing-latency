@@ -21,6 +21,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 
 #include "benchmark/fake_ring_board.h"
 #include "benchmark/stats.h"
@@ -146,7 +147,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   for (uint32_t n = 0; n < windows; ++n) {
     // Get data. Start timestamp; windows are 1 ms, centered on n ms.
     const Microseconds start = reference + SpanMs{n} - SpanUs{500};
-    (void)fake.CopyReads(start, reads);
+    std::ignore = fake.CopyReads(start, reads);
     const Microseconds t0 = board.micros();
     // Time median mad
     const MsStats stats = MedianMad(reads);
@@ -180,7 +181,7 @@ uint32_t RunOne(Board& board, const Scenario& scenario, bool odd,
   const Microseconds reference = Reference(odd);
 
   // The staging went through the flash cache: warm it again, untimed
-  (void)ReduceMs(fake, reference, 0);
+  std::ignore = ReduceMs(fake, reference, 0);
   fake.Reset();
 
   auto array = SampleArrayLarge();
@@ -211,7 +212,7 @@ void RunSyntheticLoad(Board& board, TltPrint& out) {
     // The split runs over the even run's windows, on the reads the odd
     // run left in the ring, the same scenario's
     const uint32_t even_windows = RunOne(board, scenario, false, out);
-    (void)RunOne(board, scenario, true, out);
+    std::ignore = RunOne(board, scenario, true, out);
     PrintSplit(board, scenario, Reference(false), even_windows, out);
   }
 }

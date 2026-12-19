@@ -70,7 +70,7 @@ class Board {
   virtual size_t FormatFloatAndType(float val) = 0;
 
   /// Types Key, waiting for release ack.
-  virtual HidTimes Type(const Key& key) = 0;
+  [[nodiscard]] virtual HidTimes Type(const Key& key) = 0;
   /// Types Keys, waiting for final release ack.
   virtual size_t Type(const KeySeq& keys) = 0;
 

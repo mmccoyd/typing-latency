@@ -49,8 +49,9 @@ class CrossingTracker {
   /// `n` needs to count up by one per call from 0.
   ///
   /// Returns true once the crossing is confirmed; later calls change nothing.
-  bool AddMs(uint32_t n,
-             const std::array<CleanedBright, kSubSamplesPerMs>& sub_samples);
+  [[nodiscard]] bool AddMs(
+      uint32_t n,
+      const std::array<CleanedBright, kSubSamplesPerMs>& sub_samples);
 
   // Accessors
 

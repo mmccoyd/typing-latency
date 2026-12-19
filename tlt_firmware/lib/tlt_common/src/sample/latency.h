@@ -82,7 +82,7 @@ struct Latency {
   /// Use: Syncing to the monitor refresh interval.
   std::optional<impl::SpanUs> cross_us;
 
-  /// Reset to starting no-latency values.
+  /// Resets to starting no-latency values.
   constexpr void Reset() {
     idx.reset();
     span.reset();

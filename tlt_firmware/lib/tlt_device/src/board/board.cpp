@@ -14,6 +14,8 @@
 
 #include <array>
 #include <charconv>
+#include <cstdio>
+#include <tuple>
 
 #include "adc/stream.h"
 #include "board/pins.h"
@@ -427,7 +429,7 @@ HidTimes BoardArduino::Type(const Key& key) {
 size_t BoardArduino::Type(const KeySeq& keys) {
   // Type each key
   for (auto k : keys) {
-    Type(k);
+    std::ignore = Type(k);
   }
   return keys.size();
 }

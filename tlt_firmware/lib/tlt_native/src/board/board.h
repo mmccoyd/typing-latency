@@ -52,7 +52,7 @@ class BoardFake : public Board {
   size_t FormatFloatAndType(float) override { return 0; }
 
   /// Types nothing and returns 0.
-  HidTimes Type(const Key&) override { return HidTimes{}; }
+  [[nodiscard]] HidTimes Type(const Key&) override { return HidTimes{}; }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
 
   /// Evaluates the source per read, advancing the clock to the span's end.
