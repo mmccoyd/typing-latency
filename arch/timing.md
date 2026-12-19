@@ -6,25 +6,31 @@ and what the HID queue/ack graph shows about that.
 
 ## Clocks involved
 
-A run touches three independent time bases:
+A latency test touches three independent time bases:
 
--   **Device clock** — the microcontroller's `micros()`, driven by the board's
-    crystal.
+-   **Device clock**: the microcontroller's `micros()`,
+    driven by the board's crystal.
     Everything the firmware schedules (`delay`, `delayMicroseconds`,
-    `RefreshDelay`) is measured here.
--   **USB poll clock** — the host polls the HID endpoint once per 1 ms USB
-    frame (`usb_hid.setPollInterval(1)`).
-    A queued report is collected at the next poll,
-    when `tud_hid_report_complete_cb` fires.
-    We never observe the frame marker (SOF) directly;
-    we time that poll completion.
-    This clock is the host's, not the device's.
--   **Monitor refresh** — the screen's real refresh interval.
-    The firmware *assumes* a rate the user selects
-    (`kMonitorHzOptions`, default options include 100 Hz).
-    It sets the start from an initial untimed sync transition
-    and updates that after every pass from the observed
+    `RefreshDelay`) is measured from this.
+-   **USB poll clock**: the host's clock, used to poll the
+    HID endpoint once every 1 ms USB frame (`usb_hid.setPollInterval(1)`).
+    A queued HID report is collected at the next poll.
+    The tester uses the device clock to timestamp
+    that poll in a USB interrupt handler (`StampHidAck`),
+    and captures the poll's frame marker (SOF),
+    a part of the USB poll clock.
+    The tester reports its timestamp and the host's SOF
+    in the `ab` transition report, as the host acknowledgment of the keypress.
+-   **Monitor refresh**: the screen's real refresh interval, driven by
+    the GPU's clock.
+    The firmware begins with the rate the user selects
+    (`kMonitorHzOptions`, whose default options include 60 Hz and 100 Hz).
+    It sets the refresh interval start
+    from a set of untimed sync transitions,
+    and updates the refresh interval start, and eventually the length,
+    after every pass from the observed
     `AB` transition `B` goal line crossings.
+    (See `docs/source/01_intro/monitor_refresh.md`.)
 
 The device and host crystals are independent,
 so the poll clock drifts slowly against the device clock.
@@ -35,61 +41,70 @@ The HID graph makes this drift directly visible (see below).
 
 ## How presses are scheduled
 
-`Sampler::Run` (in `tlt_common/src/sampler.cpp`) times the AB first-key presses.
-There are `kABTransitionsToTime = kSubIntervals * kPasses` of them,
+`Sampler::ABSampler::Sample` (in `tlt_firmware/lib/tlt_common/src/sampler.cpp`)
+times the AB first-key presses.
+There are `kABTransitionsToTime = kSubIntervals * kPasses` of them per test,
 default `3 * 10 = 30`.
 
-`RefreshLattice` holds the assumed refresh interval and where it starts,
+`RefreshLattice` holds the refresh interval start and length,
 and `RefreshDelay` spreads the presses evenly across it:
 
 -   `RefreshLattice::set_start()` stamps the device-clock time that counts as
     refresh offset 0.
--   `RefreshDelay::DelayUntil(pass, sub)` busy-delays until the target offset
+-   `RefreshDelay::DelayUntil(pass, sub)` delays until the target offset
     `sub * sub_width + pass * pass_offset` within the interval.
 
-At 100 Hz that's a 10,000 µs interval, handy for thinking through the clock
-interactions.
-The default testing uses 3 subintervals and 10 passes,
-so 3,333 µs subintervals, and a 333 µs pass offset,
-so consecutive timed presses step ~333 µs through the interval.
+Using 100 Hz gives a 10,000 µs interval, which is a handy interval
+for thinking through the clock interactions.
+The tester default uses 3 subintervals and 10 passes,
+so subintervals of 3,333 µs (10,000 / 3),
+with consecutive presses within a subinterval stepping
+~333 µs (3,333 / 10) from each other.
 The example captures under
-`docs/source/_static/examples/` show exactly this: `sub_interval` cycles
-0,1,2 and `hid_press_que_from_refresh_us` walks 7, 338, 670, 1004, … .
+`docs/source/_static/examples/tidy.json` show exactly this:
+`subinterval` cycles 0,1,2 and `hid_press_que_from_refresh_us` walks:
+
+```
+subinterval 0:   17,  352, 683, …
+subinterval 1: 3349, 3682, …
+subinterval 2: 6685, 7014, …
+```
 
 Before the first timed press,
-an AB transition is run to observe when the monitor refresh interval
-occurs.
-The time of that transition crossing the `B` goal line is used
-to set the reference for the start of the refresh interval,
-`set_start`.
+a full pass of untimed AB transitions is run
+to observe when the monitor refresh interval occurs.
+The time of those transitions crossing the `B` goal line is used
+to set the reference for the start of the refresh interval
+(using `RefreshModel::SeedStart()`).
 This starts the spanning of the refresh interval
 at a reproducible offset from the GPU's start of the refresh interval.
 
 ## What the HID graph shows
 
-`graph/hid.py` plots, per transition, two points joined by a line:
+`src/typing_latency/graph/hid.py` plots, per transition,
+two points joined by a line:
 
--   `press` — `hid_press_que_from_refresh_us`,
+-   `press`: (`hid_press_que_from_refresh_us`)
     the press offset within the stacked refresh intervals
     (colored by subinterval).
     Captured just before the USB-queue call,
-    using the microcontroller's microsecond clock.
--   `ack` — `press + hid_press_ack_from_press_us`,
+    using the microcontroller's clock.
+-   `ack`: (`press + hid_press_ack_from_press_us`),
     the `ack` offset within the stacked refresh intervals.
-    Captured in the `ack` callback,
-    using the microcontroller's microsecond clock.
+    Captured in the USB interrupt handler,
+    using the microcontroller's clock.
 
 So the press row is the evenly spread schedule, and the `ack` row shows how far
-past each press the host's next poll landed.
+past each press the host's next poll occurred.
 
 ### Reading clock drift off the `ack` row
 
-The `acks` land on the host's 1 ms poll grid,
-folded into the assumed refresh window (ten ticks for a 100 Hz / 10 ms window).
-Most ticks collect three or four `acks` that pack tightly.
+The `ack` times land on the host's 1 ms poll grid,
+folded into the refresh window (ten ticks for a 100 Hz / 10 ms window).
+Most ticks collect three or four `ack` times that pack tightly.
 
 Some seams between subintervals are tidy,
-and don't tell us much about total clock drift.
+and say little about total clock drift.
 The last few presses from one subinterval all link to
 one tight cluster of `ack` times,
 and the first few presses for the next subinterval all link to
@@ -97,9 +112,9 @@ the next tight cluster of `ack` times.
 
 Seams that instead share an `ack` region give an easy-to-read
 estimate of the total clock drift over the run.
-The `acks` for the last few presses of the earlier subinterval
+The `ack` times for the last few presses of the earlier subinterval
 share a semi-tight area of `ack` times with
-the `acks` for the first few presses from the later subinterval.
+the `ack` times for the first few presses from the later subinterval.
 As they span more wall time, the ~10 ppm drift fans them apart further.
 And as they come from the early and late stages of the full run,
 the time gap between them is a slight underestimate of the
