@@ -241,20 +241,20 @@ void DrainCdc(Board& board, TltPrint& cdc) {
       return;
     }
   }
-  Log.noticeln("ADC capture: CDC drained in %u us",
+  Log.noticeln("ADC capture: CDC drained in %u μs",
                static_cast<uint32_t>((board.micros() - start_us).count()));
 }
 
 /// Logs the stream's time base against the clock.
 ///
 /// Logs the newest read's time by index arithmetic minus `micros()` now,
-/// which should sit within a few µs of zero for as long as the stream runs.
+/// which should sit within a few μs of zero for as long as the stream runs.
 /// Drift here means the pairing or the shared-crystal assumption is wrong.
 void LogTimeBase(Board& board) {
   const stream::Index newest = stream::Newest();
   const int64_t skew_us =
       stream::TimeOf(newest).count() - board.micros().count();
-  Log.noticeln("ADC stream: index %u, laps %u, index time minus micros %d us",
+  Log.noticeln("ADC stream: index %u, laps %u, index time minus micros %d μs",
                static_cast<uint32_t>(newest), stream::Laps(),
                static_cast<int32_t>(skew_us));
 }
@@ -264,8 +264,8 @@ void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
                 const BurstInfo& info) {
   Log.noticeln("ADC capture: burst %s done, over %T lapped %T timeout %T",
                info.kind, info.end.over, info.end.lapped, info.end.timeout);
-  // The pump's longest absence, in the stream's 2 µs reads
-  Log.noticeln("ADC capture: longest pump gap %u us, at %u ms into the burst",
+  // The pump's longest absence, in the stream's 2 μs reads
+  Log.noticeln("ADC capture: longest pump gap %u μs, at %u ms into the burst",
                static_cast<uint32_t>(info.end.max_gap_reads *
                                      stream::kReadPeriod.count()),
                static_cast<uint32_t>(info.end.max_gap_at *

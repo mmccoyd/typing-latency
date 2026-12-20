@@ -168,14 +168,14 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   out.print(", ");
   // samp 0
   out.print("samps: {");
-  out.print(" [0]: us ");
+  out.print(" [0]: μs ");
   out.print(samples.samples_[0].time().count());
   out.print(" med ");
   out.print(samples.samples_[0].median().value());
   out.print(", ");
   // samp lat
   if (samples.latency().idx) {
-    out.print("[lat]: us ");
+    out.print("[lat]: μs ");
     out.print(samples.samples_[*samples.latency().idx].time().count());
     out.print(" med ");
     out.print(samples.samples_[*samples.latency().idx].median().value());
@@ -185,7 +185,7 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   }
   // samp cnt - 1, when there is one
   if (samples.samples_cnt_ > 0) {
-    out.print("[cnt-1]: us ");
+    out.print("[cnt-1]: μs ");
     out.print(samples.samples_[samples.samples_cnt_ - 1].time().count());
     out.print(" med ");
     out.print(samples.samples_[samples.samples_cnt_ - 1].median().value());
@@ -193,7 +193,7 @@ void PrintSamplesDebug(TltPrint& out, const SampleArray<N, kSubs>& samples) {
   out.print("}, ");
   // Cross
   if (samples.latency().cross_us) {
-    out.print("cross: us ");
+    out.print("cross: μs ");
     out.print(samples.latency().cross_us->count());
     out.print(", ");
   }

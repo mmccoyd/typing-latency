@@ -16,19 +16,19 @@ TEST_F(Lattice60HzFixture, FirstInterval) {
   EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0u)
       << "OffsetOf is not zero at the start of the interval";
 
-  // Check OffsetOf at 3,600 us is 600 us
+  // Check OffsetOf at 3,600 μs is 600 μs
   EXPECT_EQ(lattice.OffsetOf(start_time + Microseconds(600)).count(), 600u)
-      << "OffsetOf is not 600 us at 3,600 us";
+      << "OffsetOf is not 600 μs at 3,600 μs";
 }
 
 /// Test: Fourth interval, three intervals later.
 ///
-/// Should be zero, but 16,666.67 µs refresh period messes up integer math.
+/// Should be zero, but 16,666.67 μs refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, FourthInterval) {
-  // Advance time by three intervals, which is an exact us.
+  // Advance time by three intervals, which is an exact μs.
   auto new_time = start_time + Microseconds(50'000);
 
-  // Check OffsetOf at start is 0 us
+  // Check OffsetOf at start is 0 μs
   EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the fourth interval";
 }
@@ -57,12 +57,12 @@ TEST_F(Lattice60HzFixture, OnLatticePointReadsHairUnderPeriod) {
 
 /// Test: Seventh interval, six intervals later.
 ///
-/// Should be zero, but 16,666.67 µs refresh period messes up integer math.
+/// Should be zero, but 16,666.67 μs refresh period messes up integer math.
 TEST_F(Lattice60HzFixture, SeventhInterval) {
-  // Advance time by six intervals, which is an exact us.
+  // Advance time by six intervals, which is an exact μs.
   auto new_time = start_time + Microseconds(100'000);
 
-  // Check OffsetOf at start is 0 us
+  // Check OffsetOf at start is 0 μs
   EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the seventh interval";
 }

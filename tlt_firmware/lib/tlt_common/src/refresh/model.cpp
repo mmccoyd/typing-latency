@@ -34,7 +34,7 @@ void RefreshModel::EndPass(size_t pass) {
 
   // Resync the refresh start to this pass's crossing times.
   if (const auto update = lattice_.EndPass(); update) {
-    Log.traceln("Refresh start moved by %D us", update->count());
+    Log.traceln("Refresh start moved by %D μs", update->count());
   }
 
   // Once the fit is good enough, put the lattice on it. Its line replaces
@@ -53,14 +53,14 @@ void RefreshModel::EndPass(size_t pass) {
 }
 
 void RefreshModel::LogFit(impl::SpanUs pass_end_took) const {
-  Log.infoln("Refresh fit: started from period %D us", start_period_.count());
+  Log.infoln("Refresh fit: started from period %D μs", start_period_.count());
   if (fit_) {
     fit_->LogObserved();
   } else {
     Log.infoln("Refresh fit: none, from %u crossings",
                static_cast<unsigned>(crossings_.count()));
   }
-  Log.infoln("Refresh fit: pass end took %u us",
+  Log.infoln("Refresh fit: pass end took %u μs",
              static_cast<unsigned>(pass_end_took.count()));
   if (first_adopted_pass_) {
     Log.infoln("Refresh fit: adopted from the end of pass %u",

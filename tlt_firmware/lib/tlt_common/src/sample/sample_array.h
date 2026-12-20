@@ -28,7 +28,7 @@ constexpr std::size_t kSamplesSmall = 20;
 constexpr std::size_t kSamplesLarge = 600;
 static_assert(
     std::in_range<impl::OffsetUs::rep>(uint64_t{kSamplesLarge} * 1'000),
-    "Every ms of the array must fit the offset, in µs, from its reference.");
+    "Every ms of the array must fit the offset, in μs, from its reference.");
 
 /// Array of Samples, 1 ms apart, each reduced from the stream's ms window.
 ///

@@ -40,7 +40,7 @@ void RefreshFit::LogObserved() const {
   const auto hz_text = Fixed(1'000'000.0 / period.count(), 3);
   const auto se_text = Fixed(period_se.count() / period.count() * 1e6, 1);
   const auto rms_text = Fixed(resid_rms.count(), 1);
-  Log.infoln("Refresh fit: period %s us, %s Hz, se %s ppm, rms %s us",
+  Log.infoln("Refresh fit: period %s μs, %s Hz, se %s ppm, rms %s μs",
              period_text.data(), hz_text.data(), se_text.data(),
              rms_text.data());
   Log.infoln("Refresh fit: %u crossings over %u frames",

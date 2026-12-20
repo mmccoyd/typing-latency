@@ -21,9 +21,9 @@ TEST_F(Delay100HzFixture, OffsetTargetSimpleForward) {
 
   // Check OffsetTarget second subinterval is 1,000
   EXPECT_EQ(delay.OffsetTarget(0, 1).count(), 1'000u)
-      << "OffsetTarget is not 1,000 us at the second subinterval";
+      << "OffsetTarget is not 1,000 μs at the second subinterval";
 
   // Check OffsetTarget at interval start is 0
   EXPECT_EQ(delay.OffsetTarget(1, 1).count(), 1'250u)
-      << "OffsetTarget is not 1,250 us at the pass 1 of sub int 1";
+      << "OffsetTarget is not 1,250 μs at the pass 1 of sub int 1";
 }

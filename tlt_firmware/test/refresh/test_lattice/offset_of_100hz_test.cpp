@@ -18,16 +18,16 @@ TEST_F(Lattice100HzFixture, FirstInterval) {
   EXPECT_EQ(lattice.OffsetOf(start_time).count(), 0u)
       << "OffsetOf is not zero at the start of the interval";
 
-  // Check OffsetOf at 3,600 us is 600 us
+  // Check OffsetOf at 3,600 μs is 600 μs
   EXPECT_EQ(lattice.OffsetOf(Microseconds(3'600)).count(), 600u)
-      << "OffsetOf is not 600 us at 3,600 us";
+      << "OffsetOf is not 600 μs at 3,600 μs";
 }
 
 /// Test: Second interval.
 TEST_F(Lattice100HzFixture, SecondInterval) {
-  // Check OffsetOf at 13,600 us is 600 us
+  // Check OffsetOf at 13,600 μs is 600 μs
   EXPECT_EQ(lattice.OffsetOf(Microseconds(13'600)).count(), 600u)
-      << "OffsetOf is not 600 us at 13,600 us";
+      << "OffsetOf is not 600 μs at 13,600 μs";
 }
 
 /// Test: Offsets at high uptime, above the 32-bit range.
@@ -39,31 +39,31 @@ TEST(LatticeOffsetOf100Hz, HighUptime) {
 
   // Offset partway into the interval
   EXPECT_EQ(lattice.OffsetOf(start + Microseconds(300)).count(), 300u)
-      << "OffsetOf is not 300 us at start + 300 us";
+      << "OffsetOf is not 300 μs at start + 300 μs";
 
   // Offset further into the interval
   EXPECT_EQ(lattice.OffsetOf(start + Microseconds(3'600)).count(), 3'600u)
-      << "OffsetOf is not 3,600 us at start + 3,600 us";
+      << "OffsetOf is not 3,600 μs at start + 3,600 μs";
 }
 
 /// Test: Fourth interval, three intervals later.
 ///
-/// Integer math still works with nice 10,000 µs refresh period.
+/// Integer math still works with nice 10,000 μs refresh period.
 TEST_F(Lattice100HzFixture, FourthInterval) {
-  // Advance time by three intervals, which is an exact us.
+  // Advance time by three intervals, which is an exact μs.
   auto new_time = start_time + Microseconds(30'000);
 
-  // Check OffsetOf at start is 0 us
+  // Check OffsetOf at start is 0 μs
   EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the fourth interval";
 }
 
 /// Test: Seventh interval, six intervals later.
 TEST_F(Lattice100HzFixture, SeventhInterval) {
-  // Advance time by six intervals, which is an exact us.
+  // Advance time by six intervals, which is an exact μs.
   auto new_time = start_time + Microseconds(60'000);
 
-  // Check OffsetOf at start is 0 us
+  // Check OffsetOf at start is 0 μs
   EXPECT_EQ(lattice.OffsetOf(new_time).count(), 0u)
       << "OffsetOf is not zero at the start of the seventh interval";
 }
