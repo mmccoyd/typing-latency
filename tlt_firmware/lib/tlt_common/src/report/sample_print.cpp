@@ -31,8 +31,8 @@ void PrintArray(TltPrint& out,                         //
                 const std::array<Sample, N>& samples,  //
                 const char* format,  /// format string, matched to T
                 const std::function<T(const Sample& sample)>& val_fn,  ///
-                uint count,        /// max to print
-                const char* empty  /// the whole array, for a count of 0
+                uint count,             /// max to print
+                std::string_view empty  /// the whole array, for a count of 0
 ) {
   // Nothing sampled: the stand-in, not the storage's leftovers
   if (count == 0) {
@@ -155,7 +155,7 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
 
 template <std::size_t N, bool kSubs>
 void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
-                 const char* key) {
+                 std::string_view key) {
   out.print("    \"");
   out.print(key);
   out.print("\": ");
@@ -217,11 +217,11 @@ template void PrintSamples(TltPrint&, const SampleArray<kSamplesLarge, true>&,
                            bool);
 
 template void PrintBright(TltPrint&, const SampleArray<kSamplesSmall>&,
-                          const char*);
+                          std::string_view);
 template void PrintBright(TltPrint&, const SampleArray<kSamplesLarge, false>&,
-                          const char*);
+                          std::string_view);
 template void PrintBright(TltPrint&, const SampleArray<kSamplesLarge, true>&,
-                          const char*);
+                          std::string_view);
 
 template void PrintSamplesDebug(TltPrint&, const SampleArray<kSamplesSmall>&);
 template void PrintSamplesDebug(TltPrint&,

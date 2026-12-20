@@ -5,6 +5,8 @@
 
 #include <ArduinoLog.h>
 
+#include <string_view>
+
 #include "pal/board.h"
 #include "sample/ms_window.h"
 #include "sample/util.h"
@@ -24,7 +26,7 @@ constexpr auto kSamplesToTake{30};
 constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 
 /// Prints a range for the start message, or null if the baseline has none.
-void SerialPrintRange(TltPrint& cdc, const char* key,
+void SerialPrintRange(TltPrint& cdc, std::string_view key,
                       const std::optional<MinMax>& range, bool trailing_comma) {
   cdc.print("    \"");
   cdc.print(key);

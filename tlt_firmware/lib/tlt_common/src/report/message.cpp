@@ -4,6 +4,7 @@
 #include "report/message.h"
 
 #include <optional>
+#include <string_view>
 
 #include "config.h"
 #include "pal/board.h"
@@ -23,7 +24,7 @@ constinit int32_t available_for_write_start{0};
 /// Sends message opening '{' and type field.
 ///
 /// The fake computer relies on this one-field-per-line, type first format.
-void SendHeader(TltPrint& cdc, const char* type) {
+void SendHeader(TltPrint& cdc, std::string_view type) {
   available_for_write_start = cdc.availableForWrite();
   // type
   cdc.println("{");
@@ -72,13 +73,14 @@ const char* PeriodSourceName(PeriodSource source) {
 }
 
 /// Prints `"<key>": "<text>",` on its own line, or null for no text.
-void PrintStringOrNull(TltPrint& cdc, const char* key, const char* text) {
+void PrintStringOrNull(TltPrint& cdc, std::string_view key,
+                       std::optional<std::string_view> text) {
   cdc.print(R"(    ")");
   cdc.print(key);
   cdc.print(R"(": )");
   if (text) {
     cdc.print("\"");
-    cdc.print(text);
+    cdc.print(*text);
     cdc.println(R"(",)");
   } else {
     cdc.println("null,");
@@ -239,9 +241,9 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
 }
 
 void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
-                const char* range,
+                std::optional<std::string_view> range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
-                const char* histogram) {
+                std::optional<std::string_view> histogram) {
   SendHeader(serial_cdc, "end");
 
   // Latencies, null for a transition that placed none

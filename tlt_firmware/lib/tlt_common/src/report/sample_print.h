@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_SAMPLE_PRINT_H_
 
 #include <cstddef>
+#include <string_view>
 
 #include "pal/print.h"
 #include "sample/sample_array.h"
@@ -32,7 +33,7 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
 /// As indented line, but no enclosing braces nor comma newline
 template <std::size_t N, bool kSubs>
 void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
-                 const char* key);
+                 std::string_view key);
 
 /// Prints a debug line of the array's contents.
 ///

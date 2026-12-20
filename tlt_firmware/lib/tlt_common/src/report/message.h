@@ -6,6 +6,9 @@
 #ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_MESSAGE_H_
 #define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_REPORT_MESSAGE_H_
 
+#include <optional>
+#include <string_view>
+
 #include "baseline.h"
 #include "data_types.h"
 #include "pal/board.h"
@@ -40,11 +43,12 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
 
 /// Sends 'end' to host, with latencies, bins counts, and histogram.
 ///
-/// A null `range` or `histogram` goes out as null, as with no latencies.
+/// A `range` or `histogram` with no text goes out as null,
+/// as with no latencies.
 void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
-                const char* range,
+                std::optional<std::string_view> range,
                 const std::array<unsigned, report::kHistLen>& hist_counts,
-                const char* histogram);
+                std::optional<std::string_view> histogram);
 
 /// Sends 'post_end' to host.
 ///

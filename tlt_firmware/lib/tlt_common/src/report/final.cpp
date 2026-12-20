@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <optional>
+#include <string_view>
 
 #include "config.h"
 #include "report/message.h"
@@ -102,8 +104,12 @@ void SendTypedReport(Board& board, const LatencySummary& summary) {
 void SendSerialReport(Board& board, TltPrint& serial_cdc,
                       const Sampler& sampler, const LatencySummary& summary) {
   // With no latencies, the two display strings go out as null
-  const bool any = summary.latency_count > 0;
-  SendEndMsg(board, serial_cdc, sampler, any ? summary.range.data() : nullptr,
-             summary.hist_counts, any ? summary.hist.data() : nullptr);
+  std::optional<std::string_view> range;
+  std::optional<std::string_view> hist;
+  if (summary.latency_count > 0) {
+    range = summary.range.data();
+    hist = summary.hist.data();
+  }
+  SendEndMsg(board, serial_cdc, sampler, range, summary.hist_counts, hist);
 }
 }  // namespace typing_latency_tester::report
