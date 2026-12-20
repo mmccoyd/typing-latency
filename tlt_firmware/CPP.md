@@ -32,7 +32,11 @@ The code follows these rules, so a break is a defect, not a backlog.
     -   `constinit` on a variable with static storage
     -   `using enum` inside a `switch` body
     -   a `requires` clause on a member of a class template,
-        in place of `std::enable_if`.
+        in place of `std::enable_if`
+    -   `std::string_view`'s constructor from a range, for a view of
+        a whole `std::array<char, N>` that holds text alone,
+        `std::string_view(summary.hist)`.
+        A buffer filled part way passes its end or length instead.
 
     Kept out for code size or weight: `std::format` and `std::print`,
     range views and their pipelines, coroutines, and modules.

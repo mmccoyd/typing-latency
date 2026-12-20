@@ -95,9 +95,9 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
 }
 
 void SendTypedReport(Board& board, const LatencySummary& summary) {
-  board.Type(std::string_view{summary.range.data(), summary.range.size()});
+  board.Type(std::string_view(summary.range));
   board.Type(" |");
-  board.Type(std::string_view{summary.hist.data(), summary.hist.size()});
+  board.Type(std::string_view(summary.hist));
   board.Type("| ");
 }
 
@@ -107,8 +107,8 @@ void SendSerialReport(Board& board, TltPrint& serial_cdc,
   std::optional<std::string_view> range;
   std::optional<std::string_view> hist;
   if (summary.latency_count > 0) {
-    range = std::string_view{summary.range.data(), summary.range.size()};
-    hist = std::string_view{summary.hist.data(), summary.hist.size()};
+    range = std::string_view(summary.range);
+    hist = std::string_view(summary.hist);
   }
   SendEndMsg(board, serial_cdc, sampler, range, summary.hist_counts, hist);
 }
