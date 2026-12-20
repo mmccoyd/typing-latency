@@ -208,10 +208,10 @@ GraphUtil: box width 0.9 height 0.4 rad 0.04 \
 "or serial logger" at 0.07 below GraphUtil
 
 TesterLog: box \
-    "pre_start: 200,000 us" ljust \
+    "pre_start: 200,000 μs" ljust \
     "" \
-    "ab press: 238,417 us" ljust \
-    "ab ack:           600 us" ljust \
+    "ab press: 238,417 μs" ljust \
+    "ab ack:           600 μs" ljust \
     "ab latency: 11 ms" ljust \
     width 1.1 height 0.7 rad 0.04 \
     fill clr_software_fill \
