@@ -9,6 +9,7 @@
 #include <Print.h>
 
 #include <cstddef>
+#include <string_view>
 
 #include "pal/print.h"
 
@@ -21,22 +22,18 @@ class WrapArduinoPrint : public TltPrint {
       : arduino_print_(arduino_print) {}
   ~WrapArduinoPrint() override = default;
 
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
-
-  size_t print(const char[]) override;
+  size_t print(std::string_view) override;
   size_t print(int32_t, int = DEC) override;
   size_t print(unsigned int, int = DEC) override;
   size_t print(unsigned long, int = DEC) override;
   size_t print(float) override;
 
   size_t println() override;
-  size_t println(const char[]) override;
+  size_t println(std::string_view) override;
 
   [[nodiscard]] int availableForWrite() const override;
 
   void flush() override;
-
-  // NOLINTEND(modernize-avoid-c-arrays)
 
  private:
   Print& arduino_print_;

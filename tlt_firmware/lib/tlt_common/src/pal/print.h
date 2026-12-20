@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 
 #define DEC 10
 #define HEX 16
@@ -18,13 +19,11 @@ namespace typing_latency_tester {
 
 /// Interface to print, similar to Arduino Print.h.
 class TltPrint {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
-
  public:
   virtual ~TltPrint() = default;
 
-  /// Prints characters.
-  virtual size_t print(const char[]) = 0;
+  /// Prints text, all of the view, which needs no terminator.
+  virtual size_t print(std::string_view) = 0;
   /// Prints integer, in optional base.
   virtual size_t print(int32_t, int = DEC) = 0;
   /// Prints unsigned integer, in optional base.
@@ -36,7 +35,7 @@ class TltPrint {
 
   /// Prints unsigned 64-bit integer, in decimal.
   ///
-  /// Concrete, and composed over the char overload above, since the
+  /// Concrete, and composed over the text overload above, since the
   /// Arduino Print behind each implementation tops out at `unsigned long`,
   /// 32 bits on the RP2040 and RP2350 targets.
   /// The name stays distinct from `print` because `uint64_t` is
@@ -47,16 +46,14 @@ class TltPrint {
 
   /// Prints linefeed.
   virtual size_t println() = 0;
-  /// Prints characters with linefeed.
-  virtual size_t println(const char[]) = 0;
+  /// Prints text with linefeed.
+  virtual size_t println(std::string_view) = 0;
 
   /// Returns number of bytes can write to the out buffer without blocking.
   [[nodiscard]] virtual int availableForWrite() const = 0;
 
   /// Tells the USB stack to send all bytes pending in the buffer.
   virtual void flush() = 0;
-
-  // NOLINTEND(modernize-avoid-c-arrays)
 };
 
 }  // namespace typing_latency_tester

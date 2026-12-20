@@ -9,10 +9,10 @@
 #include <charconv>
 
 namespace typing_latency_tester {
-// NOLINTBEGIN(modernize-avoid-c-arrays)
 
-size_t WrapArduinoPrint::print(const char characters[]) {
-  return arduino_print_.print(characters);
+size_t WrapArduinoPrint::print(std::string_view text) {
+  // A view carries its length and no terminator, so write it by size.
+  return arduino_print_.write(text.data(), text.size());
 }
 
 size_t WrapArduinoPrint::print(int32_t val, int base) {
@@ -40,8 +40,9 @@ size_t WrapArduinoPrint::print(float val) {
 }
 
 size_t WrapArduinoPrint::println() { return arduino_print_.println(); }
-size_t WrapArduinoPrint::println(const char characters[]) {
-  return arduino_print_.println(characters);
+size_t WrapArduinoPrint::println(std::string_view text) {
+  const size_t written = print(text);
+  return written + arduino_print_.println();
 }
 
 int WrapArduinoPrint::availableForWrite() const {
@@ -50,5 +51,4 @@ int WrapArduinoPrint::availableForWrite() const {
 
 void WrapArduinoPrint::flush() { arduino_print_.flush(); }
 
-// NOLINTEND(modernize-avoid-c-arrays)
 }  // namespace typing_latency_tester

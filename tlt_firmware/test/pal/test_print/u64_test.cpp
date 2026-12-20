@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 #include "pal/print.h"
 
@@ -18,29 +19,25 @@ using typing_latency_tester::TltPrint;
 
 namespace {
 
-/// Captures the characters printU64 hands to the char overload.
+/// Captures the characters printU64 hands to the text overload.
 class PrintCapture : public TltPrint {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
-
  public:
-  size_t print(const char characters[]) override {
-    out_ += characters;
+  size_t print(std::string_view text) override {
+    out_ += text;
     return out_.size();
   }
 
-  /// The rest of the interface, which printU64 composes over the char one.
+  /// The rest of the interface, which printU64 composes over the text one.
   size_t print(int32_t, int = DEC) override { return 0; }
   size_t print(unsigned int, int = DEC) override { return 0; }
   size_t print(unsigned long, int = DEC) override { return 0; }
   size_t print(float) override { return 0; }
   size_t println() override { return 0; }
-  size_t println(const char[]) override { return 0; }
+  size_t println(std::string_view) override { return 0; }
   [[nodiscard]] int availableForWrite() const override { return 0; }
   void flush() override {}
 
   [[nodiscard]] const std::string& out() const { return out_; }
-
-  // NOLINTEND(modernize-avoid-c-arrays)
 
  private:
   std::string out_;
