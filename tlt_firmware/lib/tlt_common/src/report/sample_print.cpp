@@ -3,11 +3,14 @@
 
 #include "report/sample_print.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <string_view>
 
 #include "data_types.h"
 #include "pal/board.h"
@@ -46,8 +49,13 @@ void PrintArray(TltPrint& out,                         //
   for (const auto& v : samples) {
     // Format for width and leading spaces -> "  3" or "122"
     const auto val = val_fn(v);
-    std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
-    out.print(buff.data());
+    const int full =
+        std::snprintf(buff.data(), buff.size(), format, kPrintDataWidth, val);
+    // `snprintf` returns the length of the whole text, even when it cut
+    // the text to fit, so the print stops at what the buffer holds.
+    const size_t len =
+        std::min(static_cast<size_t>(std::max(full, 0)), buff.size() - 1);
+    out.print(std::string_view{buff.data(), len});
     // Break out if printed all we should
     ++cnt_printed;
     if (cnt_printed == count) {

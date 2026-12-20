@@ -157,7 +157,7 @@ void PrintReadsHex(TltPrint& cdc) {
   constexpr std::string_view kHexDigits("0123456789abcdef");
   // Chunks bound the stack use
   constexpr size_t kChunkReads = 64;
-  std::array<char, kChunkReads * 4 + 1> chunk;
+  std::array<char, kChunkReads * 4> chunk;
 
   for (size_t i = 0; i < burst.size(); i += kChunkReads) {
     size_t n = 0;
@@ -169,8 +169,7 @@ void PrintReadsHex(TltPrint& cdc) {
       chunk[n++] = kHexDigits[(read >> 4) & 0xf];
       chunk[n++] = kHexDigits[read & 0xf];
     }
-    chunk[n] = '\0';
-    cdc.print(chunk.data());
+    cdc.print(std::string_view{chunk.data(), n});
   }
 }
 

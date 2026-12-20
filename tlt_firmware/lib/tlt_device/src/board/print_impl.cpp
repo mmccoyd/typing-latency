@@ -28,15 +28,16 @@ size_t WrapArduinoPrint::print(unsigned long val, int base) {
 }
 
 size_t WrapArduinoPrint::print(float val) {
-  std::array<char, 25> buf{0};
-  auto result = std::to_chars(buf.data(), buf.data() + buf.size() - 1, val,
+  std::array<char, 24> buf;
+  auto result = std::to_chars(buf.data(), buf.data() + buf.size(), val,
                               std::chars_format::fixed);
   // If conversion failed, log and print an error message
   if (result.ec != std::errc()) {
     Log.warningln("Float conversion error for value: %f", val);
     return arduino_print_.print(R"("float formatting error")");
   }
-  return arduino_print_.print(buf.data());
+  // The text ends where `to_chars` stopped, so no terminator marks it.
+  return print(std::string_view{buf.data(), result.ptr});
 }
 
 size_t WrapArduinoPrint::println() { return arduino_print_.println(); }
