@@ -252,11 +252,12 @@ void DrainCdc(Board& board, TltPrint& cdc) {
 /// Drift here means the pairing or the shared-crystal assumption is wrong.
 void LogTimeBase(Board& board) {
   const stream::Index newest = stream::Newest();
-  const int64_t skew_us =
-      stream::TimeOf(newest).count() - board.micros().count();
+  // Usually negative: the newest read landed just before now.
+  // The unsigned difference wraps, and the cast brings the sign back.
+  const impl::OffsetUs skew{
+      static_cast<int32_t>((stream::TimeOf(newest) - board.micros()).count())};
   Log.noticeln("ADC stream: index %u, laps %u, index time minus micros %d μs",
-               static_cast<uint32_t>(newest), stream::Laps(),
-               static_cast<int32_t>(skew_us));
+               static_cast<uint32_t>(newest), stream::Laps(), skew.count());
 }
 
 /// Logs a burst's end to the debug UART, sends it to the host, and drains.

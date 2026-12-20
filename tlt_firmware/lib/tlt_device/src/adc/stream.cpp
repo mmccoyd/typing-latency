@@ -74,12 +74,15 @@ alignas(kRingBytes) constinit uint16_t ring[kRingReads];
 constexpr uint kDmaIrqIndex = 1;
 
 /// Channel writing the ring, one lap per transfer.
-constinit int ring_channel = -1;
+///
+/// `NUM_DMA_CHANNELS`, one past the last channel, until `Start` claims one.
+constinit uint ring_channel = NUM_DMA_CHANNELS;
 /// Channel chained from the ring channel that starts its next lap.
 ///
 /// Starts it by writing the transfer count's trigger alias
 /// from `kRingReads` in memory.
-constinit int restart_channel = -1;
+/// Unclaimed until `Start`, as `ring_channel`.
+constinit uint restart_channel = NUM_DMA_CHANNELS;
 /// What the restart channel writes: a lap's worth of reads.
 ///
 /// In RAM, not const in flash, so the restart never waits on XIP.
@@ -156,8 +159,9 @@ void Start() {
     return;
   }
   started = true;
-  ring_channel = dma_claim_unused_channel(true);
-  restart_channel = dma_claim_unused_channel(true);
+  // With `true` a claim panics if no channel is free, so it's never negative
+  ring_channel = static_cast<uint>(dma_claim_unused_channel(true));
+  restart_channel = static_cast<uint>(dma_claim_unused_channel(true));
 
   // ADC on the sensor at full rate, every read to the FIFO with its error
   // flag, a DMA request per read.
