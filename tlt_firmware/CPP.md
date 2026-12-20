@@ -57,7 +57,7 @@ The code follows these rules, so a break is a defect, not a backlog.
 -   A name says what the thing is or the job it does:
     `FrameIndexer`, not `Chain`.
 -   A value with a unit names it: `time_us`, `SpanMs`, `CrossUs()`.
-    In a comment the unit is `µs`, not `us`.
+    In a comment the unit is `μs`, not `us`.
 -   An accessor that only returns a member is named like a variable,
     usually the member without its `_`, and with no `Get`:
     `latencies()`, `value()`.

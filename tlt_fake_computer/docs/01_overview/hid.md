@@ -47,7 +47,7 @@ even if they're the same key
 or if the press wouldn't change the LED setting,
 for simplicity.
 
-The LED pin is set within 25 µs of the tick time.
+The LED pin is set within 25 μs of the tick time.
 
 ## Shared `ab` transition start event
 

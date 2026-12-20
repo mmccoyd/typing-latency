@@ -158,7 +158,7 @@ alt: >-
 caption: >-
   Synced once, real period a little longer than the user's Hz:
   gaps open between the subintervals.
-  Real refresh is 99.992 Hz (every 10,000.8 µs),
+  Real refresh is 99.992 Hz (every 10,000.8 μs),
   80 ppm slower than the selected 100 Hz.
 ---
 ```
@@ -184,7 +184,7 @@ alt: >-
 caption: >-
   Synced once, real period much longer than the user's Hz:
   the subintervals collapse into clumps.
-  Real refresh is 99.972 Hz (every 10,002.8 µs),
+  Real refresh is 99.972 Hz (every 10,002.8 μs),
   280 ppm slower than the selected 100 Hz.
 ---
 ```
@@ -210,7 +210,7 @@ alt: >-
 caption: >-
   Synced once, real period a little shorter than the user's Hz:
   the subintervals overlap at their borders.
-  Real refresh is 100.013 Hz (every 9,998.7 µs),
+  Real refresh is 100.013 Hz (every 9,998.7 μs),
   130 ppm faster than the selected 100 Hz.
 ---
 ```
@@ -237,7 +237,7 @@ alt: >-
 caption: >-
   Synced once, real period equal to the user's Hz:
   even spacing so even sampling, shifted by the sync.
-  Real refresh is 100.000 Hz (every 10,000.0 µs),
+  Real refresh is 100.000 Hz (every 10,000.0 μs),
   the same as the selected 100 Hz.
 ---
 ```
@@ -323,7 +323,7 @@ and that inaccurate rate causes bad adaptive sample spacing.
 If needed, the adaptive fit can be turned off as described above.
 
 These examples use the "Real >> selected" mismatch from the static model,
-where the real refresh is 99.972 Hz (every 10,002.8 µs),
+where the real refresh is 99.972 Hz (every 10,002.8 μs),
 280 ppm slower than the selected 100 Hz.
 With the static model, that mismatch collapsed the traces within each
 subinterval band into one clump.
@@ -350,18 +350,18 @@ The tester still plans from the selected period.
 Each press lands earlier (or later) in the real refresh interval than planned,
 so it has more (or less) latency.
 It lands off by the error per refresh
-(here 2.8 µs)
+(here 2.8 μs)
 times the number of refreshes
-(here about 49 refreshes or 137 µs per transition)
+(here about 49 refreshes or 137 μs per transition)
 that have passed since the resync.
 
 The resync lands near the prior pass's middle press,
 so the pale press is two transitions past it,
 the medium press three, and the dark press four.
 Every pass, the pale press lands about
-275 µs off (2 × 137),
-the medium about 410 µs (3 × 137),
-and the dark about 550 µs (4 × 137).
+275 μs off (2 × 137),
+the medium about 410 μs (3 × 137),
+and the dark about 550 μs (4 × 137).
 
 The same offset every pass keeps each band evenly spaced,
 but with the press happening earlier,

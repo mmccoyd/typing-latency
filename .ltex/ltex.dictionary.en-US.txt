@@ -97,4 +97,3 @@ autolayout
 LTeX-plus
 LTeX
 PascalCase
-µs

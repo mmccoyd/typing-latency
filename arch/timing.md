@@ -35,8 +35,8 @@ A latency test touches three independent time bases:
 The device and host crystals are independent,
 so the poll clock drifts slowly against the device clock.
 In practice, it's tiny:
-on a Tiny 2350, about 150 µs across a 30-transition run
-(~10 ppm, ~5 µs per `AB` transition).
+on a Tiny 2350, about 150 μs across a 30-transition run
+(~10 ppm, ~5 μs per `AB` transition).
 The HID graph makes this drift directly visible (see below).
 
 ## How presses are scheduled
@@ -54,12 +54,12 @@ and `RefreshDelay` spreads the presses evenly across it:
 -   `RefreshDelay::DelayUntil(pass, sub)` delays until the target offset
     `sub * sub_width + pass * pass_offset` within the interval.
 
-Using 100 Hz gives a 10,000 µs interval, which is a handy interval
+Using 100 Hz gives a 10,000 μs interval, which is a handy interval
 for thinking through the clock interactions.
 The tester default uses 3 subintervals and 10 passes,
-so subintervals of 3,333 µs (10,000 / 3),
+so subintervals of 3,333 μs (10,000 / 3),
 with consecutive presses within a subinterval stepping
-~333 µs (3,333 / 10) from each other.
+~333 μs (3,333 / 10) from each other.
 The example captures under
 `docs/source/_static/examples/tidy.json` show exactly this:
 `subinterval` cycles 0,1,2 and `hid_press_que_from_refresh_us` walks:

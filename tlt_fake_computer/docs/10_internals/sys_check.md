@@ -170,7 +170,7 @@ holds `BLANK` at the start.
         backspace's alone read 1 in seven.
         The lag is the same in each direction,
         so the pin follows every tick by a count, and the
-        pin-to-tick distance the design budgets at 25 µs is that
+        pin-to-tick distance the design budgets at 25 μs is that
         microsecond.
         A value near the press's phase is the write reaching the pin
         early, and the design's "last write before the wrap wins"

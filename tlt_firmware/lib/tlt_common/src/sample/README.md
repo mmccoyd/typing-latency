@@ -6,11 +6,11 @@ Also describes the reference times the `ab` message reports against.
 
 ## Measurements and collections
 
--   **Sensor read:** one ADC conversion, every 2 µs, 500 to a millisecond.
--   **Subsample:** 25 reads, 50 µs, 20 to a millisecond.
+-   **Sensor read:** one ADC conversion, every 2 μs, 500 to a millisecond.
+-   **Subsample:** 25 reads, 50 μs, 20 to a millisecond.
     The crossing is found among these.
 -   **Sample:** the 500 reads in a millisecond window centered on its
-    time, so sample `n` covers `n × 1,000 ± 500` µs from the sample
+    time, so sample `n` covers `n × 1,000 ± 500` μs from the sample
     start.
 
 The ADC stream runs continuously and keeps its recent history,
@@ -55,7 +55,7 @@ for the computer is `Q` minus `S`,
 plus any oversleep by the refresh delay.
 
 ```text
-device µs ─────────────────────────────────────────────────🡆
+device μs ─────────────────────────────────────────────────🡆
 
 ==== Location within the interval ====
 
@@ -67,7 +67,7 @@ refresh     ├──────────────┤ hid_press_que_from_
 
 ==== Transition Latency ====
 
-queue                      Q: queue in USB HID array (reported, ~10 µs after S)
+queue                      Q: queue in USB HID array (reported, ~10 μs after S)
                            │  a: ack                     C: cross
                            │  │                          │
 HID press ack              ├──┤ hid_press_ack_from_press_us
@@ -91,7 +91,7 @@ Bright median             20      21      20              50              61
 
 ```
 
-Not to scale: `S` to `Q` is ~10 µs, `Q` to the release ack about a
+Not to scale: `S` to `Q` is ~10 μs, `Q` to the release ack about a
 millisecond, and `Q` to `C` the latency.
 The brightness readings are from the protocol's `ab.example.json`,
 where `n` is 10 and the last sample, `z`, is 13.
@@ -101,10 +101,10 @@ where `n` is 10 and the last sample, `z`, is 13.
 -   `S`: the end of the refresh delay, just after the schedule intended
     for the press queue.
 -   `Q`: the actual queue time and sample start;
-    window `ms 0` is centered on it, so it opens 500 µs before.
+    window `ms 0` is centered on it, so it opens 500 μs before.
 -   `a`, `r`, `k`: the press ack, release queue, and release ack.
 -   `C`: the B goal crossing, inside window `ms n`, whose center is
-    `latency_ms` × 1,000 µs after `Q`.
+    `latency_ms` × 1,000 μs after `Q`.
 
 | JSON key | Base | Meaning |
 |---|---|---|
@@ -133,7 +133,7 @@ Why each base:
     is a clock read taken when the refresh delay returns,
     just before `Board::Type`, in `ABSampler::Sample`.
     It trails the time the delay aimed at by the delay's oversleep:
-    a median of about 6 µs and at most 10 µs, on both a 2350 and a 2040.
+    a median of about 6 μs and at most 10 μs, on both a 2350 and a 2040.
     It's sent as `press_delay_end_us`,
     so the host can see the tester's own lag from there, `Q` − `S`.
 -   **`Q`, the press queue,** is the moment the measurement starts.
@@ -159,5 +159,5 @@ the crossing can land in the window before the run's.
 
 Because a window is centered on its ms, `latency_ms` is the crossing
 rounded, not floored:
-a crossing at 9,612 µs from `Q` is `latency_ms` 10.
+a crossing at 9,612 μs from `Q` is `latency_ms` 10.
 

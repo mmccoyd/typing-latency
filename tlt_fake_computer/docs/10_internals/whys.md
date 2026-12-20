@@ -19,7 +19,7 @@ Reasons for some choices
     DREQ: the RP2350 datasheet says not to connect two channels to
     one DREQ (12.6.4.2).
     A spare slice costs nothing, while deriving the stamp from arrival
-    minus the counter would put arithmetic and a ±1 µs rounding into
+    minus the counter would put arithmetic and a ±1 μs rounding into
     Arrival.
 -   The three refresh intervals are named Current, Next, and After for clarity:
     "the coming interval" and "the interval after" were easy to lose track of.
