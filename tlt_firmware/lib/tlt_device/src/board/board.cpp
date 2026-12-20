@@ -14,7 +14,6 @@
 
 #include <array>
 #include <charconv>
-#include <cstdio>
 #include <cstring>
 #include <system_error>
 #include <tuple>
@@ -335,21 +334,23 @@ size_t BoardArduino::Type(std::string_view characters) {
 }
 
 size_t BoardArduino::FormatAndType(int32_t val) {
-  std::array<char, 15> buf;  // sign, 10 digits, 3 commas, and null terminator
-  snprintf(buf.data(), buf.size(), "%d", static_cast<int>(val));
-  return Type(buf.data());
+  std::array<char, 11> buf;  // sign and the 10 digits of -2^31
+  // The only failure is a short buffer, which the size above rules out.
+  auto result = std::to_chars(buf.data(), buf.data() + buf.size(), val);
+  return Type(std::string_view{buf.data(), result.ptr});
 }
 
 size_t BoardArduino::FormatFloatAndType(float val) {
-  std::array<char, 25> buf{0};
-  auto result = std::to_chars(buf.data(), buf.data() + buf.size() - 1, val,
+  std::array<char, 24> buf;
+  auto result = std::to_chars(buf.data(), buf.data() + buf.size(), val,
                               std::chars_format::fixed);
   // If conversion failed, log and type an error message
   if (result.ec != std::errc()) {
     Log.warningln("Float conversion error for value: %f", val);
     return Type(R"("float formatting error")");
   }
-  return Type(buf.data());
+  // The text ends where `to_chars` stopped, so no terminator marks it.
+  return Type(std::string_view{buf.data(), result.ptr});
 }
 
 HidTimes BoardArduino::Type(const Key& key) {

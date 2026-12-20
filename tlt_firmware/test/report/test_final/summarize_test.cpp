@@ -27,7 +27,8 @@ TEST(Summarize, SkipsMissingLatencies) {
   const auto summary = Summarize(latencies);
 
   EXPECT_EQ(summary.latency_count, 3u);
-  EXPECT_EQ(std::string(summary.range.data()), " 25  31  47");
+  EXPECT_EQ(std::string(summary.range.data(), summary.range.size()),
+            " 25  31  47");
   EXPECT_EQ(summary.hist_counts[2], 1u);
   EXPECT_EQ(summary.hist_counts[3], 1u);
   EXPECT_EQ(summary.hist_counts[4], 1u);
@@ -45,9 +46,11 @@ TEST(Summarize, NoLatencies) {
   const auto summary = Summarize(latencies);
 
   EXPECT_EQ(summary.latency_count, 0u);
-  EXPECT_EQ(std::string(summary.range.data()), "--- --- ---");
+  EXPECT_EQ(std::string(summary.range.data(), summary.range.size()),
+            "--- --- ---");
   for (const auto count : summary.hist_counts) {
     EXPECT_EQ(count, 0u);
   }
-  EXPECT_EQ(std::string(summary.hist.data()), std::string(kHistLen, ' '));
+  EXPECT_EQ(std::string(summary.hist.data(), summary.hist.size()),
+            std::string(kHistLen, ' '));
 }

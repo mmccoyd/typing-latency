@@ -15,11 +15,14 @@
 
 namespace typing_latency_tester::report {
 
-/// Number of characters in histogram (at 10ms each), not counting final zero.
+/// Number of characters in histogram (at 10ms each).
 ///
 /// 15 is a compact display, but will saturate on the right for long latencies.
 /// 40 shows bad latencies, but eats up comment space on right of the line.
 constexpr size_t kHistLen = 30;
+
+/// Number of characters in the range text, `min med max` at three each.
+constexpr size_t kRangeLen = 11;
 
 /// What both reports say about a run's latencies.
 ///
@@ -32,12 +35,12 @@ constexpr size_t kHistLen = 30;
 struct LatencySummary {
   /// Transitions with a latency, the count the rest summarizes.
   size_t latency_count;
-  /// "min med max" in ms, each clamped to three digits, null terminated.
-  std::array<char, 12> range;
+  /// "min med max" in ms, each clamped to three digits, with no terminator.
+  std::array<char, kRangeLen> range;
   /// Latencies per 10 ms bin, the last bin taking everything past it.
   std::array<unsigned, kHistLen> hist_counts;
-  /// One level character per bin, null terminated.
-  std::array<char, kHistLen + 1> hist;
+  /// One level character per bin, with no terminator.
+  std::array<char, kHistLen> hist;
 };
 
 /// Sorts and bins the run's latencies into the summary both reports print.

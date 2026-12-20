@@ -41,9 +41,9 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
   std::sort(sorted_lat.begin(), sorted_lat.begin() + n);
   summary.latency_count = n;
 
-  // Format "xxx xxx xxx" null terminated, size 12 = 3*3 + 2 + 1,
-  // or the same width of dashes with no latency to range over
-  auto& range = summary.range;
+  // Format "xxx xxx xxx", or the same width of dashes with no latency to
+  // range over, into a local buffer with a slot for `snprintf`'s terminator
+  std::array<char, kRangeLen + 1> range;
   if (n == 0) {
     std::snprintf(range.data(), range.size(), "--- --- ---");
   } else {
@@ -54,7 +54,7 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
         n % 2 == 0 ? (sorted_lat[n / 2 - 1] + sorted_lat[n / 2]) / 2
                    : sorted_lat[n / 2];
     // Clamp all three to a 3-digit range so the %3u directives can never
-    // overflow the 12-byte buffer. Latencies >=1000 ms would be mangled
+    // overflow the buffer. Latencies >=1000 ms would be mangled
     // by this format; clamping gives clean "999" displays instead and
     // satisfies -Wformat-truncation.
     const auto clamp_3u = [](uint32_t v) {
@@ -64,7 +64,8 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
                   clamp_3u(sorted_lat[0].count()), clamp_3u(median_lat.count()),
                   clamp_3u(sorted_lat[n - 1].count()));
   }
-  range[range.size() - 1] = 0;
+  // The summary keeps the text alone
+  std::copy_n(range.begin(), kRangeLen, summary.range.begin());
 
   // Histogram bin counts
   auto& hist_counts = summary.hist_counts;
@@ -89,15 +90,14 @@ LatencySummary Summarize(const Sampler::Latencies& latencies) {
     }
     return out;
   });
-  hist[hist.size() - 1] = 0;
 
   return summary;
 }
 
 void SendTypedReport(Board& board, const LatencySummary& summary) {
-  board.Type(summary.range.data());
+  board.Type(std::string_view{summary.range.data(), summary.range.size()});
   board.Type(" |");
-  board.Type(summary.hist.data());
+  board.Type(std::string_view{summary.hist.data(), summary.hist.size()});
   board.Type("| ");
 }
 
@@ -107,8 +107,8 @@ void SendSerialReport(Board& board, TltPrint& serial_cdc,
   std::optional<std::string_view> range;
   std::optional<std::string_view> hist;
   if (summary.latency_count > 0) {
-    range = summary.range.data();
-    hist = summary.hist.data();
+    range = std::string_view{summary.range.data(), summary.range.size()};
+    hist = std::string_view{summary.hist.data(), summary.hist.size()};
   }
   SendEndMsg(board, serial_cdc, sampler, range, summary.hist_counts, hist);
 }
