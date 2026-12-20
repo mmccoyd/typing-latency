@@ -133,7 +133,7 @@ Index NewestLocked() {
   // The write address is the next slot; the read before it is the newest
   const size_t next =
       (write_addr - reinterpret_cast<uintptr_t>(ring)) / sizeof(uint16_t);
-  const Index lap_total = static_cast<Index>(lap + (pending ? 1 : 0));
+  const auto lap_total = static_cast<Index>(lap + (pending ? 1 : 0));
   return lap_total * kRingReads + next - 1;
 }
 

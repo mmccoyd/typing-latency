@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 #include "adc/stream.h"
 #include "board/pins.h"
@@ -151,24 +152,25 @@ class Burst {
   return first;
 }
 
-/// Prints the buffer as one hex string, four lowercase digits per read.
+/// Prints the burst buffer as one hex string, four lowercase digits per read.
 void PrintReadsHex(TltPrint& cdc) {
-  constexpr char kDigits[] = "0123456789abcdef";
-  // Chunks keep each print call short of the CDC buffer
+  constexpr std::string_view kHexDigits("0123456789abcdef");
+  // Chunks bound the stack use
   constexpr size_t kChunkReads = 64;
-  char chunk[kChunkReads * 4 + 1];
+  std::array<char, kChunkReads * 4 + 1> chunk;
 
   for (size_t i = 0; i < burst.size(); i += kChunkReads) {
     size_t n = 0;
+    // Format chunk's reads as hex
     for (size_t j = i; j < burst.size() && j < i + kChunkReads; ++j) {
       const uint16_t read = burst[j];
-      chunk[n++] = kDigits[(read >> 12) & 0xf];
-      chunk[n++] = kDigits[(read >> 8) & 0xf];
-      chunk[n++] = kDigits[(read >> 4) & 0xf];
-      chunk[n++] = kDigits[read & 0xf];
+      chunk[n++] = kHexDigits[(read >> 12) & 0xf];
+      chunk[n++] = kHexDigits[(read >> 8) & 0xf];
+      chunk[n++] = kHexDigits[(read >> 4) & 0xf];
+      chunk[n++] = kHexDigits[read & 0xf];
     }
     chunk[n] = '\0';
-    cdc.print(chunk);
+    cdc.print(chunk.data());
   }
 }
 
