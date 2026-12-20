@@ -327,12 +327,11 @@ size_t BoardArduino::Type(char character) {
   return 1;
 }
 
-size_t BoardArduino::Type(const char* characters) {
-  size_t count = 0;
-  for (; characters[count] != '\0'; ++count) {
-    TypeFromAscii(characters[count]);
+size_t BoardArduino::Type(std::string_view characters) {
+  for (const char character : characters) {
+    TypeFromAscii(character);
   }
-  return count;
+  return characters.size();
 }
 
 size_t BoardArduino::FormatAndType(int32_t val) {

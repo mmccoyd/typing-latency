@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <span>
+#include <string_view>
 #include <utility>
 
 #include "data_types.h"
@@ -45,7 +46,7 @@ class BoardFake : public Board {
   /// Types nothing and returns 0.
   size_t Type(char) override { return 0; }
   /// Types nothing and returns 0.
-  size_t Type(const char*) override { return 0; }
+  size_t Type(std::string_view) override { return 0; }
   /// Types nothing and returns 0.
   size_t FormatAndType(int32_t) override { return 0; }
   /// Types nothing and returns 0.

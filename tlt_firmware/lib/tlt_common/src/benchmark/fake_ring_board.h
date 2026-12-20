@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <expected>
 #include <span>
+#include <string_view>
 
 #include "benchmark/stats.h"
 #include "data_types.h"
@@ -41,7 +42,7 @@ class FakeRingBoard final : public Board {
 
   // Typing does nothing
   size_t Type(char /*character*/) override { return 0; }
-  size_t Type(const char* /*characters*/) override { return 0; }
+  size_t Type(std::string_view /*characters*/) override { return 0; }
   size_t FormatAndType(int32_t /*val*/) override { return 0; }
   size_t FormatFloatAndType(float /*val*/) override { return 0; }
   [[nodiscard]] HidTimes Type(const Key& /*key*/) override { return {}; }

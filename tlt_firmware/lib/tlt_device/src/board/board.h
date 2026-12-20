@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <expected>
 #include <span>
+#include <string_view>
 
 #include "data_types.h"
 #include "pal/board.h"
@@ -40,7 +41,7 @@ class BoardArduino : public Board {
   [[nodiscard]] const char* Name() const override;
 
   size_t Type(char character) override;
-  size_t Type(const char* characters) override;
+  size_t Type(std::string_view characters) override;
   size_t FormatAndType(int32_t val) override;
   size_t FormatFloatAndType(float val) override;
 

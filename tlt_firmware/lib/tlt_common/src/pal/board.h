@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <expected>
 #include <span>
+#include <string_view>
 
 #include "data_types.h"
 #include "pattern/key.h"
@@ -62,8 +63,8 @@ class Board {
 
   /// Types character's key, waiting for release ack.
   virtual size_t Type(char character) = 0;
-  /// Types string's keys, waiting for final release ack.
-  virtual size_t Type(const char* characters) = 0;
+  /// Types the text's keys, all of the view, waiting for final release ack.
+  virtual size_t Type(std::string_view characters) = 0;
   /// Types integer formatting's keys, waiting for final release ack.
   virtual size_t FormatAndType(int32_t val) = 0;
   /// Types float formatting's keys, waiting for final release ack.
