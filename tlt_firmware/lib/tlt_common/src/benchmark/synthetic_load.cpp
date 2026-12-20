@@ -21,6 +21,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <tuple>
 
 #include "benchmark/fake_ring_board.h"
@@ -100,7 +101,7 @@ constexpr RingReads kPwmReads = Prebuild(Pwm());
 constexpr RingReads kFastReads = Prebuild(Fast());
 
 struct Scenario {
-  const char* name;
+  std::string_view name;
   const RingReads* reads;
   /// The goal in codes: 2/3 of the way from A to B's floor.
   int32_t goal;

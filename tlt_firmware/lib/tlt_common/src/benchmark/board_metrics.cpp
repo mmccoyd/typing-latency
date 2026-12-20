@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string_view>
 
 #include "data_types.h"
 #include "report/sample_print.h"
@@ -30,12 +31,13 @@ void PrintMicrosCallTime(Board& board, TltPrint& out) {
 
 void PrintStaticLineTime(Board& board, TltPrint& out) {
   constexpr auto kRepeatCount = 3;
-  // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-  const char* lines[kRepeatCount] = {R"(    "skip static 1": 1,)",
-                                     R"(    "skip static 2": 2,)",
-                                     R"(    "skip static 3": 3,)"};
+  constexpr std::array<std::string_view, kRepeatCount> kLines{
+      R"(    "skip static 1": 1,)",
+      R"(    "skip static 2": 2,)",
+      R"(    "skip static 3": 3,)",
+  };
   auto start_micros = board.micros();
-  for (auto& line : lines) {
+  for (const auto& line : kLines) {
     out.println(line);
   }
   auto end_micros = board.micros();
@@ -47,14 +49,13 @@ void PrintStaticLineTime(Board& board, TltPrint& out) {
 
 void PrintDynamicLineTime(Board& board, TltPrint& out) {
   constexpr auto kRepeatCount = 3;
-  // NOLINTNEXTLINE(modernize-avoid-c-arrays,cppcoreguidelines-avoid-c-arrays)
-  const char* headers[kRepeatCount] = {
+  constexpr std::array<std::string_view, kRepeatCount> kHeaders{
       "    \"skip dynamic 1\": ",
       "    \"skip dynamic 2\": ",
       "    \"skip dynamic 3\": ",
   };
   auto start_micros = board.micros();
-  for (auto& header : headers) {
+  for (const auto& header : kHeaders) {
     out.print(header);
     // Filler value to make the line dynamic; narrowed to hold the
     // timing on the same integer print path as the static lines.
