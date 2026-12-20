@@ -202,7 +202,7 @@ def check_ab(doc: Mapping[str, Any]) -> list[str]:
         )
     # 5. The crossing is the event latency_ms bins, so it lies in that
     #    ms's window, centered on it. It may precede the window by up to a
-    #    subsample, 50 µs, from the interpolation.
+    #    subsample, 50 μs, from the interpolation.
     #    The schema allows a crossing only beside a latency that isn't
     #    null, so the latency is a number here.
     cross = doc.get('cross_from_press_us')

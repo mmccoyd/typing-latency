@@ -86,7 +86,7 @@
                 "subsamples_per_ms": {
                     "type": "integer",
                     "minimum": 1,
-                    "description": "Subsamples in each millisecond window: equal blocks of reads, each 1000 / subsamples_per_ms µs long. Maps ab's bright_subsample_mean onto time."
+                    "description": "Subsamples in each millisecond window: equal blocks of reads, each 1000 / subsamples_per_ms μs long. Maps ab's bright_subsample_mean onto time."
                 },
 
                 "tester_board": {

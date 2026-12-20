@@ -319,7 +319,7 @@ Read them as an offset from boot, not as a wall clock.
 
 Store them in a 64-bit integer type.
 They pass 2^32 after roughly 71 minutes of device uptime
-(2^32 µs ≈ 4295 s), which a 32-bit column truncates silently.
+(2^32 μs ≈ 4295 s), which a 32-bit column truncates silently.
 
 The raw timestamps are more a record of data provenance
 than an input to the core computation.
