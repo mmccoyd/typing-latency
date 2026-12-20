@@ -13,11 +13,11 @@
 
 namespace typing_latency_tester::impl {
 
-/// Min, mean, and max of µs spans, such as a function's time per call.
+/// Min, mean, and max of μs spans, such as a function's time per call.
 struct Stats {
   SpanUs min{SpanUs::max()};
   SpanUs max{SpanUs::zero()};
-  /// Running total in µs, 64-bit so it can't wrap over many adds.
+  /// Running total in μs, 64-bit so it can't wrap over many adds.
   uint64_t sum_us{0};
   uint32_t count{0};
 

@@ -59,7 +59,7 @@ TEST(RisingStep, IncreaseLatchesAtFirstSatisfyingSample) {
             5u + kBGoalHold.count() + kSamplingTailAfterHold.count());
 
   // The crossing is placed between the subsamples straddling the step,
-  // centered 25 µs either side of it, so it lands on the step
+  // centered 25 μs either side of it, so it lands on the step
   EXPECT_EQ(arr.latency().cross_us, Microseconds(4'500));
 
   // Spot-check that the recorded medians track the scripted timeline
@@ -102,8 +102,8 @@ TEST(RisingStepShiftedReference, IncreaseWithReference15000) {
 ///
 /// The windows center on the reference's ms marks, not on the start.
 //
-// Reference time will be: 3,200 us.
-// With sub-ms phase 200 us (3'200 = 3 ms + 200 us).
+// Reference time will be: 3,200 μs.
+// With sub-ms phase 200 μs (3'200 = 3 ms + 200 μs).
 //
 // Call sample array some time after that; the ms already past are still
 // in the stream, so the array starts at ms 0 regardless.
@@ -116,7 +116,7 @@ TEST(RisingStepShiftedReference, IncreaseWithReference3200) {
       {Microseconds(3'200 + 4'500), RawBright(150)},
   });
 
-  // Pre-advance 700 us past the reference; the array still opens at ms 0
+  // Pre-advance 700 μs past the reference; the array still opens at ms 0
   board.delayMicroseconds(SpanUs{3'900});
 
   auto arr = SampleArrayLarge();
@@ -161,7 +161,7 @@ TEST(FallingStep, DecreaseLatchesAtFirstSatisfyingSample) {
 
   // The fall is placed the same way as a rise, linearly between the
   // straddling subsamples' levels: the goal is 150 of the 220 down from
-  // 400 to 180, so 34 µs past the subsample centered 25 µs before the step
+  // 400 to 180, so 34 μs past the subsample centered 25 μs before the step
   EXPECT_EQ(arr.latency().cross_us, Microseconds(3'509));
 
   // Spot-check the medians on either side of the falling edge

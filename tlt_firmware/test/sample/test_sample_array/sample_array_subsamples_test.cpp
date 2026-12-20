@@ -75,7 +75,7 @@ std::vector<int32_t> ArrayField(const std::string& text,
 /// Returns an array filled through a step from 20 to 175 codes.
 ///
 /// The step is 5 ms after the press:
-/// ms 5's window opens at 4,500 µs, so its subsample 10 opens at 5,000,
+/// ms 5's window opens at 4,500 μs, so its subsample 10 opens at 5,000,
 /// exactly on the step.
 template <bool kSubs>
 SampleArray<kSamplesLarge, kSubs> FilledThroughStep() {
@@ -98,7 +98,7 @@ SampleArray<kSamplesLarge, kSubs> FilledThroughStep() {
 /// and agreeing with each ms mean.
 TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
   // Low, then a rise exactly on a subsample boundary, 5 ms after the press:
-  // ms 5's window opens at 4,500 µs, so its subsample 10 opens at 5,000
+  // ms 5's window opens at 4,500 μs, so its subsample 10 opens at 5,000
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
       {Microseconds(0), RawBright(20)},
@@ -111,7 +111,7 @@ TEST(SubSamples, KeepsEachSubsampleOfEachMs) {
            Direction::kIncrease);
   ASSERT_GT(arr.samples_cnt_, 6u);
 
-  // Ms 0's first subsample is centered 475 µs before the press, still low
+  // Ms 0's first subsample is centered 475 μs before the press, still low
   EXPECT_EQ(arr.SubSample(0, 0), SubSampleFromCodes(RawBright(20)));
 
   // Ms 5 steps between its subsamples 9 and 10

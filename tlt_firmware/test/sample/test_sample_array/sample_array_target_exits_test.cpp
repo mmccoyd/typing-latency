@@ -111,7 +111,7 @@ TEST(AboveTargetFromStart, StopsAfterHoldAndTail) {
 ///
 /// It's no crossing to sync to either.
 TEST(StepBeforeTheReference, HasNoLatencyOrCrossing) {
-  // The rise at 300 µs before the reference is inside ms 0's window, so
+  // The rise at 300 μs before the reference is inside ms 0's window, so
   // the run starts at its seventh subsample with a straddling pair, but
   // the crossing they place precedes the press
   BoardFakeScripted board{2};

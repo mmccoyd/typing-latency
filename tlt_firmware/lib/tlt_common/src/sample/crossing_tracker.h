@@ -32,7 +32,7 @@ constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 /// straddling pair: the last subsample short of the goal and the first at
 /// or past it, captured when the run starts and dropped on a reset.
 ///
-/// Times are µs from the reference, signed;
+/// Times are μs from the reference, signed;
 /// the first half of ms 0 precedes it.
 ///
 /// The goal is defined in the subsamples' brightness unit, CleanedBright,
@@ -58,7 +58,7 @@ class CrossingTracker {
   /// Whether the crossing is confirmed.
   [[nodiscard]] constexpr bool found() const { return found_; }
 
-  /// Returns the µs goal crossing interpolated between the straddling pair.
+  /// Returns the μs goal crossing interpolated between the straddling pair.
   ///
   /// Empty when it isn't confirmed, or the run began at the first subsample
   /// fed, so nothing precedes it.

@@ -17,10 +17,10 @@ namespace typing_latency_tester::impl {
 /// Prints the mean ns of a `micros()` call and store, over 100 calls.
 void PrintMicrosCallTime(Board& board, TltPrint& out);
 
-/// Prints three static lines, then the mean µs each took to print.
+/// Prints three static lines, then the mean μs each took to print.
 void PrintStaticLineTime(Board& board, TltPrint& out);
 
-/// Prints three lines with a value, then the mean µs each took to print.
+/// Prints three lines with a value, then the mean μs each took to print.
 void PrintDynamicLineTime(Board& board, TltPrint& out);
 
 /// Samples 15 cleaned sensor readings, 1 ms apart, and prints them.

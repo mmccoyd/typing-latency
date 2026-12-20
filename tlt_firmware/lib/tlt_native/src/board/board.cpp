@@ -32,7 +32,7 @@ void BoardFake::delayMicroseconds(impl::SpanUs us) { AdvanceClock(us); }
 void BoardFake::delay(impl::SpanMs ms) { AdvanceClock(ms); }
 
 void BoardFake::AdvanceClock(impl::Microseconds by) {
-  // The ms clock floors each advance, as the µs one is the reference
+  // The ms clock floors each advance, as the μs one is the reference
   micro_ += by;
   milli_ += std::chrono::duration_cast<impl::Milliseconds>(by);
 }

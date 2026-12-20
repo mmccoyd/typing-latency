@@ -69,7 +69,7 @@ constexpr SyntheticSensor Ramp() {
 
 /// The ramp under a dimmed backlight's PWM.
 ///
-/// Deep 400 µs troughs, three to the ring so the wrap keeps the phase,
+/// Deep 400 μs troughs, three to the ring so the wrap keeps the phase,
 /// 183 Hz against the Dell's 180.
 constexpr SyntheticSensor Pwm() {
   SyntheticSensor s = Ramp();

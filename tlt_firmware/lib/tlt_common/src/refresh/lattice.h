@@ -17,7 +17,7 @@ namespace typing_latency_tester {
 
 /// Widest spread of a pass's crossing residuals still read as on-lattice.
 ///
-/// Real crossings scatter about 200 µs RMS about the lattice. A wrong Hz
+/// Real crossings scatter about 200 μs RMS about the lattice. A wrong Hz
 /// selection spreads them across the whole frame.
 constexpr impl::MicrosecondsF kLatticeMaxSpread{1000.0};
 

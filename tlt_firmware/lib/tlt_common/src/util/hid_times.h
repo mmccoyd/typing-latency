@@ -37,7 +37,7 @@ namespace typing_latency_tester {
 ///     press_delta_mod_refresh_us        3343  hid_press_que_from_refresh_us
 ///
 /// The press was queued 3.3 ms into the 10 ms refresh interval,
-/// the host polled it 135 us later, the release was queued right after
+/// the host polled it 135 μs later, the release was queued right after
 /// the press ack, and the host polled the release one USB frame later.
 struct HidTimes {
   /// Time of starting to queue the key press, from micros clock.

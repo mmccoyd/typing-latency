@@ -15,7 +15,7 @@ using typing_latency_tester::impl::MicrosecondsF;
 
 /// Test: A tight set moves the start by the gain times its mean residual.
 TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
-  // Crossings 500, 600, and 700 us into three successive frames: mean 600
+  // Crossings 500, 600, and 700 μs into three successive frames: mean 600
   lattice.NoteCrossing(Microseconds(3'500));
   lattice.NoteCrossing(Microseconds(13'600));
   lattice.NoteCrossing(Microseconds(23'700));
@@ -32,7 +32,7 @@ TEST_F(Lattice100HzFixture, TightSetMovesByGainOfMean) {
 
 /// Test: A set late in the frame reads negative and moves the start back.
 TEST_F(Lattice100HzFixture, NegativeMeanMovesBack) {
-  // Crossings 400 and 500 us before the next start: mean -450
+  // Crossings 400 and 500 μs before the next start: mean -450
   lattice.NoteCrossing(Microseconds(12'600));
   lattice.NoteCrossing(Microseconds(22'500));
 
@@ -57,7 +57,7 @@ TEST_F(Lattice100HzFixture, SingleCrossingNoMove) {
 
 /// Test: A set spread wider than the limit is distrusted and doesn't move.
 TEST_F(Lattice100HzFixture, WideSpreadNoMove) {
-  // A wrong Hz scatters crossings across the frame: 1,000 and 4,000 us in
+  // A wrong Hz scatters crossings across the frame: 1,000 and 4,000 μs in
   lattice.NoteCrossing(Microseconds(4'000));
   lattice.NoteCrossing(Microseconds(17'000));
 
@@ -68,7 +68,7 @@ TEST_F(Lattice100HzFixture, WideSpreadNoMove) {
 
 /// Test: A set straddling the half-frame mark disagrees in sign and is wide.
 TEST_F(Lattice100HzFixture, HalfFrameStraddleNoMove) {
-  // 4,900 us in reads +4,900; 5,100 us in folds to -4,900
+  // 4,900 μs in reads +4,900; 5,100 μs in folds to -4,900
   lattice.NoteCrossing(Microseconds(7'900));
   lattice.NoteCrossing(Microseconds(18'100));
 

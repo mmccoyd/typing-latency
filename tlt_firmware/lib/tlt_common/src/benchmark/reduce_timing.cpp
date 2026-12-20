@@ -52,7 +52,7 @@ void RunReduceTiming(Board& board, TltPrint& out) {
   }
 
   // Warm the caches on the first window untimed, so the figures compare
-  // with the warm ones in the notes: cold, the 2040 read 100 µs higher
+  // with the warm ones in the notes: cold, the 2040 read 100 μs higher
   std::ignore = ReduceMs(board, reference, 0);
 
   // Time each window; the last one's median says the reads were real

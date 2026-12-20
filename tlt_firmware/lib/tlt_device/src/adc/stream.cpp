@@ -16,7 +16,7 @@
 
 // How the stream is wired
 //
-// The ADC free-runs on the sensor at DIV = 0, a conversion every 2 µs.
+// The ADC free-runs on the sensor at DIV = 0, a conversion every 2 μs.
 // Each conversion lands in its FIFO as a 16-bit read, the ERR
 // flag in bit 15, and the FIFO raises a DMA request for each one.
 //
@@ -29,7 +29,7 @@
 //     completion it writes `lap_count` into the ring channel's transfer
 //     count trigger alias, which starts the next lap. Its addresses never
 //     move, so it needs no reset between laps. The FIFO's eight reads,
-//     16 µs, cover the hand-off.
+//     16 μs, cover the hand-off.
 //
 // The ring channel's completion interrupt counts `laps`, and the absolute
 // index of a read is laps × ring size plus its slot. The write address
@@ -39,7 +39,7 @@
 //
 // Time comes from one pairing at start: with interrupts off, catch a read
 // as it lands and take `time_us_64()`. The ADC clock and the timer run
-// off the same crystal, so index × 2 µs from that pairing is each read's
+// off the same crystal, so index × 2 μs from that pairing is each read's
 // time until a read is lost. A FIFO overflow loses reads and sets the
 // sticky OVER, which `Overflowed` exposes and `Repair` re-pairs after.
 //
@@ -184,7 +184,7 @@ void Start() {
 
   // The ring channel: 16-bit reads from the FIFO, paced by the ADC, the
   // write address wrapping on the ring. Its count is one lap, so it
-  // completes once a lap: the chain restarts it within the FIFO's 16 µs,
+  // completes once a lap: the chain restarts it within the FIFO's 16 μs,
   // and the completion interrupt counts the lap.
   dma_channel_config config = dma_channel_get_default_config(ring_channel);
   channel_config_set_transfer_data_size(&config, DMA_SIZE_16);

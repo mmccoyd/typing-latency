@@ -130,7 +130,7 @@ struct MsStats {
 [[nodiscard]] std::expected<MsWindow, ReadsError> ReduceMs(
     Board& board, impl::Microseconds reference, uint32_t n);
 
-/// Center time of subsample `k` of ms `n`, in µs from the reference.
+/// Center time of subsample `k` of ms `n`, in μs from the reference.
 ///
 /// The block's center: the reads that make the trimmed mean are picked by
 /// rank, which the noise sets, so their positions carry no information.
@@ -153,7 +153,7 @@ struct MsStats {
   return sub_start_us + kSubSampleUs / 2;
 }
 
-/// The offset is before ms 0's window, < −500 µs, so no window holds it.
+/// The offset is before ms 0's window, < −500 μs, so no window holds it.
 struct BeforeFirstWindow {};
 
 /// Returns the index of the ms whose window holds `offset_us`.

@@ -82,7 +82,7 @@ std::array<CleanedBright, kSubSamplesPerMs> Fill(CleanedBright level) {
   return sub_samples;
 }
 
-/// Returns a rise from 400 to 2000 stepping 7,230 µs after the reference.
+/// Returns a rise from 400 to 2000 stepping 7,230 μs after the reference.
 SyntheticSensor RisingStep() {
   SyntheticSensor sensor;
   sensor.before = 400;
@@ -179,7 +179,7 @@ TEST(CrossingTracker, StepIsPlacedBetweenTheStraddlingPair) {
   // its trimmed mean, 5 × 400 + 10 × 2000 over 15, is still short of the
   // goal; the run starts at 15, centered 7,275
   // A quarter of the way up from 14's blend to 15's level, between their
-  // centers 7,225 and 7,275, so 12.5 µs in, floored: nearer the step than
+  // centers 7,225 and 7,275, so 12.5 μs in, floored: nearer the step than
   // the midpoint a median's snap would give
   ASSERT_TRUE(tracker.CrossUs().has_value());
   EXPECT_EQ(*tracker.CrossUs(), OffsetUs{7'237});
@@ -205,7 +205,7 @@ TEST(CrossingTracker, FallIsPlacedTheSameWay) {
 TEST(CrossingTracker, DipBelowTheGoalResetsTheWait) {
   BoardFake board{2};
   const auto sensor = RisingStep();
-  // One trough from 12,000 to 12,500 µs after the reference, to 1000
+  // One trough from 12,000 to 12,500 μs after the reference, to 1000
   board.set_read_source([sensor](Microseconds at) {
     const uint16_t read = sensor(at);
     const auto since = at - kReference;

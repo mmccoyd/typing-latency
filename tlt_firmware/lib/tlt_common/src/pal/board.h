@@ -79,8 +79,8 @@ class Board {
   /// Starts from the read nearest `at`, and blocks until the last has landed.
   ///
   /// Each read is 12 bits, bit 15 set where the ADC flagged it.
-  /// The first is at the time returned, within a µs of `at`, and the rest
-  /// follow at `kReadPeriod`; so spans asked for 1,000 µs apart tile.
+  /// The first is at the time returned, within a μs of `at`, and the rest
+  /// follow at `kReadPeriod`; so spans asked for 1,000 μs apart tile.
   /// On an error the reads aren't to be trusted, and `out` may be partial.
   [[nodiscard]] virtual std::expected<impl::Microseconds, ReadsError> CopyReads(
       impl::Microseconds at, std::span<uint16_t> out) = 0;

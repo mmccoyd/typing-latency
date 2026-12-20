@@ -111,7 +111,7 @@ TEST(DelayedRise, LatencyMsTracksLatchIndex) {
 /// while the latency stays that whole ms
 /// and the ms median stays the level the window mostly held.
 TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
-  // The step at 5,210 µs is in ms 5's window, 4,500 to 5,500, so 355 of
+  // The step at 5,210 μs is in ms 5's window, 4,500 to 5,500, so 355 of
   // the window's 500 reads are still at 50
   BoardFakeScripted board{2};
   board.SetBrightnessTimeline({
@@ -142,7 +142,7 @@ TEST(StepInsideAWindow, CrossingIsPlacedWithinTheMs) {
 /// so a crossing interpolated back across the edge may land in the ms
 /// before the run's.
 TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
-  // The step at 5,500 µs opens ms 6's window, so ms 5's last subsample,
+  // The step at 5,500 μs opens ms 6's window, so ms 5's last subsample,
   // centered 5,475, is fully at 50 and ms 6's first, centered 5,525, is
   // fully at 150 and starts the run
   BoardFakeScripted board{2};
@@ -153,7 +153,7 @@ TEST(StepOnAWindowEdge, LatencyFollowsTheCrossingIntoThePriorMs) {
   board.AdvanceClock(kReference);
 
   // A goal a tenth of the way up the step places the crossing a tenth of
-  // the way across the pair's 50 µs, at 5,480: in ms 5's window
+  // the way across the pair's 50 μs, at 5,480: in ms 5's window
   auto arr = SampleArrayLarge();
   arr.Fill(board, kReference, SubSampleFromCodes(RawBright(60)),
            Direction::kIncrease);

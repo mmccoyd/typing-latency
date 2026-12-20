@@ -17,7 +17,7 @@
 
 namespace typing_latency_tester {
 
-/// 100 Hz: 10,000 us interval, started at 3,000 us.
+/// 100 Hz: 10,000 μs interval, started at 3,000 μs.
 class Lattice100HzFixture : public ::testing::Test {
  protected:
   const impl::MicrosecondsF in_refresh_interval{1'000'000.0 / 100};
@@ -29,7 +29,7 @@ class Lattice100HzFixture : public ::testing::Test {
   void SetUp() override { lattice.set_start(start_time); }
 };
 
-/// 60 Hz: 16,666.67 us interval, started at 3,000 us.
+/// 60 Hz: 16,666.67 μs interval, started at 3,000 μs.
 class Lattice60HzFixture : public ::testing::Test {
  protected:
   const impl::MicrosecondsF in_refresh_interval{1'000'000.0 / 60};

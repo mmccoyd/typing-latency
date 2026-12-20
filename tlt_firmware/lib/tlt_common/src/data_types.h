@@ -181,7 +181,7 @@ struct NegativeOffset {};
 /// Fractional microseconds, as a double count.
 ///
 /// For spans that aren't a whole number of microseconds,
-/// such as the 16,666.67 µs of 60 Hz.
+/// such as the 16,666.67 μs of 60 Hz.
 ///
 /// Signed, so it also carries residuals and phase moves. A `Microseconds`
 /// converts in implicitly, as that loses nothing; going back takes an
@@ -199,7 +199,7 @@ void LiteralExceedsSpan();
 // A literal is a span, never a clock reading, so the suffixes make the
 // 32-bit types. Adding one to a `Microseconds` widens it back.
 // Each suffix is `consteval` and checks the range, so a literal that
-// would wrap its span, about 71 minutes of µs, doesn't compile.
+// would wrap its span, about 71 minutes of μs, doesn't compile.
 
 /// Suffix of _ms on literals to create a SpanMs: 22_ms.
 consteval impl::SpanMs operator""_ms(

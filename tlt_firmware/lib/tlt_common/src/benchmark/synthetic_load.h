@@ -19,12 +19,12 @@
 // -   Alignment: `even` spans start on a word-aligned read, so the copy
 //     takes the ROM `memcpy`'s word path; `odd` ones start a read later,
 //     on the byte path. Every other cost sees the same shift.
-// -   `per ms`: µs from one ms's `CopyReads` to the next, so the copy,
+// -   `per ms`: μs from one ms's `CopyReads` to the next, so the copy,
 //     `Reduce`, the array's store, and the crossing tracker, plus whatever
-//     interrupts landed. Against the 1,000 µs a ms, the mean is the share
+//     interrupts landed. Against the 1,000 μs a ms, the mean is the share
 //     of core 0 while sampling, and the max the worst single ms, which the
 //     ring's 16 ms of slack absorbs.
-// -   `copy`: µs of the copy alone, inside the per-ms figure; the even and
+// -   `copy`: μs of the copy alone, inside the per-ms figure; the even and
 //     odd gap is the alignment's cost.
 // -   `ms latency`: ms the array took and its `latency_ms`, a check that
 //     the run went as a real `ab` would. 600 and 599 for steady, the full

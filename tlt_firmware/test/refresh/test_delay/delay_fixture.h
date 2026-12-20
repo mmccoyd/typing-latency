@@ -24,7 +24,7 @@ namespace typing_latency_tester {
 inline constexpr std::size_t kDelayFixturePasses = 4;
 inline constexpr std::size_t kDelayFixtureSubIntervals = 10;
 
-/// 100 Hz: 10,000 us interval, 1,000 us subinterval, 250 us pass offset.
+/// 100 Hz: 10,000 μs interval, 1,000 μs subinterval, 250 μs pass offset.
 class Delay100HzFixture : public ::testing::Test {
  protected:
   // Captured as members so tests can read them by name in messages

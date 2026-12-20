@@ -31,13 +31,13 @@ TEST(DelayHighUptime, SubIntervalAtHighUptime) {
   ASSERT_GT(board.micros().count(), 0xFFFF'FFFFull)
       << "clock did not exceed the 32-bit range — Microseconds is not 64-bit";
 
-  // First subinterval target is 1,000, lands 1,000 us after start
+  // First subinterval target is 1,000, lands 1,000 μs after start
   auto target = delay.DelayUntil(0, 1);
   EXPECT_EQ(target.count(), 1'000u) << "DelayUntil target is not 1000";
   Microseconds sub_0 = board.micros();
   EXPECT_EQ(sub_0.count(), start_uptime.count() + 1'000);
 
-  // Second subinterval target, one interval-tenth later, lands at 2,000 us
+  // Second subinterval target, one interval-tenth later, lands at 2,000 μs
   auto target2 = delay.DelayUntil(0, 2);
   EXPECT_EQ(target2.count(), 2'000u) << "DelayUntil target is not 2000";
   Microseconds end_micros = board.micros();

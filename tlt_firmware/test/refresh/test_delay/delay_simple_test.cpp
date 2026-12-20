@@ -46,12 +46,12 @@ TEST_F(Delay100HzFixture, SimpleSecond) {
 
 /// Test: A moved lattice start moves the delay targets with it.
 TEST_F(Delay100HzFixture, FollowsAdjustedStart) {
-  // Start at 3,000, then learn the lattice sits 400 us later
+  // Start at 3,000, then learn the lattice sits 400 μs later
   board.delayMicroseconds(SpanUs{3'000});
   lattice.set_start(board.micros());
   lattice.AdjustStart(MicrosecondsF{400.0});
 
-  // Subinterval 1 is now 1,000 us past the moved start, at 4,400
+  // Subinterval 1 is now 1,000 μs past the moved start, at 4,400
   std::ignore = delay.DelayUntil(0, 1);
   EXPECT_EQ(board.micros().count(), 4'400u)
       << "DelayUntil did not follow the moved lattice start";

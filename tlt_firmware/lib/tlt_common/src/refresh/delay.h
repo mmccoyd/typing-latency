@@ -72,21 +72,21 @@ namespace typing_latency_tester {
 ///
 /// Using modular math, 100 Hz refresh, 10 subintervals, and four passes,
 ///     gives
-///     a refresh interval of 10,000 us, subintervals of 1,000 us,
-///     and a pass offset of 250 us.
+///     a refresh interval of 10,000 μs, subintervals of 1,000 μs,
+///     and a pass offset of 250 μs.
 ///
-/// -   At 3,000 us, the lattice start is set to that time stamp.
-/// -   At 3,000 us, delay(pass: 0, sub: 0) then gives
+/// -   At 3,000 μs, the lattice start is set to that time stamp.
+/// -   At 3,000 μs, delay(pass: 0, sub: 0) then gives
 ///     -   current 0
 ///     -   target 0
 ///     -   delay 0
 ///     -   final 3,000
-/// -   At 3,600 us, delay(pass: 0, sub: 1) gives
+/// -   At 3,600 μs, delay(pass: 0, sub: 1) gives
 ///     -   current 600 = (3,600 - 3,000 + 10,000) % 10,000
 ///     -   target 1,000 = sub:1 * 1,000 + pass:0 * 250
 ///     -   delay 400 = (1,000 - 600 + 10,000) % 10,000
 ///     -   final 4,000
-/// -   At 5,600 us, delay(pass: 0, sub: 1) gives
+/// -   At 5,600 μs, delay(pass: 0, sub: 1) gives
 ///     -   current 2,600
 ///     -   target 1,000
 ///     -   delay 8,400 = (1,000 - 2,600 + 10,000) % 10,000

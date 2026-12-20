@@ -39,8 +39,8 @@ constinit std::array<uint16_t, kCoarseBins> coarse{};
 ///
 /// Zeros the fine bins under each nonzero coarse bin, then that coarse bin.
 ///
-/// A clear of all 4,096 took about 50 µs a ms on the 2040; a quiet ms
-/// dirties two or three coarse bins, under 5 µs, and a fast edge from A
+/// A clear of all 4,096 took about 50 μs a ms on the 2040; a quiet ms
+/// dirties two or three coarse bins, under 5 μs, and a fast edge from A
 /// to B about ten. The worst case is every coarse bin touched, reads
 /// across the whole range inside one ms, which is the full clear again:
 /// never worse than clearing all of it.
@@ -135,7 +135,7 @@ void TakeIntoTail(Tail& tail, size_t& n, uint16_t code, Beats beats) {
 /// One pass sums every read and keeps the two tails; the middle is the sum
 /// less them. Past the first few reads most cost two compares and no
 /// insert. It stays a pass of its own: folding the ms binning into it
-/// timed 35 µs a ms slower on the 2040, the M0+ spilling registers.
+/// timed 35 μs a ms slower on the 2040, the M0+ spilling registers.
 CleanedBright SubSample(const uint16_t* reads, RawBright fallback) {
   Tail lows;
   Tail highs;

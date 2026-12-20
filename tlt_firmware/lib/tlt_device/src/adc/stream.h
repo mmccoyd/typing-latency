@@ -18,7 +18,7 @@
 //
 // `Start()` once, at setup, after the last `analogRead`: from then on
 // the stream owns the ADC, and the sensor's reads land in a ring, one
-// every 2 µs, whether or not anyone is reading.
+// every 2 μs, whether or not anyone is reading.
 //
 // A read is named by its `Index`, which counts from the stream's start
 // and never wraps. Indices and time convert both ways, `TimeOf` and

@@ -14,7 +14,7 @@ namespace typing_latency_tester::adc::raw_capture {
 
 /// Captures A, B, and AB transition bursts of the pattern, at full rate.
 ///
-/// Each burst is 100 ms of raw 12-bit reads, 2 µs apart,
+/// Each burst is 100 ms of raw 12-bit reads, 2 μs apart,
 /// sent to `cdc` as one `adc_raw` JSON document after it completes:
 /// the reads as one hex string, four digits per read,
 /// bit 15 set where the ADC flagged a conversion error.

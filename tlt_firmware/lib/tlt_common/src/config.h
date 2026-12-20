@@ -161,7 +161,7 @@ constexpr bool kAdcRawCapture = false;
 /// For example:
 /// If this is 3 ms,
 /// there need to be 3 ms of subsamples in a row satisfying the goal line.
-/// With 50 µs subsample widths, this would be 60 subsamples.
+/// With 50 μs subsample widths, this would be 60 subsamples.
 /// For samples of `AAAAA..BB..BBB..`,
 /// the transition is complete at the B starting the BBB sequence,
 /// not at the first B.

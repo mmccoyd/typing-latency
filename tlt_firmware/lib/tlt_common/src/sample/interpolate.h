@@ -15,7 +15,7 @@ namespace typing_latency_tester {
 
 /// A brightness at a time: one end of the pair straddling a crossing.
 ///
-/// Time is µs from a reference, signed, since a subsample can precede it.
+/// Time is μs from a reference, signed, since a subsample can precede it.
 /// `B` is the brightness type, `RawBright` for 1 ms samples in codes or
 /// `CleanedBright` for subsamples; a pair and its target share one.
 template <typename B>

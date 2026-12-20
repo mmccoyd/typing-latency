@@ -22,7 +22,7 @@ constexpr size_t kMinAdoptCrossings = 12;
 /// Highest standard error of the period to adopt it at, in ppm.
 ///
 /// A period error only adds up over about 1.5 s between anchor and press, so
-/// 10 ppm is about 15 µs. It reads low when crossings wander slowly, so it's
+/// 10 ppm is about 15 μs. It reads low when crossings wander slowly, so it's
 /// a noise trigger, not a bound on the period's true error.
 constexpr double kMaxAdoptSePpm = 10.0;
 
