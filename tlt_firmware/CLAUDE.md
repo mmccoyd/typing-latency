@@ -60,20 +60,26 @@ Debug variants (`-debug` suffix) use CMSIS-DAP via Pi Debug Probe.
 
 ## Clangd / IDE include paths
 
-`compile_commands.json` isn't committed.
-Without it, clangd falls back to `.clangd`,
-which is configured for native mode with hardcoded include paths.
-This works in the `tl-codev` container for editing
-`tlt_common` and `tlt_native` code.
+clangd reads one of two compile databases, which `.clangd` picks by path.
+Neither is committed.
 
-To get full Arduino-mode clangd support (on a machine with PlatformIO):
+| Files | Database | Written by |
+|---|---|---|
+| `lib/tlt_device/`, `src/` | `.pio/tidy/pimoroni_tiny2350/` | `tidy.py`, when it checks a device file |
+| Everything else | `compile_commands.json` | `pio run -e native_test --target compiledb` |
 
 ```bash
-pio run -e native_test --target compiledb   # native (fast)
-pio run -e pimoroni_tiny2040 --target compiledb  # Arduino (requires toolchain)
+pio run -e native_test --target compiledb   # native
+python3 tidy.py src/main.cpp                # device
 ```
 
-Regenerate whenever the environment or lib deps change.
+Regenerate both whenever the environment or lib deps change.
+Keep `compile_commands.json` native:
+written for a board, it breaks clangd on the tests and `tlt_native`.
+
+For the device files, clangd also needs
+`--query-driver=**/arm-none-eabi-*` on its command line.
+Without it, the standard headers, such as `<cstdint>`, aren't found.
 
 ## Commands
 
@@ -116,5 +122,6 @@ pio run
 
 `tidy.py` runs clang-tidy with the checks in `.clang-tidy`.
 It has PlatformIO write the compile database each file needs,
-native or device, and puts back any `compile_commands.json` it found.
+native or device, under `.pio/tidy/`,
+and leaves `compile_commands.json` alone.
 With no files it checks every source file, in under a minute.

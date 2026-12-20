@@ -1,4 +1,9 @@
 ---
+# Native flags, for all but the device trees.
+#
+# On a device file, the fake Arduino headers clash with the real ones.
+If:
+  PathExclude: [lib/tlt_device/.*, src/.*]
 CompileFlags:
   Add:
     # Defines
@@ -32,6 +37,19 @@ CompileFlags:
     # PlatformIO adds this path for test builds, but the compile
     # database it writes leaves it out.
     - "-Itest"
+---
+# The device trees compile for Arm, so they read a database of their own.
+#
+# `tidy.py` writes it the first time it checks a device file:
+# ```sh
+# python3 tidy.py src/main.cpp
+# ```
+# clangd also needs `--query-driver=**/arm-none-eabi-*` on its command
+# line, to ask the Arm gcc where its standard headers are.
+If:
+  PathMatch: [lib/tlt_device/.*, src/.*]
+CompileFlags:
+  CompilationDatabase: .pio/tidy/pimoroni_tiny2350
 ---
 Diagnostics:
   ClangTidy:

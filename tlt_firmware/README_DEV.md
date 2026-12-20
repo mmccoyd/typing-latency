@@ -72,19 +72,52 @@ The full env list — boards and `-debug` variants — is in
 
 ## `clangd`
 
-Regenerate `compile_commands.json` after any library or
-build-flag change; clangd picks it up automatically.
-Both VS Code clangd and Neovim LSPs read the same file.
+The firmware compiles two ways, so clangd reads two compile databases.
+`.clangd` picks one by the file's path:
 
-`compile_commands.json` lives at the PlatformIO project root and
-is shared between host and container via the bind mount. PlatformIO
-writes a single file per project, so a `--target compiledb` run on
-either side replaces whatever the other side last generated. Plain
-`pio run`, `pio test`, and `--target upload` don't touch the file —
-only `--target compiledb` writes it. If "Find References" suddenly
-goes quiet, check which env the file was last generated for:
+-   **Native:** `compile_commands.json`, for `tlt_common`, `tlt_native`,
+    and the tests.
+-   **Device:** `.pio/tidy/pimoroni_tiny2350/compile_commands.json`,
+    for `lib/tlt_device/` and `src/`.
+    `tidy.py` writes it whenever it checks a device file.
 
-    head -1 tlt_firmware/compile_commands.json   # quick eyeball
-    jq '.[0].command' tlt_firmware/compile_commands.json  # if jq is around
+Regenerate both after any library or build-flag change,
+from `tlt_firmware/`:
 
-and regenerate for the env you're actually editing against.
+```sh
+pio run -e native_test --target compiledb
+python3 tidy.py src/main.cpp
+```
+
+### Editor setup
+
+For the device files, clangd has to ask the Arm compiler where its
+standard headers are, and it only runs a compiler you allow.
+Add this to clangd's command line, then restart the editor:
+
+```sh
+--query-driver=**/arm-none-eabi-*
+```
+
+In Neovim, that's the `cmd` list of the clangd config.
+In VS Code, it's the `clangd.arguments` setting.
+
+### When clangd goes wrong
+
+-   **A device file can't find `<cstdint>` or `size_t`:**
+    clangd is running without `--query-driver`.
+-   **A device file can't find its own header, such as `board/board.h`:**
+    the device database is missing, so run `tidy.py` as shown earlier.
+-   **A test can't find `gtest/gtest.h`, or "Find References" goes quiet:**
+    `compile_commands.json` may have been written for a board.
+    PlatformIO writes that one file for whichever env you name.
+    Check which, and regenerate it for `native_test`:
+
+    ```sh
+    jq '.[0].command' compile_commands.json
+    ```
+
+The host and container share both files through the bind mount,
+and each holds absolute paths from the side that wrote it.
+If the paths differ between the two, regenerate on the side you edit from.
+Plain `pio run`, `pio test`, and `--target upload` don't write either one.
