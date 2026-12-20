@@ -40,7 +40,7 @@ enum class ReadsError : uint8_t {
 /// The wire's `bright_fail_reason` value for a stream error.
 ///
 /// Shared by `start` and `ab`.
-[[nodiscard]] constexpr const char* WireName(ReadsError error) {
+[[nodiscard]] constexpr std::string_view WireName(ReadsError error) {
   switch (error) {
     using enum ReadsError;
     case kLapped:
@@ -59,7 +59,7 @@ class Board {
   virtual ~Board() = default;
 
   /// Returns the board's name for the reports, such as "Pimoroni Tiny 2350".
-  [[nodiscard]] virtual const char* Name() const = 0;
+  [[nodiscard]] virtual std::string_view Name() const = 0;
 
   /// Types character's key, waiting for release ack.
   virtual size_t Type(char character) = 0;

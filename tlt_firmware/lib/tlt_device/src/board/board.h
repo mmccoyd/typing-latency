@@ -38,7 +38,7 @@ class BoardArduino : public Board {
   bool Setup();
 
   /// The built board's `kBoardName`.
-  [[nodiscard]] const char* Name() const override;
+  [[nodiscard]] std::string_view Name() const override;
 
   size_t Type(char character) override;
   size_t Type(std::string_view characters) override;

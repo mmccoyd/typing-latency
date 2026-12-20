@@ -38,7 +38,7 @@ class FakeRingBoard final : public Board {
       : real_(real), ring_(ring) {}
 
   /// Returns the real board's name.
-  [[nodiscard]] const char* Name() const override { return real_.Name(); }
+  [[nodiscard]] std::string_view Name() const override { return real_.Name(); }
 
   // Typing does nothing
   size_t Type(char /*character*/) override { return 0; }

@@ -53,7 +53,7 @@ void TypeRange(Board& board, const std::optional<MinMax>& range) {
 }
 }  // namespace
 
-const char* WireName(GoalFail fail) {
+std::string_view WireName(GoalFail fail) {
   switch (fail) {
     using enum GoalFail;
     case kSamplingFailed:

@@ -41,7 +41,9 @@ class BoardFake : public Board {
   bool Setup() { return true; }
 
   /// Returns "Native build", as the host build has no board.
-  [[nodiscard]] const char* Name() const override { return "Native build"; }
+  [[nodiscard]] std::string_view Name() const override {
+    return "Native build";
+  }
 
   /// Types nothing and returns 0.
   size_t Type(char) override { return 0; }

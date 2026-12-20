@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 #include "pal/board.h"
 #include "pal/print.h"
@@ -34,7 +35,7 @@ enum class GoalFail : uint8_t {
 };
 
 /// Returns the wire's `goal_fail_reason` value.
-[[nodiscard]] const char* WireName(GoalFail fail);
+[[nodiscard]] std::string_view WireName(GoalFail fail);
 
 /// A test's baseline A and B ranges and `B` goal, from a Pattern.
 ///

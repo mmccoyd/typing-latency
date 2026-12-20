@@ -59,7 +59,7 @@ void SendFooter(Board& board, TltPrint& cdc) {
 }
 
 /// The wire spelling of a period source, as the end schema's enum lists them.
-const char* PeriodSourceName(PeriodSource source) {
+std::string_view PeriodSourceName(PeriodSource source) {
   switch (source) {
     using enum PeriodSource;
     case kSelected:
@@ -91,8 +91,9 @@ void PrintStringOrNull(TltPrint& cdc, std::string_view key,
 ///
 /// It's the reason the transitions with no latency share,
 /// `multiple` when theirs differ,
-/// or null when every transition has a latency.
-const char* EndLatencyFailName(const Sampler::LatencyFails& fails) {
+/// or nothing when every transition has a latency.
+std::optional<std::string_view> EndLatencyFailName(
+    const Sampler::LatencyFails& fails) {
   std::optional<LatencyFail> shared;
   for (const auto& fail : fails) {
     if (!fail) {
@@ -103,7 +104,10 @@ const char* EndLatencyFailName(const Sampler::LatencyFails& fails) {
     }
     shared = fail;
   }
-  return shared ? WireName(*shared) : nullptr;
+  if (!shared) {
+    return std::nullopt;
+  }
+  return WireName(*shared);
 }
 }  // namespace
 
@@ -262,10 +266,9 @@ void SendEndMsg(Board& board, TltPrint& serial_cdc, const Sampler& sampler,
   serial_cdc.println("],");
 
   // Why the null latencies have none, only when there are some
-  if (const char* reason = EndLatencyFailName(sampler.latency_fails());
-      reason) {
+  if (const auto reason = EndLatencyFailName(sampler.latency_fails()); reason) {
     serial_cdc.print(R"(    "latency_fail_reason": ")");
-    serial_cdc.print(reason);
+    serial_cdc.print(*reason);
     serial_cdc.println(R"(",)");
   }
 

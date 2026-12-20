@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 #include "data_types.h"
 
@@ -34,7 +35,7 @@ enum class LatencyFail : uint8_t {
 };
 
 /// The wire's `latency_fail_reason` value, shared by `ab` and `end`.
-[[nodiscard]] constexpr const char* WireName(LatencyFail fail) {
+[[nodiscard]] constexpr std::string_view WireName(LatencyFail fail) {
   switch (fail) {
     using enum LatencyFail;
     case kMetAtStart:
