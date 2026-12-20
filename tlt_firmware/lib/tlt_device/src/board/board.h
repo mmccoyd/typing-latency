@@ -7,6 +7,7 @@
 #define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_BOARD_BOARD_H_
 
 #include <cstdint>
+#include <expected>
 #include <span>
 
 #include "data_types.h"

@@ -15,6 +15,8 @@
 #include <array>
 #include <charconv>
 #include <cstdio>
+#include <cstring>
+#include <system_error>
 #include <tuple>
 
 #include "adc/stream.h"
