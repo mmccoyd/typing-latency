@@ -232,6 +232,8 @@ The code follows these rules, so a break is a defect, not a backlog.
     The `pattern/` headers and their users follow this;
     the rest of the tree isn't swept for it.
 -   `using namespace` doesn't appear.
+-   A header and its `.cpp` named together, in a comment or a doc,
+    are `sampler.{h,cpp}`: the shell's brace form, header first.
 
 ## Doc comments
 

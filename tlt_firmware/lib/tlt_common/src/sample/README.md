@@ -21,14 +21,14 @@ acknowledged.
 
 ## Files
 
--   `ms_window.{h|cpp}`: copies one millisecond of reads from the ADC
+-   `ms_window.{h,cpp}`: copies one millisecond of reads from the ADC
     stream and reduces it to a `Sample` and its subsamples.
 -   `sample.h`: `Sample`, one millisecond's mean, median, and MAD,
     stamped with the window's center.
--   `sample_array.{h|cpp}`: `SampleArray`, a transition's samples
+-   `sample_array.{h,cpp}`: `SampleArray`, a transition's samples
     and its `Latency`.
 -   `latency.h`: `Latency`, the latency result of a `SampleArray`.
--   `crossing_tracker.{h|cpp}`: `CrossingTracker`, the first subsample past the
+-   `crossing_tracker.{h,cpp}`: `CrossingTracker`, the first subsample past the
     goal that stays there, and the crossing before it.
 -   `interpolate.h`: places the crossing between two subsamples.
 -   `util.h`: `Direction` and `MinMax`, the brightness range a baseline

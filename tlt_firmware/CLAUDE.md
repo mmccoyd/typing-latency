@@ -19,8 +19,8 @@ lib/
 |---|---|
 | `config.h` | Test parameters (subintervals, passes, Hz options) |
 | `data_types.h` | `RawBright` and `CleanedBright` strong types; chrono `Milliseconds`/`Microseconds` clock readings and 32-bit `SpanMs`/`SpanUs` distances |
-| `sampler.cpp/h` | Core `Sampler` class — runs AB transition timing loop |
-| `baseline.cpp/h` | Establishes A/B brightness baseline ranges before timing |
+| `sampler.{h,cpp}` | Core `Sampler` class — runs AB transition timing loop |
+| `baseline.{h,cpp}` | Establishes A/B brightness baseline ranges before timing |
 | `report/` | Builds and sends JSON report documents over serial |
 | `benchmark/`   | Boot timings checking the code fits the compute budget: board, `ReduceMs`, synthetic |
 | `pattern/` | Key sequence patterns used for typing during tests |

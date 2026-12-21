@@ -49,12 +49,12 @@ implementations that differ in three ways.
 Fully split with the platform abstraction layer (PAL)
 between `tlt_device` and `tlt_native`:
 
--   `board/board.{cpp,h}`: HID keyboard, `CopyReads` for brightness,
+-   `board/board.{h,cpp}`: HID keyboard, `CopyReads` for brightness,
     and time on the device;
     stubs on the host as tests need.
     `tlt_common` calls through the abstract `Board` in `pal/board.h`,
     so the environment picks which library supplies the concrete class.
--   `board/print_impl.{cpp,h}`: Serial on the device;
+-   `board/print_impl.{h,cpp}`: Serial on the device;
     none for the host, `TltPrint` subclasses instead.
 -   `board/rgb_led.cpp`: status LED on the device if it has one;
     no-op calls on the host.

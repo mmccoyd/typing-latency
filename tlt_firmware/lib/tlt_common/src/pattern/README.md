@@ -14,15 +14,15 @@ and later deletes it, a sequence of one key (backspace).
 
 A `Pattern` structure is built from a few parts:
 
--   `Key` (`key.h|cpp`): a HID key with modifiers
--   `KeySeq` (`key_seq.h|cpp`): a sequence of Keys typed in one
+-   `Key` (`key.{h,cpp}`): a HID key with modifiers
+-   `KeySeq` (`key_seq.{h,cpp}`): a sequence of Keys typed in one
     phase of the pattern.
     Each is limited to 16 Keys, `KeySeq::kCapacity`.
     A longer sequence fails the build.
 -   `Pattern` (`pattern.h`): a `KeySeq` for each phase of using a pattern,
     such as for setup, `A` → `B`, `B` → `A`, and cleanup.
 
-The patterns themselves are in `patterns_defined.h|cpp`:
+The patterns themselves are in `patterns_defined.{h,cpp}`:
 
 -   The patterns, `patterns::kHash1`, …:
 
@@ -42,7 +42,7 @@ The **Pattern** button cycles through the list in:
 
 Advancing through that list is managed by:
 
--   `PatternsActive` (`patterns_active.h|cpp`)
+-   `PatternsActive` (`patterns_active.{h,cpp}`)
 
 ## Sequence length
 

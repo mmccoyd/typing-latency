@@ -7,8 +7,8 @@ It depends on Arduino and `pico-sdk` includes.
 
 It contains:
 
--   Main entry point functions in `typing_latency_tester.[h|cpp]`
--   Low level link to the Arduino libraries in `board.[h|cpp]` and `print_impl.[h|cpp]`
+-   Main entry point functions in `typing_latency_tester.{h,cpp}`
+-   Low level link to the Arduino libraries in `board.{h,cpp}` and `print_impl.{h,cpp}`
 -   The status LED, NeoPixel or three PWM pins, in `board/rgb_led.cpp`
 -   The sensor's ADC, fed by DMA into an always-on ring, plus a raw
     capture dev tool, in `adc/`; see `src/adc/README.md`
