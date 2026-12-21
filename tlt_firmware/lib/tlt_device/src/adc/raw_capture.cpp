@@ -175,6 +175,9 @@ void PrintReadsHex(TltPrint& cdc) {
 
 /// What one burst saw, beyond the reads in `burst`.
 struct BurstInfo {
+  /// The kind of burst: `a`, `b`, or `ab`.
+  ///
+  /// A `const char*`, as `Log`'s `%s` needs the terminator.
   const char* kind;
   stream::Index first;
   BurstEnd end;

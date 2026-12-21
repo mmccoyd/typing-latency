@@ -21,8 +21,12 @@ namespace typing_latency_tester {
 /// refuse to type.
 struct Pattern {
   /// Name the tester types when the pattern is selected.
+  ///
+  /// A `const char*`, as `Log`'s `%s` needs the terminator.
   const char* name;
   /// Why to pick the pattern, as a short phrase.
+  ///
+  /// A `const char*` to match `name`.
   const char* use;
   /// Clears the area the pattern uses, leaving the cursor at the sensor.
   KeySeq clear_and_at_sensor;
