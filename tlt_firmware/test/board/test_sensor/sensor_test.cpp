@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <span>
+#include <tuple>
 
 #include "board/board.h"
 #include "data_types.h"
@@ -43,7 +44,7 @@ TEST(Board, SensorReadThroughBase) {
   auto fred = TakesASensor(board);
   uint16_t val = fred.UseSensor();
   // No test of value, as it could change if we update code
-  (void)val;
+  std::ignore = val;
 }
 
 /// Test: Time advances when call delay.

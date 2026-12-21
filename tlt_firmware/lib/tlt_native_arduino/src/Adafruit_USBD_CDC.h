@@ -20,34 +20,18 @@ class Adafruit_USBD_CDC : public Print {
 
   // Print overrides
 
-  size_t write(uint8_t byte) override {
-    (void)byte;
-    return 1;
-  }
+  size_t write(uint8_t /*byte*/) override { return 1; }
 
-  size_t print(int value, int base = DEC) override {
-    (void)value;
-    (void)base;
-    return 1;
-  }
+  size_t print(int /*value*/, int /*base*/ = DEC) override { return 1; }
   // NOLINTNEXTLINE(modernize-avoid-c-arrays)
-  size_t print(const char characters[]) override {
-    (void)characters;
-    return 1;
-  }
+  size_t print(const char /*characters*/[]) override { return 1; }
 
   size_t println() override { return 1; }
   // NOLINTNEXTLINE(modernize-avoid-c-arrays)
-  size_t println(const char characters[]) override {
-    (void)characters;
-    return 1;
-  }
+  size_t println(const char /*characters*/[]) override { return 1; }
 
   // NOLINTNEXTLINE(build/include_what_you_use): a member, not std::printf.
-  size_t printf(const char* format, ...) override {
-    (void)format;
-    return 1;
-  }
+  size_t printf(const char* /*format*/, ...) override { return 1; }
 
   void flush() override {}
 };

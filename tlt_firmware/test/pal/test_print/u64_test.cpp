@@ -28,13 +28,17 @@ class PrintCapture : public TltPrint {
   }
 
   /// The rest of the interface, which printU64 composes over the text one.
-  size_t print(int32_t, int = DEC) override { return 0; }
-  size_t print(unsigned int, int = DEC) override { return 0; }
+  size_t print(int32_t /*value*/, int /*base*/ = DEC) override { return 0; }
+  size_t print(unsigned int /*value*/, int /*base*/ = DEC) override {
+    return 0;
+  }
   // NOLINTNEXTLINE(runtime/int): matches Arduino's Print.
-  size_t print(unsigned long, int = DEC) override { return 0; }
-  size_t print(float) override { return 0; }
+  size_t print(unsigned long /*value*/, int /*base*/ = DEC) override {
+    return 0;
+  }
+  size_t print(float /*value*/) override { return 0; }
   size_t println() override { return 0; }
-  size_t println(std::string_view) override { return 0; }
+  size_t println(std::string_view /*text*/) override { return 0; }
   [[nodiscard]] int availableForWrite() const override { return 0; }
   void flush() override {}
 

@@ -32,7 +32,7 @@ class BoardFake : public Board {
   static constexpr impl::SpanUs kRingSpan{16'000};
 
   /// Ignores its pin argument, there to match other board implementations.
-  explicit BoardFake(uint32_t) {}
+  explicit BoardFake(uint32_t /*sensor_pin*/) {}
 
   /// Replaces the stream's source; the default is flat at 40.
   void set_read_source(ReadSource source) { source_ = std::move(source); }
@@ -46,16 +46,18 @@ class BoardFake : public Board {
   }
 
   /// Types nothing and returns 0.
-  size_t Type(char) override { return 0; }
+  size_t Type(char /*character*/) override { return 0; }
   /// Types nothing and returns 0.
-  size_t Type(std::string_view) override { return 0; }
+  size_t Type(std::string_view /*characters*/) override { return 0; }
   /// Types nothing and returns 0.
-  size_t FormatAndType(int32_t) override { return 0; }
+  size_t FormatAndType(int32_t /*val*/) override { return 0; }
   /// Types nothing and returns 0.
-  size_t FormatFloatAndType(float) override { return 0; }
+  size_t FormatFloatAndType(float /*val*/) override { return 0; }
 
   /// Types nothing and returns 0.
-  [[nodiscard]] HidTimes Type(const Key&) override { return HidTimes{}; }
+  [[nodiscard]] HidTimes Type(const Key& /*key*/) override {
+    return HidTimes{};
+  }
   size_t Type(const KeySeq& keys) override { return keys.size(); }
 
   /// Evaluates the source per read, advancing the clock to the span's end.
@@ -83,7 +85,7 @@ class BoardFake : public Board {
  private:
   impl::Microseconds micro_{0};
   impl::Milliseconds milli_{0};
-  ReadSource source_{[](impl::Microseconds) { return uint16_t{40}; }};
+  ReadSource source_{[](impl::Microseconds /*time*/) { return uint16_t{40}; }};
 };
 
 }  // namespace typing_latency_tester

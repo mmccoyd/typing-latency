@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <span>
+#include <tuple>
 
 #include "board/board.h"
 
@@ -19,11 +20,11 @@ int main() {
   // Use tlt_native board.h
   typing_latency_tester::BoardFake board(5);
   auto time_val = board.micros();
-  (void)time_val;
+  std::ignore = time_val;
 
   uint16_t read = 0;
   auto copied = board.CopyReads(time_val, std::span{&read, 1});
-  (void)copied;
+  std::ignore = copied;
 
   // Init ArduinoLog with our own Print implementation
   // auto print_fake = PrintFake();

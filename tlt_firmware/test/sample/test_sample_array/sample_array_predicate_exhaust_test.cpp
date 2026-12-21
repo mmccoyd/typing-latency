@@ -28,8 +28,9 @@ TEST(SampleArrayPredicateExhaust, CountClampsToCapacity) {
   board.delayMicroseconds(SpanUs{10'000});
 
   // finished() returns false forever -> loop runs to max_size().
-  const auto arr = SampleArraySmall(board, Microseconds(10'000),
-                                    [](RawBright) { return false; });
+  const auto arr =
+      SampleArraySmall(board, Microseconds(10'000),
+                       [](RawBright /*brightness*/) { return false; });
 
   EXPECT_EQ(arr.samples_cnt_, kSamplesSmall);
 }

@@ -7,8 +7,8 @@
 
 namespace typing_latency_tester::rgb_led {
 
-void Setup(uint32_t color) { (void)color; }
+void Setup(uint32_t /*color*/) {}
 
-void Color(uint32_t color) { (void)color; }
+void Color(uint32_t /*color*/) {}
 
 }  // namespace typing_latency_tester::rgb_led

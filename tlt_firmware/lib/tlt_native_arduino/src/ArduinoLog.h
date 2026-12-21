@@ -22,39 +22,23 @@ class Logging {
  public:
   Logging() = default;
 
-  void begin(int level, Print* output, bool showLevel = true) {
-    (void)level;
-    (void)output;
-    (void)showLevel;
-  }
+  void begin(int /*level*/, Print* /*output*/, bool /*showLevel*/ = true) {}
 
   template <class T, typename... Args>
-  void info(T msg, Args...) {
-    (void)msg;
-  }
+  void info(T /*msg*/, Args... /*args*/) {}
   template <class T, typename... Args>
-  void infoln(T msg, Args...) {
-    (void)msg;
-  }
+  void infoln(T /*msg*/, Args... /*args*/) {}
 
   template <class T, typename... Args>
-  void warningln(T msg, Args...) {
-    (void)msg;
-  }
+  void warningln(T /*msg*/, Args... /*args*/) {}
 
   template <class T, typename... Args>
-  void errorln(T msg, Args...) {
-    (void)msg;
-  }
+  void errorln(T /*msg*/, Args... /*args*/) {}
 
   template <class T, typename... Args>
-  void trace(T msg, Args...) {
-    (void)msg;
-  }
+  void trace(T /*msg*/, Args... /*args*/) {}
   template <class T, typename... Args>
-  void traceln(T msg, Args...) {
-    (void)msg;
-  }
+  void traceln(T /*msg*/, Args... /*args*/) {}
 
   [[nodiscard]] int getLevel() const { return 0; }
 };

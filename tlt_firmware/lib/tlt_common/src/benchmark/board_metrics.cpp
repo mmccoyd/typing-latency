@@ -73,11 +73,11 @@ void PrintSensorStream(Board& board, TltPrint& out) {
   out.println(R"(    "Sensor Stream": "15 ms, timed 1 ms apart.",)");
   auto start_micros = board.micros();
   auto samples_to_take = 15u;
-  auto samples =
-      SampleArraySmall(board, start_micros, [&samples_to_take](RawBright) {
-        --samples_to_take;
-        return samples_to_take == 0;
-      });
+  auto samples = SampleArraySmall(board, start_micros,
+                                  [&samples_to_take](RawBright /*brightness*/) {
+                                    --samples_to_take;
+                                    return samples_to_take == 0;
+                                  });
   PrintSamples(out, samples);
 }
 

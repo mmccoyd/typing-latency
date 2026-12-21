@@ -80,7 +80,9 @@ int StartUsbSerial() {
   }
 }
 /// ArduinoLog xxxln() suffix function: Prepend CR \r before ending LF \n.
-void endLoglnWithCrLf(Print* _logOutput, int) { _logOutput->print("\r"); }
+void endLoglnWithCrLf(Print* _logOutput, int /*log_level*/) {
+  _logOutput->print("\r");
+}
 }  // namespace
 
 void Setup() {

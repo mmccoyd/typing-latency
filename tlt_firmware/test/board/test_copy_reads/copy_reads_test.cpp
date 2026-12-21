@@ -85,7 +85,8 @@ TEST(CopyReads, MsSpansTile) {
 /// Test: The flag bit passes through from the source.
 TEST(CopyReads, FlaggedReadKeepsItsBit) {
   BoardFake board{2};
-  board.set_read_source([](Microseconds) { return uint16_t{0x8000 | 40}; });
+  board.set_read_source(
+      [](Microseconds /*time*/) { return uint16_t{0x8000 | 40}; });
   std::array<uint16_t, 1> reads{};
 
   ASSERT_TRUE(board.CopyReads(Microseconds(0), reads));

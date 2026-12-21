@@ -149,6 +149,12 @@ The code follows these rules, so a break is a defect, not a backlog.
     as the seam's own declaration isn't.
 -   Conversions are `static_cast`, never a C-style cast.
     `-Wconversion` flags the implicit ones.
+-   A parameter that a function ignores keeps its name in a comment,
+    `void Color(uint32_t /*color*/) {}`,
+    so the signature still says what the caller passes.
+    Rust writes it `_color`.
+    A local whose value is dropped is assigned to `std::ignore`.
+    Neither is a `(void)` cast.
 -   A loop over a container is a range-`for`.
     An index loop is for where the body uses the index.
 -   A `switch` on an `enum class` lists every enumerator and has no

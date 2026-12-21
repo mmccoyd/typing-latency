@@ -164,7 +164,8 @@ uint8_t FindHidInEndpoint() {
 
 extern "C" {
 /// Callback sets ack flag. Invoked when sent report is acknowledged by host.
-void tud_hid_report_complete_cb(uint8_t, uint8_t const*, uint16_t) {
+void tud_hid_report_complete_cb(uint8_t /*instance*/, uint8_t const* /*report*/,
+                                uint16_t /*len*/) {
   tinyusb_ack.time_us = micros();
   tinyusb_ack.frame = static_cast<uint16_t>(usb_hw->sof_rd & USB_SOF_RD_BITS);
   tinyusb_ack.done = true;
