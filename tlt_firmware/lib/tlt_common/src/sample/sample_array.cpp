@@ -76,7 +76,7 @@ SampleArray<N, kSubs>::SampleArray(
 }
 
 template <std::size_t N, bool kSubs>
-SampleArray<N, kSubs>::SampleArray(Board& board, uint n) {
+SampleArray<N, kSubs>::SampleArray(Board& board, size_t n) {
   Log.traceln("-- SampleArray(board, n): start --");
   // Sample n times, from now
   const auto reference = board.micros();

@@ -31,7 +31,7 @@ void PrintArray(TltPrint& out,                         //
                 const std::array<Sample, N>& samples,  //
                 const char* format,  /// format string, matched to T
                 const std::function<T(const Sample& sample)>& val_fn,  ///
-                uint count,             /// max to print
+                size_t count,           /// max to print
                 std::string_view empty  /// the whole array, for a count of 0
 ) {
   // Nothing sampled: the stand-in, not the storage's leftovers
@@ -98,7 +98,7 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
   out.println(",");
 
   out.print(R"(    "bright_ms"    : )");
-  PrintArray<uint>(
+  PrintArray<uint32_t>(
       out, samples.samples_, "%*u",
       [](const Sample& b) {
         return std::chrono::duration_cast<impl::SpanMs>(b.time()).count();

@@ -65,7 +65,7 @@ class SampleArray {
                   finished);  /// tells when to stop sampling
 
   /// Constructs by sampling n times, from now.
-  SampleArray(Board& board, uint n);
+  SampleArray(Board& board, size_t n);
 
   /// Samples brightness until the goal is met and held, plus a tail.
   ///
@@ -147,7 +147,7 @@ class SampleArray {
   // Data raw
 
   std::array<Sample, N> samples_;
-  uint samples_cnt_{0};  /// How many samples are in sample array
+  size_t samples_cnt_{0};  /// How many samples are in sample array
 
   /// Lowest and highest subsample over every ms taken.
   ///
