@@ -8,7 +8,7 @@
 
 namespace typing_latency_tester {
 
-/// Tell user about a fatal error and then hang.
+/// Tells user about a fatal error and then hangs.
 ///
 /// Falling back to simpler messages if some fail.
 ///

@@ -29,10 +29,10 @@ constexpr auto kPrintDataWidth = 4;
 template <typename T, std::size_t N>
 void PrintArray(TltPrint& out,                         //
                 const std::array<Sample, N>& samples,  //
-                const char* format,  /// format string, matched to T
-                const std::function<T(const Sample& sample)>& val_fn,  ///
-                size_t count,           /// max to print
-                std::string_view empty  /// the whole array, for a count of 0
+                const char* format,  // format string, matched to T
+                const std::function<T(const Sample& sample)>& val_fn,  //
+                size_t count,           // max to print
+                std::string_view empty  // the whole array, for a count of 0
 ) {
   // Nothing sampled: the stand-in, not the storage's leftovers
   if (count == 0) {

@@ -37,7 +37,7 @@ class BoardFake : public Board {
   /// Replaces the stream's source; the default is flat at 40.
   void set_read_source(ReadSource source) { source_ = std::move(source); }
 
-  /// Do nothing and return true.
+  /// Does nothing and returns true.
   bool Setup() { return true; }
 
   /// Returns "Native build", as the host build has no board.

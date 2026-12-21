@@ -1,5 +1,5 @@
-/// A do-nothing USB CDC to build on host platform for testing.
-///
+// A do-nothing USB CDC to build on host platform for testing.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

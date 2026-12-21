@@ -281,7 +281,7 @@ void LogAndSend(Board& board, TltPrint& cdc, const Pattern& pattern,
   DrainCdc(board, cdc);
 }
 
-/// Burst on a settled screen, then send it.
+/// Reads a burst on a settled screen, then sends it.
 void SteadyBurst(Board& board, TltPrint& cdc, const Pattern& pattern,
                  const char* kind) {
   board.delay(kSettle);

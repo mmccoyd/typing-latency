@@ -66,7 +66,7 @@ class RefreshModel {
 
   // Adding to the model
 
-  /// Seed the lattice's phase from the sync pass.
+  /// Seeds the lattice's phase from the sync pass.
   ///
   /// Seeds from the first crossing or from its last press when none crossed.
   void SeedStart(impl::Microseconds start) { lattice_.set_start(start); }

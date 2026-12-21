@@ -1,4 +1,5 @@
 // The always-on ADC stream: the sensor read by DMA into a ring, from boot.
+//
 // How it's wired is at the top of `stream.cpp`.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd

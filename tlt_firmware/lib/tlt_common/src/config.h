@@ -170,7 +170,7 @@ static_assert(kBGoalHold >= impl::SpanMs{1});
 /// Extra time span to sample past that needed to satisfy the final brightness.
 ///
 /// This gives a bit longer view of whether the brightness has settled.
-/// For example, if kBGoalHold is 3 ms, and kSamplingTailAfterHold
+/// For example, if `kBGoalHold` is 3 ms, and `kSamplingTailAfterHold`
 /// is 5 ms, the extra X samples to take would be `AAAAA..BB..BBBXXXXX`.
 constexpr auto kSamplingTailAfterHold = impl::SpanMs{20};
 

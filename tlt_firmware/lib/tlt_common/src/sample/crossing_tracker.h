@@ -35,7 +35,7 @@ constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 /// Times are μs from the reference, signed;
 /// the first half of ms 0 precedes it.
 ///
-/// The goal is defined in the subsamples' brightness unit, CleanedBright,
+/// The goal is defined in the subsamples' brightness unit, `CleanedBright`,
 /// as `Baseline` makes it from their span,
 /// so every comparison and the interpolation stay in that unit.
 class CrossingTracker {

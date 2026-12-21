@@ -73,7 +73,7 @@ struct Latency {
   /// Why a fill placed no `cross_us`.
   std::optional<LatencyFail> fail;
 
-  /// Time the `B` goal line was crossed, from Sample::time()'s reference.
+  /// Time the `B` goal line was crossed, from `Sample::time()`'s reference.
   ///
   /// Interpolated between the straddling pair of subsamples,
   /// so it needn't fall on a sample or a subsample.

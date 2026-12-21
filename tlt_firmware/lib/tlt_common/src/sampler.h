@@ -24,7 +24,7 @@
 
 namespace typing_latency_tester {
 
-// Measures latency (once or many) of AB and BA transitions.
+/// Measures the latency of one run's AB transitions.
 class Sampler {
  public:
   /// A run's latencies, one per transition in order.
@@ -40,9 +40,9 @@ class Sampler {
   /// the selected period.
   explicit Sampler(
       Board& board,
-      impl::MicrosecondsF selected_period,  /// Selected refresh period
+      impl::MicrosecondsF selected_period,  // Selected refresh period
       std::optional<impl::MicrosecondsF> earlier_fit_period,
-      const Pattern& pattern)  /// AB pattern to test with
+      const Pattern& pattern)  // AB pattern to test with
       : board_(board),
         refresh_model_(selected_period, earlier_fit_period,
                        kAdaptToMonitorRefresh),

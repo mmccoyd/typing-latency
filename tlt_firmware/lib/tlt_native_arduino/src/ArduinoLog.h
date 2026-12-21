@@ -1,4 +1,4 @@
-/// Stub of ArduinoLog that does nothing, for testing code.
+// Stub of ArduinoLog that does nothing, for testing code.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

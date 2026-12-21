@@ -60,9 +60,9 @@ class SampleArray {
   ///
   /// Stops sampling if the array is full.
   SampleArray(Board& board,
-              impl::Microseconds reference,  /// reference start microseconds
+              impl::Microseconds reference,  // reference start microseconds
               const std::function<bool(RawBright brightness)>&
-                  finished);  /// tells when to stop sampling
+                  finished);  // tells when to stop sampling
 
   /// Constructs by sampling n times, from now.
   SampleArray(Board& board, size_t n);
@@ -95,8 +95,8 @@ class SampleArray {
   /// ## Examples
   ///
   /// A coarser sampling is used for illustration:
-  /// 5 subsamples per ms, kBGoalHold = 3 ms,
-  /// and kSamplingTailAfterHold = 2 ms;
+  /// 5 subsamples per ms, `kBGoalHold` = 3 ms,
+  /// and `kSamplingTailAfterHold` = 2 ms;
   /// `A` is used for short of the goal; `B` for at or past it.
   ///
   /// If the run starts at ms 2's second subsample, the crossing lies
@@ -116,7 +116,7 @@ class SampleArray {
   /// `latency_idx_` would be 1 or 2, whichever window it lands in;
   /// the hold would complete in ms 4, and the array end at 7 samples.
   void Fill(Board& board,
-            impl::Microseconds reference,  /// reference start microseconds
+            impl::Microseconds reference,  // reference start microseconds
             CleanedBright brightness_tgt, Direction direction);
 
   // Convert
@@ -147,7 +147,7 @@ class SampleArray {
   // Data raw
 
   std::array<Sample, N> samples_;
-  size_t samples_cnt_{0};  /// How many samples are in sample array
+  size_t samples_cnt_{0};  // How many samples are in sample array
 
   /// Lowest and highest subsample over every ms taken.
   ///
@@ -178,7 +178,7 @@ class SampleArray {
   /// The Latency of the fill.
   Latency latency_;
 
-  /// Forget an earlier fill: the count, the span, and the derived results.
+  /// Forgets an earlier fill: the count, the span, and the derived results.
   ///
   /// The samples past the count become stale, but nothing reads them.
   void Reset();

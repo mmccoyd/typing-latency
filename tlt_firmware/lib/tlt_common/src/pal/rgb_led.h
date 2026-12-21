@@ -8,7 +8,7 @@
 
 #include <cstdint>
 
-/// Wrap optional RGB LED. Used to show startup state and any fatal error.
+// Wrap optional RGB LED. Used to show startup state and any fatal error.
 //
 // It isn't injected as a dependency as doing that with system/error_out
 // would be awkward, and it isn't an involved component nor needed to

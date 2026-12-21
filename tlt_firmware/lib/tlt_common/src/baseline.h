@@ -48,8 +48,8 @@ enum class GoalFail : uint8_t {
 /// The wire and the user get whole codes,
 /// so range overlap is judged in whole codes.
 ///
-/// The main entry point is Baseline(board, pattern),
-/// then RestoreToStart once the caller has reported the measurement.
+/// The main entry point is `Baseline(board, pattern)`,
+/// then `RestoreToStart` once the caller has reported the measurement.
 ///
 /// When built that way, the Baseline can be in a few key states.
 ///

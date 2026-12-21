@@ -1,5 +1,5 @@
-/// Print interface mirroring the Arduino Print class.
-
+// Print interface mirroring the Arduino Print class.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

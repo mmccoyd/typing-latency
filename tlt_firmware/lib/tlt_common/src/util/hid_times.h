@@ -19,8 +19,8 @@ namespace typing_latency_tester {
 /// except `press_delta_mod_refresh_us`,
 /// which is `press_us`'s offset within the monitor refresh interval.
 ///
-/// Board::Type(Key) sets all of them
-/// except `press_delta_mod_refresh_us`, which is set by Sampler::Run().
+/// `Board::Type(Key)` sets all of them except `press_delta_mod_refresh_us`,
+/// which is set by `Sampler::ABSampler::Sample()`.
 ///
 /// Example, one timed transition, as sent in the `ab` message
 /// (`docs/source/_static/demo_refresh_rate/observed_rate.json`, id 1;

@@ -439,9 +439,9 @@ size_t BoardArduino::Type(const KeySeq& keys) {
   return keys.size();
 }
 
-///
-/// === Sensor stream and Timing ===
-///
+//
+// === Sensor stream and Timing ===
+//
 
 /// How long `CopyReads` waits for a read before calling the stream stalled.
 ///

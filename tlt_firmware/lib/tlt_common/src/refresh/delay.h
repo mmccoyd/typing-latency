@@ -96,8 +96,9 @@ namespace typing_latency_tester {
 /// matching the lattice's offsets. See `RefreshLattice` for why integer math
 /// would drift.
 ///
-/// The lattice start is set separately, so DelayUntil(0, 0) will delay most
-/// of the refresh interval, but this way DelayUntil() can be a const method
+/// The lattice start is set separately,
+/// so `DelayUntil(0, 0)` will delay most of the refresh interval,
+/// but this way `DelayUntil()` can be a const method
 /// with the same behavior regardless of the subinterval and pass.
 class RefreshDelay {
  public:

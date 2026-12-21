@@ -13,7 +13,7 @@ namespace typing_latency_tester {
 
 /// User-selected monitor refresh Hz.
 ///
-/// Selection is from among those in kMonitorHzOptions in `config.h`,
+/// Selection is from among those in `kMonitorHzOptions` in `config.h`,
 /// which has at least one element, and whose elements are positive numeric.
 class UserHzSelection {
  public:
