@@ -82,7 +82,9 @@ constinit HidIrqAck irq_ack;
 /// `done` is set by the callback and cleared by the typing functions.
 struct TinyUsbAck {
   /// Time of the report ack, if `done` is set.
-  volatile unsigned long time_us{0};
+  volatile uint32_t time_us{0};
+  // Arduino's micros() fills it, and is 32 bits on these boards.
+  static_assert(sizeof(::micros()) == sizeof(uint32_t));
   /// USB frame of the report ack, if `done` is set.
   ///
   /// It can be a frame past the ack's own.
@@ -247,7 +249,7 @@ impl::SpanUs AckDelayFromPress(uint32_t acks_before, uint32_t press_us_low) {
   uint32_t ack_us = irq_ack.stamp_us;
   if (irq_ack.count == acks_before) {
     Log.warningln("HID ack had no USB IRQ stamp. Using the callback's time.");
-    ack_us = static_cast<uint32_t>(tinyusb_ack.time_us);
+    ack_us = tinyusb_ack.time_us;
   }
   return impl::SpanUs{ack_us - press_us_low};
 }
