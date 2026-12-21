@@ -29,6 +29,7 @@ class TltPrint {
   /// Prints unsigned integer, in optional base.
   virtual size_t print(unsigned int, int = DEC) = 0;
   /// Prints unsigned long integer, in optional base.
+  // NOLINTNEXTLINE(runtime/int): matches Arduino's Print.
   virtual size_t print(unsigned long, int = DEC) = 0;
   /// Prints float, using std::to_chars fixed format.
   virtual size_t print(float) = 0;

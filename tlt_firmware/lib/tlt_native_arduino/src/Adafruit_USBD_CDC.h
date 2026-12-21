@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H
-#define TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H_
 
 #include "Print.h"
 
@@ -15,7 +15,6 @@
 /// - Global SerialTinyUSB as the USB serial port,
 //    after importing Adafruit_USBD_CDC.h.
 class Adafruit_USBD_CDC : public Print {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
  public:
   operator bool() const { return true; }
 
@@ -31,26 +30,28 @@ class Adafruit_USBD_CDC : public Print {
     (void)base;
     return 1;
   }
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   size_t print(const char characters[]) override {
     (void)characters;
     return 1;
   }
 
   size_t println() override { return 1; }
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   size_t println(const char characters[]) override {
     (void)characters;
     return 1;
   }
 
+  // NOLINTNEXTLINE(build/include_what_you_use): a member, not std::printf.
   size_t printf(const char* format, ...) override {
     (void)format;
     return 1;
   }
 
   void flush() override {}
-  // NOLINTEND(modernize-avoid-c-arrays)
 };
 
 extern Adafruit_USBD_CDC SerialTinyUSB;
 
-#endif  // TLT_FIRMWARE_LIB_TLT_HOST_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ADAFRUIT_USBD_CDC_H_

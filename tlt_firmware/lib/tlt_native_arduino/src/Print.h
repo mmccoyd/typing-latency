@@ -18,22 +18,23 @@
 ///
 /// Mirrors Print from ArduinoCore-API/api/Print.h
 class Print {
-  // NOLINTBEGIN(modernize-avoid-c-arrays)
  public:
   virtual ~Print() = default;
 
   virtual size_t write(uint8_t) = 0;
 
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   virtual size_t print(const char[]) = 0;
   virtual size_t print(int, int = DEC) = 0;
 
   virtual size_t println() = 0;
+  // NOLINTNEXTLINE(modernize-avoid-c-arrays)
   virtual size_t println(const char[]) = 0;
 
+  // NOLINTNEXTLINE(build/include_what_you_use): a member, not std::printf.
   virtual size_t printf(const char* format, ...) = 0;
 
   virtual void flush() = 0;
-  // NOLINTEND(modernize-avoid-c-arrays)
 };
 
 #endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_PRINT_H_

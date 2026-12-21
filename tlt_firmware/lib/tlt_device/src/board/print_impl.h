@@ -25,6 +25,7 @@ class WrapArduinoPrint : public TltPrint {
   size_t print(std::string_view) override;
   size_t print(int32_t, int = DEC) override;
   size_t print(unsigned int, int = DEC) override;
+  // NOLINTNEXTLINE(runtime/int): matches Arduino's Print.
   size_t print(unsigned long, int = DEC) override;
   size_t print(float) override;
 

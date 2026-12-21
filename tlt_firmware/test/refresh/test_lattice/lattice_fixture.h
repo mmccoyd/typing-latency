@@ -7,8 +7,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_
-#define TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_
+#ifndef TLT_FIRMWARE_TEST_REFRESH_TEST_LATTICE_LATTICE_FIXTURE_H_
+#define TLT_FIRMWARE_TEST_REFRESH_TEST_LATTICE_LATTICE_FIXTURE_H_
 
 #include <gtest/gtest.h>
 
@@ -42,4 +42,4 @@ class Lattice60HzFixture : public ::testing::Test {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_TEST_UTIL_TEST_LATTICE_LATTICE_FIXTURE_H_
+#endif  // TLT_FIRMWARE_TEST_REFRESH_TEST_LATTICE_LATTICE_FIXTURE_H_

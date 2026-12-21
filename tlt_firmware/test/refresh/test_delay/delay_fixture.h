@@ -7,8 +7,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_TEST_UTIL_TEST_DELAY_DELAY_FIXTURE_H_
-#define TLT_FIRMWARE_TEST_UTIL_TEST_DELAY_DELAY_FIXTURE_H_
+#ifndef TLT_FIRMWARE_TEST_REFRESH_TEST_DELAY_DELAY_FIXTURE_H_
+#define TLT_FIRMWARE_TEST_REFRESH_TEST_DELAY_DELAY_FIXTURE_H_
 
 #include <gtest/gtest.h>
 
@@ -39,4 +39,4 @@ class Delay100HzFixture : public ::testing::Test {
 
 }  // namespace typing_latency_tester
 
-#endif  // TLT_FIRMWARE_TEST_UTIL_TEST_DELAY_DELAY_FIXTURE_H_
+#endif  // TLT_FIRMWARE_TEST_REFRESH_TEST_DELAY_DELAY_FIXTURE_H_

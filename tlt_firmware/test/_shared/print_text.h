@@ -22,6 +22,7 @@ class PrintText : public TltPrint {
   size_t print(std::string_view text) override { return Add(text); }
   size_t print(int32_t v, int = DEC) override { return Add(v); }
   size_t print(unsigned int v, int = DEC) override { return Add(v); }
+  // NOLINTNEXTLINE(runtime/int): matches Arduino's Print.
   size_t print(unsigned long v, int = DEC) override { return Add(v); }
   size_t print(float v) override { return Add(v); }
   size_t println() override { return Add("\n"); }

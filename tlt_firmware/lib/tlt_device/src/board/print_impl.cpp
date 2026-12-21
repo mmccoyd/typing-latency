@@ -23,6 +23,7 @@ size_t WrapArduinoPrint::print(unsigned int val, int base) {
   return arduino_print_.print(val, base);
 }
 
+// NOLINTNEXTLINE(runtime/int): matches Arduino's Print.
 size_t WrapArduinoPrint::print(unsigned long val, int base) {
   return arduino_print_.print(val, base);
 }

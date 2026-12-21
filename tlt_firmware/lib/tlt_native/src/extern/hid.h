@@ -27,8 +27,8 @@
 // Below snippets are from tinyusb stack hid.h version 0.20.0.
 // For the native testing build, we only need the HID keycodes and modifiers.
 
-#ifndef TLT_FIRMWARE_LIB_TLT_HOST_SRC_EXTERN_HID_H_
-#define TLT_FIRMWARE_LIB_TLT_HOST_SRC_EXTERN_HID_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_EXTERN_HID_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_EXTERN_HID_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -282,4 +282,4 @@ typedef enum
 }
 #endif
 
-#endif  // TLT_FIRMWARE_LIB_TLT_HOST_SRC_EXTERN_HID_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_SRC_EXTERN_HID_H_

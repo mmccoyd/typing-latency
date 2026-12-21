@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef ARDUINOLOG_H
-#define ARDUINOLOG_H
+#ifndef TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ARDUINOLOG_H_
+#define TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ARDUINOLOG_H_
 
 #include "Print.h"
 
@@ -31,33 +31,33 @@ class Logging {
   template <class T, typename... Args>
   void info(T msg, Args...) {
     (void)msg;
-  };
+  }
   template <class T, typename... Args>
   void infoln(T msg, Args...) {
     (void)msg;
-  };
+  }
 
   template <class T, typename... Args>
   void warningln(T msg, Args...) {
     (void)msg;
-  };
+  }
 
   template <class T, typename... Args>
   void errorln(T msg, Args...) {
     (void)msg;
-  };
+  }
 
   template <class T, typename... Args>
   void trace(T msg, Args...) {
     (void)msg;
-  };
+  }
   template <class T, typename... Args>
   void traceln(T msg, Args...) {
     (void)msg;
-  };
+  }
 
   [[nodiscard]] int getLevel() const { return 0; }
 };
 
 extern Logging Log;
-#endif  // ARDUINOLOG_H
+#endif  // TLT_FIRMWARE_LIB_TLT_NATIVE_ARDUINO_SRC_ARDUINOLOG_H_
