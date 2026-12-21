@@ -20,6 +20,7 @@
 
 #include "adc/stream.h"
 #include "board/pins.h"
+#include "data_types.h"
 
 namespace {
 
@@ -447,7 +448,7 @@ size_t BoardArduino::Type(const KeySeq& keys) {
 ///
 /// Counted from the read's time.
 /// The stream's own slack is its FIFO's 16 μs.
-constexpr typing_latency_tester::impl::Microseconds kStreamStallWait{1'000};
+constexpr impl::SpanUs kStreamStallWait{1'000};
 
 // The PAL promises the stream's rate
 static_assert(adc::stream::kReadPeriod == kReadPeriod,
