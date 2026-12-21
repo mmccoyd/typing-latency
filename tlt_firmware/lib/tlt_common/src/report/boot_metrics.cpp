@@ -14,7 +14,7 @@
 namespace typing_latency_tester::impl {
 
 void RunBootMetrics(Board& board, TltPrint& out) {
-  // With all Serial prints not breaking a JSON parser
+  // All prints keep the output valid JSON
   out.println("{");
   out.println(R"(    "type": "hardware metrics",)");
 

@@ -115,7 +115,7 @@ Instances that `Arduino.h` declares, in the `-DUSE_TINYUSB` build:
 
 That we use
 
--   `Serial`: USB CDC global, a `Adafruit_USBD_CDC` from Adafruit TinyUSB.
+-   `Serial`: USB CDC global, an `Adafruit_USBD_CDC` from Adafruit TinyUSB.
 -   `SerialTinyUSB`: TinyUSB macro alias for `Serial` for clarity.
 -   `Serial1`: `UART0` as a `SerialUART` global, the debug log port.
 

@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 /// interval, in multiple passes.
 /// An even spread helps to show what a uniform distribution of
 /// key presses would look like, without a huge sample size.
-/// Multiple passes avoids brief outliers clumping at one latency.
+/// Using multiple passes avoids brief outliers clumping at one latency.
 /// A small offset within the subintervals added with each pass prevents
 /// the subintervals from each being a clump.
 ///

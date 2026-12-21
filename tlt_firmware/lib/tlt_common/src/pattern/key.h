@@ -11,7 +11,7 @@
 
 namespace typing_latency_tester {
 
-/// Key that is typed with modifiers. Such as 'a', shifted 'a', or Backspace.
+/// A key typed with its modifiers, such as 'a', shifted 'a', or Backspace.
 ///
 /// Matches TinyUSB's use in <class/hid/hid.h>, and USB's:
 /// a uint8 for the active modifiers and one for the keycode.

@@ -151,7 +151,7 @@ Why each base:
 
 They're the same event at two resolutions.
 `CrossingTracker` finds the first subsample at or past the goal that
-stays there for the satisfying wait,
+stays there for the satisfying hold,
 and interpolates the crossing between it and the subsample before.
 `latency_ms` is the sample whose window holds the crossing.
 When the run starts a window, the pair straddles the window's edge, so

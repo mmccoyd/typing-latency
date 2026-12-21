@@ -15,7 +15,7 @@
 
 namespace typing_latency_tester::report {
 
-/// Number of characters in histogram (at 10ms each).
+/// Number of characters in histogram (at 10 ms each).
 ///
 /// 15 is a compact display, but will saturate on the right for long latencies.
 /// 40 shows bad latencies, but eats up comment space on right of the line.

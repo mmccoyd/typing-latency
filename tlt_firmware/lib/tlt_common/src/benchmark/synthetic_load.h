@@ -29,7 +29,7 @@
 // -   `ms latency`: ms the array took and its `latency_ms`, a check that
 //     the run went as a real `ab` would. 600 and 599 for steady, the full
 //     array and its worst case; otherwise the latency plus 51 ms, the
-//     satisfying wait and the tail.
+//     satisfying hold and the tail.
 //
 // The split line times `Reduce`'s two halves apart, over the same windows
 // the even run took, each on an untimed copy of its reads:

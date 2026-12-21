@@ -41,7 +41,7 @@ void SendAbMsg(Board& board, TltPrint& cdc, size_t id, size_t sub_interval,
                size_t pass, impl::Microseconds press_delay_end,
                const HidTimes& hid_times, const SampleArrayLarge& samp);
 
-/// Sends 'end' to host, with latencies, bins counts, and histogram.
+/// Sends 'end' to host, with latencies, bin counts, and histogram.
 ///
 /// A `range` or `histogram` with no text goes out as null,
 /// as with no latencies.

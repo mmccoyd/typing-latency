@@ -18,7 +18,7 @@ Why each half works the way it does:
         and what chooses its version.
 -   The container doesn't include host device access, so no
     `/dev/ttyACM*` is exposed.
-    That's an intentional sandbox choice,
+    That's an intentional sandbox choice;
     flashing stays on the host where USB is already wired up.
 
 These notes are here instead of in the co-development container
@@ -29,10 +29,10 @@ and these notes belong near the code they're about.
 
 The container workspace root is `/workspace`, two levels *up* from the
 PlatformIO project at `/workspace/project/tlt_firmware/`.
-The VSCode PlatformIO extension assumes the PlatformIO project
+The VS Code PlatformIO extension assumes the PlatformIO project
 sits at the workspace root,
 thus the PlatformIO IDE integration (toolbar, env picker, target buttons)
-doesn't activate cleanly when VSCode is opened at the top-level
+doesn't activate cleanly when VS Code is opened at the top-level
 typing-latency folder. You can do other project work at that level,
 just not PlatformIO integration mediated work.
 

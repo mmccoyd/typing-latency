@@ -17,7 +17,7 @@ bool CrossingTracker::AddMs(
 
 void CrossingTracker::AddSubSample(uint32_t n, impl::OffsetUs time_us,
                                    CleanedBright sub_sample) {
-  // Any short of the goal resets the wait; at or past it extends the run
+  // Any short of the goal resets the run; at or past it extends the run
   const bool is_short = direction_ == Direction::kIncrease ? sub_sample < goal_
                                                            : goal_ < sub_sample;
   if (is_short) {

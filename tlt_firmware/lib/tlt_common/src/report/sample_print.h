@@ -22,7 +22,7 @@ namespace typing_latency_tester {
 /// ms as `[0]`. With no latency, it prints as `null` beside its reason.
 /// Only for an array `Fill` made, as only a fill sets that reason.
 ///
-/// As indented lines, with newline and default trailing comma, but no braces
+/// As indented lines, with newline and default trailing comma, but no braces.
 template <std::size_t N, bool kSubs>
 void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
                   bool trailing_comma = true);
@@ -30,7 +30,7 @@ void PrintSamples(TltPrint& out, const SampleArray<N, kSubs>& samples,
 /// Prints the ms means only, in whole codes, as a JSON key and array.
 ///
 /// Prefixed by "    <key>: "; printed as `[null]` if no sample was taken.
-/// As indented line, but no enclosing braces nor comma newline
+/// As an indented line, but with no enclosing braces nor comma newline.
 template <std::size_t N, bool kSubs>
 void PrintBright(TltPrint& out, const SampleArray<N, kSubs>& samples,
                  std::string_view key);

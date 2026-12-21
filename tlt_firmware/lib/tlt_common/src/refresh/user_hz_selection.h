@@ -1,4 +1,4 @@
-// User selected monitor refresh Hz.
+// User-selected monitor refresh Hz.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
@@ -11,10 +11,10 @@
 
 namespace typing_latency_tester {
 
-/// User selected monitor refresh Hz.
+/// User-selected monitor refresh Hz.
 ///
-/// Selection is from among those in kMonitorHzOptions in `config.h`.
-/// Which has at least one element, and whose elements are positive numeric.
+/// Selection is from among those in kMonitorHzOptions in `config.h`,
+/// which has at least one element, and whose elements are positive numeric.
 class UserHzSelection {
  public:
   /// Selects the next refresh Hz, wrapping back to the first.

@@ -50,7 +50,7 @@ class TltPrint {
   /// Prints text with linefeed.
   virtual size_t println(std::string_view) = 0;
 
-  /// Returns number of bytes can write to the out buffer without blocking.
+  /// Returns the number of bytes that can be written without blocking.
   [[nodiscard]] virtual int availableForWrite() const = 0;
 
   /// Tells the USB stack to send all bytes pending in the buffer.

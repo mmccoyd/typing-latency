@@ -49,7 +49,7 @@ void SendFooter(Board& board, TltPrint& cdc) {
   cdc.println();
   cdc.println("}");
 
-  // Allow message to finish and give TinyUSB a chance to catch up
+  // Allow message to finish and give TinyUSB a chance to catch up.
   // Running just TinyUSBDevice.task() isn't enough.
   cdc.flush();
   while (cdc.availableForWrite() < available_for_write_start) {

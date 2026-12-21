@@ -25,8 +25,8 @@ constexpr size_t kBGoalHoldSubSamples = kBGoalHold.count() * kSubSamplesPerMs;
 /// Determines when the `B` goal has been crossed, from collected subsamples.
 ///
 /// The crossing run start is the first subsample at or past the goal
-/// with the next `kBGoalHoldSubSamples - 1` also at or past,
-/// any subsample short resets the wait.
+/// with the next `kBGoalHoldSubSamples - 1` also at or past.
+/// Any subsample short resets the run.
 ///
 /// Keeps only the count of the current run, where it began, and the
 /// straddling pair: the last subsample short of the goal and the first at

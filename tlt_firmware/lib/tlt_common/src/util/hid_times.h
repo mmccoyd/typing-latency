@@ -46,7 +46,7 @@ struct HidTimes {
   impl::SpanUs press_ack_delay_us{};
   /// Delay from queuing the key press till release queuing.
   impl::SpanUs release_delay_us{};
-  /// Delay from queuing the key press till release host acknowledge.
+  /// Delay from queuing the key press till the host acknowledges the release.
   impl::SpanUs release_ack_delay_us{};
 
   /// USB frame number of the press's host acknowledgment, 0 to 2,047.

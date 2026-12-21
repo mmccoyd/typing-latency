@@ -47,7 +47,7 @@ constinit WrapArduinoPrint debug_uart(Serial1);
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;
 
-/// Starts USB serial, sends start message, and returns ms time got it or -1.
+/// Starts USB serial, sends start message, returns ms time it came up or -1.
 int StartUsbSerial() {
   const auto looking_for_serial_ms = ::millis();
   while (true) {

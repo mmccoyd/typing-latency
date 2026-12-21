@@ -1,7 +1,7 @@
 # Monitor refresh
 
 The tester's model of the computer monitor's refresh interval,
-and the scheduling that spans key presses evenly across it.
+and the scheduling that spreads key presses evenly across it.
 The model has a start, synced to the `B` goal crossing,
 and a period, the user-selected Hz or a fit of observed crossings.
 

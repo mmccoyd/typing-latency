@@ -148,8 +148,7 @@ constexpr bool kAdcRawCapture = false;
 // === Low level parameters ===
 // ============================
 
-// Usually below here don't need to be changed to adapt to a new board,
-// or use.
+// The settings below here don't usually need changes for a new board.
 
 /// The time span over which the B goal must hold to complete a transition.
 ///

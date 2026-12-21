@@ -41,7 +41,7 @@ impl::SpanUs RefreshDelay::DelayUntil(size_t pass, size_t sub) const {
                            : (target_offset + lattice_.period()) - near_offset;
   const auto delay = std::chrono::round<impl::SpanUs>(delay_f);
 
-  // Delay till the planned near future plus the delay til target offset.
+  // Delay until the planned near future plus the delay until target offset.
   // Clamp to 0 if near_future is in the past; else the clock difference is
   // under the budget, so it narrows to a span.
   const auto now = board_.micros();

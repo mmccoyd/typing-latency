@@ -1,8 +1,8 @@
 # Arduino backed PAL
 
-The Arduino backed instantiation of our PAL.
+The Arduino-backed instantiation of our PAL.
 
-Functions backed by Arduino or third party APIs.
+Functions backed by Arduino or third-party APIs.
 
 ## CDC, plus UART and Print
 
@@ -41,9 +41,9 @@ In Pico-core the hierarchy is:
     -   implements write(), operator bool()
     -   instance Serial1 as global
 
-## Keyboard
+## Keyboard, sensor, clock
 
--   USB Keyboard: to via Adafruit tiny usb
+-   USB keyboard: through Adafruit TinyUSB
     Adafruit_TinyUSB
     class/hid/hid
 -   Sensor: `CopyReads` from `adc/`

@@ -47,7 +47,7 @@ TEST(Board, SensorReadThroughBase) {
   std::ignore = val;
 }
 
-/// Test: Time advances when call delay.
+/// Test: Time advances when delay is called.
 TEST(Board, TimeAdvances) {
   // Concrete class
   BoardFake board = BoardFake(2);

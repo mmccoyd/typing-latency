@@ -20,7 +20,7 @@ namespace typing_latency_tester {
 
 /// Which period a run's presses are scheduled against.
 enum class PeriodSource : std::uint8_t {
-  /// The user selected Hz, as a period.
+  /// The user-selected Hz, as a period.
   kSelected,
   /// Fit by an earlier run.
   kEarlierFit,
