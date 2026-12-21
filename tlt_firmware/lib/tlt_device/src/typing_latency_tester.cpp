@@ -47,8 +47,8 @@ constinit WrapArduinoPrint debug_uart(Serial1);
 /// Hardware debug UART baudrate: 921600 works well, or even twice that.
 constexpr auto kDebugUartBaudrate = 921600u;
 
-/// Starts USB serial, sends start message, returns ms time it came up or -1.
-int StartUsbSerial() {
+/// Starts USB serial, sends start message, returns ms time it came up.
+std::optional<uint32_t> StartUsbSerial() {
   const auto looking_for_serial_ms = ::millis();
   while (true) {
     if (SerialTinyUSB) {
@@ -75,7 +75,7 @@ int StartUsbSerial() {
     }
     if (::millis() - looking_for_serial_ms > 3'000) {
       // Give up on USB serial.
-      return -1;
+      return std::nullopt;
     }
   }
 }
@@ -113,8 +113,12 @@ void Setup() {
   // Wait for it to come up, and send boot message, or time out
   const auto got_serial_ms = StartUsbSerial();
 
-  // Debug: Log if and when got the USB serial
-  Log.infoln("USB serial at %d ms.", got_serial_ms);
+  // Debug: Log when the USB serial came up, or that it didn't
+  if (got_serial_ms) {
+    Log.infoln("USB serial came up at %u ms.", *got_serial_ms);
+  } else {
+    Log.infoln("USB serial didn't come up before its timeout.");
+  }
 
   // The ADC stream runs from boot, and owns the ADC once started; every
   // sample is reduced from it, the metrics' bursts included
@@ -126,7 +130,7 @@ void Setup() {
   board.delay(impl::SpanMs{500});
 
   // LED: Ready, and whether USB CDC came up before its timeout
-  if (got_serial_ms >= 0) {
+  if (got_serial_ms) {
     rgb_led::Color(kStatusColorUsbCdcUp);
   } else {
     rgb_led::Color(kStatusColorUsbCdcStartTimeout);
