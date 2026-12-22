@@ -26,10 +26,5 @@ int main() {
   auto copied = board.CopyReads(time_val, std::span{&read, 1});
   std::ignore = copied;
 
-  // Init ArduinoLog with our own Print implementation
-  // auto print_fake = PrintFake();
-  // Log.begin(LOG_LEVEL_NOTICE, &print_fake);
-
-  // typing_latency_tester::log::trace("get_time() returned foo");
   return 0;
 }

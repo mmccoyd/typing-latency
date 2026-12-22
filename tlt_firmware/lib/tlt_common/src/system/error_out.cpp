@@ -26,7 +26,6 @@ constinit auto entered_second_death = false;
     SerialTinyUSB.print("\nFATAL ERROR: ");
     SerialTinyUSB.print(msg);
     SerialTinyUSB.println(" Hanging.");
-    // Hang
   }
 
   // On second death, just try to show red

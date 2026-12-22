@@ -144,7 +144,7 @@ void PrintSplit(Board& board, const Scenario& scenario, Microseconds reference,
   std::array<uint16_t, kReadsPerMs> reads;
   // A sink for the results, so the halves' work can't be dropped as unused
   [[maybe_unused]] volatile int32_t sink = 0;
-  // Copy reads,
+  // Copy reads
   for (uint32_t n = 0; n < windows; ++n) {
     // Get data. Start timestamp; windows are 1 ms, centered on n ms.
     const Microseconds start = reference + SpanMs{n} - SpanUs{500};

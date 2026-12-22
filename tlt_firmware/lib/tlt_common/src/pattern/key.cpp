@@ -45,6 +45,7 @@ bool IsAllowed(Key key) {
   const auto [modifier, keycode] = key;
 
   // Letters, numbers, and symbols: bare or with left Shift.
+  // Raw keycode hex to match the user doc definition of the allowed ranges.
   if (modifier == 0 || modifier == kLeftShift) {
     if (0x04 <= keycode && keycode <= 0x1D) return true;
     if (0x1E <= keycode && keycode <= 0x27) return true;
