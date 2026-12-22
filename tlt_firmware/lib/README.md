@@ -64,8 +64,6 @@ but resolved to the `tlt_native_arduino` fake on the host:
 
 -   `<ArduinoLog.h>`: by `baseline.cpp`, `sampler.cpp`, and
     `sample/sample_array.cpp`
--   `<Adafruit_USBD_CDC.h>`: by `system/error_out.cpp`, the one place
-    `tlt_common` uses `SerialTinyUSB` directly
 
 Conditional inside `tlt_common`, via `#ifdef`:
 

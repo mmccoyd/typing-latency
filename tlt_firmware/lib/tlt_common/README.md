@@ -10,10 +10,8 @@ to run a latency test.
 
 ## Platform independence
 
-There are still a few bits that aren't platform independent.
-
-There is one include file exception:
-
--   `system/error_out.cpp`: Uses `<Adafruit_USBD_CDC.h>`
-
-<!-- spellchecker:ignore USBD -->
+No file here includes a device header.
+What still differs by platform,
+Arduino include names that resolve to fakes on the host
+and a few `#ifdef` splits,
+is listed in `../README.md`.

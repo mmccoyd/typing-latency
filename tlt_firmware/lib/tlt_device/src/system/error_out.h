@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT
 
-#ifndef TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
-#define TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
+#ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_SYSTEM_ERROR_OUT_H_
+#define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_SYSTEM_ERROR_OUT_H_
 
 namespace typing_latency_tester {
 
@@ -18,4 +18,4 @@ namespace typing_latency_tester {
 [[noreturn]] void error_fatal(const char* msg);
 
 }  // namespace typing_latency_tester
-#endif  // TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SYSTEM_ERROR_OUT_H_
+#endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_SYSTEM_ERROR_OUT_H_

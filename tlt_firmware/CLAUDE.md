@@ -25,7 +25,7 @@ lib/
 | `benchmark/`   | Boot timings checking the code fits the compute budget: board, `ReduceMs`, synthetic |
 | `pattern/` | Key sequence patterns used for typing during tests |
 | `pal/` | Platform abstraction: `board.h`, `print.h`, `rgb_led.h` |
-| `system/` | Error handling (`error_out`) and free memory utilities |
+| `system/` | Free memory utility |
 | `refresh/` | Monitor refresh: `RefreshModel` entry point over the `RefreshLattice`, crossing window, and fit; `RefreshDelay` scheduling; `UserHzSelection` selection |
 | `sample/` | Sampling: `SampleArray`, `Latency`, `ms_window`, `crossing_tracker`, `interpolate`, `Direction` and `MinMax` |
 | `util/`   | `hid_times`, the keypress and ack times; `Ok`, a `std::expected` as a `std::optional` |
