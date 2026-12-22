@@ -39,7 +39,7 @@ void RunBootMetrics(Board& board, TltPrint& out) {
   out.println(",");
 
   // Milliseconds now, 64 bit is a true uptime for as long as the board ran
-  out.print(R"(    "Clock now, ms": )");
+  out.print(R"(    "Clock at start, ms": )");
   out.printU64(board.millis().count());
   out.println(",");
 
@@ -58,7 +58,7 @@ void RunBootMetrics(Board& board, TltPrint& out) {
   PrintSensorStream(board, out);
 
   // Milliseconds now, the document's last key, so no comma
-  out.print(R"(    "Clock now, ms": )");
+  out.print(R"(    "Clock at end, ms": )");
   out.printU64(board.millis().count());
   out.println();
 
