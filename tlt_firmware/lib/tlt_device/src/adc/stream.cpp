@@ -13,6 +13,7 @@
 #include <cstring>
 
 #include "board/pins.h"
+#include "system/error_out.h"
 
 // How the stream is wired
 //
@@ -137,13 +138,29 @@ Index NewestLocked() {
   return lap_total * kRingReads + next - 1;
 }
 
+/// How many times `Pair` checks for a read before calling the stream dead.
+///
+/// A read lands every 2 μs, and this many checks take well under a second.
+/// A count, not a clock read, so the check adds a cycle or two to the
+/// catch rather than a call.
+constexpr uint32_t kPairChecks = 1'000'000;
+
 /// Pairs the newest index with the time, by catching a read as it lands.
 ///
 /// Interrupts off so nothing lands between the catch and the clock read.
+/// A stream that delivers no read is a fatal error:
+/// every sample is reduced from it, and nothing here can restart it.
 void Pair() {
   const uint32_t irq_state = save_and_disable_interrupts();
   const uintptr_t before = dma_channel_hw_addr(ring_channel)->write_addr;
+  uint32_t checks_left = kPairChecks;
   while (dma_channel_hw_addr(ring_channel)->write_addr == before) {
+    checks_left--;
+    if (checks_left == 0) {
+      // Interrupts back on first, as the error's serial outputs need them
+      restore_interrupts(irq_state);
+      ErrorFatal("ADC stream delivered no read to pair with the clock.");
+    }
   }
   const impl::Microseconds now{time_us_64()};
   const Index newest = NewestLocked();
