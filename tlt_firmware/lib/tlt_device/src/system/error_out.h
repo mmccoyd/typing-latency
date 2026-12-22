@@ -10,12 +10,17 @@ namespace typing_latency_tester {
 
 /// Tells user about a fatal error and then hangs.
 ///
-/// Falling back to simpler messages if some fail.
+/// Tries each output in turn, the simplest first,
+/// so one that fails doesn't cost the ones before it.
 ///
-/// -   Typed message, and
-/// -   Serial message, and
-/// -   Red solid led
-[[noreturn]] void error_fatal(const char* msg);
+/// -   Red solid LED, then
+/// -   Debug UART message, then
+/// -   USB serial message
+///
+/// It doesn't type anything,
+/// as the tester promises to only type on user request
+/// and typing mid error might not be safe or expected.
+[[noreturn]] void ErrorFatal(const char* msg);
 
 }  // namespace typing_latency_tester
 #endif  // TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_SYSTEM_ERROR_OUT_H_

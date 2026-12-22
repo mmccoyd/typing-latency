@@ -4,6 +4,7 @@
 #include "system/error_out.h"
 
 #include <Adafruit_USBD_CDC.h>
+#include <ArduinoLog.h>
 
 #include "config.h"
 #include "pal/rgb_led.h"
@@ -16,13 +17,15 @@ constinit auto entered_first_death = false;
 constinit auto entered_second_death = false;
 }  // namespace
 
-[[noreturn]] void error_fatal(const char* msg) {
+[[noreturn]] void ErrorFatal(const char* msg) {
   // Try to send messages about why dying, on first death
   if (!entered_first_death) {
     entered_first_death = true;
-    // Set LED to red
+    // Set LED to red, first as it needs neither serial port
     rgb_led::Color(kStatusColorFatalError);
-    // Try serial message
+    // Try debug UART message, which needs no USB host
+    Log.fatalln("FATAL ERROR: %s Hanging.", msg);
+    // Try USB serial message, last as it's the likeliest to fail
     SerialTinyUSB.print("\nFATAL ERROR: ");
     SerialTinyUSB.print(msg);
     SerialTinyUSB.println(" Hanging.");
