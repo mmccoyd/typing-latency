@@ -1,5 +1,8 @@
 """Minimal local stub for pyarrow — surface used by typing_latency only."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from collections.abc import Mapping, Sequence
 from typing import Any, Generic, Self, TypeVar, overload
 

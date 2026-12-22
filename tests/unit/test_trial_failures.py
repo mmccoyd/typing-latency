@@ -4,6 +4,9 @@ The failed `ab` docs are the protocol's own examples,
 so the host reads what the schema accepts.
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import json
 import math
 from typing import Any, cast

@@ -10,6 +10,9 @@ Three kinds:
     `Latency` and `RefreshPeriods`.
 """
 
+# SPDX-FileCopyrightText: 2025 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from .ab import Ab
 from .brightness import Brightness
 from .end import End

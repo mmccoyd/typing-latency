@@ -1,5 +1,8 @@
 """Minimal local stub for jsonschema — surface used by tlt_protocol only."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from collections.abc import Iterator, Mapping
 from typing import Any
 

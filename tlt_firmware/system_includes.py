@@ -16,6 +16,9 @@ Use: Call as `"extraScript": "../../system_includes.py"` in a library's
 library.json.
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 # Linter: An SCons script, not a module: SCons injects Import and env.
 # ruff: noqa: F821, INP001
 

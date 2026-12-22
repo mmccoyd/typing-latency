@@ -1,5 +1,8 @@
 """Unit tests for `typing_latency.data.pre_ab`."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import pytest
 
 from typing_latency import config, util

@@ -1,5 +1,8 @@
 """Unit tests for the text lines of the graph's bottom panel."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from typing_latency.graph.bottom_text import _format_cpu_ghz
 
 

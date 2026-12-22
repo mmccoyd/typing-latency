@@ -1,5 +1,8 @@
 """End-to-end exit behavior when given a bad target (port or file)."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import shutil
 import subprocess
 

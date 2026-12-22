@@ -19,8 +19,12 @@ This applies to all languages, including shell, Lua, Python, and C++.
 
 ## File headers
 
-Source files under `src/` carry a two-line SPDX header
-immediately after the module docstring:
+Every Python and Rust source file carries a two-line SPDX pair,
+right after the file's description and before any code.
+The description comes first, and all of it, summary and detail alike.
+
+In Python, the pair follows the module docstring,
+or opens the file when there's no docstring:
 
 ```python
 """Module docstring."""
@@ -28,6 +32,20 @@ immediately after the module docstring:
 # SPDX-FileCopyrightText: <year> Michael McCoyd
 # SPDX-License-Identifier: MIT
 ```
+
+In Rust, it follows the whole `//!` block:
+
+```rust
+//! Module summary.
+//!
+//! Any detail lines.
+
+// SPDX-FileCopyrightText: <year> Michael McCoyd
+// SPDX-License-Identifier: MIT
+```
+
+C++ follows `tlt_firmware/CPP.md` instead,
+since cpplint reads only the first 10 lines.
 
 The year is **the year the file was first written**, not the current year.
 Don't bump it on edits.

@@ -1,5 +1,8 @@
 """Unit tests for `typing_latency.util.util`."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import math
 import pathlib
 

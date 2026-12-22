@@ -1,5 +1,8 @@
 """End-to-end exit behavior when a log file's content isn't a message stream."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import os
 import pathlib
 import shutil

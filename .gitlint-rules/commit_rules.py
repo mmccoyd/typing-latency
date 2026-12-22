@@ -16,6 +16,9 @@ and its own contrib package is `gitlint/contrib/rules/`, so a copy named
 `rules.py` loses to that one and silently supplies no rules at all.
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import re
 
 # gitlint imports. Suppress warnings about unknown types, as

@@ -1,5 +1,8 @@
 """Unit tests for the subsample path of `typing_latency.trial.Trial`."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from typing import Any
 
 import pytest

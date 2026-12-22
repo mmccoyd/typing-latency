@@ -1,9 +1,9 @@
 // The always-on ADC stream: the sensor read by DMA into a ring, from boot.
 //
-// How it's wired is at the top of `stream.cpp`.
-//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// How it's wired is at the top of `stream.cpp`.
 
 #ifndef TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_STREAM_H_
 #define TLT_FIRMWARE_LIB_TLT_DEVICE_SRC_ADC_STREAM_H_

@@ -1,5 +1,8 @@
 """Unit tests for `typing_latency.util.json`."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import pathlib
 
 import ijson

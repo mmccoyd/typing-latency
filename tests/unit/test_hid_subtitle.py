@@ -1,5 +1,8 @@
 """Unit tests for the refresh period subtitle of the HID chart."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import json
 import pathlib
 

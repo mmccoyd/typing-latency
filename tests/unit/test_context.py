@@ -1,5 +1,8 @@
 """Unit tests for the host context a serial-mode log records."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from typing import NamedTuple
 
 import psutil

@@ -1,5 +1,8 @@
 """End-to-end: `tlt-graph file` against a sample log produces latest.png."""
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import os
 import pathlib
 import shutil

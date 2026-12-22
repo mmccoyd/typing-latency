@@ -6,6 +6,9 @@ Build from the repo root:
     uv run sphinx-build tlt_fake_computer/docs tlt_fake_computer/docs/build
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 # spellchecker:ignore pydata
 
 import sys

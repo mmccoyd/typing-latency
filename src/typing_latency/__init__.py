@@ -22,6 +22,9 @@ and creates and saves an Altair chart of each testing run.
 
 """
 
+# SPDX-FileCopyrightText: 2025 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 from .cli import cli_file, cli_list_ports, cli_serial
 
 __all__ = ['cli_file', 'cli_list_ports', 'cli_serial']

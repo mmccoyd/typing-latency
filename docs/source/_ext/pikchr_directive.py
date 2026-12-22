@@ -36,6 +36,9 @@ Also usable standalone (no Sphinx required) for quick local preview::
     python3 pikchr_directive.py input.pikchr [output.svg]
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 # Shells out to the pikchr CLI, trims SVG margins, wraps result in HTML.
 # Config: pikchr_cmd (default "pikchr") — set in conf.py if not on PATH.
 

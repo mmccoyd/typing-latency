@@ -6,6 +6,9 @@ Use: Call as `extra_scripts = pre:cpp_flags.py` in platformio.ini.
 Also generates build_info.h with the build date and git commit.
 """
 
+# SPDX-FileCopyrightText: 2026 Michael McCoyd
+# SPDX-License-Identifier: MIT
+
 import os
 import subprocess
 from datetime import datetime, timezone
