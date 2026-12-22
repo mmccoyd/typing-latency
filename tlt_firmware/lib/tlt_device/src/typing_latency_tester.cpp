@@ -80,9 +80,7 @@ std::optional<uint32_t> StartUsbSerial() {
   }
 }
 /// ArduinoLog xxxln() suffix function: Prepend CR \r before ending LF \n.
-void endLoglnWithCrLf(Print* _logOutput, int /*log_level*/) {
-  _logOutput->print("\r");
-}
+void EndLoglnWithCrLf(Print* output, int /*log_level*/) { output->print("\r"); }
 }  // namespace
 
 void Setup() {
@@ -98,7 +96,7 @@ void Setup() {
   // So Log.xxxln() end with CR LF,
   // but Log.xxx() prep the next line to overwrite what they wrote.
   Log.begin(LOG_LEVEL_NOTICE, &Serial1);
-  Log.setSuffix(endLoglnWithCrLf);
+  Log.setSuffix(EndLoglnWithCrLf);
   Log.infoln("");
   Log.infoln("Begin: Typing Latency Tester UART0 debug.");
   Log.infoln("Setup started at %u ms.", log_setup_start_ms);

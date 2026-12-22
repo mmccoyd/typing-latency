@@ -237,7 +237,7 @@ bool BoardArduino::Setup() {
 namespace {
 
 /// Logs a prior HID ack which we never cleared.
-void log_missed_ack() {
+void LogMissedAck() {
   Log.warningln("The ack flag from a prior HID typing report is still set.");
   Log.warningln(
       "  The buffer keycodes in the prior report were: %d %d %d %d %d %d",
@@ -295,7 +295,7 @@ void TypeFromAscii(char ascii) {
 
   // Log if we missed clearing a prior typing ack, and clear flag
   if (tinyusb_ack.done) {
-    log_missed_ack();
+    LogMissedAck();
     Log.warningln("Clearing flag and proceeding with trying '%c'.", ascii);
     tinyusb_ack.done = false;
   }
@@ -381,7 +381,7 @@ HidTimes BoardArduino::Type(const Key& key) {
 
   // Log if we missed clearing a prior typing ack, and clear flag
   if (tinyusb_ack.done) {
-    log_missed_ack();
+    LogMissedAck();
     Log.warningln("Clearing flag and proceeding with trying key %d.",
                   key.keycode);
     tinyusb_ack.done = false;
