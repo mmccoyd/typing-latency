@@ -19,7 +19,12 @@ namespace typing_latency_tester {
 ///
 /// It doesn't type anything,
 /// as the tester promises to only type on user request
-/// and typing mid error might not be safe or expected.
+/// and typing mid-error might not be safe or expected.
+///
+/// `msg` should have neither internal quotes nor backslashes,
+/// as it's sent to the host inside a JSON string.
+///
+/// The CDC serial message is JSON, but isn't defined by the protocol.
 [[noreturn]] void ErrorFatal(const char* msg);
 
 }  // namespace typing_latency_tester

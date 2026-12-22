@@ -25,10 +25,17 @@ constinit auto entered_second_death = false;
     rgb_led::Color(kStatusColorFatalError);
     // Try debug UART message, which needs no USB host
     Log.fatalln("FATAL ERROR: %s Hanging.", msg);
+
     // Try USB serial message, last as it's the likeliest to fail
-    SerialTinyUSB.print("\nFATAL ERROR: ");
+    SerialTinyUSB.println("{");
+
+    SerialTinyUSB.println(R"(    "type": "fatal_error",)");
+
+    SerialTinyUSB.print(R"(    "message": ")");
     SerialTinyUSB.print(msg);
-    SerialTinyUSB.println(" Hanging.");
+    SerialTinyUSB.println(R"(")");
+
+    SerialTinyUSB.println("}");
   }
 
   // On second death, just try to show red
