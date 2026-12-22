@@ -85,7 +85,7 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
         detail_chart = pre_ab_chart + detail_chart
 
     return alt.vconcat(
-        alt.vconcat(  # pyright: ignore[reportUnknownMemberType]
+        alt.vconcat(  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
             histogram_chart,
             detail_chart + host_chart,
         )
