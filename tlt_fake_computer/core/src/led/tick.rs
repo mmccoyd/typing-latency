@@ -2,7 +2,7 @@
 //!
 //! Steps 6 and 7 of the arrival handler in
 //! `docs/10_internals/rust_pwm_plan.md`, as a
-//! pure function so the native tests cover the tick math, the late case, and
+//! pure function so the host tests cover the tick math, the late case, and
 //! the wrap-during-handler case.
 
 // SPDX-FileCopyrightText: 2026 Michael McCoyd

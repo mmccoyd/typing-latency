@@ -1,9 +1,9 @@
-# Python Host Utility
+# Python host utility
 
 Package `typing-latency` in `src/typing_latency/`.
 Reads the microcontroller's JSON serial stream, logs it, and produces Altair graphs.
 
-## Key Modules
+## Key modules
 
 | Module | Purpose |
 |---|---|
@@ -15,7 +15,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 | `graph/main.py` | `create_chart(trial)` composes all sub-charts |
 | `data/` | One record per message (`Start`, `Ab`, …), the series `Brightness` and `HidTimes`, and the views `Latency` and `RefreshPeriods`. See its `__init__.py` |
 
-## Tech Stack
+## Tech stack
 
 - **Language**: Python 3.14+
 - **Package manager**: `uv` (build backend: `uv_build`)
@@ -43,7 +43,7 @@ uv run --group dev mypy src/            # Type check (strict, second opinion)
 uv run --group dev pytest               # Run tests
 ```
 
-## Code Style
+## Code style
 
 - **Formatter/linter**: Ruff (line length 80, single quotes); config in `pyproject.toml`
 - **Type checking**: `ty` (Astral, Rust-based, fast) + `mypy` (strict mode, `mypy.ini`)

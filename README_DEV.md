@@ -1,7 +1,7 @@
 # Developer setup
 
 GitHub's built-in web-based editors likely suffice for
-configuration tweaks and firmware rebuilds;
+configuration tweaks and firmware rebuilds,
 which is what most people would need.
 
 For deeper or broader edits, two more involved options are available:
@@ -11,7 +11,7 @@ For deeper or broader edits, two more involved options are available:
     It's likely the easiest for tweaking the Python graphing code.
 -   AI assistance for deeper co-development is configured in
     a Docker container with the full build and test chain plus Neovim.
-    But is intended for a dedicated host machine.
+    But it's intended for a dedicated host machine.
 
 ## Edit depth
 
@@ -41,11 +41,11 @@ work locally than in the browser.
 For ongoing changes,
 this has a more streamlined workflow than the web editors for
 seeing the changes live on the device or in the graphing utility.
-No AI agent nor Docker container are involved.
+Neither an AI agent nor Docker container is configured.
 
 Clone the repo, open it on the host, and edit firmware or graphing
 code directly.
-PlatformIO handles firmware builds and flashing;
+PlatformIO handles firmware builds and flashing,
 while `uv` runs the Python utility.
 
 ### Edits on a dedicated machine in the container with AI

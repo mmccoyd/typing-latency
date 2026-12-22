@@ -12,7 +12,7 @@
 # Both are deliberate: this repo has to build its docs without that container.
 # Keep the COMMIT and SHA256SUMS below in step with that copy; everything
 # outside this header comment is meant to stay diff-clean against it.
-# Crucially, the ReadTheDocs build servers need `pikchr`
+# Crucially, the Read the Docs build servers need `pikchr`
 # and get only this repo as input;
 # this installs `pikchr` for those servers.
 #

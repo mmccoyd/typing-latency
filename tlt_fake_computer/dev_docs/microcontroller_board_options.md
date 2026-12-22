@@ -1,5 +1,8 @@
 # Microcontroller board options
 
+Microcontroller and board suitability for the fake computer
+based on how the tester CDC is forwarded.
+
 ## For a UART forwarding plan
 
 ### RP2350

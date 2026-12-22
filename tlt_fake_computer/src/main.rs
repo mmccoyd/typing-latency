@@ -72,8 +72,8 @@ use embassy_time::{Instant, Timer};
 use tlt_fake_core::params;
 use {defmt_rtt as _, panic_probe as _};
 
-/// UART Baud rate for forwarding the CDC data.
-///
+/// UART baud for forwarding the CDC data.
+//
 // TODO: the UART baud becomes a constant beside the UART setup,
 // when the forwarder lands in phase 3 in forwarder.rs.
 const UART_BAUD_RATE: u32 = 115_200;

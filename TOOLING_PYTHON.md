@@ -2,7 +2,7 @@
 
 This describes the Python tools and config assumed within typing-latency;
 `pyproject.toml` and `uv` manage the packages and tools, creating `.venv/bin`.
-They should be provided by the host or container.
+`uv` itself needs to be provided by the host or container.
 Tools for the documentation are described in `docs/`.
 
 The companion container, `tl-codev`, provides `uv`, its Python interpreter,

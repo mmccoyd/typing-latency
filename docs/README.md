@@ -13,7 +13,7 @@ plus notes around creating that site and generating these source files.
 
 ## Building locally
 
-Live auto-rebuild to browser localhost:8000
+Live auto-rebuild to browser `localhost:8000`.
 Useful on host mostly.
 
 ```sh

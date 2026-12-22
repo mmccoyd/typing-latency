@@ -1,5 +1,7 @@
 # Prose editing process
 
+Guidance, steps, and tools for editing the documentation.
+
 ## Style guide
 
 American English. Google Developer Documentation Style Guide as the

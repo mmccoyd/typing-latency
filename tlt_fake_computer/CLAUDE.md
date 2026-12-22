@@ -46,8 +46,7 @@ not to be a realistic computer.
 
 -   The spec, overview plus reference, is canonical.
     Update it when scope changes.
--   `docs/` is a local Sphinx doc build tree built with
-    doc build commands in the `tlt_fake_computer/docs/README_DOCS.md`.
+-   `docs/` is a Sphinx tree; the build commands are in `docs/README_DOCS.md`.
 -   Open questions live in `dev_docs/issues.md` when present.
 -   Build and flash workflow on a Linux host is in
     `docs/03_build/flashing_firmware.md`.

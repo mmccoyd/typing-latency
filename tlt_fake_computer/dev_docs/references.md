@@ -1,5 +1,7 @@
 # References
 
+References for what the fake depends on or might use.
+
 ## USB host
 
 Adafruit developed some code for their Feather `RP2040`

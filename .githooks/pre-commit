@@ -8,7 +8,7 @@
 set -euo pipefail
 
 # Collect staged paths matching targeted types
-# (added/modified/renamed/ copied; not deleted).
+# (added/modified/renamed/copied; not deleted).
 mapfile -t files < <(
     git diff --cached --name-only --diff-filter=ACMR |
         grep -E '\.sh$' || true
@@ -43,8 +43,8 @@ for f in "${files[@]}"; do
             # scripts pass at this level; new firings are real
             # regressions. SC2166 (warning) and SC2086 (info) sit
             # below -S error and would silently slip through there.
-            # Phrase to avoid a leading "# shellcheck" inline-directive
-            # prefix.
+            # Worded so no comment line here starts with "# shellcheck",
+            # which shellcheck reads as a directive.
             if ! shellcheck "$f"; then
                 failed=1
             fi

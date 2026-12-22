@@ -1,8 +1,8 @@
 //! Which `Line` each arriving `Keypress` should log.
 //!
 //! Arrival sends one `Keypress` per new press, via the channel and the task.
-//! A `Keypress` has two moments, received and tick passed and
-//! each ends as one `Line`, with a `Fate`:
+//! A `Keypress` has two moments, received and tick passed, and
+//! each Keypress ends as one `Line`, with a `Fate`:
 //!
 //! -   `Late`:
 //!     Arrival found its tick already gone,

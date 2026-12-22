@@ -160,7 +160,7 @@ and the other pikchr behaviors those sketches rely on.
 ## Adding a new diagram
 
 1. Create a `.pikchr` file in the appropriate content directory
-   (e.g., `docs/source/01_intro/system_arch/new_diagram.pikchr`)
+   (for example, `docs/source/01_intro/system_arch/new_diagram.pikchr`)
 2. Reference it from a `.md` file with the `{pikchr}` directive
 3. Run `uv run sphinx-build -b html docs/source /tmp/docs_out` to verify
 4. Commit only the `.pikchr` source — no SVGs needed

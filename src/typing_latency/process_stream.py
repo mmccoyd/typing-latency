@@ -48,7 +48,6 @@ class StreamProcessor:
     -   process_json_stream: process stream and add host context
     -   process_file: process file without adding any extra context
 
-
     """
 
     def __init__(
@@ -309,7 +308,7 @@ class StreamProcessor:
         """Dispatch the update of the current trial based on the document type.
 
         Args:
-            doc: Dict of the streams latest JSON document
+            doc: Dict of the stream's latest JSON document
 
         Returns:
             None. The member variable trial is created or updated.

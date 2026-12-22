@@ -2,6 +2,8 @@
 
 <!-- spellchecker:ignore uncontracted -->
 
+Guidance on the tone and audience of the documentation.
+
 ## Audience
 
 The initial users will be keyboard enthusiasts.
@@ -29,7 +31,7 @@ and be interested, with an easy inclination to use it.
 For them the GitHub and Python processes should be
 easy, but should follow good norms.
 
-A few readers may be researchers or system or application
+A few readers may be researchers or system or app
 developers interested in system latency.
 
 The barrier to use is fairly high as the tester board
@@ -41,7 +43,7 @@ hobby users will have most of the parts and the tool already.
 
 ## Documentation goals
 
--   Be readable for audience that's nontechnical but able to assimilate
+-   Be readable for an audience that's nontechnical but able to assimilate
     a bit of technical detail.
     Some sections can be targeted for a more technical or scientific audience.
 -   Explain why general nontechnical people might want to use this.
@@ -66,16 +68,16 @@ hobby users will have most of the parts and the tool already.
     With most closely related being not modifying an existing keyboard,
     and getting physical photon response from the screen;
     so no software dependencies on the computer,
-    beyond having python installed for the optional graphing.
+    beyond having Python installed for the optional graphing.
     The deep monitor or gaming cutting edge results eventually impact
-    normal user options but isn't the dominant focus.
+    normal user options but aren't their dominant focus.
 -   Do a good job of fairly and honestly
     presenting this tool, which could be useful for other people's research.
--   Small bit of links for developers to the GitHub README_DEV within
+-   Small bit of links for developers to the GitHub `README_DEV` within
     the repo.
     It's an end user tool not a library and PRs aren't open
     at the moment.
-    So the other developers use is a few that might extend it personally.
+    So the other developers' use is a few that might extend it personally.
     Most likely to tweak the Python graphing.
 
 
@@ -84,7 +86,7 @@ hobby users will have most of the parts and the tool already.
 These were deliberate choices from the prose editing pass:
 
 - Authorial "we/our" kept throughout — single author, academic convention
-- Ordinal numerals (2nd, 3rd) kept as numerals in wiring pin references
+- Ordinal numerals (`2nd`, `3rd`) kept as numerals in wiring pin references
 - Acronyms (ASCII, AVR, AWG, PVC) not spelled out — audience knows them
 - "above" preferred over "preceding"
 - Plain AB for the compound ("AB transition", "AB pattern"),
@@ -96,8 +98,9 @@ These were deliberate choices from the prose editing pass:
   Backspace, Space, Shift, Enter, Return, and Tab;
   code font stays for typed text and pattern names, such as `backspace1`
 - Passive voice kept where the data or hardware event is the natural subject
-- "will not type" kept uncontracted in the security notice — emphasis intentional
-- Colons followed by capitalized text in label patterns (e.g., `SAMD21: These...`) — intentional
+- `will not type` kept uncontracted in the security notice — emphasis intentional
+- Colons followed by capitalized text in label patterns
+  (for example, `SAMD21: These...`) — intentional
 
 ## Section map
 
@@ -109,5 +112,5 @@ These were deliberate choices from the prose editing pass:
 ## Review goals
 
 -   A general pass for cohesion.
--   Major holes that are missing.
+-   Major holes.
 

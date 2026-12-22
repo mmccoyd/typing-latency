@@ -13,7 +13,7 @@ theme), hosted on Read the Docs.
   The user page says what each drawing shows;
   the folder says how it's drawn.
 - Build configuration (`.readthedocs.yaml` at repo root)
-- Set up notes (`READTHEDOCS_SETUP.md`)
+- Configuration notes (`READTHEDOCS_SETUP.md`)
 - Notes on capturing any images used.
 
 ## What doesn't belong here

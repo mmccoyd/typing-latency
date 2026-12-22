@@ -45,7 +45,7 @@ but it measures the typing to display latency
 of your computer system, which you might drive more often.
 
 The tester makes it easier to see whether your system's typing lag has
-changed, is long, or how it varies.
+changed, whether it's long, or how it varies.
 It doesn't resolve the latency, but it accurately measures and reports it,
 which is often a great first step for understanding and improving things.
 

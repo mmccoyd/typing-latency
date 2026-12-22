@@ -1,4 +1,4 @@
-# cli/ — typer entry point and console status UI
+# `cli/` — `typer` entry point and console status UI
 
 This package wires the `tlt-graph` command and owns the interactive
 console output for one host-utility session. User-facing usage docs
@@ -6,16 +6,16 @@ live in the parent `README.md`; this file is dev-facing reference.
 
 ## Modules
 
--   `__init__.py` — the typer app. Exposes three commands: `serial
+-   `__init__.py` — the `typer` app. Exposes three commands: `serial
     <port>`, `file <path>`, and `list`. Sets up the project logger
-    with a `RichHandler` bound to stderr so warnings and errors
-    don't fight the status UI on stdout. Each command constructs a
+    with a `RichHandler` bound to standard error so warnings and errors
+    don't fight the status UI on standard output. Each command constructs a
     `StatusUI` and hands it to `StreamProcessor`.
--   `status.py` — `StatusUI` class. Owns one stdout `Console`,
+-   `status.py` — `StatusUI` class. Owns one standard output `Console`,
     manages a single in-place region that flips between two modes:
-    -   a Live trial line that updates as `pre_start`, `start`, and
+    -   A Live trial line that updates as `pre_start`, `start`, and
         `ab` docs arrive,
-    -   a static (non-animated) waiting line between trials.
+    -   A static (non-animated) waiting line between trials.
 
     Plus framed error panels for serial failures and protocol
     validation errors.
@@ -24,12 +24,12 @@ live in the parent `README.md`; this file is dev-facing reference.
 
 The session has two independent console channels:
 
--   **stdout** — status UI. Trial lines, header, panels. Owned by
+-   **Standard output** — status UI. Trial lines, header, panels. Owned by
     `StatusUI`'s `Console(highlight=False)`. Rich's auto-coloring of
-    numbers and paths is disabled so the only styling is deliberate
+    numbers and paths is turned off, so the only styling is deliberate
     `[dim]` muting of supporting fields.
--   **stderr** — logger. Configured at module import via
-    `RichHandler` with its own stderr `Console`. Project code keeps
+-   **Standard error** — logger. Configured at module import via
+    `RichHandler` with its own standard error `Console`. Project code keeps
     calling `logger.warning(...)` and `logger.error(...)` as before;
     the handler routes them through rich for consistent visuals.
 
@@ -60,12 +60,12 @@ intent.
 
 The error sinks (`protocol_error`, `serial_lost`,
 `serial_open_failed`) stop the active Live before printing a framed
-panel so the panel doesn't fight the in-place region.
+panel, so the panel doesn't fight the in-place region.
 
 ## Formatting choices
 
 -   **Width-stable fields.** AB count is right-aligned to two
-    characters and latency values to three so the live line doesn't
+    characters and latency values to three, so the live line doesn't
     reflow when digits grow.
 -   **Dim for supporting data, normal-bright for measurement.** Test
     number, AB count, file stem, the report-key explainer, and the
@@ -74,7 +74,7 @@ panel so the panel doesn't fight the in-place region.
     data.
 -   **`highlight=False`** on the `Console`. Rich's default
     highlighter colors numbers cyan, which would fight the dim/normal
-    distinction. Disabled so the only styling is what's marked up
+    distinction. Turned off, so the only styling is what's marked up
     explicitly.
 -   **No spinner on the waiting line.** A static Live with
     `transient=True` — no animation, and the placeholder disappears
@@ -82,7 +82,7 @@ panel so the panel doesn't fight the in-place region.
 
 ## Non-TTY behavior
 
-When stdout is not a terminal (CI, `subprocess.run(capture_output=
+When standard output isn't a terminal (CI, `subprocess.run(capture_output=
 True)`, piping to a file), rich's `Live` and `Console` skip the
 in-place repaints. Only the final form of each trial line is
 emitted, and ANSI escapes are stripped. The existing CLI tests rely

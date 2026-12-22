@@ -1,6 +1,6 @@
 """Creates graphs and logs from a JSON serial stream, or graphs a file.
 
-Graphs typing latencies, brightness vs time, and meta data.
+Graphs typing latencies, brightness vs time, and metadata.
 
 Reads latency and brightness data from either a serial port
 or a log file. When from a serial port, a log and graph are

@@ -1,23 +1,23 @@
 # VSCode on host
 
-Some VSCode setting and core extensions for working with the codebase
+Some VS Code settings and core extensions for working with the codebase
 on the host, or with its development container.
 This isn't a full setup guide.
 
 The project's development container, in the `tl-codev` repository,
 is run from a host terminal via the
 `codev` wrapper around `docker compose`.
-VSCode no longer reaches into the container
+VS Code no longer reaches into the container
 — `devcontainer.json` has been
-removed so VSCode doesn't offer "Reopen in Container".
-If VSCode still offers it for any reason, **decline**: opening a
+removed so VS Code doesn't offer "Reopen in Container".
+If VS Code still offers it for any reason, **decline**: opening a
 server inside the container is the bridge the compose decouple
 was built to remove.
 See the `tl-codev` repository for the daily container flow.
 
 ## Settings
 
-VSCode *host*, not workspace, settings
+VS Code *host*, not workspace, settings.
 
 You want the `clangd` extension to use the system `clangd`.
 The `clangd` extension defaults to downloading its own `clangd` into
@@ -34,7 +34,7 @@ The `clangd` extension defaults to downloading its own `clangd` into
 Core
 
 -   PlatformIO IDE: basic embedded build tools
--   (optional) VSCode Neovim: Neovim motions, but few packages active
+-   (optional) VS Code Neovim: Neovim motions, but few packages active
 
 Language smarts
 

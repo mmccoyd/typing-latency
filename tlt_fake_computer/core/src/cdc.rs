@@ -1,8 +1,9 @@
 //! Scanner for the CDC `pre_start` message time.
 //!
 //! It works one byte at a time, with no regex or JSON parser.
-//! A line buffer across packets, holding a line's first [`MAX_LINE`]
-//! bytes, and two prefix checks.
+//! It builds a line buffer across packets to hold
+//! a line's first [`MAX_LINE`] bytes,
+//! and uses two line-prefix checks.
 //! The task feeds it the stream's bytes and tells it when the stream ends;
 //! it reads no clock, and the task stamps what it returns.
 //! Bodies land in phase 3.

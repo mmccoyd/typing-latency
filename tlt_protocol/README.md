@@ -3,8 +3,8 @@
 This project defines the concatenated JSON interface
 between the Typing Latency Tester and the computer.
 Generally the tester creates the JSON and its host side
-graph utility processes it.
-Though the graph utility adds some user and host information.
+graph utility processes it,
+though the graph utility adds some user and host information.
 
 It's structured as a separate Python package, `tlt-protocol`,
 with schemas, invariants, and a single source of truth for `data_format_version`.

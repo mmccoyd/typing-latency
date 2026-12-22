@@ -29,7 +29,7 @@ class Brightness:
         self._subsamples_per_ms = subsamples_per_ms
         # Batched bright vs time with: series, time, brightness, and mad
         self._batches: list[pa.RecordBatch] = []
-        # Subsample batch count and data (data only if transitions >= 1
+        # Subsample batch count and data (data only if transitions >= 1)
         self._subsample_transitions: int = 0
         self._subsample_batches: list[pa.RecordBatch] = []
         # Span of every sample time, None until the first transition
@@ -45,7 +45,7 @@ class Brightness:
         # Parse to arrow, create RecordBatch, append to member batches list
         time_ms = pa.array(ab.bright_ms)
 
-        # Brightness as float32, smoothed or not with every other trace
+        # Brightness as float32, smoothed or not, with every other trace
         # A sample with no brightness is null in both
         bright = util.bright_trace(ab.bright_mean)
         mad = pa.array(ab.bright_mad, pa.int16(), from_pandas=True)

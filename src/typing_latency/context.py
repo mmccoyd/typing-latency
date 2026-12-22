@@ -47,15 +47,15 @@ class HostStatic(TypedDict):
     memory_total_mb: int
     """Total physical memory in MB (1024^2 bytes), e.g. 16384.
 
-    MB rather than GB so 24 GiB and 22 GiB machines doesn't both round to
+    MB rather than GB so 24 GiB and 22 GiB machines don't both round to
     23 GiB. The host renders GB at one decimal for display."""
     uptime: str
     """Host uptime as ISO 8601 duration, days/hours/minutes only.
 
     Always all three components, e.g. 'P9DT5H30M', 'P0DT2H34M',
     'P0DT0H0M'. Weeks and seconds are never used. Days is the
-    norm for other uptime reports. Fixed format also
-    helps any regex parses."""
+    norm for other uptime reports.
+    A fixed format simplifies any regex parsing."""
     python_version: str
     """Python version string, e.g. '3.14.2.final.0 (64 bit)'."""
 
@@ -116,7 +116,7 @@ def now_local_str() -> str:
 
 
 def cpu_percent_since_last_call() -> float:
-    """Return average CPU load percentage, in percent since last call."""
+    """Return the average CPU load percentage, since the last call."""
     return psutil.cpu_percent(percpu=False)
 
 

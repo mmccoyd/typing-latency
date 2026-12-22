@@ -1,8 +1,8 @@
 # Commit message rules: Rationale
 
 We use gitlint to validate commit messages.
-This doc captures the rationale behind the project-specific rules.
-(the ones beyond stock conventional-commits and subject-length).
+This doc captures the rationale behind the project-specific rules,
+the ones beyond stock conventional-commits and subject-length.
 If a rule trips and the fix isn't obvious, this is the place to look.
 
 The `commit-msg` git hook runs the checks if gitlint is present.
@@ -42,7 +42,7 @@ The module's docstring carries the worked examples as doctests.
     summary.
 -   The signal that the summary has ended is a new sentence starting
     on a fresh line — capitalized, following a period.
--   A period counts as a sentence end only outside a `` span, and only
+-   A period counts as a sentence end only outside a backtick span, and only
     when it closes the line or is followed by a space and a capital.
     That's what tells `vs.` and the dots in `0.16.1` apart from a real
     ending, and the backtick state carries from line 1 into line 2 so a

@@ -165,7 +165,7 @@ the time of writing; revisit when upstream fixes land.
 | Harper | `.config/harper-ls/dictionary.txt` | one word per line |
 | LTeX | `.ltex/ltex.dictionary.en-US.txt` | one word per line |
 
-If a word is genuinely project-specific (e.g., `Pikchr`, `SAMD21`), add
+If a word is genuinely project-specific (for example, `Pikchr`, `SAMD21`), add
 it to all three to avoid duplicate alerts. If a word is likely already
 known to one tool but not the others, add it just where it's missing.
 

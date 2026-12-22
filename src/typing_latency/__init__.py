@@ -5,7 +5,7 @@ or if something odd happened during the test.
 
 If run during a latency test,
 it creates or updates an image file 'latest.png' in the current directory
-with a brightness vs time graph for each ab transition,
+with a brightness vs time graph for each ab transition.
 
 The `latest.png` file provides a detailed look into the latest test
 if it is kept visible in an image viewer that auto-refreshes.
@@ -16,7 +16,7 @@ It reads from a serial port, processes its JSON documents, saves them to a log f
 and creates and saves an Altair chart of each testing run.
 
 
-# Methods:
+# Methods
 
 - `cli_serial`: Listens to serial port and creates graphs and logs.
 

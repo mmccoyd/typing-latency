@@ -60,8 +60,8 @@ The tester default uses 3 subintervals and 10 passes,
 so subintervals of 3,333 μs (10,000 / 3),
 with consecutive presses within a subinterval stepping
 ~333 μs (3,333 / 10) from each other.
-The example captures under
-`docs/source/_static/examples/tidy.json` show exactly this:
+The example capture under
+`docs/source/_static/examples/tidy.json` shows exactly this:
 `subinterval` cycles 0,1,2 and `hid_press_que_from_refresh_us` walks:
 
 ```

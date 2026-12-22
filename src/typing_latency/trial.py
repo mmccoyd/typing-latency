@@ -1,6 +1,6 @@
-"""The data needed to graph a one typing latency test.
+"""The data needed to graph one typing latency test.
 
-Holds meta data, latency, and brightness for several timed A to B transitions.
+Holds metadata, latency, and brightness for several timed A to B transitions.
 Parses each provided document into the `data` records and series,
 which the graphs read.
 """

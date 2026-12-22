@@ -66,7 +66,7 @@ def _is_int_list(value: object) -> bool:
 
 def _encode_int_list_in_columns(lst: list[int | None], width: int) -> str:
     """Encode list of ints as JSON with fixed width for each, None as null."""
-    # A null is 4 chars, so it fits a width of 4 as the firmware's does
+    # A null is 4 chars, so it fits a width of 4, matching the int outputs
     return (
         '['
         + ','.join(f'{"null" if x is None else x:>{width}}' for x in lst)

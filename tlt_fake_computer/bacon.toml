@@ -12,7 +12,7 @@
 
 default_job = "clippy"
 
-# Write the Bacon errors and warning out for nvim-bacon navigation use.
+# Write the Bacon errors and warnings out for nvim-bacon navigation use.
 [exports.locations]
 auto = true
 path = ".bacon-locations"

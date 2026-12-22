@@ -30,7 +30,7 @@ use super::pwm_slices::PwmSlices;
 use super::wrap::WRAP_STAMP;
 
 /// The Keypress channel: one Keypress per new press,
-/// send by Arrival, with its USB report.
+/// sent by Arrival, with its USB report.
 ///
 /// Pushed by Arrival with `try_send` and awaited by Scribe.
 pub(super) static KEYPRESSES: Channel<CriticalSectionRawMutex, Keypress, KEYPRESS_DEPTH> =

@@ -56,11 +56,11 @@ class HidTimes:
         self.release_ack_delay_us.append(ab.hid_release_ack_from_press_us)
 
     def as_table(self) -> pa.Table:
-        """Return press and ack times from first transitions press in ms."""
+        """Return press and ack times from the first transition's press in ms."""
         # Data ranges: pa.uint32 is used even within the monitor refresh interval.
         # More than one pass through the monitor refresh interval might be desired.
         # Currently the only way to do that is to falsely select a low Hz rate.
-        # uint16 over flows below a 30 Hz refresh of 33,333.3 microseconds.
+        # uint16 overflows below a 30 Hz refresh of 33,333.3 microseconds.
         thousand: float = 1000.0
         series = pa.array(range(len(self.press_us)), type=pa.uint16())
         sub_interval = pa.array(self.sub_interval, type=pa.uint16())
