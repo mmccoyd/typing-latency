@@ -1,7 +1,8 @@
-# Configuration file for the Sphinx documentation builder.
-#
-# For the full list of built-in configuration values, see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
+"""Sphinx configuration for the documentation site.
+
+For the full list of built-in configuration values, see
+https://www.sphinx-doc.org/en/master/usage/configuration.html
+"""
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
@@ -18,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent / '_ext'))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = 'Typing Latency Tester'
-copyright = '2025, Michael McCoyd'
+copyright = '2025, Michael McCoyd'  # noqa: A001  Sphinx reads this name
 author = 'Michael McCoyd'
 release = '0.1.0-alpha.10'
 
@@ -62,7 +63,6 @@ numfig_format = {'figure': 'Fig. %s:'}
 html_theme = 'pydata_sphinx_theme'
 html_static_path = ['_static']
 html_title = 'Typing Latency Tester'
-# html_short_title= 'Typing Latency Tester'
 
 # Custom theme support, for text box
 html_css_files = ['custom_styles.css']

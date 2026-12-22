@@ -44,12 +44,19 @@ Also usable standalone (no Sphinx required) for quick local preview::
 
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 import tempfile
+from html import escape
+from itertools import batched
 from pathlib import Path
+from typing import TYPE_CHECKING, ClassVar
 
+# Types only: standalone CLI mode runs without Sphinx installed
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+    from sphinx.util.docutils import SphinxDirective
+    from sphinx.util.typing import ExtensionMetadata, OptionSpec
 
 # ---------------------------------------------------------------------------
 # Rendering helpers  (no Sphinx dependency — used by both extension and CLI)
@@ -69,11 +76,11 @@ def _trim_margins(svg: str, padding: int = 10) -> str:
     poly_points = re.findall(r'points="([^"]+)"', svg)
 
     # Unpack polygon point strings into (x, y) pairs
-    poly_coords: list[tuple[float, float]] = []
-    for pts in poly_points:
-        nums = re.findall(r'[0-9.]+', pts)
-        for i in range(0, len(nums), 2):
-            poly_coords.append((float(nums[i]), float(nums[i + 1])))
+    poly_coords = [
+        (float(x), float(y))
+        for pts in poly_points
+        for x, y in batched(re.findall(r'[0-9.]+', pts), 2, strict=True)
+    ]
 
     # Merge all x and y values into flat lists
     all_x = [float(c[0]) for c in path_coords + text_coords] + [
@@ -115,7 +122,8 @@ def _expand_includes(
     path = path.resolve()
     if path in seen:
         chain = ' -> '.join(str(p) for p in (*seen, path))
-        raise RuntimeError(f'pikchr include cycle: {chain}')
+        msg = f'pikchr include cycle: {chain}'
+        raise RuntimeError(msg)
     lines: list[str] = []
     deps: list[Path] = [path]
     for line in path.read_text().splitlines():
@@ -137,15 +145,15 @@ def _run_pikchr(path: Path, pikchr_cmd: str, source: str) -> str:
     *source* names the diagram in errors, since *path* may be a temp file.
     Pikchr reports syntax errors on stdout, so both streams are shown.
     """
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603  command from conf.py, list args
         [pikchr_cmd, '--svg-only', str(path)],
         capture_output=True,
         text=True,
+        check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(
-            f'pikchr failed on {source}:\n{result.stderr}{result.stdout}'
-        )
+        msg = f'pikchr failed on {source}:\n{result.stderr}{result.stdout}'
+        raise RuntimeError(msg)
     return _trim_margins(result.stdout)
 
 
@@ -157,13 +165,12 @@ def _render_pikchr_string(
     The pikchr CLI reads from a file, not stdin, so the text goes to a
     temp file first.  Includes must already be expanded.
     """
-    tmp = tempfile.NamedTemporaryFile(mode='w', suffix='.pikchr', delete=False)
-    try:
+    with tempfile.NamedTemporaryFile(
+        mode='w', suffix='.pikchr', delete_on_close=False
+    ) as tmp:
         tmp.write(source)
         tmp.close()
         return _run_pikchr(Path(tmp.name), pikchr_cmd, name)
-    finally:
-        os.unlink(tmp.name)
 
 
 def _render_pikchr_file(path: Path, pikchr_cmd: str) -> str:
@@ -172,16 +179,34 @@ def _render_pikchr_file(path: Path, pikchr_cmd: str) -> str:
     return _render_pikchr_string(text, pikchr_cmd, name=str(path))
 
 
+# CSS for the align option; left is the browser default and needs none
+_ALIGN_STYLE = {'center': 'text-align: center', 'right': 'text-align: right'}
+
+
+def _wrap_svg(svg: str, extra_classes: list[str], alt: str, align: str) -> str:
+    """Wrap SVG in a ``<div>`` with class, alignment, and a11y attributes."""
+    classes = ' '.join(['pikchr-diagram', *extra_classes])
+    attr_parts = [f'class="{classes}"']
+    if style := _ALIGN_STYLE.get(align):
+        attr_parts.append(f'style="{style}"')
+    if alt:
+        # Accessibility: role="img" + aria-label for screen readers
+        attr_parts.append('role="img"')
+        # Escaped, so a quote in the alt can't end the attribute
+        attr_parts.append(f'aria-label="{escape(alt, quote=True)}"')
+    return f'<div {" ".join(attr_parts)}>\n{svg}\n</div>'
+
+
 # ---------------------------------------------------------------------------
 # Sphinx directive and extension setup  (imports Sphinx only here)
 # ---------------------------------------------------------------------------
 
 
-def _define_directive():
+def _define_directive() -> type[SphinxDirective]:
     """Define the PikchrDirective class, importing Sphinx lazily.
 
-    Returns the class.  Called once at module level when Sphinx is
-    available, or skipped entirely in standalone CLI mode.
+    Returns the class.  Called once, from ``setup``, so standalone CLI
+    mode never imports Sphinx.
     """
     from docutils import nodes
     from docutils.parsers.rst import directives
@@ -203,7 +228,7 @@ def _define_directive():
         has_content = True
 
         # Supported directive options (all optional)
-        option_spec = {
+        option_spec: ClassVar[OptionSpec] = {
             'alt': directives.unchanged,
             'class': directives.class_option,
             'align': lambda arg: directives.choice(
@@ -215,59 +240,39 @@ def _define_directive():
             'name': directives.unchanged,
         }
 
-        def run(self) -> list[nodes.Node]:
-            env = self.state.document.settings.env
-            source_dir = Path(env.srcdir)
-            pikchr_cmd: str = env.app.config.pikchr_cmd
-
-            # --- Resolve pikchr source: file arg takes priority over body ---
+        def _render_svg(self) -> str:
+            """Render the file argument, or else the body, to trimmed SVG."""
+            pikchr_cmd: str = self.config.pikchr_cmd
             if self.arguments:
-                pikchr_path = source_dir / self.arguments[0]
+                pikchr_path = Path(self.env.srcdir) / self.arguments[0]
                 if not pikchr_path.is_file():
-                    raise self.error(f'pikchr file not found: {pikchr_path}')
+                    msg = f'pikchr file not found: {pikchr_path}'
+                    raise self.error(msg)
                 # Expand includes here so every chunk becomes a rebuild
                 # dependency of this page, not just the top-level file
                 text, deps = _expand_includes(pikchr_path)
                 for dep in deps:
-                    env.note_dependency(str(dep))
-                svg = _render_pikchr_string(
+                    self.env.note_dependency(str(dep))
+                return _render_pikchr_string(
                     text, pikchr_cmd, name=str(pikchr_path)
                 )
-            elif self.content:
+            if self.content:
                 # Inline mode: join directive body lines as pikchr source
-                svg = _render_pikchr_string('\n'.join(self.content), pikchr_cmd)
-            else:
-                raise self.error(
-                    'pikchr directive needs a file path or inline content'
+                return _render_pikchr_string(
+                    '\n'.join(self.content), pikchr_cmd
                 )
+            msg = 'pikchr directive needs a file path or inline content'
+            raise self.error(msg)
 
-            # --- Wrap SVG in <div> with class, alignment, and a11y attrs ---
-            classes = ' '.join(
-                ['pikchr-diagram'] + self.options.get('class', [])
-            )
-            alt = self.options.get('alt', '')
+        def run(self) -> list[nodes.Node]:
             align = self.options.get('align', '')
-
-            # Map align option to CSS text-align
-            style_parts: list[str] = []
-            if align == 'center':
-                style_parts.append('text-align: center')
-            elif align == 'right':
-                style_parts.append('text-align: right')
-            style = '; '.join(style_parts)
-
-            # Assemble HTML attributes
-            attr_parts = [f'class="{classes}"']
-            if style:
-                attr_parts.append(f'style="{style}"')
-            if alt:
-                # Accessibility: role="img" + aria-label for screen readers
-                attr_parts.append('role="img"')
-                attr_parts.append(f'aria-label="{alt}"')
-            attrs = ' '.join(attr_parts)
-
+            html = _wrap_svg(
+                self._render_svg(),
+                self.options.get('class', []),
+                self.options.get('alt', ''),
+                align,
+            )
             # Raw HTML node — only works with the HTML builder
-            html = f'<div {attrs}>\n{svg}\n</div>'
             raw = nodes.raw('', html, format='html')
             caption_text = self.options.get('caption')
             if caption_text is None:
@@ -290,20 +295,12 @@ def _define_directive():
     return PikchrDirective
 
 
-# Try to define the directive class at import time (normal Sphinx path).
-# In standalone CLI mode Sphinx isn't installed, so we skip gracefully.
-try:
-    PikchrDirective = _define_directive()
-except ImportError:
-    PikchrDirective = None  # type: ignore[assignment,misc]
-
-
-def setup(app):
+def setup(app: Sphinx) -> ExtensionMetadata:
     """Sphinx extension entry point."""
     # Register conf.py config value: pikchr_cmd (path to pikchr binary)
     app.add_config_value('pikchr_cmd', 'pikchr', 'env')
     # Register the {pikchr} directive for use in RST / MyST sources
-    app.add_directive('pikchr', PikchrDirective)
+    app.add_directive('pikchr', _define_directive())
     return {'version': '0.1', 'parallel_read_safe': True}
 
 
@@ -317,7 +314,7 @@ if __name__ == '__main__':
     import sys
 
     if len(sys.argv) < 2:
-        print(
+        print(  # noqa: T201  standalone CLI output
             'Usage: python3 pikchr_directive.py input.pikchr [output.svg]',
             file=sys.stderr,
         )
@@ -328,6 +325,6 @@ if __name__ == '__main__':
 
     if len(sys.argv) >= 3:
         Path(sys.argv[2]).write_text(svg)
-        print(f'Rendered: {sys.argv[2]}', file=sys.stderr)
+        print(f'Rendered: {sys.argv[2]}', file=sys.stderr)  # noqa: T201
     else:
-        print(svg)
+        print(svg)  # noqa: T201

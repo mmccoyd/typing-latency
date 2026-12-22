@@ -61,6 +61,7 @@ dev = [
     "ruff>=0.17.5",
     "snakeviz>=2.2.2",
     "ty>=0.0.104",
+    "types-docutils>=0.23.2.20261219",
     "types-psutil>=7.0.0.20250516",
     "types-pyserial>=3.5.0.20251001",
 ]
@@ -215,6 +216,10 @@ suppress-none-returning = true
     "D",  # no docstring
     "T201", # print
     "S101", # assert
+    ]
+# Sphinx loads conf.py as a script and _ext/ by sys.path, not as packages
+"docs/source/**" = [
+    "INP001", # implicit namespace package
     ]
 
 [tool.ty.rules]
