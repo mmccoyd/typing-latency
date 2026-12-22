@@ -144,6 +144,14 @@ constexpr bool kAdaptToMonitorRefresh = true;
 /// Off for releases; the bursts don't fit the host utility's protocol.
 constexpr bool kAdcRawCapture = false;
 
+/// Which timed test since boot should artificially fail, if any.
+///
+/// A development tool: the tests before it run as usual.
+/// Then test 3, say, stops the stream at its start and the tester
+/// reports the fatal error and hangs.
+/// Released as 0 for never.
+constexpr uint32_t kDevFatalAtTest = 0;
+
 // ============================
 // === Low level parameters ===
 // ============================

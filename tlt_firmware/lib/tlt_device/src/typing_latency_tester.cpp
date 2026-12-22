@@ -39,6 +39,8 @@ constinit UserHzSelection hz_selection;
 // State
 /// Refresh period fitted by an earlier test, saved until the Hz changes.
 constinit std::optional<impl::MicrosecondsF> earlier_fit_period;
+/// Tests started since boot, counted for `kDevFatalAtTest`.
+constinit uint32_t tests_started = 0;
 
 // Outputs
 constinit WrapArduinoPrint serial_cdc(SerialTinyUSB);
@@ -137,7 +139,16 @@ void Setup() {
 
 void ButtonMainPressed() {
   // Get pattern and refresh interval; sample on board; type and send reports
-  Log.traceln("--Button main: start --");
+  Log.traceln("-- Button main: start --");
+
+  // Dev: If enabled, on the chosen test, stop the stream to show a fatal error.
+  // Compiled out when `kDevFatalAtTest` == 0.
+  if constexpr (kDevFatalAtTest != 0) {
+    tests_started++;
+    if (tests_started == kDevFatalAtTest) {
+      adc::stream::StopForFatalTest();
+    }
+  }
 
   const Pattern& pattern = patterns_active.Current();
 

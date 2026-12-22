@@ -309,6 +309,12 @@ void Repair() {
   Pair();
 }
 
+void StopForFatalTest() {
+  // With no conversions no read lands, so the pairing runs out of checks
+  adc_run(false);
+  Pair();
+}
+
 uint32_t Laps() { return laps; }
 
 }  // namespace typing_latency_tester::adc::stream

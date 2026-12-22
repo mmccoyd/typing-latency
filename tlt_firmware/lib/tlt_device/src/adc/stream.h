@@ -112,6 +112,11 @@ struct Lapped {};
 /// Clears the overflow and redoes the pairing.
 void Repair();
 
+/// Stops the ADC and pairs again, which ends in the fatal error.
+///
+/// A development tool, to show a dead stream's fatal error on hardware.
+void StopForFatalTest();
+
 /// Laps the ring has completed, for diagnostics.
 [[nodiscard]] uint32_t Laps();
 
