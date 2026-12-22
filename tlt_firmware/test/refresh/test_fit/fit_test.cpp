@@ -1,4 +1,4 @@
-// Tests of FitCrossings, the monitor refresh period fit
+// Tests of FitCrossings, the monitor refresh period fit.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,4 +1,4 @@
-// Tests of adopting a refresh period fit onto the lattice
+// Tests of adopting a refresh period fit onto the lattice.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

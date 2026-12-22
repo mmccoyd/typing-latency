@@ -1,4 +1,4 @@
-// Test key::IsAllowed: the send guard on keycodes and modifiers
+// Test key::IsAllowed: the send guard on keycodes and modifiers.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

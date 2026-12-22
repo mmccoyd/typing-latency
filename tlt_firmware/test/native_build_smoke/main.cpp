@@ -1,4 +1,4 @@
-// Dummy main to smoke test native build
+// Dummy main to smoke test native build.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

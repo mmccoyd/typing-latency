@@ -1,9 +1,10 @@
-// Test Baseline's goal and relations from given ranges, in the
-// subsamples' unit: the padding into the gap, its floor, both
-// directions, and the goal failures that stop a run
+// Test Baseline's goal and relations from given ranges.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// In the subsamples' unit: the padding into the gap, its floor, both
+// directions, and the goal failures that stop a run.
 
 #include "baseline.h"
 

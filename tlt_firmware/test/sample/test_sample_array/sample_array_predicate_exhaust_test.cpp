@@ -1,4 +1,4 @@
-// Test SampleArray(board, reference, finished) when finished() never fires
+// Test SampleArray(board, reference, finished) when finished() never fires.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

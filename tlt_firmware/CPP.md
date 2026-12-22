@@ -211,13 +211,14 @@ The code follows these rules, so a break is a defect, not a backlog.
     Board-specific code stays in `tlt_device`.
 -   Test parameters live in `tlt_common/src/config.h`,
     and pin assignments in `tlt_device/src/board/pins.h`.
--   A header opens with a one-line `//` description, an empty `//`,
-    the SPDX pair, then any longer `//` block, then the include guard.
+-   A header or `.cpp` file opens with a one-line `//` description,
+    an empty `//`, the SPDX pair, then any longer `//` block.
+    In a header, the include guard follows.
+    A `.cpp` file may skip the description and open with the pair.
     The description ends with a period,
     as the `//!` line it becomes in the port does.
     The SPDX pair stays within the first 10 lines,
     which is as far as cpplint's `legal/copyright` reads.
-    A `.cpp` file opens with the SPDX pair.
 -   The include guard is the full path in capitals,
     `TLT_FIRMWARE_LIB_TLT_COMMON_SRC_SAMPLE_CROSSING_TRACKER_H_`.
 -   Includes are grouped, a blank line between: in a `.cpp` its own

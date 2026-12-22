@@ -1,3 +1,5 @@
+// Test RefreshLattice::AdjustStart and the signed ResidualOf.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

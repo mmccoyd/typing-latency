@@ -1,4 +1,4 @@
-// Test refilling one SampleArray with Fill, as the sampler's static is reused
+// Test refilling one SampleArray with Fill, as the sampler's static is reused.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

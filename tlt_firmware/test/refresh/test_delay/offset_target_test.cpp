@@ -1,3 +1,5 @@
+// Test RefreshDelay::OffsetTarget's subinterval and pass offsets.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

@@ -1,4 +1,4 @@
-// Tests that RefreshDelay's targets follow the lattice's period
+// Test that RefreshDelay's targets follow the lattice's period.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,8 +1,9 @@
-// Test BoardFake::CopyReads: the fake sensor stream's blocking, source,
-// tiling, and lap
+// Test BoardFake::CopyReads over the fake sensor stream.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// Covers its blocking, source, tiling, and lap.
 
 #include <gtest/gtest.h>
 

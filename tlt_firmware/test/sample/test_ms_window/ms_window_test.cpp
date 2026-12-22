@@ -1,8 +1,10 @@
-// Test the ms window reduction: histogram median and MAD, trimmed-mean
-// subsamples, flagged reads, and the window over the fake stream
+// Test the ms window reduction.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// Covers histogram median and MAD, trimmed-mean subsamples, flagged reads,
+// and the window over the fake stream.
 
 #include "sample/ms_window.h"
 

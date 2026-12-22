@@ -1,4 +1,4 @@
-// Monotonic input test of SampleArray(..., brightness_tgt, ...)
+// Monotonic input test of SampleArray(..., brightness_tgt, ...).
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

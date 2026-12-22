@@ -1,8 +1,9 @@
-// Tests of what a RefreshModel reports as passes end: the final period, its
-// source, and the period offered to the next run
+// Test what a RefreshModel reports as passes end.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// The final period, its source, and the period offered to the next run.
 
 #include <gtest/gtest.h>
 

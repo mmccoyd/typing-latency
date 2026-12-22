@@ -1,4 +1,4 @@
-// Test the fake board's sensor stream and clock through the Board base
+// Test the fake board's sensor stream and clock through the Board base.
 //
 // SPDX-FileCopyrightText: 2025 Michael McCoyd
 // SPDX-License-Identifier: MIT

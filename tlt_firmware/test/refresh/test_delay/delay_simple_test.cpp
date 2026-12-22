@@ -1,3 +1,5 @@
+// Test RefreshDelay's 100 Hz targets, from the start and a moved start.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

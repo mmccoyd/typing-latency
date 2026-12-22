@@ -1,11 +1,11 @@
-// Test sample times at high uptime for SampleArray
-//
-// A test of the stream's reference-relative timing, observed through
-// SampleArray. With a 64-bit clock, a reference far past the 32-bit range
-// still names each ms window and each sample's elapsed time correctly.
+// Test sample times at high uptime for SampleArray.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// A test of the stream's reference-relative timing, observed through
+// SampleArray. With a 64-bit clock, a reference far past the 32-bit range
+// still names each ms window and each sample's elapsed time correctly.
 
 #include <gtest/gtest.h>
 

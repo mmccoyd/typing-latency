@@ -1,4 +1,4 @@
-// Test reset on excursion for SampleArray(..., brightness_tgt, ...)
+// Test reset on excursion for SampleArray(..., brightness_tgt, ...).
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,4 +1,4 @@
-// Test SampleArray(board, n) constructor against scripted brightness
+// Test SampleArray(board, n) constructor against scripted brightness.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

@@ -1,8 +1,9 @@
-// Test the start message's goal, ranges, and fail reasons as printed,
-// from baselines measured on a scripted board
+// Test the start message's goal, ranges, and fail reasons as printed.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// The baselines are measured on a scripted board.
 
 #include <gtest/gtest.h>
 

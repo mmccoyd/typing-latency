@@ -1,3 +1,5 @@
+// Test RefreshDelay with the clock above the 32-bit range.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

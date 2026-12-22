@@ -1,4 +1,4 @@
-// Test report::Summarize over a run with transitions missing their latency
+// Test report::Summarize over a run with transitions missing their latency.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

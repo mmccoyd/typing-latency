@@ -1,8 +1,10 @@
-// Test CrossingTracker over the fake stream: a known crossing placed
-// between its straddling pair, a dip resetting the wait, and the edges
+// Test CrossingTracker over the fake stream.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// Covers a known crossing placed between its straddling pair,
+// a dip resetting the wait, and the edges.
 
 #include "sample/crossing_tracker.h"
 

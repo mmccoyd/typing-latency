@@ -1,3 +1,5 @@
+// Test RefreshLattice::OffsetOf on a 60 Hz lattice.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

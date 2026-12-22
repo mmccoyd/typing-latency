@@ -1,3 +1,5 @@
+// Test which crossing sets move a RefreshLattice start as a pass ends.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

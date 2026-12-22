@@ -1,3 +1,5 @@
+// Test RefreshLattice::OffsetOf on a 100 Hz lattice, high uptime too.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

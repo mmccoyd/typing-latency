@@ -1,4 +1,4 @@
-// Tests of how a RefreshModel starts a run: its period, source, and sync
+// Tests of how a RefreshModel starts a run: its period, source, and sync.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT

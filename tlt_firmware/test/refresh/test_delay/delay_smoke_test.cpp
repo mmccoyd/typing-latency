@@ -1,3 +1,5 @@
+// Smoke test that RefreshDelay compiles and its API calls run.
+//
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
 

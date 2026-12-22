@@ -1,11 +1,11 @@
-// Test TltPrint::printU64, the full-width path for device timestamps
-//
-// printU64 renders the digits itself because the Arduino Print behind each
-// implementation tops out at `unsigned long`, 32 bits on the RP2040 and
-// RP2350 targets. These cases pin the values a narrowing path gets wrong.
+// Test TltPrint::printU64, the full-width path for device timestamps.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
+
+// printU64 renders the digits itself because the Arduino Print behind each
+// implementation tops out at `unsigned long`, 32 bits on the RP2040 and
+// RP2350 targets. These cases pin the values a narrowing path gets wrong.
 
 #include <gtest/gtest.h>
 
