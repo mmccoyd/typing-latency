@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: MIT
 
 #ifdef PLATFORMIO
-#define BOUNCE_LOCK_OUT
 #include <Arduino.h>
 #include <Bounce2.h>
 
