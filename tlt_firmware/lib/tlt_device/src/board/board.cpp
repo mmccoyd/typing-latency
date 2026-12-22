@@ -275,6 +275,9 @@ uint16_t AckFrame(uint32_t acks_before) {
 ///
 /// Maps ASCII to its keycode and sends it, if the mapping is an allowed key.
 void TypeFromAscii(char ascii) {
+  // Early return past 7-bit ASCII
+  if (uint8_t{ascii} >= 0x80) return;
+
   // Map ASCII to keycode and a possible left shift,
   // so we can screen the keycode before any USB work.
   const uint8_t code = kAsciiToHid[uint8_t{ascii}][1];
