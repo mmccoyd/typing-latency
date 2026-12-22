@@ -16,7 +16,7 @@ namespace {
 /// Delay after typing and before measuring to find normal brightness range.
 constexpr auto kDelayToSee{400_ms};
 /// Samples to take for each of A and B baselines.
-constexpr auto kSamplesToTake{30};
+constexpr auto kSamplesToTake{kSamplesSmall};
 
 /// Minimum brightness separation advised for the test to continue.
 ///
