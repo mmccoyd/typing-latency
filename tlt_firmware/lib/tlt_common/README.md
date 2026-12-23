@@ -5,8 +5,8 @@ Its parts are created and called into by either
 tlt_device, tlt_native, or testing code.
 
 The core entry point is
-`Sampler(board, refresh, pattern)` and `Sampler::Run()`
-to run a latency test.
+`Sampler(board, selected_period, earlier_fit_period, pattern)`
+and `Sampler::Run(cdc)` to run a latency test.
 
 ## Platform independence
 

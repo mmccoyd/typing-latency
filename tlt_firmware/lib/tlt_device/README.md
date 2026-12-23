@@ -8,7 +8,8 @@ It depends on Arduino and `pico-sdk` includes.
 It contains:
 
 -   Main entry point functions in `typing_latency_tester.{h,cpp}`
--   Low level link to the Arduino libraries in `board.{h,cpp}` and `print_impl.{h,cpp}`
+-   Low level link to the Arduino libraries in
+    `board/board.{h,cpp}` and `board/print_impl.{h,cpp}`
 -   The status LED, NeoPixel or three PWM pins, in `board/rgb_led.cpp`
 -   A last-ditch effort to send a fatal error to the user,
     in `system/error_out.{h,cpp}`

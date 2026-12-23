@@ -57,6 +57,19 @@ into `tlt_firmware/.pio/`.
 A clean first build of `pimoroni_tiny2350` takes roughly half a minute;
 incremental builds are seconds.
 
+The build produces artifacts under:
+
+```
+tlt_firmware/.pio/build/<env>/
+    firmware.elf
+    firmware.bin
+    firmware.uf2
+```
+
+Because `/workspace/project` is a bind mount of this repo, those files are
+also visible from the host at the same path under the host repo root —
+which is what makes the build-here-flash-there split convenient.
+
 ### When the platform pin is bumped
 
 PlatformIO matches the `platform =` line against what's installed as text,
@@ -71,19 +84,6 @@ with whatever framework commit it selects, and carries on.
 That's fine for trying a bump,
 but the download repeats in every new container
 until the image's value is changed to match and the image rebuilt.
-
-The build produces artifacts under:
-
-```
-tlt_firmware/.pio/build/<env>/
-    firmware.elf
-    firmware.bin
-    firmware.uf2
-```
-
-Because `/workspace/project` is a bind mount of this repo, those files are
-also visible from the host at the same path under the host repo root —
-which is what makes the build-here-flash-there split convenient.
 
 ## Native unit tests: also in container
 

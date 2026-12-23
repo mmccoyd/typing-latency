@@ -62,7 +62,8 @@ between `tlt_device` and `tlt_native`:
 Arduino's include name,
 but resolved to the `tlt_native_arduino` fake on the host:
 
--   `<ArduinoLog.h>`: by `baseline.cpp`, `sampler.cpp`, and
+-   `<ArduinoLog.h>`: by `baseline.cpp`, `refresh/fit.cpp`,
+    `refresh/model.cpp`, `sampler.cpp`, and
     `sample/sample_array.cpp`
 
 Conditional inside `tlt_common`, via `#ifdef`:
