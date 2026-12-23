@@ -13,15 +13,14 @@ from .ab import Ab
 
 @dataclass
 class HidTimes:
-    """Press and release queue and ack times, for first key of transitions.
+    """Press queue and ack times, for first key of transitions.
 
     The press queue has an absolute time stamp, microseconds from
     device boot.
     The press queue also has a delta from the first press queue,
     modulo the monitor refresh period in use for that press.
 
-    The press acknowledgment, release queue, and release acknowledgment times
-    are kept as delays from their matching press queue time.
+    The press acknowledgment is kept as a delay from its press queue time.
 
     All times are in microseconds.
 
@@ -41,10 +40,6 @@ class HidTimes:
 
     press_ack_delay_us: list[int] = field(default_factory=list)
     """Press acknowledgment delays from press queues."""
-    release_delay_us: list[int] = field(default_factory=list)
-    """Release queue delays from press queues."""
-    release_ack_delay_us: list[int] = field(default_factory=list)
-    """Release acknowledgment delays from press queues."""
 
     def append(self, ab: Ab) -> None:
         """Append a transition's HID times to the respective lists."""
@@ -52,8 +47,6 @@ class HidTimes:
         self.press_us.append(ab.hid_press_que_us)
         self.press_delta_mod_refresh_us.append(ab.hid_press_que_from_refresh_us)
         self.press_ack_delay_us.append(ab.hid_press_ack_from_press_us)
-        self.release_delay_us.append(ab.hid_release_que_from_press_us)
-        self.release_ack_delay_us.append(ab.hid_release_ack_from_press_us)
 
     def as_table(self) -> pa.Table:
         """Return press and ack times from the first transition's press in ms."""

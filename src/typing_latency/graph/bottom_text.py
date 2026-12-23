@@ -146,7 +146,7 @@ def create_text_chart(
     y_first_line_down = 40  # first line's distance down
     y_delta = 11  # delta down for each following line
     font_size = 9
-    data = pa.table(
+    labels = pa.table(
         {
             'x': [0],
             'y': [0],
@@ -158,7 +158,7 @@ def create_text_chart(
         }
     )
     chart_1 = (
-        alt.Chart(data)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
+        alt.Chart(labels)  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
         .mark_text(
             align='left',
             dx=x_indent,
