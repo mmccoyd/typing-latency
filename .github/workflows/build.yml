@@ -38,7 +38,7 @@ jobs:
           # It names every .uf2 this workflow produces, so a failed read has to
           # stop the build rather than quietly ship `tlt-<env>-.uf2`.
           # Match the constant by name: a looser pattern also catches
-          # kDataFormatVersion two lines above it.
+          # kDataFormatVersion several lines above it.
           fw_version=$(sed -n \
             's/^constexpr auto kFirmwareVersion = "\(.*\)";.*/\1/p' \
             "${{ env.pio_root }}/lib/tlt_common/src/config.h")
