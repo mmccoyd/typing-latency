@@ -59,7 +59,7 @@ namespace typing_latency_tester {
 ///
 /// Floating point
 ///
-///     target = floor(sub * sub_width_f + pass * pass_offset_f)
+///     target = round(sub * sub_width_f + pass * pass_offset_f)
 ///
 ///
 /// ## Delay
