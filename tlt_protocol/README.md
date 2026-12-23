@@ -22,6 +22,14 @@ The protocol allows robust partial reporting under failure,
 but it doesn't require it:
 the producer or consumer can still bail early on failures.
 
+## Common message envelope
+
+Each message has these fields:
+
+-   `type`: The message type as below.
+-   `data_format_version`: The protocol format version.
+-   `device_message_us`: The message time.
+
 ## Messages
 
 There are six message types, listed in the order they arrive on the wire.
@@ -40,7 +48,7 @@ what each message is for.
     not as a guaranteed per-run marker.
 
 -   **`pre_start`** — Per-run marker before each test. Two shapes on
-    the wire, both carry the full envelope:
+    the wire:
 
     -   *Firmware-emitted.* Marks the run boundary and
         gives the host a hook to finish any latency-affecting work
@@ -207,7 +215,7 @@ what each message is for.
             -   `observed_refresh_crossings`.
 
 -   **`post_end`** — Per-run marker after each test. Two shapes on the
-    wire, both carry the full envelope:
+    wire:
 
     -   *Firmware-emitted (envelope only).* Marks the end of the run.
         Emitted explicitly as a placeholder for host replacement.
@@ -235,8 +243,7 @@ Inside `src/tlt_protocol/`:
 -   `validation.py` — `StreamValidator` and `build_stream_validator`,
     the shared per-type + invariants + stream `oneOf` pipeline used by
     the host parser and the test modules.
--   `common.schema.json` — shared `$defs`,
-    in particular the envelope (`type`, `data_format_version`, `device_message_us`)
+-   `common.schema.json` — shared `$defs`, in particular the envelope
     that every firmware-emitted message carries and the shared `tester_board`.
 -   `messages/*.schema.json` — one file per message type.
     Messages add their own required properties to the `common.schema.json`
