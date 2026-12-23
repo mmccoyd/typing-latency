@@ -49,10 +49,10 @@
                             ],
                             "properties": {
                                 "time": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", "description": "Host local time when the host wrote this block, as ISO 8601 extended to the second, such as 2026-12-08T07:39:58. It carries no time zone, as a privacy measure." },
-                                "cpu_arch": { "type": "string" },
-                                "cpu_brand_raw": { "type": "string" },
-                                "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0 },
-                                "cpu_count_physical": { "type": ["integer", "null"], "minimum": 0 },
+                                "cpu_arch": { "type": "string", "description": "CPU architecture, such as X86_64 or ARM_8. Empty if the host can't determine it." },
+                                "cpu_brand_raw": { "type": "string", "description": "CPU brand string as the processor reports it, such as Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz. Empty if the host can't determine it." },
+                                "cpu_count_logical": { "type": ["integer", "null"], "minimum": 0, "description": "Number of logical CPU cores, such as 8. Null if the host can't determine it." },
+                                "cpu_count_physical": { "type": ["integer", "null"], "minimum": 0, "description": "Number of physical CPU cores, such as 4. Null if the host can't determine it." },
                                 "memory_total_mb": {
                                     "type": "integer",
                                     "minimum": 0,
@@ -63,7 +63,7 @@
                                     "pattern": "^P[0-9]+DT[0-9]+H[0-9]+M$",
                                     "description": "Host uptime as ISO 8601 duration limited to days, hours, and minutes (no weeks, no seconds). Always emits all three components — `P<D>DT<H>H<M>M`. Examples: 'P9DT6H18M' (note: not 'P1W2DT6H18M' — weeks not used), 'P0DT2H34M', 'P0DT0H0M'. Days to minute format matches what `uptime`/`top` show; sub-minute precision is dropped."
                                 },
-                                "python_version": { "type": "string" }
+                                "python_version": { "type": "string", "description": "Version of the Python running the host utility, such as 3.14.2.final.0 (64 bit). Empty if the host can't determine it." }
                             },
                             "unevaluatedProperties": false
                         },
@@ -80,14 +80,14 @@
                                 "note_log"
                             ],
                             "properties": {
-                                "app_name": { "type": "string" },
-                                "note": { "type": "string" },
-                                "note_b1": { "type": "string" },
-                                "note_b2": { "type": "string" },
-                                "note_b3": { "type": "string" },
-                                "note_b4": { "type": "string" },
-                                "note_b_extra": { "type": "string" },
-                                "note_log": { "type": "string" }
+                                "app_name": { "type": "string", "description": "User note of the application typed into. The host shows it in the graph's subtitle. Empty if not given." },
+                                "note": { "type": "string", "description": "User note on the test, which the host shows in the graph's subtitle, after the application name. Empty if not given." },
+                                "note_b1": { "type": "string", "description": "User note the host appends to the first line of the graph's bottom text. Empty if not given." },
+                                "note_b2": { "type": "string", "description": "User note the host appends to the second line of the graph's bottom text. Empty if not given." },
+                                "note_b3": { "type": "string", "description": "User note the host appends to the third line of the graph's bottom text. Empty if not given." },
+                                "note_b4": { "type": "string", "description": "User note the host appends to the fourth line of the graph's bottom text. Empty if not given." },
+                                "note_b_extra": { "type": "string", "description": "User note the host shows as a fifth line of the graph's bottom text, a line that holds nothing else. Empty if not given." },
+                                "note_log": { "type": "string", "description": "User note kept in the log only: the host doesn't show it on the graph. Empty if not given." }
                             },
                             "unevaluatedProperties": false
                         },
