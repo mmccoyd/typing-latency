@@ -253,11 +253,11 @@ It opens with a one-line summary.
 Follow it with an empty `///` line, then the details.
 
 ```cpp
-/// Fits the refresh period from crossing times in the window.
+/// Moves the refresh start by a signed amount of microseconds.
 ///
-/// Uses the median line through the last 33 crossings,
-/// and returns an error until the window has filled.
-std::expected<SpanUs, FitError> FitPeriod(const CrossingWindow& window);
+/// The start is a phase on the lattice, so a move of less than a frame
+/// either way re-anchors the lattice. Rounded to a whole microsecond.
+void AdjustStart(impl::MicrosecondsF delta);
 ```
 
 -   The summary must fit on one line within the comment width.

@@ -18,8 +18,10 @@ the return makes `pio test` report success on test failure.
 ```
 test/
   <group>/<test_dir>/<topic>_test.cpp   one TEST per concern
+  _shared/<helper>.h                    helpers that suites share
   native_build_smoke/main.cpp           fake-main smoke build
   main_test.cpp                         gtest entry
+  .clang-tidy                           the firmware's checks, less one
 ```
 
 `<group>` is loosely the area under test, for example `board/` or `sample/`.
@@ -59,7 +61,7 @@ sensor stream is a function of time,
 flat at 40 of 4,095 until `set_read_source` replaces it.
 For tests that need scripted brightness, give it a `ReadSource` rather
 than mocking `Board` directly. The canonical example is
-`BoardFakeScripted` in `test/sample/test_sample_array/board_fake_scripted.h`,
+`BoardFakeScripted` in `test/_shared/board_fake_scripted.h`,
 which feeds a piecewise-constant brightness time line.
 
 

@@ -54,9 +54,11 @@ lib/
 | `seeed_xiao_rp2350` | Seeed Studio XIAO RP2350 |
 | `sparkfun_promicrorp2040` | SparkFun Pro Micro RP2040 |
 | `adafruit_qtpy_rp2040` | Adafruit QT Py RP2040 |
+| `native_main` | Host machine smoke test |
 | `native_test` | Host machine (GoogleTest) |
 
-Debug variants (`-debug` suffix) use CMSIS-DAP via Pi Debug Probe.
+Two debug variants (`pimoroni_tiny2040-debug` and `rpipico2-debug`)
+use CMSIS-DAP via Pi Debug Probe.
 
 ## Clangd / IDE include paths
 
