@@ -243,6 +243,7 @@ class StreamProcessor:
 
         # 'pre_start': Manage user and host data, and log if from serial
         if doc_type == 'pre_start':
+            self._count = 0
             if self._from_serial:
                 doc = self._start_log_get_host_data(doc)
             else:

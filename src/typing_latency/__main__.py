@@ -7,4 +7,4 @@
 
 from .cli import app
 
-app(prog_name='typing-latency')
+app(prog_name='tlt-graph')

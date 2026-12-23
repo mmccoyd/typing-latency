@@ -155,7 +155,7 @@ def create_hid_chart(hid_times: HidTimes, periods: RefreshPeriods) -> alt.Chart:
             tooltip=[
                 'id',
                 alt.Tooltip('value_type_str:N', title='transition'),
-                alt.Tooltip('time_us:Q', title='μs'),
+                alt.Tooltip('time_ms:Q', title='ms'),
             ],
         )
         .mark_line(
