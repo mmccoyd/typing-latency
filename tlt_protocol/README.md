@@ -268,14 +268,12 @@ Outside the package:
 -   `pyproject.toml` — declares the package as a member of the repo's
     uv workspace.
 
-Captures (raw concatenated-JSON streams from real test runs) live in
-the maintainer's notes repo rather than in this one.
-The host grapher deliberately stays shy of heavy
-PII — no hostname, username, or IPs — but the host fingerprint it does
-collect (CPU model in `cpu_brand_raw`, memory size) is enough that
-captures are kept as dev-only fixtures rather than published artifacts.
-Set the `TLT_CAPTURES_DIR` environment variable to point `test_capture.py`
-at a different location.
+Live capture files
+(raw concatenated-JSON streams from real test runs)
+are in the user documentation for the Typing Latency Tester
+(in `docs/source/_static/examples/`).
+The `TLT_CAPTURES_DIR` environment variable points `test_capture.py`
+at a second location that can be used for local tests.
 
 ## Versioning
 

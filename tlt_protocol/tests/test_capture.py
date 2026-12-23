@@ -1,12 +1,15 @@
 """Validate concatenated-JSON streams against the tlt_protocol schemas.
 
-Two sources feed the same check. Captures are streams from real test
-runs and live outside this repo (they carry psutil-sourced host
-fields); their path defaults to the maintainer's notes mount and is
+Two sources feed the same check.
+
+Captures are streams from real test runs and live outside this repo
+(they might carry unscrubbed psutil-sourced host fields);
+their path defaults to the maintainer's notes mount and is
 overridable via the ``TLT_CAPTURES_DIR`` env var so a contributor
-without the mount can point it elsewhere. Doc example streams
-ship inside this repo under ``docs/source/_static``, so they validate
-everywhere with no mount at all.
+without the mount can point it elsewhere.
+
+Doc example captures ship inside this repo under ``docs/source/_static``,
+so they validate everywhere with no mount at all.
 
 Each source skips on its own when its files are absent, so a missing
 notes mount doesn't take the doc examples down with it.
