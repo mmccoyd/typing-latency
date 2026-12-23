@@ -109,6 +109,10 @@ fn set_priorities() {
 ///
 /// Runs on embassy-rp's executor, entered through `cortex_m_rt::entry`,
 /// as Embassy's own rp examples do.
+///
+/// # Panics
+///
+/// When a task's pool has no free slot at its spawn.
 #[embassy_executor::main(
     executor = "embassy_rp::executor::Executor",
     entry = "cortex_m_rt::entry"

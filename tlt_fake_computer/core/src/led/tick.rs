@@ -79,6 +79,11 @@ impl Planner {
     /// A tick that has already happened, Current's or earlier, makes the
     /// press late; it carries no tick, as which one isn't computed.
     ///
+    /// # Panics
+    ///
+    /// As `Micros32::at_or_before`: an arrival more than a minute from
+    /// `current_start`.
+    ///
     /// # Example
     ///
     /// Ticks every 10 ms with a 1 ms delay, and Current started at 100 ms:

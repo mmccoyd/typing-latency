@@ -182,7 +182,19 @@ Doc comments are concise.
 Every item has one, private fields included.
 
 -   A function that can panic says so under `# Panics`, private or
-    not; clippy checks only `pub`, so the rest is by hand.
+    not; clippy checks only `pub`, and only the function's own body,
+    so the rest is by hand.
+    -   Its own `assert!`, `panic!`, `unwrap`, or `expect` always
+        counts, and a `debug_assert!` as "In a debug build".
+        A check on the hardware or the design counts as much as one
+        on an argument: a halt is behavior the log's reader sees.
+    -   A panic in something it calls counts when the function's own
+        arguments can trigger it, at any depth.
+        It's written "As `Micros32::at_or_before`: …", with the
+        condition in this function's terms.
+    -   Not counted: a callee's panic that no argument reaches,
+        one the types or a `const` assert already rule out,
+        and a `todo!()` stub, whose body is the statement.
 -   A type whose behavior is a sequence, a lifecycle, a planner, gets
     one `# Example` doctest running the sequence, so the doc can't
     drift from the code; `Link`, `Status`, and `Planner` have theirs.

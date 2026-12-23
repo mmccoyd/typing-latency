@@ -204,8 +204,11 @@ impl<const MIN: u16, const MAX: u16> BoundedUs<MIN, MAX> {
 
     /// Checks a value against the type's range.
     ///
-    /// Out of range panics with `out_of_range`, which fails the build when
-    /// built in a `const`; a const panic can't format the bounds in.
+    /// # Panics
+    ///
+    /// Out of range, with `out_of_range` as the message, which fails the
+    /// build when built in a `const`; a const panic can't format the bounds
+    /// in.
     pub(crate) const fn new(us: u16, out_of_range: &str) -> Self {
         assert!((MIN <= us && us <= MAX), "{}", out_of_range);
         Self(us)

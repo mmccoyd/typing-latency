@@ -66,6 +66,10 @@ pub(super) async fn wrap_step(rig: &Rig<'_>) -> Span32 {
 /// The timestamp slice is read on both sides of the LED slice, in one
 /// critical section so no interrupt lands between; a wrap between the two
 /// outer reads makes them incomparable, so the reads are taken again.
+///
+/// # Panics
+///
+/// When the LED counter isn't between the two timestamp counter reads.
 fn slices_in_step(slices: &PwmSlices) {
     let (before, led, after) = loop {
         let reads @ (first, _, last) = critical_section::with(|_cs| {
@@ -99,6 +103,10 @@ pub(super) fn tick_offset() -> Span32 {
 /// A `#` planned for After puts its word in the held word alone; the cycles
 /// from the next wrap until the register shows it are the copy's.
 /// Returns the press too, for check 5.
+///
+/// # Panics
+///
+/// When the press isn't planned for After.
 pub(super) async fn copy_lands(rig: &Rig<'_>) -> (Keypress, Cycles) {
     let press = rig.press_at_phase(AFTER_PHASE, Key::Hash).await;
     defmt::assert!(
@@ -122,6 +130,11 @@ pub(super) async fn copy_lands(rig: &Rig<'_>) -> (Keypress, Cycles) {
 /// The two flips are the pin's one-count lag in each direction.
 /// The backspace's expectation prints before its commit, and the press goes
 /// to Scribe at the commit, as Arrival's would.
+///
+/// # Panics
+///
+/// When the backspace isn't planned for Next, or the Keypress channel is
+/// full.
 pub(super) async fn write_lands_at_wrap(rig: &Rig<'_>) -> WriteLanding {
     // The `#` reaches the pin at check 3's After tick, the next wrap, which
     // also puts this press's tick past it

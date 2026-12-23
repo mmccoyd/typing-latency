@@ -137,6 +137,11 @@ impl Arrival {
     /// what changes is which words get written.
     /// One redo is the most there can be: a second needs two wraps a few
     /// microseconds apart.
+    ///
+    /// # Panics
+    ///
+    /// In a debug build, when a wrap lands after a press was planned for
+    /// Next.
     #[inline(always)]
     fn plan_and_write(arrival: Micros32, key: Key) -> Plan {
         loop {

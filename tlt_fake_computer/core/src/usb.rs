@@ -75,6 +75,10 @@ impl Link {
     /// A detach logs a loss only if the interface had opened; every other
     /// outcome logs.
     ///
+    /// # Panics
+    ///
+    /// In a debug build, on a HID link with `ReadFailed`, as `Self::log_name`.
+    ///
     /// # Example
     ///
     /// ```
@@ -110,7 +114,11 @@ impl Link {
     /// The spec's spelling of each event: the interface, then what happened.
     ///
     /// `swd_log.md` lists them. The spec has no `hid_loss_error`, since the
-    /// fake reads HID in Arrival; a debug build asserts HID never reports it.
+    /// fake reads HID in Arrival.
+    ///
+    /// # Panics
+    ///
+    /// In a debug build, on HID with `ReadFailed`.
     const fn log_name(interface: Interface, outcome: Outcome) -> &'static str {
         debug_assert!(
             !matches!((interface, outcome), (Interface::Hid, Outcome::ReadFailed)),

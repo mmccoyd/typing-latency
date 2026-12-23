@@ -139,6 +139,11 @@ impl PwmSlices {
     ///
     /// The LED shows `BLANK` from the start, and the first wrap lands on a
     /// multiple of the interval from the clock's zero.
+    ///
+    /// # Panics
+    ///
+    /// When `LED_SLICE`, `STAMP_SLICE`, or `LED_PIN` isn't the number of the
+    /// peripheral taken here.
     pub(super) fn new(
         led_slice: Peri<'static, PWM_SLICE7>,
         stamp_slice: Peri<'static, PWM_SLICE4>,

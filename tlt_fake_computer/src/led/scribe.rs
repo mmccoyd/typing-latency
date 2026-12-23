@@ -98,6 +98,12 @@ fn just_past(_tick: Micros32) -> Instant {
 /// names and units are an interface.
 /// `docs/09_reference/swd_log.md` is the contract,
 /// and its examples are what the parser is tested against.
+///
+/// # Panics
+///
+/// As `clock::widen` and `clock::place`: an arrival not within a minute
+/// before now, a `Press` tick that isn't either, or a tick before its
+/// arrival.
 fn print(line: Line, slices: &PwmSlices) {
     let now = Instant::now();
     let arrival = clock::widen(line.arrival, now);

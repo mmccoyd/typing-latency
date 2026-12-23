@@ -11,8 +11,12 @@ use tlt_fake_core::{Key, Keypress};
 /// Check 5: `core`'s `Scribe` sees the two presses as the check planned them.
 ///
 /// Their ticks differ, so each `observe` holds its press, and the two
-/// `tick_passed` calls settle them in order. A mismatch halts the board with
-/// an `error` line naming the call, so the bracket never closes.
+/// `tick_passed` calls settle them in order.
+///
+/// # Panics
+///
+/// On a mismatch, with an `error` line naming the call, so the bracket never
+/// closes.
 #[expect(
     dead_code,
     reason = "run calls it once `Scribe`'s methods have bodies, phase 4"

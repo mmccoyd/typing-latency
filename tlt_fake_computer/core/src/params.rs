@@ -48,7 +48,9 @@ pub enum Background {
 impl Background {
     /// The parameter's spelling, `dark` or `light` exactly, as a background.
     ///
-    /// Anything else fails the build.
+    /// # Panics
+    ///
+    /// On anything else, which fails the build.
     const fn parse(s: &str) -> Self {
         match s.as_bytes() {
             b"dark" => Self::Dark,
@@ -70,8 +72,12 @@ impl Background {
 
 /// Number parser: decimal digits to a `u16`.
 ///
-/// A `_` is allowed as a separator. Anything else, or an empty string, fails
-/// the build.
+/// A `_` is allowed as a separator.
+///
+/// # Panics
+///
+/// On any other character, on no digits, or past `u16::MAX`, each of which
+/// fails the build.
 const fn parse_u16(s: &str) -> u16 {
     let mut rest = s.as_bytes();
     let mut value: u16 = 0;
