@@ -23,8 +23,7 @@ namespace typing_latency_tester {
 /// which is set by `Sampler::ABSampler::Sample()`.
 ///
 /// Example, one timed transition, as sent in the `ab` message
-/// (`docs/source/_static/demo_refresh_rate/observed_rate.json`, id 1;
-/// plus an illustrative frame number):
+/// (such as those seen in `docs/source/_static/examples/tidy.json`):
 ///
 ///     field                        value      JSON key
 ///     press_us                     159302344  hid_press_que_us
@@ -56,7 +55,7 @@ struct HidTimes {
   /// so it links this press to a host-side log of the same report.
   uint16_t press_ack_frame{};
 
-  /// Delta of press from first transition press modulo refresh interval.
+  /// Press's offset within the monitor refresh interval.
   impl::SpanUs press_delta_mod_refresh_us{};
 
   /// Prints, suitable for JSON.
