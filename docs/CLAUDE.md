@@ -13,7 +13,10 @@ theme), hosted on Read the Docs.
   The user page says what each drawing shows;
   the folder says how it's drawn.
 - Build configuration (`.readthedocs.yaml` at repo root)
-- Configuration notes (`READTHEDOCS_SETUP.md`)
+- Configuration and tooling notes (`READTHEDOCS_SETUP.md`,
+  `TOOLING_DIAGRAMS.md`, `TOOLING_PROSE.md`)
+- Contributor guidelines for editing these pages (`process_notes/`):
+  the settled process, not the working out of it.
 - Notes on capturing any images used.
 
 ## What doesn't belong here
@@ -21,7 +24,7 @@ theme), hosted on Read the Docs.
 - Working notes, research drafts, or review notes—those go in the
   maintainer's companion notes repository.
 - Internal dev issues or architecture exploration
-- Anything not intended for the published website
+- Anything that's neither site content nor guidance for producing it
 
 ## Structure
 
@@ -35,9 +38,15 @@ docs/
     04_use/         Usage guide
     06_examples/    Examples
     20_background/  Background and theory
-    _static/        CSS, images, and other static assets
+    _ext/           Sphinx extensions (the `pikchr` directive)
+    _static/        CSS, images, example logs, and other static assets
   build/            Local build output (gitignored)
+  scripts/          Build helpers (the Read the Docs pikchr install)
+  process_notes/    Guidelines for editing the pages
+  README.md         Local build and preview commands, conventions
   READTHEDOCS_SETUP.md   RTD setup notes
+  TOOLING_DIAGRAMS.md    How diagrams are built
+  TOOLING_PROSE.md       Prose linters and their word lists
 ```
 
 ## Tone and style
