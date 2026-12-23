@@ -65,7 +65,7 @@ std::string_view WireName(GoalFail fail) {
 }
 
 // Returns baseline after typing pattern to screen, waiting, and sampling
-Baseline::Baseline(Board& board, const Pattern& pat) : valid(true) {
+Baseline::Baseline(Board& board, const Pattern& pat) {
   // Type pattern, wait a bit, sample light
   Log.traceln("-- Baseline(board, pattern): start --");
 
@@ -81,13 +81,13 @@ Baseline::Baseline(Board& board, const Pattern& pat) : valid(true) {
   board.Type(pat.a_from_b);
   board.delay(kDelayToSee);
   base_a_ = SampleArraySmall(board, kSamplesToTake);
-  min_max_a = base_a_.ToMinMax();
+  min_max_a_ = base_a_.ToMinMax();
 
   // B, left on screen for the caller to restore
   board.Type(pat.b_from_a);
   board.delay(kDelayToSee);
   base_b_ = SampleArraySmall(board, kSamplesToTake);
-  min_max_b = base_b_.ToMinMax();
+  min_max_b_ = base_b_.ToMinMax();
 
   // The first stream error, as A's would have come first
   bright_fail_ =
@@ -110,12 +110,12 @@ void Baseline::RestoreToStart(Board& board, const Pattern& pat) const {
 
 void Baseline::ComputeRelations() {
   // A baseline with no brightness leaves nothing to relate
-  if (!min_max_a || !min_max_b) {
+  if (!min_max_a_ || !min_max_b_) {
     goal_fail_ = GoalFail::kSamplingFailed;
     return;
   }
-  const MinMax& a = *min_max_a;
-  const MinMax& b = *min_max_b;
+  const MinMax& a = *min_max_a_;
+  const MinMax& b = *min_max_b_;
   overlap_ = a.OverlapInCodes(b);
   separation_ = a.Separation(b);
   direction_ = a < b ? Direction::kIncrease : Direction::kDecrease;
@@ -132,7 +132,7 @@ void Baseline::ComputeRelations() {
 
 std::optional<CleanedBright> Baseline::BGoal() const {
   // No gap to place a goal in
-  if (!min_max_a || !min_max_b || overlap_) {
+  if (!min_max_a_ || !min_max_b_ || overlap_) {
     return std::nullopt;
   }
   // Padding of one third the separation,
@@ -141,16 +141,16 @@ std::optional<CleanedBright> Baseline::BGoal() const {
   // code, where the goal sits on the B range edge.
   const CleanedBright padding{separation_.value() / 3};
   // The goal sits one padding into the gap, from the inner B range edge.
-  return direction_ == Direction::kIncrease ? min_max_b->min - padding
-                                            : min_max_b->max + padding;
+  return direction_ == Direction::kIncrease ? min_max_b_->min - padding
+                                            : min_max_b_->max + padding;
 }
 
 void Baseline::SerialPrintA(TltPrint& cdc, bool trailing_comma) const {
-  SerialPrintRange(cdc, "bright_a_base_range", min_max_a, trailing_comma);
+  SerialPrintRange(cdc, "bright_a_base_range", min_max_a_, trailing_comma);
 }
 
 void Baseline::SerialPrintB(TltPrint& cdc, bool trailing_comma) const {
-  SerialPrintRange(cdc, "bright_b_base_range", min_max_b, trailing_comma);
+  SerialPrintRange(cdc, "bright_b_base_range", min_max_b_, trailing_comma);
 }
 
 void Baseline::TypeGoalFailReport(Board& board) const {
@@ -169,9 +169,9 @@ void Baseline::TypeGoalFailReport(Board& board) const {
     board.Type(": ");
   }
   // The ranges it judged from
-  TypeRange(board, min_max_a);
+  TypeRange(board, min_max_a_);
   board.Type(" ");
-  TypeRange(board, min_max_b);
+  TypeRange(board, min_max_b_);
   board.Type(". ");
 }
 

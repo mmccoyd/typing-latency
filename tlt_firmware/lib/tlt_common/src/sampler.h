@@ -141,7 +141,7 @@ class Sampler {
   /// The monitor's refresh lattice, crossings, and period fit.
   RefreshModel refresh_model_;
   const Pattern& pattern_;
-  struct Baseline baseline_;
+  Baseline baseline_;
   Latencies latencies_;
   LatencyFails latency_fails_;
 };

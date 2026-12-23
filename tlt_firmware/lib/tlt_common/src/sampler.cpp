@@ -54,7 +54,8 @@ void Sampler::SyncRefreshStart(const RefreshDelay& refresh_delay,
 
     // Send A to B keys; measure brightness from the press queue
     hid_times = TypeTimed(board_, pattern_.b_from_a);
-    sync_samples.Fill(board_, hid_times.press_us, b_goal, baseline_.direction_);
+    sync_samples.Fill(board_, hid_times.press_us, b_goal,
+                      baseline_.direction());
 
     // Seed the refresh start with the first crossing and add each to the set
     if (sync_samples.latency().cross_us) {
@@ -145,9 +146,9 @@ std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
 
   // If the baseline gives nothing to time against, tell user, return failure.
   // The start message has already told the host why.
-  if (baseline_.goal_fail_) {
+  if (baseline_.goal_fail()) {
     baseline_.TypeGoalFailReport(board_);
-    return std::unexpected(*baseline_.goal_fail_);
+    return std::unexpected(*baseline_.goal_fail());
   }
 
   // Setup for AB
@@ -182,7 +183,7 @@ std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
   impl::SpanUs pass_end_took{0};
 
   // Tools needed for one AB sample
-  auto ab_sampler = ABSampler(*this, log_level, b_goal, baseline_.direction_,
+  auto ab_sampler = ABSampler(*this, log_level, b_goal, baseline_.direction(),
                               refresh_delay, lattice, cdc);
 
   // Type A to B and check brightness, over subintervals and passes

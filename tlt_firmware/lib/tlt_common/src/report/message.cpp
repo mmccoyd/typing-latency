@@ -132,12 +132,12 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.print(pattern.name);
   cdc.println(R"(",)");
 
-  PrintBright(cdc, baseline.base_a_, "bright_a_base_mean");
+  PrintBright(cdc, baseline.base_a(), "bright_a_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintA(cdc);
 
-  PrintBright(cdc, baseline.base_b_, "bright_b_base_mean");
+  PrintBright(cdc, baseline.base_b(), "bright_b_base_mean");
   cdc.println(",");
 
   baseline.SerialPrintB(cdc);
@@ -193,14 +193,14 @@ void SendStartMsg(Board& board, TltPrint& cdc,
   cdc.println(",");
 
   // The reasons, only on a failure
-  if (baseline.bright_fail_) {
+  if (baseline.bright_fail()) {
     cdc.print(R"(    "bright_fail_reason": ")");
-    cdc.print(WireName(*baseline.bright_fail_));
+    cdc.print(WireName(*baseline.bright_fail()));
     cdc.println(R"(",)");
   }
-  if (baseline.goal_fail_) {
+  if (baseline.goal_fail()) {
     cdc.print(R"(    "goal_fail_reason": ")");
-    cdc.print(WireName(*baseline.goal_fail_));
+    cdc.print(WireName(*baseline.goal_fail()));
     cdc.println(R"(",)");
   }
 

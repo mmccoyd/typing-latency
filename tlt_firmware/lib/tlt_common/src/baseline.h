@@ -24,7 +24,7 @@ namespace typing_latency_tester {
 enum class GoalFail : uint8_t {
   /// A baseline came back short.
   ///
-  /// `Baseline::bright_fail_` says how.
+  /// `Baseline::bright_fail()` says how.
   /// The goal is still placed if both ranges formed and are apart.
   kSamplingFailed,
   /// The ranges are too close.
@@ -71,9 +71,9 @@ enum class GoalFail : uint8_t {
 /// | good/fail |  placed | low        | low sep   | stop        |
 /// | good/fail |  none   | overlap    | low sep   | stop        |
 /// | missing   |  none   | n/a        | sampling  | stop        |
-struct Baseline {
+class Baseline {
  public:
-  /// Constructs as zeros and flagged not valid.
+  /// Constructs with no samples, no ranges, and so no goal.
   explicit Baseline() = default;
 
   /// Constructs by measuring A and B brightness, leaving the screen showing B.
@@ -89,9 +89,8 @@ struct Baseline {
   explicit Baseline(std::optional<MinMax> min_max_a,
                     std::optional<MinMax> min_max_b,
                     std::optional<ReadsError> bright_fail = std::nullopt)
-      : valid(true),
-        min_max_a(min_max_a),
-        min_max_b(min_max_b),
+      : min_max_a_(min_max_a),
+        min_max_b_(min_max_b),
         bright_fail_(bright_fail) {
     ComputeRelations();
   }
@@ -108,7 +107,7 @@ struct Baseline {
   /// Empty when there's no gap to place it in: a range is missing, or the
   /// ranges overlap in whole codes.
   /// Two ranges that are apart place it,
-  /// even when `goal_fail_` advises stopping the test.
+  /// even when `goal_fail()` advises stopping the test.
   [[nodiscard]] std::optional<CleanedBright> BGoal() const;
 
   /// Resets the screen from B to A and the cursor to the sensor.
@@ -123,21 +122,46 @@ struct Baseline {
   /// Types to the user why the run shouldn't time against this baseline.
   ///
   /// The reason in words, then the two ranges, `[---]` for a missing one.
-  /// Types nothing without a `goal_fail_`.
+  /// Types nothing without a `goal_fail()`.
   void TypeGoalFailReport(Board& board) const;
+
+  /// Returns the ms samples A's measurement took.
+  ///
+  /// The start message reports their mean.
+  [[nodiscard]] const SampleArraySmall& base_a() const { return base_a_; }
+  /// Returns the ms samples B's measurement took.
+  [[nodiscard]] const SampleArraySmall& base_b() const { return base_b_; }
+  /// Returns the stream error that cut a baseline short, A's first, if any.
+  [[nodiscard]] std::optional<ReadsError> bright_fail() const {
+    return bright_fail_;
+  }
+  /// Returns whether the ranges overlap in whole codes.
+  ///
+  /// Meaningful only with both ranges, as are the direction and separation.
+  [[nodiscard]] bool overlap() const { return overlap_; }
+  /// Returns the direction of change from A to B.
+  [[nodiscard]] Direction direction() const { return direction_; }
+  /// Returns the size of the gap between A and B.
+  [[nodiscard]] CleanedBright separation() const { return separation_; }
+  /// Returns why the run shouldn't time against this baseline, if so.
+  [[nodiscard]] std::optional<GoalFail> goal_fail() const { return goal_fail_; }
+
+ private:
+  /// Derives overlap, separation, direction, and any goal failure.
+  ///
+  /// From the A and B ranges and the brightness failure.
+  /// Both constructors call this so every Baseline is fully consistent.
+  void ComputeRelations();
 
   // Data
 
-  bool valid = false;
   /// The ms samples each state's measurement took.
-  ///
-  /// The start message reports their means.
   SampleArraySmall base_a_;
   SampleArraySmall base_b_;
   /// Span of A's subsamples; empty if A has no brightness.
-  std::optional<MinMax> min_max_a;
+  std::optional<MinMax> min_max_a_;
   /// Span of B's subsamples; empty if B has no brightness.
-  std::optional<MinMax> min_max_b;
+  std::optional<MinMax> min_max_b_;
   /// The stream error that cut a baseline short, A's first, if any.
   std::optional<ReadsError> bright_fail_;
 
@@ -152,13 +176,6 @@ struct Baseline {
 
   /// Why the run shouldn't time against this baseline, if it shouldn't.
   std::optional<GoalFail> goal_fail_;
-
- private:
-  /// Derives overlap, separation, direction, and any goal failure.
-  ///
-  /// From the A and B ranges and the brightness failure.
-  /// Both constructors call this so every Baseline is fully consistent.
-  void ComputeRelations();
 };
 
 }  // namespace typing_latency_tester

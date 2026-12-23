@@ -114,7 +114,7 @@ void ExpectCommasBeforeFooter(const std::string& text) {
 TEST(StartMsg, ApartPrintsGoalAndNoReasons) {
   BoardFakeScripted board{2};
   const auto baseline = Measure(board, 100, 200);
-  ASSERT_FALSE(baseline.goal_fail_.has_value());
+  ASSERT_FALSE(baseline.goal_fail().has_value());
 
   const auto text = StartText(board, baseline);
 
@@ -133,7 +133,7 @@ TEST(StartMsg, ApartPrintsGoalAndNoReasons) {
 TEST(StartMsg, OverlapPrintsNullGoal) {
   BoardFakeScripted board{2};
   const auto baseline = Measure(board, 100, 100);
-  ASSERT_EQ(baseline.goal_fail_, GoalFail::kLowSeparation);
+  ASSERT_EQ(baseline.goal_fail(), GoalFail::kLowSeparation);
 
   const auto text = StartText(board, baseline);
 
@@ -166,7 +166,7 @@ TEST(StartMsg, CloseKeepsGoalWithLowSeparation) {
 TEST(StartMsg, EmptyBPrintsNullsAndBothReasons) {
   BoardFakeStalling board{2};
   const auto baseline = Measure(board, 100, 200);
-  ASSERT_EQ(baseline.goal_fail_, GoalFail::kSamplingFailed);
+  ASSERT_EQ(baseline.goal_fail(), GoalFail::kSamplingFailed);
 
   const auto text = StartText(board, baseline);
 
