@@ -96,7 +96,7 @@ millisecond, and `Q` to `C` the latency.
 The brightness readings are from the protocol's `ab.example.json`,
 where `n` is 10 and the last sample, `z`, is 13.
 
--   `R`: the refresh start, as the tracker's lattice places it for this
+-   `R`: the refresh start, as the refresh lattice places it for this
     pass.
 -   `S`: the end of the refresh delay, just after the schedule intended
     for the press queue.
@@ -110,7 +110,7 @@ where `n` is 10 and the last sample, `z`, is 13.
 |---|---|---|
 | `press_delay_end_us` | device boot | `S`, when the refresh delay ended; `Q` − `S`, plus oversleep, is the tester's own lag |
 | `hid_press_que_us` | device boot | `Q`, when the press began queuing |
-| `hid_press_que_from_refresh_us` | `R`, modulo the period | where the press sat in the refresh, as the tracker saw it |
+| `hid_press_que_from_refresh_us` | `R`, modulo the period | where the press sat in the refresh, as the lattice saw it |
 | `hid_press_ack_from_press_us` | `Q` | when the host polled the press |
 | `hid_press_ack_frame` | host USB frames | the frame of that poll, on the host's clock |
 | `hid_release_que_from_press_us` | `Q` | when the release began queuing, right after the press ack |
@@ -122,7 +122,7 @@ where `n` is 10 and the last sample, `z`, is 13.
 
 Why each base:
 
--   **`R`, the refresh start,** is where the tracker puts the start of
+-   **`R`, the refresh start,** is where the lattice puts the start of
     a refresh.
     The unreported sync transitions set it to their mean crossing,
     and each pass end moves it by the pass's mean crossing residual,

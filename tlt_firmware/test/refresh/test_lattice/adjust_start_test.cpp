@@ -66,8 +66,8 @@ TEST_F(Lattice100HzFixture, AdjustRounds) {
 
 /// Test: Adjusting by a crossing's residual puts that crossing on the lattice.
 TEST_F(Lattice100HzFixture, AdjustByResidualLandsOnLattice) {
-  // A crossing 900 μs into the frame, which the tracker reads as the lattice
-  // sitting 900 μs later than the start claims
+  // A crossing 900 μs into the frame, which reads as the lattice sitting
+  // 900 μs later than the start claims
   const Microseconds crossing{3'900};
   lattice.AdjustStart(lattice.ResidualOf(crossing));
 

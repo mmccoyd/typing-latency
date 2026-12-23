@@ -89,7 +89,7 @@ std::vector<PassResult> RunPasses(RefreshLattice& lattice,
       press_us += kTransitionGapUs;
     }
 
-    // The same order as a run's pass end: the tracker, then the fit
+    // The same order as a run's pass end: the phase track, then the fit
     std::ignore = lattice.EndPass();
     const bool adopted = FitAndAdopt(lattice, window, seed, kSeed60Hz);
     passes.push_back({worst_us, adopted});

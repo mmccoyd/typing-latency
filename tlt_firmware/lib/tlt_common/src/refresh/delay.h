@@ -26,7 +26,7 @@ namespace typing_latency_tester {
 ///
 /// The refresh interval itself, its period and where it starts, is the
 /// `RefreshLattice` this schedules onto. The caller seeds and tracks the
-/// lattice's start and period, and the targets here follow them.
+/// lattice's start and fits its period, and the targets here follow them.
 ///
 /// For example, we might spread four AB transitions in each of five passes.
 /// If we mark the subintervals with 0 to 3, we have:
