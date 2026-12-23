@@ -13,10 +13,11 @@ notes mount doesn't take the doc examples down with it.
 A stream written to another ``data_format_version`` skips too, as the
 schemas describe only the current wire shape.
 
-Docs whose ``type`` has no schema yet are skipped silently; as
-more schemas land in the package, the tests pick them up
-automatically. A failure names the file, the doc index within the
-file, and the failing field via the validator's error list.
+A doc whose ``type`` has no schema yet is skipped silently,
+so a stream with it still has its other documents validated.
+
+A failure names the file, the doc index within the file,
+and the failing field via the validator's error list.
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd

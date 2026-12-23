@@ -108,9 +108,6 @@ def create_text_chart(
     )
 
     # Data: line 3
-    tester_board = start.tester_board
-
-    # Data: line 4
     uptime = _format_uptime(static['uptime']) if static is not None else '---'
     cores = (
         f'{static["cpu_count_logical"] or "---"}'
@@ -118,6 +115,9 @@ def create_text_chart(
         else '---'
     )
     cpu_ghz = _format_cpu_ghz(dynamic['cpu_freq'] if dynamic else None)
+
+    # Data: line 4
+    tester_board = start.tester_board
 
     # User notes
     context_user = trial.pre_start.user_input

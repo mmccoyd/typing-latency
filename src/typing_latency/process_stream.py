@@ -58,7 +58,7 @@ class StreamProcessor:
         status: StatusUI | None = None,
     ) -> None:
         """Initialize, storing user input and setting remaining to empty."""
-        # Host machine data - const after start of process_serial
+        # Host machine data - const after start of process_json_stream
         self._host_static_data: context.HostStatic | None = None
         # User data - const
         self._user_input = user_input
@@ -78,7 +78,7 @@ class StreamProcessor:
         # Protocol version mismatch — warn once per stream
         self._version_warned: bool = False
 
-        # Schema validators (Phase 1: warn-only, no behavior change downstream)
+        # Schema validator
         self._validator = build_stream_validator()
 
         # Console UI. None means tests or callers that don't want output.
@@ -100,7 +100,7 @@ class StreamProcessor:
 
         self._host_static_data = context.host_static_data()
 
-        # Session header + initial waiting spinner.
+        # Session header + initial waiting text
         if self._status is not None:
             self._status.session_start(serial_port, self._user_input)
 
@@ -175,11 +175,6 @@ class StreamProcessor:
 
     def process_file(self, path: str) -> None:
         """Create graph from file with one trial's JSON documents."""
-        # Status for current latency experiment trial
-        # Add flag to trial of whether to create log file
-        # if from file, name image based on it with extension if file exists
-        # Could take an image file name as an argument
-
         # Get file stem for output graph
         self._file_stem = path.removesuffix('.json')
 
@@ -209,7 +204,7 @@ class StreamProcessor:
             self._report_stream_stop(e, 'Stopping file processing.')
 
         finally:
-            # Stop any lingering waiting spinner started after the
+            # Stop any lingering waiting text after the
             # in-file trial commit.
             if self._status is not None:
                 self._status.session_end()
@@ -323,7 +318,6 @@ class StreamProcessor:
             return
 
         # Remaining docs should just be: 'start', 'ab', 'end', 'post_end'.
-        # Any others are logged below.
 
         # Data doc before pre_start, warn and return
         if self._trial is None:

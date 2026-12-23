@@ -2,6 +2,7 @@
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd
 # SPDX-License-Identifier: MIT
+
 import io
 import pathlib
 import shutil

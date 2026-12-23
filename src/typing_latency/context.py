@@ -9,7 +9,7 @@ from typing import TypedDict
 
 # External packages used for a more detailed host info
 # If privacy concerns warrant,
-# these can be replaced with defaults below and commented out here
+# these can be replaced with default text and commented out here
 import cpuinfo as m_cpuinfo
 import psutil
 

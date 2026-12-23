@@ -76,9 +76,8 @@ def create_hid_chart(hid_times: HidTimes, periods: RefreshPeriods) -> alt.Chart:
     """Return chart of HID times, spread over refresh interval.
 
     X axis is delay within refresh interval, in milliseconds.
-    Y axis has a row of points for each of
-    press, press ack, release, and release ack,
-    Points of the same transition series are connected by lines.
+    Y axis has a row of points for each of press and press ack.
+    Points of the same transition series are connected by a line.
     """
     df_hid_times = hid_times.as_table()  # combine_chunks here did no good
 

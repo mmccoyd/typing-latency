@@ -60,9 +60,10 @@ class StatusUI:
         # paths, and other tokens — the trial line is meant to be
         # plain text with deliberate `[dim]` muting of secondary info.
         self._console = Console(highlight=False)
-        # Only one of _live or _waiting is active at a time. _waiting is a
-        # spinner shown before each trial; _live is the in-progress
-        # trial line. _stop_active() handles whichever is current.
+        # Only one of _waiting or _live is active at a time.
+        # _waiting is static dim text shown before each trial.
+        # _live is the in-progress trial line.
+        # _stop_active() handles whichever is current.
         self._live: Live | None = None
         self._waiting: Live | None = None
         # Per-trial state, reset on trial_begin.
@@ -74,7 +75,7 @@ class StatusUI:
     def session_start(self, port: str, user: context.User | None) -> None:
         """Print the multi-line session header.
 
-        ``port`` is the descriptor (serial path or log file); ``user``
+        ``port`` is the serial port path; ``user``
         supplies app + note labels shown on line two. Both fields fall
         back to placeholders when empty so it's clear the session is
         intentionally unlabeled.
@@ -100,7 +101,7 @@ class StatusUI:
         )
         self._console.print('[dim]Ctrl-C here to exit the graph utility.[/]')
         self._console.print()  # Visual white space gap
-        # First-test spinner sits in the live slot until trial_begin.
+        # First-test waiting text sits in the live slot until trial_begin.
         self._start_waiting('waiting for first test…')
 
     def trial_begin(self) -> None:
@@ -110,7 +111,7 @@ class StatusUI:
         self._baseline_done = False
         self._ab_count = 0
         self._last_ms = None
-        # Drop the waiting spinner (or any stale Live) before we take
+        # Drop the waiting text (or any stale Live) before we take
         # the in-place slot for the trial line.
         self._stop_active()
         # New Live shows just "trial NN" until baseline / abs add detail.
@@ -160,9 +161,9 @@ class StatusUI:
             self._live.update(line)
             self._stop_active()
         else:
-            # Non-serial path (file mode) — no Live was started.
+            # Fallback if no trial line was started; print it plainly.
             self._console.print(line)
-        # Hand the in-place slot back to a spinner until the next trial.
+        # Hand the in-place slot back to the waiting line until the next trial.
         self._start_waiting('waiting for next test…')
 
     def session_end(self) -> None:
@@ -173,8 +174,7 @@ class StatusUI:
         """Print a dim ``Exiting`` line after a Ctrl-C interrupt."""
         # Stop any in-place region so the message lands on its own line,
         # not on top of a half-rendered trial or waiting region. The
-        # blank line above gives visual separation from the prior
-        # output, matching the previous plain-print behavior.
+        # blank line above gives visual separation from the prior output.
         self._stop_active()
         self._console.print()
         self._console.print('[dim]Exiting[/]')

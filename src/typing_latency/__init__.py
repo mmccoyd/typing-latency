@@ -19,7 +19,8 @@ and creates and saves an Altair chart of each testing run.
 # Methods
 
 - `cli_serial`: Listens to serial port and creates graphs and logs.
-
+- `cli_file`: Creates a graph from a serial-port log file.
+- `cli_list_ports`: Lists the serial ports present.
 """
 
 # SPDX-FileCopyrightText: 2025 Michael McCoyd

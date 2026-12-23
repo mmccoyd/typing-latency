@@ -14,7 +14,7 @@ created for each typing latency test received on the port.
 #
 # Its main methods do
 #
-# - stream: create StreamProcessor with user input
+# - serial: create StreamProcessor with user input
 #   and call process_json_stream
 # - file: create StreamProcessor with empty dict
 #   and call process_file
