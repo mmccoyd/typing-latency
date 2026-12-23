@@ -29,8 +29,8 @@ See `docs/TOOLING_DIAGRAMS.md` for how includes work.
 ## Workflow
 
 1. Edit the `.pikchr` file
-2. Run `uv run sphinx-build -b html docs/source /tmp/docs_out` (or use
-   `sphinx-autobuild` for live reload)
+2. Run `uv run --group docs sphinx-build -b html docs/source /tmp/docs_out`
+    (or use `sphinx-autobuild` for live reload)
 3. Commit only the `.pikchr` source
 
 ### Quick local preview (without Sphinx)

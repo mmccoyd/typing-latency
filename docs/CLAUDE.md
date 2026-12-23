@@ -50,5 +50,5 @@ Avoid jargon that isn't defined in context.
 ## Building locally
 
 ```bash
-uv run sphinx-build docs/source /tmp/docs_out
+uv run --group docs sphinx-build docs/source /tmp/docs_out
 ```

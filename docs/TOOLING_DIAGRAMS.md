@@ -142,7 +142,7 @@ what it expects to exist already and what it defines.
 The user docs' system overview and the fake computer's diagram share
 the colors, the light sensor, the tester with its markers and clocks,
 and the clock face.
-The fake's includes reach across the repo with `../../docs/source/…`
+The fake's includes reach across the repo with `../../../docs/source/…`
 paths.
 Sphinx rebuilds a page when any chunk it includes changes.
 The error line numbers count the expanded text, not the file,
@@ -162,7 +162,8 @@ and the other pikchr behaviors those sketches rely on.
 1. Create a `.pikchr` file in the appropriate content directory
    (for example, `docs/source/01_intro/system_arch/new_diagram.pikchr`)
 2. Reference it from a `.md` file with the `{pikchr}` directive
-3. Run `uv run sphinx-build -b html docs/source /tmp/docs_out` to verify
+3. Run `uv run --group docs sphinx-build -b html docs/source /tmp/docs_out`
+   to verify
 4. Commit only the `.pikchr` source — no SVGs needed
 
 ### Local preview without Sphinx

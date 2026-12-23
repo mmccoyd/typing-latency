@@ -117,20 +117,20 @@ each one as an orphan page.
 To confirm no image lost its alt, check the build rather than the source:
 
 ```sh
-uv run sphinx-build -q --fresh-env docs/source /tmp/docs_out
+uv run --group docs sphinx-build -q --fresh-env docs/source /tmp/docs_out
 grep -rho '<img[^>]*>' /tmp/docs_out --include='*.html' | awk '!/alt="[^"]+"/'
 ```
 
 ## Tools
 
-All tools run from the `docs/` directory.
+All tools run from the repo root.
 
 ### CSpell
 
 Catches common misspellings in source files.
 
 ```sh
-cspell source/
+cspell docs/source/
 ```
 
 Config in `.config/cspell.json` skips the `build/` directory.
