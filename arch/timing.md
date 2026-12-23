@@ -73,9 +73,9 @@ subinterval 2: 6685, 7014, …
 Before the first timed press,
 a full pass of untimed AB transitions is run
 to observe when the monitor refresh interval occurs.
-The time of those transitions crossing the `B` goal line is used
-to set the reference for the start of the refresh interval
-(using `RefreshModel::SeedStart()`).
+Those untimed `B` goal line crossings
+set the start of the refresh interval for the first timed transitions
+(using `RefreshModel::SeedStart()` and `EndSync()`).
 This starts the spanning of the refresh interval
 at a reproducible offset from the GPU's start of the refresh interval.
 

@@ -22,7 +22,7 @@ so start, final, and observed periods all differ.
 // This may cause issues with adopting the fit
 // as it isn't many passes. Normal 10 gives a much longer lever arm
 constexpr size_t kPasses = 6;           // was 10, with kSubIntervals left at 3
-constexpr size_t kSamplingTailAfterHold = 5; // was 20
+constexpr auto kSamplingTailAfterHold = impl::SpanMs{5}; // was 20
 
 // Leave subsamples off, they make the file lines unwieldy.
 // We can test them from the local notes folder capture.

@@ -37,7 +37,7 @@ class HostStatic(TypedDict):
     time: str
     """Time data was retrieved, such as '2026-01-01T14:25:30'."""
     cpu_arch: str
-    """CPU architecture, e.g. 'X86_64', 'ARM_9'"""
+    """CPU architecture, e.g. 'X86_64', 'ARM_8'"""
     cpu_brand_raw: str
     """CPU brand string, e.g. 'Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz'."""
     cpu_count_logical: int | None

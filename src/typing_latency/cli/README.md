@@ -43,7 +43,7 @@ points, all at the **end** of the processing step they reflect.
 The signal is "this step completed successfully", never in-flight
 intent.
 
-1.  `session_start(port, user)` — four-line header plus the initial
+1.  `session_start(port, user)` — five-line header plus the initial
     waiting Live.
 2.  `trial_begin()` — close the waiting Live, open a fresh trial
     Live showing `test  N`.
@@ -58,7 +58,7 @@ intent.
 6.  `session_end()` — tear down whatever in-place region is
     current.
 
-The error sinks (`protocol_error`, `serial_lost`,
+The error sinks (`not_json`, `protocol_error`, `serial_lost`,
 `serial_open_failed`) stop the active Live before printing a framed
 panel, so the panel doesn't fight the in-place region.
 

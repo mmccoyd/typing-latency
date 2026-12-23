@@ -66,7 +66,7 @@ def cli_serial(
     # Flags
     live: Annotated[
         bool,
-        typer.Option(help='Save graph to disk every five typed strings.'),
+        typer.Option(help='Save graph to disk every five AB transitions.'),
     ] = False,
     # User input strings
     app_name: Annotated[
@@ -153,7 +153,10 @@ def cli_list_ports() -> None:
 def cli_file(
     path: Annotated[str, typer.Argument(help='Path to the log file.')],
 ) -> None:
-    """Graph one test from a log file.
+    """Graph one test from a log file, as `latest.png`.
+
+    Writes `latest.png` in the current directory and a `.png`
+    beside the log.
 
     File should have concatenated JSON data for just one graph
     in the format created by the serial command.

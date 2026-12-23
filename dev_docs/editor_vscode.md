@@ -70,7 +70,6 @@ Linting and formatting
     PATH. Pairs with `shellcheck`: format first to drop style noise,
     then lint for real bugs. Container ships `shfmt`; host install
     is from the upstream release (see `host_tools.md`).
-    Project formatting flags are `-i 4 -ci -sr`
-    (four-space indent, indent switch cases,
-    space after redirect operators).
+    Run it without flags:
+    it reads the project's settings from `.editorconfig`.
 
