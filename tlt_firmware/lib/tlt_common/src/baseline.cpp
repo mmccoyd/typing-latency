@@ -21,8 +21,8 @@ constexpr auto kSamplesToTake{kSamplesSmall};
 /// Minimum brightness separation advised for the test to continue.
 ///
 /// Between the A and B spans the subsamples saw, in codes.
-/// The last two bits of the RawBright are noise,
-/// so this is 3 above the noise (3 * 4 = 12).
+/// The low ~3 bits of the `RawBright` are noise, about 8 codes,
+/// so this is 1.5 times the raw-read noise (1.5 * 8 = 12).
 constexpr CleanedBright kSeparationNeeded = SubSampleFromCodes(RawBright{12});
 
 /// Prints a range for the start message, or null if the baseline has none.
