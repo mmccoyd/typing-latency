@@ -36,7 +36,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": { "$ref": "../common.schema.json#/$defs/brightness_code_or_null" },
-                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes: each millisecond's trimmed mean of its reads, rounded. The same statistic as ab's bright_mean, so the host plots them alike. An entry is null where the sample has no brightness; with none at all, this is [null]."
+                    "description": "Per-millisecond brightness means while the screen is in the A state, in whole sensor codes. The same statistic as ab's bright_mean, described there with its null entries, so the host plots them alike. With no brightness at all, this is [null]. Same length as bright_b_base_mean, unless there's a bright_fail_reason."
                 },
                 "bright_a_base_range": {
                     "type": ["object", "null"],
@@ -53,7 +53,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": { "$ref": "../common.schema.json#/$defs/brightness_code_or_null" },
-                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes, as bright_a_base_mean, including its nulls. Same length as bright_a_base_mean, unless there's a bright_fail_reason."
+                    "description": "Per-millisecond brightness means while the screen is in the B state, in whole sensor codes. The same statistic as ab's bright_mean, described there with its null entries, so the host plots them alike. With no brightness at all, this is [null]. Same length as bright_a_base_mean, unless there's a bright_fail_reason."
                 },
                 "bright_b_base_range": {
                     "type": ["object", "null"],
