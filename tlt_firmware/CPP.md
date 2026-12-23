@@ -71,7 +71,10 @@ The code follows these rules, so a break is a defect, not a backlog.
     `Latencies()` would collide with the member's type.
     A function that works for its answer keeps a verb that says what
     the work is.
--   Everything is in `namespace typing_latency_tester`.
+-   Everything is in `namespace typing_latency_tester`,
+    except the sketch, `src/main.cpp`:
+    Arduino declares `setup` and `loop` at global scope,
+    and the sketch's own state goes in an anonymous namespace.
 
 ## Types
 

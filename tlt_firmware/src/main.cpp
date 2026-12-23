@@ -15,12 +15,17 @@ using typing_latency_tester::kButtonMainPin;
 using typing_latency_tester::kButtonSecondPin;
 using typing_latency_tester::kButtonThirdPin;
 
-// Button states
+namespace {
+
+// User button states
 auto button_main = Bounce2::Button();
 auto button_second = Bounce2::Button();
 auto button_third = Bounce2::Button();
-// Dev button, a slot for whichever dev tool is built
+
+// Dev button, runs whichever dev tool is built
 auto button_dev = Bounce2::Button();
+
+}  // namespace
 
 void setup() {
   typing_latency_tester::Setup();
