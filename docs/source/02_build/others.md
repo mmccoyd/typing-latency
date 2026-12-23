@@ -31,7 +31,7 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
-constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
+constexpr Pin kButtonDevPin = 5;     // On right, so left is ADC and UART GND
 #endif
 ```
 
@@ -222,7 +222,7 @@ constexpr Pin kSensorPin = 28;  // Analog input A2 is GPIO pin 28
 constexpr Pin kButtonMainPin = 4;
 constexpr Pin kButtonSecondPin = 6;
 constexpr Pin kButtonThirdPin = 27;  // A1 is GPIO pin 27
-constexpr Pin kButtonDevPin = 29;    // A3, row 4 on left for a top left button
+constexpr Pin kButtonDevPin = 5;     // On right, so left is ADC and UART GND
 #endif
 ```
 

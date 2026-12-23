@@ -233,7 +233,8 @@ and code in `tlt_firmware/lib/tlt_common/src/report`:
     -   Measurements:
         -   The baseline `A` and `B` brightness levels.
         -   For each AB transition,
-            when each USB key report was queued and acknowledged,
+            when the first key's press and release reports
+            were queued and acknowledged,
             the USB frame number for the computer's acknowledgment
             of the press report,
             and the sensor brightness over time.

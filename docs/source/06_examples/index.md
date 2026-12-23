@@ -271,14 +271,14 @@ name: fig-moved-sensor
 class: dark-light
 alt: >-
   The histogram has a
-  5% bar at 15 milliseconds
+  6% bar at 15 milliseconds
   and a cluster of roughly equal height bars from 18 to 27.
   The latencies are labeled 15, 22, and 27
   for the minimum, median, and maximum.
   In the middle panel most of the traces no longer share a starting brightness.
   Nine start at the pretest A brightness.
-  Then thirteen are spaced out in decreasing starting brightness.
-  Finally, the remaining eight start around 150.
+  Then seven start out progressively lower, down to just above the goal.
+  Finally, the remaining fourteen start below the goal.
   The B goal line is at 123.
 ---
 

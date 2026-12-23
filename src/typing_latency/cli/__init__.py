@@ -113,7 +113,7 @@ def cli_serial(
     for each test by the device:
 
     *   replaces or creates `latest.\[json|png]`
-    *   creates `date_time.\[json|png]`
+    *   creates `YYYY-MM-DDTHH-MM-SS.\[json|png]`
     """
     # StatusUI: for StreamProcessor and exit message.
     status = StatusUI()

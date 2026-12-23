@@ -60,7 +60,7 @@ latency timing.
 These are the _prior_ `A` and `B` _ranges_.
 For each of `A` and `B`, the tester types what's needed to get it on screen,
 waits long enough to be sure the change has appeared,
-and then measures a few milliseconds of brightness at the sensor.
+and then measures 20 milliseconds of brightness at the sensor.
 
 Measuring at `A`, such as with pattern text of `#`.
 
@@ -215,7 +215,7 @@ graphical report.
 Transitions that never satisfy the `B` goal line
 use the max sampling time as their latency.
 Transitions at or past the goal before the press are excluded.
-If no transitions satisfy it,
+If every transition is excluded,
 the latencies are shown as `---` and the histogram is blank.
 
 The optional detailed graph helps with a human check that
