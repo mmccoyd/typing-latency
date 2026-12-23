@@ -4,9 +4,9 @@ Two sources feed the same check. Captures are streams from real test
 runs and live outside this repo (they carry psutil-sourced host
 fields); their path defaults to the maintainer's notes mount and is
 overridable via the ``TLT_CAPTURES_DIR`` env var so a contributor
-without the mount, or CI, can point it elsewhere. Doc example streams
+without the mount can point it elsewhere. Doc example streams
 ship inside this repo under ``docs/source/_static``, so they validate
-everywhere, including CI, with no mount at all.
+everywhere with no mount at all.
 
 Each source skips on its own when its files are absent, so a missing
 notes mount doesn't take the doc examples down with it.
@@ -37,7 +37,7 @@ from tlt_protocol import (
 )
 
 # Default points at the maintainer's notes-repo mount; override
-# via TLT_CAPTURES_DIR to redirect for a contributor or CI.
+# via TLT_CAPTURES_DIR to redirect.
 DEFAULT_CAPTURES_DIR = Path('/workspace/notes/project/tlt_protocol/captures')
 
 # Doc examples ship in this repo, so they need no mount. Resolved from

@@ -340,4 +340,4 @@ uv run --group dev pytest tlt_protocol/tests/
 set `TLT_CAPTURES_DIR=/some/other/path` to point it elsewhere,
 or omit the directory entirely and that source skips cleanly.
 The doc example streams under `docs/source/_static` ship in the repo,
-so they validate everywhere, including CI, with no mount at all.
+so they validate everywhere with no mount at all.
