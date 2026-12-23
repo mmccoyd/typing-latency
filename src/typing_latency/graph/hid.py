@@ -14,7 +14,7 @@ TITLE = 'USB queue and acknowledge of the press of each first key'
 X_AXIS_TITLE = 'Milliseconds'
 Y_AXIS_TITLE_OPEN = 'Within the'
 Y_AXIS_TITLE_CLOSE = 'monitor refresh'
-OBSERVED_INCONSISTENT = '(observed is inconsistent)'
+TOO_FEW_OR_OFF = '(no refresh fit)'
 
 
 def _fit_hz_text(period_us: float) -> str:
@@ -65,7 +65,7 @@ def create_subtitle(periods: RefreshPeriods) -> str:
     if periods.observed_us is not None:
         observed_fit = _fit_hz_text(periods.observed_us)
     if observed_fit is None:
-        parts.append(OBSERVED_INCONSISTENT)
+        parts.append(TOO_FEW_OR_OFF)
     elif observed_fit != used_fit:
         parts.append(f'(observed {observed_fit})')
 

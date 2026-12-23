@@ -36,10 +36,10 @@ def test_live_before_end() -> None:
 
 
 def test_selected_without_a_fit() -> None:
-    """No fit on the selected rate says the observed is inconsistent."""
+    """No fit on the selected rate says there's no refresh fit."""
     periods = RefreshPeriods(144, 6944.4443, 6944.4443, 'selected', None)
     assert create_subtitle(periods) == (
-        'Within the selected 144 Hz monitor refresh (observed is inconsistent)'
+        'Within the selected 144 Hz monitor refresh (no refresh fit)'
     )
 
 
@@ -55,8 +55,7 @@ def test_earlier_fit_without_a_fit() -> None:
     """An earlier fit this test couldn't confirm is named as earlier."""
     periods = RefreshPeriods(100, FIT_US, FIT_US, 'earlier_fit', None)
     assert create_subtitle(periods) == (
-        'Within the earlier fit 99.99 Hz monitor refresh'
-        ' (observed is inconsistent)'
+        'Within the earlier fit 99.99 Hz monitor refresh (no refresh fit)'
     )
 
 
@@ -72,7 +71,7 @@ def test_fit_adopted_then_lost() -> None:
     """A fit adopted, then gone by the end, is still this test's fit."""
     periods = RefreshPeriods(100, SELECTED_US, FIT_US, 'fit', None)
     assert create_subtitle(periods) == (
-        'Within the fit 99.99 Hz monitor refresh (observed is inconsistent)'
+        'Within the fit 99.99 Hz monitor refresh (no refresh fit)'
     )
 
 
