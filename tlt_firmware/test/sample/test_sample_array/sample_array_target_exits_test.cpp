@@ -1,4 +1,4 @@
-// Test exit conditions for SampleArray(..., brightness_tgt, ...).
+// Test exit conditions for SampleArray::Fill.
 //
 // SPDX-FileCopyrightText: 2026 Michael McCoyd
 // SPDX-License-Identifier: MIT
