@@ -1,7 +1,8 @@
 // Pyright configuration
 // Lives outside pyproject.toml so the VSCode Pyright/Pylance
 // extension finds it. stubPath defaults to ./typings/ relative
-// to this file, where the local pyarrow and serial_asyncio stubs live.
+// to this file,
+// where the local jsonschema, pyarrow, and serial_asyncio stubs live.
 {
   "include": [ "src" ],
   "exclude": [

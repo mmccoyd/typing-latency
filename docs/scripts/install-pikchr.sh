@@ -36,7 +36,7 @@
 #   bash install-pikchr.sh                    # installs to /usr/local/bin
 #   bash install-pikchr.sh "$HOME/.local/bin" # installs to a custom directory
 #
-# Requirements: gcc (or cc), curl, sha256sum
+# Requirements: gcc, curl, sha256sum
 
 set -euo pipefail
 

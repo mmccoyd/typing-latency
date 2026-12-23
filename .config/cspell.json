@@ -34,7 +34,6 @@
       "toctree"
   ],
   "ignorePaths": [
-    "lazy-lock.json",
     ".config/harper-ls/**",
     "docs/build/",
     "docs/build/_static/scripts/"

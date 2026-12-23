@@ -87,11 +87,6 @@ A plain `.*<phrase>.*` substring works without escaping headaches and is
 the recommended form unless you actually need anchors or word
 boundaries.
 
-`.ltex/` also holds an unprefixed `disabledRules.en-US.txt` and
-`hiddenFalsePositives.en-US.txt`, untouched since May 2026 and read by
-nothing found so far. The prefixed set is the live one; treat the
-unprefixed pair as abandoned until someone confirms it either way.
-
 ### Finding a rule ID
 
 LanguageTool/LTeX has hundreds of rules and the ID isn't always obvious
