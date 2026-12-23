@@ -3,7 +3,7 @@ Language: Cpp
 BasedOnStyle: Google
 # Comments that are never split or reflowed.
 # A line that opens with a quote is a row of a screen sketch,
-# as above each pattern in pattern_list.cpp: its columns line up,
+# as above each pattern in patterns_defined.h: its columns line up,
 # so one that's too long is left for cpplint to report.
 # The IWYU half is Google's default, which setting this replaces.
 CommentPragmas: "^ (IWYU pragma:|')"

@@ -346,7 +346,7 @@ void Run(Board& board, TltPrint& cdc, const Pattern& pattern) {
   info.end = reads.Finish(board);
   LogAndSend(board, cdc, pattern, info);
 
-  // Return to center  (b->a,  a->s)
+  // Return to sensor position  (b->a,  a->s)
   board.Type(pattern.a_from_b);
   board.Type(pattern.sensor_from_a);
   board.delay(kDelayToSee);

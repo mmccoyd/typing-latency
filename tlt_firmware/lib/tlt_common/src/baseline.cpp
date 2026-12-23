@@ -64,7 +64,7 @@ std::string_view WireName(GoalFail fail) {
   return "sampling_failed";  // unreachable with a valid enum
 }
 
-// Returns baseline after typing pattern to screen, waiting, and sampling
+// Constructs baseline by typing pattern to screen, waiting, and sampling
 Baseline::Baseline(Board& board, const Pattern& pat) {
   // Type pattern, wait a bit, sample light
   Log.traceln("-- Baseline(board, pattern): start --");

@@ -113,7 +113,7 @@ class SampleArray {
   ///
   /// If the run had started at ms 2's first subsample, the crossing
   /// would lie between ms 1's last subsample and ms 2's first, so
-  /// `latency_idx_` would be 1 or 2, whichever window it lands in;
+  /// `latency_.idx` would be 1 or 2, whichever window it lands in;
   /// the hold would complete in ms 4, and the array end at 7 samples.
   void Fill(Board& board,
             impl::Microseconds reference,  // reference start microseconds

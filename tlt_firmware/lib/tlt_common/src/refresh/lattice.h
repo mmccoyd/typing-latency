@@ -28,9 +28,9 @@ constexpr double kLatticeTrackGain = 1.0;
 
 /// The monitor refresh interval, on the device's clock.
 ///
-/// A lattice with the refresh period in use (Period),
-/// and a phase (StartTime).
-/// The StartTime is the device-clock time
+/// A lattice with the refresh period in use `period()`,
+/// and a phase `start_time()`.
+/// The `start_time()` is the device-clock time
 /// when one of the monitor's refresh interval starts was observed.
 /// Other times are measured against it,
 /// as an offset within the interval or a signed
@@ -76,7 +76,7 @@ constexpr double kLatticeTrackGain = 1.0;
 /// refresh lattice as the tester and GPU clocks drift apart.
 /// This is done by accumulating the signed residual
 /// of each `B` goal crossing within a pass
-/// and using that to adjust the StartTime between passes.
+/// and using that to adjust the `start_time()` between passes.
 ///
 /// A pass's crossings are judged by their spread. A tight set is on the
 /// lattice, and its mean residual is how far the phase is off. A wide set

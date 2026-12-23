@@ -210,7 +210,7 @@ std::expected<void, GoalFail> Sampler::Run(TltPrint& cdc) {
 
   refresh_model_.LogFit(pass_end_took);
 
-  // Return to center
+  // Return to sensor position
   board_.Type(pattern.sensor_from_a);
   board_.delay(impl::SpanMs{400});
 

@@ -23,7 +23,7 @@ namespace typing_latency_tester {
 // If you add a new board, add a new ARDUINO_XXX section
 // with the appropriate board pins and specifics.
 //
-// For PlatformIO builds, platform.ini sets the board and ARDUINO_XXX.
+// For PlatformIO builds, platformio.ini sets the board and ARDUINO_XXX.
 //
 // Every section sets the board name, the sensor pin, and four button pins.
 // A section for a board with a status LED also says which kind.

@@ -31,9 +31,10 @@ namespace typing_latency_tester {
 // Three subintervals gives distinguishable colors in the graph.
 // Ten passes gives good repetition.
 
-/// Sample size.
-///
+// Sample size.
+
 /// Subintervals of the refresh interval to use in latency timing.
+///
 /// Subintervals spread any sudden latency spikes across the refresh window.
 /// They get different colors in the UI, so very many just blend together.
 /// Using at least three makes the progression of the start times clearer.
