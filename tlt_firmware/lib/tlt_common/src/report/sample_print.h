@@ -18,9 +18,11 @@ namespace typing_latency_tester {
 ///
 /// Mean, median, and MAD in whole codes; ms; the latency; and any fail
 /// reasons.
+///
 /// With no sample taken, the three statistics print as `[null]` and the
-/// ms as `[0]`. With no latency, it prints as `null` beside its reason.
-/// Only for an array `Fill` made, as only a fill sets that reason.
+/// ms as `[0]`.
+/// With no latency, it prints as `null`,
+/// beside its reason, when a `Fill` set one.
 ///
 /// As indented lines, with newline and default trailing comma, but no braces.
 template <std::size_t N, bool kSubs>
