@@ -156,13 +156,15 @@ the time of writing; revisit when upstream fixes land.
 
 | Tool | Where | Format |
 |---|---|---|
-| Vale | `.vale/styles/config/vocabularies/Project/accept.txt` | one word per line |
+| Vale | `.vale/styles/config/vocabularies/Project/accept.txt` | one term per line |
 | Harper | `.config/harper-ls/dictionary.txt` | one word per line |
 | LTeX | `.ltex/ltex.dictionary.en-US.txt` | one word per line |
 
 If a word is genuinely project-specific (for example, `Pikchr`, `SAMD21`), add
-it to all three to avoid duplicate alerts. If a word is likely already
+it to the two dictionaries to avoid duplicate alerts. If a word is likely already
 known to one tool but not the others, add it just where it's missing.
+The Vale list is for acceptance by styling rules (capitalization),
+not spelling.
 
 ## Adding a new false-positive exemption
 
