@@ -10,7 +10,7 @@
 //
 //     "Synthetic ramp,   odd:
 //      per ms,         copy min mean max μs;     ms latency":
-//      "542 593 707;   53 54 58;                 56 5",
+//      "542 593 707;   53 54 58;                 36 5",
 //
 // (one line on the wire). Read the key and its value as:
 //
@@ -28,7 +28,7 @@
 //     odd gap is the alignment's cost.
 // -   `ms latency`: ms the array took and its `latency_ms`, a check that
 //     the run went as a real `ab` would. 600 and 599 for steady, the full
-//     array and its worst case; otherwise the latency plus 51 ms, the
+//     array and its worst case; otherwise the latency plus 31 ms, the
 //     satisfying hold and the tail.
 //
 // The split line times `Reduce`'s two halves apart, over the same windows
