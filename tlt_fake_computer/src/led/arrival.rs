@@ -103,8 +103,8 @@ impl Arrival {
             return;
         };
 
-        // Step 4: the frame number, read on every report; the read has no side
-        // effect
+        // Step 4: the frame number, read on every report. The read clears
+        // HOST_SOF, which the driver doesn't use on the RP2350
         let usb_frame = pac::USB.sof_rd().read().count();
 
         // Step 5: a held key or a repeat writes nothing and tells Scribe nothing

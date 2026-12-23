@@ -149,8 +149,9 @@ Each row uses one of four:
   - Hardware register, `SOF_RD`
   - The 11-bit number of the latest start-of-frame,
     the same number the tester logs as `hid_press_ack_frame`.<br>
-    Reading it has no side effect on the RP2350,
-    since the driver's handler doesn't depend on this register.
+    Reading it clears the start-of-frame interrupt, `HOST_SOF`,
+    which costs nothing on the RP2350,
+    since the driver's handler doesn't use that interrupt there.
 * - CDC IN endpoint buffer
   - The USB controller
   - [Forwarder]{.cdc}, through the class driver

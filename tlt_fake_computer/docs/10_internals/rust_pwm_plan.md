@@ -181,10 +181,11 @@ start.
     so the path has one shape.
     The tester sends the same number as `hid_press_ack_frame` in each
     `ab` document, which is what links a `press` line to its `ab`.
+    A read clears the start-of-frame interrupt, `HOST_SOF`, on either chip.
     On the RP2350 the driver's handler
-    doesn't depend on the `SOF_RD` register, so the read costs it nothing.
-    The RP2040 differs: there a read acknowledges the start-of-frame
-    interrupt, which the driver uses to hand over the shared endpoint.
+    doesn't use that interrupt, so the read costs it nothing.
+    The RP2040 differs: there the driver uses the interrupt
+    to hand over the shared endpoint, and acknowledges it with its own read.
 5.  Decide whether the report is a new press.
     -   Find the key: `#` with a shift present, or backspace with none.
     -   It's new when the prior report didn't have that same key.
