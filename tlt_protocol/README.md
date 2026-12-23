@@ -274,10 +274,11 @@ at a different location.
 
 `data_format_version` is semver, but we're still at pre 1.0 `0.x.y` versions.
 
--   *Minor* bump on field renames, removals, or type changes.
--   Minor bump on new fields or new message types.
+-   Minor bump, while at `0.x`,
+    on new message types, new fields, and
+    field renames, removals, or type changes.
 -   Patch bump on documentation-only changes.
--   A pre-release suffix, such as `0.2.0-alpha.1`,
+-   A prerelease suffix, such as `0.2.0-alpha.1`,
     while a new shape is still in development.
 
 `firmware_version` tracks firmware changes, independent of protocol
