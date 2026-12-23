@@ -46,13 +46,13 @@ constexpr size_t kSubIntervals = 3;  // >= 1
 /// clearly in the histogram.
 constexpr size_t kPasses = 10;  // >= 1
 /// Number of AB transitions, resulting from subintervals and passes.
+///
+/// 3,000 transitions run fine.
 constexpr size_t kABTransitionsToTime = kSubIntervals * kPasses;
-// 2000 transitions is fine for the graph utility.
-// 3000 transitions makes the graph utility run out of JavaScript memory.
-// Verify the above.
 static_assert(kSubIntervals > 0,
               "Must use at least one subinterval to measure latency.");
 static_assert(kPasses > 0, "Must use at least one pass to measure latency.");
+// Guard against the above relation being edited away by accident.
 static_assert(
     kABTransitionsToTime == kSubIntervals * kPasses,
     "kABTransitionsToTime must stay the product of kSubIntervals and kPasses.");

@@ -55,7 +55,7 @@ class RawBright {
   constexpr RawBright operator-(const RawBright& other) const {
     return RawBright(value_ - other.value_);
   }
-  /// Returns float multiple, floored to nearest integer.
+  /// Returns the product with `multiplier`, rounded down to a whole code.
   RawBright operator*(float multiplier) const {
     return RawBright(static_cast<int32_t>(
         std::floor(static_cast<float>(value_) * multiplier)));
