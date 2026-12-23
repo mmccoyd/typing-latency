@@ -310,9 +310,11 @@ changes.
 -   `end.min_median_max` and `end.histogram` stay as human-readable summary strings.
     The structured arrays next to them (`latencies_ms`, `bin_counts`)
     are the machine-readable form.
--   The `hardware_metrics` debugging message is out of scope for this schema.
-    `hardware_metrics` is emitted over the hardware debug UART, not USB CDC,
+-   The `hardware metrics` debugging message is out of scope for this schema.
+    It's emitted over the hardware debug UART, not USB CDC,
     so the host's JSON stream never sees it.
+-   `adc_raw` is omitted from the protocol
+    because it's a development or debugging tool only.
 -   In the `hid_` fields, queue is abbreviated `que`, to match `ack`.
 
 ## Microsecond counters
