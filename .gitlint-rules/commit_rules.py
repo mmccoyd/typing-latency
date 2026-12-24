@@ -1,8 +1,8 @@
 """Commit-message rules for the typing-latency-tester repository.
 
-Enforces the Why / What / Co-developed-by structure documented in
-.claude/CLAUDE.md, so the agent and humans don't need to re-read the
-guide on every commit.
+Enforces the Why / Co-developed-by structure documented in
+`dev_docs/ai_setup/commit_message_rules.md`,
+so the agent and humans don't need to re-read the guide on every commit.
 
 Ported whole from the co-development container repo's copy rather than
 trimmed: the structure these three rules check is the shared commit
@@ -11,7 +11,8 @@ that drifts. Edit it there and port here rather than the reverse; the
 `gitlint` health check compares the copies while the repos are still
 mounted side by side.
 
-Keep the file name. gitlint imports an extra-path module by bare name,
+Don't change the file name to a bare `rules.py`.
+gitlint imports an extra-path module by bare name,
 and its own contrib package is `gitlint/contrib/rules/`, so a copy named
 `rules.py` loses to that one and silently supplies no rules at all.
 """
@@ -235,7 +236,8 @@ class CoDevelopedByTrailer(CommitRule):  # type: ignore[misc]
 
         violations = []
         for line in trailers:
-            # Catch the specific failure mode the CLAUDE.md warns against.
+            # Catch an unexpanded `$(claude --version)`,
+            # as shell substitution doesn't run inside `git commit -m`.
             if '$(' in line:
                 violations.append(
                     RuleViolation(
