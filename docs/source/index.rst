@@ -6,8 +6,6 @@ Typing Latency Tester
 =====================
 
 
-.. vale Google.We = NO
-
 Typing is a large part of many people's day.
 But sometimes the keys we type
 are slower getting to the screen
@@ -21,8 +19,6 @@ as it's an input-to-photon tester that the computer treats as just another keybo
 It's easy to build from $24–$47 of parts with a $7 wire stripper.
 It doesn't resolve the latency, but accurately measures and reports it,
 which is a great first step to understanding and improving things.
-
-.. vale Google.We = YES
 
 .. grid:: 1 2 2 2
    :gutter: 0

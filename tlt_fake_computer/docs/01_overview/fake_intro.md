@@ -1,7 +1,5 @@
 # Introduction
 
-<!-- vale Google.Quotes = NO -->
-
 The fake computer provides the data
 to check the tester's measurement accuracy,
 but doesn't do the analysis.

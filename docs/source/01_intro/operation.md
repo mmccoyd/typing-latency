@@ -1,8 +1,5 @@
 # Operation
 
-<!-- vale Google.Will = NO -->
-<!-- vale Google.Semicolons = NO -->
-
 An overview of how the latency tester (a USB keyboard)
 fits within normal USB typing may be helpful.
 This is a big-picture overview;

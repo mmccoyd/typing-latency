@@ -16,8 +16,6 @@ and to protect the bare leads from shorts or fingers disturbing the
 sensing circuit.
 Tape can be used for this, but the heat shrink is tidier.
 
-<!-- vale Google.Colons = NO -->
-
 **1/4"**: The 1/4" tubing does the main work of narrowing where the
 sensor measures light from.
 

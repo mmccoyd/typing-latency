@@ -174,7 +174,7 @@ When a tool flags something we don't want to change:
    `.config/harper-ls/harper-ls.json`, or add the word to
    `.config/harper-ls/dictionary.txt` if it's a vocabulary issue.
 2. **Vale** — narrow it: tighten the rule's `exceptions:` list, or use
-   a Vale comment marker (`<!-- vale Google.Quotes = NO -->`) for a
+   a Vale comment marker (`<!-- vale Google.Ordinal = NO -->`) for a
    one-off case in the source file.
 3. **LTeX-plus** — for a class of cases, add the rule ID to
    `.ltex/ltex.disabledRules.en-US.txt`. For a specific sentence, add

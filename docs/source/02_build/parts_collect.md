@@ -35,8 +35,6 @@ SparkFun, DigiKey, Mouser, and Amazon.
 Using colored wires in your build helps to keep straight the connections
 for power (red), signal (green), and ground (black).
 
-<!-- vale Google.Quotes = NO -->
-
 ## Parts
 
 The core parts

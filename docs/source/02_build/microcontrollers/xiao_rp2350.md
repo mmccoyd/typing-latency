@@ -47,8 +47,6 @@ with its pogo pins to access them.
 
 These two boards can use the same wiring, though the firmware is unique to each.
 
-<!-- vale Google.Will = NO -->
-
 Insert the microcontroller into the breadboard
 with the USB port pointing up and away from you
 along the breadboard center line.

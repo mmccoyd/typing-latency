@@ -9,8 +9,6 @@ see [Adapting to other boards](./others.md).
 
 ## Beyond RP2350/RP2040
 
-<!-- vale Google.Colons = NO -->
-
 Using a microcontroller beyond the RP2350 and RP2040 would need much more work.
 
 SAMD21, SAMD51: These would need some library changes,

@@ -68,15 +68,11 @@ everywhere you see `tlt-graph ...`.
 
 ### Plug the tester in like any USB keyboard
 
-<!-- vale Google.Will = NO -->
-
 Plug the latency tester into a USB port just like any keyboard.
 It will register as a human interface device (HID) keyboard.
 This means that the keystrokes the tester sends over HID
 appear where your active cursor is.
 The tester won't type anything unless you press a button.
-
-<!-- vale Google.Will = YES -->
 
 ### If graphing: Pick a folder and listen to the serial port
 
