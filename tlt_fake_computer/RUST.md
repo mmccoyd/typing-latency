@@ -45,7 +45,7 @@ Types:
     `color()`, with no `get_`, `as_`, or `to_` prefix.
     `new` is the one constructor that takes the type's fields;
     a constructor from something else is named by what it reads from,
-    `from_us`, `pressing(key)`, `low_word(now_us)`.
+    `from_us`, `pressing(key)`, `low_word(time_us)`.
 -   Don't use a fieldless struct of associated items as a namespace.
 -   If an enum already says it, carry the enum.
     Don't flatten it to a value plus a `bool`.
