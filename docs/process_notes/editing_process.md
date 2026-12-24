@@ -15,9 +15,10 @@ primary reference, with these specific choices:
   thing acted upon is the natural subject
 - "app" not `application` in prose
 - "Wi-Fi" not `WiFi`
-- First-person plural ("we", "our") kept for authorial voice
-  describing what the project does or found; converted to "you"
-  for instructional steps directed at the reader
+- Voice follows who acts: third person or passive for what the
+  tester or software does, the main style; imperative for the
+  reader's steps and "you" elsewhere for the reader;
+  "we" for the author's judgments
 - Ordinal numerals (2nd, 3rd) kept as numerals in technical
   wiring contexts
 - Acronyms (ASCII, AVR, AWG, PVC) not spelled out on first use;

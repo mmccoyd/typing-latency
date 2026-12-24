@@ -85,7 +85,9 @@ hobby users will have most of the parts and the tool already.
 
 These were deliberate choices from the prose editing pass:
 
-- Authorial "we/our" kept throughout — single author, academic convention
+- Authorial "we" kept for judgments — single author, academic convention;
+  what the tester does is third person or passive,
+  and the reader's steps are imperative
 - Ordinal numerals (`2nd`, `3rd`) kept as numerals in wiring pin references
 - Acronyms (ASCII, AVR, AWG, PVC) not spelled out — audience knows them
 - "above" preferred over "preceding"

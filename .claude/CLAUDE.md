@@ -81,11 +81,21 @@ Mechanical rules to follow on first draft:
 
 - **Headings use sentence case:** `## Before committing`, not
   `## Before Committing`. Proper nouns and acronyms stay capitalized.
-- **Second person or imperative, not first-person plural.** Write
-  "you can run" or "run the script", not "we run" or "our script".
-  Avoid `I`, `me`, `my` in docs prose.
-  (Commit messages and conversational replies are exempt;
-  this rule is about `.md` files.)
+- **Voice follows who acts.**
+    -   What the tester or software does: third person, with the thing
+        as the subject, or passive when the action matters more than
+        the actor. "The graph utility stores its output" or "the output
+        is stored in the run folder", not "we store the output".
+        This is the main style.
+    -   What the reader does: imperative for steps, "Open the serial
+        port"; second person elsewhere, "You can use the tester by
+        itself".
+    -   The author's judgment: "we". "We think the result is
+        display-bound." This is why `Google.We` is off.
+
+    Avoid `I`, `me`, `my` in docs prose.
+    (Commit messages and conversational replies are exempt;
+    this rule is about `.md` files.)
 - **Use contractions:** `it's`, `don't`, `isn't`, `we're`.
 - **Prefer `for example` / `that is`** over `e.g.` / `i.e.`.
 - **Logical punctuation with quotation marks:** a comma or period goes
