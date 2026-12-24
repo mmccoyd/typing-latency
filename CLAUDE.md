@@ -30,7 +30,7 @@ src/typing_latency/  Python host utility
 docs/                User documentation in Sphinx (MyST markdown, PyData theme)
 
 arch/                Code architecture documents
-dev_docs/            Developer overview documents
+dev_docs/            Development tooling documents
 tests/               Test code for Python utility
 tlt_fake_computer/   Known latency "computer" from microcontroller and LED for tests
 
