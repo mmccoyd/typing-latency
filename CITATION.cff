@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+title: Typing Latency Tester
+authors:
+  - given-names: Michael
+    family-names: McCoyd
+
+abstract: >-
+    The Typing Latency Tester measures how long it takes for
+    a keypress, queued to leave a USB keyboard, to
+    appear as a physical brightness change on screen in an editor.
+    Its microcontroller firmware acts as a
+    keyboard that types and deletes a few characters to measure the latency.
+    Then it types a one-line report including a histogram,
+    as variation can be more disruptive than general slowness.
+
+    It also sends its data to the computer
+    over a serial port on the same USB connection.
+    An optional Python graphing utility for the computer uses that data to
+    plot the screen brightness changes and a latency histogram.
+
+    The hardware is built on a breadboard with a light sensor, a resistor,
+    a common microcontroller, and some wires and buttons.
+    The tester needs nothing from the computer under test beyond
+    accepting a USB keyboard and showing the typed text on a screen,
+    as it is only an instrumented keyboard with a light sensor.
+
+keywords:
+  - typing
+  - latency
+  - input-to-photon
+
+type: software
+license: MIT
+
+version: 0.1.0-alpha.10
+date-released: 2026-12-25
+
+repository-code: 'https://github.com/mmccoyd/typing-latency'
