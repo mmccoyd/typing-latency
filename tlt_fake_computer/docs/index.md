@@ -4,11 +4,12 @@ This is a fake computer to create data for measuring the tester's accuracy.
 It's a microcontroller with an LED that has configurable latency
 from USB keyboard input to LED brightness change.
 
-````{note}
+:::{warning}
 These are stale documents.
 They predate the tester's subsample and centered sampling window changes.
 So the fake computer's descriptions of the Latency Tester timing are wrong.
-````
+A few `RP2040` references still linger as well.
+:::
 
 ```{pikchr} 01_overview/fake_overview.pikchr
 ---
