@@ -19,7 +19,7 @@ primary reference, with these specific choices:
   tester or software does, the main style; imperative for the
   reader's steps and "you" elsewhere for the reader;
   "we" for the author's judgments
-- Ordinal numerals (2nd, 3rd) kept as numerals in technical
+- Ordinal numerals (`2nd`, `3rd`) kept as numerals in technical
   wiring contexts
 - Acronyms (ASCII, AVR, AWG, PVC) not spelled out on first use;
   audience is expected to know them
@@ -29,7 +29,7 @@ primary reference, with these specific choices:
 
 Graph images use `{figure}`, not `{image}`.
 A figure adds a visible caption, links the image to its full-size copy
-without a hand-written `:target:`, and can be numbered and referenced.
+without a handwritten `:target:`, and can be numbered and referenced.
 
 -   **The caption** says what the image demonstrates, in the section's terms.
     It's page text, so the linters check it and search indexes it.
@@ -45,8 +45,8 @@ without a hand-written `:target:`, and can be numbered and referenced.
     above it.
 -   Distinct images need distinct alt. Identical alt on different images
     tells a screen-reader user that the pages are interchangeable.
-    Two shots of the same subject are the exception: the XIAO and QT Py
-    pages photograph one breadboard, so their alts differ only in the
+    Two shots of the same subject are the exception: the XIAO and `QT Py`
+    pages photograph one breadboard, so their alt texts differ only in the
     board name.
 
 **Instructional photos carry content of their own.**
@@ -108,7 +108,7 @@ A `{figure}` caption still follows the closing `---` as directive content,
 and inline `{pikchr}` source does too.
 Folding joins the lines with a space, so don't break a word across lines:
 `quarter-` and `size` become `quarter- size`.
-This is MyST-specific. In `.rst` files an indented continuation under `:alt:`
+This is MyST specific. In `.rst` files an indented continuation under `:alt:`
 works, which is why `index.rst` can wrap without the block.
 
 Files named `_name.md` are include fragments, pulled in with `{include}`.
