@@ -99,16 +99,24 @@ tlt-protocol = { workspace = true }
 [tool.pytest.ini_options]
 # Pin testpaths so `pytest` and `uv run --group dev pytest` agree
 # even when run from a subdirectory.
-# pytest-cov is installed in the dev group; coverage isn't on by
-# default because the current tests are subprocess-only and would
-# report zero. Run on demand:
-#   uv run --group dev pytest --cov=typing_latency --cov-report=term
-# Flip --cov on by default once unit tests cover the in-process path.
 testpaths = ["tests", "tlt_protocol/tests"]
 # importlib import mode lets pytest collect from two same-named
 # `tests/` packages (project root and tlt_protocol) without the
 # legacy mode's module-name collision.
-addopts = "--import-mode=importlib"
+# --cov reports coverage on every run, over the packages that
+# [tool.coverage.run] names; add --no-cov to skip it.
+# --cov stays first: it takes an optional value, and addopts go ahead
+# of the command line,
+# so if placed last, --cov would take a test path as that value.
+addopts = "--cov --import-mode=importlib"
+
+
+[tool.coverage.run]
+# Measure by import name, so the tlt_protocol/tests directory
+# isn't counted as part of the tlt_protocol package.
+# The CLI tests in tests/ run the tool as a subprocess,
+# which coverage doesn't follow, so their lines count as missed.
+source_pkgs = ["typing_latency", "tlt_protocol"]
 
 
 [tool.ruff]

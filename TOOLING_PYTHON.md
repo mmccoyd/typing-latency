@@ -87,8 +87,11 @@ Testing
 
 -   `pytest` — Test runner.
     -   Config: `pyproject.toml` `[tool.pytest.ini_options]` — `testpaths`
-    -   Coverage is installed but off by default, since the current tests
-        are subprocess-only and would report zero. Add `--cov` on demand.
+    -   Coverage through `pytest-cov` is on by default,
+        over `typing_latency` and `tlt_protocol`.
+        Add `--no-cov` to skip it.
+        It doesn't follow the subprocess the CLI tests start,
+        so the lines only those tests reach count as missed.
 
 Supporting, in the dev group but optional
 
