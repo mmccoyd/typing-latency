@@ -25,9 +25,11 @@ The core tools are
 -   Format/lint: `ruff`
     -   Line length 80, single quotes.
     -   Broad rule selection active
--   Type check
+-   Type check: `ty` and mypy, run both, as each catches what the other misses
     -   `ty` — fast; CLI, AI, and Neovim primary; Rust based
-    -   Pyright — VS Code: Pylance. Others: `basedpyright` as option.
+    -   mypy — strict, slower; CLI only
+    -   Pyright — optional; continuous in VS Code as Pylance,
+        `basedpyright` from the CLI on demand
 
 The same root-level config files drive every use method,
 so each tool behaves the same no matter where it's run from.
