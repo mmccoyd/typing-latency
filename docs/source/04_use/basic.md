@@ -40,8 +40,8 @@ Replace `<tag>` with the release you want; see the
 [releases page](https://github.com/mmccoyd/typing-latency/releases)
 for the current ones. Once the project is published to PyPI, this
 simplifies to `uv tool install typing-latency`.
-For more install details, see [INSTALL_PYTHON.md](
-https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md)
+For more install details, see [INSTALL_GRAPH_UTILITY.md](
+https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_GRAPH_UTILITY.md)
 in the repository.
 
 Confirm that `tlt-graph` is now on your PATH by running its help:

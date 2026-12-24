@@ -1,7 +1,7 @@
-# Installing the typing-latency Python utility
+# Installing the typing-latency graph utility
 
-The Python side of the project is the `tlt-graph` command:
-a console tool that reads the firmware's JSON stream
+The `tlt-graph` utility is a
+console command, written in Python, that reads the firmware's JSON stream
 (live from USB serial or from a saved log)
 and produces Altair graphs of typing latency and screen brightness.
 
@@ -21,7 +21,7 @@ For the quick version, see the
 
 ## Pick a method
 
-Two install shapes, both via uv:
+There are two ways to install, both via uv:
 
 -   **`uv tool install`** — persistent. Puts `tlt-graph` on your PATH and
     keeps it there. Use this for ongoing testing sessions.
@@ -97,7 +97,8 @@ second invocation is fast).
 uvx --from typing-latency tlt-graph --help
 
 # From GitHub
-uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph --help
+uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> \
+    tlt-graph --help
 ```
 
 `--from` names the package source; the trailing `tlt-graph` is the
@@ -109,7 +110,9 @@ Add `--isolated` when you want to be sure no surrounding
 project's directory) influences resolution:
 
 ```bash
-uvx --isolated --from git+https://github.com/mmccoyd/typing-latency.git tlt-graph --help
+uvx --isolated \
+    --from git+https://github.com/mmccoyd/typing-latency.git@<tag> \
+    tlt-graph --help
 ```
 
 This makes `uvx` a faithful smoke test for the `uv tool install`
@@ -151,8 +154,10 @@ If pip is the only option, install both packages explicitly, pointing
 the inner install at the workspace subdirectory:
 
 ```bash
-pip install "git+https://github.com/mmccoyd/typing-latency.git@<tag>#subdirectory=tlt_protocol"
-pip install "git+https://github.com/mmccoyd/typing-latency.git@<tag>"
+pip install \
+    "git+https://github.com/mmccoyd/typing-latency.git@<tag>#subdirectory=tlt_protocol"
+pip install \
+    "git+https://github.com/mmccoyd/typing-latency.git@<tag>"
 ```
 
 The uv path is strongly preferred — it's one command, it picks the

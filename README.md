@@ -39,7 +39,7 @@ as variation can be more disruptive than general slowness.
     The utility can be installed as a package
     or run directly from the Python source in `src/typing_latency`,
     see either the
-    [user docs][install-docs] or the [detailed ones][install-python].
+    [user docs][install-docs] or the [detailed ones][install-graph-utility].
 
 ## Project structure
 
@@ -101,7 +101,7 @@ As have NotebookLM and Perplexity.
      tree this release was built from. The two intro image URLs at the top
      of this file move with them.
      -->
-[install-python]: https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_PYTHON.md
+[install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_GRAPH_UTILITY.md
 [src]: https://github.com/mmccoyd/typing-latency/tree/main/src
 [firmware]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_firmware
 [protocol]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_protocol
