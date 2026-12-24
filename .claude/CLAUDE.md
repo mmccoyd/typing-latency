@@ -127,13 +127,12 @@ Mechanical rules to follow on first draft:
   a sharp aside, an abrupt turn, or a parenthetical that itself
   contains commas, where more commas would be ambiguous.
 
-On passive voice: Vale's `Google.Passive` fires on every passive
-construction, but passive voice is often the right choice,
+On passive voice: `Google.Passive` is off in `.vale.ini`,
+because passive voice is often the right choice,
 when the actor is genuinely unimportant or when the object of the action
 is the subject of the paragraph.
 Use active voice by default, but don't mechanically rewrite passive where
 it reads better.
-A triggered `Google.Passive` suggestion isn't automatically a bug.
 
 Project terms and acronyms (HID, CDC, USB, CLI, DNS, and so on) are in
 `.vale/styles/config/vocabularies/Project/accept.txt`.
@@ -143,10 +142,9 @@ list, while spelling belongs to harper's dictionary.
 If Vale rewrites a term you consider project vocabulary,
 add it there rather than reshaping the sentence in every doc.
 
-Some Google style rules are turned off as burning too many tokens
-for a style benefit: `Will`, `EmDash`, and `Colons`.
-Google's American style `Quotes` are off because logical quotes are clearer
-for technical writing.
+`.vale.ini` turns off several Google rules, each with its reason in a
+comment beside it; that file is the list.
+Don't rewrite prose to satisfy a rule it turns off.
 
 After editing any `.md` file, run Vale on the changed file from the
 repo root:

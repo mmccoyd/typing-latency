@@ -148,13 +148,8 @@ Config in `.vale.ini`.
 Downloaded styles in `.vale/styles/` are gitignored—restore with `vale sync`.
 Install: download binary from `github.com/errata-ai/vale` releases.
 
-**Known false positives to ignore:**
-
-- `Google.Colons` on label patterns like `SAMD21: These would...`
-  or bold section labels like `**1/4"**: The tubing...`
-- `Google.OxfordComma` on compound subjects (two-item, not a list)
-- `Google.Quotes` on inch marks (`"`) and technical strings in quotes
-  where punctuation outside is intentional
+Rules that produced mostly false positives are off in `.vale.ini`,
+with the reason for each beside it.
 
 ### Manual pass (Sonnet)
 
