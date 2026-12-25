@@ -44,17 +44,29 @@ https://learn.sparkfun.com/tutorials/pro-micro-rp2040-hookup-guide)
     and [pinout](
 https://cdn.sparkfun.com/assets/e/2/7/6/b/ProMicroRP2040_Graphical_Datasheet.pdf)
 
-## Wiring
+## Wiring with components face down
 
 This description is flipped left to right from the pinout diagram
 linked above.
 Many people with this board on hand likely have it from use in
 a real keyboard,
-where the headers are typically soldered on with the component side facing down.
-Using it with components face down for the tester
-means a reset button is needed,
-and the boot button is no longer accessible once
-in the breadboard.
+where the headers are typically soldered on
+with the component side facing down.
+
+This face-down wiring isn't ideal for the tester,
+as both the Reset and `BOOTSEL` buttons face the breadboard.
+Reset gets a button on the breadboard,
+as there's a Reset pin that can be wired.
+But the `BOOTSEL` button has no accessible pin.
+
+To reflash with the `BOOTSEL` button:
+
+1.  Remove the Pro Micro from the breadboard.
+1.  Hold the `BOOTSEL` button down
+    while connecting to the computer
+    (the button is next to the numbered pins).
+1.  [Flash the firmware](../firmware.md).
+1.  Reinsert the Pro Micro into the breadboard.
 
 When inserting into the breadboard,
 put the first row of Pro Micro pins (RAW and TX)
@@ -90,4 +102,5 @@ For UART debug log monitoring, if you want it:
 
 
 [SparkFun]: https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html
-[DigiKey]: https://www.digikey.com/en/products/detail/sparkfun-electronics/18288/15216111
+[DigiKey]:
+    https://www.digikey.com/en/products/detail/sparkfun-electronics/18288/15216111
