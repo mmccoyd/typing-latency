@@ -33,14 +33,11 @@ There are two ways to install, both via uv:
 
 ### From PyPI
 
-Once on PyPI, this is the form most users should use:
+This is the form most users should use:
 
 ```bash
 uv tool install typing-latency
 ```
-
-This isn't available yet — the project is still setting up the
-PyPI publish. Use the GitHub form below until then.
 
 ### From GitHub
 
@@ -93,7 +90,7 @@ the environment when the process exits (the build is cached, so a
 second invocation is fast).
 
 ```bash
-# From PyPI (once published)
+# From PyPI
 uvx --from typing-latency tlt-graph --help
 
 # From GitHub
@@ -128,7 +125,8 @@ same entry point.
     from the original source; if you pinned `@<tag>` and force-moved
     that tag, uninstall and reinstall to pick up the new commit.
 -   **`Could not find a version that satisfies the requirement
-    tlt-protocol`.** You're installing with `pip` instead of `uv`. See
+    tlt-protocol`.** You're installing a `git+` source with `pip`,
+    and it needs a `tlt-protocol` version that isn't on PyPI. See
     [Why uv, not pip](#why-uv-not-pip).
 
 ## Why uv, not pip
@@ -146,11 +144,14 @@ members = ["tlt_protocol"]
 ```
 
 uv reads these and installs `tlt-protocol` from the in-tree path.
-Plain `pip` ignores `[tool.uv.sources]`, sees a dependency named
-`tlt-protocol`, looks for it on PyPI, and fails — the package is
-marked `Private :: Do Not Upload` and isn't there.
+Plain `pip` ignores `[tool.uv.sources]` and takes `tlt-protocol` from PyPI.
+For a release that's the same package, so `pip install typing-latency` works.
+For a `git+` install of a commit between releases it might not be:
+the commit can need a protocol version that PyPI doesn't have yet,
+and pip then fails to find it.
 
-If pip is the only option, install both packages explicitly, pointing
+To have pip use the in-tree package for a `git+` install,
+install both packages explicitly, pointing
 the inner install at the workspace subdirectory:
 
 ```bash

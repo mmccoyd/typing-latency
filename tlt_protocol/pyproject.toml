@@ -21,7 +21,6 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
-    "Private :: Do Not Upload",
 ]
 
 # The PyPI sidebar links, in the spellings PyPI recognizes.
