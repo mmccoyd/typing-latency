@@ -2,15 +2,15 @@
     Absolute URLs (raw.githubusercontent) used so they render on PyPI, not just GitHub.
     These two are the only per-release URLs not in the reference block at
     the bottom of this file; raw HTML can't use the reference form.
-    The `/main/` in each moves to the tag alongside those.
+    The tag in each moves alongside those.
     -->
 <p align="center">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.10/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
        width="48%"
        alt="Typing Latency Tester below a laptop screen, its light sensor over a line in the editor, plugged into the laptop over USB">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/main/docs/source/_static/demo_simple/test_2.png"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.10/docs/source/_static/demo_simple/test_2.png"
        width="48%"
        alt="Graphical report from the most recent test run">
 </p>
@@ -101,10 +101,10 @@ As have NotebookLM and Perplexity.
      tree this release was built from. The two intro image URLs at the top
      of this file move with them.
      -->
-[install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_GRAPH_UTILITY.md
-[src]: https://github.com/mmccoyd/typing-latency/tree/main/src
-[firmware]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_firmware
-[protocol]: https://github.com/mmccoyd/typing-latency/tree/main/tlt_protocol
+[install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/v0.1.0-alpha.10/INSTALL_GRAPH_UTILITY.md
+[src]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.10/src
+[firmware]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.10/tlt_firmware
+[protocol]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.10/tlt_protocol
 
 <!-- Stays current: a reader on an older version's PyPI page wants today's
      changelog and today's documentation, not the ones frozen at that
