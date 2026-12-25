@@ -241,6 +241,9 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           draft: true   # maintainer reviews + edits the notes before publishing
+          # A tag with a suffix (-alpha.n, -beta.n, -rc.n) is a pre-release,
+          # so publishing the draft doesn't make it the repo's Latest.
+          prerelease: ${{ contains(github.ref_name, '-') }}
           body_path: notes.md
           files: |
             dist/tlt-*.uf2
