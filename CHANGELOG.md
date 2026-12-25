@@ -2,51 +2,90 @@
 
 Notable changes to the Typing Latency Tester project.
 
-## [v0.1.0-alpha.10] — 2026-12-08
+## [v0.1.0-alpha.10] — 2026-12-25
 
 Covering: `firmware` 0.1.0-alpha.10, `protocol` 0.2.0a1, `graph` 0.1.0a10,
 `fake` 0.1.0-alpha.1
 
-The tester:
+This is the first public release. The tester:
 
--   Sends no modifier key other than left Shift,
-    as a guard against interpretation as Tab, Enter, or other
-    control actions.
--   Uses the observed monitor refresh interval for a more uniform
-    sampling distribution, and reports the interval.
--   Uses continuous 50-microsecond subsamples that are the
-    trimmed mean of 25 12-bit ADC readings,
-    and optionally reports those subsample means.
--   Per millisecond, reports the mean of the subsamples.
+-   Types only printable keys and Backspace, with no modifier other than left
+    Shift, as a guard against running commands with Tab, Enter, a shortcut,
+    or other control actions.
+-   Reports latency as the nearest millisecond, not rounded up to the next.
+-   Uses the observed monitor refresh interval for a more uniform sampling
+    distribution.
+-   Uses continuous 50-microsecond subsamples that are the trimmed mean
+    of 25 12-bit ADC readings, and optionally reports those subsample means.
+-   Per millisecond, reports the mean of the subsamples for more precision,
+    in addition to the median.
+-   Reports measures it doesn't take as null with a reason, instead of using
+    a stand-in number.
+
+The release tag is now signed by a maintainer key.
 
 ### User-visible changes
 
 #### Firmware 0.1.0-alpha.10
 
--   The tester sends no modifier key other than left Shift.
-    It logs and drops a custom pattern's key that uses any other modifier,
-    as it does Enter and Tab,
-    so a pattern can't send Control+M, Control+J, or Control+I
-    in their place.
-    The built-in patterns are unchanged and have used only left Shift.
+-   The tester types only the keys on an allow list:
+    letters, digits, and symbols, each bare or with left Shift,
+    and Backspace and Space, bare only.
+    It logs and drops any other key or modifier in a custom pattern,
+    where it used to refuse only Enter and Tab.
+    So a pattern can't send Control+M, Control+J, or Control+I
+    in their place, nor Escape, a function key, or a shortcut.
+    A custom pattern can no longer use the arrow keys or Delete.
+    The built-in patterns are unchanged and have used only
+    `#`, Space, and Backspace.
 -   Brightness
     -   Has a finer resolution from a trimmed mean of 12-bit reads,
         instead of the median of a few 10-bit reads.
     -   Each 1 ms sample reports the mean brightness,
         not just the median and MAD.
+    -   A transition whose sensor stream failed says how,
+        and one with no brightness at all sends `[null]` for it.
 -   Latency
     -   Is timed from the press queue, as documented,
-        not from a clock read about 10 µs before it,
-        so the tester's own lag and jitter no longer adds to the result.
+        not from a clock read about 10 μs before it,
+        so the tester's own lag and jitter no longer add to the result.
     -   Is optionally reported as the `B` goal crossing,
         interpolated in microseconds.
     -   Is the millisecond whose `[-0.5, +0.5)` window holds the
         interpolated `B` goal line crossing, the nearest ms.
         It used to be the first whole ms at or after the crossing,
         `(-1, 0]`, which read about 0.5 ms higher on average.
+    -   Is sent as `null` beside a reason when a transition has no valid
+        latency, instead of a stand-in number,
+        such as 0 when the brightness was already past the goal.
+    -   Is still the last sample's ms when the brightness never crossed
+        the goal, now beside a `never_crossed` reason,
+        so a long latency stays in the results rather than dropping out.
+    -   Is summarized at the end, and in the typed report,
+        over only the transitions that have one,
+        which includes those that never crossed.
+        With none, the typed range reads `--- --- ---`.
+-   Baseline
+    -   The `A` and `B` ranges span the subsample values,
+        the same type of values the `B` goal crossing is judged on.
+        This shifts the goal and thus the reported latency.
+    -   A test whose A and B ranges are too close stops before its
+        transitions, as before, and `start` now says why,
+        with a `goal_fail_reason` of `low_separation`.
+        If the ranges overlap in whole codes, no goal is created,
+        and `bright_b_goal` is `null`
+        instead of reporting the B range edge.
+    -   A baseline cut short by a sensor stream failure stops the test,
+        and `start` gives the stream failure and `sampling_failed`.
+        An A or B with no brightness at all sends `[null]` and a null range.
+        Before, its range read as zeros,
+        which could set a made-up goal the test went on to time against.
+-   The `B` goal line is judged against the trimmed-mean subsample values
+    staying at or past it, not just the whole-millisecond summary brightness.
+    This makes the crossings stricter.
 -   HID acks are stamped in the USB interrupt, closer to the hardware ack.
     On a Tiny 2350, the earlier stamp from the TinyUSB callback trailed it
-    by 5 to 18 µs on press and 5 to 10 µs on release.
+    by 5 to 18 μs on press and 5 to 10 μs on release.
 -   Refresh interval resync and fit allow distribution of presses
     across the refresh interval.
     -   The tester syncs to the monitor's refresh start before each test,
@@ -54,16 +93,16 @@ The tester:
         This replaces randomizing the initial keypress time.
     -   The tester fits the monitor's refresh period from the times
         the brightness crossed the `B` goal,
-        and uses that period for its keypresses,
-        so long tests keep evenly spanning the refresh interval.
+        and uses that period for its keypresses.
+        This keeps long tests evenly spanned across the refresh interval.
         It adopts a fit with enough crossings and low enough error,
         within 1,500 ppm of the selected rate.
-        Clean runs have adopted the fit after the second pass.
+        Clean runs have adopted the fit after the third timed pass.
     -   A good fit is used in later tests, until power-off or the
         **Hz** button is used, so the later tests avoid the larger press gap
         the first test can show when it adopts its fit.
-    -   If the monitor isn't running near the selected Hz,
-        the crossings don't fit
+    -   If the monitor isn't running near the user selected Hz,
+        the crossings won't fit
         and the test stays on the selected rate.
     -   The per-pass resync and the period fit's use can be
         turned off together,
@@ -76,6 +115,19 @@ The tester:
         `bright_b_goal_subsample` fields.
     -   `ab` sends `bright_subsample_mean` based on the build parameter,
         `kRecordSubSamples`, which defaults to false.
+-   Patterns
+    -   The tester starts on the `hash1` pattern, because the one-key
+        patterns provide the most accurate report of latency.
+        The other one-key patterns follow it in the **Pattern** button order,
+        (`backspace1`, and `space1`)
+        and then the multi-key patterns,
+        (`hash3`, `backspace3`, `space3`, and `drag3`).
+    -   The **Pattern** button's patterns and their order can be changed
+        in `kPatternsActive` in the firmware's `config.h`.
+        A build can list a subset, in any order.
+    -   A pattern's key sequence holds up to 16 keys.
+        The longest built-in sequence is 6.
+
 -   The default **Hz** options replace 75 with 165.
 -   The hardware report includes the firmware version, build date,
     and build commit.
@@ -85,6 +137,9 @@ The tester:
     with the same bytes on the wire.
 -   The sampling tail is trimmed to the 10 ms hold plus only a 20 ms tail,
     so traces show more detail instead of a long tail.
+-   On a fatal error the tester turns its status LED red and may
+    send a `fatal_error` document, which the schema doesn't yet
+    define, so a validating reader stops on it.
 
 #### Protocol 0.2.0a1 (`tlt-protocol`)
 
@@ -93,29 +148,57 @@ and may optionally report
 the `B` goal crossing as a finer resolution latency
 and the observed fit of the refresh interval.
 
--   Brightness values range to 4095, from 1023, in finer steps.
+-   Brightness
+    -   `start`'s pretest `A` and `B` brightness arrays,
+        `bright_a_base_mean` and `bright_b_base_mean`,
+        have changed from per-millisecond brightness medians
+        to the per-millisecond mean of the subsamples,
+        the same statistic as `ab`'s new `bright_mean`.
+    -   The pretest `A` and `B` ranges,
+        `bright_a_base_range` and `bright_b_base_range`,
+        have changed from the span of the per-millisecond samples
+        to the span of the 50-microsecond subsamples,
+        the same type of values that the `B` goal line crossing is judged on.
+        So the range for `A` or `B` can be wider than the millisecond values
+        in its sample array.
+    -   Brightness values range to 4095, from 1023, in finer steps.
 -   `data_format_version` is `0.2.0-alpha.1`.
     Streams at an older `data_format_version` no longer validate.
 -   The schema now allows a pre-release suffix.
 -   `tlt-protocol` declares its `jsonschema` and `referencing` dependencies,
     so a standalone install no longer fails on import.
+-   `pre_start`'s host `cpu_freq` may be null,
+    for a computer that reports no CPU frequency.
+-   Host `time` values in `pre_start` are ISO 8601 extended,
+    such as `2026-12-08T07:39:58`, in place of `2026-12-08-073958`.
+    They remain local time with no time zone.
+-   A measurement with no valid data is null, not a stand-in number,
+    as the `tlt_protocol/README.md`'s "Failures" section describes.
+    `ab`'s `latency_ms` may be null,
+    and its brightness arrays may hold null entries.
+    A latency that never crossed the goal isn't null:
+    it's the last sample's ms, with a `never_crossed` reason.
+    `end`'s `latencies_ms` may hold null entries,
+    and its `min_median_max` and `histogram` are null with no latency.
+    `start`'s baseline arrays may hold null entries,
+    and its ranges and goal may be null.
 
 New required fields
 
+-   `pre_start` requires `device_test_start_ms`, the tester's uptime
+    at test start, as a lightweight test ID.
 -   `start` requires the subsample settings
     (`subsamples_per_ms` and `subsample_scale`)
     and goal (`bright_b_goal_subsample`).
--   `pre_start` requires `device_test_start_ms`, the tester's uptime
-    at test start, as a lightweight test ID.
 -   `start` requires `monitor_period_start_us`, the period the test starts
     from: the selected rate's, or a fit carried from an earlier test.
+-   `ab` requires `press_delay_end_us`, when the refresh delay that
+    schedules the press returned; its gap to `hid_press_que_us` is the tester's own lag.
 -   `ab` requires `hid_press_ack_frame`,
     which allows easier verification of the tester's accuracy
     with the fake computer.
 -   `ab` requires `bright_mean`, the per-sample mean brightness,
     in whole sensor units like the median and MAD.
--   `ab` requires `press_schedule_us`, when the tester scheduled the
-    press; its gap to `hid_press_que_us` is the tester's own lag.
 -   `end` requires `monitor_period_final_us`,
     the period the test's last presses used,
     and `monitor_period_final_source`, which names it as `selected`,
@@ -124,11 +207,23 @@ New required fields
 
 New optional fields
 
--   `ab` may include `cross_from_press_us`, the B goal crossing in µs,
+-   `ab` may include `cross_from_press_us`, the B goal crossing in μs,
     the finer latency beside `latency_ms`.
 -   `ab` may include the means of each subsample, `bright_subsample_mean`.
+-   `ab` may include `latency_fail_reason`, present whenever
+    `latency_ms` is null, and as `never_crossed` beside the last sample's ms,
+    and `bright_fail_reason`, when the sensor stream failed.
+-   `end` may include `latency_fail_reason`, present when any transition
+    failed, so whenever `latencies_ms` has a null entry:
+    the reason those transitions share, or `multiple`.
+-   `start` may include `goal_fail_reason`, `sampling_failed` or
+    `low_separation`, advising against timing the test,
+    and present whenever `bright_b_goal` is null.
+    Some cases keep a goal, so one that isn't null may still be unfit.
+    `start` may include `bright_fail_reason`, when the sensor stream
+    failed during the baseline.
 -   `end` may include `observed_refresh_period_us`, `observed_refresh_resid_us`,
-    `observed_refresh_frames`, and `observed_refresh_used`, all or none,
+    `observed_refresh_frames`, and `observed_refresh_crossings`, all or none,
     describing the test's own fit.
     Tester board clocks differ, so two boards can read the same monitor
     about 100 ppm apart.
@@ -158,37 +253,66 @@ Renames
     named in the USB queue and acknowledge subtitle,
     marked as selected, fit, or earlier fit.
     It adds the rate this test observed where that differs,
-    or says it was inconsistent if the test found no fit.
+    or says there was no refresh fit if the test found none.
     Fitted rates show 2 decimals;
     live graphs name no period until the test ends.
 -   The selected Hz is shown with up to three decimals.
--   The histogram bin size is configurable.
+-   The histogram bin size is configurable, `HISTOGRAM_STEP_SIZE_MS`.
 -   When the tester sends subsample data,
     the normal pretest traces, goal line, and brightness traces
     are replaced by the subsample goal line and first six
     subsample traces.
 -   The resolution of saved PNG images is halved to 72 ppi, for space.
 -   Minor latency grid lines are fainter.
--   Capture logs end with a newline,
-    so line-based tools read the last document.
--   Runtime dependencies are updated to their current versions:
+-   Serial mode no longer stops at the first test on a computer
+    that reports no CPU frequency, such as some virtual machines
+    and ARM boards.
+    The graph shows `---` for the frequency there.
+-   A transition with no latency or missing brightness is graphed
+    and logged, rather than stopping the run.
+    Nulls keep the log's columns aligned.
+    -   The histogram and summary cover only the transitions with a
+        latency; with none, the status line reads `--- | --- | ---`.
+    -   A brightness trace breaks where a sample has no brightness,
+        and the rolling mean treats each side of the gap as an end.
+    -   With no latency, the goal line spans the sample times,
+        rather than the latency range.
+-   A test stopped at its baseline, with null entries, ranges, or goal,
+    is read, and serial mode goes on to the next test.
+    As before, it isn't graphed.
+-   Input that isn't a message stream gets a message, not a traceback:
+    a log file that's cut off, isn't JSON, or is a directory,
+    and a serial port opened while the tester is partway through a message.
+    Serial mode then stops; start it again.
+-   The lockfile runtime dependencies are updated to their current versions:
     altair 6.3, numpy 2.5, pyarrow 26, ijson 3.6,
     and typer 0.29, which brings in pydantic.
+-   Log and graph files
+    -   Are named as `2026-12-08T07-39-58.json`,
+        in place of `2026-12-08-073958.json`.
+    -   Capture logs end with a newline,
+        so line-based tools read the last document.
 
 #### Documentation
 
+-   The safety page
+    -   Is organized by theme, not a list of bullets.
+        It lists every key the tester can type, by keycode.
+    -   Names the files that set what the tester types,
+        `patterns_defined.cpp` and `config.h`.
 -   Describes how long-test refresh interval issues are resolved.
 -   A dimmed PWM display example is shown, with full bright as the solution.
 -   The refresh model includes sketches of the models with various mismatches.
--   The safety page is organized by theme, not a list of bullets.
 -   Graphs were recaptured with the new firmware and graphing features.
 -   The tester buttons are named **Test**, **Pattern**, and **Hz**,
     instead of **Run Test**, **Change Pattern**, and **Change Hz**.
--   The board wiring pages were reworked for clarity, with pinout links added.
--   The board pages describe the UART wiring for debug log monitoring.
+-   The board wiring pages
+    -   Were reworked for clarity, with pinout links added.
+    -   Describe the UART wiring for debug log monitoring.
 -   The accuracy page describes the incomplete reference-latency system.
--   The system overview diagram is rebuilt from shared pieces,
-    with the GPU clock colored separately.
+-   Failure reporting was added.
+-   A `CITATION.cff` file was added.
+-   `ISSUES.md` has a "Known problems" section.
 
 ### Internal changes
 
@@ -202,10 +326,12 @@ Change
     a HID ack delay, a refresh offset, or a delay to wait.
     Clock readings stay 64-bit `Microseconds` and `Milliseconds`.
     The hand casts at every print site and the 64-bit histogram constants
-    are eliminated, and a `-Wconversion` build of the project's own code is clean.
+    are eliminated, and a `-Wconversion` build of the project's own code
+    is clean.
 -   `Pin` is a `uint8_t`, wide enough for the RP2350's 48 GPIO pins.
 -   The HID ack flag is named `tinyusb_report_ack`.
--   Board pin definitions and RGB LED code were moved to `tlt_device`.
+-   Board pin definitions and RGB LED code were moved to
+    `tlt_device/src/board` in `pins.h` and `rgb_led.cpp`.
 -   `benchmark/` boot metrics time how long processing the ADC stream
     takes, and log it to UART.
 -   A fourth `Dev` button was added. It does nothing by default,
@@ -213,8 +339,18 @@ Change
 -   The firmware builds as C++23, as `gnu++23`, up from C++17.
     The earlephilhower pico-core moved its PlatformIO builds to `gnu++23`,
     and the native test build now matches it.
--   Errors return through the standard library's `std::expected`,
+    Several parts of the code were migrated to C++23 style,
+    including more use of compile-time constants.
+-   Errors use the standard library's `std::expected`,
     replacing the vendored `tl::expected`.
+-   The code for fatal errors is in `tlt_device`,
+    so `tlt_common` includes no device header.
+-   The PlatformIO platform is pinned to a commit.
+-   clang-tidy checks the `CPP.md` rules, run by `tidy.py` over
+    both the native and device builds.
+    The tree passes clang-format and cpplint,
+    and clangd reads the device build.
+
 
 #### Graph
 
@@ -225,12 +361,13 @@ Change
     `Brightness` and `HidTimes`, as attributes, in place of its accessors,
     and each graph takes just the parts it draws.
 -   An `ab` message that arrives before its `start` is logged and dropped.
+-   Tests report coverage.
 
 #### Python tooling
 
 -   uv 0.13 is required, and Read the Docs builds on Python 3.14.
 -   Linters and tests are current:
-    ruff 0.17.5, mypy 2.4, pylint 4.1, pytest 9.2, and ty 0.0.104.
+    ruff 0.17.5, mypy 2.4, pylint 4.1, pytest 9.2, and ty 1.5.0.
     ty's checks on altair chart chains are suppressed,
     pending a ty fix for its signature-copying decorator
     ([ty#2520](https://github.com/astral-sh/ty/issues/2520)).
@@ -246,6 +383,7 @@ Change
 
 #### AI
 
+-   The firmware's C++ conventions are in `tlt_firmware/CPP.md`.
 -   The fake computer's Rust conventions are in `tlt_fake_computer/RUST.md`.
 
 #### Fake reference latency computer 0.1.0-alpha.1
@@ -255,6 +393,8 @@ Change
 -   Enumerates the HID and CDC USB interfaces from the tester.
 -   Shifted to Rust on a Pi Pico 2 plus a Pi Debug Probe.
 -   Has a wider Clippy floor and a release Clippy job.
+-   Has its documents marked as stale in their description of
+    how the tester times things.
 
 ### AI use
 
