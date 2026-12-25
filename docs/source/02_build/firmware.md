@@ -22,3 +22,9 @@ That check and the others available are in
 -   The microcontroller should then reboot automatically, removing that drive.
 -   The tester should then be ready for use.
 
+:::{note}
+Your computer may warn that the drive wasn't ejected properly.
+That's expected and harmless.
+The board reboots once it has the whole firmware file,
+which removes the virtual drive without ejecting it.
+:::
