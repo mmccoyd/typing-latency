@@ -1,6 +1,6 @@
 [project]
 name = "typing-latency"
-version = "0.1.0a10"
+version = "0.1.0a11"
 description = "Graph and log typing latency and underlying screen brightness parsed from USB serial JSON from a microcontroller testing keyboard."
 readme = "README.md"
 authors = [

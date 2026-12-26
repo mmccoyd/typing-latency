@@ -3,11 +3,11 @@
     -->
 <p align="center">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.10/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.11/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
        width="48%"
        alt="Typing Latency Tester below a laptop screen, its light sensor over a line in the editor, plugged into the laptop over USB">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.10/docs/source/_static/demo_simple/test_2.png"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.11/docs/source/_static/demo_simple/test_2.png"
        width="48%"
        alt="Graphical report from the most recent test run">
 </p>

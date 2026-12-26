@@ -198,7 +198,7 @@ constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
 /// Bumped when the firmware changes, independently of the host utility
 /// and the protocol, so a capture records which build produced it.
 /// Also names the `.uf2` release assets, so the two can't disagree.
-constexpr auto kFirmwareVersion = "0.1.0-alpha.10";
+constexpr auto kFirmwareVersion = "0.1.0-alpha.11";
 
 // Colors for the status LED.
 // Here so they can be turned off or dimmed further if desired.
