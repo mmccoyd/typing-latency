@@ -82,12 +82,13 @@ did this exact file come out of this project's build?
 :::{tab-item} cosign
 
 Check without needing to use a GitHub sign-in.
-Download that bundle alongside the `.uf2`, then:
+Download that bundle alongside the `.uf2`, then,
+with `cosign` 3 or later:
 
 ```bash
 cosign verify-blob-attestation \
     --bundle tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2.sigstore.json \
-    --new-bundle-format \
+    --type slsaprovenance1 \
     --certificate-identity-regexp '^https://github.com/mmccoyd/typing-latency/' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2
@@ -96,6 +97,9 @@ cosign verify-blob-attestation \
 The identity options are what pin the check to this project.
 Without them a bundle verifies as signed by some GitHub workflow,
 which any repository could produce.
+The `--type` option names the kind of record the bundle holds,
+a build provenance statement;
+`cosign` expects a different kind unless told.
 
 `sigstore-python` (`pip install sigstore`) verifies the same bundle
 if you'd rather not install `cosign`.
