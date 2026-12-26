@@ -1,0 +1,95 @@
+# Publish the two Python packages, typing-latency and tlt-protocol, by PyPI
+# trusted publishing. A release tag publishes to PyPI; a manual dispatch
+# publishes to TestPyPI, as the rehearsal. No token is stored: each publish
+# job mints a short-lived OIDC credential, and the same identity signs the
+# attestations that PyPI shows as a file's provenance.
+---
+name: Publish Python packages
+
+on:
+  push:
+    # The release shapes only: final, alpha, beta, and rc. A v tag with any
+    # other ending, such as v1.2.3-test, starts nothing here.
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+  workflow_dispatch:
+
+jobs:
+  # Build once, with no publishing rights, and hand the files on. Keeping
+  # the build apart means the job holding the OIDC permission runs nothing
+  # but the upload.
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read   # checkout the source
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # Both workspace members, an sdist and a wheel each.
+      - name: Build packages
+        run: uv build --all-packages -o dist/
+
+      # PyPI's own readme_renderer, so a long description that would be
+      # rejected or mangled stops the run before anything is uploaded.
+      - name: Check long descriptions
+        run: uvx twine check dist/*
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: dist/
+
+  # Rehearsal: a manual dispatch uploads to TestPyPI. Run it from a branch
+  # whose versions carry a throwaway suffix, since an index never accepts
+  # a filename twice.
+  testpypi:
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write   # OIDC token for trusted publishing and attestations
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+
+      # The action signs and uploads an attestation per file by default.
+      # skip-existing passes over a version the index already holds, so a
+      # package that didn't bump doesn't fail the run.
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  # The real publish, on a release tag only. The same tag drives the firmware
+  # release in build.yml, and a tag that bumps neither Python package
+  # uploads nothing here, by skip-existing.
+  pypi:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # OIDC token for trusted publishing and attestations
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
