@@ -35,9 +35,10 @@ which is a great first step to understanding and improving things.
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      | Screen top: Optional graph utility with progress reports
-      | Screen bottom: Editor the tester is typing in, with typed results
-      | Breadboard: Tester that types while watching screen brightness
+      | Screen top to bottom and tester:
+      | - Optional graph utility with progress reports
+      | - Editor the tester is typing in, with typed results
+      | - Tester that types while watching screen brightness
 
    .. grid-item-card::
       :shadow: none
@@ -58,7 +59,7 @@ which is a great first step to understanding and improving things.
               each press time. The latencies shown match the typed
               results for test two in the editor of the other image.
 
-      Graphical report for test two, showing some longer latencies
+      Graphical report for a test, showing some longer latencies
 
 Explore the documentation
 -------------------------
