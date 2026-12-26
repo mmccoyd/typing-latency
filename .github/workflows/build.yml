@@ -118,13 +118,10 @@ jobs:
       startsWith(github.ref, 'refs/tags/v') ||
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    # Attestation permissions, disabled with the Attest step below:
-    # build-provenance isn't available for user-owned private repos
-    # (it fails to persist). Re-enable both when the repo goes public.
-    # permissions:
-    #   id-token: write       # OIDC token the attestation is minted against
-    #   attestations: write   # write the build-provenance attestation
-    #   contents: read        # checkout the source
+    permissions:
+      id-token: write       # OIDC token the attestation is minted against
+      attestations: write   # write the build-provenance attestation
+      contents: read        # checkout the source
     strategy:
       fail-fast: false
       matrix:
@@ -156,24 +153,39 @@ jobs:
           cp "$build/firmware.bin" "${{ matrix.env }}.bin"
           cp "$build/firmware.elf" "${{ matrix.env }}.elf"
 
-      # Build-provenance attestation, disabled: GitHub doesn't offer it for
-      # user-owned private repos (the step fails to persist). Re-enable this
-      # and the release job's permissions block when the repo goes public.
-      # Verify a published .uf2 with:
-      #   gh attestation verify <file> --repo mmccoyd/typing-latency
-      # - name: Attest build provenance
-      #   uses: actions/attest-build-provenance@v4
-      #   with:
-      #     subject-path: tlt-${{ matrix.env }}-*.uf2
+      # Build-provenance attestation: binds this exact .uf2 to the workflow
+      # run that produced it, keyed on the file's digest.
+      # GitHub offers it to a user-owned repo only while the repo is public.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: tlt-${{ matrix.env }}-*.uf2
+
+      # Republish the attestation as a release asset under a stable name.
+      # The action writes a Sigstore bundle and names it in its bundle-path
+      # output. Left in GitHub's own attestation store, the only way to
+      # check it is `gh attestation verify`, which needs the gh tool and a
+      # GitHub account. Shipping the bundle lets a downloader verify with
+      # cosign or sigstore-python instead.
+      # The user docs are docs/source/02_build/verify.md.
+      - name: Stage attestation bundle
+        run: |
+          ver=${{ needs.discover.outputs.fw_version }}
+          cp "${{ steps.attest.outputs.bundle-path }}" \
+            "tlt-${{ matrix.env }}-${ver}.uf2.sigstore.json"
 
       # Pass this board's files to publish; default (zipped) upload is fine
       # since publish downloads and re-attaches them, not a browser grab.
+      # The bundle needs its own line: the .uf2 pattern doesn't match a name
+      # that ends in .sigstore.json.
       - name: Upload release artifacts
         uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.env }}
           path: |
             tlt-${{ matrix.env }}-*.uf2
+            tlt-${{ matrix.env }}-*.uf2.sigstore.json
             ${{ matrix.env }}.bin
             ${{ matrix.env }}.elf
 
@@ -200,7 +212,9 @@ jobs:
           merge-multiple: true
 
       # One debug-symbols zip keeps the Release page uncluttered, then a
-      # single SHA256SUMS over everything that ships.
+      # single SHA256SUMS over everything that ships. The .uf2 glob skips
+      # the .sigstore.json bundles, which is right: a bundle carries its own
+      # signature, so its hash beside the file it attests would add nothing.
       - name: Bundle symbols + checksums
         working-directory: dist
         run: |
@@ -247,5 +261,6 @@ jobs:
           body_path: notes.md
           files: |
             dist/tlt-*.uf2
+            dist/tlt-*.uf2.sigstore.json
             dist/debug-symbols-*.zip
             dist/SHA256SUMS
