@@ -2,6 +2,58 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-alpha.11] — 2026-12-26
+
+Covering: `firmware` 0.1.0-alpha.11, `protocol` 0.2.0a2, `graph` 0.1.0a11
+
+This release adds attestation to the build artifacts.
+The firmware and both Python packages are the same code as alpha.10,
+rebuilt so each file carries a signed record of the build that made it.
+
+### User-visible changes
+
+#### Firmware 0.1.0-alpha.11
+
+-   Each prebuilt `.uf2` has a build provenance attestation,
+    signed through Sigstore, naming the repository, workflow, and commit
+    that built it.
+    The release includes it as a `.uf2.sigstore.json` file beside the
+    `.uf2`, so it can be checked with `cosign`, which needs no GitHub
+    account, or with `gh attestation verify`.
+-   The firmware is otherwise unchanged from alpha.10.
+
+#### Protocol 0.2.0a2 (`tlt-protocol`)
+
+-   The files on PyPI carry an attestation, shown as provenance on each
+    file's page, naming the repository, workflow, and commit that built
+    them.
+-   The schemas and `data_format_version` are unchanged from 0.2.0a1.
+
+#### Graph 0.1.0a11 (`typing-latency`)
+
+-   The files on PyPI carry an attestation, the same way as `tlt-protocol`.
+-   The utility is otherwise unchanged from 0.1.0a10.
+
+#### Documentation
+
+-   The "Verifying a release" page's check of how a file was built
+    applies from this release, the first with published provenance,
+    and its `cosign` command is corrected.
+
+### Internal changes
+
+#### Repository
+
+-   A GitHub workflow publishes both Python packages by PyPI trusted
+    publishing when a release tag is pushed, with no stored token,
+    after a maintainer approves the run.
+-   `CITATION.cff` links the documentation site and the PyPI page.
+
+### AI use
+
+Work is still AI or human done with human review.
+A co-development workflow, not an AI orchestrated agent tree workflow.
+
 ## [v0.1.0-alpha.10] — 2026-12-25
 
 Covering: `firmware` 0.1.0-alpha.10, `protocol` 0.2.0a1, `graph` 0.1.0a10,
