@@ -29,7 +29,7 @@ import typer
 from rich.console import Console
 from rich.logging import RichHandler
 
-from typing_latency import context, process_stream
+from typing_latency import config, context, process_stream
 from typing_latency.cli.status import StatusUI
 
 # Logger — RichHandler routes warnings and errors through rich on
@@ -68,6 +68,10 @@ def cli_serial(
         bool,
         typer.Option(help='Save graph to disk every five AB transitions.'),
     ] = False,
+    short: Annotated[
+        bool,
+        typer.Option(help='Omit que/ack graph, use shorter main graph.'),
+    ] = config.GRAPH_SHORT,
     # User input strings
     app_name: Annotated[
         str,
@@ -131,7 +135,7 @@ def cli_serial(
         )
 
         serial_port_processor = process_stream.StreamProcessor(
-            user_input, live_graph=live, status=status
+            user_input, live_graph=live, short_graph=short, status=status
         )
 
         asyncio.run(serial_port_processor.process_json_stream(port))
@@ -152,6 +156,11 @@ def cli_list_ports() -> None:
 @app.command('file', no_args_is_help=True)
 def cli_file(
     path: Annotated[str, typer.Argument(help='Path to the log file.')],
+    *,
+    short: Annotated[
+        bool,
+        typer.Option(help='Omit que/ack graph, use shorter main graph.'),
+    ] = config.GRAPH_SHORT,
 ) -> None:
     """Graph one test from a log file, as `latest.png`.
 
@@ -166,7 +175,7 @@ def cli_file(
     # Get file stream, dispatch processing
     try:
         serial_port_processor = process_stream.StreamProcessor(
-            live_graph=False, status=status
+            live_graph=False, short_graph=short, status=status
         )
         serial_port_processor.process_file(path)
 

@@ -7,6 +7,8 @@ GRAPH_SHORT = False
 """Omit the que/ack bottom graph and use a less tall brightness graph.
 
 Default is false, the full graph.
+This is the default of the `--short` option, which overrides it
+as `--short` or `--no-short`.
 
 -   True uses a less tall brightness chart and omits the que/ack chart,
     with the refresh fit reported in the bottom text instead.

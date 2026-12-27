@@ -12,7 +12,7 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 | `trial.py` | `Trial` parses each doc of one test run into the `data/` records and series |
 | `context.py` | `User` input dictionary; `host_static_data()`, `host_dynamic_data()` |
 | `config.py` | Parameters for collection and graphing |
-| `graph/main.py` | `create_chart(trial)` composes all sub-charts |
+| `graph/main.py` | `create_chart(trial, short=…)` composes all sub-charts |
 | `data/` | One record per message (`Start`, `Ab`, …), the series `Brightness` and `HidTimes`, and the views `Latency` and `RefreshPeriods`. See its `__init__.py` |
 
 ## Tech stack
@@ -32,8 +32,10 @@ Reads the microcontroller's JSON serial stream, logs it, and produces Altair gra
 # Run from project root
 uv run tlt-graph list                       # List serial ports
 uv run tlt-graph serial /dev/ttyACM1        # Monitor serial, log and graph each test
-uv run tlt-graph serial /dev/ttyACM1 --live # Also update graph every 5 AB docs
-uv run tlt-graph file path/to/log.json      # Graph a saved log file
+uv run tlt-graph serial /dev/ttyACM1 --live  # Also update graph every 5 AB docs
+uv run tlt-graph serial /dev/ttyACM1 --short # Shorter graph, no que/ack chart
+uv run tlt-graph file path/to/log.json         # Graph a saved log file
+uv run tlt-graph file path/to/log.json --short # The same, as a short graph
 
 # Development (require --group dev)
 uv run --group dev ruff check src/      # Lint

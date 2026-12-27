@@ -17,7 +17,7 @@ import serial
 import serial_asyncio
 
 from tlt_protocol import DATA_FORMAT_VERSION, build_stream_validator
-from typing_latency import config, context, data, graph, util
+from typing_latency import context, data, graph, util
 from typing_latency import trial as m_trial
 from typing_latency.cli.status import StatusUI
 
@@ -55,6 +55,7 @@ class StreamProcessor:
         user_input: context.User | None = None,
         *,
         live_graph: bool = False,
+        short_graph: bool = False,
         status: StatusUI | None = None,
     ) -> None:
         """Initialize, storing user input and setting remaining to empty."""
@@ -74,6 +75,9 @@ class StreamProcessor:
         # Live graph tracking
         self._live_graph: bool = live_graph
         self._count: int = 0
+
+        # Graph shape - const
+        self._short_graph: bool = short_graph
 
         # Protocol version mismatch — warn once per stream
         self._version_warned: bool = False
@@ -439,16 +443,14 @@ class StreamProcessor:
                 self._count % LIVE_UPDATE_INTERVAL == 0
                 and self._trial is not None
             ):
-                chart = graph.create_chart(
-                    self._trial, short=config.GRAPH_SHORT
-                )
+                chart = graph.create_chart(self._trial, short=self._short_graph)
                 graph.save_chart(chart, 'latest', 'png', 2.0)
 
     def _post_end_save_copy_close(self) -> None:
         """Save final graph, copy files, close log."""
         # Save and copy graph if we have the trial to create it
         if self._trial is not None:
-            chart = graph.create_chart(self._trial, short=config.GRAPH_SHORT)
+            chart = graph.create_chart(self._trial, short=self._short_graph)
             graph.save_chart(chart, 'latest', 'png', 2.0)
             # Copy chart 'latest' to <date_time>
             if self._file_stem is not None:
