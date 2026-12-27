@@ -8,10 +8,6 @@ The three form a chain:
 -   Did GitHub build the release firmware files from that tagged source?
 -   Did a release firmware file reach your drive intact?
 
-:::{note}
-The build provenance check below isn't published yet.
-:::
-
 ## Check the source tag
 
 Each release tag, from `v0.1.0-alpha.10` on, is
@@ -39,7 +35,7 @@ You can also check it yourself, rather than taking GitHub's word for it:
 git clone https://github.com/mmccoyd/typing-latency.git
 cd typing-latency
 git config gpg.ssh.allowedSignersFile .github/allowed_signers
-git verify-tag v0.1.0-alpha.10
+git verify-tag v0.1.0-alpha.11
 ```
 
 A good result names the key that signed the tag:
@@ -72,10 +68,11 @@ The next check is the one that connects them.
 
 The firmware images are built by a GitHub Actions workflow that records
 what it produced and the source it built from.
-The typing-latency release publishes that record beside the `.uf2` as
+Each release, from `v0.1.0-alpha.11` on,
+publishes that record beside the `.uf2` as
 a Sigstore bundle named `tlt-<board>-<version>.uf2.sigstore.json`,
 and checking it answers what the tag signature can't:
-did this exact file come out of this project's build?
+did this exact file come out of this project's release build?
 
 ::::{tab-set}
 
@@ -87,16 +84,19 @@ with `cosign` 3 or later:
 
 ```bash
 cosign verify-blob-attestation \
-    --bundle tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2.sigstore.json \
+    --bundle tlt-pimoroni_tiny2350-0.1.0-alpha.11.uf2.sigstore.json \
     --type slsaprovenance1 \
-    --certificate-identity-regexp '^https://github.com/mmccoyd/typing-latency/' \
+    --certificate-identity-regexp '^https://github\.com/mmccoyd/typing-latency/\.github/workflows/build\.yml@refs/tags/v' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-    tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2
+    tlt-pimoroni_tiny2350-0.1.0-alpha.11.uf2
 ```
 
 The identity options are what pin the check to this project.
 Without them a bundle verifies as signed by some GitHub workflow,
 which any repository could produce.
+The pattern also names the build workflow at a release tag,
+so a trial build from a branch, which carries the same file names,
+doesn't pass as a release file.
 The `--type` option names the kind of record the bundle holds,
 a build provenance statement;
 `cosign` expects a different kind unless told.
@@ -112,9 +112,13 @@ and it reads the record from GitHub rather than from the bundle you
 downloaded.
 
 ```bash
-gh attestation verify tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2 \
-    --repo mmccoyd/typing-latency
+gh attestation verify tlt-pimoroni_tiny2350-0.1.0-alpha.11.uf2 \
+    --repo mmccoyd/typing-latency \
+    --source-ref refs/tags/v0.1.0-alpha.11
 ```
+
+The `--source-ref` option holds the check to the build from that
+release tag; change it to match the release you downloaded.
 :::
 
 ::::
@@ -154,8 +158,8 @@ into the same folder as the `.uf2`, then in that folder:
 :sync: windows
 
 ```powershell
-Get-FileHash .\tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2 -Algorithm SHA256
-Select-String -Path .\SHA256SUMS -Pattern 'tlt-pimoroni_tiny2350-0.1.0-alpha.10.uf2'
+Get-FileHash .\tlt-pimoroni_tiny2350-0.1.0-alpha.11.uf2 -Algorithm SHA256
+Select-String -Path .\SHA256SUMS -Pattern 'tlt-pimoroni_tiny2350-0.1.0-alpha.11.uf2'
 ```
 
 The two commands print the same fingerprint twice, once from your file
