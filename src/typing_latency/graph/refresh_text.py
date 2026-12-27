@@ -8,6 +8,7 @@ Functions
 
 *   `fit_hz_text(period_us) -> str`
 *   `used_and_note(periods) -> tuple[str, str] | None`
+*   `refresh_line(periods) -> str`
 """
 
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
@@ -17,6 +18,8 @@ from typing_latency.data import RefreshPeriods
 
 TOO_FEW_OR_OFF = '(no refresh fit)'
 """Note for a test whose own fit found no period."""
+LINE_LABEL = 'Refresh:'
+"""Label opening the line that reports the period by itself."""
 
 
 def fit_hz_text(period_us: float) -> str:
@@ -70,3 +73,18 @@ def used_and_note(periods: RefreshPeriods) -> tuple[str, str] | None:
     observed_fit = fit_hz_text(periods.observed_us)
     note = f'(observed {observed_fit})' if observed_fit != used_fit else ''
     return used, note
+
+
+def refresh_line(periods: RefreshPeriods) -> str:
+    """Return a labeled line of the period used and the note on the fit.
+
+    Reads as `Refresh: fit 99.99 Hz (observed 100.01 Hz)`.
+    Before the `end` message, as on a live graph, it's `Refresh: ---`.
+    """
+    texts = used_and_note(periods)
+    if texts is None:
+        return f'{LINE_LABEL} ---'
+
+    # The note follows the used period only when there is one
+    used, note = texts
+    return f'{LINE_LABEL} {used} {note}' if note else f'{LINE_LABEL} {used}'

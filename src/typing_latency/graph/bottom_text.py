@@ -12,6 +12,8 @@ import pyarrow as pa
 from typing_latency import context, data
 from typing_latency import trial as m_trial
 
+from . import refresh_text
+
 _NoteKey = Literal['note_b1', 'note_b2', 'note_b3', 'note_b4']
 
 # Matches the fixed P<D>DT<H>H<M>M ISO 8601 form host_static.uptime
@@ -59,13 +61,17 @@ def _prefixed_user_note(
 
 
 def create_text_chart(
-    trial: m_trial.Trial, start: data.Start, trial_count: int
+    trial: m_trial.Trial,
+    start: data.Start,
+    trial_count: int,
+    periods: data.RefreshPeriods | None = None,
 ) -> alt.LayerChart:
     """Return chart of text lines describing the context of the test.
 
     The context is organized with dynamic data at the top
     and more static at the bottom.
     User notes can be appended to each line.
+    The refresh line is shown only if `periods` is given.
 
     Lines:
 
@@ -73,6 +79,7 @@ def create_text_chart(
     -   2: ram used % of total |
     -   3: uptime, cores @ GHz | user note on hardware and screen
     -   4: tester board |
+    -   Refresh: monitor refresh period used, and the test's own fit
     -   Last: extra user note
     """
     # Data sources
@@ -139,6 +146,9 @@ def create_text_chart(
     line_2 = f'RAM: {memory_used} {memory_total}{note_b2}'
     line_3 = f'Up: {uptime}, Cores: {cores} {cpu_ghz}{note_b3}'
     line_4 = f'Tester: {tester_board}{note_b4}'
+    line_refresh = (
+        refresh_text.refresh_line(periods) if periods is not None else ''
+    )
     line_extra = note_b_extra
 
     # Charts
@@ -154,6 +164,7 @@ def create_text_chart(
             'label_2': [line_2],
             'label_3': [line_3],
             'label_4': [line_4],
+            'label_refresh': [line_refresh],
             'label_extra': [line_extra],
         }
     )
@@ -194,14 +205,24 @@ def create_text_chart(
         color='white',
     ).encode(text='label_4:N')
 
-    if not line_extra:
-        return chart_1 + chart_2 + chart_3 + chart_4
+    layered = chart_1 + chart_2 + chart_3 + chart_4
 
-    chart_extra = chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
-        align='left',
-        dy=y_first_line_down + 4 * y_delta,
-        fontSize=font_size,
-        color='white',
-    ).encode(text='label_extra:N')
+    # Optional lines follow the fixed four, each one present a step lower
+    y_steps = 4
+    optional_lines = (
+        ('label_refresh', line_refresh),
+        ('label_extra', line_extra),
+    )
+    for label, line in optional_lines:
+        if not line:
+            continue
+        layered += chart_1.mark_text(  # pyright: ignore[reportUnknownMemberType]
+            align='left',
+            dx=x_indent,
+            dy=y_first_line_down + y_steps * y_delta,
+            fontSize=font_size,
+            color='white',
+        ).encode(text=f'{label}:N')
+        y_steps += 1
 
-    return chart_1 + chart_2 + chart_3 + chart_4 + chart_extra
+    return layered
