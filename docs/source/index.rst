@@ -35,7 +35,7 @@ which is a great first step to understanding and improving things.
               laptop over USB. The editor shows summary result
               lines from prior test runs.
 
-      | Screen top to bottom and tester:
+      | Screen top, screen bottom, and tester:
       | - Optional graph utility with progress reports
       | - Editor the tester is typing in, with typed results
       | - Tester that types while watching screen brightness
@@ -44,20 +44,18 @@ which is a great first step to understanding and improving things.
       :shadow: none
       :text-align: left
 
-      .. image:: /_static/demo_simple/test_2.png
-         :target: _static/demo_simple/test_2.png
-         :alt: Three stacked panels. Top, "Typing latency", a histogram
+      .. image:: /_static/demo_simple/test_2_short.png
+         :target: _static/demo_simple/test_2_short.png
+         :alt: Two stacked panels.
+              Top, "Typing latency", a histogram
               of the transition latencies labeled 24, 33, and 51
-              milliseconds for the minimum, median, and maximum. Middle,
+              milliseconds for the minimum, median, and maximum.
+              Bottom,
               "Brightness vs. time after device queues first key press",
               the brightness trace of each AB transition, most dropping
               between about 25 and 40 milliseconds and a few falling
               late near 45 to 50, with machine and test details below
-              it. Bottom, "USB queue and acknowledge of the press of
-              each first key", the press times spread evenly across the
-              assumed monitor refresh interval, the ack times soon after
-              each press time. The latencies shown match the typed
-              results for test two in the editor of the other image.
+              it.
 
       Graphical report for a test, showing some longer latencies
 

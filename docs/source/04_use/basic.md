@@ -406,12 +406,21 @@ In this example, the latency was caused by
 waving the mouse around in the editor window
 during the last few AB transitions.
 
+This graph also omits the bottom queue and acknowledgment graph
+and uses a less tall brightness graph,
+done by adding `--short`
+to the `tlt-graph serial` or `tlt-graph file` commands.
+The queue and acknowledgment graph is mostly useful for
+understanding device or USB timing issues.
+When running `tlt-graph` from source,
+a short graph can be set as the default in `src/typing_latency/config.py`.
+
 ```{literalinclude} /_static/demo_simple/editor_t2_post.txt
 :class: editor-block
 :language: text
 ```
 
-```{figure} /_static/demo_simple/test_2.png
+```{figure} /_static/demo_simple/test_2_short.png
 ---
 width: 500px
 align: center

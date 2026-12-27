@@ -188,9 +188,12 @@ class: dark-light
 alt: >-
   The histogram is labeled 24, 33, and 51 milliseconds for the minimum,
   median, and maximum. Most brightness traces fall between about 25 and 40
-  milliseconds, with a few falling late near 45 to 50. In the bottom panel
-  the press times spread evenly across the refresh interval, each ack
-  following soon after its press.
+  milliseconds, with a few falling late near 45 to 50.
+  The bottom, third, panel
+  "USB queue and acknowledge of the press of
+  each first key", shows the press times spread evenly across the
+  assumed monitor refresh interval, the ack times soon after
+  each press time.
 ---
 
 The graphed report for a 30-transition test.
