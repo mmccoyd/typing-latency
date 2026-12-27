@@ -115,6 +115,13 @@ start the `tlt-graph serial` command on that serial port.
 tlt-graph serial <your port from above>   # e.g.: tlt-graph serial /dev/ttyACM7
 ```
 
+### Put your cursor focus in your editor window
+
+The next few steps cause the tester to type confirmation messages
+if the default settings are changed.
+You want that typing to happen in the editor you intend to run the test in,
+not in a different window.
+
 ### Select the monitor Hz rate
 
 The tester needs to know the monitor refresh Hz rate, defaulting to 60 Hz.
@@ -296,10 +303,9 @@ or just lightly on the screen.
 
 Press the **Test** button on the tester.
 The tester repeatedly types the few keystrokes it needs
-to make and then reverse its AB change
+to make and then undo its AB change
 around the starting cursor position on the line.
-Typically, the patterns contain only `#`, Space, Backspace,
-and motion of the cursor itself.
+Typically, the patterns contain only `#`, Space, and Backspace.
 It first leaves a long delay between the pattern's `A` and `B` parts
 to judge what brightness it should expect from each.
 Then it alternates between the `A` and `B` parts more rapidly.

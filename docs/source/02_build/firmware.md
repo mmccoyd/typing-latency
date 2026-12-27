@@ -2,8 +2,10 @@
 
 ## Download firmware `.uf2` file
 
-From the Assets of the latest stable or preview
-[GitHub release](https://github.com/mmccoyd/typing-latency/releases),
+From the latest stable or preview
+[GitHub release](https://github.com/mmccoyd/typing-latency/releases)
+page,
+in the Assets section,
 download the `.uf2` file named for your microcontroller board.
 
 Each release also publishes a `SHA256SUMS` file
