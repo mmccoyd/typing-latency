@@ -3,7 +3,7 @@
 Functions
 --------
 
-*   `create_chart(trial) -> alt.VConcatChart`
+*   `create_chart(trial, *, short) -> alt.VConcatChart`
 *   `save_chart(chart, file_base, file_format, scale_factor) -> None`
 """
 
@@ -28,8 +28,14 @@ alt.theme.enable('dark')
 logger = logging.getLogger(__name__)
 
 
-def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
-    """Return chart of the latency trial showing details and summary."""
+def create_chart(
+    trial: m_trial.Trial, *, short: bool = False
+) -> alt.VConcatChart:
+    """Return chart of the latency trial showing details and summary.
+
+    A short chart has a less tall brightness chart and no que/ack chart,
+    with the refresh fit reported in the bottom text instead.
+    """
     # Data, which needs the start message to have arrived
     start = trial.start
     brightness = trial.brightness
@@ -60,16 +66,18 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
     )
 
     # Detail area
-    bright_chart = m_brightness.create_brightness_chart(brightness)
+    bright_chart = m_brightness.create_brightness_chart(brightness, short=short)
     mad_chart = _create_mad_chart(brightness)
 
     # Histogram summary
     histogram_chart = m_histogram.create_histogram_chart(latency)
 
-    host_chart = m_text.create_text_chart(trial, start, brightness.transitions)
+    # Refresh fit for either bottom text or que/ack chart
+    periods = data.RefreshPeriods.from_records(start, trial.end)
 
-    hid_chart = m_hid.create_hid_chart(
-        trial.hid_times, data.RefreshPeriods.from_records(start, trial.end)
+    # Bottom text
+    host_chart = m_text.create_text_chart(
+        trial, start, brightness.transitions, periods if short else None
     )
 
     context_user = trial.pre_start.user_input
@@ -84,7 +92,8 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
         pre_ab_chart = ab_prior.create_brightness_chart(pre_ab, color='green')
         detail_chart = pre_ab_chart + detail_chart
 
-    return alt.vconcat(
+    # Summary above detail, sharing the time axis, under the main title
+    latency_chart: alt.VConcatChart = (
         alt.vconcat(  # pyright: ignore[reportUnknownMemberType]  # ty: ignore[missing-attribute]
             histogram_chart,
             detail_chart + host_chart,
@@ -96,9 +105,14 @@ def create_chart(trial: m_trial.Trial) -> alt.VConcatChart:
                 anchor='start',
                 subtitle=(f'App: {app}{note}'),
             ),
-        ),
-        hid_chart,
+        )
     )
+    if short:
+        return latency_chart
+
+    # Que/ack chart below, on its own time axis
+    hid_chart = m_hid.create_hid_chart(trial.hid_times, periods)
+    return alt.vconcat(latency_chart, hid_chart)
 
 
 def _prepare_subsample_display(brightness: data.Brightness) -> None:

@@ -9,6 +9,13 @@ from typing_latency import config, data
 
 from .theme import BLUES_SCALE
 
+WIDTH = 400  # Altair default is 400
+"""Graph width."""
+HEIGHT_NORMAL = 300  # Altair default is 300
+"""Graph height normally."""
+HEIGHT_SHORT = 200
+"""Graph height if short graph argument is chosen."""
+
 BRIGHTNESS_TITLE = 'Brightness vs. time after device queues first key press'
 # Names the smoothing the trace has, which the config toggles
 BRIGHTNESS_Y_AXIS_TITLE = (
@@ -20,12 +27,15 @@ BRIGHTNESS_Y_AXIS_TITLE = (
 SUBSAMPLE_Y_AXIS_TITLE = 'Trimmed mean per subsample (ADC counts 0-4095)'
 
 
-def create_brightness_chart(brightness: data.Brightness) -> alt.Chart:
+def create_brightness_chart(
+    brightness: data.Brightness, *, short: bool = False
+) -> alt.Chart:
     """Return chart of the trial brightness vs time traces.
 
     The ms means are shown as lines.
     Subsample means are shown as fine points, if they're shown instead,
     as they jump around more.
+    A short chart is less tall.
     """
     # Title and samples
     if brightness.has_subsamples:
@@ -85,7 +95,8 @@ def create_brightness_chart(brightness: data.Brightness) -> alt.Chart:
         ),
         tooltip=['series'],
     ).properties(
-        width=400,
+        width=WIDTH,
+        height=HEIGHT_SHORT if short else HEIGHT_NORMAL,
         title=alt.TitleParams(
             text=BRIGHTNESS_TITLE,
             anchor='start',

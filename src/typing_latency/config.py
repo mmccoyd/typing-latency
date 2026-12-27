@@ -3,6 +3,16 @@
 # SPDX-FileCopyrightText: 2026 Michael McCoyd
 # SPDX-License-Identifier: MIT
 
+GRAPH_SHORT = False
+"""Omit the que/ack bottom graph and use a less tall brightness graph.
+
+Default is false, the full graph.
+
+-   True uses a less tall brightness chart and omits the que/ack chart,
+    with the refresh fit reported in the bottom text instead.
+-   False shows the full brightness chart and the que/ack chart.
+"""
+
 HISTOGRAM_STEP_SIZE_MS = 2
 """Width of the graph's histogram bins.
 
