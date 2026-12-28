@@ -30,16 +30,13 @@ To use `uv`, ensure you have it installed. If you don't, follow its
 The one-line shell installer is the quickest, and the same page
 covers `pip` and `homebrew` alternatives.
 
-Then install the typing-latency graph utility from a release tag:
+Then install the typing-latency graph utility from
+[PyPI](https://pypi.org/project/typing-latency/):
 
 ```sh
-uv tool install git+https://github.com/mmccoyd/typing-latency.git@<tag>
+uv tool install typing-latency
 ```
 
-Replace `<tag>` with the release you want; see the
-[releases page](https://github.com/mmccoyd/typing-latency/releases)
-for the current ones. Once the project is published to PyPI, this
-simplifies to `uv tool install typing-latency`.
 For more install details, see [INSTALL_GRAPH_UTILITY.md](
 https://github.com/mmccoyd/typing-latency/blob/main/INSTALL_GRAPH_UTILITY.md)
 in the repository.
@@ -57,11 +54,14 @@ isn't on PATH yet. Use `uv tool dir --bin` to see where it is. Running
 add to your shell's startup file.
 ```
 
+To upgrade an existing graph utility install,
+use `uv tool upgrade typing-latency`.
+
 The rest of this page writes commands as `tlt-graph ...`, to use
 the utility as an installed `uv` tool.
 If you'd rather not install the graph utility, yet still use it,
 substitute\
-`uvx --from git+https://github.com/mmccoyd/typing-latency.git@<tag> tlt-graph ...`
+`uvx --from typing-latency tlt-graph ...`
 everywhere you see `tlt-graph ...`.
 
 ## Set up test
