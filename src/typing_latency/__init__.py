@@ -4,13 +4,15 @@ The brightness graph allows checking if the reported latencies make sense
 or if something odd happened during the test.
 
 If run during a latency test,
-it creates or updates an image file 'latest.png' in the current directory
+it creates or updates an image file `latest.png` in the current directory
 with a brightness vs time graph for each ab transition.
+It stores data in `latest.json` beside that.
 
 The `latest.png` file provides a detailed look into the latest test
 if it is kept visible in an image viewer that auto-refreshes.
 
-It creates timestamped log and image files for each test run.
+At the end of each test run it copies those files to
+`YYYY-MM-DDTHH-MM-SS.{json,png}`.
 
 It reads from a serial port, processes its JSON documents, saves them to a log file,
 and creates and saves an Altair chart of each testing run.

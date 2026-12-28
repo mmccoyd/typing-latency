@@ -40,8 +40,9 @@ In the directory you run it from, it:
 -   Creates or replaces `latest.png` showing one test's latency histogram
     and a plot of brightness vs. time for each AB transition within the test.
     It can update that after every five AB transitions, if desired.
--   Copies that to `<date_time>.png` when the test ends.
--   Stores the serial port data in `<date_time>.json`.
+-   Copies that to `YYYY-MM-DDTHH-MM-SS.png` when the test ends.
+-   Writes the serial port data to `latest.json` and copies it
+    to `YYYY-MM-DDTHH-MM-SS.json` when the test ends.
 
 Running involves:
 

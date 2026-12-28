@@ -106,7 +106,7 @@ def cli_serial(
         typer.Option(help='Log file only note.'),
     ] = '',
 ) -> None:
-    r"""Graph tests from a serial port. Log the serial, user, and host data.
+    """Graph tests from a serial port. Log the serial, user, and host data.
 
     The optional app and note arguments are added to the log for
     each test and shown in the graph, except for note-log which
@@ -116,8 +116,8 @@ def cli_serial(
     Adds or replaces files in the directory run from,
     for each test by the device:
 
-    *   replaces or creates `latest.\[json|png]`
-    *   creates `YYYY-MM-DDTHH-MM-SS.\[json|png]`
+    *   replaces or creates `latest.{json,png}`
+    *   creates `YYYY-MM-DDTHH-MM-SS.{json,png}`
     """
     # StatusUI: for StreamProcessor and exit message.
     status = StatusUI()
@@ -164,8 +164,9 @@ def cli_file(
 ) -> None:
     """Graph one test from a log file, as `latest.png`.
 
-    Writes `latest.png` in the current directory and a `.png`
-    beside the log.
+    Writes `latest.png` in the current directory and a `<name>.png`
+    beside the input log file `<name>.json`.
+    Repeated calls write to `<name>_n.png`.
 
     File should have concatenated JSON data for just one graph
     in the format created by the serial command.

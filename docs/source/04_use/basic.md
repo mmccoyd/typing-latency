@@ -395,7 +395,7 @@ The raw data is stored in [`latest.json`](/_static/demo_simple/test_1.json)
 using
 [concatenated JSON](https://en.wikipedia.org/wiki/JSON_streaming#Concatenated_JSON).
 Copies are stored with date time filenames such as
-`2026-12-08T07-39-56.[json|png]`.
+`2026-12-08T07-39-56.{json,png}`.
 
 If your machine is doing things while you type,
 you're likely to get results closer to {numref}`Fig. %s <fig-basic-busy>`.

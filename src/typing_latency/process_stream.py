@@ -452,7 +452,7 @@ class StreamProcessor:
         if self._trial is not None:
             chart = graph.create_chart(self._trial, short=self._short_graph)
             graph.save_chart(chart, 'latest', 'png', 2.0)
-            # Copy chart 'latest' to <date_time>
+            # Copy chart to YYYY-MM-DDTHH-MM-SS.png or file_stem.png
             if self._file_stem is not None:
                 util.copy_to_unique_path('latest.png', self._file_stem + '.png')
             self._trial = None
