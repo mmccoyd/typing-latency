@@ -45,34 +45,37 @@ so `tl-codev` never runs the copy under `docs/scripts/`.
 The two copies are identical apart from their header comments.
 When bumping the pinned commit or its checksums, change both.
 
-## Setup phases
+## Reproducing the build locally
 
-1.  **Verify local build** — run the build the way RTD does, so a missing build
-    dependency surfaces here rather than in the RTD log:
+Run the build the way RTD does,
+so a missing build dependency surfaces here rather than in the RTD log:
 
-    ```sh
-    bash docs/scripts/install-pikchr.sh "$HOME/.local/bin"
-    uv sync --group docs
-    PATH="$HOME/.local/bin:$PATH" uv run sphinx-build -b html docs/source /tmp/docs_out
-    ```
+```sh
+bash docs/scripts/install-pikchr.sh "$HOME/.local/bin"
+uv sync --group docs
+PATH="$HOME/.local/bin:$PATH" uv run sphinx-build -b html docs/source /tmp/docs_out
+```
 
-    Fix any errors before touching RTD.
+## How the project is connected
 
-2.  **Push repo to GitHub (public)** — RTD free tier requires a public repo.
-    RTD Business (paid) supports private repos if needed.
-
-3.  **Connect RTD**
-
-    -   Create account at https://readthedocs.org
-    -   Import the GitHub repo via OAuth
-    -   RTD picks up `.readthedocs.yaml` automatically
-    -   Trigger a manual build and watch the build log
-
-4.  **Ongoing**
-
-    -   Webhook auto-builds on push to main
-    -   PR preview builds available (opt-in per project settings)
-    -   Versioned docs: git tags (for example alpha.6) appear as selectable
-        versions
+-   The repository was imported through RTD's GitHub app.
+    RTD's free tier needs the repository to be public.
+    RTD picked up `.readthedocs.yaml` without further setup.
+-   The site serves at `https://typing-latency.readthedocs.io/`,
+    with pages under `/en/<version>/`.
+    `README.md`, the issue templates, the release footer,
+    and `pyproject.toml` all link to that host,
+    and their deep links carry the `/en/latest/` prefix.
+-   `latest` is the only active version, and the default one.
+    It rebuilds on every push to `main`,
+    so a pushed docs edit is live ahead of any release.
+-   A release tag doesn't get its own version.
+    RTD lists each tag but leaves it inactive,
+    so the docs for a release are `latest` as it stood at that tag.
+    Activating a tag on RTD's "Versions" tab,
+    or an automation rule matching `v*`, would build one per tag.
+    Neither is set while every link points at `latest`.
+-   A failed build shows only in RTD's build list,
+    so check it after a push that matters, such as a release.
 
 <!-- spellchecker:ignore sphinxcontrib -->
