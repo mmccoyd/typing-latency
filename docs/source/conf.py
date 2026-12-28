@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent / '_ext'))
 project = 'Typing Latency Tester'
 copyright = '2025, Michael McCoyd'  # noqa: A001  Sphinx reads this name
 author = 'Michael McCoyd'
-release = '0.1.0-alpha.11'
+release = '0.1.0-alpha.12'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

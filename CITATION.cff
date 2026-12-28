@@ -35,8 +35,8 @@ keywords:
 type: software
 license: MIT
 
-version: 0.1.0-alpha.11
-date-released: 2026-12-26
+version: 0.1.0-alpha.12
+date-released: 2026-12-27
 
 url: 'https://typing-latency.readthedocs.io/'
 repository-code: 'https://github.com/mmccoyd/typing-latency'

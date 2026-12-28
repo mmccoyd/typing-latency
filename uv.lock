@@ -1523,7 +1523,7 @@ wheels = [
 
 [[package]]
 name = "tlt-protocol"
-version = "0.2.0a2"
+version = "0.2.0a3"
 source = { editable = "tlt_protocol" }
 dependencies = [
     { name = "jsonschema" },
@@ -1686,7 +1686,7 @@ wheels = [
 
 [[package]]
 name = "typing-latency"
-version = "0.1.0a11"
+version = "0.1.0a12"
 source = { editable = "." }
 default-groups = []
 dependencies = [

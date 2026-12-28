@@ -6,11 +6,11 @@
     -->
 <p align="center">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.11/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.12/docs/source/_static/demo_simple/laptop_test3_pre.jpeg"
        width="48%"
        alt="Typing Latency Tester below a laptop screen, its light sensor over a line in the editor, plugged into the laptop over USB">
   <img align="middle"
-       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.11/docs/source/_static/demo_simple/test_2.png"
+       src="https://raw.githubusercontent.com/mmccoyd/typing-latency/v0.1.0-alpha.12/docs/source/_static/demo_simple/test_2.png"
        width="48%"
        alt="Graphical report from the most recent test run">
 </p>
@@ -102,10 +102,10 @@ As have NotebookLM and Perplexity.
      tree this release was built from. The two intro image URLs at the top
      of this file move with them.
      -->
-[install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/v0.1.0-alpha.11/INSTALL_GRAPH_UTILITY.md
-[src]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.11/src
-[firmware]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.11/tlt_firmware
-[protocol]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.11/tlt_protocol
+[install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/v0.1.0-alpha.12/INSTALL_GRAPH_UTILITY.md
+[src]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.12/src
+[firmware]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.12/tlt_firmware
+[protocol]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.12/tlt_protocol
 
 <!-- Non-versioned link targets
      Stays current: a reader on an older version's PyPI page wants today's
