@@ -13,17 +13,17 @@ page.
 
 ## Prerequisites
 
--   **uv.** uv handles building the package, resolving its dependencies,
+-   **`uv`.** `uv` handles building the package, resolving its dependencies,
     and selecting a compatible Python — including downloading one if the
     host doesn't have it. Install from
     [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/).
--   **Python ≥ 3.14.** You don't need to install this yourself; uv will
+-   **Python ≥ 3.14.** You don't need to install this yourself; `uv` will
     fetch a matching interpreter on first install.
 -   **Git**, only for the `git+` source forms below.
 
 ## Pick a method
 
-There are two ways to install, both via uv:
+There are two ways to install, both via `uv`:
 
 -   **`uv tool install`** — persistent. Puts `tlt-graph` on your PATH and
     keeps it there. Use this for ongoing testing sessions.
@@ -49,7 +49,7 @@ uv tool install git+https://github.com/mmccoyd/typing-latency.git@<tag>
 
 Replace `<tag>` with the release tag you want — see the
 [releases page](https://github.com/mmccoyd/typing-latency/releases)
-for the current one. Without a ref, uv installs whatever `main`
+for the current one. Without a ref, `uv` installs whatever `main`
 currently points at, which makes upgrades unpredictable.
 
 ### After installing
@@ -60,14 +60,14 @@ Confirm the install:
 tlt-graph --help
 ```
 
-If your shell can't find `tlt-graph`, the uv tools `bin` directory
+If your shell can't find `tlt-graph`, the `uv` tools `bin` directory
 isn't on PATH. Find it with:
 
 ```bash
 uv tool dir --bin
 ```
 
-and add that path to your shell's PATH. uv prints a one-time hint
+and add that path to your shell's PATH. `uv` prints a one-time hint
 after the first `uv tool install` showing the exact line to add.
 
 Upgrade later:
@@ -105,7 +105,7 @@ script to run, with everything after it passed as arguments to
 `tlt-graph`.
 
 Add `--isolated` when you want to be sure no surrounding
-`pyproject.toml` (for example, if you're standing in another uv
+`pyproject.toml` (for example, if you're standing in another `uv`
 project's directory) influences resolution:
 
 ```bash
@@ -120,17 +120,17 @@ same entry point.
 
 ## Troubleshooting
 
--   **`tlt-graph: command not found` after install.** uv's bin directory
+-   **`tlt-graph: command not found` after install.** `uv`'s bin directory
     isn't on PATH. Run `uv tool dir --bin` and add the printed path to
     your shell's PATH.
 -   **`Could not find a version that satisfies the requirement
     tlt-protocol`.** You're installing a `git+` source with `pip`,
     and it needs a `tlt-protocol` version that isn't on PyPI. See
-    [Why uv, not pip](#why-uv-not-pip).
+    [Why `uv`, not `pip`](#why-uv-not-pip).
 
-## Why uv, not pip
+## Why `uv`, not `pip`
 
-The project is a uv workspace. Its `tlt-protocol` package lives in
+The project is a `uv` workspace. Its `tlt-protocol` package lives in
 `tlt_protocol/` next to the root `pyproject.toml` and is wired up
 with:
 
@@ -142,14 +142,14 @@ tlt-protocol = { workspace = true }
 members = ["tlt_protocol"]
 ```
 
-uv reads these and installs `tlt-protocol` from the in-tree path.
+`uv` reads these and installs `tlt-protocol` from the in-tree path.
 Plain `pip` ignores `[tool.uv.sources]` and takes `tlt-protocol` from PyPI.
 For a release that's the same package, so `pip install typing-latency` works.
 For a `git+` install of a commit between releases it might not be:
 the commit can need a protocol version that PyPI doesn't have yet,
-and pip then fails to find it.
+and `pip` then fails to find it.
 
-To have pip use the in-tree package for a `git+` install,
+To have `pip` use the in-tree package for a `git+` install,
 install both packages explicitly, pointing
 the inner install at the workspace subdirectory:
 
@@ -160,6 +160,6 @@ pip install \
     "git+https://github.com/mmccoyd/typing-latency.git@<tag>"
 ```
 
-The uv path is strongly preferred — it's one command, it picks the
+The `uv` path is strongly preferred — it's one command, it picks the
 right Python version automatically, and it's how the project is
 built and tested.
