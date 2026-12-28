@@ -2,13 +2,13 @@
 
 This is a non-exhaustive list of issues, limitations,
 and possible future features.
-GitHub tracks a subset of them for easier community upvoting.
+GitHub may have a subset of them for easier community upvoting.
 
 ## Features that are missing
 
 ### Core
 
--   Abort testing if A brightness range isn't returned to.
+-   Stop testing if A brightness range isn't returned to.
 -   Read a config file instead of requiring a recompile.
 
 -   More tests.
@@ -32,5 +32,5 @@ GitHub tracks a subset of them for easier community upvoting.
     and stops answering on USB until it's reset.
     A single quit rarely triggers it; closing the port repeatedly
     mid-message does.
-    To recover, reset or replug the tester.
+    To recover, reset or remove and reconnect the tester.
     To avoid it, quit `tlt-graph` between tests.
