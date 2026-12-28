@@ -22,7 +22,7 @@ It plots a histogram of those delays,
 as variation can be more disruptive than general slowness.
 
 -   The [user documentation site][docs]
-    is the best starting point.
+    is the place to start.
     It describes why you might want it, what it does,
     and how to build and use it.
     The [Change Log][changelog] describes the tester's evolution.
@@ -30,13 +30,13 @@ as variation can be more disruptive than general slowness.
 -   The microcontroller firmware creates a custom USB keyboard
     that types and deletes a few characters in your editor
     and then types a short summary report line.
-    Prebuilt firmware for a few boards is provided with the release
+    Prebuilt firmware for a few boards is provided with each [release][releases]
     or can be built for many RP2040/RP2350 boards from the
     C++23 source in `tlt_firmware/`.
 -   A graphical report can be created with the optional utility
     that listens to data from the microcontroller over a
     USB serial port.
-    The utility can be installed as a package
+    The utility can be installed as a [package][pypi]
     or run directly from the Python source in `src/typing_latency`,
     see either the
     [user docs][install-docs] or the [detailed ones][install-graph-utility].
@@ -66,7 +66,7 @@ Thus, the progression from doing it bare to collaborating with an AI.
 
 The initial versions were written equally with no AI in Neovim
 and with GPT-5 mini in VSCode,
-through v0.1.0-alpha.6.
+through `v0.1.0-alpha.6`.
 
 GPT-5 mini assisted with:
 
@@ -97,10 +97,10 @@ As have NotebookLM and Perplexity.
      description, where a relative link resolves against the project page
      instead of the repository and dies.
 
-     Moves to the tag when the release publishes to PyPI: the page freezes
-     its text at upload but resolves these live, so they have to name the
-     tree this release was built from. The two intro image URLs at the top
-     of this file move with them.
+     Moves to the tag on every release: GitHub shows this file live,
+     and the PyPI page freezes its text at upload but resolves these live,
+     so they have to name the tree this release was built from.
+     The two intro image URLs at the top of this file move with them.
      -->
 [install-graph-utility]: https://github.com/mmccoyd/typing-latency/blob/v0.1.0-alpha.12/INSTALL_GRAPH_UTILITY.md
 [src]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.12/src
@@ -116,4 +116,6 @@ As have NotebookLM and Perplexity.
 [changelog]: https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md
 [docs]: https://typing-latency.readthedocs.io/
 [install-docs]: https://typing-latency.readthedocs.io/en/latest/04_use/basic.html#if-graphing-install-graph-utility
+[pypi]: https://pypi.org/project/typing-latency/
+[releases]: https://github.com/mmccoyd/typing-latency/releases
 
