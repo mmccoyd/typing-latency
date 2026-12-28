@@ -1,11 +1,10 @@
 [project]
 name = "tlt-protocol"
 version = "0.2.0a2"
-description = "Schemas, invariants, and version metadata for the typing-latency tester firmware-to-host JSON protocol."
+description = """\
+    Schemas, invariants, and version metadata for the \
+    Typing Latency Tester firmware-to-host JSON protocol."""
 readme = "README.md"
-authors = [
-    { name = "Michael McCoyd", email = "4062658+mmccoyd@users.noreply.github.com" }
-]
 requires-python = ">=3.14"
 # jsonschema and referencing back the StreamValidator in validation.py,
 # which the package re-exports and the host runs on every doc.
@@ -21,15 +20,21 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
+    "Typing :: Typed",
 ]
 
+[[project.authors]]
+name = "Michael McCoyd"
+email = "4062658+mmccoyd@users.noreply.github.com"
+
 # The PyPI sidebar links, in the spellings PyPI recognizes.
-# Homepage points at this package's repo directory,
-# as the ReadTheDocs home never mentions the protocol.
+# Homepage points at this package's repo directory.
 # These stay on `main` rather than moving to the tag;
 # see the root `pyproject.toml` for why.
+# The Documentation link is for context. It doesn't mention the protocol.
 [project.urls]
 Homepage = "https://github.com/mmccoyd/typing-latency/tree/main/tlt_protocol"
+Documentation = "https://typing-latency.readthedocs.io/"
 Repository = "https://github.com/mmccoyd/typing-latency"
 Issues = "https://github.com/mmccoyd/typing-latency/issues"
 Changelog = "https://github.com/mmccoyd/typing-latency/blob/main/CHANGELOG.md"

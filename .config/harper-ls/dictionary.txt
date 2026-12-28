@@ -82,6 +82,7 @@ RP2350B
 RTIC
 RW
 RX
+Re-exports
 SAMD21
 SAMD51
 SCK
@@ -159,6 +160,7 @@ resyncs
 rootful
 s
 sawtooth
+semver
 subclasses
 subinterval
 subintervals
@@ -168,6 +170,8 @@ subtest
 sudo
 timestamp
 timestamping
+tlt
+tlt-protocol
 ty
 udev
 unsampled

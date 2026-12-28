@@ -49,6 +49,7 @@ Sphinx
 SWD
 TLT
 TTL
+tlt-protocol
 UART
 UDP
 USB

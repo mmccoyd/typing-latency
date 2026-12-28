@@ -1,13 +1,26 @@
-# Firmware-to-host JSON protocol over USB CDC
+# tlt-protocol
 
-This project defines the concatenated JSON interface
-between the Typing Latency Tester and the computer.
-Generally the tester creates the JSON and its host side
-graph utility processes it,
+Firmware-to-host JSON protocol for the
+[Typing Latency Tester](https://typing-latency.readthedocs.io/).
+
+This defines the concatenated JSON interface between the
+Typing Latency Tester
+microcontroller
+and the computer it's sending result data to.
+Generally the microcontroller creates the JSON and
+sends it over USB CDC to the host,
+where the tester's
+[graph utility](https://pypi.org/project/typing-latency/)
+processes it,
 though the graph utility adds some user and host information.
 
-It's structured as a separate Python package, `tlt-protocol`,
-with schemas, invariants, and a single source of truth for `data_format_version`.
+The protocol is structured as this separate Python package, `tlt-protocol`,
+with schemas, invariants,
+and a single source of truth for `data_format_version`.
+
+It's principally used by the tester's graph utility,
+whose install pulls in this package as a dependency.
+Install it directly only to validate tester JSON in other tooling.
 
 The host parser validates against this,
 but the firmware emitters are still manually crafted.
@@ -63,7 +76,7 @@ what each message is for.
         firmware's `device_test_start_ms` and `device_message_us`,
         and stamps its own `data_format_version`.
 
--   **`start`** — Test-run metadata and the A and B brightness baseline.
+-   **`start`** — Test-run metadata and the `A` and `B` brightness baseline.
     Emitted once after the baseline sweep, before the first `ab`.
 
     -   Required
@@ -76,7 +89,7 @@ what each message is for.
             -   `monitor_period_start_us`.
 
         -   Baseline brightness per sample,
-            with the screen held at A and at B.
+            with the screen held at `A` and at `B`.
 
             An entry is null if there's no brightness for that sample.
             The arrays always have at least one entry.
@@ -257,7 +270,7 @@ Inside `src/tlt_protocol/`:
 -   `invariants.py` — cross-field rules that schemas can't express
     (for example, `ab.bright_ms` increments by one each step).
     `StreamValidator.validate` runs these after schema validation.
--   `py.typed` — PEP 561 marker so type checkers treat the installed
+-   `py.typed` — PEP 561 marker, so type checkers treat the installed
     package as typed.
 
 Outside the package:
@@ -266,7 +279,7 @@ Outside the package:
     modules that validate the shipped examples and any captures on
     disk against the schemas.
 -   `pyproject.toml` — declares the package as a member of the repo's
-    uv workspace.
+    `uv` workspace.
 
 Live capture files
 (raw concatenated-JSON streams from real test runs)
@@ -277,7 +290,7 @@ at a second location that can be used for local tests.
 
 ## Versioning
 
-`data_format_version` is semver, but we're still at pre 1.0 `0.x.y` versions.
+`data_format_version` is SemVer, but we're still at pre 1.0 `0.x.y` versions.
 
 -   Minor bump, while at `0.x`,
     on new message types, new fields, and
@@ -305,7 +318,8 @@ changes.
 -   Message-type names use `snake_case`.
 -   Property names use `snake_case` to mirror Python naming.
 -   `tester_board` and `pattern` are user-extensible strings, not enums.
--   `end.min_median_max` and `end.histogram` stay as human-readable summary strings.
+-   `end.min_median_max` and `end.histogram` stay as human-readable
+    summary strings.
     The structured arrays next to them (`latencies_ms`, `bin_counts`)
     are the machine-readable form.
 -   The `hardware metrics` debugging message is out of scope for this schema.
@@ -321,7 +335,7 @@ changes.
 microsecond timestamps
 from the firmware's `board.micros()` clock,
 zeroed at device boot.
-The clock is 64-bit and the firmware emits it whole,
+The clock is 64-bit, and the firmware emits it whole,
 so the values rise monotonically across any realistic uptime.
 Read them as an offset from boot, not as a wall clock.
 
