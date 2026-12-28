@@ -7,7 +7,9 @@ and produces Altair graphs of typing latency and screen brightness.
 
 This file covers the common install methods for the public release.
 For the quick version, see the
-[basic use](docs/source/04_use/basic.md) page.
+[basic use](
+https://typing-latency.readthedocs.io/en/latest/04_use/basic.html#if-graphing-install-graph-utility)
+page.
 
 ## Prerequisites
 
@@ -121,9 +123,6 @@ same entry point.
 -   **`tlt-graph: command not found` after install.** uv's bin directory
     isn't on PATH. Run `uv tool dir --bin` and add the printed path to
     your shell's PATH.
--   **Stale install after a tag move.** `uv tool upgrade` re-resolves
-    from the original source; if you pinned `@<tag>` and force-moved
-    that tag, uninstall and reinstall to pick up the new commit.
 -   **`Could not find a version that satisfies the requirement
     tlt-protocol`.** You're installing a `git+` source with `pip`,
     and it needs a `tlt-protocol` version that isn't on PyPI. See

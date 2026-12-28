@@ -18,7 +18,7 @@ Key choices:
     Verify RTD's current supported versions,
     at https://docs.readthedocs.io/en/stable/config-file/v2.html
     under `build.tools.python`,
-    before pushing.
+    before changing it.
 -   **`commands` build mode** — used instead of RTD's built-in `python.install`
     block because dependencies are declared as `dependency-groups` (PEP 735),
     which the built-in installer doesn't support.
