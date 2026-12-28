@@ -2,6 +2,32 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-alpha.13] — 2026-12-28
+
+Covering: `graph` 0.1.0a13
+
+A documentation cleanup after the first public releases.
+The graph utility installs from PyPI by name,
+and its help and PyPI page are tidied.
+
+### User-visible changes
+
+#### Graph 0.1.0a13 (`typing-latency`)
+
+-   The `tlt-graph` help uses consistent naming for the output
+    files `latest.{json,png}` and `YYYY-MM-DDTHH-MM-SS.{json,png}`,
+    and the `file` help says what the `.png` beside the log is named.
+-   The PyPI page links the releases page and the PyPI project.
+-   The utility's behavior is unchanged from 0.1.0a12.
+
+#### Documentation
+
+-   The basic use page installs the graph utility from PyPI,
+    with `uv tool install typing-latency`, in place of a release tag,
+    and gives the upgrade command for an existing install.
+-   `INSTALL_GRAPH_UTILITY.md` drops wording from before the release.
+-   The README links the releases page and the PyPI project.
+
 ## [v0.1.0-alpha.12] — 2026-12-27
 
 Covering: `protocol` 0.2.0a3, `graph` 0.1.0a12
