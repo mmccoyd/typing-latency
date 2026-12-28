@@ -7,7 +7,8 @@ how we measure, and basic use pages.
 The graph is short or full depending on the page.
 
 -   RTD index: short, to avoid information overload.
--   GitHub: full, as it links to RTD as an intro.
+-   Repo/README: full, as it links to RTD as an intro.
+-   Graph/README: full, as it's what creates the graph.
 -   How we measure: full, with all the details.
 -   Basic use: short, to introduce it for everyday use.
 
