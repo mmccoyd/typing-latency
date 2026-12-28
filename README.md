@@ -91,7 +91,8 @@ with queries such as:
 "How to do X in Altair" or "What are current JSON parsing options".
 As have NotebookLM and Perplexity.
 
-<!-- Link targets, grouped by what a release version bump does to them.
+<!-- Versioned link targets
+     Grouped by what a release version bump does to them.
      Absolute rather than relative because this file is also the PyPI long
      description, where a relative link resolves against the project page
      instead of the repository and dies.
@@ -106,7 +107,8 @@ As have NotebookLM and Perplexity.
 [firmware]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.11/tlt_firmware
 [protocol]: https://github.com/mmccoyd/typing-latency/tree/v0.1.0-alpha.11/tlt_protocol
 
-<!-- Stays current: a reader on an older version's PyPI page wants today's
+<!-- Non-versioned link targets
+     Stays current: a reader on an older version's PyPI page wants today's
      changelog and today's documentation, not the ones frozen at that
      upload. Read the Docs serves `/en/<version>/`, and `latest` is the
      one version guaranteed to have been built.
