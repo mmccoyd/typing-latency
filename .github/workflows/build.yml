@@ -140,9 +140,11 @@ jobs:
       # firmware's own version rather than the tag. The tag marks the release
       # event, which may ship no firmware change at all; naming from the tag
       # fake-bumped the firmware whenever a sibling artifact shipped alone.
-      # A release that doesn't touch firmware now reuses the previous name,
-      # which is correct: same version, same bytes. The Release page and the
-      # debug-symbols zip still carry the tag.
+      # A release that doesn't touch firmware reuses the previous name:
+      # same version and firmware source, but not the same bytes, since each
+      # build embeds its build date and commit. So a file's checksum and
+      # attestation belong to the release it was downloaded from. The
+      # Release page and the debug-symbols zip still carry the tag.
       # The .bin/.elf pair is renamed per board so files don't collide when
       # publish merges legs.
       - name: Stage release files
