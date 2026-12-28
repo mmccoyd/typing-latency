@@ -74,8 +74,8 @@ The container bind mounts this repo, and the host editor opens the
 repo directly as a plain folder;
 no editor server runs inside the container.
 
-See the `tl-codev` repository for the security posture, the daily flow,
-and how to run it.
+See the `tl-codev` (not yet public) repository for the security posture,
+the daily flow, and how to run it.
 
 ## Python in the terminal
 
