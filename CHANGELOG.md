@@ -2,6 +2,34 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-alpha.12] — 2026-12-27
+
+Covering: `protocol` 0.2.0a3, `graph` 0.1.0a12
+
+A graph `--short` option omits the usually unneeded queue and
+acknowledgment graph.
+
+### User-visible changes
+
+#### Protocol 0.2.0a3 (`tlt-protocol`)
+
+-   Version bumped only to pull in a package description cleanup.
+
+#### Graph 0.1.0a12 (`typing-latency`)
+
+-   A shorter graph that omits the queue and acknowledgment graph
+    and uses a less tall brightness graph can be created by using
+    the `--short` command line option, to `serial` or `file`.
+    A bottom text `Refresh:` line reports the refresh fit.
+    `GRAPH_SHORT` in `config.py` sets the default, which `--short`
+    or `--no-short` overrides.
+
+#### Documentation
+
+-   Describes the `--short` graph option.
+-   Uses a short graph for the index and basic use pages.
+-   Clarifies the release verification steps.
+
 ## [v0.1.0-alpha.11] — 2026-12-26
 
 Covering: `firmware` 0.1.0-alpha.11, `protocol` 0.2.0a2, `graph` 0.1.0a11
