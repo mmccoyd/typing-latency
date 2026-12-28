@@ -8,7 +8,7 @@ board in, and drag the file onto the drive that appears. Full steps:
 
 ## Verifying
 
-`SHA256SUMS` covers every file attached here:
+`SHA256SUMS` covers the firmware files and debug symbols attached here:
 
 ```bash
 sha256sum -c --ignore-missing SHA256SUMS

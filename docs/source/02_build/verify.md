@@ -8,6 +8,13 @@ The three form a chain:
 -   Did GitHub build the release firmware files from that tagged source?
 -   Did a release firmware file reach your drive intact?
 
+The commands below use release `v0.1.0-alpha.11` and one board's file
+as the example.
+Substitute the tag of the release you downloaded, and your filenames.
+A filename carries the firmware's own version,
+which might be older than the release tag
+if the release left the firmware unchanged.
+
 ## Check the source tag
 
 Each release tag, from `v0.1.0-alpha.10` on, is
@@ -95,7 +102,7 @@ The identity options are what pin the check to this project.
 Without them a bundle verifies as signed by some GitHub workflow,
 which any repository could produce.
 The pattern also names the build workflow at a release tag,
-so a trial build from a branch, which carries the same file names,
+so a trial build from a branch, which carries the same filenames,
 doesn't pass as a release file.
 The `--type` option names the kind of record the bundle holds,
 a build provenance statement;
