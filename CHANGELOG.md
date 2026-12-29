@@ -2,6 +2,43 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [v0.1.0-beta.1] — 2026-12-28
+
+Covering: `firmware` 0.1.0-beta.1, `protocol` 0.2.0b1, `graph` 0.1.0b1
+
+The first beta release.
+The firmware, the protocol, and the graph utility
+are unchanged from alpha.13, other than the move to beta.1.
+The one change a user would see is the wire format's version name,
+so update the firmware and the graph utility together.
+
+### User-visible changes
+
+#### Firmware 0.1.0-beta.1
+
+-   `data_format_version` in each message is `0.2.0-beta.1`.
+    The message shape is unchanged from `0.2.0-alpha.1`.
+-   The firmware is otherwise unchanged from 0.1.0-alpha.11.
+
+#### Protocol 0.2.0b1 (`tlt-protocol`)
+
+-   `data_format_version` is `0.2.0-beta.1`, renamed from
+    `0.2.0-alpha.1` for the beta.
+    The schemas accept the same messages as 0.2.0a3.
+
+#### Graph 0.1.0b1 (`typing-latency`)
+
+-   Expects `data_format_version` `0.2.0-beta.1`.
+    With alpha firmware, or a log saved from it, the utility warns once
+    of a protocol version mismatch and then graphs as before.
+-   Requires `tlt-protocol` 0.2.0b1 or later, so an upgrade brings
+    the protocol package that names the same version.
+-   The utility is otherwise unchanged from 0.1.0a13.
+
+#### Documentation
+
+-   The demo and example logs carry the new `data_format_version`.
+
 ## [v0.1.0-alpha.13] — 2026-12-28
 
 Covering: `graph` 0.1.0a13
