@@ -296,7 +296,7 @@ at a second location that can be used for local tests.
     on new message types, new fields, and
     field renames, removals, or type changes.
 -   Patch bump on documentation-only changes.
--   A prerelease suffix, such as `0.2.0-alpha.1`,
+-   A prerelease suffix, such as `0.2.0-beta.1`,
     while a new shape is still in development.
 
 `firmware_version` tracks firmware changes, independent of protocol

@@ -1,6 +1,6 @@
 {
     "type": "pre_start",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "device_test_start_ms": 3847925,
     "host_static": {
         "time": "2026-11-20T14:22:24",
@@ -37,7 +37,7 @@
 }
 {
     "type": "start",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "pattern": "backspace1",
     "bright_a_base_mean"      : [ 161, 161, 161, 161, 161, 161, 162, 161, 162, 161, 161, 161, 161, 161, 161, 162, 161, 161, 161, 161],
     "bright_a_base_range": {"min": 160, "max": 162},
@@ -55,7 +55,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 0,
     "subinterval": 0,
     "pass": 0,
@@ -76,7 +76,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 1,
     "subinterval": 1,
     "pass": 0,
@@ -97,7 +97,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 2,
     "subinterval": 2,
     "pass": 0,
@@ -118,7 +118,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 3,
     "subinterval": 0,
     "pass": 1,
@@ -139,7 +139,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 4,
     "subinterval": 1,
     "pass": 1,
@@ -160,7 +160,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 5,
     "subinterval": 2,
     "pass": 1,
@@ -181,7 +181,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 6,
     "subinterval": 0,
     "pass": 2,
@@ -202,7 +202,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 7,
     "subinterval": 1,
     "pass": 2,
@@ -223,7 +223,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 8,
     "subinterval": 2,
     "pass": 2,
@@ -244,7 +244,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 9,
     "subinterval": 0,
     "pass": 3,
@@ -265,7 +265,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 10,
     "subinterval": 1,
     "pass": 3,
@@ -286,7 +286,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 11,
     "subinterval": 2,
     "pass": 3,
@@ -307,7 +307,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 12,
     "subinterval": 0,
     "pass": 4,
@@ -328,7 +328,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 13,
     "subinterval": 1,
     "pass": 4,
@@ -349,7 +349,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 14,
     "subinterval": 2,
     "pass": 4,
@@ -370,7 +370,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 15,
     "subinterval": 0,
     "pass": 5,
@@ -391,7 +391,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 16,
     "subinterval": 1,
     "pass": 5,
@@ -412,7 +412,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 17,
     "subinterval": 2,
     "pass": 5,
@@ -433,7 +433,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 18,
     "subinterval": 0,
     "pass": 6,
@@ -454,7 +454,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 19,
     "subinterval": 1,
     "pass": 6,
@@ -475,7 +475,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 20,
     "subinterval": 2,
     "pass": 6,
@@ -496,7 +496,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 21,
     "subinterval": 0,
     "pass": 7,
@@ -517,7 +517,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 22,
     "subinterval": 1,
     "pass": 7,
@@ -538,7 +538,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 23,
     "subinterval": 2,
     "pass": 7,
@@ -559,7 +559,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 24,
     "subinterval": 0,
     "pass": 8,
@@ -580,7 +580,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 25,
     "subinterval": 1,
     "pass": 8,
@@ -601,7 +601,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 26,
     "subinterval": 2,
     "pass": 8,
@@ -622,7 +622,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 27,
     "subinterval": 0,
     "pass": 9,
@@ -643,7 +643,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 28,
     "subinterval": 1,
     "pass": 9,
@@ -664,7 +664,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 29,
     "subinterval": 2,
     "pass": 9,
@@ -685,7 +685,7 @@
 }
 {
     "type": "end",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "latencies_ms"               : [  33,  28,  39,  33,  27,  22,  32,  43,  38,  32,  26,  37,  31,  26,  37,  31,  25,  36,  30,  24,  36,  29,  24,  35,  29,  23,  34,  28,  23,  34],
     "min_median_max": " 22  31  43",
     "bin_counts"                 : [   0,   0,  13,  16,   1,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
@@ -700,7 +700,7 @@
 }
 {
     "type": "post_end",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "cpu_percent_during": 10.2,
     "device_message_us": 3866315645
 }

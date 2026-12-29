@@ -1,6 +1,6 @@
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 1,
     "subinterval": 1,
     "pass": 0,

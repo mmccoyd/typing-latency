@@ -1,6 +1,6 @@
 {
     "type": "end",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "latencies_ms": [32, 21, 35, 35, 33, 23, 36, 27],
     "min_median_max": " 21  33  36",
     "bin_counts": [0, 0, 3, 5, 0],

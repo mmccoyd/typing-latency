@@ -17,4 +17,4 @@ from importlib.resources.abc import Traversable
 SCHEMA_DIR: Traversable = files(__package__)
 
 # Wire-protocol version this package's schemas describe
-DATA_FORMAT_VERSION = '0.2.0-alpha.1'
+DATA_FORMAT_VERSION = '0.2.0-beta.1'

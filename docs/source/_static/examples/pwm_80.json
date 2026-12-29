@@ -1,6 +1,6 @@
 {
     "type": "pre_start",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "device_test_start_ms": 35574600,
     "host_static": {
         "time": "2026-12-04T07:40:20",
@@ -37,7 +37,7 @@
 }
 {
     "type": "start",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "pattern": "space1",
     "bright_a_base_mean"      : [ 601, 478, 637, 730, 778, 745, 502, 540, 683, 752, 788, 628, 465, 615, 717, 770, 761, 522, 520, 674],
     "bright_a_base_range": {"min": 432, "max": 806},
@@ -55,7 +55,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 0,
     "subinterval": 0,
     "pass": 0,
@@ -77,7 +77,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 1,
     "subinterval": 1,
     "pass": 0,
@@ -99,7 +99,7 @@
 }
 {
     "type": "ab",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "id": 2,
     "subinterval": 2,
     "pass": 0,
@@ -121,7 +121,7 @@
 }
 {
     "type": "end",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "latencies_ms"               : [  51,  45,  57],
     "min_median_max": " 45  51  57",
     "bin_counts"                 : [   0,   0,   0,   0,   1,   2,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
@@ -136,7 +136,7 @@
 }
 {
     "type": "post_end",
-    "data_format_version": "0.2.0-alpha.1",
+    "data_format_version": "0.2.0-beta.1",
     "cpu_percent_during": 4.6,
     "device_message_us": 35580194441
 }

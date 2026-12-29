@@ -191,7 +191,7 @@ constexpr auto kSamplingTailAfterHold = impl::SpanMs{20};
 constexpr bool kRecordSubSamples = false;
 
 /// JSON schema protocol version.
-constexpr auto kDataFormatVersion = "0.2.0-alpha.1";
+constexpr auto kDataFormatVersion = "0.2.0-beta.1";
 
 /// Firmware version, this artifact's own version, not the release tag.
 ///
