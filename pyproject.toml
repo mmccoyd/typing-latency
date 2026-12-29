@@ -1,6 +1,6 @@
 [project]
 name = "typing-latency"
-version = "0.1.0a13"
+version = "0.1.0b1"
 description = """\
   Graph and log typing latency and underlying screen brightness \
   parsed from USB serial JSON from a microcontroller testing keyboard."""
@@ -11,7 +11,7 @@ license-files = ["LICENSE.txt"]
 classifiers = [
     "Framework :: AsyncIO",
     "Topic :: Scientific/Engineering :: Human Machine Interfaces",
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Environment :: Console",
@@ -27,7 +27,7 @@ dependencies = [
     "pyarrow>=24.0.0",
     "pyserial>=3.5",
     "rich>=15.0.0",
-    "tlt-protocol>=0.2.0a1,<0.3.0",
+    "tlt-protocol>=0.2.0b1,<0.3.0",
     "typer>=0.25.1",
     "vl-convert-python>=1.8.0",
     "ijson>=3.4.0",

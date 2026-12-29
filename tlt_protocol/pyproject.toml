@@ -1,6 +1,6 @@
 [project]
 name = "tlt-protocol"
-version = "0.2.0a3"
+version = "0.2.0b1"
 description = """\
     Schemas, invariants, and version metadata for the \
     Typing Latency Tester firmware-to-host JSON protocol."""
@@ -16,7 +16,7 @@ license = "MIT"
 license-files = ["LICENSE.txt"]
 classifiers = [
     "Topic :: Scientific/Engineering :: Human Machine Interfaces",
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Intended Audience :: Developers",
