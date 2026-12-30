@@ -1,3 +1,9 @@
+---
+myst:
+  html_meta:
+    "description": "The main parts the latency tester needs are a visible-light sensor, a resistor, and an RP2040/RP2350 microcontroller board."
+---
+
 # Collect parts
 
 

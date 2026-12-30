@@ -64,6 +64,13 @@ html_theme = 'pydata_sphinx_theme'
 html_static_path = ['_static']
 html_title = 'Typing Latency Tester'
 
+# The home page's browser title, used by `_templates/layout.html`.
+# Without it the home page reads "<project> — <project>",
+# as its heading and `html_title` are both the project name.
+html_context = {
+    'home_title': "Typing Latency Tester — measure your system's typing latency",
+}
+
 # Custom theme support, for text box
 html_css_files = ['custom_styles.css']
 

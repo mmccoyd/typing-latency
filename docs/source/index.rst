@@ -1,6 +1,9 @@
 .. Typing latency tester documentation master file
 
-.. vale warns on this heading, but we're leaving it for now as it's RST.
+.. meta::
+   :description: An easily built microcontroller board that
+      acts as a keyboard and measures the time between sending a keypress
+      and its light sensor seeing the change on screen.
 
 Typing Latency Tester
 =====================
@@ -12,13 +15,23 @@ are slower getting to the screen
 than feels responsive or than we expect.
 That can cause us to consciously type harder or lighter,
 injecting details about typing into what we were really trying to do.
-This tester measures most of the latency between you pressing a key
-and the change appearing on-screen.
+
+Measuring your system's typing latency
+--------------------------------------
+
+This tester measures most of the typing latency, or input lag,
+between you pressing a key
+and the change physically appearing on-screen in your editor or terminal.
 The tester itself has no system dependencies,
 as it's an input-to-photon tester that the computer treats as just another keyboard.
 It's easy to build from $24–$47 of parts with a $7 wire stripper.
-It doesn't resolve the latency, but accurately measures and reports it,
-which is a great first step to understanding and improving things.
+It doesn't resolve the latency, but accurately measures and reports the
+end-to-end system latency for your computer and display,
+which is a great first step to understanding and improving it.
+
+One use of the tester is to measure your system's latency before
+and after a hardware or software update to see whether the update changes
+how quickly and predictably your typing gets to the screen.
 
 .. grid:: 1 2 2 2
    :gutter: 0

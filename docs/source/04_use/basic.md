@@ -1,6 +1,20 @@
-# Basic use
+---
+myst:
+  html_meta:
+    "description": "To measure typing latency: connect the tester like any keyboard, place the light sensor over the cursor in your editor, press Test, and read the typed report."
+---
 
-You can use the tester by itself or with the graph and log utility.
+# Measuring typing latency
+
+With the [latency tester](../index.rst)
+acting as a keyboard
+and its light sensor detecting the change from the typing,
+you can measure the typing latency
+with just the tester hardware.
+For a more detailed latency histogram
+and a graph of the brightness changes the light sensor sees,
+install and run the Python graph utility to
+read the data from the latency tester.
 
 ````{warning}
 If you measure your terminal's latency with the tester,

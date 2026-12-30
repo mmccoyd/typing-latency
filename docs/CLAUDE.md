@@ -40,6 +40,7 @@ docs/
     20_background/  Background and theory
     _ext/           Sphinx extensions (the `pikchr` directive)
     _static/        CSS, images, example logs, and other static assets
+    _templates/     Layout override (the home page's browser title)
   build/            Local build output (gitignored)
   scripts/          Build helpers (the Read the Docs pikchr install)
   process_notes/    Guidelines for editing the pages

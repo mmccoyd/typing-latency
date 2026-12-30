@@ -1,0 +1,17 @@
+{#- Site layout override: gives the home page its own browser title.
+
+    Sphinx titles each page "<page heading> — <html_title>".
+    On the home page both halves are the project name,
+    so the title a search result shows would repeat it.
+    `home_title` comes from `html_context` in `conf.py`.
+    Every other page keeps the theme's title.
+-#}
+{% extends "!layout.html" %}
+
+{%- block htmltitle %}
+{%- if pagename == root_doc and home_title %}
+<title>{{ home_title|e }}</title>
+{%- else %}
+{{ super() }}
+{%- endif %}
+{%- endblock %}

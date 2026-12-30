@@ -2,6 +2,18 @@
 
 Notable changes to the Typing Latency Tester project.
 
+## [Unreleased]
+
+### User-visible changes
+
+#### Documentation
+
+-   The home page and the basic use page, now titled
+    "Measuring typing latency", say what the tester measures
+    in the words people search with.
+-   The home, basic use, and collect parts pages carry
+    descriptions for search results.
+
 ## [v0.1.0-beta.1] — 2026-12-28
 
 Covering: `firmware` 0.1.0-beta.1, `protocol` 0.2.0b1, `graph` 0.1.0b1
